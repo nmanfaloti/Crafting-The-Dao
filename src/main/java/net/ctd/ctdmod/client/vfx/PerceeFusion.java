@@ -118,7 +118,6 @@ final class PerceeFusion extends Percee {
 
     /** Structure : centre dans la scène, taille, distance de l'œil dans la quatrième dimension. */
     private static final Vector3f CENTRE = new Vector3f(0, 5.6F, 4.7F);
-    private static final Vector3f ORIGINE = new Vector3f();
     private static final float TAILLE = 1.36F;
     private static final float OEIL_W = 2.35F;
     private static final Vector3f LUMIERE = new Vector3f(-.45F, -.62F, .64F).normalize();
@@ -643,7 +642,9 @@ final class PerceeFusion extends Percee {
 
         Dessin.additif();
         if (!premierePersonne) {
-            corps.silhouette(d, ORIGINE, 1, true, argb(VIOLET_PALE, .75F * penombre(t)));
+            // un peu en avant du corps, sinon leurs surfaces se confondent
+            Vector3f devant = new Vector3f(d.camera).sub(0, 0, 1).normalize(.028F);
+            corps.silhouette(d, devant, 1, true, argb(VIOLET_PALE, .75F * penombre(t)));
         }
         verre(t);
         for (int passe = 0; passe < 2; passe++) {
