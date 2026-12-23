@@ -10,7 +10,7 @@ import json
 import numpy as np
 
 RES = "D:/Projets/Crafting-The-Dao/src/main/resources/"
-CELLS = {"bronze": 1 / 8, "jade": 1 / 8, "dragon": 1 / 5}      # blocks
+CELLS = {"bronze": 1 / 8, "jade": 1 / 8, "dragon": 1 / 4}      # blocks
 
 
 def surface(path):

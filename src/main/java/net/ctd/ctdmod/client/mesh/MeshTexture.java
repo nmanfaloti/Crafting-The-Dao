@@ -11,14 +11,18 @@ import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** The texture of a mesh, smooth up close and without shimmer from afar (it has its own mipmaps). */
+/**
+ * The texture of a mesh. A smooth one has its own mipmaps, not to shimmer from afar; a pixelated one is drawn as it is.
+ */
 final class MeshTexture extends AbstractTexture {
     private static final int LEVELS = 5;
 
     private final ResourceLocation file;
+    private final boolean smooth;
 
-    MeshTexture(ResourceLocation file) {
+    MeshTexture(ResourceLocation file, boolean smooth) {
         this.file = file;
+        this.smooth = smooth;
     }
 
     @Override
@@ -26,6 +30,11 @@ final class MeshTexture extends AbstractTexture {
         NativeImage image;
         try (InputStream in = resources.open(file)) {
             image = NativeImage.read(in);
+        }
+        if (!smooth) {
+            TextureUtil.prepareImage(getId(), image.getWidth(), image.getHeight());
+            image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), false, false, false, true);
+            return;
         }
         NativeImage[] levels = MipmapGenerator.generateMipLevels(new NativeImage[] {image}, LEVELS);
         TextureUtil.prepareImage(getId(), LEVELS, image.getWidth(), image.getHeight());

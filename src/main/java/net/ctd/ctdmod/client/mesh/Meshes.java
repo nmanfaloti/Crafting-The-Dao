@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -30,6 +31,8 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
  * <li>{@code healing_glow.png}: what shines (see {@link #renderGlow}),</li>
  * <li>{@code healing_far.obj}: a lighter version drawn from a distance.</li>
  * </ul>
+ * Textures are smooth, unless their {@code .mcmeta} says {@code "blur": false}: then their pixels stay sharp,
+ * and the mesh is shaded like blocks.
  */
 public final class Meshes {
     private static final String FOLDER = "models/mesh";
@@ -39,6 +42,7 @@ public final class Meshes {
 
     private static final Map<ResourceLocation, Mesh> MESHES = new HashMap<>();
     private static final Set<ResourceLocation> GLOWING = new HashSet<>();
+    private static final Set<ResourceLocation> PIXELATED = new HashSet<>();
 
     private Meshes() {
     }
@@ -50,6 +54,7 @@ public final class Meshes {
     private static void load(ResourceManager resources) {
         MESHES.clear();
         GLOWING.clear();
+        PIXELATED.clear();
         for (Map.Entry<ResourceLocation, Resource> file
                 : resources.listResources(FOLDER, path -> path.getPath().endsWith(SUFFIX)).entrySet()) {
             String path = file.getKey().getPath();
@@ -62,8 +67,22 @@ public final class Meshes {
             if (resources.getResource(texture(id.withSuffix(GLOW))).isPresent()) {
                 GLOWING.add(id);
             }
+            if (isPixelated(resources, texture(id))) {
+                PIXELATED.add(texture(id));
+            }
         }
         CTDMod.LOGGER.info("Loaded {} meshes", MESHES.size());
+    }
+
+    private static boolean isPixelated(ResourceManager resources, ResourceLocation texture) {
+        try {
+            var file = resources.getResource(texture);
+            return file.isPresent() && file.get().metadata().getSection(TextureMetadataSection.SERIALIZER)
+                    .map(settings -> !settings.isBlur()).orElse(false);
+        } catch (IOException | RuntimeException e) {
+            CTDMod.LOGGER.error("Could not read the settings of {}", texture, e);
+            return false;
+        }
     }
 
     private static ResourceLocation texture(ResourceLocation id) {
@@ -74,7 +93,8 @@ public final class Meshes {
     public static void render(ResourceLocation id, boolean far, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Mesh mesh = far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
         if (mesh != null) {
-            mesh.render(pose.last(), buffers.getBuffer(type(MeshRenderTypes.LIT, id)), -1, light, overlay);
+            mesh.render(pose.last(), buffers.getBuffer(type(MeshRenderTypes.LIT, id)), -1, light, overlay,
+                    PIXELATED.contains(texture(id)));
         }
     }
 
@@ -85,17 +105,18 @@ public final class Meshes {
             int level = Math.min(255, Math.round(strength * 255));
             int color = 0xFF000000 | level << 16 | level << 8 | level;
             mesh.render(pose.last(), buffers.getBuffer(type(MeshRenderTypes.GLOW, id.withSuffix(GLOW))), color,
-                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, false);
         }
     }
 
-    private static RenderType type(java.util.function.Function<ResourceLocation, RenderType> kind, ResourceLocation id) {
+    private static RenderType type(java.util.function.Function<MeshRenderTypes.Skin, RenderType> kind, ResourceLocation id) {
         ResourceLocation file = texture(id);
         TextureManager textures = Minecraft.getInstance().getTextureManager();
         AbstractTexture known = textures.getTexture(file, null);
+        boolean smooth = !PIXELATED.contains(file);
         if (!(known instanceof MeshTexture)) {
-            textures.register(file, new MeshTexture(file));
+            textures.register(file, new MeshTexture(file, smooth));
         }
-        return kind.apply(file);
+        return kind.apply(new MeshRenderTypes.Skin(file, smooth));
     }
 }

@@ -1,6 +1,14 @@
 # Modèles 3D (Blender)
 
-Vrais maillages lisses, sculptés par script dans Blender. Chaque modèle existe en deux versions : une détaillée (jusqu'à
+Les **chaudrons** sont en pixels de Minecraft (16 par bloc) : `pixel_pots.py` les dessine couche par couche, et ne prend dans les
+modèles lisses que les pièces sculptées (dragons, pattes, phénix), découpées par `voxel.py`. Pour les refaire :
+
+    blender -b -P tools/models3d/run.py -- bronze jade dragon bronze_cauldron_leg jade_cauldron_leg   # modèles lisses
+    (copier les .obj et .png obtenus dans build/models3d/cauldron et build/models3d/block)
+    python tools/models3d/pixel_pots.py
+    python tools/models3d/collision.py
+
+**Le reste** (fiole, coffret, parchemin, monture de la Percée) : vrais maillages lisses, sculptés par script dans Blender. Chaque modèle existe en deux versions : une détaillée (jusqu'à
 200 000 faces), d'où l'on cuit reliefs, reflets et ombres dans une texture, et une légère, la seule que le jeu dessine.
 
     blender -b -P tools/models3d/run.py -- <modèle>... [--look <dossier>] [--draft]
@@ -17,6 +25,6 @@ Modèles : `bronze`, `jade`, `dragon` (chaudrons formés, avec une version loint
 | `cauldron_*.py`, `item_*.py` | un modèle par fichier, inscrit dans `MODELS` |
 | `PILLS_BRIEF.md` | consignes pour ajouter une pilule |
 
-Côté jeu : `client/mesh` (lecture et dessin des maillages, `assets/ctdmod/models/mesh`), `client/look` (aspect d'un item :
+Côté jeu : une texture dont le `.mcmeta` dit `"blur": false` garde ses pixels nets et son maillage est ombré comme un bloc. `client/mesh` (lecture et dessin des maillages, `assets/ctdmod/models/mesh`), `client/look` (aspect d'un item :
 maillage + couches d'aura, `assets/ctdmod/item_looks`), `client/vfx/Aura` et le shader `aura` (effets).
 Les blocs passent par le chargeur OBJ de NeoForge (`models/block/sculpted`).
