@@ -8,9 +8,6 @@ import static net.ctd.ctdmod.client.vfx.Courbe.puis;
 import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +29,8 @@ import org.joml.Vector3f;
 final class PerceeCorps extends Percee {
 
     private static final int ENCRE = 0x0E090A;
+    /** Reste brun laissé par les ombres. */
+    private static final int SUIE = 0x1E0C00;
     private static final int BRAISE = 0xC8552B;
     private static final int AMBRE = 0xE89A4A;
     private static final int OR_PALE = 0xFFD9A0;
@@ -253,7 +252,7 @@ final class PerceeCorps extends Percee {
         }
         float tour = (lacet - lacetInitial) * Mth.DEG_TO_RAD;
 
-        absorbant();
+        Dessin.absorbant();
         taches(t);
         fumees(t);
         ombreMeridiens(t, tour);
@@ -267,20 +266,6 @@ final class PerceeCorps extends Percee {
         onde(t);
         lueurs(t, tour);
         escarbilles(t);
-    }
-
-    /**
-     * Mélange qui assombrit le fond selon la clarté de la texture : « halo » et « lueur » sont opaques sur fond noir,
-     * le mélange translucide y laisserait voir des rectangles.
-     */
-    private static void absorbant() {
-        RenderSystem.blendFuncSeparate(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE);
-    }
-
-    /** Couleur à donner en mélange absorbant pour retirer la part {@code force} de lumière, en gardant un reste brun. */
-    private static int ombre(float force) {
-        float f = borne(force);
-        return FastColor.ARGB32.color(255, (int) (225 * f), (int) (243 * f), (int) (255 * f));
     }
 
     private static int melange(int a, int b, float u) {
@@ -310,7 +295,7 @@ final class PerceeCorps extends Percee {
         for (Tache tache : taches) {
             float force = lisse((t - tache.debut) / .25F) * (1 - brulure(tache, t));
             if (force > 0) {
-                plaqueAuSol(tache.x, tache.y, .03F, tache.rayon * (.6F + .4F * lisse((t - tache.debut) / .6F)), ombre(.85F * force));
+                plaqueAuSol(tache.x, tache.y, .03F, tache.rayon * (.6F + .4F * lisse((t - tache.debut) / .6F)), Dessin.ombre(SUIE, .85F * force));
             }
         }
         d.fin();
@@ -329,7 +314,7 @@ final class PerceeCorps extends Percee {
             float y = Mth.lerp(ecart, f.depart.y, f.arrivee.y) + .06F * cos(t * 2.1F + f.phase);
             float z = Mth.lerp(lisse(k), f.depart.z, f.arrivee.z);
             float force = .34F * lisse(k / .25F) * (1 - lisse((k - .5F) / .5F)) * souffle * recul(x, y, z);
-            d.lueur(x, y, z, f.rayon * (.45F + .55F * k), ombre(force));
+            d.lueur(x, y, z, f.rayon * (.45F + .55F * k), Dessin.ombre(SUIE, force));
         }
         d.fin();
     }
@@ -347,7 +332,7 @@ final class PerceeCorps extends Percee {
             float x = g.depart.x + g.vitesse.x * v;
             float y = g.depart.y + g.vitesse.y * v;
             float z = Math.max(.03F, g.depart.z + g.vitesse.z * v - GRAVITE / 2 * v * v);
-            d.pixel(x, y, z, g.taille * lisse(perle / PERLE), 1.01F + 1.6F * borne(vol / .3F), argb(ENCRE, .92F * force * recul(x, y, z)));
+            d.pixel(x, y, z, g.taille * lisse(perle / PERLE), 1.01F + 1.6F * borne(vol / .3F), argb(ENCRE, .92F * force * lisse((d.camera.distance(x, y, z) - 1.2F) / .8F)));
         }
         d.fin();
     }
@@ -400,7 +385,7 @@ final class PerceeCorps extends Percee {
         for (Trace m : meridiens) {
             float avance = avance(m, t);
             Vector3f[] p = suivreCorps(m, tour);
-            d.ruban(p, u -> .12F, u -> ombre(force * lisse((avance - u) / .15F) * reculTrace(p, u)));
+            d.ruban(p, u -> .12F, u -> Dessin.ombre(SUIE, force * lisse((avance - u) / .15F) * reculTrace(p, u)));
         }
         d.fin();
     }
@@ -497,7 +482,7 @@ final class PerceeCorps extends Percee {
             float y = sin(a);
             float relief = reguliere ? 1 : .75F + .25F * sin(5 * a + phase) * sin(3 * a - phase * 2);
             float f = force * relief * recul(x * r1, y * r1, z1);
-            int c = sombre ? ombre(f) : argb(rgb, f);
+            int c = sombre ? Dessin.ombre(SUIE, f) : argb(rgb, f);
             if (i > 0) {
                 d.point(xAvant * r0, yAvant * r0, z0, 0, .5F, cAvant);
                 d.point(x * r0, y * r0, z0, 0, .5F, c);

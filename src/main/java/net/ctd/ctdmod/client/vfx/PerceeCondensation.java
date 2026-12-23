@@ -9,11 +9,7 @@ import static net.ctd.ctdmod.client.vfx.Courbe.puis;
 import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +20,7 @@ import org.joml.Vector3f;
  * en gouttes qui orbitent de plus en plus vite, puis fusionnent en un anneau d'eau.
  * <p>
  * Les textures de lueur sont opaques sur fond noir : elles ne conviennent qu'au mélange additif et à
- * {@link #absorbant()}, qui donne du corps aux éléments sur un fond clair.
+ * {@link Dessin#absorbant()}, qui donne du corps aux éléments sur un fond clair.
  */
 final class PerceeCondensation extends Percee {
 
@@ -135,31 +131,11 @@ final class PerceeCondensation extends Percee {
         return .15F * doux(t, FUSION - .1F, 0, FUSION + .05F, 1, FUSION + .45F, 0);
     }
 
-    /** Lucioles de Qi du monde : elles montent de la brume, puis jaillissent à la fusion. */
-    @Override
-    void tick(int tick) {
-        float t = tick / 20F;
-        if (tick % 3 == 0 && t > .4F && t < 2.6F) {
-            luciole(entre(1.5F, RAYON_BRUME), entre(.1F, .5F), .02F);
-        }
-        if (tick == Math.round(FUSION * 20)) {
-            for (int i = 0; i < 12; i++) {
-                luciole(entre(.8F, 1.8F), DANTIAN, .08F);
-            }
-        }
-    }
-
-    private void luciole(float rayon, float hauteur, float montee) {
-        float a = entre(0, Mth.TWO_PI);
-        joueur.level().addParticle(ParticleTypes.GLOW, joueur.getX() + rayon * cos(a), joueur.getY() + hauteur,
-            joueur.getZ() + rayon * sin(a), 0, montee, 0);
-    }
-
     // ------------------------------------------------------------------ rendu
 
     @Override
     void dessiner(float t) {
-        absorbant();
+        Dessin.absorbant();
         brume(t, true);
         d.debut("halo");
         courants(t, true);
@@ -185,22 +161,6 @@ final class PerceeCondensation extends Percee {
 
         Dessin.additif();
         eclats(t);
-    }
-
-    /** Mélange qui retire du fond la couleur tracée : il reste du bleu profond, avec {@link #ombre}. */
-    private static void absorbant() {
-        RenderSystem.blendFuncSeparate(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE);
-    }
-
-    /** Couleur à tracer en mélange absorbant pour teinter le fond en bleu profond. */
-    private static int ombre(float force) {
-        if (force < .004F) {
-            return 0;
-        }
-        int r = (int) (force * (0xFF - (BLEU >> 16 & 0xFF)));
-        int v = (int) (force * (0xFF - (BLEU >> 8 & 0xFF)));
-        int b = (int) (force * (0xFF - (BLEU & 0xFF)));
-        return 0xFF000000 | r << 16 | v << 8 | b;
     }
 
     /** Lueur sur le sol et au dantian. */
@@ -238,7 +198,7 @@ final class PerceeCondensation extends Percee {
             centre.set(r * cos(a), r * sin(a), z);
             axeU.set(d.ecranX).mul(taille);
             axeV.set(d.ecranY).mul(taille * .45F);
-            d.plaque(centre, axeU, axeV, 0, 0, 1, 1, corps ? ombre(.32F * force) : argb(v.rgb, .19F * force));
+            d.plaque(centre, axeU, axeV, 0, 0, 1, 1, corps ? Dessin.ombre(BLEU, .32F * force) : argb(v.rgb, .19F * force));
         }
         d.fin();
     }
@@ -253,7 +213,7 @@ final class PerceeCondensation extends Percee {
             tracerCourant(i, t);
             float phase = i * .37F;
             if (corps) {
-                d.ruban(courant, u -> .5F * (1.1F - u), u -> ombre(.7F * force * fondu(u)));
+                d.ruban(courant, u -> .5F * (1.1F - u), u -> Dessin.ombre(BLEU, .7F * force * fondu(u)));
             } else {
                 d.ruban(courant, u -> .46F * (1.1F - u), u -> argb(TURQUOISE, .42F * force * fondu(u) * flux(u, t, phase)));
                 d.ruban(courant, u -> .1F * (1.2F - u), u -> argb(JADE, .5F * force * fondu(u) * flux(u, t, phase)));
@@ -308,7 +268,7 @@ final class PerceeCondensation extends Percee {
                 orbite(g, t - SILLAGE * k / (sillage.length - 1), sillage[k]);
             }
             d.ruban(sillage, u -> g.taille * 1.3F * (1 - .8F * u),
-                u -> corps ? ombre(.6F * force * (1 - u)) : argb(TURQUOISE, .6F * force * (1 - u)));
+                u -> corps ? Dessin.ombre(BLEU, .6F * force * (1 - u)) : argb(TURQUOISE, .6F * force * (1 - u)));
         }
     }
 
@@ -371,7 +331,7 @@ final class PerceeCondensation extends Percee {
             float ampleur = Math.min(1, r / 3);
             float vague = vagueAnneau(r);
             if (corps) {
-                cercle(r, t, vague, u -> .3F * ampleur, u -> ombre(.9F * force));
+                cercle(r, t, vague, u -> .3F * ampleur, u -> Dessin.ombre(BLEU, .9F * force));
             } else {
                 cercle(r, t, vague, u -> .28F * ampleur, u -> argb(TURQUOISE, .5F * force));
                 cercle(r, t, vague, u -> .08F * ampleur * crete(u, t), u -> argb(JADE, .75F * force * crete(u, t)));
@@ -380,7 +340,7 @@ final class PerceeCondensation extends Percee {
         float ride = forceAnneau(t - .16F) * .7F;
         if (ride > 0) {
             float r = rayonAnneau(t - .16F) * .8F;
-            cercle(r, t + 1, .04F, u -> .12F * Math.min(1, r), u -> corps ? ombre(.6F * ride) : argb(TURQUOISE, .6F * ride));
+            cercle(r, t + 1, .04F, u -> .12F * Math.min(1, r), u -> corps ? Dessin.ombre(BLEU, .6F * ride) : argb(TURQUOISE, .6F * ride));
         }
     }
 
