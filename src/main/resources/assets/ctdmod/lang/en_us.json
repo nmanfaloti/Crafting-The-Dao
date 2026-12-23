@@ -44,5 +44,21 @@
   "key.ctdmod.minigame.primary": "Mini-game: main action",
   "key.ctdmod.minigame.primary_alt": "Mini-game: main action (alt)",
   "key.ctdmod.minigame.secondary": "Mini-game: second action",
-  "minigame.ctdmod.alchemy_refining.gauge.tooltip": "Temperature: keep the marker in the green zone"
+  "minigame.ctdmod.alchemy_refining.gauge.tooltip": "Temperature: keep the marker in the green zone",
+  "item.ctdmod.discerning_lorgnette": "Discerning Lorgnette",
+  "insight.ctdmod.alchemy_cauldron.empty": "Empty",
+  "insight.ctdmod.alchemy_cauldron.add_ingredients": "Add ingredients",
+  "insight.ctdmod.alchemy_cauldron.no_recipe": "No complete recipe",
+  "insight.ctdmod.alchemy_cauldron.missing": "%s: missing %s",
+  "insight.ctdmod.alchemy_cauldron.count": "%s × %s",
+  "insight.ctdmod.alchemy_cauldron.no_flame": "No flame under the cauldron",
+  "insight.ctdmod.alchemy_cauldron.flame_too_weak": "Flame too weak (rank %s required)",
+  "insight.ctdmod.alchemy_cauldron.ready": "Ready: %s",
+  "insight.ctdmod.alchemy_cauldron.refine": "Right-click with an empty hand to refine",
+  "insight.ctdmod.alchemy_cauldron.refining": "Refining: %s%%",
+  "insight.ctdmod.alchemy_cauldron.output": "Result: %s",
+  "insight.ctdmod.alchemy_cauldron.collect": "Sneak + right-click to collect",
+  "insight.ctdmod.alchemy_cauldron.rank": "Recipe rank: %s",
+  "insight.ctdmod.alchemy_cauldron.flame": "Flame: %s (rank %s max)",
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flame: none"
 }

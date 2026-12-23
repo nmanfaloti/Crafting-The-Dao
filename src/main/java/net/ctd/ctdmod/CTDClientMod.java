@@ -3,6 +3,7 @@ package net.ctd.ctdmod;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
@@ -51,6 +52,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(this::registerKeyMappings);
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
+        container.getEventBus().addListener(InsightOverlay::register);
         NeoForge.EVENT_BUS.register(this);
     }
 

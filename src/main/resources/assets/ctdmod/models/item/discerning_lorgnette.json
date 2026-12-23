@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ctdmod:item/discerning_lorgnette/held"
+  },
+  "perspectives": {
+    "head": {
+      "parent": "ctdmod:item/discerning_lorgnette/worn"
+    }
+  }
+}

@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #MINIGAME_TYPES}: kinds of mini-games (code, synced to clients);</li>
  * <li>{@link #COMPLETION_EFFECTS}: effects played at the end of a craft (code, synced);</li>
  * <li>{@link #ALCHEMY_FLAME}: flames that can heat an alchemy cauldron (datapack JSON in
- * {@code data/<namespace>/ctdmod/alchemy_flame/}).</li>
+ * {@code data/<namespace>/ctdmod/alchemy_flame/}, synced).</li>
  * </ul>
  */
 public final class CTDRegistries {
@@ -49,8 +49,8 @@ public final class CTDRegistries {
         event.register(COMPLETION_EFFECTS);
     }
 
-    /** Flames are only needed by the server, so they are not sent to clients. */
+    /** Flames are also sent to clients, which show the flame under a cauldron (insight tooltip). */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
-        event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC);
+        event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
     }
 }

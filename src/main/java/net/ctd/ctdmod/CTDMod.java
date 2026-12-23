@@ -1,6 +1,7 @@
 package net.ctd.ctdmod;
 
 import net.ctd.ctdmod.network.CTDNetwork;
+import net.ctd.ctdmod.insight.InsightSources;
 
 
 import net.ctd.ctdmod.core.MainCreativeTab;
@@ -84,6 +85,7 @@ public class CTDMod {
         }
         LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.get());
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+        event.enqueueWork(InsightSources::registerDefaults);
     }
 
     /**

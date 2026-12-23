@@ -13,6 +13,9 @@ import net.ctd.ctdmod.blockentity.component.WorkstationInventory;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.items.GradedItemStack;
+import net.ctd.ctdmod.insight.InsightContext;
+import net.ctd.ctdmod.insight.InsightProvider;
+import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.minigame.MiniGameEndReason;
 import net.ctd.ctdmod.minigame.MiniGameHost;
@@ -49,7 +52,8 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * result into a graded pill, sludge or an explosion. Sneak + right-click takes items back.
  */
 public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, AlchemyRecipe>
-        implements CTDInventoryBlock<ItemStack, WorkstationInventory>, MiniGameHost, DroppedItemIntake.Receiver {
+        implements CTDInventoryBlock<ItemStack, WorkstationInventory>, MiniGameHost, DroppedItemIntake.Receiver,
+        InsightProvider {
     public static final int INPUT_SLOTS = 9;
     /** Players farther than this (squared distance) from the cauldron stop refining. */
     private static final double MAX_REFINING_DISTANCE_SQR = 8 * 8;
@@ -327,6 +331,13 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     @Override
     public WorkstationInventory getInventory() {
         return inventory;
+    }
+
+    // INSIGHT
+
+    @Override
+    public void addInsight(InsightTooltip tooltip, InsightContext context) {
+        AlchemyCauldronInsight.fill(this, tooltip, context);
     }
 
     // NBT AND SYNC

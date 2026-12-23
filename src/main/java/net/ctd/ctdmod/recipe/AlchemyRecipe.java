@@ -129,30 +129,9 @@ public record AlchemyRecipe(
     public int[] computeConsumption(AlchemyInput input) {
         int slots = input.size();
         int[] owner = new int[slots];
-        Arrays.fill(owner, -1);
-        int[] available = new int[ingredients.size()];
-        boolean anyItem = false;
-
-        // Assign every stack to the first ingredient it matches
-        for (int slot = 0; slot < slots; slot++) {
-            ItemStack stack = input.getItem(slot);
-            if (stack.isEmpty()) {
-                continue;
-            }
-            anyItem = true;
-            for (int i = 0; i < ingredients.size(); i++) {
-                if (ingredients.get(i).ingredient().test(stack)) {
-                    owner[slot] = i;
-                    available[i] += stack.getCount();
-                    break;
-                }
-            }
-            if (owner[slot] == -1) {
-                return null; // An item that is not part of the recipe
-            }
-        }
-        if (!anyItem) {
-            return null;
+        int[] available = assignToIngredients(input, owner);
+        if (available == null || Arrays.stream(owner).allMatch(i -> i == -1)) {
+            return null; // A foreign item, or no item at all
         }
 
         int[] remaining = new int[ingredients.size()];
@@ -173,6 +152,54 @@ public record AlchemyRecipe(
             }
         }
         return consumption;
+    }
+
+    /**
+     * How many of each ingredient are still missing, for players who are filling the cauldron.
+     *
+     * @return the missing count per ingredient (0 when there are enough), or {@code null} if the
+     * input holds an item that is not part of this recipe
+     */
+    @Nullable
+    public int[] computeMissing(AlchemyInput input) {
+        int[] available = assignToIngredients(input, new int[input.size()]);
+        if (available == null) {
+            return null;
+        }
+        int[] missing = new int[ingredients.size()];
+        for (int i = 0; i < ingredients.size(); i++) {
+            missing[i] = Math.max(0, ingredients.get(i).count() - available[i]);
+        }
+        return missing;
+    }
+
+    /**
+     * Assigns every stack to the first ingredient it matches.
+     *
+     * @param owner filled with the ingredient index of each slot, -1 for empty slots
+     * @return the item count available per ingredient, or {@code null} if a stack matches no ingredient
+     */
+    @Nullable
+    private int[] assignToIngredients(AlchemyInput input, int[] owner) {
+        Arrays.fill(owner, -1);
+        int[] available = new int[ingredients.size()];
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack stack = input.getItem(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            for (int i = 0; i < ingredients.size(); i++) {
+                if (ingredients.get(i).ingredient().test(stack)) {
+                    owner[slot] = i;
+                    available[i] += stack.getCount();
+                    break;
+                }
+            }
+            if (owner[slot] == -1) {
+                return null;
+            }
+        }
+        return available;
     }
 
     // RESULT
