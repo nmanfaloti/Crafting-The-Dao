@@ -2,33 +2,30 @@ package net.ctd.ctdmod.blockentity.entity.alchemy;
 
 import javax.annotation.Nullable;
 
-
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
-import net.ctd.ctdmod.core.definition.CTDRecipes;
-import net.ctd.ctdmod.customrecipe.AlchemyRecipe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 
 public class AlchemyCauldron extends BaseEntityBlock {
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
@@ -63,37 +60,83 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        // Check if the block remplaced is the same as the new block, if not drop the inventory
+        // Drop the contents unless the block is only changing state
         if (state.getBlock() != newState.getBlock()) {
             if (level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity) {
-                AlchemyCauldronEntity.drops(blockEntity);
+                blockEntity.dropContents();
                 level.updateNeighbourForOutputSignal(pos, this);
             }
-        }   
+        }
         super.onRemove(state, level, pos, newState, isMoving);
     }
-    
 
+    // INTERACTION (the server is authoritative; the client only swings the arm)
+
+    /** Right-click with an item: put the held stack in. */
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
-            InteractionHand hand, BlockHitResult hitResult) {
-        if (level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity) {
-            if (!stack.isEmpty()) {
-                blockEntity.addObject(stack, player);
-            } else {
-                blockEntity.removeObject(blockEntity.getLastNonEmptySlot(), player);
-            }
-            return ItemInteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (stack.isEmpty()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        return ItemInteractionResult.FAIL;
+        if (!(level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide()) {
+            blockEntity.addObject(stack, player);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /*
-     * Set the ticker for the block entity 
+    /** Right-click with an empty hand: take the output, or the last input. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        if (!(level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity)) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            blockEntity.takeOutputOrLastInput(player);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    // DROPPED ITEMS
+
+    /**
+     * Called each time an entity lands on (or rests on) this block. Item entities lying on the
+     * cauldron are pulled in; nothing runs while no item is there.
      */
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, CTDBlockEntities.ALCHEMY_CAULDRON.get(), 
-            (lvl, pos, st, be) -> be.tick());
+    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+        super.updateEntityAfterFallOn(level, entity);
+        if (!(entity instanceof ItemEntity item) || entity.level().isClientSide()) {
+            return;
+        }
+        // The item rests on the top of the cauldron, which is inside the cauldron's block space
+        BlockPos pos = entity.blockPosition();
+        if (level.getBlockState(pos).is(this) && level.getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron) {
+            cauldron.absorb(item);
+        }
     }
-}   
+
+    // COMPARATOR
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity
+                ? blockEntity.getComparatorSignal()
+                : 0;
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return createTickerHelper(type, CTDBlockEntities.ALCHEMY_CAULDRON.get(),
+                (lvl, pos, st, be) -> be.tick());
+    }
+}

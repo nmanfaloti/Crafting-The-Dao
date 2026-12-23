@@ -1,46 +1,73 @@
 package net.ctd.ctdmod.blockentity;
 
-import java.lang.reflect.ParameterizedType;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.api.CTDSyncedBlockEntity;
-import net.ctd.ctdmod.core.definition.CTDRecipes;
-import net.ctd.ctdmod.customrecipe.CTDBaseRecipe;
+import net.ctd.ctdmod.recipe.CTDTimedRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/*
+/**
+ * Base class for blocks that run a timed recipe from the vanilla {@link net.minecraft.world.item.crafting.RecipeManager}.
+ * <p>
+ * Subclasses provide the recipe input and perform the craft; this class finds the recipe, counts the
+ * ticks, saves the state and syncs it to clients (who run the same timer to animate).
+ *
+ * @param <I> the recipe input built from the block's contents
+ * @param <R> the recipe class
  */
-public abstract class CTDCraftingBlockEntity<R extends CTDBaseRecipe> extends BlockEntity implements CTDSyncedBlockEntity {
-    protected R currentRecipe = null; // The recipe currently being crafted, null if no crafting in progress
-    protected int craftProgress = 0; // Progress of the current crafting operation, in ticks
+public abstract class CTDCraftingBlockEntity<I extends RecipeInput, R extends CTDTimedRecipe<I>>
+        extends BlockEntity implements CTDSyncedBlockEntity {
+    private static final String TAG_CRAFT_PROGRESS = "CraftProgress";
+    private static final String TAG_CURRENT_RECIPE = "CurrentRecipe";
 
-    private final Class<R> recipeClass; // The class of the recipes this block entity can craft, used for recipe lookup
-    @SuppressWarnings("unchecked")
-    public CTDCraftingBlockEntity(BlockEntityType<? extends CTDCraftingBlockEntity<?>> type, BlockPos pos, BlockState state) {
+    private final Supplier<RecipeType<R>> recipeType;
+
+    @Nullable
+    private RecipeHolder<R> currentRecipe = null;
+    /** Recipe id read from NBT, resolved once the level (and its RecipeManager) is available. */
+    @Nullable
+    private ResourceLocation pendingRecipeId = null;
+    protected int craftProgress = 0;
+
+    protected CTDCraftingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
+            Supplier<RecipeType<R>> recipeType) {
         super(type, pos, state);
-
-        // Use reflection to determine the actual class of the recipe type parameter
-        // this allows us to use the same base class for different recipe types without having to hardcode the class in each subclass
-        
-        this.recipeClass = (Class<R>) ((ParameterizedType) getClass()
-                .getGenericSuperclass()).getActualTypeArguments()[0];
+        this.recipeType = recipeType;
     }
 
-    // Crafting logic
+    /** Builds the recipe input from the current contents. */
+    protected abstract I createRecipeInput();
+
+    /**
+     * Called on the server when the craft time is reached and the recipe still matches.
+     * Must consume the ingredients and produce the result.
+     */
+    protected abstract void performCraft(RecipeHolder<R> recipe);
+
+    /** Called every tick by the block's ticker, on both sides. */
+    public abstract void tick();
+
+    // RECIPE STATE
 
     public boolean isCrafting() {
-        return currentRecipe != null;
+        return getCurrentRecipe() != null;
     }
 
     @Nullable
-    public R getCurrentRecipe() {
+    public RecipeHolder<R> getCurrentRecipe() {
+        resolvePendingRecipe();
         return currentRecipe;
     }
 
@@ -50,67 +77,98 @@ public abstract class CTDCraftingBlockEntity<R extends CTDBaseRecipe> extends Bl
 
     public void resetCrafting() {
         currentRecipe = null;
+        pendingRecipeId = null;
         craftProgress = 0;
     }
 
-    /*
-     * Called when the craft progress has reached the required time. 
-     * Should perform the crafting operation (consume ingredients, produce result, etc.) and reset the crafting state.
+    /**
+     * Looks up the recipe matching the current contents. Call it on the server whenever the contents change.
+     * Progress is kept if the same recipe still matches.
      */
-    protected abstract void performCraft(R recipe);
+    public void updateRecipe() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        RecipeHolder<R> found = level.getRecipeManager()
+                .getRecipeFor(recipeType.get(), createRecipeInput(), level)
+                .orElse(null);
+        RecipeHolder<R> current = getCurrentRecipe();
+
+        if (found == null && current == null) {
+            return;
+        }
+        if (found != null && current != null && found.id().equals(current.id())) {
+            return;
+        }
+        currentRecipe = found;
+        craftProgress = 0;
+        setChanged();
+    }
 
     // TICK LOGIC
 
-    public void tickCrafting() {
-        if (currentRecipe == null) {
+    protected void tickCrafting() {
+        RecipeHolder<R> recipe = getCurrentRecipe();
+        if (recipe == null) {
             return;
         }
         craftProgress++;
 
-        if (!level.isClientSide() && craftProgress >= currentRecipe.craftTime) {
-            performCraft(currentRecipe);
-            currentRecipe = null;
-            craftProgress = 0;
+        if (!level.isClientSide() && craftProgress >= recipe.value().craftTime()) {
+            if (recipe.value().matches(createRecipeInput(), level)) {
+                performCraft(recipe);
+            }
+            resetCrafting();
+            updateRecipe(); // Chain the next craft if enough ingredients are left
             setChanged();
         }
     }
-    
-    // Abstract tick method to be implemented by subclasses, called every tick to update the crafting state.
-    public abstract void tick(); 
 
-    // NBT data saving/loading
+    @SuppressWarnings("unchecked")
+    private void resolvePendingRecipe() {
+        if (pendingRecipeId == null || level == null) {
+            return;
+        }
+        RecipeType<R> type = recipeType.get();
+        currentRecipe = level.getRecipeManager().byKey(pendingRecipeId)
+                .filter(holder -> holder.value().getType() == type)
+                .map(holder -> (RecipeHolder<R>) holder)
+                .orElse(null);
+        if (currentRecipe == null) {
+            craftProgress = 0; // The recipe was removed or renamed by a datapack
+        }
+        pendingRecipeId = null;
+    }
 
-    private static final String TAG_CRAFT_PROGRESS = "CraftProgress";
-    private static final String TAG_CURRENT_RECIPE = "CurrentRecipe";
+    // NBT
 
-    /*
-    * Save the inventory to NBT when the block entity is saved.
-    */
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putInt(TAG_CRAFT_PROGRESS, craftProgress);
-        if (currentRecipe != null) {
-            tag.putString(TAG_CURRENT_RECIPE, currentRecipe.name);
-        }
+        writeCraftingState(tag);
     }
 
-    /*
-     * Load the inventory from NBT when the block entity is loaded.
-     */
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         craftProgress = tag.getInt(TAG_CRAFT_PROGRESS);
-        if (tag.contains(TAG_CURRENT_RECIPE)) {
-            currentRecipe = CTDRecipes.getRecipeByName(recipeClass, tag.getString(TAG_CURRENT_RECIPE));
-        } else {
-            currentRecipe = null;
+        currentRecipe = null;
+        pendingRecipeId = tag.contains(TAG_CURRENT_RECIPE)
+                ? ResourceLocation.tryParse(tag.getString(TAG_CURRENT_RECIPE))
+                : null;
+    }
+
+    private void writeCraftingState(CompoundTag tag) {
+        tag.putInt(TAG_CRAFT_PROGRESS, craftProgress);
+        ResourceLocation id = currentRecipe != null ? currentRecipe.id() : pendingRecipeId;
+        if (id != null) {
+            tag.putString(TAG_CURRENT_RECIPE, id.toString());
         }
     }
 
-    // Sync logic
+    // SYNC
 
+    /** Saves and sends the new state to the players tracking this block. */
     @Override
     public void setChanged() {
         super.setChanged();
@@ -119,27 +177,17 @@ public abstract class CTDCraftingBlockEntity<R extends CTDBaseRecipe> extends Bl
         }
     }
 
-    @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        loadAdditional(tag, registries);
-    }
-
-     /**
-     * Builds the part of the update tag that contains crafting data (CraftProgress, CurrentRecipe).
-     * Subclass should call this and merge into its own tag that also includes inventory, etc.
-     */
-    protected void addCraftingToUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt(TAG_CRAFT_PROGRESS, craftProgress);
-        if (currentRecipe != null) {
-            tag.putString(TAG_CURRENT_RECIPE, currentRecipe.name);
-        }
-    }
-
+    /** Subclasses add their own data (inventory, ...) to this tag. */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
-        addCraftingToUpdateTag(tag, registries);
+        writeCraftingState(tag);
         return tag;
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        loadAdditional(tag, registries);
     }
 
     @Override

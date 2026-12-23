@@ -1,13 +1,12 @@
 package net.ctd.ctdmod;
 
 
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldronRenderer;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDItems;
-import net.ctd.ctdmod.core.definition.CTDRecipes;
+import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 
 import org.slf4j.Logger;
 
@@ -15,17 +14,14 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
@@ -33,7 +29,8 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
  * Main mod class for Crafting The Dao (CTD).
  * <p>
  * Registers blocks and items via {@link CTDBlocks} and {@link CTDItems}, creative tabs via
- * {@link MainCreativeTab}, and subscribes to common setup and server lifecycle events.
+ * {@link MainCreativeTab}, recipe types via {@link CTDRecipeTypes}, and subscribes to common setup
+ * and server lifecycle events. Client-only registrations live in {@link CTDClientMod}.
  */
 @Mod(CTDMod.MODID)
 public class CTDMod {
@@ -44,20 +41,16 @@ public class CTDMod {
 
     public CTDMod(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(CTDMod::registerCapabilities);
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
         CTDBlockEntities.DR.register(modEventBus);
-
+        CTDRecipeTypes.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
-
-        // Register client-side event listeners only on the client distribution
-        if (FMLEnvironment.dist == Dist.CLIENT) {
-            modEventBus.addListener(CTDModClient::registerBER);
-        }
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -73,11 +66,15 @@ public class CTDMod {
         }
         LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.get());
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+    }
 
-        // Wait for neoforge to setup 
-        event.enqueueWork(() -> {
-            CTDRecipes.init();
-        });
+    /**
+     * Exposes block inventories to hoppers and to other mods' pipes and conduits
+     * (Ender IO, Mekanism, Pipez...), which all use {@link Capabilities.ItemHandler#BLOCK}.
+     */
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.ALCHEMY_CAULDRON.get(),
+                (cauldron, side) -> cauldron.getAutomationHandler());
     }
 
     /**
@@ -88,16 +85,5 @@ public class CTDMod {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("CTD Mod server starting");
-    }
-
-    public class CTDModClient {
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            // Client-side setup code here 
-        }
-
-        // Cette méthode sera appelée par le Mod Event Bus
-        public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
-        }
     }
 }

@@ -8,9 +8,12 @@ public class GradedItemStack {
     private final ItemStack stack;
     private int grade;
 
+    /**
+     * @param grade raw grade level, clamped to the {@link ItemGrade} range
+     */
     public GradedItemStack(ItemStack stack, int grade) {
         this.stack = stack;
-        this.grade = grade;
+        this.grade = ItemGrade.clamp(grade);
         updateComponent();
     }
 
@@ -22,8 +25,12 @@ public class GradedItemStack {
         return grade;
     }
 
+    public ItemGrade getItemGrade() {
+        return ItemGrade.fromLevel(grade);
+    }
+
     public void setGrade(int grade) {
-        this.grade = grade;
+        this.grade = ItemGrade.clamp(grade);
         updateComponent();
     }
 
@@ -31,12 +38,12 @@ public class GradedItemStack {
         stack.set(CTDDataComponents.GRADE.get(), grade);
     }
 
+    /** @return the raw grade level of the stack, or 0 if it has none */
     public static int getGradeFromStack(ItemStack stack) {
         return stack.getOrDefault(CTDDataComponents.GRADE.get(), 0);
     }
 
     public static GradedItemStack createFromStack(ItemStack stack, int grade) {
-        GradedItemStack gradedStack = new GradedItemStack(stack, grade);
-        return gradedStack;
+        return new GradedItemStack(stack, grade);
     }
 }

@@ -27,6 +27,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
@@ -50,7 +51,10 @@ public class CTDBlocks {
     public static final BlockDefinition<AlchemyCauldron> ALCHEMY_CAULDRON = block(
             "alchemy_cauldron",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "alchemy_cauldron"),
-            props -> new AlchemyCauldron(props.noOcclusion().mapColor(MapColor.STONE)),
+            // Same hardness as the vanilla cauldron; needs a stone pickaxe or better to drop
+            // (see the mineable/pickaxe and needs_stone_tool tags and the loot table)
+            props -> new AlchemyCauldron(props.noOcclusion().mapColor(MapColor.STONE)
+                    .strength(2.0f).requiresCorrectToolForDrops().sound(SoundType.STONE)),
             CTDCreativeTabIds.ALCHEMY
     );
 

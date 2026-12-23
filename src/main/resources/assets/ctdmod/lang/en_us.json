@@ -6,5 +6,12 @@
   "block.ctdmod.alchemy_cauldron": "Alchemy Cauldron",
 
   "creative_tab.ctd_tab": "CTD Mod",
-  "creative_tab.alchemy_tab" : "Alchemy - CTD Mod"
+  "creative_tab.alchemy_tab" : "Alchemy - CTD Mod",
+
+  "grade.ctdmod.mortal": "Mortal",
+  "grade.ctdmod.earthly": "Earthly",
+  "grade.ctdmod.heavenly": "Heavenly",
+  "grade.ctdmod.divine": "Divine",
+  "tooltip.ctdmod.grade": "Grade: %s",
+  "tooltip.ctdmod.grade.hint": "Press SHIFT to see grade"
 }
