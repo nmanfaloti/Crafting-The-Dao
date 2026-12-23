@@ -22,7 +22,7 @@ public final class GainQi {
     private GainQi() {
     }
 
-    /** Durée de méditation, en ticks et sans bonus, pour franchir un palier du royaume donné (1..20). */
+    /** Durée de méditation, en ticks et sans bonus, pour franchir un palier du royaume donné (1..14). */
     public static double ticksParPalier(int royaume) {
         return CultivationSettings.MEDITATION_TICKS_PER_PALIER
             * Math.pow(CultivationSettings.MEDITATION_TIME_GROWTH_PER_TIER, royaume - 1);
