@@ -31,11 +31,12 @@ public final class FusionOrder {
         private static final Step UNKNOWN = new Step(ItemStack.EMPTY, false);
     }
 
-    /** The ingredients in the order of the recipe, with their counts. */
+    /** The ingredients in the order of the recipe; the same item may come several times. */
     private final List<ItemStack> order;
-    /** Which ingredient floats at each place. */
-    private final List<Integer> places = new ArrayList<>();
-    /** Ingredients already sent back, in the order it was done. */
+    /** What floats at each place at first. */
+    private final List<ItemStack> places;
+    private final Set<Integer> emptied = new HashSet<>();
+    /** Steps of the order already done, in the order it happened. */
     private final List<Integer> history = new ArrayList<>();
     /** What happened since the host last looked. */
     private final Deque<Pick> news = new ArrayDeque<>();
@@ -43,15 +44,13 @@ public final class FusionOrder {
 
     public FusionOrder(List<ItemStack> order) {
         this.order = order.stream().map(ItemStack::copy).toList();
-        for (int i = 0; i < order.size(); i++) {
-            places.add(i);
-        }
+        this.places = new ArrayList<>(this.order);
         Collections.shuffle(places, new Random());
     }
 
-    /** With a single ingredient there is no order to follow. */
+    /** With a single ingredient, however many of it, there is no order to follow. */
     public boolean isNeeded() {
-        return order.size() > 1;
+        return order.stream().anyMatch(stack -> !isSame(stack, order.getFirst()));
     }
 
     public boolean isComplete() {
@@ -64,16 +63,18 @@ public final class FusionOrder {
 
     /** Sends back the ingredient floating at a place; nothing happens if there is none (any more). */
     public void pick(int place) {
-        if (place < 0 || place >= places.size() || history.contains(places.get(place))) {
+        if (place < 0 || place >= places.size() || !emptied.add(place)) {
             return;
         }
-        int ingredient = places.get(place);
-        boolean right = ingredient == next();
+        ItemStack stack = places.get(place);
+        int next = nextStep(null);
+        // Two of the same item are worth each other, whichever floats where
+        boolean right = isSame(order.get(next), stack);
         if (!right) {
             mistakes++;
         }
-        history.add(ingredient);
-        news.add(new Pick(order.get(ingredient), right));
+        history.add(right ? next : nextStep(stack));
+        news.add(new Pick(stack, right));
     }
 
     /** The next pick the host has not seen yet, or {@code null}. */
@@ -86,8 +87,8 @@ public final class FusionOrder {
     public List<Floating> floating() {
         List<Floating> floating = new ArrayList<>();
         for (int place = 0; place < places.size(); place++) {
-            if (!history.contains(places.get(place))) {
-                floating.add(new Floating(place, order.get(places.get(place))));
+            if (!emptied.contains(place)) {
+                floating.add(new Floating(place, places.get(place)));
             }
         }
         return floating;
@@ -117,14 +118,17 @@ public final class FusionOrder {
         return steps;
     }
 
-    /** The first ingredient of the recipe not sent back yet, or -1. */
-    private int next() {
-        Set<Integer> done = new HashSet<>(history);
+    /** The first step not done yet, among those that ask for {@code stack} if it is given. */
+    private int nextStep(@Nullable ItemStack stack) {
         for (int i = 0; i < order.size(); i++) {
-            if (!done.contains(i)) {
+            if (!history.contains(i) && (stack == null || isSame(order.get(i), stack))) {
                 return i;
             }
         }
-        return -1;
+        throw new IllegalStateException("Nothing left to add");
+    }
+
+    private static boolean isSame(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameComponents(a, b);
     }
 }

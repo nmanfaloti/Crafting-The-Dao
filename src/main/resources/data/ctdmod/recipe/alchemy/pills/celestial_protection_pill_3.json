@@ -3,6 +3,12 @@
   "ingredients": [
     {
       "ingredient": {
+        "item": "minecraft:prismarine_crystals"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
         "item": "minecraft:diamond"
       },
       "count": 1
@@ -11,7 +17,7 @@
       "ingredient": {
         "item": "minecraft:prismarine_crystals"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {

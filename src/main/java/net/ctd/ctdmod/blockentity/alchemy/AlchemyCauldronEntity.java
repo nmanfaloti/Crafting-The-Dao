@@ -80,6 +80,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         implements CTDInventoryBlock<ItemStack, WorkstationInventory>, MiniGameHost, DroppedItemIntake.Receiver,
         InsightProvider, MultiblockController {
     public static final int INPUT_SLOTS = 9;
+    /** Most things that can float over the pot during the Fusion. */
+    public static final int MAX_FLOATING = 9;
     /** Players farther than this (squared distance) from the cauldron stop refining. */
     private static final double MAX_REFINING_DISTANCE_SQR = 8 * 8;
     /** Ticks between two progress updates sent to the players watching the cauldron. */
@@ -226,7 +228,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         RefiningGame game = new RefiningGame(new RefiningSetup(recipe.value().refining(), recipe.value().craftTime(),
                 recipe.value().rank(), flame.get().value(), tier().greenZoneBonus(), worldPosition,
-                recipe.value().stacksInOrder(createRecipeInput()),
+                recipe.value().fusionOrder(createRecipeInput(), MAX_FLOATING),
                 recipe.value().makesPills() ? Alchemists.of(player).maxPills() : 0,
                 viewer -> knowsRecipe(viewer, recipe.id())));
         refining = MiniGameManager.start(player, game, this);

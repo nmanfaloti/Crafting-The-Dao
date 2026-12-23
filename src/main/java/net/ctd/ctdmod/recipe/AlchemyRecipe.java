@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.recipe;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
  * Shapeless, timed alchemy recipe, loaded from {@code data/<namespace>/recipe/*.json} with
  * {@code "type": "ctdmod:alchemy"}.
  * <p>
+ * The same ingredient may come several times: apple, melon, apple.
  * The order of the ingredients is the one the Fusion asks for (see {@link net.ctd.ctdmod.alchemy.FusionOrder}).
  * Each ingredient needs <i>at least</i> its count, possibly spread over several slots; only that
  * count is consumed. Every non-empty slot must match one of the ingredients.
@@ -129,43 +131,39 @@ public record AlchemyRecipe(
      */
     @Nullable
     public int[] computeConsumption(AlchemyInput input) {
-        int slots = input.size();
-        int[] owner = new int[slots];
-        int[] available = assignToIngredients(input, owner);
-        if (available == null || Arrays.stream(owner).allMatch(i -> i == -1)) {
-            return null; // A foreign item, or no item at all
+        int[][] taken = shareOut(input);
+        if (taken == null || Arrays.stream(missing(taken)).anyMatch(count -> count > 0)) {
+            return null;
         }
-
-        int[] remaining = new int[ingredients.size()];
-        for (int i = 0; i < ingredients.size(); i++) {
-            remaining[i] = ingredients.get(i).count();
-            if (available[i] < remaining[i]) {
-                return null;
-            }
-        }
-
-        int[] consumption = new int[slots];
-        for (int slot = 0; slot < slots; slot++) {
-            int i = owner[slot];
-            if (i >= 0 && remaining[i] > 0) {
-                int take = Math.min(remaining[i], input.getItem(slot).getCount());
-                consumption[slot] = take;
-                remaining[i] -= take;
-            }
-        }
-        return consumption;
+        return Arrays.stream(taken).mapToInt(slot -> Arrays.stream(slot).sum()).toArray();
     }
 
-    /** What the input holds for each ingredient, in the order of the recipe and with the count it needs. */
-    public List<ItemStack> stacksInOrder(AlchemyInput input) {
-        return ingredients.stream().map(needed -> {
-            for (int slot = 0; slot < input.size(); slot++) {
-                if (needed.ingredient().test(input.getItem(slot))) {
-                    return input.getItem(slot).copyWithCount(needed.count());
+    /**
+     * What the Fusion puts back, in the order of the recipe: one item at a time, so that an ingredient needed twice
+     * comes twice, or by whole ingredients for a recipe too big for that.
+     *
+     * @param most how many things the Fusion can show
+     */
+    public List<ItemStack> fusionOrder(AlchemyInput input, int most) {
+        int[][] taken = shareOut(input);
+        if (taken == null) {
+            return List.of();
+        }
+        boolean oneByOne = ingredients.stream().mapToInt(SizedIngredient::count).sum() <= most;
+        List<ItemStack> order = new ArrayList<>();
+        for (int i = 0; i < ingredients.size(); i++) {
+            for (int slot = 0; slot < taken.length; slot++) {
+                if (oneByOne) {
+                    for (int n = 0; n < taken[slot][i]; n++) {
+                        order.add(input.getItem(slot).copyWithCount(1));
+                    }
+                } else if (taken[slot][i] > 0) {
+                    order.add(input.getItem(slot).copyWithCount(ingredients.get(i).count()));
+                    break;
                 }
             }
-            return ItemStack.EMPTY;
-        }).filter(stack -> !stack.isEmpty()).toList();
+        }
+        return order;
     }
 
     /** Whether it makes pills: only those are drawn at the Opening, and can come out by two or three. */
@@ -181,44 +179,49 @@ public record AlchemyRecipe(
      */
     @Nullable
     public int[] computeMissing(AlchemyInput input) {
-        int[] available = assignToIngredients(input, new int[input.size()]);
-        if (available == null) {
-            return null;
-        }
+        int[][] taken = shareOut(input);
+        return taken == null ? null : missing(taken);
+    }
+
+    private int[] missing(int[][] taken) {
         int[] missing = new int[ingredients.size()];
-        for (int i = 0; i < ingredients.size(); i++) {
-            missing[i] = Math.max(0, ingredients.get(i).count() - available[i]);
+        for (int i = 0; i < missing.length; i++) {
+            int ingredient = i;
+            missing[i] = ingredients.get(i).count() - Arrays.stream(taken).mapToInt(slot -> slot[ingredient]).sum();
         }
         return missing;
     }
 
     /**
-     * Assigns every stack to the first ingredient it matches.
+     * Shares the stacks out between the ingredients, each taking no more than its count. The same item may serve
+     * several ingredients: a recipe can ask for it again later in its order.
      *
-     * @param owner filled with the ingredient index of each slot, -1 for empty slots
-     * @return the item count available per ingredient, or {@code null} if a stack matches no ingredient
+     * @return the amount taken by {@code [slot][ingredient]}, or {@code null} if a stack matches no ingredient
      */
     @Nullable
-    private int[] assignToIngredients(AlchemyInput input, int[] owner) {
-        Arrays.fill(owner, -1);
-        int[] available = new int[ingredients.size()];
+    private int[][] shareOut(AlchemyInput input) {
+        int[][] taken = new int[input.size()][ingredients.size()];
+        int[] needed = ingredients.stream().mapToInt(SizedIngredient::count).toArray();
         for (int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
             if (stack.isEmpty()) {
                 continue;
             }
-            for (int i = 0; i < ingredients.size(); i++) {
+            int left = stack.getCount();
+            boolean known = false;
+            for (int i = 0; i < needed.length; i++) {
                 if (ingredients.get(i).ingredient().test(stack)) {
-                    owner[slot] = i;
-                    available[i] += stack.getCount();
-                    break;
+                    known = true;
+                    taken[slot][i] = Math.min(left, needed[i]);
+                    left -= taken[slot][i];
+                    needed[i] -= taken[slot][i];
                 }
             }
-            if (owner[slot] == -1) {
+            if (!known) {
                 return null;
             }
         }
-        return available;
+        return taken;
     }
 
     // RESULT

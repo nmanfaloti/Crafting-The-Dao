@@ -41,6 +41,7 @@ Avant le chantier 1 : une branche séparée corrige les problèmes déjà signal
 Précisions prises en codant (2026-12-23) :
 - On dépose tous les ingrédients avant de commencer, comme avant : c'est ainsi que le chaudron reconnaît la recette.
 - **Fusion** (revue le même jour, remplace « clic droit avec l'ingrédient en main ») : à la fin de l'Extraction le couvercle s'ouvre, les ingrédients sortent du pot et **flottent en cercle au-dessus**, mélangés. On vise et on clique dessus, dans l'ordre de la liste `ingredients` de la recette ; ils retombent dans le pot. Rien ne passe par l'inventaire.
+- Chaque unité flotte séparément, et un même ingrédient peut revenir dans l'ordre (pomme, pastèque, pomme) : il suffit de le répéter dans la liste `ingredients`. Deux exemplaires du même objet se valent, peu importe lequel on clique. Au-delà de 9 unités, les ingrédients flottent par paquets.
 - Pendant la Fusion, l'écran laisse la place à un panneau : on joue dans le monde. Le feu se repose (ni progrès, ni perte de maîtrise, ni limite de temps). Accroupi + clic droit sur le chaudron : abandonner, sans rien perdre.
 - Une erreur par ingrédient envoyé avant son tour ; il retombe quand même dans le pot. Le chaudron refuse tout autre objet pendant le raffinage.
 - Une recette d'un seul ingrédient saute la Fusion ; une recette qui ne fait pas de pilule, ou un raffinage raté, saute l'Ouverture.

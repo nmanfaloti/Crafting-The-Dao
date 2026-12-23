@@ -2,7 +2,10 @@ package net.ctd.ctdmod.blockentity.alchemy;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
@@ -23,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
@@ -182,21 +186,20 @@ public final class AlchemyCauldronInsight {
                 .toList();
     }
 
-    /** "1 × Gold Ingot, 2 × Redstone". */
+    /** "1 × Gold Ingot, 2 × Redstone"; an ingredient that comes several times in the recipe is counted once. */
     private static Component missingList(Candidate candidate) {
-        MutableComponent list = Component.empty();
-        boolean first = true;
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        Map<String, Component> names = new HashMap<>();
         for (int i = 0; i < candidate.missing().length; i++) {
-            if (candidate.missing()[i] <= 0) {
-                continue;
+            if (candidate.missing()[i] > 0) {
+                Component name = ingredientName(candidate.recipe().ingredients().get(i).ingredient());
+                counts.merge(name.getString(), candidate.missing()[i], Integer::sum);
+                names.put(name.getString(), name);
             }
-            if (!first) {
-                list.append(", ");
-            }
-            list.append(Component.translatable(KEY + "count", candidate.missing()[i],
-                    ingredientName(candidate.recipe().ingredients().get(i).ingredient())));
-            first = false;
         }
+        MutableComponent list = Component.empty();
+        counts.forEach((key, count) -> list.append(list.getSiblings().isEmpty() ? "" : ", ")
+                .append(Component.translatable(KEY + "count", count, names.get(key))));
         return list;
     }
 
@@ -204,7 +207,10 @@ public final class AlchemyCauldronInsight {
     private static Component order(AlchemyRecipe recipe) {
         MutableComponent list = Component.empty();
         for (int i = 0; i < recipe.ingredients().size(); i++) {
-            list.append(i > 0 ? " > " : "").append(ingredientName(recipe.ingredients().get(i).ingredient()));
+            SizedIngredient step = recipe.ingredients().get(i);
+            Component name = ingredientName(step.ingredient());
+            list.append(i > 0 ? " > " : "")
+                    .append(step.count() > 1 ? Component.translatable(KEY + "count", step.count(), name) : name);
         }
         return list;
     }

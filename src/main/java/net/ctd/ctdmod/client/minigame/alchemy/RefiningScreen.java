@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.minigame.alchemy;
 import java.util.List;
 import java.util.Optional;
 
+import net.ctd.ctdmod.alchemy.FusionOrder.Floating;
 import net.ctd.ctdmod.alchemy.OpeningGesture;
 import net.ctd.ctdmod.alchemy.RefiningGame.OpeningView;
 import net.ctd.ctdmod.alchemy.RefiningGame.Stage;
@@ -50,9 +51,20 @@ public class RefiningScreen extends MiniGameScreen<State> {
     /** Sends back the ingredient the player aims at. */
     @Override
     protected boolean onWorldClick() {
-        Optional<Integer> aimed = FusionCircle.aimed(state().fusion().pos(), 1f);
-        aimed.ifPresent(place -> sendInput(MiniGameInput.choose(place)));
+        Optional<Floating> aimed = aimedIngredient();
+        aimed.ifPresent(item -> sendInput(MiniGameInput.choose(item.place())));
         return aimed.isPresent();
+    }
+
+    private Optional<Floating> aimedIngredient() {
+        return state().stage() == Stage.FUSION ? FusionCircle.aimed(state().fusion().pos(), 1f) : Optional.empty();
+    }
+
+    /** "Apple", or "2 × Apple". */
+    private Component aimedName() {
+        return aimedIngredient().map(Floating::stack).map(stack -> stack.getCount() == 1 ? stack.getHoverName()
+                : Component.translatable("insight.ctdmod.alchemy_cauldron.count", stack.getCount(), stack.getHoverName()))
+                .orElse(Component.empty());
     }
 
     @Override
@@ -66,6 +78,11 @@ public class RefiningScreen extends MiniGameScreen<State> {
                 openingPart().visibleWhen(() -> state().stage() == Stage.OPENING),
                 UiLabel.of(this::masteryText)),
                 RefiningScreen::besideCauldron);
+        add(UiLabel.of(this::aimedName).color(UiTheme.TEXT_TITLE), RefiningScreen::underCrosshair);
+    }
+
+    private static void underCrosshair(UiElement label, int screenWidth, int screenHeight) {
+        label.setPosition((screenWidth - label.width()) / 2, screenHeight / 2 + 12);
     }
 
     /** On the right, half way up, but above the messages shown over the hotbar. */
@@ -103,7 +120,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
     /** Fusion: the ingredients in order (or "?"), and what was added so far. */
     private UiElement fusionPart() {
         UiContainer steps = UiContainer.row(4);
-        for (int i = 0; i < AlchemyCauldronEntity.INPUT_SLOTS; i++) {
+        for (int i = 0; i < AlchemyCauldronEntity.MAX_FLOATING; i++) {
             int index = i;
             steps.add(new UiFusionStep(() -> state().fusion().steps().get(index))
                     .visibleWhen(() -> index < state().fusion().steps().size()));

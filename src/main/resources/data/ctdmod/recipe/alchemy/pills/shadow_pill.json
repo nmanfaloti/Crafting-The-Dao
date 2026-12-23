@@ -5,11 +5,17 @@
       "ingredient": {
         "item": "minecraft:ink_sac"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:fermented_spider_eye"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:ink_sac"
       },
       "count": 1
     }

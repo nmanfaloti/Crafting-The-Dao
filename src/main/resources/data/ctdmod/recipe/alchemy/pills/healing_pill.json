@@ -3,6 +3,12 @@
   "ingredients": [
     {
       "ingredient": {
+        "item": "minecraft:apple"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
         "item": "minecraft:glistering_melon_slice"
       },
       "count": 1
@@ -11,7 +17,7 @@
       "ingredient": {
         "item": "minecraft:apple"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {

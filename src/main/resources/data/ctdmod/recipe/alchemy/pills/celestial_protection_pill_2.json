@@ -5,13 +5,25 @@
       "ingredient": {
         "item": "minecraft:gold_ingot"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:amethyst_shard"
       },
-      "count": 2
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      },
+      "count": 1
     }
   ],
   "result": {

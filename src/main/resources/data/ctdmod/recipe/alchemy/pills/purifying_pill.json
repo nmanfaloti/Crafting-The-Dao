@@ -3,6 +3,12 @@
   "ingredients": [
     {
       "ingredient": {
+        "item": "minecraft:kelp"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
         "item": "minecraft:golden_carrot"
       },
       "count": 1
@@ -11,7 +17,7 @@
       "ingredient": {
         "item": "minecraft:kelp"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {
