@@ -1,10 +1,8 @@
 # Modèles 3D (Blender)
 
-Les **chaudrons** sont en pixels de Minecraft (16 par bloc) : `pixel_pots.py` les dessine couche par couche, et ne prend dans les
-modèles lisses que les pièces sculptées (dragons, pattes, phénix), découpées par `voxel.py`. Pour les refaire :
+Les **chaudrons** sont dans le style de Minecraft : corps en gros cubes de 2 pixels aux couleurs unies, pixels simples (16 par
+bloc) réservés aux détails. `pixel_pots.py` les dessine entièrement (rondes empilées, frises et sprites en lettres) :
 
-    blender -b -P tools/models3d/run.py -- bronze jade dragon bronze_cauldron_leg jade_cauldron_leg   # modèles lisses
-    (copier les .obj et .png obtenus dans build/models3d/cauldron et build/models3d/block)
     python tools/models3d/pixel_pots.py
     python tools/models3d/collision.py
 
