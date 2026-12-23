@@ -24,7 +24,7 @@ record RunePicture(RenderType ink, RenderType lit, float radius) {
     }
 
     void draw(PoseStack poseStack, MultiBufferSource buffers, RuneAnimation animation, float partialTick, int light) {
-        boolean glowing = animation.isGlowing(partialTick);
+        boolean glowing = animation.isGlowing();
         FormationVertices.addDisc(buffers.getBuffer(glowing ? lit : ink), poseStack.last(), radius,
                 animation.drawn(partialTick), 1, glowing ? LightTexture.FULL_BRIGHT : light);
     }

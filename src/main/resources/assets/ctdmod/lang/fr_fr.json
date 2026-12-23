@@ -50,6 +50,8 @@
   "item.ctdmod.formation_plan": "Plan de formation vierge",
   "item.ctdmod.formation_plan.of": "Plan de formation : %s",
   "formation.ctdmod.qi_gathering": "Accumulation de Qi",
+  "formation.ctdmod.celestial_shield": "Bouclier Céleste",
+  "message.ctdmod.formation.shield_broken": "Le Bouclier Céleste se brise : un de ses coins a disparu",
   "formation_level.ctdmod.novice": "Débutant",
   "formation_level.ctdmod.intermediate": "Intermédiaire",
   "formation_level.ctdmod.advanced": "Avancé",

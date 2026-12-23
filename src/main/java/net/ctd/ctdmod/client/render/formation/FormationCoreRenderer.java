@@ -14,7 +14,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Draws the glowing taiji and the ring of trigrams of a running formation, turning in opposite directions.
+ * Draws the glowing taiji and the ring of trigrams of a running formation, turning in opposite directions. Some
+ * formations show their great circle instead of the ring.
  * Sizes come from {@code art/formations/design.py}.
  */
 public class FormationCoreRenderer implements BlockEntityRenderer<FormationCoreEntity> {
@@ -35,6 +36,13 @@ public class FormationCoreRenderer implements BlockEntityRenderer<FormationCoreE
         float angle = 360f * (core.getLevel().getGameTime() % TURN_TICKS + partialTick) / TURN_TICKS;
         if (core.getBlockState().getValue(CTDMultiBlockControllerBlock.ACTIVE)) {
             drawFlat(TAIJI, TAIJI_SIZE, TAIJI_HEIGHT, angle, poseStack, buffers);
+        }
+        if (core.formationAnimation().look().circleWithFlags()) {
+            poseStack.pushPose();
+            poseStack.translate(0.5, RunePicture.HEIGHT, 0.5);
+            FormationDisplay.draw(core, core.formationAnimation(), partialTick, poseStack, buffers);
+            poseStack.popPose();
+            return;
         }
         float activation = core.activation(partialTick);
         if (activation > 0) {
@@ -62,9 +70,18 @@ public class FormationCoreRenderer implements BlockEntityRenderer<FormationCoreE
         FormationVertices.add(buffer, pose, u - 0.5f, 0, v - 0.5f, u, v, 1, LightTexture.FULL_BRIGHT);
     }
 
+    /** The great circle covers several chunks: it must not vanish with the chunk of the core. */
+    @Override
+    public boolean shouldRenderOffScreen(FormationCoreEntity core) {
+        return core.formationAnimation().look().circleWithFlags();
+    }
+
     /** The ring goes out of the block: without this it would vanish as soon as the core leaves the screen. */
     @Override
     public AABB getRenderBoundingBox(FormationCoreEntity core) {
+        if (core.formationAnimation().look().circleWithFlags()) {
+            return FormationDisplay.bounds(core, core.formationAnimation());
+        }
         double overhang = (RING_SIZE * FormationVertices.PIXEL - 1) / 2;
         return new AABB(core.getBlockPos()).inflate(overhang, 0, overhang);
     }

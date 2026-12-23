@@ -130,10 +130,10 @@ def band():
     p.save('circle_band', wrap=True)
 
 
-def lines():
-    """Glowing lines, one per quarter of the picture: white, jade, gold and faint jade."""
+def lines(name, kinds):
+    """Glowing lines, one per quarter of the picture. A kind is a colour, a width and a strength."""
     rows = []
-    for color, width, power in ((WHITE, 4, 1), (JADE, 3, 1), (GOLD, 3, 1), (JADE, 2, .5)):
+    for color, width, power in kinds:
         y = np.abs(np.arange(64) - 31.5)
         sharp = np.clip(width / 2 + .5 - y, 0, 1)
         glow = .6 * np.exp(-(y / 7) ** 2) + .25 * np.exp(-(y / 14) ** 2)
@@ -141,10 +141,10 @@ def lines():
         rgb = np.array(color) * (1 - .55 * sharp[:, None]) + 255 * .55 * sharp[:, None]
         rows.append(np.dstack([np.repeat(rgb[:, None], 16, 1), np.repeat(np.maximum(sharp, glow)[:, None], 16, 1)
                                * 255 * power]))
-    Image.fromarray(np.vstack(rows).clip(0, 255).astype(np.uint8)).save(f'{OUT}/circle_lines.png')
+    Image.fromarray(np.vstack(rows).clip(0, 255).astype(np.uint8)).save(f'{OUT}/{name}.png')
 
 
-def wisps():
+def wisps(name, color):
     """Light rising from the outer ring."""
     rng, w, h = np.random.default_rng(5), 1024, 128
     a = np.repeat(np.linspace(0, 1, h)[:, None] ** 5 * .45, w, 1)
@@ -153,15 +153,16 @@ def wisps():
         ray = np.linspace(0, 1, height) ** 1.6 * rng.uniform(.3, .85)
         columns = slice(x, x + rng.integers(1, 3))
         a[-height:, columns] = np.maximum(a[-height:, columns], ray[:, None])
-    Image.fromarray(np.dstack([np.full_like(a, c) for c in (150, 255, 222)] + [a * 255]).astype(np.uint8)).save(
-        f'{OUT}/circle_wisps.png')
+    Image.fromarray(np.dstack([np.full_like(a, c) for c in color] + [a * 255]).astype(np.uint8)).save(
+        f'{OUT}/{name}.png')
 
 
-os.makedirs(OUT, exist_ok=True)
-rune('rune_corner', '靈', .5, .8, False)
-rune('rune_center', '陣', .95, 1.3, True)
-trigrams()
-star()
-band()
-lines()
-wisps()
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    rune('rune_corner', '靈', .5, .8, False)
+    rune('rune_center', '陣', .95, 1.3, True)
+    trigrams()
+    star()
+    band()
+    lines('circle_lines', ((WHITE, 4, 1), (JADE, 3, 1), (GOLD, 3, 1), (JADE, 2, .5)))
+    wisps('circle_wisps', (150, 255, 222))

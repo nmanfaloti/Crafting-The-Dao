@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -7,6 +8,7 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -33,6 +35,10 @@ public final class FormationRunner implements ActiveFormation {
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
     private static final String TAG_RADIUS = "Radius";
+
+    // Block events of the centre, telling the clients what to show
+    public static final int EVENT_HIT = 2;
+    public static final int EVENT_SHATTER = 3;
 
     /** Ticks between two checks of the corners and the owner's level. */
     private static final int CHECK_INTERVAL = 20;
@@ -237,6 +243,12 @@ public final class FormationRunner implements ActiveFormation {
         return key == null ? null : level().registryAccess().registryOrThrow(CTDRegistries.FORMATION).get(key);
     }
 
+    /** How the formation of the plan looks. Also works on the client. */
+    public FormationLook look() {
+        Formation planned = plannedFormation();
+        return planned == null ? FormationLook.DEFAULT : planned.look();
+    }
+
     /** Name of the formation of the plan. Only call it when there is one. */
     public Component displayName() {
         return Formation.displayName(host.planKey());
@@ -289,12 +301,39 @@ public final class FormationRunner implements ActiveFormation {
     @Override
     public void onUsed() {
         long time = level().getGameTime();
-        ServerPlayer player = onlineOwner();
-        if (player == null || time < lastUse + CultivationSettings.MEDITATION_INTERVAL_TICKS) {
-            return;
+        if (time >= lastUse + CultivationSettings.MEDITATION_INTERVAL_TICKS) {
+            lastUse = time;
+            teachOwner(XP_PER_USE);
         }
-        lastUse = time;
-        FormationProgress.addXp(player, XP_PER_USE);
+    }
+
+    @Override
+    public void teachOwner(int xp) {
+        ServerPlayer player = onlineOwner();
+        if (player != null) {
+            FormationProgress.addXp(player, xp);
+        }
+    }
+
+    @Override
+    public void showHit() {
+        sendEvent(EVENT_HIT);
+        playSound(SoundEvents.AMETHYST_BLOCK_RESONATE);
+    }
+
+    @Override
+    public void shatter() {
+        List<BlockPos> corners = shape.corners().stream().filter(level()::isLoaded).toList();
+        deactivate();
+        if (!corners.isEmpty()) {
+            level().destroyBlock(Util.getRandom(corners, level().getRandom()), true);
+        }
+        sendEvent(EVENT_SHATTER);
+        playSound(SoundEvents.GLASS_BREAK);
+    }
+
+    private void sendEvent(int event) {
+        level().blockEvent(pos(), center.getBlockState().getBlock(), event, 0);
     }
 
     // LIFECYCLE, called by the block entity

@@ -4,13 +4,13 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
-import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.FormationHost;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.FormationSupport;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
@@ -40,8 +40,7 @@ public class FormationCenterRuneEntity extends BlockEntity implements FormationH
     @Nullable
     private ResourceKey<Formation> drawn;
     private final RuneAnimation animation = new RuneAnimation(DRAWING_TICKS);
-    /** Client only: radius of the last formation shown, still needed while its circle closes. */
-    private int circleRadius;
+    private final FormationAnimation formationAnimation = new FormationAnimation();
 
     public FormationCenterRuneEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), pos, state);
@@ -111,15 +110,25 @@ public class FormationCenterRuneEntity extends BlockEntity implements FormationH
 
     @Override
     public void clientTick() {
-        animation.tick(getBlockState().getValue(FormationRuneBlock.LIT));
-        if (runner.isActive()) {
-            circleRadius = runner.shape().radius();
+        formationAnimation.tick(runner);
+        animation.tick(formationAnimation.isVisible());
+        if (formationAnimation.isVisible()) {
+            holdCorners();
         }
     }
 
-    /** Distance from the centre to the corners of the circle to show, along each axis. */
-    public int circleRadius() {
-        return circleRadius;
+    /** The runes go out last, once the great circle is closed. */
+    private void holdCorners() {
+        for (BlockPos corner : new FormationShape(worldPosition, formationAnimation.radius()).corners()) {
+            if (level.getBlockEntity(corner) instanceof FormationRuneEntity rune) {
+                rune.holdGlow();
+            }
+        }
+    }
+
+    /** The great circle and the dome. */
+    public FormationAnimation formationAnimation() {
+        return formationAnimation;
     }
 
     @Override
@@ -128,7 +137,7 @@ public class FormationCenterRuneEntity extends BlockEntity implements FormationH
             animation.startDrawing();
             return true;
         }
-        return super.triggerEvent(id, value);
+        return formationAnimation.handleEvent(id) || super.triggerEvent(id, value);
     }
 
     // LIFECYCLE

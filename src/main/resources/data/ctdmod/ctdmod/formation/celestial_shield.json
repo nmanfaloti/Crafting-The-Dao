@@ -1,0 +1,35 @@
+{
+  "effect": {
+    "type": "ctdmod:celestial_shield",
+    "powers": {
+      "novice": {
+        "absorption": 0.3,
+        "break_chance": 0.1
+      },
+      "intermediate": {
+        "absorption": 0.45,
+        "break_chance": 0.05
+      },
+      "advanced": {
+        "absorption": 0.6,
+        "qi_per_damage": 0.01
+      },
+      "grandmaster": {
+        "absorption": 0.95,
+        "qi_per_damage": 0.01
+      }
+    },
+    "xp_per_hit": 20
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:celestial_shield",
+    "dome": true,
+    "circle_with_flags": true
+  }
+}

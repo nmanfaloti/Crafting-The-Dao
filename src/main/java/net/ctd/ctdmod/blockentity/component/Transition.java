@@ -29,6 +29,14 @@ public final class Transition {
         started = true;
     }
 
+    public boolean isOff() {
+        return current == 0;
+    }
+
+    public boolean isOn() {
+        return current == 1;
+    }
+
     /** Smoothed value between 0 and 1. */
     public float get(float partialTick) {
         return (float) Mth.smoothstep(Mth.lerp(partialTick, previous, current));

@@ -16,21 +16,23 @@ import net.minecraft.resources.ResourceLocation;
  * <pre>{@code
  * {
  *   "effect": { "type": "ctdmod:qi_gathering", ... },   // see FormationEffect
- *   "max_radius": { "novice": 3, "intermediate": 5, "advanced": 8, "grandmaster": 12 }
+ *   "max_radius": { "novice": 3, "intermediate": 5, "advanced": 8, "grandmaster": 12 },
+ *   "look": { "circle": "ctdmod:qi_gathering" }         // optional, see FormationLook
  * }
  * }</pre>
  * A plan item names the formation; its translation key is {@code formation.<namespace>.<name>}.
  *
  * @param maxRadius for each level of the owner, the largest distance from the core to the flags
  */
-public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius) {
+public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius, FormationLook look) {
     /** Keeps the search for the flags short, whatever a datapack asks for. */
     private static final int RADIUS_LIMIT = 32;
 
     public static final Codec<Formation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             FormationEffect.CODEC.fieldOf("effect").forGetter(Formation::effect),
             FormationLevel.perLevelCodec(Codec.intRange(1, RADIUS_LIMIT)).fieldOf("max_radius")
-                    .forGetter(Formation::maxRadius)
+                    .forGetter(Formation::maxRadius),
+            FormationLook.CODEC.optionalFieldOf("look", FormationLook.DEFAULT).forGetter(Formation::look)
     ).apply(instance, Formation::new));
 
     public int maxRadius(FormationLevel level) {

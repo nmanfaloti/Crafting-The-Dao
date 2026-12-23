@@ -56,6 +56,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
     private int burnTime;
     /** Client only: opening and closing of the ring. */
     private final Transition activation = new Transition(TRANSITION_TICKS);
+    private final FormationAnimation formationAnimation = new FormationAnimation();
 
     public FormationCoreEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.FORMATION_CORE.get(), pos, state);
@@ -206,6 +207,17 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
 
     public void clientTick() {
         activation.tick(getBlockState().getValue(CTDMultiBlockControllerBlock.ACTIVE));
+        formationAnimation.tick(runner);
+    }
+
+    /** The great circle and the dome. */
+    public FormationAnimation formationAnimation() {
+        return formationAnimation;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int value) {
+        return formationAnimation.handleEvent(id) || super.triggerEvent(id, value);
     }
 
     /** How far the ring is open, from 0 to 1. */

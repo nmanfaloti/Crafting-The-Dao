@@ -14,4 +14,13 @@ public interface ActiveFormation {
 
     /** To call when the formation helped a player: its owner learns from it. */
     void onUsed();
+
+    /** Gives XP to its owner, if they are online. */
+    void teachOwner(int xp);
+
+    /** Shows that it took a hit. */
+    void showHit();
+
+    /** Breaks it: it stops and loses one of its corners. */
+    void shatter();
 }

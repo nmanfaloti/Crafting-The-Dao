@@ -9,8 +9,11 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Lets a corner rune be animated. Holds no game data. */
 public class FormationRuneEntity extends BlockEntity implements AnimatedRune {
     private static final int DRAWING_TICKS = 10;
+    /** Covers the time until the next call, whichever entity ticks first. */
+    private static final int HOLD_TICKS = 2;
 
     private final RuneAnimation animation = new RuneAnimation(DRAWING_TICKS);
+    private int heldTicks;
 
     public FormationRuneEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.FORMATION_RUNE.get(), pos, state);
@@ -23,7 +26,13 @@ public class FormationRuneEntity extends BlockEntity implements AnimatedRune {
 
     @Override
     public void clientTick() {
-        animation.tick(getBlockState().getValue(FormationRuneBlock.LIT));
+        animation.tick(getBlockState().getValue(FormationRuneBlock.LIT) || heldTicks > 0);
+        heldTicks = Math.max(0, heldTicks - 1);
+    }
+
+    /** Keeps the rune glowing a little longer. Called each tick while the great circle still shows. */
+    void holdGlow() {
+        heldTicks = HOLD_TICKS;
     }
 
     @Override

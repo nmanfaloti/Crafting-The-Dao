@@ -1,0 +1,53 @@
+package net.ctd.ctdmod.formation.effect;
+
+import java.util.Map;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationLevel;
+import net.minecraft.util.ExtraCodecs;
+
+/**
+ * Absorbs the lightning that hits the players of the zone.
+ *
+ * @param powers   what the shield does at each level
+ * @param xpPerHit XP of the owner for each hit of a tribulation
+ */
+public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPerHit) implements FormationEffect {
+    /**
+     * @param absorption  share of the damage absorbed
+     * @param breakChance chance to break after each hit
+     * @param qiPerDamage for each point of tribulation damage absorbed, the share of their full Qi the player gets
+     */
+    public record Power(float absorption, float breakChance, float qiPerDamage) {
+        private static final Codec<Float> SHARE = Codec.floatRange(0, 1);
+
+        static final Codec<Power> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                SHARE.fieldOf("absorption").forGetter(Power::absorption),
+                SHARE.optionalFieldOf("break_chance", 0f).forGetter(Power::breakChance),
+                SHARE.optionalFieldOf("qi_per_damage", 0f).forGetter(Power::qiPerDamage)
+        ).apply(instance, Power::new));
+    }
+
+    public static final MapCodec<CelestialShieldEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            FormationLevel.perLevelCodec(Power.CODEC).fieldOf("powers").forGetter(CelestialShieldEffect::powers),
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("xp_per_hit").forGetter(CelestialShieldEffect::xpPerHit)
+    ).apply(instance, CelestialShieldEffect::new));
+
+    @Override
+    public MapCodec<CelestialShieldEffect> codec() {
+        return CODEC;
+    }
+
+    public Power powerOf(ActiveFormation formation) {
+        return powers.get(formation.powerLevel());
+    }
+
+    /** Share of the damage the formation absorbs now. */
+    public float absorptionOf(ActiveFormation formation) {
+        return powerOf(formation).absorption() * formation.efficiency();
+    }
+}

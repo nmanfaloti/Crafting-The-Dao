@@ -77,6 +77,12 @@ public class FormationCoreBlock extends CTDMultiBlockControllerBlock implements 
         super.onRemove(state, level, pos, newState, isMoving);
     }
 
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int value) {
+        BlockEntity core = level.getBlockEntity(pos);
+        return core != null && core.triggerEvent(id, value);
+    }
+
     // INTERACTION (the server is authoritative; the client only swings the arm)
 
     /** Right-click with a plan or fuel: put it in. */

@@ -1,0 +1,122 @@
+package net.ctd.ctdmod.client.render.formation;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.Mth;
+
+/**
+ * Draws the shapes a {@link FormationCircle} is made of, in light. Turning shapes make a full turn in the given
+ * ticks, clockwise if positive and the other way if negative.
+ */
+record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, float partialTick) {
+    /** Height of the light rising around a circle. */
+    static final float LIGHT_HEIGHT = 1.1f;
+    /** Rows of a picture of lines. */
+    static final int LINE_ROWS = 4;
+
+    /** Width of the picture of a line, with its halo. */
+    private static final float LINE_WIDTH = 0.7f;
+    private static final int LIGHT_SEGMENTS = 64;
+
+    /** One end of a line, which stops at some distance from it. */
+    record End(float distance, float turn, float gap) {}
+
+    static RenderType glow(String name) {
+        return FormationRenderTypes.glow(FormationVertices.texture("entity/formation/" + name));
+    }
+
+    /** Progress, from 0 to 1, of a part that appears between two moments of the activation. */
+    static float part(float activation, float from, float to) {
+        return Mth.clamp((activation - from) / (to - from), 0, 1);
+    }
+
+    static float x(float distance, float turn) {
+        return distance * Mth.cos(turn * Mth.TWO_PI);
+    }
+
+    static float z(float distance, float turn) {
+        return distance * Mth.sin(turn * Mth.TWO_PI);
+    }
+
+    private float turn(int ticks) {
+        return Math.signum(ticks) * (time % Math.abs(ticks) + partialTick) / Math.abs(ticks);
+    }
+
+    /**
+     * Draws a line growing from one end to the other.
+     *
+     * @param lines a picture with {@link #LINE_ROWS} kinds of lines
+     * @param row   the kind of line
+     */
+    void line(RenderType lines, int row, End from, End to, float progress) {
+        // Half a pixel inside its row, to not catch the colour of the next one
+        strip(lines, from, to, progress, LINE_WIDTH, 0, 1, (row + 1 / 128f) / LINE_ROWS,
+                (row + 127 / 128f) / LINE_ROWS);
+    }
+
+    /** Draws a flat straight strip, showing the given part of its picture. The top of the picture is on the left. */
+    void strip(RenderType type, End from, End to, float progress, float width, float u0, float u1, float v0,
+            float v1) {
+        float startX = x(from.distance, from.turn);
+        float startZ = z(from.distance, from.turn);
+        float wayX = x(to.distance, to.turn) - startX;
+        float wayZ = z(to.distance, to.turn) - startZ;
+        float length = Mth.sqrt(wayX * wayX + wayZ * wayZ);
+        float start = from.gap / length;
+        float end = Mth.lerp(progress, start, 1 - to.gap / length);
+        if (progress <= 0 || end <= start) {
+            return;
+        }
+        float sideX = wayZ / length * width / 2;
+        float sideZ = -wayX / length * width / 2;
+        float u = Mth.lerp(progress, u0, u1);
+        VertexConsumer buffer = buffers.getBuffer(type);
+        point(buffer, startX + wayX * start + sideX, 0, startZ + wayZ * start + sideZ, u0, v0, 1);
+        point(buffer, startX + wayX * start - sideX, 0, startZ + wayZ * start - sideZ, u0, v1, 1);
+        point(buffer, startX + wayX * end - sideX, 0, startZ + wayZ * end - sideZ, u, v1, 1);
+        point(buffer, startX + wayX * end + sideX, 0, startZ + wayZ * end + sideZ, u, v0, 1);
+    }
+
+    /** Draws a round picture around the centre, growing while it appears. */
+    void picture(RenderType type, float radius, int turnTicks, float progress) {
+        if (progress <= 0) {
+            return;
+        }
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotation(-turn(turnTicks) * Mth.TWO_PI));
+        FormationVertices.addDisc(buffers.getBuffer(type), poseStack.last(), radius * Mth.lerp(progress, 0.5f, 1), 1,
+                progress, LightTexture.FULL_BRIGHT);
+        poseStack.popPose();
+    }
+
+    /** Draws a wall of light rising around the circle. */
+    void light(RenderType type, float distance, int turnTicks, float progress) {
+        if (progress <= 0) {
+            return;
+        }
+        VertexConsumer buffer = buffers.getBuffer(type);
+        float turn = turn(turnTicks);
+        for (int i = 0; i < LIGHT_SEGMENTS; i++) {
+            float from = (float) i / LIGHT_SEGMENTS;
+            float to = (float) (i + 1) / LIGHT_SEGMENTS;
+            lightPoint(buffer, distance, from, turn, 0, progress);
+            lightPoint(buffer, distance, to, turn, 0, progress);
+            lightPoint(buffer, distance, to, turn, LIGHT_HEIGHT * progress, progress);
+            lightPoint(buffer, distance, from, turn, LIGHT_HEIGHT * progress, progress);
+        }
+    }
+
+    private void lightPoint(VertexConsumer buffer, float distance, float around, float turn, float y, float alpha) {
+        point(buffer, x(distance, around + turn), y, z(distance, around + turn), around, y == 0 ? 1 : 0, alpha);
+    }
+
+    /** Adds a point of a shape of light. */
+    void point(VertexConsumer buffer, float x, float y, float z, float u, float v, float alpha) {
+        FormationVertices.add(buffer, poseStack.last(), x, y, z, u, v, 1, alpha, LightTexture.FULL_BRIGHT);
+    }
+}

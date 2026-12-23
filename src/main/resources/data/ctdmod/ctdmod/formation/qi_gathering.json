@@ -13,5 +13,8 @@
     "intermediate": 5,
     "advanced": 8,
     "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:qi_gathering"
   }
 }
