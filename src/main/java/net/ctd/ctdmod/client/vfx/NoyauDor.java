@@ -8,6 +8,7 @@ import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Random;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -233,6 +234,204 @@ final class NoyauDor {
             d.point(p.x + sens * axe.x, p.y + sens * axe.y, p.z + sens * axe.z, c);
         } else {
             d.point(p.x + sens * axe.x, p.y + sens * axe.y, p.z + sens * axe.z, u, .5F, c);
+        }
+    }
+
+    // ------------------------------------------------------------------ bris
+
+    /**
+     * Coque du noyau découpée en éclats courbes, autour d'un point d'impact tourné vers l'avant du joueur. Les fissures
+     * suivent les bords des éclats : ce sont bien elles qui la brisent.
+     */
+    static final class Coque {
+
+        private static final int SECTEURS = 5;
+        static final int NB_ECLATS = 3 * SECTEURS;
+        /** Segments d'un bord. */
+        private static final int SEGMENTS = 3;
+        private static final float EPAISSEUR = .2F;
+        private static final int LAVANDE = 0xE4D0FF;
+        private static final int VIOLET = 0x9A55FF;
+        private static final int VIOLET_SOMBRE = 0x2A0C58;
+        /** Craquement qui ouvre chaque bord : rayons de l'impact, premier cercle, rayons suivants. */
+        private static final int[] OUVERTURES = {0, 1, 0, 1, 2, 1, 3, 2, 3, 3, 2, 3, 2, 3, 3};
+        static final int NB_CRAQUEMENTS = 4;
+
+        /** Bord d'un éclat : contour sur la sphère de rayon 1, et centre. */
+        private record Eclat(Vector3f[] contour, Vector3f centre) {
+        }
+
+        private final Vector3f[][] bords = new Vector3f[NB_ECLATS + 2 * SECTEURS][];
+        private final Eclat[] eclats = new Eclat[NB_ECLATS];
+        private final Vector3f[] trace = new Vector3f[SEGMENTS + 1];
+        private final Vector3f p = new Vector3f();
+        private final Vector3f n = new Vector3f();
+        /** Éclat en cours : axe et angle de sa rotation, position, rayon de la sphère d'origine. */
+        private final Vector3f axe = new Vector3f();
+        private float angle;
+        private final Vector3f position = new Vector3f();
+        private float rayon;
+
+        Coque(Random hasard) {
+            Vector3f impact = sommet(entre(hasard, 0, Mth.TWO_PI), .15F);
+            Vector3f fond = sommet(0, Mth.PI);
+            Vector3f[] proches = new Vector3f[SECTEURS];
+            Vector3f[] loins = new Vector3f[SECTEURS];
+            for (int i = 0; i < SECTEURS; i++) {
+                float angle = Mth.TWO_PI * (i + entre(hasard, -.22F, .22F)) / SECTEURS;
+                proches[i] = sommet(angle, entre(hasard, .7F, 1.05F));
+                loins[i] = sommet(angle + entre(hasard, -.2F, .4F), entre(hasard, 1.6F, 2));
+            }
+            for (int i = 0; i < SECTEURS; i++) {
+                int k = (i + 1) % SECTEURS;
+                bords[i] = bord(hasard, impact, proches[i]);
+                bords[SECTEURS + i] = bord(hasard, proches[i], proches[k]);
+                bords[2 * SECTEURS + i] = bord(hasard, proches[i], loins[i]);
+                bords[3 * SECTEURS + i] = bord(hasard, loins[i], loins[k]);
+                bords[4 * SECTEURS + i] = bord(hasard, loins[i], fond);
+            }
+            for (int i = 0; i < SECTEURS; i++) {
+                int k = (i + 1) % SECTEURS;
+                eclats[i] = eclat(bords[i], bords[SECTEURS + i], null, bords[k]);
+                eclats[SECTEURS + i] = eclat(bords[SECTEURS + i], bords[2 * SECTEURS + k], bords[3 * SECTEURS + i], bords[2 * SECTEURS + i]);
+                eclats[2 * SECTEURS + i] = eclat(bords[3 * SECTEURS + i], bords[4 * SECTEURS + k], null, bords[4 * SECTEURS + i]);
+            }
+            for (int i = 0; i < trace.length; i++) {
+                trace[i] = new Vector3f();
+            }
+        }
+
+        private static float entre(Random hasard, float a, float b) {
+            return a + hasard.nextFloat() * (b - a);
+        }
+
+        /** Point de la sphère à l'angle {@code b} de l'avant du joueur. */
+        private static Vector3f sommet(float a, float b) {
+            return new Vector3f(sin(b) * cos(a), -cos(b), sin(b) * sin(a));
+        }
+
+        /** Ligne brisée d'un sommet à l'autre, sur la sphère. */
+        private static Vector3f[] bord(Random hasard, Vector3f de, Vector3f vers) {
+            Vector3f[] points = new Vector3f[SEGMENTS + 1];
+            Vector3f travers = new Vector3f(de).cross(vers).normalize();
+            for (int i = 0; i <= SEGMENTS; i++) {
+                float ecart = i == 0 || i == SEGMENTS ? 0 : entre(hasard, -.13F, .13F);
+                points[i] = new Vector3f(de).lerp(vers, (float) i / SEGMENTS).fma(ecart, travers).normalize();
+            }
+            return points;
+        }
+
+        /** Les deux derniers bords sont parcourus à l'envers ; {@code oppose} est nul pour un éclat triangulaire. */
+        private static Eclat eclat(Vector3f[] premier, Vector3f[] second, Vector3f[] oppose, Vector3f[] retour) {
+            Vector3f[] contour = new Vector3f[(oppose == null ? 3 : 4) * SEGMENTS];
+            Vector3f centre = new Vector3f();
+            for (int i = 0; i < SEGMENTS; i++) {
+                contour[i] = premier[i];
+                contour[SEGMENTS + i] = second[i];
+                contour[contour.length - SEGMENTS + i] = retour[SEGMENTS - i];
+                if (oppose != null) {
+                    contour[2 * SEGMENTS + i] = oppose[SEGMENTS - i];
+                }
+            }
+            for (Vector3f point : contour) {
+                centre.add(point);
+            }
+            return new Eclat(contour, centre.normalize());
+        }
+
+        /** Direction du milieu d'un éclat depuis le centre du noyau. */
+        Vector3f direction(int i) {
+            return eclats[i].centre;
+        }
+
+        /**
+         * Lignes brisées à la surface, avec la lumière qui passe par les fentes.
+         *
+         * @param ouverture avancée de chaque craquement, de 0 à 1
+         * @param lumiere   force de la lumière, de 0 à 1
+         */
+        void fissures(Dessin d, Vector3f centre, float r, float[] ouverture, float lumiere) {
+            Dessin.absorbant();
+            fissures(d, centre, r, ouverture, .2F, Dessin.ombre(VIOLET_SOMBRE, 1));
+            fissures(d, centre, r, ouverture, .13F, Dessin.ombre(VIOLET_SOMBRE, 1));
+            Dessin.additif();
+            fissures(d, centre, r, ouverture, .1F + .1F * lumiere, argb(VIOLET, .4F + .6F * lumiere));
+            fissures(d, centre, r, ouverture, .025F + .035F * lumiere, argb(LAVANDE, .3F + .7F * lumiere));
+        }
+
+        private void fissures(Dessin d, Vector3f centre, float r, float[] ouverture, float largeur, int c) {
+            d.debut("halo");
+            for (int k = 0; k < OUVERTURES.length; k++) {
+                float avance = ouverture[OUVERTURES[k]] * SEGMENTS;
+                if (avance <= 0) {
+                    continue;
+                }
+                for (int i = 0; i <= SEGMENTS; i++) {
+                    float s = Math.min(i, avance);
+                    int j = Math.min((int) s, SEGMENTS - 1);
+                    trace[i].set(bords[k][j]).lerp(bords[k][j + 1], s - j).mul(1.025F * r).add(centre);
+                }
+                d.ruban(trace, s -> largeur * r * (1 - .5F * s), s -> c);
+            }
+            d.fin();
+        }
+
+        /**
+         * Un éclat détaché : dehors de métal, tranche claire, dedans encore baigné de violet. Tracé en couleur déjà
+         * commencé ; {@link NoyauDor#orienter} donne la lumière.
+         *
+         * @param position milieu de l'éclat
+         * @param r        rayon de la sphère dont il vient
+         * @param axe      axe de sa rotation
+         */
+        void eclat(NoyauDor or, Dessin d, int i, Vector3f position, float r, Vector3f axe, float angle) {
+            Eclat e = eclats[i];
+            int m = e.contour.length;
+            this.axe.set(axe);
+            this.angle = angle;
+            this.position.set(position);
+            rayon = r;
+            for (int k = 0; k < m; k++) {
+                Vector3f p0 = e.contour[k];
+                Vector3f p1 = e.contour[(k + 1) % m];
+                // dehors, en deux couronnes pour garder la courbure
+                couronne(or, d, e, p0, p1, 0, .55F, false);
+                couronne(or, d, e, p0, p1, .55F, 1, false);
+                couronne(or, d, e, p0, p1, 0, 1, true);
+                tranche(d, e, p0, p1);
+            }
+        }
+
+        private void couronne(NoyauDor or, Dessin d, Eclat e, Vector3f p0, Vector3f p1, float de, float a, boolean dedans) {
+            surface(or, d, e, p0, de, dedans);
+            surface(or, d, e, p0, a, dedans);
+            surface(or, d, e, p1, a, dedans);
+            surface(or, d, e, p1, de, dedans);
+        }
+
+        /** Point de la face, à la fraction {@code part} du milieu vers le bord. */
+        private void surface(NoyauDor or, Dessin d, Eclat e, Vector3f bord, float part, boolean dedans) {
+            placer(e, bord, part, dedans ? 1 - EPAISSEUR : 1);
+            d.point(p, 0xFF000000 | (dedans ? FastColor.ARGB32.lerp(.7F * part, VIOLET, metal(.5F)) : metal(or.eclairage(n) + .12F * part)));
+        }
+
+        private void tranche(Dessin d, Eclat e, Vector3f p0, Vector3f p1) {
+            int c = 0xFF000000 | metal(.85F);
+            placer(e, p0, 1, 1);
+            d.point(p, c);
+            placer(e, p0, 1, 1 - EPAISSEUR);
+            d.point(p, c);
+            placer(e, p1, 1, 1 - EPAISSEUR);
+            d.point(p, c);
+            placer(e, p1, 1, 1);
+            d.point(p, c);
+        }
+
+        /** Met un point de l'éclat dans {@link #p} et sa normale dans {@link #n}. */
+        private void placer(Eclat e, Vector3f bord, float part, float hauteur) {
+            n.set(e.centre).lerp(bord, part).normalize();
+            p.set(n).mul(hauteur).sub(e.centre).mul(rayon).rotateAxis(angle, axe.x, axe.y, axe.z).add(position);
+            n.rotateAxis(angle, axe.x, axe.y, axe.z);
         }
     }
 }

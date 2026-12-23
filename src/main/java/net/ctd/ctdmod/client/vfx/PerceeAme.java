@@ -15,6 +15,7 @@ import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -22,9 +23,9 @@ import net.minecraft.world.entity.player.Player;
 import org.joml.Vector3f;
 
 /**
- * Transition vers le royaume 6 : Nascent Soul. L'âme se décolle du corps, se condense dans la poitrine et en sort,
- * petite, à l'image du joueur. Sous un ciel violet, une main spectrale géante descend et l'éprouve d'une impulsion ;
- * l'âme revient alors d'un coup dans le corps, qui explose de lumière.
+ * Transition vers le royaume 6 : Nascent Soul. Le Golden Core se fissure et se brise dans le dantian : l'âme en naît,
+ * minuscule, et grandit en montant devant le joueur, à son image. Sous un ciel violet, une main spectrale géante descend
+ * et l'éprouve d'une impulsion ; elle revient alors d'un coup dans le corps, qui explose de lumière.
  */
 final class PerceeAme extends Percee {
 
@@ -39,26 +40,29 @@ final class PerceeAme extends Percee {
     private static final int CIEL = 0x32176B;
     private static final int HORIZON = 0x6A3CA8;
 
-    private static final float DUREE = 13.5F;
+    private static final float DUREE = 14.5F;
     /** Fin de la mise en scène, avant l'aura résiduelle. */
     private static final float FIN = DUREE - AURA;
-    /** L'âme, à taille réelle, se replie dans la poitrine. */
-    private static final float REPLI = 2.5F;
-    private static final float SORTIE = 3;
-    private static final float FIN_SORTIE = 4.4F;
-    private static final float CREPUSCULE = 4.7F;
-    private static final float ANNEAUX = 5.2F;
-    private static final float MAIN = 5.7F;
-    private static final float MAIN_POSEE = 7.6F;
-    private static final float IMPULSION = 7.95F;
+    private static final float[] CRAQUEMENTS = {1.25F, 1.8F, 2.25F, 2.6F};
+    /** Le noyau fissuré se tait et se resserre. */
+    private static final float SILENCE = 2.8F;
+    /** Le noyau se brise et l'âme naît. */
+    private static final float BRIS = 3.1F;
+    private static final float FIN_SORTIE = 4.9F;
+    /** Les éclats du noyau commencent à tomber en poussière. */
+    private static final float DISSOLUTION = 4.5F;
+    private static final float CREPUSCULE = 5.7F;
+    private static final float ANNEAUX = 6.2F;
+    private static final float MAIN = 6.7F;
+    private static final float MAIN_POSEE = 8.6F;
+    private static final float IMPULSION = 8.95F;
     /** L'impulsion atteint l'âme. */
-    private static final float IMPACT = 8.2F;
-    private static final float RETOUR = 8.85F;
-    private static final float EXPLOSION = 9.1F;
-    private static final float SILHOUETTE = 9.45F;
+    private static final float IMPACT = 9.2F;
+    private static final float RETOUR = 9.85F;
+    private static final float EXPLOSION = 10.1F;
+    private static final float SILHOUETTE = 10.45F;
 
-    private static final int TICK_EXPLOSION = Math.round(EXPLOSION * 20);
-    private static final int TICK_FIN_CONVERGENCE = 48;
+    private static final int TICK_FIN_CONVERGENCE = 44;
 
     private static final float POITRINE = 1.2F;
     private static final float ECHELLE_AME = .45F;
@@ -80,6 +84,10 @@ final class PerceeAme extends Percee {
     private static final int NB_ECLATS = 110;
     private static final int NB_VOLUTES = 14;
     private static final int NB_BRAISES = 22;
+    private static final int NB_JETS = 10;
+    private static final int NB_ANNEAUX_NOYAU = 6;
+    /** Grains d'or laissés par chaque éclat du noyau. */
+    private static final int NB_POUSSIERES = 10;
     private static final int SECTEURS_CIEL = 20;
     private static final int COURONNES_CIEL = 7;
     private static final int COTES_ONDE = 36;
@@ -119,17 +127,23 @@ final class PerceeAme extends Percee {
     private static final float[][] OMBRE = {{-.23F, 0, 0, .7F}, {0, .23F, 0, .7F}, {-.24F, .24F, .7F, 1.4F},
         {-.46F, -.24F, .7F, 1.4F}, {.24F, .46F, .7F, 1.4F}, {-.23F, .23F, 1.4F, 1.87F}};
 
-    private static final Map<Integer, Son> SONS = Map.of(
-        6, new Son(SoundEvents.AMETHYST_BLOCK_RESONATE, .8F, .5F),
-        30, new Son(SoundEvents.SOUL_ESCAPE.value(), 1, .7F),
-        62, new Son(SoundEvents.ILLUSIONER_MIRROR_MOVE, .7F, .8F),
-        96, new Son(SoundEvents.PORTAL_TRIGGER, .35F, .6F),
-        118, new Son(SoundEvents.BELL_RESONATE, .9F, .55F),
-        Math.round(IMPULSION * 20), new Son(SoundEvents.BEACON_POWER_SELECT, .9F, 1.3F),
-        Math.round(RETOUR * 20), new Son(SoundEvents.TRIDENT_RETURN, .9F, .8F),
-        TICK_EXPLOSION, new Son(SoundEvents.TOTEM_USE, .8F, .75F));
+    private static final Map<Integer, Son> SONS = Map.ofEntries(
+        son(.3F, SoundEvents.AMETHYST_BLOCK_RESONATE, .8F, .6F),
+        son(CRAQUEMENTS[0], SoundEvents.AMETHYST_CLUSTER_BREAK, .5F, .75F),
+        son(CRAQUEMENTS[1], SoundEvents.GLASS_HIT, .8F, .6F),
+        son(CRAQUEMENTS[2], SoundEvents.AMETHYST_BLOCK_BREAK, .7F, .9F),
+        son(CRAQUEMENTS[3], SoundEvents.GLASS_BREAK, .5F, 1.5F),
+        son(BRIS, SoundEvents.GLASS_BREAK, .9F, .7F),
+        son(BRIS + .05F, SoundEvents.AMETHYST_CLUSTER_BREAK, .9F, .5F),
+        son(BRIS + .2F, SoundEvents.SOUL_ESCAPE.value(), 1, .8F),
+        son(DISSOLUTION + .1F, SoundEvents.AMETHYST_BLOCK_CHIME, .8F, 1.3F),
+        son(CREPUSCULE + .1F, SoundEvents.PORTAL_TRIGGER, .35F, .6F),
+        son(MAIN + .2F, SoundEvents.BELL_RESONATE, .9F, .55F),
+        son(IMPULSION, SoundEvents.BEACON_POWER_SELECT, .9F, 1.3F),
+        son(RETOUR, SoundEvents.TRIDENT_RETURN, .9F, .8F),
+        son(EXPLOSION, SoundEvents.TOTEM_USE, .8F, .75F));
 
-    /** Grain qui rejoint la poitrine depuis une direction, entre deux instants. */
+    /** Grain qui rejoint le noyau depuis {@code depart}, relatif à lui, entre deux instants. */
     private record Convergent(Vector3f depart, float debut, float duree, float tour, float taille, int rgb) {
     }
 
@@ -142,6 +156,10 @@ final class PerceeAme extends Percee {
 
     /** Éclat ou rayon de l'explosion. */
     private record Eclat(Vector3f direction, float portee, float duree, float taille, int rgb) {
+    }
+
+    /** Vol d'un éclat du noyau autour du joueur : angle, rayon et hauteur où il reste suspendu. */
+    private record Vol(float angle, float rayon, float hauteur, Vector3f axe, float vitesse, float phase) {
     }
 
     /** Coupe d'un volume de la main : ses sommets, leur normale et son opacité. */
@@ -165,6 +183,15 @@ final class PerceeAme extends Percee {
     private final Eclat[] eclats = new Eclat[NB_ECLATS];
     private final Coupe[] paume = coupes(PAUME.length, COTES_PAUME);
     private final Coupe[][] doigts = new Coupe[DOIGTS.length][];
+
+    private final NoyauDor or = new NoyauDor();
+    private final NoyauDor.Coque coque;
+    private final NoyauDor.Anneau[] anneauxNoyau = new NoyauDor.Anneau[NB_ANNEAUX_NOYAU];
+    private final Vol[] vols = new Vol[NoyauDor.Coque.NB_ECLATS];
+    /** Écart de départ de chaque grain de poussière, autour de son éclat. */
+    private final Vector3f[] poussieres = new Vector3f[NoyauDor.Coque.NB_ECLATS * NB_POUSSIERES];
+    private final float[] ouverture = new float[NoyauDor.Coque.NB_CRAQUEMENTS];
+    private final Vector3f noyau = new Vector3f();
 
     /** Position des pieds de l'âme, son échelle, et sa poitrine. */
     private final Vector3f ame = new Vector3f();
@@ -193,8 +220,8 @@ final class PerceeAme extends Percee {
     PerceeAme(Player joueur, long graine) {
         super(joueur, graine);
         for (int i = 0; i < NB_CONVERGENTS; i++) {
-            Vector3f depart = direction(-.25F).mul(entre(2, 4.5F)).add(0, 0, POITRINE);
-            convergents[i] = new Convergent(depart, entre(0, 1.7F), entre(.9F, 1.5F), entre(.5F, 1.6F), entre(.03F, .06F),
+            Vector3f depart = direction(-.25F).mul(entre(2, 4.5F));
+            convergents[i] = new Convergent(depart, entre(0, 1.5F), entre(.9F, 1.3F), entre(.5F, 1.6F), entre(.03F, .06F),
                 i % 3 == 0 ? VIOLET : i % 3 == 1 ? OR : OR_CLAIR);
         }
         for (int i = 0; i < NB_ORBITES; i++) {
@@ -217,6 +244,30 @@ final class PerceeAme extends Percee {
         for (int i = 0; i < doigts.length; i++) {
             doigts[i] = coupes(COUPES_DOIGT, COTES_DOIGT);
         }
+        coque = new NoyauDor.Coque(hasard);
+        for (int i = 0; i < NB_ANNEAUX_NOYAU; i++) {
+            anneauxNoyau[i] = NoyauDor.Anneau.autour(direction(.05F), entre(0, Mth.TWO_PI));
+        }
+        for (int i = 0; i < vols.length; i++) {
+            vols[i] = vol(i);
+        }
+        for (int i = 0; i < poussieres.length; i++) {
+            poussieres[i] = direction(-1).mul(entre(.03F, .16F));
+        }
+    }
+
+    /** Destination d'un éclat : tout autour du joueur, du côté où il est parti. */
+    private Vol vol(int i) {
+        Vector3f dir = coque.direction(i);
+        float cote = dir.x < 0 ? -1 : 1;
+        int rang = i / 2;
+        float angle = cote * Mth.lerp((rang + entre(.1F, .9F)) / (vols.length / 2 + 1), .9F, Mth.PI);
+        return new Vol(angle, entre(.95F, 1.6F), Mth.clamp(1.25F + .8F * dir.z + entre(-.45F, .45F), .4F, 2.3F),
+            direction(-1), entre(1.6F, 3) * (hasard.nextBoolean() ? 1 : -1), entre(0, Mth.TWO_PI));
+    }
+
+    private static Map.Entry<Integer, Son> son(float instant, SoundEvent son, float volume, float hauteur) {
+        return Map.entry(Math.round(instant * 20), new Son(son, volume, hauteur));
     }
 
     private static Vector3f[] vecteurs(int n) {
@@ -255,30 +306,37 @@ final class PerceeAme extends Percee {
         return SONS;
     }
 
-    /** Recul en contre-plongée pour la main, puis retour devant le joueur après l'explosion. */
+    /** Gros plan sur le noyau, recul avec l'âme, contre-plongée pour la main, puis retour devant le joueur. */
     @Override
     Cadre cadre(float t) {
-        float lacet = doux(t, 0, 0, 1.6F, 24, 4.4F, 32, MAIN_POSEE, -14, RETOUR, -20, FIN, 0);
-        float tangage = doux(t, 0, 10, 1.4F, 17, REPLI, 12, 4, 3, CREPUSCULE, 2, 6.8F, -14, RETOUR - .2F, -14, 9.9F, 3, FIN, 6);
-        float distance = doux(t, 0, 4, 1.4F, 3.3F, REPLI, 3.1F, 4.2F, 3.4F, CREPUSCULE, 3.5F, 6.8F, 7.6F, RETOUR, 7.2F, 9.9F, 5.6F, FIN, 3.8F);
-        float hauteur = doux(t, 0, 1.1F, REPLI, 1.15F, 4, 1.55F, CREPUSCULE, 1.6F, 6.8F, 2.75F, RETOUR - .2F, 2.75F, 9.9F, 1.7F, FIN, 1.2F);
+        float lacet = doux(t, 0, 0, 1.2F, 10, BRIS, 20, 5.2F, 32, MAIN_POSEE, -14, RETOUR, -20, FIN, 0);
+        float tangage = doux(t, 0, 10, .6F, 13, 1.3F, 6, BRIS, 5, 4.6F, 4, CREPUSCULE, 2, 7.8F, -14, RETOUR - .2F, -14, 10.9F, 3, FIN, 6);
+        float distance = doux(t, 0, 4, .4F, 3.7F, 1.3F, 1.7F, BRIS, 1.55F, 4.3F, 3.5F, CREPUSCULE, 3.6F, 7.8F, 7.6F, RETOUR, 7.2F,
+            10.9F, 5.6F, FIN, 3.8F);
+        float hauteur = doux(t, 0, 1.1F, 1.3F, .96F, BRIS, .96F, 4.5F, 1.5F, CREPUSCULE, 1.6F, 7.8F, 2.75F, RETOUR - .2F, 2.75F,
+            10.9F, 1.7F, FIN, 1.2F);
         return new Cadre(lacet, tangage, distance, hauteur);
     }
 
-    /** Recueillement, bras ouverts par l'explosion, puis port droit et tête relevée. */
+    /**
+     * Bras tendus de part et d'autre du noyau, écartés quand il se brise, puis recueillement ; bras ouverts par
+     * l'explosion, enfin port droit et tête relevée.
+     */
     @Override
     void poser(PlayerModel<?> m, float t) {
-        float recueil = doux(t, .1F, 0, 1.1F, 1, EXPLOSION - .03F, 1, EXPLOSION + .15F, 0);
-        float ouvert = doux(t, EXPLOSION - .03F, 0, EXPLOSION + .15F, 1, 9.8F, .85F, 10.8F, 0);
-        float droit = doux(t, 9.8F, 0, 10.8F, 1, DUREE - 1, 1, DUREE, 0);
+        float recueil = doux(t, .1F, 0, .9F, 1, EXPLOSION - .03F, 1, EXPLOSION + .15F, 0);
+        float joint = doux(t, 3.8F, 0, FIN_SORTIE, 1);
+        float sursaut = doux(t, BRIS, 0, BRIS + .15F, 1, 3.8F, .7F, FIN_SORTIE, 0);
+        float ouvert = doux(t, EXPLOSION - .03F, 0, EXPLOSION + .15F, 1, 10.8F, .85F, 11.8F, 0);
+        float droit = doux(t, 10.8F, 0, 11.8F, 1, DUREE - 1, 1, DUREE, 0);
         float force = Math.min(1, recueil + ouvert + droit);
-        m.head.xRot = Mth.lerp(force, m.head.xRot, .42F * recueil - .4F * ouvert - .16F * droit);
+        m.head.xRot = Mth.lerp(force, m.head.xRot, (.42F - .3F * sursaut) * recueil - .4F * ouvert - .16F * droit);
         m.head.yRot *= 1 - force;
         for (int cote = -1; cote <= 1; cote += 2) {
             var bras = cote < 0 ? m.rightArm : m.leftArm;
             bras.xRot = Mth.lerp(force, bras.xRot, -.82F * recueil + .25F * ouvert + .08F * droit);
-            bras.yRot = Mth.lerp(force, bras.yRot, cote * .62F * recueil);
-            bras.zRot = Mth.lerp(force, bras.zRot, -cote * (.85F * ouvert + .2F * droit));
+            bras.yRot = Mth.lerp(force, bras.yRot, cote * .62F * joint * recueil);
+            bras.zRot = Mth.lerp(force, bras.zRot, -cote * ((.14F * (1 - joint) + .5F * sursaut) * recueil + .85F * ouvert + .2F * droit));
             var jambe = cote < 0 ? m.rightLeg : m.leftLeg;
             jambe.xRot *= 1 - force;
             jambe.zRot = Mth.lerp(force, jambe.zRot, -cote * (.12F * ouvert + .07F * droit));
@@ -293,21 +351,23 @@ final class PerceeAme extends Percee {
     @Override
     int voile(float t) {
         if (t < EXPLOSION - .1F) {
-            return argb(LAVANDE, lin(t, IMPACT - .05F, 0, IMPACT + .05F, .07F, IMPACT + .35F, 0));
+            return argb(LAVANDE, lin(t, BRIS - .02F, 0, BRIS + .05F, .16F, BRIS + .4F, 0,
+                IMPACT - .05F, 0, IMPACT + .05F, .07F, IMPACT + .35F, 0));
         }
         return argb(OR_CLAIR, lin(t, EXPLOSION - .03F, 0, EXPLOSION + .06F, .22F, EXPLOSION + .5F, 0));
     }
 
     @Override
     float secousse(float t) {
-        return lin(t, MAIN + .4F, 0, MAIN_POSEE - .2F, .14F, MAIN_POSEE + .2F, 0, IMPACT - .02F, 0, IMPACT + .04F, .25F, IMPACT + .4F, 0,
+        return .1F * craquement(t) + lin(t, BRIS - .02F, 0, BRIS + .04F, .35F, BRIS + .45F, 0,
+            MAIN + .4F, 0, MAIN_POSEE - .2F, .14F, MAIN_POSEE + .2F, 0, IMPACT - .02F, 0, IMPACT + .04F, .25F, IMPACT + .4F, 0,
             EXPLOSION - .02F, 0, EXPLOSION + .05F, .5F, EXPLOSION + .8F, 0);
     }
 
     @Override
     void tick(int tick) {
         if (tick < TICK_FIN_CONVERGENCE && tick % 3 == 0) {
-            joueur.level().addParticle(ParticleTypes.PORTAL, joueur.getX(), joueur.getY() + POITRINE, joueur.getZ(),
+            joueur.level().addParticle(ParticleTypes.PORTAL, joueur.getX(), joueur.getY() + 1, joueur.getZ(),
                 entre(-2, 2), entre(-.5F, 1), entre(-2, 2));
         }
     }
@@ -316,11 +376,13 @@ final class PerceeAme extends Percee {
 
     @Override
     void dessiner(float t) {
+        placerNoyau(t);
         placerAme(t);
         placerMain(t);
 
         ciel(t);
         main(t);
+        eclatsNoyau(t);
 
         Dessin.absorbant();
         ombreAuSol(t);
@@ -339,14 +401,18 @@ final class PerceeAme extends Percee {
         silhouetteFinale(t);
         Dessin.additif();
         torse(t);
+        noyau(t);
         liens(t, false);
+        jaillissement(t);
         impulsion(t);
-        rayons(t);
+        rayons(t, BRIS, noyau, .3F);
+        rayons(t, EXPLOSION, u.set(0, 0, POITRINE), 1);
         onde(t, false);
 
         Dessin.translucide();
         d.debutCouleur();
         convergents(t);
+        poussieresNoyau(t);
         orbites(t);
         eclats(t);
         braises(t);
@@ -372,15 +438,16 @@ final class PerceeAme extends Percee {
     private void halos(float t, boolean corps) {
         d.debut("lueur");
         haloAura(t, corps);
+        haloBris(t, corps);
         haloAme(t, corps);
         haloExplosion(t, corps);
         haloMain(t, corps);
         d.fin();
     }
 
-    /** Lumière dorée qui sourd du torse pendant la séparation, et repart quand l'âme en sort. */
+    /** Chaleur dorée qui reste dans la poitrine une fois le noyau brisé, et appelle l'âme au retour. */
     private void torse(float t) {
-        float force = doux(t, .15F, 0, 1.1F, .85F, REPLI, .8F, SORTIE, 1, 4, .3F, IMPACT, .3F, RETOUR, .6F, EXPLOSION, 0);
+        float force = doux(t, BRIS + .3F, 0, 4.4F, .3F, IMPACT, .3F, RETOUR, .6F, EXPLOSION, 0);
         if (force <= 0 || premierePersonne) {
             return;
         }
@@ -397,7 +464,7 @@ final class PerceeAme extends Percee {
     }
 
     private static float aura(float t) {
-        return doux(t, 1.2F, 0, SORTIE + .4F, 1, RETOUR, .9F, EXPLOSION, 1, FIN, .9F, DUREE - .05F, 0);
+        return doux(t, .8F, 0, 1.6F, .2F, SILENCE, .2F, BRIS + .9F, 1, RETOUR, .9F, EXPLOSION, 1, FIN, .9F, DUREE - .05F, 0);
     }
 
     /** Or autour du corps, et violet qui s'y mêle une fois l'âme née. */
@@ -411,36 +478,196 @@ final class PerceeAme extends Percee {
         halo(0, 0, 1.5F, -.7F, 2.1F, corps ? Dessin.ombre(VIOLET_SOMBRE, .7F * ne * force) : argb(VIOLET, .6F * ne * force));
     }
 
+    // ------------------------------------------------------------------ Golden Core
+
+    /** Force du dernier craquement, qui retombe aussitôt ; les suivants sont plus violents. */
+    private static float craquement(float t) {
+        float force = 0;
+        for (int i = 0; i < CRAQUEMENTS.length; i++) {
+            force += (.55F + .15F * i) * lin(t - CRAQUEMENTS[i], -.02F, 0, .03F, 1, .35F, 0);
+        }
+        return force;
+    }
+
+    /** Lumière violette passant par les fentes : elle monte à chaque craquement et retient son souffle avant le bris. */
+    private float fuite(float t) {
+        float somme = 0;
+        for (float o : ouverture) {
+            somme += o;
+        }
+        return somme / ouverture.length * doux(t, SILENCE, 1, BRIS - .08F, .45F, BRIS, 1);
+    }
+
+    /** Le noyau tient devant le ventre, comme à la fin de la transition précédente, et tremble de plus en plus. */
+    private void placerNoyau(float t) {
+        for (int i = 0; i < ouverture.length; i++) {
+            ouverture[i] = lisse((t - CRAQUEMENTS[i]) / .28F);
+        }
+        float tremble = t < BRIS ? .011F * craquement(t) + .003F * fuite(t) : 0;
+        corps.point(d, Membre.TORSE, 0, 10, -3, noyau).add(tremble * sin(61 * t), 0, tremble * sin(47 * t));
+    }
+
+    private static float rayonNoyau(float t) {
+        return NoyauDor.RAYON * doux(t, .15F, 0, .8F, 1, SILENCE, 1, BRIS - .04F, .86F, BRIS, 1) * (1 + .05F * craquement(t));
+    }
+
+    /** Le Golden Core, sa lueur sur le torse, ses anneaux gravés, puis les fissures qui l'ouvrent. */
+    private void noyau(float t) {
+        if (t >= BRIS || premierePersonne) {
+            return;
+        }
+        float force = lisse((t - .15F) / .5F);
+        float vif = force * (.95F + .05F * sin(3 * t)) * doux(t, SILENCE, 1, BRIS - .08F, .35F);
+        float r = rayonNoyau(t);
+        float lumiere = fuite(t);
+        Dessin.absorbant();
+        or.lueur(d, noyau, 1, vif, true);
+        Dessin.additif();
+        or.lueur(d, noyau, 1, vif, false);
+        d.debut("lueur");
+        halo(noyau.x, noyau.y, noyau.z, .1F, 1, argb(OR, .3F * vif));
+        halo(noyau.x, noyau.y, noyau.z, .12F, .5F, argb(VIOLET, .7F * lumiere));
+        d.fin();
+        Dessin.translucide();
+        or.dessiner(d, noyau, r, t, force, 1, force, .06F * craquement(t));
+        d.debutCouleur();
+        for (NoyauDor.Anneau n : anneauxNoyau) {
+            or.anneau(d, n, noyau, t, 1.015F * r, .7F * t, 28, .004F, force, 0, true, true);
+        }
+        d.fin();
+        coque.fissures(d, noyau, r, ouverture, borne(lumiere + .3F * craquement(t)));
+        d.debut("lueur");
+        halo(noyau.x, noyau.y, noyau.z, .3F, .34F, argb(VIOLET, .2F * lumiere + .3F * craquement(t)));
+        d.fin();
+    }
+
+    /** Rais de lumière qui sortent des fentes. */
+    private void jaillissement(float t) {
+        float force = fuite(t) * (.55F + .45F * craquement(t));
+        if (t >= BRIS || force <= 0 || premierePersonne) {
+            return;
+        }
+        d.debut("halo");
+        for (int i = 0; i < NB_JETS; i++) {
+            Vector3f dir = coque.direction(i);
+            float longueur = (.22F + .2F * fract(i * .618F)) * force;
+            for (int k = 0; k < trait.length; k++) {
+                trait[k].set(noyau).fma(NoyauDor.RAYON * .95F + longueur * k / 2F, dir);
+            }
+            d.ruban(trait, s -> .012F + .04F * s, s -> argb(melange(s, LAVANDE, VIOLET), .8F * force * (1 - s)));
+        }
+        d.fin();
+    }
+
+    /** Éclair violet et blanc, puis petite onde horizontale à hauteur du ventre. */
+    private void haloBris(float t, boolean corps) {
+        float force = lin(t, BRIS - .02F, 0, BRIS + .04F, 1, BRIS + .25F, .6F, BRIS + .7F, 0);
+        if (force <= 0 || premierePersonne) {
+            return;
+        }
+        float souffle = puis(borne((t - BRIS) / .5F), .5F);
+        halo(noyau.x, noyau.y, noyau.z, .15F, .5F + 1.3F * souffle, corps ? Dessin.ombre(VIOLET_SOMBRE, .8F * force) : argb(VIOLET, .8F * force));
+        if (!corps) {
+            halo(noyau.x, noyau.y, noyau.z, .4F, .25F + .35F * souffle, argb(BLANC, force * force));
+        }
+    }
+
+    /** Place {@link #p} au milieu d'un éclat : il jaillit, ralentit, puis reste suspendu en dérivant. */
+    private void placerEclat(int i, float t) {
+        Vol o = vols[i];
+        float age = t - BRIS;
+        float s = elan(age);
+        float a = -Mth.HALF_PI + o.angle * s + .22F * age;
+        float r = Mth.lerp(s, -noyau.y, o.rayon);
+        p.set(r * cos(a), r * sin(a), Mth.lerp(s, noyau.z, o.hauteur) + .05F * s * sin(1.8F * t + o.phase))
+            .fma(NoyauDor.RAYON * (1 - s), coque.direction(i));
+    }
+
+    private static float elan(float age) {
+        return 1 - puis(1 - borne(age / 1.1F), 3);
+    }
+
+    private static float debutPoussiere(int i) {
+        return DISSOLUTION + .04F * i;
+    }
+
+    /** Morceaux de la coque brisée, un peu agrandis en s'éloignant pour rester lisibles. */
+    private void eclatsNoyau(float t) {
+        if (t < BRIS || t >= debutPoussiere(vols.length) + .4F) {
+            return;
+        }
+        or.orienter(d, noyau);
+        Dessin.translucide();
+        RenderSystem.depthMask(true);
+        d.debutCouleur();
+        for (int i = 0; i < vols.length; i++) {
+            placerEclat(i, t);
+            float s = elan(t - BRIS);
+            float taille = (1 + .7F * s) * (1 - lisse((t - debutPoussiere(i)) / .4F)) * recul(p, .8F, 1.3F);
+            if (taille > 0) {
+                coque.eclat(or, d, i, p, NoyauDor.RAYON * taille, vols[i].axe, vols[i].vitesse * (1.4F * s + .45F * (t - BRIS)));
+            }
+        }
+        d.fin();
+        RenderSystem.depthMask(false);
+        Dessin.additif();
+    }
+
+    /** Chaque éclat tombe en poussière d'or, que l'âme aspire en spirale. */
+    private void poussieresNoyau(float t) {
+        if (t < DISSOLUTION || t > CREPUSCULE + .5F) {
+            return;
+        }
+        for (int i = 0; i < poussieres.length; i++) {
+            int eclat = i / NB_POUSSIERES;
+            float depart = debutPoussiere(eclat) + .03F * (i % NB_POUSSIERES);
+            float s = (t - depart) / .85F;
+            if (s <= 0 || s >= 1) {
+                continue;
+            }
+            placerEclat(eclat, t);
+            float chute = s * s * (3 - 2 * s);
+            p.add(poussieres[i]).sub(coeurAme).mul(1 - chute).rotateZ(1.6F * chute).add(coeurAme);
+            grain(.045F, i % 3 == 0 ? BLANC : i % 3 == 1 ? OR : OR_CLAIR, lisse(s / .12F) * (1 - lisse((s - .85F) / .15F)));
+        }
+    }
+
     // ------------------------------------------------------------------ âme
 
     /**
-     * L'âme : à taille réelle elle se décolle du corps en tremblant, se replie dans la poitrine, en ressort petite, flotte,
-     * puis revient d'un coup.
+     * L'âme : elle tremble d'abord dans le corps, à taille réelle, au rythme des craquements, et s'engouffre dans le noyau.
+     * Quand il se brise, elle en naît minuscule, grandit en montant devant le joueur, flotte, puis revient d'un coup.
      */
     private void placerAme(float t) {
-        float decolle = doux(t, .5F, 0, 2.1F, 1, REPLI, .9F, SORTIE, 0);
-        float sort = t < RETOUR ? lisse((t - SORTIE) / (FIN_SORTIE - SORTIE)) : 1 - puis(borne((t - RETOUR) / (EXPLOSION - RETOUR)), 2);
-        float tremble = decolle * .022F;
-        float choc = .07F * lin(t, IMPACT - .02F, 0, IMPACT + .03F, 1, IMPACT + .55F, 0);
-        echelle = t < SORTIE ? doux(t, REPLI - .15F, 1.02F, SORTIE, .16F) : Mth.lerp(borne(1.5F * sort), .16F, ECHELLE_AME);
-        coeurAme.set(-.62F * decolle + tremble * sin(31 * t) + sort * .05F * sin(1.6F * t) + choc * sin(47 * t),
-            -.16F * lisse(t) - .12F * decolle + tremble * sin(23 * t) + sort * (premierePersonne ? AME_Y_PREMIERE : AME_Y),
-            Mth.lerp(sort, POITRINE, AME_Z) + .12F * decolle + sort * .06F * sin(2.2F * t) - choc);
+        if (t < BRIS) {
+            float aspire = puis(borne((t - SILENCE) / (BRIS - SILENCE)), 2);
+            float tremble = .006F + .045F * craquement(t);
+            echelle = Mth.lerp(aspire, 1.03F, .05F);
+            coeurAme.set(tremble * sin(43 * t), -.05F + tremble * .5F * sin(37 * t), POITRINE + .02F).lerp(noyau, aspire);
+        } else {
+            float sort = t < RETOUR ? lisse((t - BRIS) / (FIN_SORTIE - BRIS)) : 1 - puis(borne((t - RETOUR) / (EXPLOSION - RETOUR)), 2);
+            float choc = .07F * lin(t, IMPACT - .02F, 0, IMPACT + .03F, 1, IMPACT + .55F, 0);
+            echelle = Mth.lerp(sort, t < RETOUR ? .06F : .16F, ECHELLE_AME);
+            coeurAme.set(sort * .05F * sin(1.6F * t) + choc * sin(47 * t),
+                Mth.lerp(puis(sort, .7F), noyau.y, premierePersonne ? AME_Y_PREMIERE : AME_Y),
+                Mth.lerp(sort, t < RETOUR ? noyau.z : POITRINE, AME_Z) + sort * .06F * sin(2.2F * t) - choc);
+        }
         ame.set(coeurAme).sub(0, 0, POITRINE * echelle);
     }
 
+    /** Discrète tant que le noyau la retient : la vedette est à lui. */
     private static float presenceAme(float t) {
-        return doux(t, .4F, 0, 1.2F, 1, EXPLOSION - .04F, 1, EXPLOSION, 0);
+        return t < BRIS ? doux(t, .6F, 0, 1.4F, .3F) + .25F * craquement(t) : doux(t, EXPLOSION - .04F, 1, EXPLOSION, 0);
     }
 
     /** L'âme en trois couches : une ombre violette qui lui donne du corps, la peau du joueur, puis ses contours lumineux. */
     private void ame(float t) {
         float force = presenceAme(t) * recul(coeurAme, .5F, 1.1F);
-        if (force <= 0 || premierePersonne && t < SORTIE) {
+        if (force <= 0 || premierePersonne && t < BRIS) {
             return;
         }
-        float petite = lisse((t - REPLI) / (FIN_SORTIE - REPLI));
-        float choc = lin(t, IMPACT - .03F, 0, IMPACT + .05F, 1, RETOUR, .35F, EXPLOSION, .8F);
+        float petite = lisse((t - BRIS + .1F) / .1F);
+        float choc = lin(t, BRIS, 1, FIN_SORTIE, 0, IMPACT - .03F, 0, IMPACT + .05F, 1, RETOUR, .35F, EXPLOSION, .8F);
         Dessin.absorbant();
         corps.silhouette(d, ame, echelle, false, Dessin.ombre(VIOLET_SOMBRE, Mth.lerp(petite, .3F, .6F) * force));
         Dessin.translucide();
@@ -450,20 +677,23 @@ final class PerceeAme extends Percee {
     }
 
     private void haloAme(float t, boolean corps) {
-        float force = lisse((t - SORTIE) / .6F) * presenceAme(t) * recul(coeurAme, .8F, 1.8F);
+        float force = lisse((t - BRIS) / .15F) * presenceAme(t) * recul(coeurAme, .8F, 1.8F);
         if (force <= 0) {
             return;
         }
         float choc = lin(t, IMPACT - .03F, 0, IMPACT + .06F, 1, IMPACT + .6F, .2F);
-        halo(coeurAme.x, coeurAme.y, coeurAme.z, -.3F, .95F, corps ? Dessin.ombre(VIOLET_SOMBRE, .85F * force) : argb(VIOLET, .7F * force));
+        float taille = Mth.lerp(borne((echelle - .06F) / (ECHELLE_AME - .06F)), .45F, 1);
+        halo(coeurAme.x, coeurAme.y, coeurAme.z, -.3F * taille, .95F * taille, corps ? Dessin.ombre(VIOLET_SOMBRE, .85F * force) : argb(VIOLET, .7F * force));
         if (!corps) {
-            halo(coeurAme.x, coeurAme.y, coeurAme.z, -.25F, .55F + .7F * choc, argb(LAVANDE, (.35F + .2F * choc) * force));
+            halo(coeurAme.x, coeurAme.y, coeurAme.z, -.25F * taille, (.55F + .7F * choc) * taille, argb(LAVANDE, (.35F + .2F * choc) * force));
+            float or = doux(t, DISSOLUTION + .5F, 0, 5.5F, .6F, 6.3F, 0);
+            halo(coeurAme.x, coeurAme.y, coeurAme.z, -.2F, .8F, argb(OR, or * force));
         }
     }
 
-    /** Filaments tendus entre chaque point du corps et le même point de l'âme. */
+    /** Filaments vers chaque point de l'âme : depuis le noyau, puis, une fois brisé, depuis le même point du corps. */
     private void liens(float t, boolean ombre) {
-        float force = doux(t, .8F, 0, 1.6F, 1, FIN_SORTIE, .75F, CREPUSCULE + 1, .6F, RETOUR, .8F, EXPLOSION, 0);
+        float force = doux(t, .8F, 0, 1.4F, .5F, BRIS, .5F, FIN_SORTIE, .75F, CREPUSCULE + 1, .6F, RETOUR, .8F, EXPLOSION, 0);
         if (force <= 0 || premierePersonne) {
             return;
         }
@@ -473,6 +703,7 @@ final class PerceeAme extends Percee {
             float[] o = POINTS_LIENS[k];
             corps.point(d, MEMBRES_LIENS[k], o[0], o[1], o[2], p);
             q.set(p).mul(echelle).add(ame);
+            p.lerp(noyau, 1 - lisse((t - BRIS - .2F) / 1.2F));
             float tendu = p.distance(q);
             for (int i = 0; i < lien.length; i++) {
                 float s = (float) i / (lien.length - 1);
@@ -486,7 +717,8 @@ final class PerceeAme extends Percee {
             } else {
                 d.ruban(lien, s -> .02F + .012F * choc, s -> {
                     float perle = borne(1 - Math.abs(s - phase) / .16F);
-                    return argb(melange(s + .5F * perle, OR, LAVANDE), vif * (.6F + .4F * perle + .3F * choc));
+                    float naissance = t < BRIS ? lisse((s - .1F) / .3F) : 1;
+                    return argb(melange(s + .5F * perle, OR, LAVANDE), naissance * vif * (.6F + .4F * perle + .3F * choc + .3F * craquement(t)));
                 });
             }
         }
@@ -497,11 +729,11 @@ final class PerceeAme extends Percee {
 
     /** L'ombre du joueur glisse vers l'arrière et décolle du sol, puis reprend sa place avec l'âme. */
     private void ombreAuSol(float t) {
-        float force = doux(t, .5F, 0, 1.2F, .8F, FIN_SORTIE, .7F, CREPUSCULE + .8F, .5F, RETOUR, .5F, EXPLOSION, 0);
+        float force = doux(t, .2F, 0, .7F, .8F, FIN_SORTIE, .7F, CREPUSCULE + .8F, .5F, RETOUR, .5F, EXPLOSION, 0);
         if (force <= 0) {
             return;
         }
-        float ecart = doux(t, .9F, 0, 2.2F, 1, RETOUR, 1.1F, EXPLOSION, 0) + .06F * sin(1.8F * t) * lisse(t - 1.5F);
+        float ecart = doux(t, .4F, 0, 1.7F, 1, RETOUR, 1.1F, EXPLOSION, 0) + .06F * sin(1.8F * t) * lisse(t - 1.5F);
         d.debutCouleur();
         for (float[] r : OMBRE) {
             int pres = Dessin.ombre(0x1A0C30, force * (1 - .25F * r[2]));
@@ -559,7 +791,7 @@ final class PerceeAme extends Percee {
     // ------------------------------------------------------------------ ciel
 
     private static float crepuscule(float t) {
-        return doux(t, CREPUSCULE, 0, 6.3F, 1, EXPLOSION, 1, FIN + .4F, 0);
+        return doux(t, CREPUSCULE, 0, 7.3F, 1, EXPLOSION, 1, FIN + .4F, 0);
     }
 
     /** Dôme violet calme, nébuleuse et étoiles. Il s'efface à l'horizon, où {@link #brume} prend le relais. */
@@ -934,23 +1166,24 @@ final class PerceeAme extends Percee {
         halo(0, 0, POITRINE, .4F, .9F + 2.1F * souffle, corps ? Dessin.ombre(OR_SOMBRE, .6F * force) : argb(OR, force));
     }
 
-    private void rayons(float t) {
-        if (t <= EXPLOSION || t >= EXPLOSION + .85F || premierePersonne) {
+    /** Gerbe de rayons partie de {@code centre} à l'instant {@code debut}. */
+    private void rayons(float t, float debut, Vector3f centre, float echelle) {
+        if (t <= debut || t >= debut + .85F || premierePersonne) {
             return;
         }
         d.debut("halo");
         for (Eclat e : rayons) {
-            float s = (t - EXPLOSION) / e.duree;
+            float s = (t - debut) / e.duree;
             if (s >= 1) {
                 continue;
             }
-            float loin = e.portee * puis(s, .45F);
+            float loin = echelle * e.portee * puis(s, .45F);
             float pres = loin * lisse(1.2F * s);
             for (int i = 0; i < trait.length; i++) {
-                trait[i].set(0, 0, POITRINE).fma(.1F + Mth.lerp(i / 2F, pres, loin), e.direction);
+                trait[i].set(centre).fma(.1F + Mth.lerp(i / 2F, pres, loin), e.direction);
             }
             float vif = .9F * (1 - s) * recul(trait[2], 1, 2);
-            d.ruban(trait, x -> .7F * e.taille, x -> argb(e.rgb, vif * 4 * x * (1 - x)));
+            d.ruban(trait, x -> .7F * e.taille * Mth.sqrt(echelle), x -> argb(e.rgb, vif * 4 * x * (1 - x)));
         }
         d.fin();
     }
@@ -958,13 +1191,11 @@ final class PerceeAme extends Percee {
     /** Onde au sol et rideau bas de lumière : front doré, traîne violette. */
     private void onde(float t, boolean ombre) {
         float s = (t - EXPLOSION) / DUREE_ONDE;
-        if (s <= 0 || s >= 1) {
-            return;
-        }
         float r = RAYON_ONDE * (1 - puis(1 - s, 1.8F));
         float force = lisse(s / .06F) * (1 - puis(s, 1.5F));
         d.debutCouleur();
-        for (int i = 0; i < COTES_ONDE; i++) {
+        ondeBris(t, ombre);
+        for (int i = 0; s > 0 && s < 1 && i < COTES_ONDE; i++) {
             float a0 = Mth.TWO_PI * i / COTES_ONDE;
             float a1 = Mth.TWO_PI * (i + 1) / COTES_ONDE;
             bandeOnde(a0, a1, .55F * r, SOL + .02F, 0, r - .2F, SOL + .02F, VIOLET, .55F * force, ombre);
@@ -973,6 +1204,22 @@ final class PerceeAme extends Percee {
             bandeOnde(a0, a1, r, .5F, VIOLET, r + .15F, 1.5F, 0, .75F * force, ombre);
         }
         d.fin();
+    }
+
+    /** Petite onde horizontale du bris, à hauteur du ventre. */
+    private void ondeBris(float t, boolean ombre) {
+        float s = (t - BRIS) / .8F;
+        if (s <= 0 || s >= 1) {
+            return;
+        }
+        float r = .2F + 2.6F * (1 - puis(1 - s, 2));
+        float force = lisse(s / .1F) * (1 - s);
+        for (int i = 0; i < COTES_ONDE; i++) {
+            float a0 = Mth.TWO_PI * i / COTES_ONDE;
+            float a1 = Mth.TWO_PI * (i + 1) / COTES_ONDE;
+            bandeOnde(a0, a1, .7F * r, noyau.z, 0, r, noyau.z, VIOLET, .6F * force, ombre);
+            bandeOnde(a0, a1, r, noyau.z, OR, 1.04F * r, noyau.z, 0, .9F * force, ombre);
+        }
     }
 
     /** Bande entre deux cercles ; une couleur 0 est transparente. */
@@ -991,11 +1238,11 @@ final class PerceeAme extends Percee {
 
     /** Grande âme lumineuse qui se dresse un instant derrière le joueur. */
     private void silhouetteFinale(float t) {
-        float force = doux(t, SILHOUETTE, 0, SILHOUETTE + .35F, 1, 10.4F, .85F, FIN + .1F, 0);
+        float force = doux(t, SILHOUETTE, 0, SILHOUETTE + .35F, 1, 11.4F, .85F, FIN + .1F, 0);
         if (force <= 0) {
             return;
         }
-        float taille = doux(t, SILHOUETTE, 1.6F, 10.2F, 2.05F, FIN, 2.15F);
+        float taille = doux(t, SILHOUETTE, 1.6F, 11.2F, 2.05F, FIN, 2.15F);
         p.set(0, 1.1F, .1F);
         d.debut("lueur");
         d.lueur(0, 1.8F, 2.5F, 2.7F, argb(OR, .5F * force));
@@ -1019,7 +1266,7 @@ final class PerceeAme extends Percee {
             if (s <= 0 || s >= 1) {
                 continue;
             }
-            p.set(c.depart).sub(0, 0, POITRINE).mul(1 - s * s).rotateZ(c.tour * s * s).add(0, 0, POITRINE);
+            p.set(c.depart).mul(1 - s * s).rotateZ(c.tour * s * s).add(noyau);
             p.z = Math.max(p.z, .05F);
             grain(c.taille, c.rgb, lisse(s / .25F) * (1 - lisse((s - .85F) / .15F)));
         }
@@ -1027,7 +1274,7 @@ final class PerceeAme extends Percee {
 
     /** Grains blancs et violets autour de l'âme, chacun suivi d'une courte traîne. */
     private void orbites(float t) {
-        float force = doux(t, SORTIE + .5F, 0, FIN_SORTIE, 1, RETOUR, 1, EXPLOSION, 0);
+        float force = doux(t, 4.1F, 0, 5.2F, 1, RETOUR, 1, EXPLOSION, 0);
         if (force <= 0) {
             return;
         }
@@ -1055,7 +1302,7 @@ final class PerceeAme extends Percee {
 
     /** Petites lueurs d'or et de violet qui montent autour du joueur dans l'aura finale. */
     private void braises(float t) {
-        float force = doux(t, 10, 0, FIN, 1, DUREE - .05F, 0);
+        float force = doux(t, 11, 0, FIN, 1, DUREE - .05F, 0);
         if (force <= 0 || premierePersonne) {
             return;
         }
