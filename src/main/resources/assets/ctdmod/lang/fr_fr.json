@@ -3,6 +3,8 @@
   "item.ctdmod.katana": "Katana",
   "item.ctdmod.spirit_crystal": "Cristal d'Esprit",
   "block.ctdmod.spirit_stones": "Pierres d'Esprit",
+  "block.ctdmod.spirit_vein": "Veine Spirituelle",
+  "message.ctdmod.meditation.spirit_vein": "Une Veine Spirituelle coule tout près : le Qi afflue cinq fois plus vite.",
   "item.ctdmod.alchemy_cauldron": "Chaudron d'alchimie",
   "block.ctdmod.alchemy_cauldron": "Chaudron d'alchimie",
   "creative_tab.ctd_tab": "CTD Mod",

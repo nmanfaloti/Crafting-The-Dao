@@ -18,6 +18,7 @@ import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.misc.SpiritStones;
+import net.ctd.ctdmod.block.misc.SpiritVein;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -65,6 +67,16 @@ public class CTDBlocks {
             props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE)
                     .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST)
                     .lightLevel(state -> SpiritStones.LUMIERE)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    public static final BlockDefinition<SpiritVein> SPIRIT_VEIN = block(
+            "spirit_vein",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_vein"),
+            // Même dureté que les minerais des abîmes ; un piston ne peut pas la rapporter à la maison
+            props -> new SpiritVein(props.mapColor(MapColor.DEEPSLATE).pushReaction(PushReaction.BLOCK)
+                    .strength(4.5f, 3.0f).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE)
+                    .lightLevel(state -> SpiritVein.LUMIERE)),
             CTDCreativeTabIds.ALCHEMY
     );
 

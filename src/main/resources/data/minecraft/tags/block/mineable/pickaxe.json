@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "ctdmod:alchemy_cauldron",
-    "ctdmod:spirit_stones"
+    "ctdmod:spirit_stones",
+    "ctdmod:spirit_vein"
   ]
 }

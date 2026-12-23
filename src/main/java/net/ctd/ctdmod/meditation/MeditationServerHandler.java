@@ -3,6 +3,8 @@ package net.ctd.ctdmod.meditation;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.data.VeinesSpirituelles;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +35,10 @@ public final class MeditationServerHandler {
         UUID id = player.getUUID();
         if (active) {
             STATE_BY_PLAYER.put(id, new MeditationState(true, 0));
+            if (VeinesSpirituelles.estProche(player)) {
+                player.displayClientMessage(Component.translatable("message.ctdmod.meditation.spirit_vein"), true);
+                VeinesSpirituelles.afficherCourants(player);
+            }
         } else {
             STATE_BY_PLAYER.remove(id);
         }
@@ -61,6 +67,7 @@ public final class MeditationServerHandler {
         int next = state.ticksAccumulated + 1;
         if (next >= CultivationSettings.MEDITATION_INTERVAL_TICKS) {
             CultivationUtil.modifyQi(player, GainQi.meditation(player));
+            VeinesSpirituelles.afficherCourants(player);
             next = 0;
         }
         STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(true, next));

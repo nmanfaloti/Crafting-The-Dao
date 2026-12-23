@@ -42,11 +42,15 @@ public final class GainQi {
         return (float) (aRemplir * ticks / ticksParPalier(CultivationTier.getTierIndexFromSublevel(data.level())));
     }
 
-    /** Qi gagné à chaque intervalle de méditation, bonus de biome compris. */
+    /** Qi gagné à chaque intervalle de méditation, bonus de lieu compris. */
     public static float meditation(ServerPlayer player) {
         float gain = pourDuree(player.getData(CTDAttachments.CULTIVATION), CultivationSettings.MEDITATION_INTERVAL_TICKS);
-        return player.level().getBiome(player.blockPosition()).is(BIOMES_PURS)
-            ? gain * CultivationSettings.PURE_BIOME_MULTIPLIER
-            : gain;
+        if (player.level().getBiome(player.blockPosition()).is(BIOMES_PURS)) {
+            gain *= CultivationSettings.PURE_BIOME_MULTIPLIER;
+        }
+        if (VeinesSpirituelles.estProche(player)) {
+            gain *= CultivationSettings.SPIRIT_VEIN_MULTIPLIER;
+        }
+        return gain;
     }
 }
