@@ -236,6 +236,49 @@ void dragon(vec2 p, float t, inout vec3 light, inout float cover) {
     over(light, cover, mix(vec3(0.62, 0.82, 1.0), vec3(1.0), smoothstep(0.05, 0.0, length(pearl - vec2(-0.012, 0.014)))), smoothstep(0.056, 0.046, d));
 }
 
+// Openwork of carved scrolls on a ball: each of the volutes curls round its own point, and all touch.
+// v is on the unit ball. Returns (height of the carving, 0 in the holes; tone of the volute).
+vec2 filigree(vec3 v) {
+    const float COUNT = 26.0;
+    float best = 9.0;
+    float next = 9.0;
+    vec3 heart = vec3(0.0, 1.0, 0.0);
+    float id = 0.0;
+    for (int i = 0; i < 26; i++) {
+        float k = float(i);
+        float y = 1.0 - 2.0 * (k + 0.5) / COUNT;
+        float a = k * 2.39996;
+        vec3 c = vec3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y));
+        float dist = length(v - c);
+        if (dist < best) {
+            next = best;
+            best = dist;
+            heart = c;
+            id = k;
+        } else {
+            next = min(next, dist);
+        }
+    }
+    vec3 east = normalize(cross(vec3(0.31, 0.90, 0.29), heart));
+    vec3 north = cross(heart, east);
+    float a = atan(dot(v, north), dot(v, east)) * (mod(id, 2.0) < 0.5 ? 1.0 : -1.0) + id * 1.7;
+    float rho = best / 0.40;
+    float arm = fract(a / 6.28318 + 1.75 * pow(rho, 0.8));        // distance to the nearest turn of the spiral
+    float line = 1.0 - abs(arm - 0.5) / mix(0.34, 0.21, clamp(rho, 0.0, 1.0));
+    line *= smoothstep(1.12, 0.95, rho);
+    float bud = 1.0 - rho / 0.17;
+    float bridge = 1.0 - (next - best) / 0.085;                   // where two volutes meet
+    return vec2(max(max(line, bud), bridge), hash(id + 3.0));
+}
+
+// Blue jade lit from the upper left; v is where it is on the ball, high the height of the carving.
+vec3 sapphire(vec3 v, float high, float tone) {
+    float lit = clamp(dot(v, normalize(vec3(-0.45, 0.62, 0.65))) * 0.6 + 0.5, 0.0, 1.0);
+    float round = sqrt(clamp(high, 0.0, 1.0));
+    vec3 stone = mix(vec3(0.01, 0.05, 0.28), mix(vec3(0.05, 0.30, 0.88), vec3(0.10, 0.45, 0.95), tone), round * (0.35 + 0.75 * lit));
+    return stone + vec3(0.65, 0.88, 1.0) * pow(round, 4.0) * pow(lit, 3.0) * 0.75;
+}
+
 // A lotus petal from root towards angle a; returns (inside, how far along).
 vec2 petal(vec2 p, vec2 root, float a, float len, float wide) {
     vec2 d = turn(a) * (p - root);
@@ -486,6 +529,44 @@ void main() {
         }
         light = (brew + sheen(p, r, tint.rgb)) * inside;
         cover = inside;
+    } else if (effect < 14.5) {                          // FILIGREE
+        float inside = smoothstep(1.0, 0.985, r);
+        float spin = t * 0.28;
+        float haze = exp(-r * r * 2.2) * inside;
+        light = vec3(0.10, 0.45, 1.0) * haze * 0.55;
+        cover = haze * 0.55;
+        vec3 far = vec3(p, -sqrt(max(1.0 - r * r, 0.0)));         // the far side, seen through the holes
+        vec3 near = vec3(p, -far.z);
+        vec3 a = far, b = near;
+        a.xz = turn(spin) * a.xz;
+        b.xz = turn(spin) * b.xz;
+        vec2 behind = filigree(a);
+        float solid = smoothstep(0.0, 0.16, behind.x) * inside;
+        over(light, cover, sapphire(-far, behind.x, behind.y) * vec3(0.35, 0.42, 0.55), solid);
+        float beat = 0.5 + 0.5 * sin(t * 1.8);                    // the heart of Qi
+        float heart = 0.60 + 0.02 * beat;
+        float hr = r / heart;
+        if (hr < 1.0) {
+            vec2 h = p / heart;
+            vec3 v = shell(h, 1.0, -t * 0.35);
+            float bend = cloud(v * 0.9 + vec3(0.0, -t * 0.12, 0.0));
+            float n = cloud(v * 1.3 + bend * 0.9 + vec3(0.0, -t * 0.08, 2.0));
+            vec3 qi = mix(vec3(0.03, 0.28, 0.75), vec3(0.25, 0.80, 1.0), smoothstep(0.2, 0.9, bend));
+            qi += vec3(0.75, 0.97, 1.0) * veins(n, 2.6) * 0.65 + vec3(0.85, 0.98, 1.0) * exp(-hr * hr * 4.0) * (0.55 + 0.35 * beat);
+            qi += vec3(0.35, 0.80, 1.0) * pow(hr, 4.0) * 0.5;
+            over(light, cover, qi, smoothstep(1.0, 0.94, hr));
+        }
+        float shade = filigree(normalize(b + vec3(0.05, -0.07, 0.0))).x;    // its shadow on the heart
+        light *= 1.0 - 0.45 * smoothstep(0.0, 0.3, shade) * inside;
+        light += vec3(0.25, 0.70, 1.0) * smoothstep(heart + 0.30, heart, r) * smoothstep(heart - 0.1, heart, r) * 0.45;
+        vec2 front = filigree(b);
+        solid = smoothstep(0.0, 0.14, front.x) * inside;
+        vec3 jade = sapphire(near, front.x, front.y);
+        jade += vec3(0.20, 0.65, 1.0) * smoothstep(0.35, 0.0, front.x) * smoothstep(1.0, 0.3, r) * (0.35 + 0.25 * beat);   // edges lit from within
+        jade += tint.rgb * pow(r, 6.0) * 0.45;
+        over(light, cover, jade, solid);
+        float key = smoothstep(0.26, 0.0, length((p - vec2(-0.42, 0.58)) * turn(-0.65) * vec2(1.0, 2.6)));
+        light += vec3(key * 0.55) * (0.25 + 0.75 * solid);
     } else {                                             // DRAGON
         vec2 b = p / 0.60;
         float br = length(b);

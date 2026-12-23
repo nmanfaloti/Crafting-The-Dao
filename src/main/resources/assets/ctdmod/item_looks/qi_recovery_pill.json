@@ -1,12 +1,52 @@
 {
-  "mesh": "ctdmod:pill/qi_recovery",
-  "glow": 1.0,
   "layers": [
-    {"effect": "glow", "size": 0.42, "front": -0.05, "color": "#2E8CFF", "strength": 0.7},
-    {"effect": "swirl", "size": 0.42, "front": -0.03, "color": "#5CC4FF", "strength": 0.6},
-    {"effect": "sparks", "size": 0.42, "y": 0.02, "front": 0.25, "strength": 0.65},
-    {"effect": "swirl", "size": 0.5, "front": 0.26, "strength": 0.45, "min_grade": 2},
-    {"effect": "threads", "size": 0.44, "front": 0.25, "color": "#8FDCFF", "strength": 0.65, "min_grade": 3},
-    {"effect": "rays", "size": 0.55, "front": -0.08, "strength": 0.7, "min_grade": 4}
+    {
+      "effect": "glow",
+      "size": 0.42,
+      "front": -0.05,
+      "color": "#2E8CFF",
+      "strength": 0.7
+    },
+    {
+      "effect": "swirl",
+      "size": 0.42,
+      "front": -0.03,
+      "color": "#5CC4FF",
+      "strength": 0.6
+    },
+    {
+      "effect": "filigree",
+      "size": 0.23,
+      "color": "#4FA8FF"
+    },
+    {
+      "effect": "sparks",
+      "size": 0.42,
+      "y": 0.02,
+      "front": 0.25,
+      "strength": 0.65
+    },
+    {
+      "effect": "swirl",
+      "size": 0.5,
+      "front": 0.26,
+      "strength": 0.45,
+      "min_grade": 2
+    },
+    {
+      "effect": "threads",
+      "size": 0.44,
+      "front": 0.25,
+      "color": "#8FDCFF",
+      "strength": 0.4,
+      "min_grade": 3
+    },
+    {
+      "effect": "rays",
+      "size": 0.55,
+      "front": -0.08,
+      "strength": 0.7,
+      "min_grade": 4
+    }
   ]
 }

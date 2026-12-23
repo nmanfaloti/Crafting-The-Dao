@@ -51,6 +51,8 @@ public final class Aura {
         LOTUS(true),
         /** A ball of boiling poison with serpents swimming in it. */
         VENOM(true),
+        /** A heart of Qi in an openwork ball of blue jade that turns round it. */
+        FILIGREE(true),
         /** A captive storm; a dragon of light is coiled round it. The ball takes 0.60 of the square. */
         DRAGON(true);
 
