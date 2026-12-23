@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 public final class CTDShaders {
 
     private static ShaderInstance nuee;
+    private static ShaderInstance effet;
 
     private CTDShaders() {
     }
@@ -23,9 +24,16 @@ public final class CTDShaders {
     public static void onRegisterShaders(RegisterShadersEvent event) throws IOException {
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "nuee"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> nuee = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "effet"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> effet = s);
     }
 
     static ShaderInstance nuee() {
         return nuee;
+    }
+
+    /** Texture et couleur, avec des fondus qui vont jusqu'à zéro (le shader de Minecraft coupe sous 10 % d'opacité). */
+    static ShaderInstance effet() {
+        return effet;
     }
 }

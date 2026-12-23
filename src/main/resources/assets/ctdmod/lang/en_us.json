@@ -104,5 +104,13 @@
   "multiblock.ctdmod.build.missing": "Missing: %s.",
   "multiblock.ctdmod.build.count": "%s × %s",
   "multiblock.ctdmod.build.occupied": "%s spots occupied.",
-  "block.ctdmod.bronze_cauldron_lid": "Bronze Cauldron Lid"
+  "block.ctdmod.bronze_cauldron_lid": "Bronze Cauldron Lid",
+  "message.ctdmod.tribulation.warning": "Heaven has noticed you. Your next breakthrough will call down the Tribulation: prepare yourself.",
+  "message.ctdmod.tribulation.success": "You have survived the Heavenly Tribulation.",
+  "message.ctdmod.tribulation.failure": "Heaven has rejected you. Your cultivation falls back to the previous realm.",
+  "message.ctdmod.tribulation.resume": "Heaven has not forgotten you. The Tribulation begins again.",
+  "death.attack.ctdmod.tribulation": "%1$s was struck down by the Heavenly Tribulation",
+  "death.attack.ctdmod.tribulation.player": "%1$s was struck down by the Heavenly Tribulation whilst fighting %2$s",
+  "item.ctdmod.spirit_crystal": "Spirit Crystal",
+  "block.ctdmod.spirit_stones": "Spirit Stones"
 }

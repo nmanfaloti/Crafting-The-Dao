@@ -10,6 +10,9 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''CTD Mod - Crafting The Dao.'''
 
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 # Dépendances requises : Photon (VFX) et LDLib2 (lib de Photon)
 [[dependencies]]
 modId="ldlib2"

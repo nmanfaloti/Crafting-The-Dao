@@ -11,7 +11,7 @@ import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
 import net.ctd.ctdmod.client.render.FormedStructureModels;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.network.MeditatePayload;
-import net.ctd.ctdmod.ui.QiHudOverlay;
+import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;

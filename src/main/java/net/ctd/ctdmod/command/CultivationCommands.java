@@ -1,10 +1,11 @@
 package net.ctd.ctdmod.command;
 
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationUtil;
-import net.ctd.ctdmod.tribulation.Tribulation;
+import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -58,13 +59,22 @@ public final class CultivationCommands {
             .then(Commands.literal("tribulation")
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    Tribulation.declencher(player);
+                    EpreuveTribulation.commencer(player);
                     ctx.getSource().sendSuccess(
                         () -> Component.literal("Tribulation céleste lancée pour " + player.getName().getString()),
                         true
                     );
                     return 1;
                 })
+            )
+            .then(Commands.literal("transition")
+                .then(Commands.argument("royaume", IntegerArgumentType.integer(2, 14))
+                    .executes(ctx -> {
+                        EpreuveTribulation.transition(ctx.getSource().getPlayerOrException(),
+                            IntegerArgumentType.getInteger(ctx, "royaume"));
+                        return 1;
+                    })
+                )
             )
             .then(Commands.literal("reset")
                 .executes(ctx -> {

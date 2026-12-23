@@ -98,5 +98,13 @@
   "multiblock.ctdmod.build.missing": "Il manque : %s.",
   "multiblock.ctdmod.build.count": "%s × %s",
   "multiblock.ctdmod.build.occupied": "%s emplacements occupés.",
-  "block.ctdmod.bronze_cauldron_lid": "Couvercle de chaudron en bronze"
+  "block.ctdmod.bronze_cauldron_lid": "Couvercle de chaudron en bronze",
+  "message.ctdmod.tribulation.warning": "Le Ciel vous a remarqué. Votre prochaine percée attirera la Tribulation : préparez-vous.",
+  "message.ctdmod.tribulation.success": "Vous avez survécu à la Tribulation céleste.",
+  "message.ctdmod.tribulation.failure": "Le Ciel vous a rejeté. Votre cultivation retombe au royaume précédent.",
+  "message.ctdmod.tribulation.resume": "Le Ciel ne vous a pas oublié. La Tribulation recommence.",
+  "death.attack.ctdmod.tribulation": "%1$s a été foudroyé par la Tribulation céleste",
+  "death.attack.ctdmod.tribulation.player": "%1$s a été foudroyé par la Tribulation céleste en combattant %2$s",
+  "item.ctdmod.spirit_crystal": "Cristal spirituel",
+  "block.ctdmod.spirit_stones": "Pierres spirituelles"
 }

@@ -58,7 +58,7 @@ public class CTDItems {
     );
 
     public static final ItemDefinition<Item> SPIRIT_CRYSTAL = item(
-            "spirit_crystal",
+            "Spirit Crystal",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
             properties -> new SpiritCrystal(properties)
     );

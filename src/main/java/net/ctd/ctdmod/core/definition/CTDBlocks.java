@@ -78,7 +78,7 @@ public class CTDBlocks {
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_LID = part("Dragon Cauldron Lid", "dragon_cauldron_lid", MapColor.GOLD, 5.0f, SoundType.METAL);
 
     public static final BlockDefinition<SpiritStones> SPIRIT_STONES = block(
-            "spirit_stones",
+            "Spirit Stones",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_stones"),
             props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE)),
             CTDCreativeTabIds.ALCHEMY

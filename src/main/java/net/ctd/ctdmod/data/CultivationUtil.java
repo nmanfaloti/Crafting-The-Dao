@@ -1,9 +1,10 @@
 package net.ctd.ctdmod.data;
 
 import net.ctd.ctdmod.network.SyncCultivationPayload;
-import net.ctd.ctdmod.tribulation.Tribulation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -50,14 +51,32 @@ public final class CultivationUtil {
     if (!updated.equals(current)) {
       player.setData(CTDAttachments.CULTIVATION, updated);
 
-      PacketDistributor.sendToPlayer(
-          player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
+      sendToClient(player, updated);
 
-      // Passage à un nouveau royaume : la Tribulation céleste se déclenche.
-      if (CultivationTier.getTierIndexFromSublevel(level) > CultivationTier.getTierIndexFromSublevel(current.level())) {
-        Tribulation.declencher(player);
+      int royaume = CultivationTier.getTierIndexFromSublevel(level);
+      if (royaume > CultivationTier.getTierIndexFromSublevel(current.level())) {
+        NeoForge.EVENT_BUS.post(new CultivationEvent.RoyaumeAtteint(player, royaume));
+      } else if (level > current.level()
+          && level < CultivationSettings.MAX_SUBLEVEL
+          && level % CultivationSettings.PALIERS_PER_TIER == 0) {
+        // Dernier palier : le joueur a tout ce palier pour se préparer.
+        player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.warning"), false);
       }
     }
+  }
+
+  /**
+   * Place le joueur au début d'un sous-niveau, puis synchronise. Ne diffuse pas d'événement.
+   *
+   * @param player joueur serveur concerné
+   * @param level sous-niveau (1..56)
+   */
+  public static void setNiveau(ServerPlayer player, int level) {
+    float maxQi = CultivationData.DEFAULT.maxQi()
+        * (float) Math.pow(CultivationSettings.QI_MAX_GROWTH_FACTOR, level - 1);
+    float qi = level == 1 ? 0.0F : maxQi / CultivationSettings.QI_MAX_GROWTH_FACTOR;
+    player.setData(CTDAttachments.CULTIVATION, new CultivationData(qi, maxQi, level));
+    syncCultivationToClient(player);
   }
 
   /**
@@ -67,9 +86,18 @@ public final class CultivationUtil {
    * @param player joueur serveur concerné
    */
   public static void syncCultivationToClient(ServerPlayer player) {
-    CultivationData data = player.getData(CTDAttachments.CULTIVATION);
-    PacketDistributor.sendToPlayer(
-        player, new SyncCultivationPayload(data.qi(), data.maxQi(), data.level()));
+    sendToClient(player, player.getData(CTDAttachments.CULTIVATION));
+  }
+
+  /**
+   * Envoie les données au client, s'il peut les recevoir (un joueur simulé, par exemple dans les
+   * gametests, n'a pas de client).
+   */
+  private static void sendToClient(ServerPlayer player, CultivationData data) {
+    if (player.connection == null || !player.connection.hasChannel(SyncCultivationPayload.TYPE)) {
+      return;
+    }
+    PacketDistributor.sendToPlayer(player, new SyncCultivationPayload(data.qi(), data.maxQi(), data.level()));
   }
 
   /**
@@ -82,7 +110,7 @@ public final class CultivationUtil {
     CultivationData updated = CultivationData.DEFAULT;
     player.setData(CTDAttachments.CULTIVATION, updated);
 
-    PacketDistributor.sendToPlayer(
-        player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
+    sendToClient(player, updated);
+    NeoForge.EVENT_BUS.post(new CultivationEvent.Reinitialisee(player));
   }
 }
