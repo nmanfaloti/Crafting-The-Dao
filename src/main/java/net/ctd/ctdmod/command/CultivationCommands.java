@@ -4,7 +4,7 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationUtil;
-import net.ctd.ctdmod.tribulation.Tribulation;
+import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -58,7 +58,7 @@ public final class CultivationCommands {
             .then(Commands.literal("tribulation")
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    Tribulation.declencher(player);
+                    EpreuveTribulation.commencer(player);
                     ctx.getSource().sendSuccess(
                         () -> Component.literal("Tribulation céleste lancée pour " + player.getName().getString()),
                         true

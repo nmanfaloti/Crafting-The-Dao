@@ -1,7 +1,8 @@
 package net.ctd.ctdmod.data;
 
 import net.ctd.ctdmod.network.SyncCultivationPayload;
-import net.ctd.ctdmod.tribulation.Tribulation;
+import net.ctd.ctdmod.tribulation.EpreuveTribulation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -55,9 +56,28 @@ public final class CultivationUtil {
 
       // Passage à un nouveau royaume : la Tribulation céleste se déclenche.
       if (CultivationTier.getTierIndexFromSublevel(level) > CultivationTier.getTierIndexFromSublevel(current.level())) {
-        Tribulation.declencher(player);
+        EpreuveTribulation.commencer(player);
+      } else if (level > current.level()
+          && level < CultivationSettings.MAX_SUBLEVEL
+          && level % CultivationSettings.PALIERS_PER_TIER == 0) {
+        // Dernier palier : le joueur a tout ce palier pour se préparer.
+        player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.warning"), false);
       }
     }
+  }
+
+  /**
+   * Place le joueur au début d'un sous-niveau, puis synchronise. Ne déclenche pas de Tribulation.
+   *
+   * @param player joueur serveur concerné
+   * @param level sous-niveau (1..100)
+   */
+  public static void setNiveau(ServerPlayer player, int level) {
+    float maxQi = CultivationData.DEFAULT.maxQi()
+        * (float) Math.pow(CultivationSettings.QI_MAX_GROWTH_FACTOR, level - 1);
+    float qi = level == 1 ? 0.0F : maxQi / CultivationSettings.QI_MAX_GROWTH_FACTOR;
+    player.setData(CTDAttachments.CULTIVATION, new CultivationData(qi, maxQi, level));
+    syncCultivationToClient(player);
   }
 
   /**
@@ -79,6 +99,7 @@ public final class CultivationUtil {
    * @param player joueur serveur concerné
    */
   public static void resetCultivation(ServerPlayer player) {
+    EpreuveTribulation.annuler(player);
     CultivationData updated = CultivationData.DEFAULT;
     player.setData(CTDAttachments.CULTIVATION, updated);
 
