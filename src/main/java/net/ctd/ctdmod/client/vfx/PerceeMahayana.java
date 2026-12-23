@@ -88,8 +88,8 @@ final class PerceeMahayana extends Percee {
     private static final int NB_ECLATS = 44;
     private static final int NB_GRAINS_LOTUS = 100;
     private static final int NB_BRAISES = 22;
-    private static final int COTES_ANNEAU = 24;
-    private static final int COTES_ONDE = 26;
+    private static final int COTES_ANNEAU = 64;
+    private static final int COTES_ONDE = 48;
     private static final int COTES_SOL = 18;
     private static final int SECTEURS_CIEL = 16;
     private static final int COURONNES_CIEL = 5;
@@ -105,13 +105,13 @@ final class PerceeMahayana extends Percee {
     private static final float[][] RANGS = {{9, 4.9F, 1.3F, 4, 36}, {8, 3.4F, .95F, 14, 52}, {7, 2.05F, .66F, 24, 66}};
     /** Bord, creux, plat et nervure d'un pétale : position dans la largeur, clarté. */
     private static final float[][] COLONNES = {{-1, 1.2F}, {-.86F, .74F}, {-.42F, 1.04F}, {0, .7F}, {.42F, 1.04F}, {.86F, .74F}, {1, 1.2F}};
-    private static final int LIGNES = 4;
+    private static final int LIGNES = 12;
 
     /** Rangs de plumes d'une aile, des plus longues aux plus courtes : nombre, longueur, demi-largeur. */
     private static final float[][] PLUMES = {{14, 1.95F, .23F}, {10, 1.15F, .21F}, {8, .6F, .18F}};
     /** Os de l'aile : angle replié, angle déployé (degrés), longueur. */
     private static final float[][] OS = {{105, 76, 1.15F}, {-78, 36, 1.25F}, {-88, 2, 1.1F}};
-    private static final int SEGMENTS_PLUME = 3;
+    private static final int SEGMENTS_PLUME = 10;
 
     private static final Map<Integer, Son> SONS = Map.of(
         4, new Son(SoundEvents.AMETHYST_BLOCK_RESONATE, .8F, .6F),
@@ -971,13 +971,15 @@ final class PerceeMahayana extends Percee {
 
     /** Une plume : rachis gris violet, barbes blanches, bout arrondi et légère courbure. */
     private void tracerPlume(int cote, float angle, float longueur, float largeur, float force) {
+        float avant = 0;
         for (int i = 0; i <= SEGMENTS_PLUME; i++) {
-            float s = (float) i / SEGMENTS_PLUME;
+            // points resserrés aux deux bouts, là où le contour s'arrondit
+            float s = .5F - .5F * cos(Mth.PI * i / SEGMENTS_PLUME);
             float a = (angle - 14 * s) * Mth.DEG_TO_RAD;
-            if (i > 0) {
-                p.add(cote * longueur / SEGMENTS_PLUME * cos(a), 0, longueur / SEGMENTS_PLUME * sin(a));
-            }
-            float demi = largeur * (.45F + .55F * lisse(2.5F * s)) * Mth.sqrt(Math.max(0, 1 - puis(s, 5)));
+            float pas = longueur * (s - avant);
+            avant = s;
+            p.add(cote * pas * cos(a), 0, pas * sin(a));
+            float demi = largeur * (.45F + .55F * lisse(2.5F * s)) * Mth.sqrt(borne(s / .1F)) * Mth.sqrt(Math.max(0, 1 - puis(s, 5)));
             petale[i][0].set(p).add(-cote * demi * sin(a), 0, demi * cos(a));
             petale[i][1].set(p);
             petale[i][2].set(p).add(cote * demi * sin(a), 0, -demi * cos(a));
