@@ -250,7 +250,9 @@ public final class FormationRunner implements ActiveFormation {
             return;
         }
         if (check) {
-            center.setChanged(); // Saves the energy left
+            if (!host.isPermanent()) {
+                center.setChanged(); // Saves the energy left. Otherwise the game would save the chunk for nothing
+            }
             lightCorners(); // Another formation sharing a corner may have put it out
         }
     }

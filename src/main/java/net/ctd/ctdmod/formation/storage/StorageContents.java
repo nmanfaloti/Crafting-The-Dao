@@ -7,6 +7,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 
+import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
@@ -26,6 +27,23 @@ public final class StorageContents {
         }
     }
 
+    /**
+     * Same items as {@link ItemStackLinkedSet#TYPE_AND_TAG}, but much faster for those without changed components: the
+     * game would look at all the default components of the item each time.
+     */
+    private static final Hash.Strategy<ItemStack> SAME_ITEM = new Hash.Strategy<>() {
+        @Override
+        public int hashCode(ItemStack stack) {
+            return stack.isComponentsPatchEmpty() ? stack.getItem().hashCode()
+                    : ItemStack.hashItemAndComponents(stack);
+        }
+
+        @Override
+        public boolean equals(ItemStack stack, ItemStack other) {
+            return ItemStackLinkedSet.TYPE_AND_TAG.equals(stack, other);
+        }
+    };
+
     private final List<IItemHandler> chests;
     /** The places taken from so far, smallest stacks first. */
     private final Map<ItemStack, Deque<Place>> sources = byItem();
@@ -36,12 +54,12 @@ public final class StorageContents {
     }
 
     private static <V> Map<ItemStack, V> byItem() {
-        return new Object2ObjectOpenCustomHashMap<>(ItemStackLinkedSet.TYPE_AND_TAG);
+        return new Object2ObjectOpenCustomHashMap<>(SAME_ITEM);
     }
 
     /** An empty map of counts, whose keys ignore the size of the stacks. */
     public static Object2IntMap<ItemStack> newCounts() {
-        return new Object2IntOpenCustomHashMap<>(ItemStackLinkedSet.TYPE_AND_TAG);
+        return new Object2IntOpenCustomHashMap<>(SAME_ITEM);
     }
 
     // READING
@@ -124,14 +142,16 @@ public final class StorageContents {
      * slot. Returns what does not fit, and leaves the given stack as it is.
      */
     public ItemStack store(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
         sources.clear();
-        List<IItemHandler> withSameItem = chests.stream()
-                .filter(chest -> placesOf(List.of(chest)).stream().anyMatch(place -> isSame(place.stack(), stack)))
-                .toList();
-        ItemStack rest = stack.copy();
-        rest = insert(placesOf(withSameItem).stream().filter(place -> isSame(place.stack(), stack)).toList(), rest);
-        rest = insert(placesOf(withSameItem), rest);
-        return insert(places(), rest);
+        List<Place> sameItem = places().stream().filter(place -> isSame(place.stack(), stack)).toList();
+        ItemStack rest = insert(sameItem, stack.copy());
+        if (!rest.isEmpty()) {
+            rest = insert(placesOf(sameItem.stream().map(Place::chest).distinct().toList()), rest);
+        }
+        return rest.isEmpty() ? rest : insert(places(), rest);
     }
 
     private static ItemStack insert(List<Place> places, ItemStack stack) {

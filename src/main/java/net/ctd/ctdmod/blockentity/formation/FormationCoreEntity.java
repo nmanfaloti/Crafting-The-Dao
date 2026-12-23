@@ -167,7 +167,8 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     }
 
     /** Whether the fuel is a catalyst: the formation then lasts for ever and uses nothing. */
-    private boolean isPermanent() {
+    @Override
+    public boolean isPermanent() {
         return FormationFuel.isPermanent(inventory.fuel(), runner.ownerLevel());
     }
 

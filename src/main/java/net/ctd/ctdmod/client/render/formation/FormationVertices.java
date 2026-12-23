@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.render.formation;
 
+import org.joml.Vector3f;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -7,6 +9,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 /** Drawing shared by the renderers of the formation blocks. */
@@ -35,12 +38,11 @@ final class FormationVertices {
 
     static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             float shade, float alpha, int light) {
-        buffer.addVertex(pose, x, y, z)
-                .setColor(shade, shade, shade, alpha)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(pose, 0, 1, 0);
+        Vector3f place = pose.pose().transformPosition(x, y, z, new Vector3f());
+        Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
+        // All at once: the game has a much faster way for it
+        buffer.addVertex(place.x, place.y, place.z, FastColor.ARGB32.colorFromFloat(alpha, shade, shade, shade), u, v,
+                OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
     }
 
     /**

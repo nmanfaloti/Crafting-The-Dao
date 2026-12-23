@@ -88,6 +88,11 @@ public class FormationCenterRuneEntity extends BlockEntity
     }
 
     @Override
+    public boolean isPermanent() {
+        return true;
+    }
+
+    @Override
     public Optional<ItemGrade> fuelGrade() {
         return Optional.empty();
     }

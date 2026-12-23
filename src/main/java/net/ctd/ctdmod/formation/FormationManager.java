@@ -2,7 +2,6 @@ package net.ctd.ctdmod.formation;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,17 +17,17 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 /** The running formations of each dimension, on the server. Cores add and remove themselves. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class FormationManager {
-    private static final Map<ResourceKey<Level>, Set<ActiveFormation>> ACTIVE = new HashMap<>();
+    private static final Map<ResourceKey<Level>, FormationIndex> ACTIVE = new HashMap<>();
 
     private FormationManager() {
     }
 
     public static void add(Level level, ActiveFormation formation) {
-        ACTIVE.computeIfAbsent(level.dimension(), dimension -> new LinkedHashSet<>()).add(formation);
+        ACTIVE.computeIfAbsent(level.dimension(), dimension -> new FormationIndex()).add(formation);
     }
 
     public static void remove(Level level, ActiveFormation formation) {
-        Set<ActiveFormation> formations = ACTIVE.get(level.dimension());
+        FormationIndex formations = ACTIVE.get(level.dimension());
         if (formations != null) {
             formations.remove(formation);
         }
@@ -36,12 +35,19 @@ public final class FormationManager {
 
     /** The running formations of a dimension. */
     public static Collection<ActiveFormation> in(Level level) {
-        return ACTIVE.getOrDefault(level.dimension(), Set.of());
+        FormationIndex formations = ACTIVE.get(level.dimension());
+        return formations == null ? Set.of() : formations.all();
+    }
+
+    /** The running formations whose dome may be met on the way, without looking at those far from it. */
+    public static Collection<ActiveFormation> onTheWay(Level level, Vec3 from, Vec3 to) {
+        FormationIndex formations = ACTIVE.get(level.dimension());
+        return formations == null ? Set.of() : formations.onTheWay(from, to);
     }
 
     /** The running formations whose zone contains the position. */
     public static List<ActiveFormation> at(Level level, Vec3 position) {
-        return in(level).stream()
+        return onTheWay(level, position, position).stream()
                 .filter(formation -> formation.shape().contains(position))
                 .toList();
     }

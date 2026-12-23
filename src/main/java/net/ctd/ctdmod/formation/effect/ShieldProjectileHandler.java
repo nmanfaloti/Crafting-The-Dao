@@ -91,7 +91,7 @@ public final class ShieldProjectileHandler {
 
     /** The first shield met on the way. */
     private static Optional<Contact> findContact(Projectile projectile, Vec3 from, Vec3 to) {
-        return FormationManager.in(projectile.level()).stream()
+        return FormationManager.onTheWay(projectile.level(), from, to).stream()
                 .filter(formation -> formation.formation().effect() instanceof CelestialShieldEffect)
                 .flatMap(shield -> contactWith(shield, from, to).stream())
                 .min(Comparator.comparingDouble(contact -> from.distanceToSqr(contact.position())));

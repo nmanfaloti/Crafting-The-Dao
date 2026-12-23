@@ -27,6 +27,9 @@ public interface FormationHost {
     /** Takes the energy of this many ticks. Returns whether the formation can go on. */
     boolean useEnergy(int ticks);
 
+    /** Whether the formation runs without using any energy. */
+    boolean isPermanent();
+
     /** Grade of the fuel being used, or empty if the formation needs none. Also called on the client. */
     Optional<ItemGrade> fuelGrade();
 

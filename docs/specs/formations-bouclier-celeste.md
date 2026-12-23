@@ -132,6 +132,7 @@ Recette : papier, paratonnerre et cristal spirituel.
 | `effect/CelestialShieldHandler` (nouveau) | Applique l'effet quand un joueur reçoit un dégât de foudre |
 | `effect/FormationEffectTypes` | Enregistre l'effet |
 | `effect/ShieldProjectileHandler` (nouveau) | Repousse les projectiles qui franchissent le dôme, sur le serveur |
+| `FormationIndex` (nouveau) | Range les formations actives par chunk : un projectile ne regarde que les boucliers proches |
 | `formation/DomeShape` (nouveau) | Forme du dôme, partagée par le dessin et le rebond |
 | `mixin/ShulkerBulletAccessor` (nouveau) | Fait perdre sa cible à une balle de Shulker repoussée, sinon elle reviendrait |
 | Étiquette d'entités `ctdmod:repelled_by_shield` | Liste des projectiles repoussés |

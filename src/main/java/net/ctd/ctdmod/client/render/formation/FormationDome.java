@@ -68,55 +68,70 @@ final class FormationDome {
 
     void draw() {
         if (shatter < 1) {
-            drawLayer(BREAKING, 0, this::addBreaking);
+            drawLayer(BREAKING, 0, this::breaking);
         } else if (edge < 1) {
-            drawLayer(GLASS, edge, this::addGlass);
-            drawLayer(PLATES, edge, (buffer, descent, turn) ->
-                    addPicture(buffer, descent, turn, PLATES_ALPHA + PICTURE_WAVE * wave(descent)));
-            drawLayer(SEAL, edge, (buffer, descent, turn) ->
-                    addPicture(buffer, descent, turn, SEAL_ALPHA + PICTURE_WAVE * wave(descent)));
+            drawLayer(GLASS, edge, this::glass);
+            drawLayer(PLATES, edge, (descent, turn) ->
+                    picture(descent, turn, PLATES_ALPHA + PICTURE_WAVE * wave(descent)));
+            drawLayer(SEAL, edge, (descent, turn) ->
+                    picture(descent, turn, SEAL_ALPHA + PICTURE_WAVE * wave(descent)));
         }
     }
 
-    /** Adds the point of a layer at a place of the dome. */
+    private record Point(float x, float y, float z, float u, float v, float alpha) {
+    }
+
+    /** Gives the point of a layer at a place of the dome. */
     private interface Layer {
-        void add(VertexConsumer buffer, float descent, float turn);
+        Point at(float descent, float turn);
     }
 
     private void drawLayer(RenderType type, float top, Layer layer) {
         VertexConsumer buffer = painter.buffers().getBuffer(type);
-        for (int ring = 0; ring < RINGS; ring++) {
-            float upper = Mth.lerp((float) ring / RINGS, top, 1);
-            float lower = Mth.lerp((float) (ring + 1) / RINGS, top, 1);
+        // Up to four squares share a point: each one is computed only once
+        Point[] upper = ring(layer, top);
+        for (int ring = 1; ring <= RINGS; ring++) {
+            Point[] lower = ring(layer, Mth.lerp((float) ring / RINGS, top, 1));
             for (int side = 0; side < SIDES; side++) {
-                float from = (float) side / SIDES;
-                float to = (float) (side + 1) / SIDES;
-                layer.add(buffer, upper, from);
-                layer.add(buffer, lower, from);
-                layer.add(buffer, lower, to);
-                layer.add(buffer, upper, to);
+                add(buffer, upper[side]);
+                add(buffer, lower[side]);
+                add(buffer, lower[side + 1]);
+                add(buffer, upper[side + 1]);
             }
+            upper = lower;
         }
     }
 
-    private void addGlass(VertexConsumer buffer, float descent, float turn) {
+    private static Point[] ring(Layer layer, float descent) {
+        Point[] points = new Point[SIDES + 1];
+        for (int side = 0; side <= SIDES; side++) {
+            points[side] = layer.at(descent, (float) side / SIDES);
+        }
+        return points;
+    }
+
+    private void add(VertexConsumer buffer, Point point) {
+        painter.point(buffer, point.x, point.y, point.z, point.u, point.v, point.alpha);
+    }
+
+    private Point glass(float descent, float turn) {
         float wave = wave(descent);
         float rim = edge > 0 ? Math.max(0, 1 - (descent - edge) * RIM_SHARPNESS) : 0;
         float flash = Math.max(0, 1 - hit / FLASH_SHARE);
         float alpha = GLASS_FACE + GLASS_EDGE * (float) Math.pow(1 - facing(descent, turn), GLASS_EDGE_POWER)
                 + GLASS_WAVE * wave + GLASS_FLASH * flash + rim;
         // The picture goes from blue at the top to white at the bottom
-        add(buffer, descent, turn, 0.5f, Mth.clamp(wave + rim, 0.05f, 0.95f), alpha);
+        return point(descent, turn, 0.5f, Mth.clamp(wave + rim, 0.05f, 0.95f), alpha);
     }
 
-    private void addPicture(VertexConsumer buffer, float descent, float turn, float alpha) {
-        add(buffer, descent, turn, pictureU(descent, turn), pictureV(descent, turn), alpha);
+    private Point picture(float descent, float turn, float alpha) {
+        return point(descent, turn, pictureU(descent, turn), pictureV(descent, turn), alpha);
     }
 
-    private void addBreaking(VertexConsumer buffer, float descent, float turn) {
+    private Point breaking(float descent, float turn) {
         int moments = BREAKING_COLUMNS * BREAKING_ROWS;
         int moment = Math.min((int) (shatter * moments), moments - 1);
-        add(buffer, descent, turn, (moment % BREAKING_COLUMNS + pictureU(descent, turn)) / BREAKING_COLUMNS,
+        return point(descent, turn, (moment % BREAKING_COLUMNS + pictureU(descent, turn)) / BREAKING_COLUMNS,
                 (moment / BREAKING_COLUMNS + pictureV(descent, turn)) / BREAKING_ROWS, 1);
     }
 
@@ -128,9 +143,9 @@ final class FormationDome {
         return 0.5f + CirclePainter.z(descent, turn) * 0.498f;
     }
 
-    private void add(VertexConsumer buffer, float descent, float turn, float u, float v, float alpha) {
+    private Point point(float descent, float turn, float u, float v, float alpha) {
         float distance = base * Mth.sin(descent * Mth.HALF_PI);
-        painter.point(buffer, CirclePainter.x(distance, turn), height * Mth.cos(descent * Mth.HALF_PI),
+        return new Point(CirclePainter.x(distance, turn), height * Mth.cos(descent * Mth.HALF_PI),
                 CirclePainter.z(distance, turn), u, v, Math.min(alpha, 1));
     }
 
