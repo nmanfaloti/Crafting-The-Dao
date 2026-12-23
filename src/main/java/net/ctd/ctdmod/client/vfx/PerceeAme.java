@@ -309,12 +309,6 @@ final class PerceeAme extends Percee {
         if (tick < TICK_FIN_CONVERGENCE && tick % 3 == 0) {
             joueur.level().addParticle(ParticleTypes.PORTAL, joueur.getX(), joueur.getY() + POITRINE, joueur.getZ(),
                 entre(-2, 2), entre(-.5F, 1), entre(-2, 2));
-        } else if (tick == TICK_EXPLOSION) {
-            for (int i = 0; i < 24; i++) {
-                Vector3f dir = direction(-.1F).mul(entre(.12F, .35F));
-                joueur.level().addParticle(ParticleTypes.END_ROD, joueur.getX(), joueur.getY() + POITRINE, joueur.getZ(),
-                    dir.x, dir.z, dir.y);
-            }
         }
     }
 
@@ -624,8 +618,9 @@ final class PerceeAme extends Percee {
         float z = sin(b);
         if (nebuleuse) {
             float bande = puis(borne(1 - Math.abs(.8F * x + .35F * y + .45F * z - .3F) / .75F), 1.5F) * lisse((z - .08F) / .35F);
-            float r = (1 - k) * .55F;
-            d.point(RAYON_CIEL * .98F * x, RAYON_CIEL * .98F * y, RAYON_CIEL * .98F * z, r * cos(a) + .006F * t, r * sin(a),
+            // reste à l'intérieur de la texture, dont les bords ne se raccordent pas
+            float r = (1 - k) * .4F;
+            d.point(RAYON_CIEL * .98F * x, RAYON_CIEL * .98F * y, RAYON_CIEL * .98F * z, .5F + r * cos(a) + .006F * t, .5F + r * sin(a),
                 argb(0xA050E0, .3F * force * bande));
         } else {
             d.point(RAYON_CIEL * x, RAYON_CIEL * y, RAYON_CIEL * z,
