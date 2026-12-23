@@ -112,6 +112,11 @@ public enum CultivationTier
     return tier.getName() + " " + roman;
   }
 
+  /** Numéro du royaume, de 1 à 20. */
+  public int getLevel() {
+    return this.level;
+  }
+
   public int getColor() {
     return this.color;
   }
