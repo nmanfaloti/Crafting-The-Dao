@@ -1,0 +1,34 @@
+package net.ctd.ctdmod.network;
+
+import net.ctd.ctdmod.minigame.MiniGameManager;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/**
+ * Registers the mod's network messages.
+ * <p>
+ * Client handlers live in client-only classes and are only referenced inside lambda bodies, so a
+ * dedicated server never loads them.
+ */
+public final class CTDNetwork {
+    private static final String VERSION = "1";
+
+    private CTDNetwork() {
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(VERSION);
+
+        registrar.playToServer(MiniGameInputPayload.TYPE, MiniGameInputPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        MiniGameManager.handleInput(player, payload.sessionId(), payload.input());
+                    }
+                }));
+
+        registrar.playToClient(MiniGameStatePayload.TYPE, MiniGameStatePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.minigame.ClientMiniGames.onState(payload)));
+    }
+}

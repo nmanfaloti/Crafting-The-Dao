@@ -9,10 +9,11 @@ import javax.annotation.Nullable;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import com.mojang.serialization.Codec;
+
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.RefiningProfile;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
-import net.ctd.ctdmod.items.GradedItemStack;
-import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -35,15 +36,34 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
  * Each ingredient needs <i>at least</i> its count, possibly spread over several slots; only that
  * count is consumed. Every non-empty slot must match one of the ingredients.
  * <p>
+ * The result is refined through the refining mini-game: {@link #craftTime()} is the number of
+ * ticks to spend in the green zone, {@link #rank()} the pill rank (1 to 4, the flame must be strong
+ * enough) and {@link #refining()} the tuning of the game.
+ * <p>
  * This class holds data only. Rendering lives client-side and is looked up by {@link #animation()}.
+ *
+ * <pre>{@code
+ * {
+ *   "type": "ctdmod:alchemy",
+ *   "ingredients": [ { "ingredient": { "item": "minecraft:gold_ingot" }, "count": 1 } ],
+ *   "result": { "id": "minecraft:diamond" },
+ *   "craft_time": 100,              // optional
+ *   "rank": 1,                      // optional, 1-4
+ *   "refining": { ... },            // optional, see RefiningProfile
+ *   "animation": "ctdmod:spiral",   // optional
+ *   "on_complete": "ctdmod:lightning" // optional
+ * }
+ * }</pre>
  */
 public record AlchemyRecipe(
         List<SizedIngredient> ingredients,
         Optional<SizedFluidIngredient> fluid,
         ItemStack result,
         int craftTime,
+        int rank,
+        RefiningProfile refining,
         ResourceLocation animation,
-        CompletionEffect onComplete
+        Optional<CompletionEffect> onComplete
 ) implements CTDTimedRecipe<AlchemyInput> {
 
     public static final ResourceLocation DEFAULT_ANIMATION =
@@ -55,18 +75,40 @@ public record AlchemyRecipe(
             SizedFluidIngredient.NESTED_CODEC.optionalFieldOf("fluid").forGetter(AlchemyRecipe::fluid),
             ItemStack.STRICT_CODEC.fieldOf("result").forGetter(AlchemyRecipe::result),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("craft_time", DEFAULT_CRAFT_TIME).forGetter(AlchemyRecipe::craftTime),
+            Codec.intRange(1, 4).optionalFieldOf("rank", 1).forGetter(AlchemyRecipe::rank),
+            RefiningProfile.CODEC.optionalFieldOf("refining", RefiningProfile.DEFAULT).forGetter(AlchemyRecipe::refining),
             ResourceLocation.CODEC.optionalFieldOf("animation", DEFAULT_ANIMATION).forGetter(AlchemyRecipe::animation),
-            CompletionEffect.CODEC.optionalFieldOf("on_complete", CompletionEffect.NONE).forGetter(AlchemyRecipe::onComplete)
+            CompletionEffect.CODEC.optionalFieldOf("on_complete").forGetter(AlchemyRecipe::onComplete)
     ).apply(instance, AlchemyRecipe::new));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, AlchemyRecipe> STREAM_CODEC = StreamCodec.composite(
-            SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), AlchemyRecipe::ingredients,
-            ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC), AlchemyRecipe::fluid,
-            ItemStack.STREAM_CODEC, AlchemyRecipe::result,
-            ByteBufCodecs.VAR_INT, AlchemyRecipe::craftTime,
-            ResourceLocation.STREAM_CODEC, AlchemyRecipe::animation,
-            CompletionEffect.STREAM_CODEC, AlchemyRecipe::onComplete,
-            AlchemyRecipe::new);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<SizedIngredient>> INGREDIENTS_STREAM_CODEC =
+            SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list());
+    private static final StreamCodec<RegistryFriendlyByteBuf, Optional<SizedFluidIngredient>> FLUID_STREAM_CODEC =
+            ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC);
+    private static final StreamCodec<RegistryFriendlyByteBuf, Optional<CompletionEffect>> EFFECT_STREAM_CODEC =
+            ByteBufCodecs.optional(CompletionEffect.STREAM_CODEC);
+
+    /** Written by hand: {@code StreamCodec.composite} stops at 6 fields. */
+    public static final StreamCodec<RegistryFriendlyByteBuf, AlchemyRecipe> STREAM_CODEC = StreamCodec.of(
+            (buf, recipe) -> {
+                INGREDIENTS_STREAM_CODEC.encode(buf, recipe.ingredients());
+                FLUID_STREAM_CODEC.encode(buf, recipe.fluid());
+                ItemStack.STREAM_CODEC.encode(buf, recipe.result());
+                ByteBufCodecs.VAR_INT.encode(buf, recipe.craftTime());
+                ByteBufCodecs.VAR_INT.encode(buf, recipe.rank());
+                RefiningProfile.STREAM_CODEC.encode(buf, recipe.refining());
+                ResourceLocation.STREAM_CODEC.encode(buf, recipe.animation());
+                EFFECT_STREAM_CODEC.encode(buf, recipe.onComplete());
+            },
+            buf -> new AlchemyRecipe(
+                    INGREDIENTS_STREAM_CODEC.decode(buf),
+                    FLUID_STREAM_CODEC.decode(buf),
+                    ItemStack.STREAM_CODEC.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf),
+                    RefiningProfile.STREAM_CODEC.decode(buf),
+                    ResourceLocation.STREAM_CODEC.decode(buf),
+                    EFFECT_STREAM_CODEC.decode(buf)));
 
     // MATCHING
 
@@ -138,29 +180,6 @@ public record AlchemyRecipe(
     @Override
     public ItemStack assemble(AlchemyInput input, HolderLookup.Provider registries) {
         return result.copy();
-    }
-
-    /**
-     * Applies a grade to the result, from the average grade of the consumed ingredients plus a
-     * random spread. Thunder steadies the brew and reduces the spread.
-     */
-    public ItemStack applyGrade(ItemStack stack, List<ItemStack> consumed, Level level) {
-        float total = 0;
-        int graded = 0;
-        for (ItemStack ingredient : consumed) {
-            int g = GradedItemStack.getGradeFromStack(ingredient);
-            if (g > 0) {
-                total += g;
-                graded++;
-            }
-        }
-        float average = graded > 0 ? total / graded : ItemGrade.MORTAL.level();
-
-        float stability = level.isThundering() ? 0.7f : 0.5f;
-        float spread = (float) level.random.nextGaussian() * (1.0f - stability) * 2.0f;
-        int grade = Math.round(average + spread);
-
-        return GradedItemStack.createFromStack(stack, grade).getStack();
     }
 
     @Override

@@ -1,16 +1,18 @@
-package net.ctd.ctdmod.blockentity.entity.alchemy;
+package net.ctd.ctdmod.block.alchemy;
 
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.MapCodec;
 
+import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -88,15 +90,22 @@ public class AlchemyCauldron extends BaseEntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** Right-click with an empty hand: take the output, or the last input. */
+    /**
+     * Right-click with an empty hand: start refining when the inputs match a recipe (or join the
+     * refining in progress), otherwise take the output or the last input. Sneaking always takes.
+     */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity)) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
-            blockEntity.takeOutputOrLastInput(player);
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
+                blockEntity.tryRefine(serverPlayer);
+            } else {
+                blockEntity.takeOutputOrLastInput(player); // The inputs stay locked while refining
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -110,14 +119,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
     @Override
     public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
         super.updateEntityAfterFallOn(level, entity);
-        if (!(entity instanceof ItemEntity item) || entity.level().isClientSide()) {
-            return;
-        }
-        // The item rests on the top of the cauldron, which is inside the cauldron's block space
-        BlockPos pos = entity.blockPosition();
-        if (level.getBlockState(pos).is(this) && level.getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron) {
-            cauldron.absorb(item);
-        }
+        DroppedItemIntake.onEntityFallOn(this, level, entity);
     }
 
     // COMPARATOR
@@ -130,7 +132,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity
-                ? blockEntity.getComparatorSignal()
+                ? blockEntity.getInventory().comparatorSignal()
                 : 0;
     }
 

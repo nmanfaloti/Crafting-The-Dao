@@ -5,12 +5,12 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.api.CTDSyncedBlockEntity;
-import net.ctd.ctdmod.recipe.CTDTimedRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -19,15 +19,20 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Base class for blocks that run a timed recipe from the vanilla {@link net.minecraft.world.item.crafting.RecipeManager}.
+ * Base class for blocks whose contents match a recipe of the vanilla
+ * {@link net.minecraft.world.item.crafting.RecipeManager}.
  * <p>
- * Subclasses provide the recipe input and perform the craft; this class finds the recipe, counts the
- * ticks, saves the state and syncs it to clients (who run the same timer to animate).
+ * This class finds the recipe matching the contents, keeps a progress counter, saves both and
+ * syncs them to clients. It does not decide <i>how</i> the craft happens:
+ * <ul>
+ * <li>{@link CTDAutoCraftingBlockEntity} crafts by itself after the recipe's time;</li>
+ * <li>other blocks craft on their own terms, e.g. at the end of a mini-game (alchemy cauldron).</li>
+ * </ul>
  *
  * @param <I> the recipe input built from the block's contents
  * @param <R> the recipe class
  */
-public abstract class CTDCraftingBlockEntity<I extends RecipeInput, R extends CTDTimedRecipe<I>>
+public abstract class CTDRecipeBlockEntity<I extends RecipeInput, R extends Recipe<I>>
         extends BlockEntity implements CTDSyncedBlockEntity {
     private static final String TAG_CRAFT_PROGRESS = "CraftProgress";
     private static final String TAG_CURRENT_RECIPE = "CurrentRecipe";
@@ -41,7 +46,7 @@ public abstract class CTDCraftingBlockEntity<I extends RecipeInput, R extends CT
     private ResourceLocation pendingRecipeId = null;
     protected int craftProgress = 0;
 
-    protected CTDCraftingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
+    protected CTDRecipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
             Supplier<RecipeType<R>> recipeType) {
         super(type, pos, state);
         this.recipeType = recipeType;
@@ -49,12 +54,6 @@ public abstract class CTDCraftingBlockEntity<I extends RecipeInput, R extends CT
 
     /** Builds the recipe input from the current contents. */
     protected abstract I createRecipeInput();
-
-    /**
-     * Called on the server when the craft time is reached and the recipe still matches.
-     * Must consume the ingredients and produce the result.
-     */
-    protected abstract void performCraft(RecipeHolder<R> recipe);
 
     /** Called every tick by the block's ticker, on both sides. */
     public abstract void tick();
@@ -81,6 +80,12 @@ public abstract class CTDCraftingBlockEntity<I extends RecipeInput, R extends CT
         craftProgress = 0;
     }
 
+    /** Whether the current recipe still matches the contents. */
+    public boolean currentRecipeMatches() {
+        RecipeHolder<R> recipe = getCurrentRecipe();
+        return recipe != null && level != null && recipe.value().matches(createRecipeInput(), level);
+    }
+
     /**
      * Looks up the recipe matching the current contents. Call it on the server whenever the contents change.
      * Progress is kept if the same recipe still matches.
@@ -103,25 +108,6 @@ public abstract class CTDCraftingBlockEntity<I extends RecipeInput, R extends CT
         currentRecipe = found;
         craftProgress = 0;
         setChanged();
-    }
-
-    // TICK LOGIC
-
-    protected void tickCrafting() {
-        RecipeHolder<R> recipe = getCurrentRecipe();
-        if (recipe == null) {
-            return;
-        }
-        craftProgress++;
-
-        if (!level.isClientSide() && craftProgress >= recipe.value().craftTime()) {
-            if (recipe.value().matches(createRecipeInput(), level)) {
-                performCraft(recipe);
-            }
-            resetCrafting();
-            updateRecipe(); // Chain the next craft if enough ingredients are left
-            setChanged();
-        }
     }
 
     @SuppressWarnings("unchecked")

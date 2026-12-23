@@ -1,5 +1,7 @@
 package net.ctd.ctdmod;
 
+import net.ctd.ctdmod.network.CTDNetwork;
+
 
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
@@ -7,6 +9,10 @@ import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.menu.CTDMenus;
+import net.ctd.ctdmod.minigame.MiniGameTypes;
+import net.ctd.ctdmod.recipe.CompletionEffects;
 
 import org.slf4j.Logger;
 
@@ -42,6 +48,7 @@ public class CTDMod {
     public CTDMod(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(CTDMod::registerCapabilities);
+        modEventBus.addListener(CTDNetwork::register);
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
@@ -49,6 +56,10 @@ public class CTDMod {
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
         CTDBlockEntities.DR.register(modEventBus);
         CTDRecipeTypes.register(modEventBus);
+        CTDRegistries.register(modEventBus);
+        CompletionEffects.register(modEventBus);
+        MiniGameTypes.register(modEventBus);
+        CTDMenus.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 
@@ -74,7 +85,7 @@ public class CTDMod {
      */
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.ALCHEMY_CAULDRON.get(),
-                (cauldron, side) -> cauldron.getAutomationHandler());
+                (cauldron, side) -> cauldron.getInventory().automation());
     }
 
     /**

@@ -1,7 +1,10 @@
 package net.ctd.ctdmod;
 
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.minigame.MiniGameKeys;
+import net.ctd.ctdmod.client.minigame.MiniGameScreens;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,7 +36,15 @@ public class CTDClientMod {
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         CTDMod.LOGGER.info("CTD Mod client setup");
-        event.enqueueWork(CraftingAnimations::registerDefaults);
+        event.enqueueWork(() -> {
+            CraftingAnimations.registerDefaults();
+            MiniGameScreens.registerDefaults();
+        });
+    }
+
+    @SubscribeEvent
+    static void registerKeys(RegisterKeyMappingsEvent event) {
+        MiniGameKeys.register(event);
     }
 
     @SubscribeEvent

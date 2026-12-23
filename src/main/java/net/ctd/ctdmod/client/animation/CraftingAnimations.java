@@ -6,8 +6,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldronEntity;
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -51,7 +51,7 @@ public final class CraftingAnimations {
                     float progress = recipe == null ? 0
                             : Math.min(1f, (be.getCraftProgress() + partialTick) / recipe.value().craftTime());
                     double radius = AlchemyCauldronRenderer.CIRCLE_RADIUS * (1.0 - progress);
-                    AlchemyCauldronRenderer.renderItemCircle(be, radius, partialTick, poseStack, buffers, light);
+                    AlchemyCauldronRenderer.renderInputs(be, radius, partialTick, poseStack, buffers, light);
                 });
     }
 }

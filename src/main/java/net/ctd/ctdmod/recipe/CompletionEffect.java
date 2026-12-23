@@ -1,57 +1,24 @@
 package net.ctd.ctdmod.recipe;
 
-import java.util.function.IntFunction;
-
 import com.mojang.serialization.Codec;
 
-import io.netty.buffer.ByteBuf;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
-import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * Effect played when a timed craft completes. Declared in recipe JSON as {@code "on_complete"}.
+ * Effect played in the world when a craft completes, named in recipe JSON as
+ * {@code "on_complete": "ctdmod:lightning"}. New effects are registered in {@link CompletionEffects}
+ * (or by an addon) in the {@link CTDRegistries#COMPLETION_EFFECTS} registry.
  */
-public enum CompletionEffect implements StringRepresentable {
-    NONE("none"),
-    /** Purely visual lightning: no damage and no fire. */
-    LIGHTNING("lightning");
+@FunctionalInterface
+public interface CompletionEffect {
+    Codec<CompletionEffect> CODEC = CTDRegistries.COMPLETION_EFFECTS.byNameCodec();
+    StreamCodec<RegistryFriendlyByteBuf, CompletionEffect> STREAM_CODEC =
+            ByteBufCodecs.registry(CTDRegistries.COMPLETION_EFFECT_KEY);
 
-    public static final Codec<CompletionEffect> CODEC = StringRepresentable.fromEnum(CompletionEffect::values);
-    private static final IntFunction<CompletionEffect> BY_ID =
-            ByIdMap.continuous(CompletionEffect::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, CompletionEffect> STREAM_CODEC =
-            ByteBufCodecs.idMapper(BY_ID, CompletionEffect::ordinal);
-
-    private final String name;
-
-    CompletionEffect(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public String getSerializedName() {
-        return name;
-    }
-
-    public void apply(ServerLevel level, BlockPos pos) {
-        switch (this) {
-            case LIGHTNING -> {
-                LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level);
-                if (lightning != null) {
-                    lightning.moveTo(Vec3.atBottomCenterOf(pos));
-                    lightning.setVisualOnly(true);
-                    level.addFreshEntity(lightning);
-                }
-            }
-            case NONE -> {
-            }
-        }
-    }
+    void apply(ServerLevel level, BlockPos pos);
 }

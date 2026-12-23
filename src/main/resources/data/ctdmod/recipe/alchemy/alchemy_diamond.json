@@ -7,5 +7,5 @@
   "result": { "id": "minecraft:diamond", "count": 1 },
   "craft_time": 20,
   "animation": "ctdmod:spiral",
-  "on_complete": "lightning"
+  "on_complete": "ctdmod:lightning"
 }
