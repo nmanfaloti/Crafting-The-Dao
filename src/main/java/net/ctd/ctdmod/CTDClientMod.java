@@ -7,6 +7,7 @@ import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.client.render.FormedStructureModels;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.network.MeditatePayload;
 import net.ctd.ctdmod.ui.QiHudOverlay;
@@ -53,6 +54,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(InsightOverlay::register);
+        container.getEventBus().addListener(FormedStructureModels::register);
         NeoForge.EVENT_BUS.register(this);
     }
 

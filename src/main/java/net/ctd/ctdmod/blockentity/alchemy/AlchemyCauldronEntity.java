@@ -5,6 +5,14 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.alchemy.CauldronTier;
+import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
+import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.multiblock.MultiblockController;
+import net.ctd.ctdmod.multiblock.MultiblockState;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.ctd.ctdmod.alchemy.RefiningGame;
 import net.ctd.ctdmod.api.CTDInventoryBlock;
 import net.ctd.ctdmod.blockentity.CTDRecipeBlockEntity;
@@ -50,10 +58,14 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * mini-game ({@link RefiningGame}). Other players can join the refining by right-clicking too.
  * The cauldron is the {@link MiniGameHost}: it locks the inputs during the game and turns the
  * result into a graded pill, sludge or an explosion. Sneak + right-click takes items back.
+ * <p>
+ * The block decides the {@link CauldronTier} (clay, bronze, jade, dragon...): the highest pill rank,
+ * a wider green zone, the durability, what an explosion does and the multiblock structure the
+ * cauldron must be built into before it can refine.
  */
 public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, AlchemyRecipe>
         implements CTDInventoryBlock<ItemStack, WorkstationInventory>, MiniGameHost, DroppedItemIntake.Receiver,
-        InsightProvider {
+        InsightProvider, MultiblockController {
     public static final int INPUT_SLOTS = 9;
     /** Players farther than this (squared distance) from the cauldron stop refining. */
     private static final double MAX_REFINING_DISTANCE_SQR = 8 * 8;
@@ -61,6 +73,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private static final int PROGRESS_SYNC_INTERVAL = 10;
     /** Explosion power of a failed refining (no block damage). */
     private static final float EXPLOSION_POWER = 1.5f;
+    private static final String WEAR_TAG = "Wear";
 
     private final WorkstationInventory inventory = new WorkstationInventory(INPUT_SLOTS, 1, this::setChanged)
             .lockInputsWhen(this::isRefining)
@@ -71,6 +84,17 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private MiniGameSession refining;
     /** Client copy of "someone is refining", synced for the animation. */
     private boolean refiningOnClient;
+
+    /** Resolved on first use from the block (tiers are datapack data). */
+    @Nullable
+    private CauldronTier tier;
+    /** The multiblock structure, for tiers that have one; created on first use. */
+    @Nullable
+    private MultiblockState structure;
+    /** Formed state read before the tier is known (loading), applied when the structure is created. */
+    private CompoundTag pendingStructureTag = new CompoundTag();
+    /** Durability lost to explosions (see {@link CauldronTier#durability()}). */
+    private int wear;
 
     public AlchemyCauldronEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.ALCHEMY_CAULDRON.get(), pos, state, CTDRecipeTypes.ALCHEMY_TYPE);
@@ -85,6 +109,9 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 craftProgress++;
             }
             return;
+        }
+        if (structure() != null) {
+            structure.tick(level, worldPosition);
         }
         if (refining != null && refining.game() instanceof RefiningGame game) {
             spawnRefiningParticles(game);
@@ -125,6 +152,15 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         if (recipe == null) {
             return false;
         }
+        if (!isAssembled()) {
+            player.displayClientMessage(Component.translatable("alchemy.ctdmod.structure_incomplete"), true);
+            return false;
+        }
+        if (recipe.value().rank() > tier().maxRank()) {
+            player.displayClientMessage(Component.translatable("alchemy.ctdmod.cauldron_too_weak",
+                    recipe.value().rank()), true);
+            return false;
+        }
         Optional<Holder.Reference<AlchemyFlame>> flame = AlchemyFlame.under(level, worldPosition);
         if (flame.isEmpty()) {
             player.displayClientMessage(Component.translatable("alchemy.ctdmod.no_flame"), true);
@@ -136,7 +172,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             return false;
         }
         RefiningGame game = new RefiningGame(recipe.value().refining(), recipe.value().craftTime(),
-                recipe.value().rank(), flame.get().value());
+                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus());
         refining = MiniGameManager.start(player, game, this);
         if (refining == null) {
             return false;
@@ -153,6 +189,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 && player.level() == level
                 && player.distanceToSqr(worldPosition.getCenter()) <= MAX_REFINING_DISTANCE_SQR
                 && AlchemyFlame.under(level, worldPosition).isPresent()
+                && isAssembled()
                 && currentRecipeMatches();
     }
 
@@ -188,6 +225,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 level.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
                         EXPLOSION_POWER, Level.ExplosionInteraction.NONE);
                 tell(session, Component.translatable("alchemy.ctdmod.exploded"));
+                tier().onExplosion().react(this);
+                if (isRemoved()) {
+                    return; // Shattered
+                }
             }
             case ABORTED -> {
                 // Nothing is lost: the ingredients stay in the cauldron
@@ -340,18 +381,113 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         AlchemyCauldronInsight.fill(this, tooltip, context);
     }
 
+    // TIER, STRUCTURE AND DURABILITY
+
+    public CauldronTier tier() {
+        if (tier == null) {
+            tier = level != null ? CauldronTier.of(level, getBlockState().getBlock())
+                    : CauldronTier.fallback(getBlockState().getBlock());
+        }
+        return tier;
+    }
+
+    /** The multiblock structure, or {@code null} for a single-block cauldron. */
+    @Nullable
+    public MultiblockState structure() {
+        if (structure == null && level != null) {
+            tier().structure().ifPresent(key -> {
+                structure = new MultiblockState(key, this::onStructureChanged);
+                structure.load(pendingStructureTag);
+            });
+        }
+        return structure;
+    }
+
+    /** Whether the cauldron can refine: single-block, or its structure is formed. */
+    public boolean isAssembled() {
+        return structure() == null || structure.isFormed();
+    }
+
+    /** A refining in progress stops on its own when the structure is undone (see {@link #canContinue}). */
+    private void onStructureChanged() {
+        level.setBlock(worldPosition, getBlockState().setValue(AlchemyCauldron.FORMED, structure.isFormed()),
+                Block.UPDATE_ALL);
+        setChanged();
+    }
+
+    @Override
+    public void onPartRemoved(BlockPos partPos) {
+        if (structure() != null) {
+            structure.disassemble(level, worldPosition);
+        }
+    }
+
+    /** Undoes the structure; called when the core is removed. */
+    public void disassemble() {
+        if (structure() != null) {
+            structure.disassemble(level, worldPosition);
+        }
+    }
+
+    public int durabilityLeft() {
+        return Math.max(0, tier().durability() - wear);
+    }
+
+    /** Loses durability; breaks the cauldron when none is left. No effect on cauldrons that do not wear. */
+    public void damage(int amount) {
+        if (!tier().wears()) {
+            return;
+        }
+        wear = Math.min(tier().durability(), wear + amount);
+        setChanged();
+        if (durabilityLeft() == 0) {
+            shatter();
+        }
+    }
+
+    /**
+     * Gives durability back. The single entry point for every way of repairing (planned: forge
+     * hammer + materials, Qi + flame).
+     */
+    public void repair(int amount) {
+        wear = Math.max(0, wear - amount);
+        setChanged();
+    }
+
+    /** Breaks the cauldron: its contents fall to the ground and the cauldron itself is lost. */
+    public void shatter() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        serverLevel.sendParticles(ParticleTypes.EXPLOSION, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
+                worldPosition.getZ() + 0.5, 3, 0.4, 0.3, 0.4, 0.0);
+        level.playSound(null, worldPosition, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 1.0f, 0.8f);
+        level.destroyBlock(worldPosition, false); // onRemove drops the contents and undoes the structure
+    }
+
     // NBT AND SYNC
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         inventory.save(tag, registries);
+        tag.putInt(WEAR_TAG, wear);
+        if (structure != null) {
+            structure.save(tag);
+        } else {
+            tag.merge(pendingStructureTag);
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         inventory.load(tag, registries);
+        wear = tag.getInt(WEAR_TAG);
+        pendingStructureTag = tag.copy();
+        if (structure != null) {
+            structure.load(tag);
+        }
         // Only present in client updates
         refiningOnClient = tag.getBoolean("Refining");
     }
@@ -361,6 +497,32 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         CompoundTag tag = super.getUpdateTag(registries);
         inventory.save(tag, registries);
         tag.putBoolean("Refining", refining != null);
+        tag.putInt(WEAR_TAG, wear);
+        if (structure != null) {
+            structure.save(tag);
+        }
         return tag;
+    }
+
+    // ITEM COMPONENTS: the lost durability stays on the item when the cauldron is broken
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        wear = input.getOrDefault(CTDDataComponents.CAULDRON_WEAR.get(), 0);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (wear > 0) {
+            builder.set(CTDDataComponents.CAULDRON_WEAR.get(), wear);
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(WEAR_TAG);
     }
 }

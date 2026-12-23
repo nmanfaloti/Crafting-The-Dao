@@ -1,0 +1,17 @@
+{
+  "layers": [
+    [
+      "L.L",
+      "...",
+      "L.L"
+    ],
+    [
+      "...",
+      ".C.",
+      "..."
+    ]
+  ],
+  "key": {
+    "L": "ctdmod:bronze_cauldron_leg"
+  }
+}

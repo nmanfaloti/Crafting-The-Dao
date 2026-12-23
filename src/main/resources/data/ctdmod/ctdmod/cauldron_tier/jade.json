@@ -1,0 +1,11 @@
+{
+  "core": "ctdmod:jade_cauldron",
+  "max_rank": 3,
+  "green_zone_bonus": 0.1,
+  "durability": 10,
+  "on_explosion": "ctdmod:wear",
+  "structure": "ctdmod:jade_cauldron",
+  "formed_model": {
+    "model": "ctdmod:block/formed/jade_cauldron"
+  }
+}

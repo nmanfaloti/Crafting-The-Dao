@@ -6,6 +6,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -19,6 +20,13 @@ public class CTDDataComponents {
             .networkSynchronized(ByteBufCodecs.VAR_INT) //Sync
             .build()
         );
+
+    /** Durability an alchemy cauldron has lost, kept on its item when broken (see CauldronTier). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CAULDRON_WEAR =
+        DR.register("cauldron_wear", () -> DataComponentType.<Integer>builder()
+            .persistent(ExtraCodecs.NON_NEGATIVE_INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build());
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);

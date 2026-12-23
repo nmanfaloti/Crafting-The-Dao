@@ -83,6 +83,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     private final RefiningProfile profile;
     private final int rank;
     private final AlchemyFlame flame;
+    /** How much wider the cauldron makes the green zone (0.1 = +10 %). */
+    private final float greenZoneBonus;
     private final float requiredProgress;
     private final Set<UUID> heaters = new HashSet<>();
 
@@ -96,13 +98,15 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /**
      * @param requiredTicks ticks to spend in the green zone to finish (the recipe's craft time)
+     * @param greenZoneBonus how much wider the cauldron makes the green zone (0.1 = +10 %)
      * @param rank          pill rank, 1 to 4
      */
-    public RefiningGame(RefiningProfile profile, int requiredTicks, int rank, AlchemyFlame flame) {
+    public RefiningGame(RefiningProfile profile, int requiredTicks, int rank, AlchemyFlame flame, float greenZoneBonus) {
         this.profile = profile;
         this.requiredProgress = Math.max(1, requiredTicks);
         this.rank = Mth.clamp(rank, 1, 4);
         this.flame = flame;
+        this.greenZoneBonus = Math.max(0f, greenZoneBonus);
         // Start just below the zone, so that the player has to heat a little first
         this.temperature = Math.max(0f, zoneCenter() - zoneWidth() / 2f - 0.05f);
     }
@@ -180,7 +184,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     private float zoneWidth() {
         float base = stage() == Stage.EXTRACTION ? profile.extractionWidth() : profile.condensationWidth();
-        return base * (1f - profile.rankNarrowing() * (rank - 1));
+        return base * (1f - profile.rankNarrowing() * (rank - 1)) * (1f + greenZoneBonus);
     }
 
     public static Zone zoneOf(float temperature, float zoneCenter, float zoneWidth) {

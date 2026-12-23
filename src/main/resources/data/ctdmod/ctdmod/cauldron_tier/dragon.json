@@ -1,0 +1,11 @@
+{
+  "core": "ctdmod:dragon_cauldron",
+  "max_rank": 4,
+  "green_zone_bonus": 0.2,
+  "on_explosion": "ctdmod:none",
+  "structure": "ctdmod:dragon_cauldron",
+  "formed_model": {
+    "model": "ctdmod:block/formed/dragon_cauldron",
+    "scale": 1.6667
+  }
+}

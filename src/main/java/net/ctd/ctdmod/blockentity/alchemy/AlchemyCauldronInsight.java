@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Optional;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.alchemy.CauldronTier;
+import net.ctd.ctdmod.multiblock.MultiblockInsight;
+import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.blockentity.component.WorkstationInventory;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.insight.InsightContext;
@@ -37,6 +40,11 @@ public final class AlchemyCauldronInsight {
         WorkstationInventory inventory = cauldron.getInventory();
         RecipeHolder<AlchemyRecipe> recipe = cauldron.getCurrentRecipe();
 
+        addCauldron(cauldron, tooltip);
+        if (!cauldron.isAssembled()) {
+            addStructure(cauldron, context, tooltip);
+            return;
+        }
         addOutput(inventory, tooltip);
         if (cauldron.isRefining()) {
             addRefining(cauldron, recipe, tooltip);
@@ -45,9 +53,35 @@ public final class AlchemyCauldronInsight {
         } else if (recipe == null) {
             addIncomplete(inventory, context.level(), tooltip);
         } else {
-            addReady(recipe.value(), context, tooltip);
+            addReady(cauldron.tier(), recipe.value(), context, tooltip);
         }
         addDetails(inventory, recipe, context, tooltip);
+    }
+
+    // CAULDRON
+
+    /** Highest rank, durability and (sneaking) green zone bonus of the cauldron's tier. */
+    private static void addCauldron(AlchemyCauldronEntity cauldron, InsightTooltip tooltip) {
+        CauldronTier tier = cauldron.tier();
+        tooltip.status(Component.translatable(KEY + "max_rank", tier.maxRank()));
+        if (tier.wears()) {
+            tooltip.status(Component.translatable(KEY + "durability", cauldron.durabilityLeft(), tier.durability()));
+        }
+        if (tier.greenZoneBonus() > 0) {
+            tooltip.detail(Component.translatable(KEY + "green_zone_bonus", Math.round(tier.greenZoneBonus() * 100)));
+        }
+    }
+
+    /** The structure is not formed: say so, and which block to place next. */
+    private static void addStructure(AlchemyCauldronEntity cauldron, InsightContext context, InsightTooltip tooltip) {
+        tooltip.problem(Component.translatable(KEY + "structure_incomplete"));
+        List<MultiblockPattern.Missing> missing = cauldron.structure().missing(context.level(), context.pos());
+        if (!missing.isEmpty()) {
+            tooltip.nextStep(MultiblockInsight.missing(missing.get(0)));
+            if (missing.size() > 1) {
+                tooltip.detail(Component.translatable(KEY + "structure_missing_count", missing.size()));
+            }
+        }
     }
 
     // STATES
@@ -82,9 +116,12 @@ public final class AlchemyCauldronInsight {
         }
     }
 
-    private static void addReady(AlchemyRecipe recipe, InsightContext context, InsightTooltip tooltip) {
+    private static void addReady(CauldronTier tier, AlchemyRecipe recipe, InsightContext context,
+            InsightTooltip tooltip) {
         Optional<Holder.Reference<AlchemyFlame>> flame = AlchemyFlame.under(context.level(), context.pos());
-        if (flame.isEmpty()) {
+        if (recipe.rank() > tier.maxRank()) {
+            tooltip.problem(Component.translatable(KEY + "cauldron_too_weak", recipe.rank()));
+        } else if (flame.isEmpty()) {
             tooltip.problem(Component.translatable(KEY + "no_flame"));
         } else if (recipe.rank() > flame.get().value().maxRank()) {
             tooltip.problem(Component.translatable(KEY + "flame_too_weak", recipe.rank()));

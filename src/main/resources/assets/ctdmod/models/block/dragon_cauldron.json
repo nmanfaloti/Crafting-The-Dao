@@ -1,0 +1,7 @@
+{
+  "parent": "ctdmod:block/alchemy_cauldron",
+  "textures": {
+    "0": "ctdmod:block/dragon_cauldron",
+    "particle": "ctdmod:block/dragon_cauldron"
+  }
+}

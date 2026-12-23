@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "ctdmod:block/bronze_cauldron_leg"
+    },
+    "formed=true": {
+      "model": "ctdmod:block/bronze_cauldron_leg"
+    }
+  }
+}

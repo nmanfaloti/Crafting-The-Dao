@@ -1,0 +1,5 @@
+{
+  "core": "ctdmod:alchemy_cauldron",
+  "max_rank": 1,
+  "on_explosion": "ctdmod:shatter"
+}

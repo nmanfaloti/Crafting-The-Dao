@@ -1,0 +1,10 @@
+{
+  "core": "ctdmod:bronze_cauldron",
+  "max_rank": 2,
+  "durability": 5,
+  "on_explosion": "ctdmod:wear",
+  "structure": "ctdmod:bronze_cauldron",
+  "formed_model": {
+    "model": "ctdmod:block/formed/bronze_cauldron"
+  }
+}

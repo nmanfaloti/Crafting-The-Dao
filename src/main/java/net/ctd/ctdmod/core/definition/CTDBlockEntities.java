@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.multiblock.MultiblockPartEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -27,12 +28,24 @@ public class CTDBlockEntities {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CTDMod.MODID);
 
 
+    /** Every alchemy cauldron core (clay, bronze, jade, dragon) shares this block entity. */
     public static final DeferredBlockEntityType<AlchemyCauldronEntity> ALCHEMY_CAULDRON =
         create(
             "alchemy_cauldron",
             AlchemyCauldronEntity.class,
-            CTDBlocks.ALCHEMY_CAULDRON
-        ); 
+            CTDBlocks.ALCHEMY_CAULDRON,
+            CTDBlocks.BRONZE_CAULDRON,
+            CTDBlocks.JADE_CAULDRON,
+            CTDBlocks.DRAGON_CAULDRON
+        );
+
+    /** Every multiblock part shares this block entity. */
+    public static final DeferredBlockEntityType<MultiblockPartEntity> MULTIBLOCK_PART =
+        create(
+            "multiblock_part",
+            MultiblockPartEntity.class,
+            CTDBlocks.MULTIBLOCK_PARTS.toArray(BlockDefinition[]::new)
+        );
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
@@ -41,7 +54,7 @@ public class CTDBlockEntities {
     private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
             String englishName,
             Class<T> entityClass,
-            BlockDefinition<?> blockDefinition
+            BlockDefinition<?>... blockDefinitions
         ){
             var deferredHolder = DR.register(englishName, () -> {
                 AtomicReference<BlockEntityType<T>> typeHolder = new AtomicReference<>();
@@ -53,7 +66,8 @@ public class CTDBlockEntities {
                         throw new RuntimeException("Failed to create block entity instance for " + englishName, e);
                     }
                 };
-                var type = BlockEntityType.Builder.of(supplier, blockDefinition.block()).build(null);
+                Block[] blocks = java.util.Arrays.stream(blockDefinitions).map(BlockDefinition::block).toArray(Block[]::new);
+                var type = BlockEntityType.Builder.of(supplier, blocks).build(null);
                 typeHolder.set(type);
 
                 return type;

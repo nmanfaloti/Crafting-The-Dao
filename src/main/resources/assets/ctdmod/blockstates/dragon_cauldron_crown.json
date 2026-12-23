@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "ctdmod:block/dragon_cauldron_crown"
+    },
+    "formed=true": {
+      "model": "ctdmod:block/dragon_cauldron_crown"
+    }
+  }
+}

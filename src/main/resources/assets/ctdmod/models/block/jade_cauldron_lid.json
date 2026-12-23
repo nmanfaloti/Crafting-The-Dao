@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ctdmod:block/jade_cauldron_lid"
+  }
+}

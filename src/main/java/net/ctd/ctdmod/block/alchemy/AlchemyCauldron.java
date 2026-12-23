@@ -6,7 +6,11 @@ import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
+import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,12 +33,25 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+/**
+ * An alchemy cauldron core (clay, bronze, jade, dragon): its {@link CauldronTier} comes from data.
+ * When it is the controller of a formed structure, it turns invisible and its renderer draws the
+ * whole structure.
+ */
 public class AlchemyCauldron extends BaseEntityBlock {
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
     public static final MapCodec<AlchemyCauldron> CODEC = simpleCodec(AlchemyCauldron::new);
+    /** The cauldron's structure is formed: the renderer draws the structure's model instead. */
+    public static final BooleanProperty FORMED = MultiblockPartBlock.FORMED;
 
     public AlchemyCauldron(BlockBehaviour.Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FORMED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FORMED);
     }
 
     @Override
@@ -51,7 +68,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return state.getValue(FORMED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
     }
 
     @Nullable
@@ -65,6 +82,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
         // Drop the contents unless the block is only changing state
         if (state.getBlock() != newState.getBlock()) {
             if (level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity) {
+                blockEntity.disassemble();
                 blockEntity.dropContents();
                 level.updateNeighbourForOutputSignal(pos, this);
             }

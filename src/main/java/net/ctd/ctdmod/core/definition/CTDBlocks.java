@@ -21,6 +21,7 @@ import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
+import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -43,13 +44,16 @@ public class CTDBlocks {
     public static final DeferredRegister.Blocks DR = DeferredRegister.createBlocks(CTDMod.MODID);
 
     public static final List<BlockDefinition<?>> BLOCKS = new ArrayList<>();
+    /** Pieces of multiblock structures; they share {@link CTDBlockEntities#MULTIBLOCK_PART}. */
+    public static final List<BlockDefinition<MultiblockPartBlock>> MULTIBLOCK_PARTS = new ArrayList<>();
 
     // -------------------------------------------------------------------------
     // BLOCKS
     // -------------------------------------------------------------------------
 
+    /** The clay cauldron (rank 1). Keeps its first id so existing worlds still have it. */
     public static final BlockDefinition<AlchemyCauldron> ALCHEMY_CAULDRON = block(
-            "alchemy_cauldron",
+            "Clay Cauldron",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "alchemy_cauldron"),
             // Same hardness as the vanilla cauldron; needs a stone pickaxe or better to drop
             // (see the mineable/pickaxe and needs_stone_tool tags and the loot table)
@@ -57,6 +61,22 @@ public class CTDBlocks {
                     .strength(2.0f).requiresCorrectToolForDrops().sound(SoundType.STONE)),
             CTDCreativeTabIds.ALCHEMY
     );
+
+    // Cauldron cores of the multiblock tiers (see data/ctdmod/ctdmod/cauldron_tier/)
+    public static final BlockDefinition<AlchemyCauldron> BRONZE_CAULDRON = cauldron("Bronze Cauldron", "bronze_cauldron", MapColor.COLOR_ORANGE, 3.0f, SoundType.COPPER);
+    public static final BlockDefinition<AlchemyCauldron> JADE_CAULDRON = cauldron("Jade Cauldron", "jade_cauldron", MapColor.EMERALD, 4.0f, SoundType.STONE);
+    public static final BlockDefinition<AlchemyCauldron> DRAGON_CAULDRON = cauldron("Dragon Cauldron", "dragon_cauldron", MapColor.GOLD, 5.0f, SoundType.METAL);
+
+    // Pieces of the cauldron structures (see data/ctdmod/ctdmod/multiblock/)
+    public static final BlockDefinition<MultiblockPartBlock> BRONZE_CAULDRON_LEG = part("Bronze Cauldron Leg", "bronze_cauldron_leg", MapColor.COLOR_ORANGE, 3.0f, SoundType.COPPER);
+    public static final BlockDefinition<MultiblockPartBlock> JADE_CAULDRON_LEG = part("Jade Cauldron Leg", "jade_cauldron_leg", MapColor.EMERALD, 4.0f, SoundType.STONE);
+    public static final BlockDefinition<MultiblockPartBlock> JADE_CAULDRON_WALL = part("Jade Cauldron Wall", "jade_cauldron_wall", MapColor.EMERALD, 4.0f, SoundType.STONE);
+    public static final BlockDefinition<MultiblockPartBlock> JADE_CAULDRON_LID = part("Jade Cauldron Lid", "jade_cauldron_lid", MapColor.EMERALD, 4.0f, SoundType.STONE);
+    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_BASE = part("Dragon Cauldron Base", "dragon_cauldron_base", MapColor.GOLD, 5.0f, SoundType.METAL);
+    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_PILLAR = part("Dragon Cauldron Pillar", "dragon_cauldron_pillar", MapColor.GOLD, 5.0f, SoundType.METAL);
+    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_WALL = part("Dragon Cauldron Wall", "dragon_cauldron_wall", MapColor.GOLD, 5.0f, SoundType.METAL);
+    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_LID = part("Dragon Cauldron Lid", "dragon_cauldron_lid", MapColor.GOLD, 5.0f, SoundType.METAL);
+    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_CROWN = part("Dragon Cauldron Crown", "dragon_cauldron_crown", MapColor.GOLD, 5.0f, SoundType.METAL);
 
     public static final BlockDefinition<SpiritStones> SPIRIT_STONES = block(
             "spirit_stones",
@@ -72,6 +92,27 @@ public class CTDBlocks {
     // -------------------------------------------------------------------------
     // Registration API
     // -------------------------------------------------------------------------
+
+    /** An alchemy cauldron core: needs a pickaxe of stone or better to drop, like the clay one. */
+    private static BlockDefinition<AlchemyCauldron> cauldron(String englishName, String path, MapColor color,
+            float strength, SoundType sound) {
+        return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
+                props -> new AlchemyCauldron(props.noOcclusion().mapColor(color)
+                        .strength(strength).requiresCorrectToolForDrops().sound(sound)),
+                CTDCreativeTabIds.ALCHEMY);
+    }
+
+    /** A multiblock piece; see-through so that a formed (invisible) piece hides nothing behind it. */
+    private static BlockDefinition<MultiblockPartBlock> part(String englishName, String path, MapColor color,
+            float strength, SoundType sound) {
+        BlockDefinition<MultiblockPartBlock> definition = block(englishName,
+                ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
+                props -> new MultiblockPartBlock(props.noOcclusion().mapColor(color)
+                        .strength(strength).requiresCorrectToolForDrops().sound(sound)),
+                CTDCreativeTabIds.ALCHEMY);
+        MULTIBLOCK_PARTS.add(definition);
+        return definition;
+    }
 
     /**
      * Returns an unmodifiable list of all registered block definitions.

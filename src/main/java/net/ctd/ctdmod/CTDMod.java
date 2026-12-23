@@ -2,6 +2,7 @@ package net.ctd.ctdmod;
 
 import net.ctd.ctdmod.network.CTDNetwork;
 import net.ctd.ctdmod.insight.InsightSources;
+import net.ctd.ctdmod.alchemy.ExplosionReactions;
 
 
 import net.ctd.ctdmod.core.MainCreativeTab;
@@ -65,6 +66,7 @@ public class CTDMod {
         CTDRecipeTypes.register(modEventBus);
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
+        ExplosionReactions.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);

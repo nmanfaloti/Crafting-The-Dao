@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "ctdmod:jade_cauldron",
+    "ctdmod:dragon_cauldron",
+    "ctdmod:jade_cauldron_leg",
+    "ctdmod:jade_cauldron_wall",
+    "ctdmod:jade_cauldron_lid",
+    "ctdmod:dragon_cauldron_base",
+    "ctdmod:dragon_cauldron_pillar",
+    "ctdmod:dragon_cauldron_wall",
+    "ctdmod:dragon_cauldron_lid",
+    "ctdmod:dragon_cauldron_crown"
+  ]
+}
