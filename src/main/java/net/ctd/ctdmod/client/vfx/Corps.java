@@ -112,7 +112,7 @@ final class Corps {
         int lumiere = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(joueur, 1);
         placerTete();
         Vector3f avant = os.transformDirection(new Vector3f(0, 0, -1)).normalize();
-        volets(fermeture, true, (p, u, v, teinte) -> {
+        volets(os, fermeture, true, (p, u, v, teinte) -> {
             d.versCamera(p);
             tampon.addVertex(p.x, p.y, p.z, teinte, u, v, OverlayTexture.NO_OVERLAY, lumiere, avant.x, avant.y, avant.z);
         });
@@ -126,6 +126,18 @@ final class Corps {
         RenderSystem.enableDepthTest();
     }
 
+    /** Les mêmes paupières, sur la tête d'un joueur en cours de rendu. */
+    static void paupieres(ModelPart tete, PoseStack.Pose pose, VertexConsumer tampon, int lumiere, int superposition, float fermeture) {
+        if (fermeture <= .01F) {
+            return;
+        }
+        Matrix4f os = new Matrix4f();
+        placerTete(os, tete);
+        Vector3f avant = os.transformDirection(new Vector3f(0, 0, -1)).normalize();
+        volets(os, fermeture, true, (p, u, v, teinte) -> tampon.addVertex(pose, p).setColor(teinte).setUv(u, v)
+            .setOverlay(superposition).setLight(lumiere).setNormal(pose, avant.x, avant.y, avant.z));
+    }
+
     /** Ajoute aux paupières la lumière donnée au reste du corps par {@link #silhouette} avec la peau, en mélange additif. */
     void eclairerPaupieres(Dessin d, float fermeture, int couleur) {
         if (fermeture <= .01F) {
@@ -135,7 +147,7 @@ final class Corps {
         int teinte = Math.round(.4F * (couleur >>> 24)) << 24 | couleur & 0xFFFFFF;
         placerTete();
         d.debut(peau);
-        volets(fermeture, false, (p, u, v, c) -> {
+        volets(os, fermeture, false, (p, u, v, c) -> {
             d.scene(p);
             d.point(p.x, p.y, p.z, u, v, teinte);
         });
@@ -148,16 +160,19 @@ final class Corps {
     }
 
     private void placerTete() {
-        ModelPart tete = modele.head;
-        os.set(base).translate(tete.x / 16, tete.y / 16, tete.z / 16).rotateZYX(tete.zRot, tete.yRot, tete.xRot);
+        placerTete(os.set(base), modele.head);
     }
 
-    private void volets(float fermeture, boolean cils, Sommet sortie) {
+    private static void placerTete(Matrix4f os, ModelPart tete) {
+        os.translate(tete.x / 16, tete.y / 16, tete.z / 16).rotateZYX(tete.zRot, tete.yRot, tete.xRot);
+    }
+
+    private static void volets(Matrix4f os, float fermeture, boolean cils, Sommet sortie) {
         float z = cils ? -4.62F : -4.625F;
         for (int cote = -1; cote <= 1; cote += 2) {
             for (int bord = -1; bord <= 1; bord += 2) {
-                tranche(sortie, cote, bord, -4.05F, Mth.lerp(fermeture, -4, jointure(1)), z);
-                tranche(sortie, cote, bord, Mth.lerp(fermeture, -3, jointure(1)), -2.93F, z);
+                tranche(os, sortie, cote, bord, -4.05F, Mth.lerp(fermeture, -4, jointure(1)), z);
+                tranche(os, sortie, cote, bord, Mth.lerp(fermeture, -3, jointure(1)), -2.93F, z);
             }
             for (int i = 0; i < COLONNES_PAUPIERE; i++) {
                 float a = 2F * i / COLONNES_PAUPIERE - 1;
@@ -166,10 +181,10 @@ final class Corps {
                 float basB = Mth.lerp(fermeture, -4, jointure(b));
                 float hautA = Mth.lerp(fermeture, -3, jointure(a));
                 float hautB = Mth.lerp(fermeture, -3, jointure(b));
-                volet(sortie, cote, a, b, -4.05F, -4.05F, basA, basB, z, 0xFFF0F0F0);
-                volet(sortie, cote, a, b, hautA, hautB, -2.93F, -2.93F, z, 0xFFFFFFFF);
+                volet(os, sortie, cote, a, b, -4.05F, -4.05F, basA, basB, z, 0xFFF0F0F0);
+                volet(os, sortie, cote, a, b, hautA, hautB, -2.93F, -2.93F, z, 0xFFFFFFFF);
                 if (cils) {
-                    volet(sortie, cote, a, b, basA - .07F, basB - .07F, basA + .05F, basB + .05F, z - .02F, 0xFF3A302C);
+                    volet(os, sortie, cote, a, b, basA - .07F, basB - .07F, basA + .05F, basB + .05F, z - .02F, 0xFF3A302C);
                 }
             }
         }
@@ -181,7 +196,7 @@ final class Corps {
     }
 
     /** Côté d'une paupière, de sa surface jusqu'au visage : de biais, il cache l'œil resté derrière. */
-    private void tranche(Sommet sortie, int cote, int bord, float haut, float bas, float z) {
+    private static void tranche(Matrix4f os, Sommet sortie, int cote, int bord, float haut, float bas, float z) {
         float x = 2 * cote + 1.08F * bord;
         float[][] coins = {{haut, z}, {bas, z}, {bas, -4}, {haut, -4}};
         for (float[] c : coins) {
@@ -191,7 +206,7 @@ final class Corps {
     }
 
     /** Bande de paupière entre les abscisses {@code a} et {@code b} (-1 à 1 sur la largeur de l'œil), à la teinte de la joue juste dessous. */
-    private void volet(Sommet sortie, int cote, float a, float b, float hautA, float hautB, float basA, float basB, float z, int teinte) {
+    private static void volet(Matrix4f os, Sommet sortie, int cote, float a, float b, float hautA, float hautB, float basA, float basB, float z, int teinte) {
         float[][] coins = {{a, hautA}, {b, hautB}, {b, basB}, {a, basA}};
         for (float[] c : coins) {
             float x = 2 * cote + 1.08F * c[0];

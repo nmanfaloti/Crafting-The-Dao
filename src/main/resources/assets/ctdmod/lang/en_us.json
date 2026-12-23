@@ -6,6 +6,7 @@
   "creative_tab.ctd_tab": "CTD Mod",
   "creative_tab.alchemy_tab": "Alchemy - CTD Mod",
   "key.ctdmod.meditate": "Meditate",
+  "message.ctdmod.meditation.impossible": "You must be standing on the ground to meditate",
   "key.categories.ctdmod": "Crafting The Dao",
   "message.ctdmod.tribulation.warning": "Heaven has noticed you. Your next breakthrough will call down the Tribulation: prepare yourself.",
   "message.ctdmod.tribulation.success": "You have survived the Heavenly Tribulation.",

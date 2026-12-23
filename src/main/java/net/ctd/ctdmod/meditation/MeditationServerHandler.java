@@ -1,23 +1,37 @@
 package net.ctd.ctdmod.meditation;
 
+import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.network.EtatMeditationPayload;
+import net.ctd.ctdmod.tribulation.EpreuveTribulation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Gère l'état de méditation côté serveur : enregistrement des joueurs
- * « en méditation » et attribution du Qi à intervalle lorsqu'ils restent immobiles.
+ * Gère l'état de méditation côté serveur : lui seul décide qui médite, le fait savoir à tous ceux qui voient le joueur,
+ * et attribue le Qi à intervalle. Bouger, prendre un coup ou quitter le sol interrompt la méditation.
  */
+@EventBusSubscriber(modid = CTDMod.MODID)
 public final class MeditationServerHandler {
 
-    /** Seuil horizontal uniquement (ignore l'axe Y / gravité). */
-    private static final double MOVEMENT_THRESHOLD_SQ = 1.0E-6;
+    /** Temps laissé au joueur pour finir de s'arrêter, en ticks. */
+    private static final int REPIT = 10;
+
+    /** Carré de l'écart toléré, en blocs, avec la place où le joueur s'est assis. */
+    private static final double ECART_MAX_SQ = .04;
 
     private static final Map<UUID, MeditationState> STATE_BY_PLAYER = new ConcurrentHashMap<>();
 
@@ -25,44 +39,54 @@ public final class MeditationServerHandler {
     }
 
     /**
-     * Enregistre ou désenregistre le joueur comme étant en méditation.
+     * Commence ou arrête la méditation du joueur, si sa situation le permet.
      * Appelé par le handler du paquet {@link net.ctd.ctdmod.network.MeditatePayload}.
      */
     public static void setMeditating(ServerPlayer player, boolean active) {
-        UUID id = player.getUUID();
-        if (active) {
-            STATE_BY_PLAYER.put(id, new MeditationState(true, 0));
-        } else {
-            STATE_BY_PLAYER.remove(id);
+        if (!active) {
+            arreter(player);
+        } else if (!peutMediter(player)) {
+            player.displayClientMessage(Component.translatable("message.ctdmod.meditation.impossible"), true);
+        } else if (STATE_BY_PLAYER.putIfAbsent(player.getUUID(), new MeditationState(player.position(), 0)) == null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EtatMeditationPayload(player.getId(), true, 0));
         }
     }
 
+    public static boolean estEnMeditation(Player player) {
+        return STATE_BY_PLAYER.containsKey(player.getUUID());
+    }
+
+    private static void arreter(ServerPlayer player) {
+        if (STATE_BY_PLAYER.remove(player.getUUID()) != null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EtatMeditationPayload(player.getId(), false, 0));
+        }
+    }
+
+    private static boolean peutMediter(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && player.onGround() && !player.isPassenger()
+            && player.getPose() == Pose.STANDING && !EpreuveTribulation.estEnCours(player);
+    }
+
     /**
-     * Appelé chaque tick côté serveur pour chaque joueur.
-     * Si le joueur est en méditation et immobile, incrémente le compteur
-     * et accorde du Qi à chaque intervalle.
+     * Appelé chaque tick côté serveur pour chaque joueur : interrompt la méditation si besoin,
+     * sinon accorde du Qi à chaque intervalle.
      */
     public static void tick(ServerPlayer player) {
         MeditationState state = STATE_BY_PLAYER.get(player.getUUID());
-        if (state == null || !state.meditating) {
+        if (state == null) {
             return;
         }
-
-        // Seul le mouvement horizontal compte ; l'axe Y est ignoré car la gravité
-        // applique en permanence un deltaMovement.y ≈ −0.0784, même au sol.
-        Vec3 dm = player.getDeltaMovement();
-        double horizontalSq = dm.x * dm.x + dm.z * dm.z;
-        if (horizontalSq >= MOVEMENT_THRESHOLD_SQ) {
-            STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(true, 0));
+        // La position, et non deltaMovement : le serveur ne connaît pas la vitesse d'un joueur qui marche.
+        Vec3 place = state.ticks < REPIT ? player.position() : state.place;
+        if (!peutMediter(player) || player.position().distanceToSqr(place) > ECART_MAX_SQ) {
+            arreter(player);
             return;
         }
-
-        int next = state.ticksAccumulated + 1;
-        if (next >= CultivationSettings.MEDITATION_INTERVAL_TICKS) {
+        int ticks = state.ticks + 1;
+        STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(place, ticks));
+        if (ticks % CultivationSettings.MEDITATION_INTERVAL_TICKS == 0) {
             CultivationUtil.modifyQi(player, CultivationSettings.MEDITATION_QI_GAIN);
-            next = 0;
         }
-        STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(true, next));
     }
 
     /**
@@ -72,6 +96,28 @@ public final class MeditationServerHandler {
         STATE_BY_PLAYER.remove(player.getUUID());
     }
 
-    private record MeditationState(boolean meditating, int ticksAccumulated) {
+    @SubscribeEvent
+    public static void onDegats(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0) {
+            arreter(player);
+        }
+    }
+
+    /** Un joueur qui arrive à portée voit aussitôt ceux qui méditent déjà. */
+    @SubscribeEvent
+    public static void onVu(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer cible && event.getEntity() instanceof ServerPlayer temoin) {
+            MeditationState state = STATE_BY_PLAYER.get(cible.getUUID());
+            if (state != null) {
+                PacketDistributor.sendToPlayer(temoin, new EtatMeditationPayload(cible.getId(), true, state.ticks));
+            }
+        }
+    }
+
+    /**
+     * @param place endroit où le joueur s'est assis
+     * @param ticks durée de la méditation
+     */
+    private record MeditationState(Vec3 place, int ticks) {
     }
 }
