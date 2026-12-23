@@ -104,13 +104,38 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
         pose.popPose();
     }
 
+    /**
+     * Draws only the effects of an item's look, around the origin of the pose: its spirit, seen immense in the sky.
+     *
+     * @param strength 0 to 1
+     */
+    public static void drawSpirit(ItemStack stack, PoseStack pose, MultiBufferSource buffers, float strength) {
+        ItemLook look = LOOKS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        if (look == null) {
+            return;
+        }
+        int level = stack.getItem() instanceof AuraSource source ? source.auraLevel(stack) : 0;
+        int seed = 0;
+        for (ItemLook.Layer layer : look.layers()) {
+            seed++;
+            if (level >= layer.minGrade()) {
+                Aura.draw(layer.effect(), pose, buffers, 0, layer.y(), 0, layer.size(), 0, colorOf(layer, level),
+                        layer.strength() * strength, seed);
+            }
+        }
+    }
+
+    private static int colorOf(ItemLook.Layer layer, int level) {
+        return layer.color() == ItemLook.Layer.GRADE_COLOR ? ItemGrade.fromLevel(level).haloColor() : layer.color();
+    }
+
     private static void layers(ItemLook look, boolean inFront, int level, float power, float spread,
             PoseStack pose, MultiBufferSource buffers) {
         int seed = 0;
         for (ItemLook.Layer layer : look.layers()) {
             seed++;
             if (level >= layer.minGrade() && layer.front() > 0 == inFront) {
-                int color = layer.color() == ItemLook.Layer.GRADE_COLOR ? ItemGrade.fromLevel(level).haloColor() : layer.color();
+                int color = colorOf(layer, level);
                 boolean inside = layer.effect().isInside();                  // part of the item: always whole
                 Aura.draw(layer.effect(), pose, buffers, 0, layer.y(), 0, inside ? layer.size() : layer.size() * spread,
                         layer.front(), color, inside ? layer.strength() : layer.strength() * power, seed);

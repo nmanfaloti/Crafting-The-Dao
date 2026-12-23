@@ -98,6 +98,14 @@ public final class Meshes {
         }
     }
 
+    /** Makes the mesh glow like hot metal (see {@link Mesh#renderHeat}), over what {@link #render} drew. */
+    public static void renderHeat(ResourceLocation id, boolean far, int rgb, float strength, float height, PoseStack pose, MultiBufferSource buffers) {
+        Mesh mesh = far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
+        if (mesh != null && strength > 0) {
+            mesh.renderHeat(pose.last(), buffers.getBuffer(type(MeshRenderTypes.GLOW, id)), rgb, strength, height);
+        }
+    }
+
     /** Adds the light of what shines on the mesh, if anything does. */
     public static void renderGlow(ResourceLocation id, float strength, PoseStack pose, MultiBufferSource buffers) {
         Mesh mesh = MESHES.get(id);

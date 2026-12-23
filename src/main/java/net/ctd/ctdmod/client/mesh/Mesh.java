@@ -13,6 +13,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.FastColor;
 
 /**
@@ -94,6 +96,24 @@ public final class Mesh {
                 n.set(0, 1, 0);                                   // fully lit: the shade is in the colour
             }
             consumer.addVertex(p.x, p.y, p.z, shaded, vertices[i + 3], vertices[i + 4], overlay, light, n.x, n.y, n.z);
+        }
+    }
+
+    /**
+     * Draws the mesh as pure light, strongest at the bottom: metal glowing over a fire.
+     *
+     * @param height where the light has died out, in blocks above the origin of the mesh
+     */
+    public void renderHeat(PoseStack.Pose pose, VertexConsumer consumer, int rgb, float strength, float height) {
+        Matrix4f place = pose.pose();
+        Vector3f p = new Vector3f();
+        for (int i = 0; i < vertices.length; i += STRIDE) {
+            place.transformPosition(vertices[i], vertices[i + 1], vertices[i + 2], p);
+            float heat = Math.clamp(strength * (1 - vertices[i + 1] / height), 0f, 1f);
+            int color = FastColor.ARGB32.color(255, Math.round((rgb >> 16 & 0xFF) * heat), Math.round((rgb >> 8 & 0xFF) * heat),
+                    Math.round((rgb & 0xFF) * heat));
+            consumer.addVertex(p.x, p.y, p.z, color, vertices[i + 3], vertices[i + 4], OverlayTexture.NO_OVERLAY,
+                    LightTexture.FULL_BRIGHT, 0, 1, 0);
         }
     }
 

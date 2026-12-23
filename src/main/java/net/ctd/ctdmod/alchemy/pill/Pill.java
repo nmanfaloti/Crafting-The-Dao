@@ -45,6 +45,9 @@ public record Pill(Item item, int color, float toxicityFactor, List<PillEffect> 
     }
 
     /** The definition of a pill item, if it has one. */
+    /** Colour of Qi that no pill has tinted. */
+    public static final int PLAIN_QI = 0x66E0FF;
+
     public static Optional<Pill> of(HolderLookup.Provider registries, Item item) {
         return registries.lookup(CTDRegistries.PILL)
                 .flatMap(lookup -> lookup.listElements()

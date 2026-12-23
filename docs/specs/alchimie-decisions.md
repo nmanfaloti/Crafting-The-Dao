@@ -68,11 +68,23 @@ Précisions prises en codant (2026-12-23) :
 - **Flammes Célestes** : une graine de flamme, absorbée par le joueur, remplace sa Flamme de Qi ; une seule active, on change en en absorbant une autre. Commande de dev pour les obtenir ; les boss gardiens viendront plus tard.
 - **Réparation Qi + flamme** : mini-jeu avec un lingot du matériau dans le pot ; rester en zone verte répare, contre du Qi.
 
-## 5. Effets
-- Animation du couvercle (il se lève, se pose à côté, se referme).
-- Rougeoiement selon la température, brume pendant la Condensation.
-- Rubans dorés à l'Ouverture ; animation d'ouverture qui change selon la qualité et le grade de la pilule.
-- Sons : feu, bouillonnement, sifflement en zone rouge, gong à la réussite.
+## 5. Effets (fait avant le chantier 3)
+
+- **Raffinage** : le chaudron rougeoie selon sa température et attire le Qi alentour en rubans, de plus en plus nombreux,
+  qui prennent peu à peu la couleur de la pilule. Une onde de choc part à chaque changement d'étape. Près de la zone rouge,
+  il siffle et tremble ; à l'Ouverture, le couvercle vibre et la lumière filtre.
+- **Fusion** : chaque ingrédient flotte dans un halo de Qi, avec une traînée et un fil qui le relie au chaudron.
+- **Couvercle** : il se soulève, passe sur le côté et se pose ; il est projeté lors d'une explosion.
+- **Naissance d'une pilule** (rang et grade) :
+  - Mortelle : lueur, petite onde, quelques jets de lumière ;
+  - Terrestre : pilier de lumière, anneaux ; léger grondement aux rangs 3 et 4 ;
+  - Céleste : nuages, éclairs, apparition géante de la pilule (dragon, lotus, galaxie…) ;
+  - Divine : tribulation visible et audible jusqu'à 128 blocs, dernier éclair absorbé par la pilule.
+- **Tribulation** : spectacle seulement. Aucun dégât, aucun bloc cassé ; l'onde repousse légèrement à moins de 7 blocs dès
+  le grade Céleste. Secousse et flash suivent les réglages d'accessibilité du jeu.
+- **Échecs** : boue = le Qi s'éteint et une fumée noire retombe ; explosion = le Qi s'effondre 12 ticks, puis tout éclate.
+- **Le grade Divin reste impossible en jeu normal.** Pour voir les effets :
+  `/ctd dev birth <pilule> <grade 1-4> [rang 1-4]` et `/ctd dev fail sludge|explosion`.
 
 ## Plus tard (hors de ces chantiers)
 - Âge des herbes et Sécateur de Jade : pilier Agriculture (prévoir le champ « âge » dans les recettes).

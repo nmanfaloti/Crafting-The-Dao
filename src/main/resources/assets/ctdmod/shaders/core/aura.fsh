@@ -567,7 +567,7 @@ void main() {
         over(light, cover, jade, solid);
         float key = smoothstep(0.26, 0.0, length((p - vec2(-0.42, 0.58)) * turn(-0.65) * vec2(1.0, 2.6)));
         light += vec3(key * 0.55) * (0.25 + 0.75 * solid);
-    } else {                                             // DRAGON
+    } else if (effect < 15.5) {                          // DRAGON
         vec2 b = p / 0.60;
         float br = length(b);
         float inside = smoothstep(1.0, 0.97, br);
@@ -590,6 +590,44 @@ void main() {
             over(light, cover, storm + sheen(b, br, GOLD), inside);
         }
         dragon(p, t, light, cover);
+    } else if (effect < 16.5) {                            // RIBBON, across x, along y
+        float a = abs(p.x);
+        float n = grain(vec2(p.x * 0.10, p.y * 0.55 - t * 0.35)).r * 0.7 + grain(vec2(p.x * 0.22, p.y * 1.4 - t * 0.8)).b * 0.3;
+        float body = pow(clamp(1.0 - a, 0.0, 1.0), 1.6);
+        float thread = veins(n, 3.0) * body;
+        float core = pow(clamp(1.0 - a * 1.9, 0.0, 1.0), 3.0);
+        light = tint.rgb * (body * (0.25 + 0.55 * n) + thread * 0.55) + hot * (core * 0.75 + thread * thread * 0.35);
+        cover = clamp(body * 0.35 + core * 0.3, 0.0, 0.7);
+    } else if (effect < 17.5) {                          // BEAM, across x, up y
+        float a = abs(p.x);
+        float flow = grain(vec2(p.x * 0.35, p.y * 0.30 - t * 0.22)).r;
+        float body = pow(clamp(1.0 - a, 0.0, 1.0), 2.0) * (0.45 + 0.75 * flow);
+        float core = pow(clamp(1.0 - a * 2.6, 0.0, 1.0), 2.0);
+        float foot = smoothstep(-1.0, -0.94, p.y) * smoothstep(1.0, 0.2, p.y);
+        light = (tint.rgb * body + hot * core * 0.9) * foot;
+        cover = (body * 0.3 + core * 0.35) * foot;
+    } else if (effect < 18.5) {                          // WAVE, a ring on the rim of the square
+        float n = grain(d * 0.45 + r * 0.2 - t * 0.02).r;
+        float front = smoothstep(0.80, 0.93, r) * smoothstep(1.0, 0.955, r);
+        float trail = smoothstep(0.30, 0.92, r) * smoothstep(0.97, 0.90, r) * smoothstep(0.35, 0.75, n);
+        light = mix(tint.rgb, hot, front * 0.7) * front * 1.05 + tint.rgb * trail * 0.55;
+        cover = clamp(front * 0.45 + trail * 0.25, 0.0, 0.8);
+    } else if (effect < 19.5) {                          // CLOUD, one layer of a whirling storm; tint = light from within
+        vec2 q = turn(t * 0.10 + 0.95 / (r + 0.35)) * p;
+        float n = grain(q * 0.42).r * 0.62 + grain(q * 1.05 + 0.3).g * 0.38;
+        float n2 = grain(q * 0.42 + vec2(0.012, 0.02)).r * 0.62 + grain(q * 1.05 + 0.33).g * 0.38;
+        float arms = 0.5 + 0.5 * cos(3.0 * atan(q.y, q.x) + r * 7.0);
+        float thick = smoothstep(0.34, 0.66, n + arms * 0.18 - 0.05) * smoothstep(1.0, 0.55, r) * smoothstep(0.05, 0.20, r);
+        float relief = clamp((n - n2) * 3.2 + (n - 0.5) * 0.9 + 0.42, 0.0, 1.0);
+        vec3 body = mix(vec3(0.030, 0.026, 0.060), vec3(0.24, 0.22, 0.36), relief * relief);
+        light = (body + tint.rgb * (0.25 + relief) * smoothstep(0.35, 0.80, grain(p * 0.30 + t * 0.02).r)) * thick;
+        cover = thick * 0.92;
+    } else {                                             // BOLT, lightning across x
+        float a = abs(p.x);
+        float core = smoothstep(0.24, 0.06, a);
+        float halo = pow(clamp(1.0 - a, 0.0, 1.0), 2.5);
+        light = vec3(1.0) * core * 1.2 + tint.rgb * halo * 0.85;
+        cover = core * 0.8 + halo * 0.2;
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

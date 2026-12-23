@@ -33,8 +33,8 @@ import net.minecraft.network.chat.Component;
  */
 public class RefiningScreen extends MiniGameScreen<State> {
     private static final String KEY = "minigame.ctdmod.alchemy_refining";
-    private static final int INFO_WIDTH = 150;
-    private static final int MARGIN = 20;
+    private static final int INFO_WIDTH = 104;
+    private static final int MARGIN = 6;
     /** Room for the hotbar and the messages above it. */
     private static final int MESSAGES_HEIGHT = 76;
 
@@ -94,7 +94,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
 
     /** Extraction and Condensation: keep the temperature in the green zone. */
     private UiElement heatPart() {
-        UiGauge gauge = new UiGauge(22, 150, this::bands, () -> lerp(previousState().temperature(), state().temperature()))
+        UiGauge gauge = new UiGauge(18, 130, this::bands, () -> lerp(previousState().temperature(), state().temperature()))
                 .borderColor(this::gaugeBorder);
         gauge.tooltip(Component.translatable(KEY + ".gauge.tooltip"));
 
@@ -114,7 +114,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
                 new UiProgressBar(INFO_WIDTH, 5, () -> state().danger())
                         .colors(UiTheme.WARNING, UiTheme.DANGER)
                         .visibleWhen(() -> state().danger() > 0));
-        return UiContainer.row(14, info, gauge);
+        return UiContainer.row(8, info, gauge);
     }
 
     /** Fusion: the ingredients in order (or "?"), and what was added so far. */

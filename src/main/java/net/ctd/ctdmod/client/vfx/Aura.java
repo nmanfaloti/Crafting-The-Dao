@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.vfx;
 
+import java.util.List;
+
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -54,7 +56,17 @@ public final class Aura {
         /** A heart of Qi in an openwork ball of blue jade that turns round it. */
         FILIGREE(true),
         /** A captive storm; a dragon of light is coiled round it. The ball takes 0.60 of the square. */
-        DRAGON(true);
+        DRAGON(true),
+        /** A stream of Qi: for {@link #ribbon}. */
+        RIBBON,
+        /** A shaft of light rising from the ground: for {@link #ribbon}, with two points. */
+        BEAM,
+        /** A shock wave, on the rim of the square. */
+        WAVE,
+        /** One layer of a whirling storm; the colour is the light inside it. */
+        CLOUD,
+        /** Lightning: for {@link #ribbon}. */
+        BOLT;
 
         private final boolean inside;
 
@@ -145,14 +157,88 @@ public final class Aura {
         back.transform(right).normalize(half);
         back.transform(up).normalize(half);
         centre.add(back.transform(toEye).normalize(forward));
-        int color = Math.min(255, Math.round(strength * 255)) << 24 | rgb & 0xFFFFFF;
+        square(effect, buffers, centre, right, up, color(rgb, strength), seed);
+    }
+
+    /**
+     * Draws an effect on a square that does not turn: a wave on the ground, a layer of clouds...
+     *
+     * @param u half of one side of the square, from its centre, in the pose
+     * @param v half of the other side
+     */
+    public static void drawFixed(Effect effect, PoseStack pose, MultiBufferSource buffers, Vector3f centre, Vector3f u, Vector3f v,
+            int rgb, float strength, int seed) {
+        Matrix4f place = pose.last().pose();
+        square(effect, buffers, place.transformPosition(centre, new Vector3f()), place.transformDirection(u, new Vector3f()),
+                place.transformDirection(v, new Vector3f()), color(rgb, strength), seed);
+    }
+
+    private static void square(Effect effect, MultiBufferSource buffers, Vector3f centre, Vector3f right, Vector3f up, int color, int seed) {
         VertexConsumer out = buffers.getBuffer(Type.AURA);
         for (int corner = 0; corner < 4; corner++) {
             int u = corner == 1 || corner == 2 ? 1 : -1;
             int v = corner >= 2 ? 1 : -1;
-            out.addVertex(centre.x + right.x * u + up.x * v, centre.y + right.y * u + up.y * v, centre.z + right.z * u + up.z * v)
-                    .setUv(effect.ordinal() * PACK + 2 + u, seed * PACK + 2 + v)
-                    .setColor(color);
+            vertex(out, effect, centre.x + right.x * u + up.x * v, centre.y + right.y * u + up.y * v,
+                    centre.z + right.z * u + up.z * v, u, v, color, seed);
         }
+    }
+
+    /** A value along a ribbon, from 0 at its first point to 1 at its last. */
+    @FunctionalInterface
+    public interface Along {
+        float at(float progress);
+    }
+
+    /**
+     * Draws a strip through the points, turned towards the viewer; for effects that run along it. In the world only.
+     *
+     * @param width    half its width
+     * @param strength 0 to 1
+     */
+    public static void ribbon(Effect effect, PoseStack pose, MultiBufferSource buffers, List<Vector3f> points, Along width, int rgb,
+            Along strength, int seed) {
+        int last = points.size() - 1;
+        if (last < 1) {
+            return;
+        }
+        Matrix4f place = pose.last().pose();
+        Vector3f[] p = points.stream().map(point -> place.transformPosition(point, new Vector3f())).toArray(Vector3f[]::new);
+        VertexConsumer out = buffers.getBuffer(Type.AURA);
+        Vector3f side = new Vector3f();
+        Vector3f sideBefore = new Vector3f();
+        int colorBefore = 0;
+        for (int i = 0; i <= last; i++) {
+            float along = (float) i / last;
+            // the eye is at the origin: the strip lies across the view
+            p[Math.min(i + 1, last)].sub(p[Math.max(i - 1, 0)], side).cross(p[i]);
+            if (side.lengthSquared() < 1e-9f) {
+                side.set(1e-3f, 0, 0);
+            }
+            side.normalize(Math.max(width.at(along), 1e-4f));
+            int color = color(rgb, strength.at(along));
+            if (i > 0) {
+                float from = 2f * (i - 1) / last - 1;
+                float to = 2 * along - 1;
+                vertex(out, effect, p[i - 1].x - sideBefore.x, p[i - 1].y - sideBefore.y, p[i - 1].z - sideBefore.z, -1, from, colorBefore, seed);
+                vertex(out, effect, p[i].x - side.x, p[i].y - side.y, p[i].z - side.z, -1, to, color, seed);
+                vertex(out, effect, p[i].x + side.x, p[i].y + side.y, p[i].z + side.z, 1, to, color, seed);
+                vertex(out, effect, p[i - 1].x + sideBefore.x, p[i - 1].y + sideBefore.y, p[i - 1].z + sideBefore.z, 1, from, colorBefore, seed);
+            }
+            sideBefore.set(side);
+            colorBefore = color;
+        }
+    }
+
+    private static int color(int rgb, float strength) {
+        return Math.clamp(Math.round(strength * 255), 0, 255) << 24 | rgb & 0xFFFFFF;
+    }
+
+    private static void vertex(VertexConsumer out, Effect effect, float x, float y, float z, float u, float v, int color, int seed) {
+        out.addVertex(x, y, z).setUv(effect.ordinal() * PACK + 2 + u, (seed & 0xFF) * PACK + 2 + v).setColor(color);
+    }
+
+    /** Draws what is waiting; needed after drawing outside of the usual renderers. */
+    public static void flush(MultiBufferSource.BufferSource buffers) {
+        buffers.endBatch(Type.AURA);
     }
 }

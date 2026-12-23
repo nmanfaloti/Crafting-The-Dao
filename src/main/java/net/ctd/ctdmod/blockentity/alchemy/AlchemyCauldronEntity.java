@@ -25,6 +25,12 @@ import net.ctd.ctdmod.alchemy.FusionOrder;
 import net.ctd.ctdmod.alchemy.RefiningGame;
 import net.ctd.ctdmod.alchemy.RefiningSetup;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
+import net.ctd.ctdmod.alchemy.pill.Pill;
+import net.ctd.ctdmod.alchemy.pill.PillBirth;
+import net.ctd.ctdmod.network.CTDNetworking;
+import net.ctd.ctdmod.network.PillBirthPayload;
+import net.ctd.ctdmod.network.RefiningFailurePayload;
+import net.ctd.ctdmod.network.RefiningPulsePayload;
 import net.ctd.ctdmod.api.CTDInventoryBlock;
 import net.ctd.ctdmod.blockentity.CTDRecipeBlockEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
@@ -97,6 +103,11 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     /** The refining in progress, or {@code null}. Not saved: a game never survives a restart. */
     @Nullable
     private MiniGameSession refining;
+    /** Ticks before the pot explodes, 0 when it does not. */
+    private int ticksToBlast;
+    /** Ticks before the wave of a new pill reaches the players around, 0 when there is none. */
+    private int ticksToPush;
+    private float pushStrength;
     /** The stage last sent to the clients. */
     @Nullable
     private RefiningGame.Stage syncedStage;
@@ -140,13 +151,27 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         if (structure() != null) {
             structure.tick(level, worldPosition);
         }
+        if (ticksToBlast > 0 && --ticksToBlast == 0) {
+            blast();
+            if (isRemoved()) {
+                return; // Shattered
+            }
+        }
+        if (ticksToPush > 0 && --ticksToPush == 0) {
+            PillBirth.push((ServerLevel) level, worldPosition, pushStrength);
+        }
         if (refining != null && refining.game() instanceof RefiningGame game) {
             showFusion(game);
             if (game.stage() != syncedStage) {
                 syncedStage = game.stage();
                 setChanged();
             }
-            spawnRefiningParticles(game);
+            if (level.getGameTime() % RefiningPulsePayload.INTERVAL == 0) {
+                RefiningGame.State state = game.state();
+                CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), RefiningPulsePayload.RADIUS,
+                        new RefiningPulsePayload(worldPosition, state.stage(), state.temperature(), state.danger(),
+                                state.progress(), pillColor(getCurrentRecipe())));
+            }
             var recipe = getCurrentRecipe();
             if (level.getGameTime() % PROGRESS_SYNC_INTERVAL == 0 && recipe != null) {
                 craftProgress = Math.round(game.progress() * recipe.value().craftTime());
@@ -302,6 +327,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             setChanged();
             return;
         }
+        int color = pillColor(recipe);
         int mastery = Math.round(game.mastery() * 100);
         switch (reason) {
             case COMPLETED -> {
@@ -317,21 +343,15 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                     // Below the threshold the ingredients turn to sludge
                     // TODO give "Boue Toxique" once the item exists
                     consumeIngredients(recipe);
-                    level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0f, 0.8f);
-                    ((ServerLevel) level).sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5,
-                            worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 20, 0.25, 0.2, 0.25, 0.02);
+                    showFailure(false, color);
                     tell(session, Component.translatable("alchemy.ctdmod.failed", mastery));
                 }
             }
             case FAILED -> {
                 consumeIngredients(recipe);
-                level.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
-                        EXPLOSION_POWER, Level.ExplosionInteraction.NONE);
+                showFailure(true, color);
+                ticksToBlast = RefiningFailurePayload.FUSE;
                 tell(session, Component.translatable("alchemy.ctdmod.exploded"));
-                tier().onExplosion().react(this);
-                if (isRemoved()) {
-                    return; // Shattered
-                }
             }
             case ABORTED -> {
                 // Nothing is lost: the ingredients stay in the cauldron
@@ -339,6 +359,18 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         updateRecipe();
         setChanged();
+    }
+
+    private void showFailure(boolean exploded, int color) {
+        CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), RefiningFailurePayload.RADIUS,
+                new RefiningFailurePayload(worldPosition, exploded, color));
+    }
+
+    /** The explosion itself, once the Qi has collapsed into the pot. */
+    private void blast() {
+        level.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
+                EXPLOSION_POWER, Level.ExplosionInteraction.NONE);
+        tier().onExplosion().react(this);
     }
 
     /** Whoever succeeds knows the recipe from then on. */
@@ -355,21 +387,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         session.players().forEach(player -> player.displayClientMessage(message, true));
     }
 
-    private void spawnRefiningParticles(RefiningGame game) {
-        if (level.getGameTime() % 4 != 0 || !game.stage().isHeated()) {
-            return;
-        }
-        ServerLevel serverLevel = (ServerLevel) level;
-        double x = worldPosition.getX() + 0.5;
-        double y = worldPosition.getY() + 0.95;
-        double z = worldPosition.getZ() + 0.5;
-        switch (game.state().zone()) {
-            case STABLE -> serverLevel.sendParticles(game.stage() == RefiningGame.Stage.CONDENSATION
-                    ? ParticleTypes.CLOUD : ParticleTypes.HAPPY_VILLAGER, x, y, z, 2, 0.2, 0.05, 0.2, 0.0);
-            case HOT -> serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 3, 0.2, 0.05, 0.2, 0.01);
-            case COLD -> {
-            }
-        }
+    /** Colour of the pill the recipe makes, or of plain Qi. */
+    private int pillColor(@Nullable RecipeHolder<AlchemyRecipe> recipe) {
+        return recipe == null ? Pill.PLAIN_QI
+                : Pill.of(level.registryAccess(), recipe.value().result().getItem()).map(Pill::color).orElse(Pill.PLAIN_QI);
     }
 
     // CRAFTING
@@ -399,7 +420,14 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         if (level.random.nextFloat() < game.flame().doubleChance()) {
             result.grow(result.getCount());
         }
+        PillBirthPayload birth = new PillBirthPayload(worldPosition, result.copyWithCount(1), recipe.rank(), grade,
+                pillColor(holder), level.random.nextLong(), false);
         DroppedItemIntake.eject(level, worldPosition, inventory.addOutput(result));
+        if (recipe.makesPills()) {
+            CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), birth.radius(), birth);
+            ticksToPush = PillBirthPayload.BURST;
+            pushStrength = PillBirth.pushOf(birth);
+        }
 
         if (level instanceof ServerLevel serverLevel) {
             recipe.onComplete().ifPresent(effect -> effect.apply(serverLevel, worldPosition));

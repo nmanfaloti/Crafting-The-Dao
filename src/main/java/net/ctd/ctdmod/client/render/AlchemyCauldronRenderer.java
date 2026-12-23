@@ -4,6 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.client.alchemy.FusionCircle;
+import net.ctd.ctdmod.client.alchemy.LidMotion;
+import net.ctd.ctdmod.client.alchemy.fx.AlchemyFx;
+import net.ctd.ctdmod.client.alchemy.fx.BrewFx;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.ctd.ctdmod.client.animation.CraftingAnimation;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.render.ItemPileRenderer.PileStyle;
@@ -11,11 +20,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
 import net.ctd.ctdmod.client.mesh.Meshes;
-import com.mojang.math.Axis;
-import net.ctd.ctdmod.alchemy.CauldronTier;
 
 /**
  * Renders the content of the alchemy cauldron with {@link ItemPileRenderer}: the inputs as piles
@@ -32,6 +38,9 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
     private static final double STRUCTURE_REACH = 3;
     /** Distance, in blocks, from which the lighter meshes are drawn. */
     private static final double FAR = 14;
+    private static final float GLOW_STRENGTH = 1.3f;
+    /** Height, from the ground, where the glow of the hot metal ends. */
+    private static final float GLOW_HEIGHT = 2.3f;
 
     public AlchemyCauldronRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -39,7 +48,8 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
     @Override
     public void render(AlchemyCauldronEntity be, float partialTick, PoseStack poseStack,
             MultiBufferSource buffers, int light, int overlay) {
-        renderStructure(be, poseStack, buffers, light, overlay);
+        renderStructure(be, partialTick, poseStack, buffers, light, overlay);
+        renderHotBlock(be, partialTick, poseStack, buffers);
         var recipe = be.getCurrentRecipe();
         CraftingAnimation<AlchemyCauldronEntity> animation = recipe == null ? null
                 : CraftingAnimations.get(recipe.value().animation(), AlchemyCauldronEntity.class);
@@ -51,12 +61,14 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
         } else {
             renderInputs(be, CIRCLE_RADIUS, partialTick, poseStack, buffers, light);
         }
-        ItemPileRenderer.renderFloating(be.getLevel(), be.getInventory().firstOutput(), OUTPUT_HEIGHT, OUTPUT_SCALE,
-                partialTick, poseStack, buffers, light);
+        if (!AlchemyFx.showsPill(be.getBlockPos())) {
+            ItemPileRenderer.renderFloating(be.getLevel(), be.getInventory().firstOutput(), OUTPUT_HEIGHT, OUTPUT_SCALE,
+                    partialTick, poseStack, buffers, light);
+        }
     }
 
-    /** The body and lid of a formed structure; meshes stand one block under the core. */
-    private static void renderStructure(AlchemyCauldronEntity be, PoseStack poseStack, MultiBufferSource buffers,
+    /** The body and lid of a formed structure, glowing and rattling while it refines; meshes stand one block under the core. */
+    private static void renderStructure(AlchemyCauldronEntity be, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
             int light, int overlay) {
         if (be.structure() == null || !be.structure().isFormed()) {
             return;
@@ -64,26 +76,41 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
         be.tier().formedModel().ifPresent(formed -> {
             boolean far = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
                     .distanceToSqr(be.getBlockPos().getCenter()) > FAR * FAR;
+            BrewFx brew = AlchemyFx.brew(be.getBlockPos());
+            float heat = brew == null ? 0 : brew.heat(partialTick);
+            float rattle = brew == null ? 0 : brew.rattle();
+            double beat = ItemPileRenderer.time(be.getLevel(), partialTick) * 3.1;
+
             poseStack.pushPose();
-            poseStack.translate(0.5, -1, 0.5);
+            poseStack.translate(0.5 + rattle * 0.4 * Math.sin(beat), -1, 0.5 + rattle * 0.4 * Math.cos(beat * 1.2));
             Meshes.render(formed.body(), far, poseStack, buffers, light, overlay);
-            formed.lid().ifPresent(lid -> renderLid(lid, be.isLidClosed(), far, poseStack, buffers, light, overlay));
+            Meshes.renderHeat(formed.body(), far, BrewFx.heatColor(heat), heat * GLOW_STRENGTH, GLOW_HEIGHT, poseStack, buffers);
+            formed.lid().filter(lid -> !AlchemyFx.isLidFlying(be.getBlockPos())).ifPresent(lid -> {
+                LidMotion.place(be, lid, rattle, partialTick, poseStack);
+                Meshes.render(lid.mesh(), far, poseStack, buffers, light, overlay);
+            });
             poseStack.popPose();
         });
     }
 
-    /**
-     * The lid is on the pot while refining and leans against it otherwise, so that the ingredients show.
-     * (An animation between both places is planned.)
-     */
-    private static void renderLid(CauldronTier.Lid lid, boolean closed, boolean far, PoseStack poseStack,
-            MultiBufferSource buffers, int light, int overlay) {
-        Vec3 place = closed ? lid.closed() : lid.open();
-        poseStack.translate(place.x, place.y, place.z);
-        if (!closed) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(lid.tilt()));
+    /** A cauldron that is a single block is drawn with the terrain: only its glow is added here. */
+    private static void renderHotBlock(AlchemyCauldronEntity be, float partialTick, PoseStack poseStack, MultiBufferSource buffers) {
+        BrewFx brew = be.structure() == null ? AlchemyFx.brew(be.getBlockPos()) : null;
+        if (brew == null) {
+            return;
         }
-        Meshes.render(lid.mesh(), far, poseStack, buffers, light, overlay);
+        float heat = brew.heat(partialTick) * GLOW_STRENGTH;
+        int color = BrewFx.heatColor(brew.heat(partialTick));
+        BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
+        RenderType glow = RenderType.eyes(InventoryMenu.BLOCK_ATLAS);
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.5, 0.5);
+        poseStack.scale(1.004f, 1.004f, 1.004f); // just over the block itself
+        poseStack.translate(-0.5, -0.5, -0.5);
+        blocks.getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(glow), be.getBlockState(),
+                blocks.getBlockModel(be.getBlockState()), heat * (color >> 16 & 0xFF) / 255, heat * (color >> 8 & 0xFF) / 255,
+                heat * (color & 0xFF) / 255, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+        poseStack.popPose();
     }
 
     @Override
