@@ -5,6 +5,7 @@ import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.data.GainQi;
 import net.ctd.ctdmod.network.EtatMeditationPayload;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
@@ -92,7 +93,7 @@ public final class MeditationServerHandler {
         int ticks = state.ticks + 1;
         STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(place, ticks));
         if (ticks % CultivationSettings.MEDITATION_INTERVAL_TICKS == 0) {
-            CultivationUtil.modifyQi(player, CultivationSettings.MEDITATION_QI_GAIN);
+            CultivationUtil.modifyQi(player, GainQi.meditation(player));
         }
     }
 

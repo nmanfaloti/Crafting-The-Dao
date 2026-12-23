@@ -61,7 +61,7 @@ public class CTDBlocks {
     public static final BlockDefinition<SpiritStones> SPIRIT_STONES = block(
             "Spirit Stones",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_stones"),
-            props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE)),
+            props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE).lightLevel(state -> SpiritStones.LUMIERE)),
             CTDCreativeTabIds.ALCHEMY
     );
 
