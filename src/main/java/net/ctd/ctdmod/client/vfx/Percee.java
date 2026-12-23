@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
  */
 abstract class Percee {
 
-    /** Durée de l'aura résiduelle, une fois la caméra rendue au joueur. */
+    /** Durée de l'aura résiduelle, après la mise en scène ; la caméra reste face au joueur jusqu'au bout. */
     static final float AURA = 2.5F;
 
     /**
@@ -59,7 +59,7 @@ abstract class Percee {
      */
     abstract void dessiner(float t);
 
-    /** Fin de la mise en scène : la caméra revient au joueur, seule l'aura résiduelle continue. */
+    /** Fin de la mise en scène : la caméra s'arrête face au joueur, seule l'aura résiduelle continue. */
     final float finScene() {
         return duree() - AURA;
     }

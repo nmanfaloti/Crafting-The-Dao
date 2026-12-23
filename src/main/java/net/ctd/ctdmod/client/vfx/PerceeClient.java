@@ -128,10 +128,10 @@ public final class PerceeClient {
         return null;
     }
 
-    /** Transition du joueur local, tant que le plan cinématique est actif. */
+    /** Transition du joueur local, tant que le plan cinématique est actif (aura résiduelle comprise). */
     private static EnCours cinematique() {
         EnCours e = de(Minecraft.getInstance().player);
-        return vueInitiale == null || e == null || e.temps(0) >= e.percee.finScene() ? null : e;
+        return vueInitiale == null ? null : e;
     }
 
     private static float partiel() {
