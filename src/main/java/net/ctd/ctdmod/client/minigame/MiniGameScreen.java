@@ -77,9 +77,19 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
 
     /**
      * Whether, in the current state, the game is played in the world rather than on the screen (adding ingredients by
-     * hand, hitting a block...). Meanwhile the elements are still drawn, but get neither mouse nor keys.
+     * hand, hitting a block...). Meanwhile the elements are still drawn, but get neither mouse nor keys
+     * (see {@link #onWorldClick} for clicks in the world).
      */
     protected boolean isPlayedInWorld() {
+        return false;
+    }
+
+    /**
+     * The player attacks or uses something while the game is played in the world.
+     *
+     * @return whether the click was for the game, and must do nothing else
+     */
+    protected boolean onWorldClick() {
         return false;
     }
 

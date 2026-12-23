@@ -11,6 +11,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -69,6 +70,14 @@ public final class ClientMiniGames {
         Minecraft minecraft = Minecraft.getInstance();
         if (current != null && minecraft.screen == null && !minecraft.options.hideGui && current.isPlayedInWorld()) {
             current.renderInWorld(minecraft, event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
+    }
+
+    @SubscribeEvent
+    static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        if (current != null && current.isPlayedInWorld() && !MiniGameInputGuard.isActive()
+                && (event.isUseItem() || event.isAttack()) && current.onWorldClick()) {
+            event.setCanceled(true);
         }
     }
 

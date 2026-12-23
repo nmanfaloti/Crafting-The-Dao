@@ -92,12 +92,7 @@ public class WorkstationInventory {
      * @return what did not fit
      */
     public ItemStack insertInput(ItemStack stack, boolean simulate) {
-        return inputsLocked() ? stack : putInput(stack, simulate);
-    }
-
-    /** Same as {@link #insertInput}, but ignores the lock: for the block that owns the inventory. */
-    public ItemStack putInput(ItemStack stack, boolean simulate) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || inputsLocked()) {
             return stack;
         }
         ItemStack remainder = ItemHandlerHelper.insertItemStacked(inputs, stack.copy(), simulate);

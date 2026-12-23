@@ -103,7 +103,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     // INTERACTION (the server is authoritative; the client only swings the arm)
 
-    /** Right-click with an item: put the held stack in, or add it to the Fusion. */
+    /** Right-click with an item: put the held stack in (nothing goes in while refining). */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
@@ -115,7 +115,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
         }
         if (player instanceof ServerPlayer serverPlayer) {
             if (blockEntity.isFusing()) {
-                blockEntity.addToFusion(serverPlayer, stack);
+                blockEntity.useDuringFusion(serverPlayer);
             } else {
                 blockEntity.addObject(stack, player);
             }

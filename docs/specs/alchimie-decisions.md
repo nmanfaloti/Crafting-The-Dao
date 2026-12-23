@@ -33,15 +33,16 @@ Avant le chantier 1 : une branche séparée corrige les problèmes déjà signal
   - affichée dans une barre près de la barre de Qi, dès qu'elle est > 0.
 
 ## 2. Fusion et Ouverture
-- **Fusion** : clic droit sur le chaudron avec l'ingrédient suivant en main.
+- **Fusion** : ~~clic droit sur le chaudron avec l'ingrédient suivant en main~~ (voir plus bas : on clique sur les ingrédients qui flottent).
 - Un ingrédient dans le mauvais ordre : -10 points de maîtrise.
 - L'ordre est affiché (écran du mini-jeu, Lorgnon) seulement si la recette est apprise.
 - **Ouverture** : le niveau d'alchimiste donne le maximum de pilules (1 à 3), et une action de timing permet de l'atteindre.
 
 Précisions prises en codant (2026-12-23) :
-- On dépose tous les ingrédients avant de commencer, comme avant : c'est ainsi que le chaudron reconnaît la recette. À la fin de l'Extraction, il **rend les ingrédients** au joueur et le couvercle s'ouvre ; on les remet dans l'ordre de la liste `ingredients` de la recette.
-- Pendant la Fusion, l'écran laisse la place à un panneau : on joue dans le monde. Le feu se repose (ni progrès, ni perte de maîtrise, ni limite de temps). Accroupi + clic droit main vide : abandonner, sans rien perdre.
-- Une erreur par ingrédient ajouté avant son tour ; il reste dans le pot. Un objet inutile est refusé, sans pénalité.
+- On dépose tous les ingrédients avant de commencer, comme avant : c'est ainsi que le chaudron reconnaît la recette.
+- **Fusion** (revue le même jour, remplace « clic droit avec l'ingrédient en main ») : à la fin de l'Extraction le couvercle s'ouvre, les ingrédients sortent du pot et **flottent en cercle au-dessus**, mélangés. On vise et on clique dessus, dans l'ordre de la liste `ingredients` de la recette ; ils retombent dans le pot. Rien ne passe par l'inventaire.
+- Pendant la Fusion, l'écran laisse la place à un panneau : on joue dans le monde. Le feu se repose (ni progrès, ni perte de maîtrise, ni limite de temps). Accroupi + clic droit sur le chaudron : abandonner, sans rien perdre.
+- Une erreur par ingrédient envoyé avant son tour ; il retombe quand même dans le pot. Le chaudron refuse tout autre objet pendant le raffinage.
 - Une recette d'un seul ingrédient saute la Fusion ; une recette qui ne fait pas de pilule, ou un raffinage raté, saute l'Ouverture.
 - **Ouverture** : aiguille qui va et vient, un appui dans la zone dorée = maximum ; juste à côté = une de moins ; ailleurs ou après 10 s = une seule.
 - Maximum de pilules : 1, puis 2 au palier 8, 3 au palier 15.

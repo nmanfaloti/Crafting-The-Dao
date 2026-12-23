@@ -13,6 +13,7 @@ import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.minigame.MiniGameStatus;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -33,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
  * The stages follow each other:
  * <ol>
  * <li>Extraction: the first half of the heating (wide, slow zone);</li>
- * <li>Fusion: the fire rests while the ingredients are added in order (see {@link FusionOrder});</li>
+ * <li>Fusion: the fire rests while the ingredients, floating over the pot, are sent back in order (see {@link FusionOrder});</li>
  * <li>Condensation: the second half of the heating (narrow, fast zone);</li>
  * <li>Opening: the lid is lifted at the right moment (see {@link OpeningGesture}).</li>
  * </ol>
@@ -63,16 +64,16 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     }
 
     /** The Fusion as one player sees it; empty outside this stage. */
-    public record FusionView(List<FusionOrder.Step> steps, int mistakes) {
-        static final FusionView NONE = new FusionView(List.of(), 0);
+    public record FusionView(BlockPos pos, List<FusionOrder.Step> steps, int mistakes) {
+        static final FusionView NONE = new FusionView(BlockPos.ZERO, List.of(), 0);
 
         private static final StreamCodec<RegistryFriendlyByteBuf, FusionOrder.Step> STEP_CODEC = StreamCodec.composite(
-                ItemStack.OPTIONAL_STREAM_CODEC, FusionOrder.Step::icon,
-                ByteBufCodecs.VAR_INT, FusionOrder.Step::required,
-                ByteBufCodecs.VAR_INT, FusionOrder.Step::added,
+                ItemStack.OPTIONAL_STREAM_CODEC, FusionOrder.Step::stack,
+                ByteBufCodecs.BOOL, FusionOrder.Step::added,
                 FusionOrder.Step::new);
 
         static final StreamCodec<RegistryFriendlyByteBuf, FusionView> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, FusionView::pos,
                 STEP_CODEC.apply(ByteBufCodecs.list()), FusionView::steps,
                 ByteBufCodecs.VAR_INT, FusionView::mistakes,
                 FusionView::new);
@@ -125,6 +126,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /** The cauldron can share the refining with up to this many players. */
     private static final int MAX_PLAYERS = 4;
+    /** Ticks between the last ingredient of the Fusion and the Condensation. */
+    private static final int SETTLE_TIME = 15;
 
     private final RefiningProfile profile;
     private final int rank;
@@ -134,10 +137,12 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     private final float requiredProgress;
     private final Set<UUID> heaters = new HashSet<>();
     private final Predicate<UUID> knowsRecipe;
+    private final BlockPos pos;
     private final FusionOrder fusion;
     private final OpeningGesture opening;
 
     private Stage stage = Stage.EXTRACTION;
+    private int settleTicks;
 
     private float temperature;
     private float phase;
@@ -149,7 +154,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /** A refining of heat only, without Fusion nor Opening. */
     public RefiningGame(RefiningProfile profile, int requiredTicks, int rank, AlchemyFlame flame, float greenZoneBonus) {
-        this(new RefiningSetup(profile, requiredTicks, rank, flame, greenZoneBonus, List.of(), 0, player -> false));
+        this(new RefiningSetup(profile, requiredTicks, rank, flame, greenZoneBonus, BlockPos.ZERO, List.of(), 0,
+                player -> false));
     }
 
     public RefiningGame(RefiningSetup setup) {
@@ -159,6 +165,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         this.flame = setup.flame();
         this.greenZoneBonus = Math.max(0f, setup.greenZoneBonus());
         this.knowsRecipe = setup.knowsRecipe();
+        this.pos = setup.pos();
         this.fusion = new FusionOrder(setup.order());
         this.opening = new OpeningGesture(setup.maxPills(), profile.openingSpeed() * rankSpeed(),
                 profile.openingWidth() * (1f + greenZoneBonus));
@@ -186,7 +193,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         return switch (stage) {
             case EXTRACTION, CONDENSATION -> tickHeat();
             case FUSION -> {
-                if (fusion.isComplete()) {
+                // The last ingredient has to fall in
+                if (fusion.isComplete() && ++settleTicks >= SETTLE_TIME) {
                     enter(Stage.CONDENSATION);
                 }
                 yield MiniGameStatus.RUNNING;
@@ -245,6 +253,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     public void onInput(UUID player, MiniGameInput input) {
         if (stage == Stage.OPENING && input.isPress(MiniGameInput.PRIMARY)) {
             opening.open();
+        } else if (stage == Stage.FUSION && input.isPress(MiniGameInput.CHOICE)) {
+            fusion.pick((int) input.value());
         } else if (stage.isHeated() && input.isPress(MiniGameInput.PRIMARY)) {
             heaters.add(player);
         } else if (input.isRelease(MiniGameInput.PRIMARY)) {
@@ -270,14 +280,13 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     private State state(boolean showOrder) {
         return new State(temperature, zoneCenter(), zoneWidth(), progress(), mastery(),
                 (float) hotStreak / profile.explosionTicks(), stage, isHeating(),
-                stage == Stage.FUSION ? new FusionView(fusion.steps(showOrder), fusion.mistakes()) : FusionView.NONE,
+                stage == Stage.FUSION ? new FusionView(pos, fusion.steps(showOrder), fusion.mistakes()) : FusionView.NONE,
                 new OpeningView(opening.needle(), opening.zoneCenter(), opening.zoneWidth(), opening.isReady(),
                         opening.pills(), opening.maxPills()));
     }
 
-    /** Offers a held stack to the Fusion; the caller takes the items out of the hand. */
-    public FusionOrder.Offer offer(ItemStack stack) {
-        return fusion.offer(stack);
+    public FusionOrder fusion() {
+        return fusion;
     }
 
     // RULES

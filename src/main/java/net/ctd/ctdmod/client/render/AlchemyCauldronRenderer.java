@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.client.alchemy.FusionCircle;
 import net.ctd.ctdmod.client.animation.CraftingAnimation;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.render.ItemPileRenderer.PileStyle;
@@ -43,7 +44,9 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
         CraftingAnimation<AlchemyCauldronEntity> animation = recipe == null ? null
                 : CraftingAnimations.get(recipe.value().animation(), AlchemyCauldronEntity.class);
 
-        if (animation != null) {
+        if (be.floatingIngredients() != null) {
+            FusionCircle.render(be, be.floatingIngredients(), partialTick, poseStack, buffers); // They left the pot
+        } else if (animation != null) {
             animation.render(be, partialTick, poseStack, buffers, light, overlay);
         } else {
             renderInputs(be, CIRCLE_RADIUS, partialTick, poseStack, buffers, light);

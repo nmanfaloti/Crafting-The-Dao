@@ -156,6 +156,18 @@ public record AlchemyRecipe(
         return consumption;
     }
 
+    /** What the input holds for each ingredient, in the order of the recipe and with the count it needs. */
+    public List<ItemStack> stacksInOrder(AlchemyInput input) {
+        return ingredients.stream().map(needed -> {
+            for (int slot = 0; slot < input.size(); slot++) {
+                if (needed.ingredient().test(input.getItem(slot))) {
+                    return input.getItem(slot).copyWithCount(needed.count());
+                }
+            }
+            return ItemStack.EMPTY;
+        }).filter(stack -> !stack.isEmpty()).toList();
+    }
+
     /** Whether it makes pills: only those are drawn at the Opening, and can come out by two or three. */
     public boolean makesPills() {
         return result.getItem() instanceof PillItem;

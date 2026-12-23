@@ -1,47 +1,52 @@
 package net.ctd.ctdmod.alchemy;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 /**
- * The Fusion: the ingredients go back into the pot one after the other, in the order of the recipe. An ingredient
- * added before its turn still counts, but is a mistake (one per ingredient, however many times it takes to add it).
+ * The Fusion: the ingredients float out of the pot, mixed up, and must be sent back one after the other in the order of
+ * the recipe. One sent before its turn still goes in, but is a mistake.
  */
 public final class FusionOrder {
-    /** What becomes of an ingredient offered to the pot. */
-    public enum Verdict {
-        /** It was its turn. */
-        RIGHT,
-        /** It was added before its turn: a mistake. */
-        TOO_EARLY,
-        /** The recipe does not need it (any more). */
-        REFUSED
+    /** An ingredient floating over the pot. Its place says nothing about its turn. */
+    public record Floating(int place, ItemStack stack) {
     }
 
-    /** @param amount how many items of the stack go into the pot */
-    public record Offer(Verdict verdict, int amount) {
-        private static final Offer REFUSED = new Offer(Verdict.REFUSED, 0);
+    /** An ingredient a player just sent back. {@code right}: it was its turn. */
+    public record Pick(ItemStack stack, boolean right) {
     }
 
-    /** One ingredient as a player sees it. {@code icon} is empty when they do not know what comes here. */
-    public record Step(ItemStack icon, int required, int added) {
-        public boolean isDone() {
-            return added >= required;
-        }
+    /** One ingredient as a player sees it. {@code stack} is empty when they do not know what comes here. */
+    public record Step(ItemStack stack, boolean added) {
+        private static final Step UNKNOWN = new Step(ItemStack.EMPTY, false);
     }
 
-    private final List<SizedIngredient> order;
-    private final int[] added;
-    /** Ingredients in the order they were really added. */
+    /** The ingredients in the order of the recipe, with their counts. */
+    private final List<ItemStack> order;
+    /** Which ingredient floats at each place. */
+    private final List<Integer> places = new ArrayList<>();
+    /** Ingredients already sent back, in the order it was done. */
     private final List<Integer> history = new ArrayList<>();
+    /** What happened since the host last looked. */
+    private final Deque<Pick> news = new ArrayDeque<>();
     private int mistakes;
 
-    public FusionOrder(List<SizedIngredient> order) {
-        this.order = List.copyOf(order);
-        this.added = new int[order.size()];
+    public FusionOrder(List<ItemStack> order) {
+        this.order = order.stream().map(ItemStack::copy).toList();
+        for (int i = 0; i < order.size(); i++) {
+            places.add(i);
+        }
+        Collections.shuffle(places, new Random());
     }
 
     /** With a single ingredient there is no order to follow. */
@@ -50,86 +55,76 @@ public final class FusionOrder {
     }
 
     public boolean isComplete() {
-        return next() < 0;
+        return history.size() == order.size();
     }
 
     public int mistakes() {
         return mistakes;
     }
 
-    /** Adds as much of the stack as the recipe needs. The caller takes the items; the stack is not changed here. */
-    public Offer offer(ItemStack stack) {
-        int next = next();
-        int index = next >= 0 && accepts(next, stack) ? next : firstAccepting(stack);
-        if (index < 0) {
-            return Offer.REFUSED;
+    /** Sends back the ingredient floating at a place; nothing happens if there is none (any more). */
+    public void pick(int place) {
+        if (place < 0 || place >= places.size() || history.contains(places.get(place))) {
+            return;
         }
-        boolean started = added[index] > 0;
-        boolean early = index != next && !started;
-        if (early) {
+        int ingredient = places.get(place);
+        boolean right = ingredient == next();
+        if (!right) {
             mistakes++;
         }
-        if (!started) {
-            history.add(index);
+        history.add(ingredient);
+        news.add(new Pick(order.get(ingredient), right));
+    }
+
+    /** The next pick the host has not seen yet, or {@code null}. */
+    @Nullable
+    public Pick pollNews() {
+        return news.poll();
+    }
+
+    /** What still floats over the pot. */
+    public List<Floating> floating() {
+        List<Floating> floating = new ArrayList<>();
+        for (int place = 0; place < places.size(); place++) {
+            if (!history.contains(places.get(place))) {
+                floating.add(new Floating(place, order.get(places.get(place))));
+            }
         }
-        int amount = Math.min(stack.getCount(), order.get(index).count() - added[index]);
-        added[index] += amount;
-        return new Offer(early ? Verdict.TOO_EARLY : Verdict.RIGHT, amount);
+        return floating;
+    }
+
+    /** How many places there are, taken or not. */
+    public int places() {
+        return places.size();
     }
 
     /**
-     * The steps for a player: the whole order if they know the recipe, otherwise what was added so far and as many
+     * The steps for a player: the whole order if they know the recipe, otherwise what was sent back so far and as many
      * unknown steps as ingredients are left.
      */
     public List<Step> steps(boolean knowsRecipe) {
         List<Step> steps = new ArrayList<>();
         if (knowsRecipe) {
             for (int i = 0; i < order.size(); i++) {
-                steps.add(step(i));
+                steps.add(new Step(order.get(i), history.contains(i)));
             }
-            return steps;
-        }
-        history.forEach(i -> steps.add(step(i)));
-        while (steps.size() < order.size()) {
-            steps.add(new Step(ItemStack.EMPTY, 1, 0));
+        } else {
+            history.forEach(i -> steps.add(new Step(order.get(i), true)));
+            while (steps.size() < order.size()) {
+                steps.add(Step.UNKNOWN);
+            }
         }
         return steps;
     }
 
-    private Step step(int index) {
-        return new Step(icon(order.get(index)), order.get(index).count(), added[index]);
-    }
-
-    /** An item that stands for the ingredient. */
-    public static ItemStack icon(SizedIngredient ingredient) {
-        ItemStack[] items = ingredient.ingredient().getItems();
-        return items.length == 0 ? ItemStack.EMPTY : items[0].copyWithCount(1);
-    }
-
-    /** The first ingredient still missing, or -1. */
+    /** The first ingredient of the recipe not sent back yet, or -1. */
     private int next() {
-        for (int i = 0; i < added.length; i++) {
-            if (isMissing(i)) {
+        Set<Integer> done = new HashSet<>(history);
+        for (int i = 0; i < order.size(); i++) {
+            if (!done.contains(i)) {
                 return i;
             }
         }
         return -1;
-    }
-
-    private int firstAccepting(ItemStack stack) {
-        for (int i = 0; i < added.length; i++) {
-            if (accepts(i, stack)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private boolean accepts(int index, ItemStack stack) {
-        return isMissing(index) && order.get(index).ingredient().test(stack);
-    }
-
-    private boolean isMissing(int index) {
-        return added[index] < order.get(index).count();
     }
 }

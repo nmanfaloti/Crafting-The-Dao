@@ -48,7 +48,6 @@ public final class AlchemyCauldronInsight {
         }
         addOutput(inventory, tooltip);
         if (cauldron.isRefining()) {
-            recipe = cauldron.refinedRecipe();
             addRefining(cauldron, recipe, tooltip);
         } else if (inventory.lastInputSlot() < 0) {
             addEmpty(tooltip);

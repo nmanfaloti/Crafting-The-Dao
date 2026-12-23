@@ -1,12 +1,14 @@
 package net.ctd.ctdmod.client.minigame.alchemy;
 
 import java.util.List;
+import java.util.Optional;
 
 import net.ctd.ctdmod.alchemy.OpeningGesture;
 import net.ctd.ctdmod.alchemy.RefiningGame.OpeningView;
 import net.ctd.ctdmod.alchemy.RefiningGame.Stage;
 import net.ctd.ctdmod.alchemy.RefiningGame.State;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.client.alchemy.FusionCircle;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreen;
 import net.ctd.ctdmod.client.ui.UiContainer;
@@ -39,10 +41,18 @@ public class RefiningScreen extends MiniGameScreen<State> {
         super(Component.translatable(KEY), sessionId, initialState);
     }
 
-    /** The ingredients of the Fusion are added by hand, on the cauldron itself. */
+    /** The ingredients of the Fusion float over the cauldron itself. */
     @Override
     protected boolean isPlayedInWorld() {
         return state().stage() == Stage.FUSION;
+    }
+
+    /** Sends back the ingredient the player aims at. */
+    @Override
+    protected boolean onWorldClick() {
+        Optional<Integer> aimed = FusionCircle.aimed(state().fusion().pos(), 1f);
+        aimed.ifPresent(place -> sendInput(MiniGameInput.choose(place)));
+        return aimed.isPresent();
     }
 
     @Override
@@ -102,7 +112,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
                 steps,
                 UiLabel.of(Component.translatable(KEY + ".fusion.hint")).wrap(INFO_WIDTH).color(UiTheme.TEXT),
                 UiLabel.of(Component.translatable(KEY + ".fusion.unknown")).wrap(INFO_WIDTH).color(UiTheme.TEXT_HINT)
-                        .visibleWhen(() -> state().fusion().steps().stream().anyMatch(step -> step.icon().isEmpty())),
+                        .visibleWhen(() -> state().fusion().steps().stream().anyMatch(step -> step.stack().isEmpty())),
                 UiLabel.of(() -> Component.translatable(KEY + ".fusion.mistakes", state().fusion().mistakes()))
                         .color(UiTheme.DANGER_TEXT).visibleWhen(() -> state().fusion().mistakes() > 0),
                 UiLabel.of(Component.translatable(KEY + ".fusion.leave")).wrap(INFO_WIDTH).color(UiTheme.TEXT_HINT));
