@@ -60,5 +60,7 @@
   "insight.ctdmod.alchemy_cauldron.collect": "Accroupi + clic droit pour récupérer",
   "insight.ctdmod.alchemy_cauldron.rank": "Rang de la recette : %s",
   "insight.ctdmod.alchemy_cauldron.flame": "Flamme : %s (rang %s max)",
-  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune"
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune",
+  "item.ctdmod.spirit_crystal": "Cristal spirituel",
+  "block.ctdmod.spirit_stones": "Pierres spirituelles"
 }

@@ -66,5 +66,7 @@
   "insight.ctdmod.alchemy_cauldron.collect": "Sneak + right-click to collect",
   "insight.ctdmod.alchemy_cauldron.rank": "Recipe rank: %s",
   "insight.ctdmod.alchemy_cauldron.flame": "Flame: %s (rank %s max)",
-  "insight.ctdmod.alchemy_cauldron.flame.none": "Flame: none"
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flame: none",
+  "item.ctdmod.spirit_crystal": "Spirit Crystal",
+  "block.ctdmod.spirit_stones": "Spirit Stones"
 }
