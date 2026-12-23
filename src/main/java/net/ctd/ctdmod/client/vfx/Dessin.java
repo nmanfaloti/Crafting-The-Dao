@@ -50,6 +50,16 @@ final class Dessin {
         sortie.set(monde.dot(droite), monde.dot(arriere), monde.y);
     }
 
+    /** Convertit sur place un vecteur du monde (relatif aux pieds du joueur) vers la scène. */
+    Vector3f scene(Vector3f v) {
+        return v.set(v.dot(droite), v.dot(arriere), v.y);
+    }
+
+    /** Convertit sur place une position du monde (relative aux pieds du joueur) en position relative à la caméra. */
+    Vector3f versCamera(Vector3f v) {
+        return v.add(origine);
+    }
+
     /** Position dans le monde d'un point de la scène. */
     Vec3 monde(Vec3 base, float x, float y, float z) {
         return base.add(droite.x * x + arriere.x * y, z, droite.z * x + arriere.z * y);
@@ -67,9 +77,28 @@ final class Dessin {
         RenderSystem.blendFuncSeparate(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
     }
 
+    /**
+     * Mélange qui retire du fond la couleur tracée, à préparer avec {@link #ombre} : il donne du corps aux effets sur
+     * un fond clair. « halo » et « lueur » sont opaques sur fond noir, le mélange translucide y laisserait des rectangles.
+     */
+    static void absorbant() {
+        RenderSystem.blendFuncSeparate(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE);
+    }
+
+    /** Couleur à tracer en mélange absorbant pour teinter le fond en {@code rgb}, selon {@code force} (0 à 1). */
+    static int ombre(int rgb, float force) {
+        float f = Mth.clamp(force, 0, 1);
+        return 0xFF000000 | (int) (f * (0xFF - (rgb >> 16 & 0xFF))) << 16 | (int) (f * (0xFF - (rgb >> 8 & 0xFF))) << 8
+            | (int) (f * (0xFF - (rgb & 0xFF)));
+    }
+
     void debut(String texture) {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, tex(texture));
+        debut(tex(texture));
+    }
+
+    void debut(ResourceLocation texture) {
+        RenderSystem.setShader(CTDShaders::effet);
+        RenderSystem.setShaderTexture(0, texture);
         debutBrut();
     }
 

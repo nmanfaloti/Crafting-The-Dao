@@ -36,6 +36,19 @@ public final class CTDNetworking {
             TribulationPayload.STREAM_CODEC,
             TribulationPayload.Handler::handle
         );
+
+        registrar.playToClient(
+            FinTribulationPayload.TYPE,
+            FinTribulationPayload.STREAM_CODEC,
+            FinTribulationPayload.Handler::handle
+        );
+
+        registrar.playToClient(
+            PerceePayload.TYPE,
+            PerceePayload.STREAM_CODEC,
+            PerceePayload.Handler::handle
+        );
+
         registrar.playToServer(
             MeditatePayload.TYPE,
             MeditatePayload.STREAM_CODEC,

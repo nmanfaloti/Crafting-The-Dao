@@ -7,8 +7,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Tribulation céleste : déroulé partagé par le serveur et le client.
  * <p>
- * Pour l'instant purement visuelle. Les éclairs tombent à des ticks fixes ({@link #TICKS_FOUDRE},
- * {@link #TICK_CHATIMENT}) afin de pouvoir y brancher les dégâts, la perte de palier et le Bouclier Céleste.
+ * Les éclairs tombent à des ticks fixes ({@link #TICKS_FOUDRE}, {@link #TICK_CHATIMENT}) : l'effet visuel et
+ * les dégâts ({@link EpreuveTribulation}) suivent la même horloge.
  */
 public final class Tribulation {
 
@@ -22,6 +22,12 @@ public final class Tribulation {
 
     /** Ticks, depuis le début, auxquels tombent les éclairs autour du joueur. */
     public static final int[] TICKS_FOUDRE = new int[IMAGES_FOUDRE.length];
+
+    /**
+     * Numéros des éclairs que l'on entend et qui blessent le joueur. Pas tous : un coup par éclair ferait
+     * une rafale mécanique de sons et de flashs rouges.
+     */
+    public static final int[] ECLAIRS_FRAPPANTS = {0, 4, 8, 11, 14, 18};
 
     /** Tick du châtiment final, qui frappe le joueur lui-même. */
     public static final int TICK_CHATIMENT = versTick(226);
@@ -46,7 +52,7 @@ public final class Tribulation {
     }
 
     /**
-     * Lance l'effet pour le joueur et pour tous ceux qui le voient.
+     * Lance l'effet visuel pour le joueur et pour tous ceux qui le voient.
      *
      * @param player joueur qui franchit un royaume
      */

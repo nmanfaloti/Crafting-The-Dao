@@ -8,7 +8,7 @@ public enum CultivationTier
 
   MORTAL_BODY(1, "Mortal Body", 0xFFF7FCFD),              // #F7FCFD
   BODY_REFINING(2, "Body Refining", 0xFFF7FCFD),          // #F7FCFD
-  QI_CONDENSATION(3, "Qi Condensation", 0xFFF7FCFD),      // #F7FCFD
+  QI_GATHERING(3, "Qi Gathering", 0xFFF7FCFD),            // #F7FCFD
   FOUNDATION_ESTABLISHMENT(4, "Foundation Establishment", 0xFFE0F3F8), // #E0F3F8
   GOLDEN_CORE(5, "Golden Core", 0xFFE0F3F8),              // #E0F3F8
   NASCENT_SOUL(6, "Nascent Soul", 0xFFBAD9E9),            // #BAD9E9
@@ -16,16 +16,10 @@ public enum CultivationTier
   MAHAYANA(8, "Mahayana", 0xFFBAD9E9),                    // #BAD9E9
   GRAND_ASCENSION(9, "Grand Ascension", 0xFF70A6BA),      // #70A6BA
   TRIBULATION_TRANSCENDENCE(10, "Tribulation Transcendence", 0xFF70A6BA), // #70A6BA
-  EARTH_IMMORTAL(11, "Earth Immortal", 0xFF448AA3),       // #448AA3
-  HEAVENLY_IMMORTAL(12, "Heavenly Immortal", 0xFF448AA3), // #448AA3
-  GOLDEN_IMMORTAL(13, "Golden Immortal", 0xFF2A788E),     // #2A788E
-  IMMORTAL_EMPEROR(14, "Immortal Emperor", 0xFF2A788E),   // #2A788E
-  OUTER_GOD(15, "Outer God", 0xFF2A788E),                 // #2A788E
-  ANCIENT_GOD(16, "Ancient God", 0xFF1F5F7A),             // #1F5F7A
-  DAO_REFINEMENT(17, "Dao Refinement", 0xFF1F5F7A),       // #1F5F7A
-  DAO_INTEGRATION(18, "Dao Integration", 0xFF1B4D6B),     // #1B4D6B
-  DAO_FUSION(19, "Dao Fusion", 0xFF1B4D6B),               // #1B4D6B
-  HEAVENLY_DAO(20, "Heavenly Dao", 0xFF0F3B59);           // #0F3B59
+  DAO_REFINEMENT(11, "Dao Refinement", 0xFF448AA3),       // #448AA3
+  DAO_INTEGRATION(12, "Dao Integration", 0xFF2A788E),     // #2A788E
+  DAO_FUSION(13, "Dao Fusion", 0xFF1F5F7A),               // #1F5F7A
+  HEAVENLY_DAO(14, "Heavenly Dao", 0xFF0F3B59);           // #0F3B59
 
   //--------------------------------------------------------------------------------------
   // Attributs internes
@@ -35,10 +29,10 @@ public enum CultivationTier
   private final String name;
   private final int color;
 
-  private static final int NB_LVL = 20;
+  private static final int NB_LVL = 14;
 
 
-  private static final CultivationTier[] LEVEL_MAP = new CultivationTier[NB_LVL + 1]; // 21 pour indexer de 0 à 20
+  private static final CultivationTier[] LEVEL_MAP = new CultivationTier[NB_LVL + 1]; // une case de plus pour indexer à partir de 1
 
   static 
   {
@@ -62,20 +56,20 @@ public enum CultivationTier
   //--------------------------------------------------------------------------------------
 
   /**
-   * Retourne le tier (1..20) correspondant à un niveau numérique 1..20.
+   * Retourne le tier (1..14) correspondant à un niveau numérique 1..14.
    *
-   * @param level niveau de tier demandé (1–20)
+   * @param level niveau de tier demandé (1–14)
    * @return l’entrée de {@link CultivationTier} associée
    */
   public static CultivationTier getFromLevel(int level) {
     if (level < 1) return MORTAL_BODY;
-    if (level > 20) return HEAVENLY_DAO;
+    if (level > NB_LVL) return HEAVENLY_DAO;
     return LEVEL_MAP[level];
   }
 
   /**
-   * Retourne l’index de tier (1..20) à partir du sous-niveau (1..100).
-   * Sous-niveau 1–5 → tier 1, 6–10 → tier 2, etc.
+   * Retourne l’index de tier (1..14) à partir du sous-niveau (1..56).
+   * Sous-niveau 1–4 → tier 1, 5–8 → tier 2, etc.
    */
   public static int getTierIndexFromSublevel(int sublevel) {
     if (sublevel < 1) return 1;
@@ -84,8 +78,8 @@ public enum CultivationTier
   }
 
   /**
-   * Retourne l’index de palier (1..5) à partir du sous-niveau (1..100).
-   * 1 → I, 2 → II, …, 5 → V (répété par tier).
+   * Retourne l’index de palier (1..4) à partir du sous-niveau (1..56).
+   * 1 → Early, 2 → Mid, 3 → Late, 4 → Peak (répété par tier).
    */
   public static int getPalierIndexFromSublevel(int sublevel) {
     if (sublevel < 1) return 1;
@@ -93,23 +87,20 @@ public enum CultivationTier
     return 1 + (sublevel - 1) % n;
   }
 
-  /** Chiffres romains pour les paliers I à V. */
-  private static final String[] PALIER_ROMAN = { "I", "II", "III", "IV", "V" };
+  /** Noms des paliers, dans l’ordre. */
+  private static final String[] PALIER_NAMES = { "Early", "Mid", "Late", "Peak" };
 
   /**
-   * Retourne le nom d’affichage complet pour un sous-niveau (ex. "Mortal Body III").
+   * Retourne le nom d’affichage complet pour un sous-niveau (ex. "Late Mortal Body").
    *
-   * @param sublevel sous-niveau 1..100
-   * @return le nom du tier + palier (I–V)
+   * @param sublevel sous-niveau 1..56
+   * @return le palier suivi du nom du tier
    */
   public static String getDisplayNameForSublevel(int sublevel) {
     int tierIndex = getTierIndexFromSublevel(sublevel);
     int palierIndex = getPalierIndexFromSublevel(sublevel);
     CultivationTier tier = getFromLevel(tierIndex);
-    String roman = palierIndex >= 1 && palierIndex <= PALIER_ROMAN.length
-        ? PALIER_ROMAN[palierIndex - 1]
-        : "I";
-    return tier.getName() + " " + roman;
+    return PALIER_NAMES[palierIndex - 1] + " " + tier.getName();
   }
 
   public int getColor() {

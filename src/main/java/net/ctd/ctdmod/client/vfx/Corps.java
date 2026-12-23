@@ -1,0 +1,293 @@
+package net.ctd.ctdmod.client.vfx;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/**
+ * Corps du joueur pendant une transition : position de ses membres dans la scène, et silhouettes à son image.
+ * Suit la pose, la rotation, l'élévation et le déplacement affichés.
+ */
+final class Corps {
+
+    enum Membre { TETE, TORSE, BRAS_DROIT, BRAS_GAUCHE, JAMBE_DROITE, JAMBE_GAUCHE }
+
+    private static final int COLONNES_PAUPIERE = 6;
+
+    final PlayerModel<AbstractClientPlayer> modele;
+    private final ResourceLocation peau;
+    /** Du modèle (pixels / 16, y vers le bas) vers le monde, relativement aux pieds. */
+    private final Matrix4f base = new Matrix4f();
+    private final Matrix4f os = new Matrix4f();
+
+    Corps(PlayerModel<AbstractClientPlayer> modele, ResourceLocation peau) {
+        this.modele = modele;
+        // Un modèle neuf a les proportions d'un bébé.
+        modele.young = false;
+        this.peau = peau;
+    }
+
+    static Corps de(AbstractClientPlayer joueur) {
+        PlayerSkin skin = joueur.getSkin();
+        boolean fin = skin.model() == PlayerSkin.Model.SLIM;
+        ModelPart racine = Minecraft.getInstance().getEntityModels().bakeLayer(fin ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER);
+        return new Corps(new PlayerModel<>(racine, fin), skin.texture());
+    }
+
+    /** Remet le modèle au repos ; la pose de la transition s'ajoute ensuite. */
+    void repos() {
+        for (ModelPart p : new ModelPart[] {modele.head, modele.hat, modele.body, modele.jacket, modele.rightArm, modele.rightSleeve,
+            modele.leftArm, modele.leftSleeve, modele.rightLeg, modele.rightPants, modele.leftLeg, modele.leftPants}) {
+            p.resetPose();
+        }
+    }
+
+    /** Recopie la pose du corps sur les vêtements. */
+    static void habiller(PlayerModel<?> m) {
+        m.hat.copyFrom(m.head);
+        m.jacket.copyFrom(m.body);
+        m.rightSleeve.copyFrom(m.rightArm);
+        m.leftSleeve.copyFrom(m.leftArm);
+        m.rightPants.copyFrom(m.rightLeg);
+        m.leftPants.copyFrom(m.leftLeg);
+    }
+
+    /** Place le corps dans le monde, décalé par rapport aux pieds réels du joueur. */
+    void placer(float lacet, Vec3 decalage) {
+        base.identity().translate((float) decalage.x, (float) decalage.y, (float) decalage.z).rotateY((180 - lacet) * Mth.DEG_TO_RAD)
+            .scale(-.9375F, -.9375F, .9375F).translate(0, -1.501F, 0);
+    }
+
+    private ModelPart piece(Membre membre) {
+        return switch (membre) {
+            case TETE -> modele.head;
+            case TORSE -> modele.body;
+            case BRAS_DROIT -> modele.rightArm;
+            case BRAS_GAUCHE -> modele.leftArm;
+            case JAMBE_DROITE -> modele.rightLeg;
+            case JAMBE_GAUCHE -> modele.leftLeg;
+        };
+    }
+
+    /**
+     * Point d'un membre dans le repère de la scène, en pixels du modèle depuis l'articulation : y vers le bas du membre,
+     * z négatif vers l'avant, x vers la gauche du joueur.
+     * Repères : yeux (±2, -4, -4.1) sur TETE ; dantian (0, 10, -3) sur TORSE ; paume (∓1, 10, 0) sur les BRAS ;
+     * pied (0, 12, 0) sur les JAMBES.
+     */
+    Vector3f point(Dessin d, Membre membre, float x, float y, float z, Vector3f sortie) {
+        ModelPart p = piece(membre);
+        os.set(base).translate(p.x / 16, p.y / 16, p.z / 16).rotateZYX(p.zRot, p.yRot, p.xRot).scale(p.xScale, p.yScale, p.zScale);
+        os.transformPosition(sortie.set(x / 16, y / 16, z / 16));
+        return d.scene(sortie);
+    }
+
+    /**
+     * Paupières de la couleur de la peau, éclairées comme elle, bordées de cils. À tracer avant ce qui se pose sur les yeux :
+     * elles écrivent la profondeur et cachent donc ce qui est derrière elles (z entre -4 et -4.6).
+     *
+     * @param fermeture 0 : yeux ouverts, 1 : fermés
+     */
+    void paupieres(Dessin d, AbstractClientPlayer joueur, float fermeture) {
+        if (fermeture <= .01F) {
+            return;
+        }
+        MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
+        RenderType rendu = RenderType.entityCutoutNoCull(peau);
+        VertexConsumer tampon = source.getBuffer(rendu);
+        int lumiere = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(joueur, 1);
+        placerTete();
+        Vector3f avant = os.transformDirection(new Vector3f(0, 0, -1)).normalize();
+        volets(fermeture, true, (p, u, v, teinte) -> {
+            d.versCamera(p);
+            tampon.addVertex(p.x, p.y, p.z, teinte, u, v, OverlayTexture.NO_OVERLAY, lumiere, avant.x, avant.y, avant.z);
+        });
+        // Minecraft ne rétablit pas l'écriture de profondeur, coupée pendant une transition.
+        RenderSystem.depthMask(true);
+        source.endBatch(rendu);
+        RenderSystem.enableBlend();
+        Dessin.additif();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableDepthTest();
+    }
+
+    /** Ajoute aux paupières la lumière donnée au reste du corps par {@link #silhouette} avec la peau, en mélange additif. */
+    void eclairerPaupieres(Dessin d, float fermeture, int couleur) {
+        if (fermeture <= .01F) {
+            return;
+        }
+        // une silhouette vue de face n'a que 40 % de son opacité
+        int teinte = Math.round(.4F * (couleur >>> 24)) << 24 | couleur & 0xFFFFFF;
+        placerTete();
+        d.debut(peau);
+        volets(fermeture, false, (p, u, v, c) -> {
+            d.scene(p);
+            d.point(p.x, p.y, p.z, u, v, teinte);
+        });
+        d.fin();
+    }
+
+    private interface Sommet {
+        /** @param p position dans le monde, relative aux pieds du joueur */
+        void tracer(Vector3f p, float u, float v, int teinte);
+    }
+
+    private void placerTete() {
+        ModelPart tete = modele.head;
+        os.set(base).translate(tete.x / 16, tete.y / 16, tete.z / 16).rotateZYX(tete.zRot, tete.yRot, tete.xRot);
+    }
+
+    private void volets(float fermeture, boolean cils, Sommet sortie) {
+        float z = cils ? -4.62F : -4.625F;
+        for (int cote = -1; cote <= 1; cote += 2) {
+            for (int bord = -1; bord <= 1; bord += 2) {
+                tranche(sortie, cote, bord, -4.05F, Mth.lerp(fermeture, -4, jointure(1)), z);
+                tranche(sortie, cote, bord, Mth.lerp(fermeture, -3, jointure(1)), -2.93F, z);
+            }
+            for (int i = 0; i < COLONNES_PAUPIERE; i++) {
+                float a = 2F * i / COLONNES_PAUPIERE - 1;
+                float b = 2F * (i + 1) / COLONNES_PAUPIERE - 1;
+                float basA = Mth.lerp(fermeture, -4, jointure(a));
+                float basB = Mth.lerp(fermeture, -4, jointure(b));
+                float hautA = Mth.lerp(fermeture, -3, jointure(a));
+                float hautB = Mth.lerp(fermeture, -3, jointure(b));
+                volet(sortie, cote, a, b, -4.05F, -4.05F, basA, basB, z, 0xFFF0F0F0);
+                volet(sortie, cote, a, b, hautA, hautB, -2.93F, -2.93F, z, 0xFFFFFFFF);
+                if (cils) {
+                    volet(sortie, cote, a, b, basA - .07F, basB - .07F, basA + .05F, basB + .05F, z - .02F, 0xFF3A302C);
+                }
+            }
+        }
+    }
+
+    /** Hauteur où les paupières se rejoignent : une courbe qui descend au milieu de l'œil. */
+    private static float jointure(float x) {
+        return -3.2F - .2F * x * x;
+    }
+
+    /** Côté d'une paupière, de sa surface jusqu'au visage : de biais, il cache l'œil resté derrière. */
+    private void tranche(Sommet sortie, int cote, int bord, float haut, float bas, float z) {
+        float x = 2 * cote + 1.08F * bord;
+        float[][] coins = {{haut, z}, {bas, z}, {bas, -4}, {haut, -4}};
+        for (float[] c : coins) {
+            Vector3f p = os.transformPosition(new Vector3f(x / 16, c[0] / 16, c[1] / 16));
+            sortie.tracer(p, (12 + Mth.clamp(x, -2.99F, 2.99F)) / 64, 13.5F / 64, 0xFFF0F0F0);
+        }
+    }
+
+    /** Bande de paupière entre les abscisses {@code a} et {@code b} (-1 à 1 sur la largeur de l'œil), à la teinte de la joue juste dessous. */
+    private void volet(Sommet sortie, int cote, float a, float b, float hautA, float hautB, float basA, float basB, float z, int teinte) {
+        float[][] coins = {{a, hautA}, {b, hautB}, {b, basB}, {a, basA}};
+        for (float[] c : coins) {
+            float x = 2 * cote + 1.08F * c[0];
+            Vector3f p = os.transformPosition(new Vector3f(x / 16, c[1] / 16, z / 16));
+            sortie.tracer(p, (12 + Mth.clamp(x, -2.99F, 2.99F)) / 64, 13.5F / 64, teinte);
+        }
+    }
+
+    /**
+     * Silhouette du joueur, plus lumineuse sur les contours. À appeler hors de tout tracé, avec le mélange voulu déjà choisi.
+     *
+     * @param decalage position de ses pieds dans la scène
+     * @param echelle  1 pour la taille du joueur
+     * @param avecPeau vrai pour montrer la peau du joueur, faux pour une couleur unie
+     */
+    void silhouette(Dessin d, Vector3f decalage, float echelle, boolean avecPeau, int couleur) {
+        if (couleur >>> 24 == 0) {
+            return;
+        }
+        if (avecPeau) {
+            d.debut(peau);
+        } else {
+            d.debutCouleur();
+        }
+        Matrix4f m = new Matrix4f().scaling(echelle).mul(base);
+        PoseStack pile = new PoseStack();
+        pile.mulPose(m);
+        // Sans la peau, les vêtements ne feraient qu'un double contour.
+        for (ModelPart p : new ModelPart[] {modele.hat, modele.jacket, modele.rightSleeve, modele.leftSleeve, modele.rightPants, modele.leftPants}) {
+            p.visible = avecPeau;
+        }
+        // Une seule face par volume : sinon l'intérieur du modèle se voit par transparence.
+        RenderSystem.enableCull();
+        modele.renderToBuffer(pile, new Sortie(d, decalage, avecPeau), 0, OverlayTexture.NO_OVERLAY, couleur);
+        d.fin();
+        RenderSystem.disableCull();
+    }
+
+    /** Reçoit les sommets du modèle et les trace dans la scène. */
+    private static final class Sortie implements VertexConsumer {
+
+        private final Dessin d;
+        private final Vector3f decalage;
+        private final boolean texture;
+        private final Vector3f p = new Vector3f();
+        private final Vector3f n = new Vector3f();
+        private final Vector3f vue = new Vector3f();
+
+        Sortie(Dessin d, Vector3f decalage, boolean texture) {
+            this.d = d;
+            this.decalage = decalage;
+            this.texture = texture;
+        }
+
+        @Override
+        public void addVertex(float x, float y, float z, int c, float u, float v, int overlay, int lumiere, float nx, float ny, float nz) {
+            d.scene(p.set(x, y, z)).add(decalage);
+            d.scene(n.set(nx, ny, nz));
+            vue.set(d.camera).sub(p).normalize();
+            float contour = 1 - .6F * Math.abs(n.dot(vue));
+            int teinte = (int) ((c >>> 24) * contour) << 24 | c & 0xFFFFFF;
+            if (texture) {
+                d.point(p.x, p.y, p.z, u, v, teinte);
+            } else {
+                d.point(p, teinte);
+            }
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int r, int v, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    }
+}
