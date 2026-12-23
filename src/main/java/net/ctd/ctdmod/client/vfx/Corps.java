@@ -107,6 +107,10 @@ final class Corps {
         Matrix4f m = new Matrix4f().scaling(echelle).mul(base);
         PoseStack pile = new PoseStack();
         pile.mulPose(m);
+        // Sans la peau, les vêtements ne feraient qu'un double contour.
+        for (ModelPart p : new ModelPart[] {modele.hat, modele.jacket, modele.rightSleeve, modele.leftSleeve, modele.rightPants, modele.leftPants}) {
+            p.visible = avecPeau;
+        }
         // Une seule face par volume : sinon l'intérieur du modèle se voit par transparence.
         RenderSystem.enableCull();
         modele.renderToBuffer(pile, new Sortie(d, decalage, avecPeau), 0, OverlayTexture.NO_OVERLAY, couleur);

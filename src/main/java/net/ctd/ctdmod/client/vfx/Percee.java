@@ -39,6 +39,8 @@ abstract class Percee {
     Dessin d;
     /** Position des membres du joueur et silhouettes ; à jour avant chaque {@link #dessiner}. */
     Corps corps;
+    /** Vrai si la caméra est dans la tête du joueur : ne rien dessiner alors sur son corps ni contre son visage. */
+    boolean premierePersonne;
 
     protected Percee(Player joueur, long graine) {
         this.joueur = joueur;

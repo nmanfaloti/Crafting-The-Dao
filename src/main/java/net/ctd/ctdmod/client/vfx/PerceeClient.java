@@ -210,6 +210,7 @@ public final class PerceeClient {
             Percee p = e.percee;
             var camera = event.getCamera();
             p.d.placer(p.joueur.getPosition(partiel), camera.getPosition(), camera.getLeftVector(), camera.getUpVector());
+            p.premierePersonne = camera.getEntity() == p.joueur && !camera.isDetached();
             placerCorps(e, partiel);
             RenderSystem.enableBlend();
             Dessin.additif();
