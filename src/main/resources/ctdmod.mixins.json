@@ -2,6 +2,7 @@
   "required": true,
   "package": "net.ctd.ctdmod.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": ["BaseContainerAccessor"],
   "client": ["LivingEntityRendererMixin", "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

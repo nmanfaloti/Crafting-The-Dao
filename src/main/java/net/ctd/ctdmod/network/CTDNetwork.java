@@ -30,5 +30,11 @@ public final class CTDNetwork {
         registrar.playToClient(MiniGameStatePayload.TYPE, MiniGameStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.minigame.ClientMiniGames.onState(payload)));
+
+        registrar.playToServer(StorageActionPayload.TYPE, StorageActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(StorageContentsPayload.TYPE, StorageContentsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
     }
 }

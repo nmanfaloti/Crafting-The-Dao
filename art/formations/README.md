@@ -2,12 +2,13 @@
 
 Tout part de `design.py` (formes), de `textures.py` (images des blocs) et de
 `circle_textures.py` (runes et cercle de l'Accumulation de Qi) et de `shield_textures.py` (cercle et dôme du Bouclier
-Céleste). Après une modification :
+Céleste) et de `storage_textures.py` (cercle du Stockage). Après une modification :
 
 ```
 python textures.py
 python circle_textures.py
 python shield_textures.py
+python storage_textures.py
 python export_models.py
 blender -b --factory-startup -P blender_scene.py -- blend
 ```

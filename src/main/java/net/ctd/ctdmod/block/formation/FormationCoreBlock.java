@@ -99,16 +99,26 @@ public class FormationCoreBlock extends CTDMultiBlockControllerBlock implements 
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** Right-click with an empty hand: turn the formation on or off. Sneaking: take the contents back. */
+    /**
+     * Right-click: use the running formation, or with an empty hand turn it on or off. Sneaking with an empty hand:
+     * take the contents back.
+     */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (!player.getMainHandItem().isEmpty()) {
+        if (!(level.getBlockEntity(pos) instanceof FormationCoreEntity core)) {
             return InteractionResult.PASS;
         }
-        if (player instanceof ServerPlayer serverPlayer
-                && level.getBlockEntity(pos) instanceof FormationCoreEntity core) {
-            if (player.isShiftKeyDown()) {
+        boolean emptyHand = player.getMainHandItem().isEmpty();
+        boolean takesBack = emptyHand && player.isShiftKeyDown();
+        if (!takesBack && core.runner().useCenter(player)) {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (!emptyHand) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            if (takesBack) {
                 core.takeBack(serverPlayer);
             } else {
                 core.runner().toggle(serverPlayer);

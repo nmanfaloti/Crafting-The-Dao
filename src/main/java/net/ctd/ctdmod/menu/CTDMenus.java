@@ -22,6 +22,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class CTDMenus {
     public static final DeferredRegister<MenuType<?>> DR = DeferredRegister.create(Registries.MENU, CTDMod.MODID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<StorageMenu>> STORAGE =
+            register("storage", StorageMenu::new);
+
     private CTDMenus() {
     }
 

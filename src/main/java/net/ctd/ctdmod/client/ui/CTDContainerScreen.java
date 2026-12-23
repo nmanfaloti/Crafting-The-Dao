@@ -51,10 +51,15 @@ public abstract class CTDContainerScreen<M extends AbstractContainerMenu> extend
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        UiTheme.drawPanel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        drawPanels(graphics);
         for (Slot slot : menu.slots) {
             UiTheme.drawSlot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
         }
+    }
+
+    /** Draws what is behind the slots: one panel by default. */
+    protected void drawPanels(GuiGraphics graphics) {
+        UiTheme.drawPanel(graphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override

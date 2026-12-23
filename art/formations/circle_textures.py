@@ -29,7 +29,8 @@ class Picture:
         self.layers.append((image, color))
         return image, ImageDraw.Draw(image)
 
-    def save(self, name, glow=True, wrap=False):
+    def save(self, name, glow=True, wrap=False, whiteness=.55):
+        """The middle of the glowing lines gets whiter with their whiteness, from 0 to 1."""
         w, h = self.size[0] // 2, self.size[1] // 2
         rgb, alpha = np.zeros((h, w, 3)), np.zeros((h, w))
         for image, color in self.layers:
@@ -43,7 +44,7 @@ class Picture:
                 blur = sum(np.asarray(wide.filter(ImageFilter.GaussianBlur(r))) / 255 * k
                            for r, k in ((5, .75), (16, .7)))
                 level = np.clip(np.maximum(sharp, blur[:, pad:pad + w]), 0, 1)
-                core = np.array(color) * .45 + 255 * .55
+                core = np.array(color) * (1 - whiteness) + 255 * whiteness
                 pixels = np.array(color) * (1 - sharp[..., None]) + core * sharp[..., None]
             above = level > alpha
             rgb[above], alpha = pixels[above], np.maximum(alpha, level)
@@ -130,7 +131,7 @@ def band():
     p.save('circle_band', wrap=True)
 
 
-def lines(name, kinds):
+def lines(name, kinds, whiteness=.55):
     """Glowing lines, one per quarter of the picture. A kind is a colour, a width and a strength."""
     rows = []
     for color, width, power in kinds:
@@ -138,7 +139,8 @@ def lines(name, kinds):
         sharp = np.clip(width / 2 + .5 - y, 0, 1)
         glow = .6 * np.exp(-(y / 7) ** 2) + .25 * np.exp(-(y / 14) ** 2)
         glow *= np.clip((31.5 - y) / 8, 0, 1)
-        rgb = np.array(color) * (1 - .55 * sharp[:, None]) + 255 * .55 * sharp[:, None]
+        white = whiteness * sharp[:, None]
+        rgb = np.array(color) * (1 - white) + 255 * white
         rows.append(np.dstack([np.repeat(rgb[:, None], 16, 1), np.repeat(np.maximum(sharp, glow)[:, None], 16, 1)
                                * 255 * power]))
     Image.fromarray(np.vstack(rows).clip(0, 255).astype(np.uint8)).save(f'{OUT}/{name}.png')

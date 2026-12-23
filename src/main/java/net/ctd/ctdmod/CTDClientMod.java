@@ -3,6 +3,7 @@ package net.ctd.ctdmod;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.formation.StorageScreen;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
@@ -12,6 +13,7 @@ import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.network.MeditatePayload;
 import net.ctd.ctdmod.ui.QiHudOverlay;
 import net.minecraft.client.KeyMapping;
@@ -24,6 +26,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -56,6 +59,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(this::registerKeyMappings);
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
+        container.getEventBus().addListener(CTDClientMod::registerMenuScreens);
         container.getEventBus().addListener(InsightOverlay::register);
         NeoForge.EVENT_BUS.register(this);
     }
@@ -71,6 +75,10 @@ public class CTDClientMod {
             CraftingAnimations.registerDefaults();
             MiniGameScreens.registerDefaults();
         });
+    }
+
+    private static void registerMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(CTDMenus.STORAGE.get(), StorageScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

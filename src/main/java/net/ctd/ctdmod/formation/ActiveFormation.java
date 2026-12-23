@@ -1,8 +1,17 @@
 package net.ctd.ctdmod.formation;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
 /** A running formation in the world, as the effects see it. */
 public interface ActiveFormation {
     Formation formation();
+
+    Component displayName();
+
+    /** Whether it still runs. If not, only this method may be called. */
+    boolean isActive();
 
     FormationShape shape();
 
@@ -23,4 +32,10 @@ public interface ActiveFormation {
 
     /** Breaks it: it stops and loses one of its corners. */
     void shatter();
+
+    /** Whether the player may control it. */
+    boolean canBeUsedBy(Player player);
+
+    /** Turns it off if the player may control it, and tells them the result. */
+    void toggle(ServerPlayer player);
 }

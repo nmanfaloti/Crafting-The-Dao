@@ -15,7 +15,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Rune at the centre of a formation. Right-click it with an empty hand to turn the formation on or off. */
+/**
+ * Rune at the centre of a formation. Right-click it to use the running formation, or with an empty hand to turn it on
+ * or off.
+ */
 public class FormationCenterRuneBlock extends FormationRuneBlock {
     public FormationCenterRuneBlock(Properties properties) {
         super(properties);
@@ -45,11 +48,16 @@ public class FormationCenterRuneBlock extends FormationRuneBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
+        if (!(level.getBlockEntity(pos) instanceof FormationCenterRuneEntity rune)) {
+            return InteractionResult.PASS;
+        }
+        if (rune.runner().useCenter(player)) {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (!player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
         }
-        if (player instanceof ServerPlayer serverPlayer
-                && level.getBlockEntity(pos) instanceof FormationCenterRuneEntity rune) {
+        if (player instanceof ServerPlayer serverPlayer) {
             rune.runner().toggle(serverPlayer);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

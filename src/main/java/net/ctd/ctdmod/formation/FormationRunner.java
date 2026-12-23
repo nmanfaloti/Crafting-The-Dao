@@ -82,7 +82,7 @@ public final class FormationRunner implements ActiveFormation {
         sync();
     }
 
-    /** Whether the player may control the formation. */
+    @Override
     public boolean canBeUsedBy(Player player) {
         return owner == null || owner.equals(player.getUUID());
     }
@@ -132,12 +132,14 @@ public final class FormationRunner implements ActiveFormation {
 
     // STARTING AND STOPPING
 
-    /** Whether the formation runs. Also known on the client. */
+    /** Also known on the client. */
+    @Override
     public boolean isActive() {
         return shape != null;
     }
 
     /** Turns the formation on or off, and tells the player the result. */
+    @Override
     public void toggle(ServerPlayer player) {
         if (!checkOwner(player)) {
             return;
@@ -148,6 +150,12 @@ public final class FormationRunner implements ActiveFormation {
         } else {
             tell(player, activate());
         }
+    }
+
+    /** Lets the effect of a running formation use a click on the centre. Returns whether it did, on both sides. */
+    public boolean useCenter(Player player) {
+        Formation running = isActive() ? plannedFormation() : null;
+        return running != null && running.effect().useCenter(this, player);
     }
 
     public static void tell(ServerPlayer player, Component message) {
@@ -250,6 +258,7 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     /** Name of the formation of the plan. Only call it when there is one. */
+    @Override
     public Component displayName() {
         return Formation.displayName(host.planKey());
     }

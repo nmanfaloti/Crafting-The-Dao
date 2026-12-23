@@ -24,7 +24,12 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
     private static final int LIGHT_SEGMENTS = 64;
 
     /** One end of a line, which stops at some distance from it. */
-    record End(float distance, float turn, float gap) {}
+    record End(float distance, float turn, float gap) {
+        /** The end at a position on the ground, from the centre. */
+        static End at(float x, float z, float gap) {
+            return new End(Mth.sqrt(x * x + z * z), (float) Mth.atan2(z, x) / Mth.TWO_PI, gap);
+        }
+    }
 
     static RenderType glow(String name) {
         return FormationRenderTypes.glow(FormationVertices.texture("entity/formation/" + name));
@@ -82,6 +87,26 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         point(buffer, startX + wayX * end + sideX, 0, startZ + wayZ * end + sideZ, u, v0, 1);
     }
 
+    /**
+     * Draws a square picture lying flat at a position, its top to the north.
+     *
+     * @param size  length of its sides
+     * @param index which part to show, of a picture with {@code count} parts side by side
+     */
+    void tile(RenderType type, float x, float z, float size, int index, int count, float alpha) {
+        if (alpha <= 0) {
+            return;
+        }
+        VertexConsumer buffer = buffers.getBuffer(type);
+        float half = size / 2;
+        float u0 = (float) index / count;
+        float u1 = (float) (index + 1) / count;
+        point(buffer, x - half, 0, z - half, u0, 0, alpha);
+        point(buffer, x - half, 0, z + half, u0, 1, alpha);
+        point(buffer, x + half, 0, z + half, u1, 1, alpha);
+        point(buffer, x + half, 0, z - half, u1, 0, alpha);
+    }
+
     /** Draws a round picture around the centre, growing while it appears. */
     void picture(RenderType type, float radius, int turnTicks, float progress) {
         if (progress <= 0) {
@@ -108,6 +133,27 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
             lightPoint(buffer, distance, to, turn, 0, progress);
             lightPoint(buffer, distance, to, turn, LIGHT_HEIGHT * progress, progress);
             lightPoint(buffer, distance, from, turn, LIGHT_HEIGHT * progress, progress);
+        }
+    }
+
+    /** Draws walls of light rising around a square, moving along it. */
+    void squareLight(RenderType type, float distance, int turnTicks, float progress) {
+        if (progress <= 0) {
+            return;
+        }
+        VertexConsumer buffer = buffers.getBuffer(type);
+        float height = LIGHT_HEIGHT * progress;
+        for (int side = 0; side < 4; side++) {
+            // From a corner of the square to the next one
+            float x = side == 0 || side == 3 ? -distance : distance;
+            float z = side < 2 ? -distance : distance;
+            float nextX = side < 2 ? distance : -distance;
+            float nextZ = side == 1 || side == 2 ? distance : -distance;
+            float u = turn(turnTicks) + side / 4f;
+            point(buffer, x, 0, z, u, 1, progress);
+            point(buffer, nextX, 0, nextZ, u + 0.25f, 1, progress);
+            point(buffer, nextX, height, nextZ, u + 0.25f, 0, progress);
+            point(buffer, x, height, z, u, 0, progress);
         }
     }
 

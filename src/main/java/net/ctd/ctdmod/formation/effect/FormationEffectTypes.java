@@ -15,6 +15,7 @@ public final class FormationEffectTypes {
     static {
         DR.register("qi_gathering", () -> QiGatheringEffect.CODEC);
         DR.register("celestial_shield", () -> CelestialShieldEffect.CODEC);
+        DR.register("storage", () -> StorageEffect.CODEC);
     }
 
     private FormationEffectTypes() {
