@@ -8,6 +8,7 @@ import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.core.definition.CTDFeatures;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
@@ -70,6 +71,7 @@ public class CTDMod {
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);
         CTDParticles.DR.register(modEventBus);
+        CTDFeatures.DR.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

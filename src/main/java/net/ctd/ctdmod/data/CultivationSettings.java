@@ -65,6 +65,12 @@ public final class CultivationSettings {
     /** Multiplicateur du gain de Qi dans un biome pur (tag {@code ctdmod:pure_qi}). */
     public static final float PURE_BIOME_MULTIPLIER = 1.5F;
 
+    /** Multiplicateur du gain de Qi en méditant près d'une Veine Spirituelle ; se cumule avec le biome pur. */
+    public static final float SPIRIT_VEIN_MULTIPLIER = 5.0F;
+
+    /** Distance, en blocs et sur chaque axe, à laquelle une Veine Spirituelle agit. */
+    public static final int SPIRIT_VEIN_RANGE = 8;
+
     /** Durée de méditation que remplace un Cristal d'Esprit, en ticks (30 s). */
     public static final double SPIRIT_CRYSTAL_TICKS = 600.0;
 

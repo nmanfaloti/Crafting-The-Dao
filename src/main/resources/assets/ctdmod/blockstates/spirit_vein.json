@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ctdmod:block/spirit_vein_0"
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_0",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_0",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_0",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_1"
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_1",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_1",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_1",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_2"
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_2",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_2",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_vein_2",
+        "y": 270
+      }
+    ]
+  }
+}

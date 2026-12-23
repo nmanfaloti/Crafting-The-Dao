@@ -1,0 +1,94 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/deepslate",
+    "roche": "minecraft:block/deepslate",
+    "dessus": "minecraft:block/deepslate_top",
+    "veine": "ctdmod:block/spirit_vein_2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dessus",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#dessus",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#roche",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#roche",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#roche",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#roche",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "down": {
+          "texture": "#veine",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#veine",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#veine",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#veine",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#veine",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#veine",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

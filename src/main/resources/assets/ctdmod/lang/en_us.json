@@ -1,6 +1,8 @@
 {
   "item.ctdmod.elbaboss": "Elbaboss",
   "item.ctdmod.katana": "Katana",
+  "block.ctdmod.spirit_vein": "Spirit Vein",
+  "message.ctdmod.meditation.spirit_vein": "A Spirit Vein flows nearby: Qi gathers five times faster.",
   "item.ctdmod.alchemy_cauldron": "Alchemy Cauldron",
   "block.ctdmod.alchemy_cauldron": "Alchemy Cauldron",
   "creative_tab.ctd_tab": "CTD Mod",
