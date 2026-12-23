@@ -2,7 +2,7 @@
   "type":"minecraft:crafting_shapeless",
   "category":"misc",
   "ingredients": [
-    "ctdmod:spirit_stones"
+    { "item": "ctdmod:spirit_stones" }
   ],
   "result": {
     "id":"ctdmod:spirit_crystal",

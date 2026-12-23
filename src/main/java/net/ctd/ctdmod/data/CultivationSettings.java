@@ -56,8 +56,20 @@ public final class CultivationSettings {
     // Méditation (touche + immobilité → gain de Qi)
     // -------------------------------------------------------------------------
 
-    /** Qi accordé à chaque intervalle de méditation. */
-    public static final float MEDITATION_QI_GAIN = 5.0F;
+    /** Durée de méditation pour franchir un palier du premier royaume, en ticks (2 min). */
+    public static final double MEDITATION_TICKS_PER_PALIER = 2400.0;
+
+    /** Allongement de cette durée à chaque royaume (1.15 = +15 %). */
+    public static final double MEDITATION_TIME_GROWTH_PER_TIER = 1.15;
+
+    /** Multiplicateur du gain de Qi dans un biome pur (tag {@code ctdmod:pure_qi}). */
+    public static final float PURE_BIOME_MULTIPLIER = 1.5F;
+
+    /** Durée de méditation que remplace un Cristal d'Esprit, en ticks (30 s). */
+    public static final double SPIRIT_CRYSTAL_TICKS = 600.0;
+
+    /** Délai entre deux Cristaux d'Esprit, en ticks. */
+    public static final int SPIRIT_CRYSTAL_COOLDOWN_TICKS = 20;
 
     /** Nombre de ticks entre deux gains de Qi en méditation (80 = 4 s à 20 TPS). */
     public static final long MEDITATION_INTERVAL_TICKS = 80L;

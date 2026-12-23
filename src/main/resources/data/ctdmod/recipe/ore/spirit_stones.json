@@ -2,11 +2,11 @@
   "type":"minecraft:crafting_shaped",
   "category":"misc",
   "key":{
-    "S":"ctdmod:spirit_crystal"
+    "S": { "item": "ctdmod:spirit_crystal" }
   },
   "pattern": [
     "SSS",
-    "S S",
+    "SSS",
     "SSS"
   ],
   "result":{
