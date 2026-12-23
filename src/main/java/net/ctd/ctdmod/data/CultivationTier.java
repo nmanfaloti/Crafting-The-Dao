@@ -103,7 +103,7 @@ public enum CultivationTier
     return PALIER_NAMES[palierIndex - 1] + " " + tier.getName();
   }
 
-  /** Numéro du royaume, de 1 à 20. */
+  /** Numéro du royaume, de 1 à 14. */
   public int getLevel() {
     return this.level;
   }
