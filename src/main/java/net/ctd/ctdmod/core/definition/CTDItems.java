@@ -8,6 +8,7 @@ import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.core.MainCreativeTab;
+import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
@@ -48,6 +49,12 @@ public class CTDItems {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "katana"),
             properties -> new Katana(properties),
             CTDCreativeTabIds.ALCHEMY
+    );
+
+    public static final ItemDefinition<LorgnetteItem> DISCERNING_LORGNETTE = item(
+            "Discerning Lorgnette",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "discerning_lorgnette"),
+            properties -> new LorgnetteItem(properties.stacksTo(1))
     );
 
     public static final ItemDefinition<Item> SPIRIT_CRYSTAL = item(

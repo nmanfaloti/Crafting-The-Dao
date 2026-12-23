@@ -38,5 +38,21 @@
   "key.ctdmod.minigame.primary": "Mini-jeu : action principale",
   "key.ctdmod.minigame.primary_alt": "Mini-jeu : action principale (alt.)",
   "key.ctdmod.minigame.secondary": "Mini-jeu : action secondaire",
-  "minigame.ctdmod.alchemy_refining.gauge.tooltip": "Température : garder le repère dans la zone verte"
+  "minigame.ctdmod.alchemy_refining.gauge.tooltip": "Température : garder le repère dans la zone verte",
+  "item.ctdmod.discerning_lorgnette": "Lorgnon du Discernement",
+  "insight.ctdmod.alchemy_cauldron.empty": "Vide",
+  "insight.ctdmod.alchemy_cauldron.add_ingredients": "Ajoutez des ingrédients",
+  "insight.ctdmod.alchemy_cauldron.no_recipe": "Aucune recette complète",
+  "insight.ctdmod.alchemy_cauldron.missing": "%s : il manque %s",
+  "insight.ctdmod.alchemy_cauldron.count": "%s × %s",
+  "insight.ctdmod.alchemy_cauldron.no_flame": "Aucune flamme sous le chaudron",
+  "insight.ctdmod.alchemy_cauldron.flame_too_weak": "Flamme trop faible (rang %s requis)",
+  "insight.ctdmod.alchemy_cauldron.ready": "Prêt : %s",
+  "insight.ctdmod.alchemy_cauldron.refine": "Clic droit main vide pour raffiner",
+  "insight.ctdmod.alchemy_cauldron.refining": "Raffinage : %s %%",
+  "insight.ctdmod.alchemy_cauldron.output": "Résultat : %s",
+  "insight.ctdmod.alchemy_cauldron.collect": "Accroupi + clic droit pour récupérer",
+  "insight.ctdmod.alchemy_cauldron.rank": "Rang de la recette : %s",
+  "insight.ctdmod.alchemy_cauldron.flame": "Flamme : %s (rang %s max)",
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune"
 }
