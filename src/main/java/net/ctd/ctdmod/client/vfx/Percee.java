@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
  * Transition vers un royaume : une sous-classe par royaume, créée par {@link PerceeClient}.
  * <p>
  * Le temps {@code t} est en secondes depuis le début. Le tracé se fait avec {@link #d}, dans le repère de la scène :
- * x vers la droite du joueur, y vers son dos, z vers le haut, origine à ses pieds (il est suivi s'il se déplace).
+ * x vers la gauche du joueur (à droite de qui lui fait face), y vers son dos, z vers le haut, origine à ses pieds (il est suivi s'il se déplace).
  */
 abstract class Percee {
 
