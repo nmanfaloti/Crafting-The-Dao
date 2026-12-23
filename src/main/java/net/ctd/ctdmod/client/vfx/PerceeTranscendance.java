@@ -43,7 +43,8 @@ final class PerceeTranscendance extends Percee {
     private static final int VIOLET = 0x9A4BFF;
     private static final int VIOLET_PALE = 0xD8B8FF;
     private static final int VIOLET_SOMBRE = 0x2A0F55;
-    private static final int LUMIERE_JUGE = 0xB48CF0;
+    /** Lueur blafarde derrière le juge, presque sans couleur. */
+    private static final int CONTRE_JOUR = 0xB9B4C8;
     private static final int NUEE = 0x4B2C86;
     private static final int NOIR = 0x07040E;
     private static final int HORIZON = 0x1C1030;
@@ -93,8 +94,6 @@ final class PerceeTranscendance extends Percee {
 
     /** Images du juge, tirées de PierresEsprit/scripts/transcendance_juge.py. */
     private static final ResourceLocation JUGE_CORPS = image("juge");
-    private static final ResourceLocation JUGE_RELIEF = image("juge_relief");
-    private static final ResourceLocation JUGE_LISERE = image("juge_lisere");
     private static final ResourceLocation PENDELOQUE = image("pendeloque");
     private static final Vector3f LIEU_JUGE = new Vector3f(0, 34, 25.5F);
     /** Blocs par unité du modèle, puis cadre de ses images dans ces unités. */
@@ -182,7 +181,7 @@ final class PerceeTranscendance extends Percee {
         super(joueur, graine);
         if (joueur != null) {
             // chargement anticipé : ces images bloqueraient celle où le juge apparaît
-            for (ResourceLocation image : new ResourceLocation[] {JUGE_CORPS, JUGE_RELIEF, JUGE_LISERE, PENDELOQUE}) {
+            for (ResourceLocation image : new ResourceLocation[] {JUGE_CORPS, PENDELOQUE}) {
                 Minecraft.getInstance().getTextureManager().preload(image, Util.backgroundExecutor());
             }
         }
@@ -772,7 +771,7 @@ final class PerceeTranscendance extends Percee {
             return;
         }
         // il pâlit derrière le juge, puis s'embrase
-        float eclat = doux(t, JUGE, .9F, JUGE + .25F, .15F, FIN_JUGE - .4F, .15F, FOUDRE - .1F, 1);
+        float eclat = doux(t, JUGE, .9F, JUGE + .25F, 0, FIN_JUGE - .4F, 0, FOUDRE - .1F, 1);
         Dessin.additif();
         d.debut("lueur");
         incliner(RAYON_SCEAU * 1.5F, 0, PENTE_SCEAU);
@@ -787,7 +786,7 @@ final class PerceeTranscendance extends Percee {
             // chaque cercle s'élargit au passage de la foudre
             float passage = lisse((t - FOUDRE) / .35F);
             disque(RUNES[k], centre, c[1] * (1 + .35F * passage), c[2] * t, .12F, lin(t, debut, 0, debut + .9F, 1),
-                force * (.85F - .8F * lisse((t - JUGE) / .3F) * (1 - lisse((t - FIN_JUGE) / .3F))));
+                force * (.85F - .85F * lisse((t - JUGE) / .3F) * (1 - lisse((t - FIN_JUGE) / .3F))));
         }
     }
 
@@ -812,38 +811,29 @@ final class PerceeTranscendance extends Percee {
     }
 
     /**
-     * Juge céleste, coiffé de la couronne impériale, sa tablette à la main, sombre sur la lueur de la foudre. Il est assez
-     * haut pour dominer le sceau, et sa robe se perd dans la nuée. Chaque éclair allume son liseré et sculpte ses plis.
+     * Juge céleste, coiffé de la couronne impériale, sa tablette à la main : une ombre pure, sans détail ni couleur, dressée
+     * devant une lueur blafarde que chaque éclair ravive. Sa robe se perd dans la nuée.
      */
     private void juge(float t) {
-        float force = lin(t, JUGE, 0, JUGE + .2F, 1, JUGE + .75F, .8F, FIN_JUGE - .45F, .9F, FIN_JUGE, 0);
+        float force = lin(t, JUGE, 0, JUGE + .2F, 1, FIN_JUGE - .45F, 1, FIN_JUGE, 0);
         if (force <= 0) {
             return;
         }
-        float eclat = lueurJuge(t);
-        Dessin.additif();
-        d.debut("lueur");
-        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 1, LIEU_JUGE.z + 10, 36, argb(OR, .95F * force));
-        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 1, LIEU_JUGE.z + 11, 22, argb(OR_CLAIR, .7F * force));
-        d.fin();
-        Dessin.translucide();
-        pendeloques(t, DERRIERE, force, .35F * eclat);
-        plaqueJuge(JUGE_CORPS, argb(0xFFFFFF, .96F * force));
-        Dessin.additif();
-        plaqueJuge(JUGE_RELIEF, argb(LUMIERE_JUGE, (.16F + .5F * eclat) * force));
-        plaqueJuge(JUGE_LISERE, argb(OR_CLAIR, (.7F + .3F * eclat) * force));
-        Dessin.translucide();
-        pendeloques(t, DEVANT, force, eclat);
-        Dessin.additif();
-    }
-
-    /** Lumière que les éclairs violets jettent sur le juge, de 0 à 1. */
-    private float lueurJuge(float t) {
         float eclat = 0;
         for (Eclair e : eclairsViolets) {
             eclat += e.force(t);
         }
-        return Math.min(1, eclat);
+        float lueur = (.55F + .45F * Math.min(1, eclat)) * force;
+        Dessin.additif();
+        d.debut("lueur");
+        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 1, LIEU_JUGE.z + 10, 44, argb(CONTRE_JOUR, .8F * lueur));
+        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 6, LIEU_JUGE.z + 11, 26, argb(CONTRE_JOUR, .6F * lueur));
+        d.fin();
+        Dessin.translucide();
+        pendeloques(t, DERRIERE, force);
+        plaqueJuge(JUGE_CORPS, argb(0, force));
+        pendeloques(t, DEVANT, force);
+        Dessin.additif();
     }
 
     private void plaqueJuge(ResourceLocation texture, int couleur) {
@@ -861,9 +851,9 @@ final class PerceeTranscendance extends Percee {
         d.point(p.x, p.y, p.z, u, v, couleur);
     }
 
-    /** Rang de fils de perles sous le bord de la couronne : ils se balancent, et chaque éclair les agite. */
-    private void pendeloques(float t, float haut, float force, float eclat) {
-        int couleur = argb(melange(eclat, 0x5A4A5E, 0xFFFFFF), force);
+    /** Rang de fils de perles sous le bord de la couronne : ils se balancent. */
+    private void pendeloques(float t, float haut, float force) {
+        int couleur = argb(0, force);
         d.debut(PENDELOQUE);
         for (int i = 0; i < NB_PENDELOQUES; i++) {
             float x = DEMI_COURONNE * (2F * i / (NB_PENDELOQUES - 1) - 1);
