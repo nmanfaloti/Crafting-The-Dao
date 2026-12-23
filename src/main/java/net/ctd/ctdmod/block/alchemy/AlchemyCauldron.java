@@ -8,6 +8,7 @@ import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.multiblock.MultiblockBuilds;
 import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -110,7 +111,8 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     /**
      * Right-click with an empty hand: start refining when the inputs match a recipe (or join the
-     * refining in progress), otherwise take the output or the last input. Sneaking always takes.
+     * refining in progress), otherwise take the output or the last input. Sneaking takes, except on
+     * an unfinished structure, where it builds the missing parts from the player's inventory.
      */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
@@ -119,7 +121,9 @@ public class AlchemyCauldron extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
+            if (player.isShiftKeyDown() && !blockEntity.isAssembled()) {
+                MultiblockBuilds.toggle(serverPlayer, pos);
+            } else if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
                 blockEntity.tryRefine(serverPlayer);
             } else {
                 blockEntity.takeOutputOrLastInput(player); // The inputs stay locked while refining

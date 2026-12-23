@@ -9,8 +9,20 @@ import net.minecraft.network.chat.Component;
  */
 public final class MultiblockInsight {
     private static final String KEY = "insight.ctdmod.multiblock.";
+    /** Name of the key that shows the hologram (registered on the client). */
+    public static final String HOLOGRAM_KEY = "key.ctdmod.multiblock_hologram";
 
     private MultiblockInsight() {
+    }
+
+    /** "[H] Show where the blocks go" — the key is shown as the player bound it. */
+    public static Component hologramHint() {
+        return Component.translatable(KEY + "hologram_hint", Component.keybind(HOLOGRAM_KEY));
+    }
+
+    /** "Sneak + right-click: build from your inventory". */
+    public static Component buildHint() {
+        return Component.translatable(KEY + "build_hint");
     }
 
     public static Component missing(MultiblockPattern.Missing missing) {

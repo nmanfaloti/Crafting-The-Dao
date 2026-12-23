@@ -78,6 +78,8 @@ public final class AlchemyCauldronInsight {
         List<MultiblockPattern.Missing> missing = cauldron.structure().missing(context.level(), context.pos());
         if (!missing.isEmpty()) {
             tooltip.nextStep(MultiblockInsight.missing(missing.get(0)));
+            tooltip.nextStep(MultiblockInsight.hologramHint());
+            tooltip.nextStep(MultiblockInsight.buildHint());
             if (missing.size() > 1) {
                 tooltip.detail(Component.translatable(KEY + "structure_missing_count", missing.size()));
             }

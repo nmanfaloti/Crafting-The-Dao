@@ -392,6 +392,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     }
 
     /** The multiblock structure, or {@code null} for a single-block cauldron. */
+    @Override
     @Nullable
     public MultiblockState structure() {
         if (structure == null && level != null) {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
+import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
@@ -56,11 +57,14 @@ public class CTDClientMod {
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(FormedStructureModels::register);
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
+        NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(MEDITATE_KEY);
         MiniGameKeys.register(event);
+        MultiblockHologram.registerKey(event);
     }
 
     /** Client registries that need the game registries: crafting animations and mini-game screens. */

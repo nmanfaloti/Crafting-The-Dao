@@ -88,5 +88,16 @@
   "insight.ctdmod.multiblock.north_west": "nord-ouest",
   "insight.ctdmod.multiblock.south_east": "sud-est",
   "insight.ctdmod.multiblock.south_west": "sud-ouest",
-  "insight.ctdmod.multiblock.centre": "centre"
+  "insight.ctdmod.multiblock.centre": "centre",
+  "key.ctdmod.multiblock_hologram": "Afficher l'hologramme du multibloc",
+  "insight.ctdmod.multiblock.hologram_hint": "[%s] Afficher l'emplacement des blocs",
+  "insight.ctdmod.multiblock.build_hint": "Accroupi + clic droit : construire avec ton inventaire",
+  "multiblock.ctdmod.build.done": "Construction terminée.",
+  "multiblock.ctdmod.build.cancelled": "Construction annulée.",
+  "multiblock.ctdmod.build.stopped": "Construction arrêtée : tu t'es trop éloigné.",
+  "multiblock.ctdmod.build.busy": "Un autre joueur construit déjà cette structure",
+  "multiblock.ctdmod.build.placed": "%s pièces posées.",
+  "multiblock.ctdmod.build.missing": "Il manque : %s.",
+  "multiblock.ctdmod.build.count": "%s × %s",
+  "multiblock.ctdmod.build.occupied": "%s emplacements occupés."
 }
