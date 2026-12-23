@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client;
 
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -94,23 +96,51 @@ public final class SagesseTerrestre {
         Vec3 cam = event.getCamera().getPosition();
         float alpha = .65F + .25F * Mth.sin((event.getRenderTick() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * .12F);
         PoseStack pose = new PoseStack();
-        BufferBuilder tampon = Tesselator.getInstance().begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        for (Minerai m : VISIBLES) {
-            LevelRenderer.renderLineBox(pose, tampon, new AABB(m.pos).inflate(.002).move(cam.reverse()),
-                (m.couleur >> 16 & 255) / 255F, (m.couleur >> 8 & 255) / 255F, (m.couleur & 255) / 255F, alpha);
-        }
-        RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-        RenderSystem.lineWidth(3);
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
-        BufferUploader.drawWithShader(tampon.buildOrThrow());
+
+        // Lueur : faces translucides additives, visibles à travers la pierre.
+        RenderSystem.blendFunc(SourceFactor.SRC_ALPHA, DestFactor.ONE);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        for (Minerai m : VISIBLES) {
+            BufferBuilder faces = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+            AABB b = boite(m, cam);
+            LevelRenderer.addChainedFilledBoxVertices(pose, faces, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ,
+                rouge(m), vert(m), bleu(m), alpha * .28F);
+            BufferUploader.drawWithShader(faces.buildOrThrow());
+        }
+
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
+        RenderSystem.lineWidth(Math.max(3, Minecraft.getInstance().getWindow().getWidth() / 400F));
+        BufferBuilder aretes = Tesselator.getInstance().begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+        for (Minerai m : VISIBLES) {
+            LevelRenderer.renderLineBox(pose, aretes, boite(m, cam), rouge(m), vert(m), bleu(m), alpha);
+        }
+        BufferUploader.drawWithShader(aretes.buildOrThrow());
+
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
         RenderSystem.lineWidth(1);
+    }
+
+    private static AABB boite(Minerai m, Vec3 cam) {
+        return new AABB(m.pos).inflate(.002).move(cam.reverse());
+    }
+
+    private static float rouge(Minerai m) {
+        return (m.couleur >> 16 & 255) / 255F;
+    }
+
+    private static float vert(Minerai m) {
+        return (m.couleur >> 8 & 255) / 255F;
+    }
+
+    private static float bleu(Minerai m) {
+        return (m.couleur & 255) / 255F;
     }
 }
