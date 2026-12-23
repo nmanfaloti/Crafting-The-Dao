@@ -46,6 +46,19 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /**
+     * Tick de jeu auquel l'âme naissante aura fini de se reposer ; absent quand elle est prête.
+     * <p>
+     * Gardé à la mort : mourir ne doit pas la recharger.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> REPOS_AME =
+        DR.register("repos_ame", () ->
+            AttachmentType.builder(() -> 0L)
+                .serialize(Codec.LONG)
+                .copyOnDeath()
+                .build()
+        );
+
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.
     }
