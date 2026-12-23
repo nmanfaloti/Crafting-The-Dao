@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.data;
 
+import com.mojang.serialization.Codec;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.FormationData;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -40,6 +41,17 @@ public final class CTDAttachments {
             AttachmentType.builder(() -> FormationData.DEFAULT)
                 .serialize(FormationData.CODEC)
                 .copyOnDeath()
+                .build());
+
+    /**
+     * Royaume (1..14) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.
+     * <p>
+     * Sauvegardé pour que l'épreuve reprenne après une déconnexion, mais oublié à la mort.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> TRIBULATION =
+        DR.register("tribulation", () ->
+            AttachmentType.builder(() -> 1)
+                .serialize(Codec.INT)
                 .build()
         );
 

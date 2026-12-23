@@ -23,9 +23,9 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #MINIGAME_TYPES}: kinds of mini-games (code, synced to clients);</li>
  * <li>{@link #COMPLETION_EFFECTS}: effects played at the end of a craft (code, synced);</li>
  * <li>{@link #ALCHEMY_FLAME}: flames that can heat an alchemy cauldron (datapack JSON in
- * {@code data/<namespace>/ctdmod/alchemy_flame/});</li>
+ * {@code data/<namespace>/ctdmod/alchemy_flame/}, synced);</li>
  * <li>{@link #FORMATION_EFFECT_TYPES}: kinds of formation effects (code);</li>
- * <li>{@link #FORMATION}: formations (datapack JSON in {@code data/<namespace>/ctdmod/formation/}).</li>
+ * <li>{@link #FORMATION}: formations (datapack JSON in {@code data/<namespace>/ctdmod/formation/}, synced).</li>
  * </ul>
  */
 public final class CTDRegistries {
@@ -62,11 +62,11 @@ public final class CTDRegistries {
     }
 
     /**
-     * Flames are only needed by the server, so they are not sent to clients. Formations are: the
-     * creative tab lists their plans.
+     * Both are also sent to clients: the insight tooltip shows the flame under a cauldron, and the
+     * creative tab lists the plans of the formations.
      */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
-        event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC);
+        event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
         event.dataPackRegistry(FORMATION, Formation.CODEC, Formation.CODEC);
     }
 }

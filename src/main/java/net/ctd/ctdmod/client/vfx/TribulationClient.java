@@ -38,9 +38,9 @@ public final class TribulationClient {
     private static final Map<Integer, String> SONS = Map.of(
         15, "qi", 80, "dao", 146, "nuee", 177, "oeil", 226, "chatiment", 236, "ascension", 252, "lotus");
 
-    /** Coups de tonnerre audibles : numéro de l'éclair, volume, hauteur. */
+    /** Volume et hauteur du tonnerre pour chacun des {@link Tribulation#ECLAIRS_FRAPPANTS}. */
     private static final float[][] COUPS = {
-        {0, .75F, 1}, {4, .5F, 1.08F}, {8, .7F, .94F}, {11, .5F, 1.05F}, {14, .75F, .97F}, {18, .6F, 1.1F}
+        {.75F, 1}, {.5F, 1.08F}, {.7F, .94F}, {.5F, 1.05F}, {.75F, .97F}, {.6F, 1.1F}
     };
 
     private static final List<TribulationVfx> EN_COURS = new ArrayList<>();
@@ -60,6 +60,15 @@ public final class TribulationClient {
             vueInitiale = mc.options.getCameraType();
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         }
+    }
+
+    /** Interrompt l'effet d'un joueur ; {@link #onTick} rend ensuite la caméra. */
+    public static void arreter(int joueur) {
+        EN_COURS.removeIf(t -> t.joueur == joueur);
+    }
+
+    static boolean estEnCours(int joueur) {
+        return du(joueur) != null;
     }
 
     private static TribulationVfx du(int joueur) {
@@ -84,7 +93,7 @@ public final class TribulationClient {
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (EN_COURS.isEmpty() || mc.isPaused()) {
+        if (EN_COURS.isEmpty() && vueInitiale == null || mc.isPaused()) {
             return;
         }
         EN_COURS.removeIf(t -> t.monde != mc.level || t.finie());
@@ -110,9 +119,9 @@ public final class TribulationClient {
             }
         });
         // Quelques coups seulement, tous différents : un son par éclair ferait une rafale mécanique.
-        for (float[] coup : COUPS) {
-            if (Tribulation.TICKS_FOUDRE[(int) coup[0]] == tick) {
-                son(t, "foudre", coup[1], coup[2]);
+        for (int i = 0; i < COUPS.length; i++) {
+            if (Tribulation.TICKS_FOUDRE[Tribulation.ECLAIRS_FRAPPANTS[i]] == tick) {
+                son(t, "foudre", COUPS[i][0], COUPS[i][1]);
             }
         }
     }
