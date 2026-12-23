@@ -31,6 +31,8 @@ final class Corps {
 
     Corps(PlayerModel<AbstractClientPlayer> modele, ResourceLocation peau) {
         this.modele = modele;
+        // Un modèle neuf a les proportions d'un bébé.
+        modele.young = false;
         this.peau = peau;
     }
 
@@ -78,7 +80,7 @@ final class Corps {
     /**
      * Point d'un membre dans le repère de la scène, en pixels du modèle depuis l'articulation : y vers le bas du membre,
      * z négatif vers l'avant, x vers la gauche du joueur.
-     * Repères : yeux (±2, -4, -4.1) sur TETE ; dantian (0, 10, -2) sur TORSE ; paume (∓1, 10, 0) sur les BRAS ;
+     * Repères : yeux (±2, -4, -4.1) sur TETE ; dantian (0, 10, -3) sur TORSE ; paume (∓1, 10, 0) sur les BRAS ;
      * pied (0, 12, 0) sur les JAMBES.
      */
     Vector3f point(Dessin d, Membre membre, float x, float y, float z, Vector3f sortie) {
