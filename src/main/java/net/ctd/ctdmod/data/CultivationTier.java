@@ -8,7 +8,7 @@ public enum CultivationTier
 
   MORTAL_BODY(1, "Mortal Body", 0xFFF7FCFD),              // #F7FCFD
   BODY_REFINING(2, "Body Refining", 0xFFF7FCFD),          // #F7FCFD
-  QI_CONDENSATION(3, "Qi Condensation", 0xFFF7FCFD),      // #F7FCFD
+  QI_GATHERING(3, "Qi Gathering", 0xFFF7FCFD),            // #F7FCFD
   FOUNDATION_ESTABLISHMENT(4, "Foundation Establishment", 0xFFE0F3F8), // #E0F3F8
   GOLDEN_CORE(5, "Golden Core", 0xFFE0F3F8),              // #E0F3F8
   NASCENT_SOUL(6, "Nascent Soul", 0xFFBAD9E9),            // #BAD9E9
