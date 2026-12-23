@@ -92,7 +92,7 @@ final class Dessin {
     }
 
     void debut(ResourceLocation texture) {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShader(CTDShaders::effet);
         RenderSystem.setShaderTexture(0, texture);
         debutBrut();
     }
