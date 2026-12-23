@@ -1,10 +1,10 @@
 package net.ctd.ctdmod.data;
 
 import net.ctd.ctdmod.network.SyncCultivationPayload;
-import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -54,9 +54,9 @@ public final class CultivationUtil {
       PacketDistributor.sendToPlayer(
           player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
 
-      // Passage à un nouveau royaume : la Tribulation céleste se déclenche.
-      if (CultivationTier.getTierIndexFromSublevel(level) > CultivationTier.getTierIndexFromSublevel(current.level())) {
-        EpreuveTribulation.commencer(player);
+      int royaume = CultivationTier.getTierIndexFromSublevel(level);
+      if (royaume > CultivationTier.getTierIndexFromSublevel(current.level())) {
+        NeoForge.EVENT_BUS.post(new CultivationEvent.RoyaumeAtteint(player, royaume));
       } else if (level > current.level()
           && level < CultivationSettings.MAX_SUBLEVEL
           && level % CultivationSettings.PALIERS_PER_TIER == 0) {
@@ -67,7 +67,7 @@ public final class CultivationUtil {
   }
 
   /**
-   * Place le joueur au début d'un sous-niveau, puis synchronise. Ne déclenche pas de Tribulation.
+   * Place le joueur au début d'un sous-niveau, puis synchronise. Ne diffuse pas d'événement.
    *
    * @param player joueur serveur concerné
    * @param level sous-niveau (1..100)
@@ -99,11 +99,11 @@ public final class CultivationUtil {
    * @param player joueur serveur concerné
    */
   public static void resetCultivation(ServerPlayer player) {
-    EpreuveTribulation.annuler(player);
     CultivationData updated = CultivationData.DEFAULT;
     player.setData(CTDAttachments.CULTIVATION, updated);
 
     PacketDistributor.sendToPlayer(
         player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
+    NeoForge.EVENT_BUS.post(new CultivationEvent.Reinitialisee(player));
   }
 }

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.data.CultivationEvent;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
@@ -84,6 +85,17 @@ public final class EpreuveTribulation {
     /** Dégâts totaux de l'épreuve avant armure : 14 au royaume 2, 50 au royaume 20. */
     public static float degatsTotaux(int royaume) {
         return DEGATS_BASE + DEGATS_PAR_ROYAUME * Math.max(0, royaume - 2);
+    }
+
+    /** Tout nouveau royaume se mérite : la Tribulation céleste se déclenche. */
+    @SubscribeEvent
+    public static void onRoyaumeAtteint(CultivationEvent.RoyaumeAtteint event) {
+        commencer(event.getJoueur(), event.getRoyaume());
+    }
+
+    @SubscribeEvent
+    public static void onReinitialisee(CultivationEvent.Reinitialisee event) {
+        annuler(event.getJoueur());
     }
 
     @SubscribeEvent
