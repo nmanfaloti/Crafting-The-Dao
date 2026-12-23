@@ -8,13 +8,13 @@ package net.ctd.ctdmod.data;
  */
 public final class CultivationSettings {
 
-    /** Nombre de paliers (I à V) par tier. */
-    public static final int PALIERS_PER_TIER = 5;
+    /** Nombre de paliers par tier : Early, Mid, Late, Peak. */
+    public static final int PALIERS_PER_TIER = 4;
 
     /**
-     * Sous-niveau maximum : 20 tiers × 5 paliers = 100 (Mortal Body I → Heavenly Dao V).
+     * Sous-niveau maximum : 14 tiers × 4 paliers = 56 (Early Mortal Body → Peak Heavenly Dao).
      */
-    public static final int MAX_SUBLEVEL = 100;
+    public static final int MAX_SUBLEVEL = 56;
 
     /**
      * Facteur multiplicatif appliqué à la capacité max à chaque montée de sous-niveau (palier).
@@ -56,8 +56,8 @@ public final class CultivationSettings {
     // Méditation (touche + immobilité → gain de Qi)
     // -------------------------------------------------------------------------
 
-    /** Durée de méditation pour franchir un palier du premier royaume, en ticks (2 min). */
-    public static final double MEDITATION_TICKS_PER_PALIER = 2400.0;
+    /** Durée de méditation pour franchir un palier du premier royaume, en ticks (2 min 30). */
+    public static final double MEDITATION_TICKS_PER_PALIER = 3000.0;
 
     /** Allongement de cette durée à chaque royaume (1.15 = +15 %). */
     public static final double MEDITATION_TIME_GROWTH_PER_TIER = 1.15;
@@ -84,7 +84,7 @@ public final class CultivationSettings {
     public static final float MEDITATION_QI_LERP_SPEED = 0.1F;
 
     // -------------------------------------------------------------------------
-    // Animation palier (I → II → III…)
+    // Animation palier (Early → Mid → Late → Peak)
     // -------------------------------------------------------------------------
 
     /** Durée totale du pulse de la barre au passage de palier (ms). */
