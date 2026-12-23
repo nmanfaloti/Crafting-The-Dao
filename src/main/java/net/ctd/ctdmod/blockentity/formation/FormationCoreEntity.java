@@ -20,19 +20,27 @@ import net.ctd.ctdmod.formation.FormationParticles;
 import net.ctd.ctdmod.formation.FormationProgress;
 import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.MentalLink;
+import net.ctd.ctdmod.insight.InsightContext;
+import net.ctd.ctdmod.insight.InsightProvider;
+import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -41,12 +49,13 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * Core of a formation: holds the plan and the fuel, and runs the formation while its four flags stand
  * and fuel is left. What the running formation does is up to its effect.
  * <p>
- * Everything happens on the server; clients only see the {@code ACTIVE} block state, which they animate, and
- * the particles.
+ * Everything happens on the server. Clients animate the {@code ACTIVE} block state, and get a copy of the saved
+ * data for the insight tooltip.
  */
-public class FormationCoreEntity extends BlockEntity implements ActiveFormation {
+public class FormationCoreEntity extends BlockEntity implements ActiveFormation, InsightProvider {
     private static final String TAG_INVENTORY = "Inventory";
     private static final String TAG_OWNER = "Owner";
+    private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
     private static final String TAG_RADIUS = "Radius";
     private static final String TAG_BURN_TIME = "BurnTime";
@@ -58,9 +67,11 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
     private static final int XP_PER_USE = 1;
     private static final int TICKS_PER_MINUTE = 20 * 60;
 
-    private final FormationCoreInventory inventory = new FormationCoreInventory(this::setChanged);
+    private final FormationCoreInventory inventory = new FormationCoreInventory(this::sync);
     @Nullable
     private UUID owner;
+    /** Kept to show it while the owner is offline. Empty if unknown. */
+    private String ownerName = "";
     private FormationLevel ownerLevel = FormationLevel.NOVICE;
     /** The zone of the running formation, or {@code null} while it is off. */
     @Nullable
@@ -82,7 +93,13 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
 
     public void setOwner(Player player) {
         owner = player.getUUID();
-        setChanged();
+        refreshOwner();
+        sync();
+    }
+
+    /** Whether the player may control the core. */
+    public boolean canBeUsedBy(Player player) {
+        return owner == null || owner.equals(player.getUUID());
     }
 
     /** Whether the player owns the core. A core without an owner goes to the first player who uses it. */
@@ -90,7 +107,7 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         if (owner == null) {
             setOwner(player);
         }
-        if (owner.equals(player.getUUID())) {
+        if (canBeUsedBy(player)) {
             return true;
         }
         tell(player, Component.translatable("message.ctdmod.formation.not_owner"));
@@ -103,10 +120,18 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         return owner == null ? null : ((ServerLevel) level).getServer().getPlayerList().getPlayer(owner);
     }
 
-    private void refreshOwnerLevel() {
+    /** Updates what the core knows of its owner, if they are online. */
+    private void refreshOwner() {
         ServerPlayer player = onlineOwner();
-        if (player != null) {
-            ownerLevel = FormationProgress.levelOf(player);
+        if (player == null) {
+            return;
+        }
+        String name = player.getGameProfile().getName();
+        FormationLevel mastery = FormationProgress.levelOf(player);
+        if (mastery != ownerLevel || !name.equals(ownerName)) {
+            ownerLevel = mastery;
+            ownerName = name;
+            sync();
         }
     }
 
@@ -177,31 +202,40 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         return shape != null && formation != null;
     }
 
-    /** Starts the formation if nothing is missing. Returns what to tell the player. */
-    private Component activate() {
-        refreshOwnerLevel();
+    /** The first thing that keeps the formation from starting, if any. Also works on the client. */
+    public Optional<Component> problem() {
         if (inventory.plan().isEmpty()) {
-            return Component.translatable("message.ctdmod.formation.no_plan");
+            return Optional.of(Component.translatable("message.ctdmod.formation.no_plan"));
         }
         Formation planned = plannedFormation();
         if (planned == null) {
-            return Component.translatable("message.ctdmod.formation.unknown_plan");
+            return Optional.of(Component.translatable("message.ctdmod.formation.unknown_plan"));
         }
         int maxRadius = planned.maxRadius(ownerLevel);
-        Optional<FormationShape> found = FormationShape.find(level, worldPosition, maxRadius);
-        if (found.isEmpty()) {
-            return Component.translatable("message.ctdmod.formation.no_flags", maxRadius);
+        if (FormationShape.find(level, worldPosition, maxRadius).isEmpty()) {
+            return Optional.of(Component.translatable("message.ctdmod.formation.no_flags", maxRadius));
         }
-        if (!feed()) {
-            return Component.translatable("message.ctdmod.formation.no_fuel");
+        if (burnTime <= 0 && !FormationFuel.isFuel(inventory.fuel())) {
+            return Optional.of(Component.translatable("message.ctdmod.formation.no_fuel"));
         }
-        formation = planned;
-        shape = found.get();
+        return Optional.empty();
+    }
+
+    /** Starts the formation if nothing is missing. Returns what to tell the player. */
+    private Component activate() {
+        refreshOwner();
+        Optional<Component> problem = problem();
+        if (problem.isPresent()) {
+            return problem.get();
+        }
+        formation = plannedFormation();
+        shape = FormationShape.find(level, worldPosition, formation.maxRadius(ownerLevel)).orElseThrow();
+        feed();
         FormationManager.add(level, this);
         showActive(true);
         lightFlags();
         playSound(SoundEvents.BEACON_ACTIVATE);
-        return Component.translatable("message.ctdmod.formation.started", Formation.displayName(planKey()),
+        return Component.translatable("message.ctdmod.formation.started", formationName(),
                 shape.side(), shape.side(), minutesLeft());
     }
 
@@ -219,6 +253,10 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
     }
 
     public void serverTick() {
+        long time = level.getGameTime();
+        if (time % CHECK_INTERVAL == 0) {
+            refreshOwner();
+        }
         if (shape == null) {
             return;
         }
@@ -227,9 +265,9 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
             return;
         }
         burnTime--;
-        long time = level.getGameTime();
-        if (time % CHECK_INTERVAL == 0) {
-            refreshOwnerLevel();
+        if (burnTime % TICKS_PER_MINUTE == 0) {
+            sync(); // The tooltip shows the minutes left
+        } else if (time % CHECK_INTERVAL == 0) {
             setChanged(); // Saves the remaining time
         }
         if (!feed() || time % CHECK_INTERVAL == 0 && !canGoOn()) {
@@ -256,9 +294,10 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         return burnTime > 0;
     }
 
-    private int minutesLeft() {
+    /** How long the formation can run with the fuel inside, rounded up. */
+    public int minutesLeft() {
         ItemStack fuel = inventory.fuel();
-        return (burnTime + fuel.getCount() * FormationFuel.durationOf(fuel)) / TICKS_PER_MINUTE;
+        return Mth.positiveCeilDiv(burnTime + fuel.getCount() * FormationFuel.durationOf(fuel), TICKS_PER_MINUTE);
     }
 
     @Nullable
@@ -293,6 +332,27 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
 
     private void playSound(SoundEvent sound) {
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 1f, 1f);
+    }
+
+    // INSIGHT TOOLTIP (client)
+
+    @Override
+    public void addInsight(InsightTooltip tooltip, InsightContext context) {
+        FormationCoreInsight.fill(this, tooltip, context);
+    }
+
+    /** Name of the formation of the plan. Only call it when there is one. */
+    public Component formationName() {
+        return Formation.displayName(planKey());
+    }
+
+    public ItemStack fuel() {
+        return inventory.fuel();
+    }
+
+    /** Name of the owner, or an empty text if unknown. */
+    public String ownerName() {
+        return ownerName;
     }
 
     // ANIMATION (client)
@@ -372,6 +432,26 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         inventory.dropAll(level, worldPosition);
     }
 
+    // SYNC
+
+    /** Saves the core and sends it to the clients that see it. */
+    private void sync() {
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     // NBT
 
     @Override
@@ -381,6 +461,7 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         if (owner != null) {
             tag.putUUID(TAG_OWNER, owner);
         }
+        tag.putString(TAG_OWNER_NAME, ownerName);
         tag.putInt(TAG_OWNER_XP, ownerLevel.requiredXp());
         tag.putInt(TAG_BURN_TIME, burnTime);
         if (shape != null) {
@@ -393,6 +474,7 @@ public class FormationCoreEntity extends BlockEntity implements ActiveFormation 
         super.loadAdditional(tag, registries);
         inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
         owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
+        ownerName = tag.getString(TAG_OWNER_NAME);
         ownerLevel = FormationLevel.fromXp(tag.getInt(TAG_OWNER_XP));
         burnTime = tag.getInt(TAG_BURN_TIME);
         shape = tag.contains(TAG_RADIUS) ? new FormationShape(worldPosition, tag.getInt(TAG_RADIUS)) : null;

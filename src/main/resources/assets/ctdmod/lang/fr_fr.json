@@ -81,5 +81,12 @@
   "insight.ctdmod.alchemy_cauldron.collect": "Accroupi + clic droit pour récupérer",
   "insight.ctdmod.alchemy_cauldron.rank": "Rang de la recette : %s",
   "insight.ctdmod.alchemy_cauldron.flame": "Flamme : %s (rang %s max)",
-  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune"
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune",
+  "insight.ctdmod.formation_core.active": "%s active : zone %s×%s",
+  "insight.ctdmod.formation_core.off": "Éteinte",
+  "insight.ctdmod.formation_core.activate": "Clic droit main vide pour activer",
+  "insight.ctdmod.formation_core.time_left": "Temps restant : %s min",
+  "insight.ctdmod.formation_core.fuel": "Carburant : %s × %s (%s)",
+  "insight.ctdmod.formation_core.owner": "Propriétaire : %s",
+  "insight.ctdmod.formation_core.mastery": "Maîtrise : %s"
 }

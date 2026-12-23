@@ -87,5 +87,12 @@
   "insight.ctdmod.alchemy_cauldron.collect": "Sneak + right-click to collect",
   "insight.ctdmod.alchemy_cauldron.rank": "Recipe rank: %s",
   "insight.ctdmod.alchemy_cauldron.flame": "Flame: %s (rank %s max)",
-  "insight.ctdmod.alchemy_cauldron.flame.none": "Flame: none"
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flame: none",
+  "insight.ctdmod.formation_core.active": "%s active: zone %s×%s",
+  "insight.ctdmod.formation_core.off": "Off",
+  "insight.ctdmod.formation_core.activate": "Right-click with an empty hand to activate",
+  "insight.ctdmod.formation_core.time_left": "Time left: %s min",
+  "insight.ctdmod.formation_core.fuel": "Fuel: %s × %s (%s)",
+  "insight.ctdmod.formation_core.owner": "Owner: %s",
+  "insight.ctdmod.formation_core.mastery": "Mastery: %s"
 }
