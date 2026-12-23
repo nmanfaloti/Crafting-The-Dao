@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -47,7 +48,7 @@ final class PerceeCorps extends Percee {
     private static final int CREVASSE = 0x120805;
     private static final int[] PIERRES = {0x8A8178, 0x6F665E, 0x7D6A55};
 
-    private static final float DUREE = 8.5F;
+    private static final float DUREE = Transition.duree(2);
     /** Instant où part l'onde de choc. */
     private static final float ONDE = 3.5F;
     private static final float DUREE_ONDE = 1.1F;

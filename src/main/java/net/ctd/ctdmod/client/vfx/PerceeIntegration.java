@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -39,8 +40,8 @@ final class PerceeIntegration extends Percee {
     private static final int CORRECTION_RUNE = 0x4870FF;
     private static final int PASSES_RUNE = 3;
 
-    private static final float FIN = 9.9F;
-    private static final float DUREE = FIN + AURA;
+    private static final float DUREE = Transition.duree(12);
+    private static final float FIN = DUREE - AURA;
     /** Débuts, en secondes. */
     private static final float SOUFFLE = .35F;
     private static final float LUMIERE = 2.1F;

@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -49,7 +50,7 @@ final class PerceeTranscendance extends Percee {
     private static final int NOIR = 0x07040E;
     private static final int HORIZON = 0x1C1030;
 
-    private static final float DUREE = 15.3F;
+    private static final float DUREE = Transition.duree(10);
     /** Fin de la mise en scène, avant l'aura résiduelle. */
     private static final float FIN = DUREE - AURA;
     private static final float NUIT = .2F;
@@ -57,7 +58,7 @@ final class PerceeTranscendance extends Percee {
     private static final float[] INSTANTS_VIOLETS = {2.7F, 3.2F, 3.65F, 4.2F, 4.7F, 5.45F};
     private static final float[][] LIEUX_VIOLETS = {{-3.6F, 1.6F}, {3.9F, 2.2F}, {-2.3F, 4.6F}, {4.3F, -.6F}, {-4.6F, -.4F}, {2.2F, 4.4F}};
     private static final float JUGE = 4.7F;
-    private static final float FIN_JUGE = 6.1F;
+    private static final float FIN_JUGE = 5.6F;
     /** L'orage se tait, un point d'or grandit dans le sceau. */
     private static final float SILENCE = 5.9F;
     private static final float FOUDRE = 6.8F;
@@ -101,6 +102,9 @@ final class PerceeTranscendance extends Percee {
     private static final float DEMI_JUGE = 13;
     private static final float BAS_JUGE = -9;
     private static final float HAUT_JUGE = 12.5F;
+    /** Part de l'image, depuis le haut, où l'ombre commence à s'effacer. */
+    private static final float DEBUT_FONDU_JUGE = .45F;
+    private static final int BANDES_JUGE = 24;
     /** Hauteur des deux rangs de pendeloques, au bord avant et au bord arrière de la couronne. */
     private static final float DEVANT = 11.15F;
     private static final float DERRIERE = 10;
@@ -812,10 +816,10 @@ final class PerceeTranscendance extends Percee {
 
     /**
      * Juge céleste, coiffé de la couronne impériale, sa tablette à la main : une ombre pure, sans détail ni couleur, dressée
-     * devant une lueur blafarde que chaque éclair ravive. Sa robe se perd dans la nuée.
+     * devant une lueur blafarde que chaque éclair ravive. Sa robe se fond peu à peu dans la nuée.
      */
     private void juge(float t) {
-        float force = lin(t, JUGE, 0, JUGE + .2F, 1, FIN_JUGE - .45F, 1, FIN_JUGE, 0);
+        float force = lin(t, JUGE, 0, JUGE + .2F, 1, FIN_JUGE - .4F, 1, FIN_JUGE, 0);
         if (force <= 0) {
             return;
         }
@@ -831,18 +835,32 @@ final class PerceeTranscendance extends Percee {
         d.fin();
         Dessin.translucide();
         pendeloques(t, DERRIERE, force);
-        plaqueJuge(JUGE_CORPS, argb(0, force));
+        corpsJuge(force);
         pendeloques(t, DEVANT, force);
         Dessin.additif();
     }
 
-    private void plaqueJuge(ResourceLocation texture, int couleur) {
-        d.debut(texture);
-        pointJuge(-DEMI_JUGE, BAS_JUGE, 0, 1, couleur);
-        pointJuge(DEMI_JUGE, BAS_JUGE, 1, 1, couleur);
-        pointJuge(DEMI_JUGE, HAUT_JUGE, 1, 0, couleur);
-        pointJuge(-DEMI_JUGE, HAUT_JUGE, 0, 0, couleur);
+    /** L'ombre, dense jusqu'à la poitrine, s'efface en dégradé vers le bas. */
+    private void corpsJuge(float force) {
+        d.debut(JUGE_CORPS);
+        for (int i = 0; i < BANDES_JUGE; i++) {
+            float v0 = (float) i / BANDES_JUGE;
+            float v1 = (i + 1F) / BANDES_JUGE;
+            int haut = argb(0, force * densiteJuge(v0));
+            int bas = argb(0, force * densiteJuge(v1));
+            float z0 = Mth.lerp(v0, HAUT_JUGE, BAS_JUGE);
+            float z1 = Mth.lerp(v1, HAUT_JUGE, BAS_JUGE);
+            pointJuge(-DEMI_JUGE, z1, 0, v1, bas);
+            pointJuge(DEMI_JUGE, z1, 1, v1, bas);
+            pointJuge(DEMI_JUGE, z0, 1, v0, haut);
+            pointJuge(-DEMI_JUGE, z0, 0, v0, haut);
+        }
         d.fin();
+    }
+
+    /** @param v 0 en haut de l'image, 1 en bas */
+    private static float densiteJuge(float v) {
+        return 1 - lisse((v - DEBUT_FONDU_JUGE) / (.97F - DEBUT_FONDU_JUGE));
     }
 
     /** Point du plan du juge, tourné vers la caméra : écart et hauteur dans ses propres unités. */
