@@ -492,7 +492,7 @@ final class PerceeDaoCeleste extends Percee {
         float lacet = doux(t, 0, 0, 1.4F, -10, 3, -16, 4.8F, -6, 6.6F, 8, 8.1F, 14, 9.1F, 5, 11.2F, -5, 12.6F, -7, 13.8F, -20, 15.4F, -52, 17.4F, -58, 19.2F, -12, 20.5F, -3, FIN, 0);
         float tangage = doux(t, 0, 6, 1.2F, -24, 2.1F, -26, 3.1F, 31, 3.5F, 31, 4.9F, -24, 6.5F, -23, 8, 27, 8.4F, 26, 9.3F, -15, 11.3F, -15, 11.9F, -4, 12.7F, -23, 13.8F, -4, 15.4F, 13,
             17.6F, 14, 19, 29, 19.6F, 27, 20.6F, 0, FIN, 3);
-        float distance = doux(t, 0, 4, 1.4F, 4.8F, 3, 11, 3.4F, 11, 4.8F, 5.4F, 6.5F, 6, 8, 8.6F, 9.3F, 6.4F, 11.3F, 6.6F, 12, 8.4F, 12.7F, 6, 13.8F, 3.5F, 15.4F, 7.2F, 17.6F, 6.9F, 19, 11,
+        float distance = doux(t, 0, 4, 1.4F, 4.8F, 3, 11, 3.4F, 11, 4.8F, 5.4F, 6.5F, 6, 8, 8.6F, 9.3F, 6.4F, 11.3F, 6.6F, 12, 8.4F, 12.7F, 6, 13.8F, 3.5F, 15.4F, 8.6F, 17.6F, 8.4F, 19, 11,
             19.6F, 10.6F, 20.6F, 7.4F, FIN, 3.8F);
         float hauteur = doux(t, 0, 1.1F, 1.4F, 2.7F, 3, .6F, 3.4F, .6F, 4.8F, 3, 6.5F, 3, 8, .7F, 9.3F, 2.2F, 11.3F, 2.3F, 12.7F, 2.4F, 13.8F, 2.1F, 15.4F, 1.1F, 17.6F, 1.1F, 19, -.4F, 19.6F, -.4F,
             20.6F, 1.8F, FIN, 1.2F);
@@ -502,7 +502,7 @@ final class PerceeDaoCeleste extends Percee {
     /** Pendant la création du monde, la caméra vise entre le joueur et la sphère. */
     @Override
     void viser(float t, Vector3f sortie) {
-        sortie.set(0, -2.3F * doux(t, 13.9F, 0, 15.4F, 1, 17.8F, 1, 19, 0), 0);
+        sortie.set(0, -2.9F * doux(t, 13.9F, 0, 15.4F, 1, 17.8F, 1, 19, 0), 0);
     }
 
     /** Regard au ciel, main levée, puis tendue sur le monde qu'elle referme ; bras ouverts sur le lotus ; immobile à la fin. */
