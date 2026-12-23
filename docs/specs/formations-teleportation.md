@@ -35,7 +35,7 @@ même d'une dimension à l'autre.
 - La faille est debout, large de 3 blocs et haute de 3. Elle fait face au joueur qui a créé le lien.
 - On voyage en marchant dedans, d'un côté comme de l'autre. On ressort devant l'autre faille, avec la même direction.
 - Elle se ferme au bout de 15 s, ou dès que le nombre de voyageurs est atteint. Un retour compte comme un voyage.
-- Il faut ensuite attendre 10 s avant de la rouvrir.
+- On peut la rouvrir tout de suite. Une attente se règle avec `cooldown_ticks`, à 0 par défaut.
 
 ### Voir l'autre côté
 

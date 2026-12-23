@@ -43,7 +43,7 @@
     "backlash_damage": 4,
     "xp_per_opening": 5,
     "open_ticks": 300,
-    "cooldown_ticks": 200,
+    "cooldown_ticks": 0,
     "max_seen_creatures": 32
   },
   "max_radius": {
