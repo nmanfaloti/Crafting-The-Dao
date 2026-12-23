@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -62,7 +63,7 @@ final class PerceeFusion extends Percee {
     private static final int HORIZON = 0x1B0E30;
     private static final int ZENITH = 0x07040F;
 
-    private static final float DUREE = 14.1F;
+    private static final float DUREE = Transition.duree(13);
     private static final float FIN = DUREE - AURA;
     private static final float LIGNES = .3F;
     private static final float FLOTTAISON = 1;

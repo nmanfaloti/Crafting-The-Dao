@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -49,7 +50,7 @@ final class PerceeDaoCeleste extends Percee {
     private static final int ZENITH_NUIT = 0x1C1006;
     private static final int LUNE_PALE = 0xF4EFE2;
 
-    private static final float DUREE = 24.4F;
+    private static final float DUREE = Transition.duree(14);
     private static final float FIN = DUREE - AURA;
     private static final float CIEL = .1F;
     private static final float RUNES = .5F;
