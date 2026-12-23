@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.items.ore;
 
+import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationSettings;
@@ -32,6 +33,12 @@ public class SpiritCrystal extends Item {
             CultivationUtil.modifyQi(serverPlayer, GainQi.pourDuree(data, CultivationSettings.SPIRIT_CRYSTAL_TICKS));
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
                 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+            // Le Qi du cristal converge vers le dantian ; envoyé par le serveur, donc vu de tous.
+            double y = player.getY() + player.getBbHeight() * 0.55;
+            serverPlayer.serverLevel().sendParticles(CTDParticles.QI_ABSORB.get(), player.getX(), y, player.getZ(),
+                40, 0.05, 0.1, 0.05, 1.1);
+            serverPlayer.serverLevel().sendParticles(CTDParticles.QI_GLINT.get(), player.getX(), y, player.getZ(),
+                8, 0.35, 0.45, 0.35, 0.01);
         }
         player.getCooldowns().addCooldown(this, CultivationSettings.SPIRIT_CRYSTAL_COOLDOWN_TICKS);
         stack.consume(1, player);
