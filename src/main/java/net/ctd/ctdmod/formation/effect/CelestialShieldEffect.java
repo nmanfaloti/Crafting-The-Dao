@@ -15,8 +15,10 @@ import net.minecraft.util.ExtraCodecs;
  *
  * @param powers   what the shield does at each level
  * @param xpPerHit XP of the owner for each hit of a tribulation
+ * @param energyPerProjectile energy used by each projectile repelled, in ticks of normal use
  */
-public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPerHit) implements FormationEffect {
+public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPerHit, int energyPerProjectile)
+        implements FormationEffect {
     /**
      * @param absorption  share of the damage absorbed
      * @param breakChance chance to break after each hit
@@ -34,7 +36,9 @@ public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPer
 
     public static final MapCodec<CelestialShieldEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             FormationLevel.perLevelCodec(Power.CODEC).fieldOf("powers").forGetter(CelestialShieldEffect::powers),
-            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("xp_per_hit").forGetter(CelestialShieldEffect::xpPerHit)
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("xp_per_hit").forGetter(CelestialShieldEffect::xpPerHit),
+            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("energy_per_projectile", 0)
+                    .forGetter(CelestialShieldEffect::energyPerProjectile)
     ).apply(instance, CelestialShieldEffect::new));
 
     @Override

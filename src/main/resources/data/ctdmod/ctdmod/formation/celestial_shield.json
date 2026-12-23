@@ -19,7 +19,8 @@
         "qi_per_damage": 0.01
       }
     },
-    "xp_per_hit": 20
+    "xp_per_hit": 20,
+    "energy_per_projectile": 100
   },
   "max_radius": {
     "novice": 3,

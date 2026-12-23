@@ -27,6 +27,9 @@ public interface ActiveFormation {
     /** Gives XP to its owner, if they are online. */
     void teachOwner(int xp);
 
+    /** Uses energy, in ticks of normal use, on top of the normal use. Without enough, it stops. */
+    void useEnergy(int ticks);
+
     /** Shows that it took a hit. */
     void showHit();
 

@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.render.formation;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.blockentity.formation.FormationAnimation;
+import net.ctd.ctdmod.formation.DomeShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,10 +32,11 @@ final class FormationDisplay {
     /** Space taken by the circle and the dome. */
     static AABB bounds(BlockEntity center, FormationAnimation animation) {
         int radius = animation.radius();
-        boolean dome = animation.look().dome();
+        DomeShape dome = DomeShape.of(radius);
+        boolean hasDome = animation.look().dome();
         float circle = FormationCircles.of(animation.look()).reach(radius);
-        float reach = dome ? Math.max(circle, FormationDome.reach(radius)) : circle;
-        float height = dome ? FormationDome.height(radius) : CirclePainter.LIGHT_HEIGHT;
+        float reach = hasDome ? Math.max(circle, dome.reach()) : circle;
+        float height = hasDome ? dome.height() : CirclePainter.LIGHT_HEIGHT;
         return new AABB(center.getBlockPos()).inflate(reach, 0, reach).expandTowards(0, height, 0);
     }
 }

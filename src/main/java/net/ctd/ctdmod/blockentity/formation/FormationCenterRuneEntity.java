@@ -80,7 +80,7 @@ public class FormationCenterRuneEntity extends BlockEntity implements FormationH
     }
 
     @Override
-    public boolean useEnergy() {
+    public boolean useEnergy(int ticks) {
         return true;
     }
 

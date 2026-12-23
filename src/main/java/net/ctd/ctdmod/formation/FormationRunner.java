@@ -221,7 +221,7 @@ public final class FormationRunner implements ActiveFormation {
             return;
         }
         // Without a formation, its datapack was removed since the last save
-        if (formation == null || !host.useEnergy() || check && !canGoOn()) {
+        if (formation == null || !host.useEnergy(1) || check && !canGoOn()) {
             deactivate();
             return;
         }
@@ -321,6 +321,13 @@ public final class FormationRunner implements ActiveFormation {
         ServerPlayer player = onlineOwner();
         if (player != null) {
             FormationProgress.addXp(player, xp);
+        }
+    }
+
+    @Override
+    public void useEnergy(int ticks) {
+        if (!host.useEnergy(ticks)) {
+            deactivate();
         }
     }
 

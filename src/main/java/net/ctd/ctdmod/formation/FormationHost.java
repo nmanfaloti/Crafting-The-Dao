@@ -23,8 +23,8 @@ public interface FormationHost {
     /** Takes the energy needed to start. */
     void startEnergy();
 
-    /** Takes the energy of one tick. Returns whether there was enough. */
-    boolean useEnergy();
+    /** Takes the energy of this many ticks. Returns whether the formation can go on. */
+    boolean useEnergy(int ticks);
 
     /** How long the formation will last, as the end of a sentence. */
     Component duration();

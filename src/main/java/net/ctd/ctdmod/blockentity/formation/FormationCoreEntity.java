@@ -146,15 +146,16 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
     }
 
     @Override
-    public boolean useEnergy() {
+    public boolean useEnergy(int ticks) {
         if (isPermanent()) {
             return true;
         }
-        burnTime--;
+        int minutes = minutesOf(burnTime);
+        burnTime -= ticks;
         if (!feed()) {
             return false;
         }
-        if (burnTime % TICKS_PER_MINUTE == 0) {
+        if (minutesOf(burnTime) != minutes) {
             runner.sync(); // The tooltip shows the minutes left
         }
         return true;
@@ -165,18 +166,23 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
         return FormationFuel.isPermanent(inventory.fuel(), runner.ownerLevel());
     }
 
-    /** Starts a new fuel item if the last one is used up. Returns whether the formation has fuel. */
+    /** Starts new fuel items if the last one is used up. Returns whether the formation has fuel. */
     private boolean feed() {
-        if (burnTime <= 0) {
-            burnTime = inventory.consumeFuel();
+        while (burnTime <= 0 && FormationFuel.isFuel(inventory.fuel())) {
+            burnTime += inventory.consumeFuel();
         }
+        burnTime = Math.max(burnTime, 0);
         return burnTime > 0;
     }
 
     /** How long the formation can run with the fuel inside, rounded up. */
     private int minutesLeft() {
         ItemStack fuel = inventory.fuel();
-        return Mth.positiveCeilDiv(burnTime + fuel.getCount() * FormationFuel.durationOf(fuel), TICKS_PER_MINUTE);
+        return minutesOf(burnTime + fuel.getCount() * FormationFuel.durationOf(fuel));
+    }
+
+    private static int minutesOf(int ticks) {
+        return Mth.positiveCeilDiv(ticks, TICKS_PER_MINUTE);
     }
 
     @Override

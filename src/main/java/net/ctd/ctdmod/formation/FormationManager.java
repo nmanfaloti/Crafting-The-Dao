@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,9 +34,14 @@ public final class FormationManager {
         }
     }
 
+    /** The running formations of a dimension. */
+    public static Collection<ActiveFormation> in(Level level) {
+        return ACTIVE.getOrDefault(level.dimension(), Set.of());
+    }
+
     /** The running formations whose zone contains the position. */
     public static List<ActiveFormation> at(Level level, Vec3 position) {
-        return ACTIVE.getOrDefault(level.dimension(), Set.of()).stream()
+        return in(level).stream()
                 .filter(formation -> formation.shape().contains(position))
                 .toList();
     }

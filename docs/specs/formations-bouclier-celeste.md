@@ -3,6 +3,8 @@
 Validées le 2026-12-23. S'appuient sur [la base des formations](formations-base-et-accumulation-qi.md) et sur
 [les runes et la durée](formations-runes-et-duree.md) : construction, zones, carburant et propriétaire ne changent pas.
 
+La partie « Projectiles repoussés », avec sa consommation de cristal, a été validée ensuite, le même jour.
+
 ## 1. Objectif
 
 Une formation qui couvre sa zone d'un dôme et absorbe une partie des dégâts de foudre, pour survivre à la
@@ -45,6 +47,32 @@ Dégâts d'une Tribulation entière, avant armure (un joueur a 20 points de vie)
 - Rupture : une rune de coin s'efface, la formation s'éteint, le joueur touché reçoit un message.
 - Le bouclier tient jusqu'au châtiment final 53 fois sur 100 pour un Débutant, 74 fois sur 100 pour un Intermédiaire.
 
+### Projectiles repoussés
+
+- Un projectile qui arrive de dehors rebondit sur le dôme visible et repart vers l'extérieur, plus lentement.
+- Tout ce qui est sous le dôme est protégé : joueurs, animaux et blocs.
+- C'est le cas à tous les niveaux et pour tous les tireurs, même le propriétaire, tant que le bouclier est actif.
+- Sont repoussés : flèches, tridents, boules de feu, crânes de Wither, charges de vent, balles de Shulker, crachats de
+  lama, boules de neige, œufs et potions jetables.
+- Traversent : perles de l'Ender, yeux de l'Ender, fioles d'expérience, hameçons et feux d'artifice.
+- On peut tirer de l'intérieur vers l'extérieur.
+- Un projectile ne peut pas rompre le bouclier et ne donne ni Qi ni XP : un seul squelette suffirait sinon à le rompre,
+  ou à gagner de l'XP sans fin.
+- Avec des drapeaux, chaque projectile repoussé consume 5 s de cristal en plus du temps normal. Un cristal de meilleure
+  qualité dure plus longtemps, donc en repousse plus :
+
+| Qualité du cristal | Durée sans attaque | Projectiles pour l'épuiser d'un coup |
+|---|---|---|
+| Mortel | 10 min | 120 |
+| Terre | 20 min | 240 |
+| Ciel | 40 min | 480 |
+| Divin | 80 min | 960 |
+
+- Rien n'est consumé avec des runes, qui n'ont pas de cristal, ni avec une formation sans durée (Grand Maître et cristal
+  Divin).
+- À l'impact : le tintement des coups absorbés et une petite gerbe d'étincelles. L'onde du sommet reste réservée à la
+  foudre.
+
 ### Foudre changée en Qi
 
 - Chaque point de dégât absorbé donne au joueur touché 1 % de sa jauge de Qi maximale. Pour une Tribulation entière au
@@ -86,6 +114,15 @@ Recette : papier, paratonnerre et cristal spirituel.
 | Plus de cristal pendant l'épreuve | Le bouclier s'éteint, les coups suivants font tous leurs dégâts |
 | Déconnexion pendant l'épreuve | L'épreuve reprend à la connexion, et le bouclier protège s'il est encore actif |
 | Joueur en créatif | Aucun dégât, donc ni rupture, ni Qi, ni XP |
+| Flèche très rapide, qui franchit le dôme en un tick | Repoussée quand même |
+| Tireur à l'intérieur qui vise quelqu'un à l'intérieur | La flèche touche : elle n'a pas franchi le dôme |
+| Flèche tirée de l'intérieur, qui retombe sur le dôme | Repoussée |
+| Projectile en vol sous le dôme quand le bouclier s'active | Il continue |
+| Trident avec Loyauté | Repoussé, puis il revient à son lanceur |
+| Trident avec Canalisation | Repoussé, donc aucun éclair |
+| Flèche plantée dans un bloc | Ignorée |
+| Projectile qui rebondit plusieurs fois sur le dôme | Il ne consume du cristal qu'une fois |
+| Projectile qui épuise le cristal entamé | Repoussé ; le cristal suivant prend le relais, sinon le bouclier s'éteint |
 
 ## 3. Découpage
 
@@ -94,7 +131,12 @@ Recette : papier, paratonnerre et cristal spirituel.
 | `effect/CelestialShieldEffect` (nouveau) | Réglages par niveau : absorption, risque de rupture, Qi par point absorbé |
 | `effect/CelestialShieldHandler` (nouveau) | Applique l'effet quand un joueur reçoit un dégât de foudre |
 | `effect/FormationEffectTypes` | Enregistre l'effet |
+| `effect/ShieldProjectileHandler` (nouveau) | Repousse les projectiles qui franchissent le dôme, sur le serveur |
+| `formation/DomeShape` (nouveau) | Forme du dôme, partagée par le dessin et le rebond |
+| `mixin/ShulkerBulletAccessor` (nouveau) | Fait perdre sa cible à une balle de Shulker repoussée, sinon elle reviendrait |
+| Étiquette d'entités `ctdmod:repelled_by_shield` | Liste des projectiles repoussés |
 | `ActiveFormation`, `FormationRunner` | Ajout de la rupture et d'un gain d'XP au montant choisi |
+| `FormationRunner`, `FormationCoreEntity` | Ajout d'une consommation de cristal en plus du temps normal |
 | `FormationLook` (nouveau), `Formation` | Apparence d'une formation, lue dans son JSON : cercle, dôme, cercle avec drapeaux |
 | `blockentity/formation/FormationAnimation` (nouveau) | Ouverture du cercle et du dôme, onde, rupture ; commune au cœur et à la rune centrale |
 | `client/render/formation/FormationCircle` | Devient le contrat commun des cercles |
@@ -111,10 +153,14 @@ l'étiquette `minecraft:is_lightning`, que la Tribulation porte déjà.
 
 - Toutes les valeurs par niveau sont dans le JSON : on règle l'équilibre sans toucher au code.
 - Un nouveau cercle : une classe, une ligne dans `FormationCircles`, et son nom dans le JSON de la formation.
+- Le temps de cristal consumé par projectile est dans `celestial_shield.json`.
 - Une autre source de foudre est absorbée dès qu'elle porte l'étiquette.
+- Un projectile d'un autre mod, ou une future technique à distance : une ligne dans `ctdmod:repelled_by_shield`.
 
 ## 5. Hors périmètre
 
+- Les coups au corps à corps, les explosions et les attaques sans projectile (rayon du Gardien, cri du Warden).
+- Empêcher les joueurs ou les créatures d'entrer.
 - La Pilule de Protection Céleste (−30 %). Le Google Doc prévoit un cumul limité à 95 % : cette limite se codera avec la
   pilule.
 - Les dégâts et les effets visuels de la Tribulation, qui appartiennent à un autre membre de l'équipe.
@@ -130,3 +176,8 @@ l'étiquette `minecraft:is_lightning`, que la Tribulation porte déjà.
 6. Chaque ligne du tableau des cas limites est vérifiée.
 7. Les vérifications des autres formations passent toujours.
 8. Le dôme en jeu est conforme à la maquette, en 7×7 comme en 25×25.
+9. Chaque projectile de la liste est repoussé ou traverse comme prévu, à tous les niveaux.
+10. Des flèches tirées de tous les côtés et d'en haut, en 7×7 comme en 25×25, rebondissent sur le dôme visible.
+11. Bouclier éteint : aucun projectile n'est repoussé.
+12. Avec 200 projectiles en vol, le serveur ne ralentit pas.
+13. Chaque projectile repoussé consume 5 s de cristal, une seule fois, et rien avec des runes ou une formation sans durée.

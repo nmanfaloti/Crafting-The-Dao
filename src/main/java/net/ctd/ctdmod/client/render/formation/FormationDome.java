@@ -5,6 +5,7 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.blockentity.formation.FormationAnimation;
+import net.ctd.ctdmod.formation.DomeShape;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
@@ -20,10 +21,6 @@ final class FormationDome {
     private static final RenderType SEAL = CirclePainter.glow("dome_seal");
     private static final RenderType BREAKING = CirclePainter.glow("dome_breaking");
 
-    /** The dome stands this far outside the circle of the runes. */
-    private static final float OFFSET = 0.78f;
-    /** Height of the dome, compared to the radius of its base. */
-    private static final float HEIGHT_RATIO = 0.8f;
     private static final int SIDES = 48;
     private static final int RINGS = 20;
 
@@ -61,20 +58,12 @@ final class FormationDome {
     FormationDome(CirclePainter painter, FormationAnimation animation, Vector3f camera) {
         this.painter = painter;
         this.camera = camera;
-        this.base = reach(animation.radius());
-        this.height = height(animation.radius());
+        DomeShape shape = DomeShape.of(animation.radius());
+        this.base = shape.reach();
+        this.height = shape.height();
         this.edge = 1 - animation.dome(painter.partialTick());
         this.hit = animation.hit(painter.partialTick());
         this.shatter = animation.shatter(painter.partialTick());
-    }
-
-    /** How far the dome goes from the centre. */
-    static float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + OFFSET;
-    }
-
-    static float height(int radius) {
-        return reach(radius) * HEIGHT_RATIO;
     }
 
     void draw() {
