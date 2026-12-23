@@ -7,6 +7,7 @@ import java.util.Random;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Player;
+import org.joml.Vector3f;
 
 /**
  * Transition vers un royaume : une sous-classe par royaume, créée par {@link PerceeClient}.
@@ -74,6 +75,24 @@ abstract class Percee {
     /** Hauteur à laquelle le joueur est affiché au-dessus du sol ; sa position réelle ne change pas. */
     float elevation(float t) {
         return 0;
+    }
+
+    /**
+     * Déplacement horizontal du joueur affiché, dans le repère de la scène ; sa position réelle ne change pas.
+     * Doit valoir zéro au début et à la fin.
+     */
+    void deplacer(float t, Vector3f sortie) {
+        sortie.zero();
+    }
+
+    /** Point visé par la caméra, à l'horizontale, dans le repère de la scène : par défaut la position réelle du joueur. */
+    void viser(float t, Vector3f sortie) {
+        sortie.zero();
+    }
+
+    /** Faux pour cacher le joueur ; ses silhouettes restent traçables. */
+    boolean visible(float t) {
+        return true;
     }
 
     /**

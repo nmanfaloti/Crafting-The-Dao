@@ -12,12 +12,13 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * Corps du joueur pendant une transition : position de ses membres dans la scène, et silhouettes à son image.
- * Suit la pose, la rotation et l'élévation affichées.
+ * Suit la pose, la rotation, l'élévation et le déplacement affichés.
  */
 final class Corps {
 
@@ -61,8 +62,9 @@ final class Corps {
         m.leftPants.copyFrom(m.leftLeg);
     }
 
-    void placer(float lacet, float elevation) {
-        base.identity().translate(0, elevation, 0).rotateY((180 - lacet) * Mth.DEG_TO_RAD)
+    /** Place le corps dans le monde, décalé par rapport aux pieds réels du joueur. */
+    void placer(float lacet, Vec3 decalage) {
+        base.identity().translate((float) decalage.x, (float) decalage.y, (float) decalage.z).rotateY((180 - lacet) * Mth.DEG_TO_RAD)
             .scale(-.9375F, -.9375F, .9375F).translate(0, -1.501F, 0);
     }
 

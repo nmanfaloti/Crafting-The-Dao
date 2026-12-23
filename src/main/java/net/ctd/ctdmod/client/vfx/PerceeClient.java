@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Vector3f;
 
 /**
  * Transitions de royaume en cours côté client : rendu, sons, pose du joueur et plan cinématique.
@@ -158,16 +160,39 @@ public final class PerceeClient {
         Corps corps = e.percee.corps;
         corps.repos();
         corps.modele.setupAnim(joueur, 0, 0, joueur.tickCount + partiel, tete, joueur.getViewXRot(partiel));
-        corps.placer(lacet, e.percee.elevation(e.temps(partiel)));
+        corps.placer(lacet, decalage(e, e.temps(partiel)));
     }
 
-    /** Le joueur s'élève visuellement ; sa position réelle ne change pas. */
+    /** Écart, dans le monde, entre le joueur affiché et sa position réelle. */
+    private static Vec3 decalage(EnCours e, float t) {
+        Vector3f v = new Vector3f();
+        e.percee.deplacer(t, v);
+        return e.percee.d.monde(Vec3.ZERO, v.x, v.y, e.percee.elevation(t));
+    }
+
+    /** Vrai si l'ombre du joueur, dessinée à sa position réelle, ne serait pas sous ses pieds. */
+    public static boolean sansOmbre(Entity entite) {
+        EnCours e = de(entite);
+        if (e == null) {
+            return false;
+        }
+        float t = e.temps(partiel());
+        return !e.percee.visible(t) || decalage(e, t).horizontalDistanceSqr() > .01;
+    }
+
+    /** Le joueur est affiché ailleurs, ou caché ; sa position réelle ne change pas. Annulé, le rendu n'émet pas l'événement Post. */
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         EnCours e = de(event.getEntity());
         if (e != null) {
+            float t = e.temps(event.getPartialTick());
+            if (!e.percee.visible(t)) {
+                event.setCanceled(true);
+                return;
+            }
+            Vec3 v = decalage(e, t);
             event.getPoseStack().pushPose();
-            event.getPoseStack().translate(0, e.percee.elevation(e.temps(event.getPartialTick())), 0);
+            event.getPoseStack().translate(v.x, v.y, v.z);
         }
     }
 
@@ -183,8 +208,11 @@ public final class PerceeClient {
         EnCours e = cinematique();
         if (e != null) {
             float partiel = (float) event.getCamera().getPartialTickTime();
-            Percee.Cadre cadre = e.percee.cadre(e.temps(partiel));
-            event.getCamera().setPosition(e.percee.joueur.getPosition(partiel).add(0, cadre.hauteur(), 0));
+            float t = e.temps(partiel);
+            Percee.Cadre cadre = e.percee.cadre(t);
+            Vector3f vise = new Vector3f();
+            e.percee.viser(t, vise);
+            event.getCamera().setPosition(e.percee.d.monde(e.percee.joueur.getPosition(partiel), vise.x, vise.y, cadre.hauteur()));
             event.setDistance(cadre.distance());
         }
     }
