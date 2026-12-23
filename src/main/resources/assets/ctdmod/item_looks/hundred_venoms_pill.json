@@ -1,12 +1,57 @@
 {
-  "mesh": "ctdmod:pill/hundred_venoms",
-  "glow": 1.0,
   "layers": [
-    {"effect": "glow", "size": 0.44, "front": -0.05, "strength": 0.6},
-    {"effect": "rays", "size": 0.52, "front": -0.10, "color": "#3CFF2E", "strength": 0.8},
-    {"effect": "swirl", "size": 0.42, "front": -0.06, "color": "#5CFF3A", "strength": 0.8, "min_grade": 2},
-    {"effect": "sparks", "size": 0.46, "front": 0.25, "color": "#A8FF6A", "strength": 0.85, "min_grade": 2},
-    {"effect": "threads", "size": 0.42, "front": 0.24, "color": "#8CFF3C", "strength": 0.75, "min_grade": 3},
-    {"effect": "rays", "size": 0.55, "front": -0.14, "strength": 1.0, "min_grade": 4}
+    {
+      "effect": "mist",
+      "size": 0.52,
+      "front": -0.08,
+      "color": "#1E6B1A",
+      "strength": 0.9
+    },
+    {
+      "effect": "glow",
+      "size": 0.46,
+      "front": -0.05,
+      "color": "#58E02A",
+      "strength": 0.9
+    },
+    {
+      "effect": "swirl",
+      "size": 0.46,
+      "front": -0.04,
+      "strength": 0.8,
+      "min_grade": 2
+    },
+    {
+      "effect": "rays",
+      "size": 0.52,
+      "front": -0.06,
+      "color": "#8CFF3A",
+      "strength": 0.8,
+      "min_grade": 4
+    },
+    {
+      "effect": "venom",
+      "size": 0.225,
+      "front": 0,
+      "color": "#5CE62E",
+      "strength": 1.0
+    },
+    {
+      "effect": "mist",
+      "size": 0.4,
+      "front": 0.23,
+      "color": "#3C9A28",
+      "strength": 0.45,
+      "min_grade": 3,
+      "y": -0.1
+    },
+    {
+      "effect": "sparks",
+      "size": 0.44,
+      "front": 0.24,
+      "color": "#B8FF5A",
+      "strength": 1.0,
+      "min_grade": 2
+    }
   ]
 }

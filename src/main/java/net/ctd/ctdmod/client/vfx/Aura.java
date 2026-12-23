@@ -38,17 +38,37 @@ public final class Aura {
         /** Sparks floating up and dying. */
         SPARKS,
         /** A ball of fire (to put inside glass). */
-        FIREBALL,
+        FIREBALL(true),
         /** The sheen of a glass ball. */
-        GLASS,
+        GLASS(true),
         /** A ball holding a starry night and its galaxy, like the sphere of the seventh breakthrough. */
-        COSMOS;
+        COSMOS(true),
+        /** A ball of molten gold that beats like a heart. */
+        NECTAR(true),
+        /** A ball where Qi whirls down into a pearl. */
+        WHIRLPOOL(true),
+        /** A ball of clear water with a white lotus breathing in it. */
+        LOTUS(true),
+        /** A ball of boiling poison with serpents swimming in it. */
+        VENOM(true),
+        /** A captive storm; a dragon of light is coiled round it. The ball takes 0.60 of the square. */
+        DRAGON(true);
+
+        private final boolean inside;
+
+        Effect() {
+            this(false);
+        }
+
+        Effect(boolean inside) {
+            this.inside = inside;
+        }
 
         public static final Codec<Effect> CODEC = StringRepresentable.fromEnum(Effect::values);
 
         /** Whether it fills the item (and so keeps its size) instead of surrounding it. */
         public boolean isInside() {
-            return this == FIREBALL || this == GLASS || this == COSMOS;
+            return inside;
         }
 
         @Override

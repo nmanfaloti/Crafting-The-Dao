@@ -1,5 +1,9 @@
 # Modéliser une pilule (consignes communes)
 
+> La plupart des pilules sont des boules faites par le shader `aura` (effets `cosmos`, `nectar`, `whirlpool`, `lotus`, `venom`,
+> `dragon`), sans maillage : c'est le style préféré. Ce qui suit ne sert que pour une pilule qui a un vrai volume
+> (Récupération de Qi, monture de la Percée).
+
 Vraie 3D lisse, faite par script dans Blender, **aucun style voxel / cubique / Minecraft**. Niveau visé : les pilules
 des séries d'animation xianxia (matière précieuse, gravures en relief, lumière intérieure). Modèles originaux, inspirés de
 l'ambiance des références, pas des copies.

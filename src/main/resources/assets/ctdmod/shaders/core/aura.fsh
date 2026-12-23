@@ -28,6 +28,222 @@ float hash(float n) {
     return fract(sin(n * 91.7 + seed * 13.1) * 43758.5);
 }
 
+// ---- inside the balls
+
+// Noise in a volume, from two slices of the texture.
+float cloud(vec3 v) {
+    float n = grain(v.xy * 0.115 + v.z * 0.063).r + grain(v.yz * 0.108 + v.x * 0.070 + 0.4).r;
+    return clamp((n - 1.0) * 1.7 + 0.5, 0.0, 1.0);
+}
+
+// Point of the shell of radius s seen through p, turned round the vertical by a.
+vec3 shell(vec2 p, float s, float a) {
+    vec3 v = vec3(p, sqrt(max(s * s - dot(p, p), 0.0)));
+    v.xz = turn(a) * v.xz;
+    return v;
+}
+
+// Rim and reflections of a glassy ball.
+vec3 sheen(vec2 p, float r, vec3 tone) {
+    float key = smoothstep(0.26, 0.0, length((p - vec2(-0.42, 0.58)) * turn(-0.65) * vec2(1.0, 2.6)));
+    float low = smoothstep(0.09, 0.0, abs(r - 0.87)) * smoothstep(0.3, 1.0, dot(p, vec2(0.64, -0.77)) / max(r, 1e-3));
+    return tone * (pow(r, 5.0) * 0.85 + smoothstep(0.91, 0.97, r) * 0.45) + vec3(key * 0.75) + tone * low * 0.5;
+}
+
+// How deep p is in a tapering stroke from a to b; negative outside.
+float stroke(vec2 p, vec2 a, vec2 b, float ra, float rb) {
+    vec2 ab = b - a;
+    float k = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
+    return mix(ra, rb, k) - length(p - a - ab * k);
+}
+
+// Place on its winding path of a point of a serpent, k = 0 at the head.
+vec3 path(float phase, float reach, float wave, float slope) {
+    vec3 v = vec3(cos(phase), wave * (0.55 * sin(phase * 1.5 + 0.6) + 0.45 * sin(phase * 4.0)), sin(phase));
+    v.xy = turn(slope) * v.xy;
+    return normalize(v) * reach;
+}
+
+// Body of a serpent. Returns (depth in the body, position along it 0-1, z, side -1 to 1); x <= 0 when missed.
+// front: 1 = only what is nearer than the ball's middle, -1 = only what is behind.
+vec4 serpent(vec2 p, float head, float reach, float wave, float slope, float len, float thick, float front) {
+    vec4 best = vec4(-1.0, 0.0, -9.0, 0.0);
+    vec3 a = path(head, reach, wave, slope);
+    for (int i = 1; i <= 40; i++) {
+        float k = float(i) / 40.0;
+        vec3 b = path(head - k * len, reach, wave, slope);
+        float z = (a.z + b.z) * 0.5;
+        if (z * front >= 0.0) {
+            float girth = thick * (0.72 + 0.5 * smoothstep(0.0, 0.25, k)) * pow(1.0 - k, 0.55) * (1.0 + 0.22 * z);
+            vec2 ab = b.xy - a.xy;
+            float m = clamp(dot(p - a.xy, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
+            vec2 off = p - a.xy - ab * m;
+            float deep = 1.0 - length(off) / max(girth, 1e-4);
+            if (deep > best.x) {
+                float side = sign(ab.x * off.y - ab.y * off.x) * (1.0 - deep);
+                best = vec4(deep, k - (1.0 - m) / 40.0, z, side);
+            }
+        }
+        a = b;
+    }
+    return best;
+}
+
+const vec3 DEEP_GOLD = vec3(0.40, 0.12, 0.02);
+const vec3 GOLD = vec3(1.0, 0.64, 0.14);
+const vec3 PALE_GOLD = vec3(1.0, 0.95, 0.70);
+
+// Draws colour over what is there.
+void over(inout vec3 light, inout float cover, vec3 colour, float amount) {
+    light = mix(light, colour, amount);
+    cover = mix(cover, 1.0, amount);
+}
+
+// Height of a bolt of lightning along x.
+float bolt(float x, float beat) {
+    return (grain(vec2(x * 0.10, hash(beat))).r - 0.5) * 1.6 + (grain(vec2(x * 0.42, hash(beat + 3.0))).r - 0.5) * 0.35;
+}
+
+vec3 gilded(float lit) {
+    return mix(mix(DEEP_GOLD, GOLD, smoothstep(0.05, 0.60, lit)), PALE_GOLD, smoothstep(0.62, 1.0, lit));
+}
+
+// The dragon of light: coiled round the ball, in profile, chasing its pearl. The whole coil turns.
+const float COIL = 0.76;
+
+float coil(float k, float t) {
+    return COIL + 0.045 * sin(k * 15.0 - t * 2.4) * smoothstep(0.0, 0.15, k);
+}
+
+void claw(vec2 p, float at, float back, float t, inout vec3 light, inout float cover) {
+    vec2 out_ = vec2(cos(-at), sin(-at));
+    vec2 along = vec2(out_.y, -out_.x);                          // towards the tail
+    vec2 hip = out_ * (COIL + 0.02 * back);
+    float step_ = 0.03 * sin(t * 3.0 + at * 4.0);
+    vec2 knee = hip + out_ * 0.10 * back - along * (0.07 + step_);
+    vec2 foot = knee + out_ * 0.055 * back + along * -0.085;
+    float limb = max(stroke(p, hip, knee, 0.050, 0.030), stroke(p, knee, foot, 0.030, 0.020));
+    for (int i = -1; i <= 1; i++) {
+        vec2 toe = foot - along * 0.055 + out_ * (float(i) * 0.034 + 0.01 * back);
+        limb = max(limb, stroke(p, foot, toe, 0.014, 0.003));
+    }
+    over(light, cover, vec3(0.14, 0.04, 0.01), smoothstep(-0.014, -0.004, limb));
+    over(light, cover, gilded(0.28 + limb * 20.0), smoothstep(0.0, 0.010, limb));
+}
+
+void dragon(vec2 p, float t, inout vec3 light, inout float cover) {
+    const float LENGTH = 5.0;
+    p = turn(-t * 0.55) * p;                                     // the head stays at angle 0, going up
+    float r = length(p);
+    float pixel = fwidth(p.x) + fwidth(p.y);
+    claw(p, 1.05, 1.0, t, light, cover);
+    claw(p, 1.35, -1.0, t, light, cover);
+    claw(p, 2.95, 1.0, t, light, cover);
+    claw(p, 3.25, -1.0, t, light, cover);
+
+    float k = mod(-atan(p.y, p.x), 6.28318) / LENGTH;            // 0 at the neck, 1 at the tip of the tail
+    if (k < 1.0) {
+        float girth = 0.088 * mix(0.78, 1.0, smoothstep(0.0, 0.22, k)) * pow(1.0 - k, 0.55);
+        float side = (r - coil(k, t)) / max(girth, 1e-4);        // 1 = back (outside), -1 = belly
+        float saw = fract(k * 34.0);
+        float crest = 1.0 + 0.62 * pow(1.0 - saw, 1.4) * smoothstep(0.0, 0.10, saw);
+        float px = min(pixel / max(girth, 1e-4), 0.6);
+        float fin = smoothstep(crest + px, crest - px, side) * step(0.0, side);
+        over(light, cover, mix(vec3(0.85, 0.22, 0.03), PALE_GOLD, smoothstep(1.0, 1.55, side)), fin * smoothstep(1.0, 0.94, k));
+        float body = smoothstep(1.0 + px, 1.0 - px, abs(side));
+        if (body > 0.0) {
+            vec2 out_ = p / r;
+            vec3 n = vec3(out_ * side, sqrt(max(1.0 - side * side, 0.0)));
+            vec2 c = vec2(k * 62.0, side * 2.6);                 // overlapping scales
+            c.x += 0.5 * mod(floor(c.y), 2.0);
+            vec2 f = vec2(fract(c.x), fract(c.y) - 0.5);
+            float plate = length(vec2(f.x - 0.15, f.y * 1.1));
+            float scale = mix(1.0, 0.55, smoothstep(0.52, 0.80, plate)) + 0.18 * smoothstep(0.55, 0.10, plate);
+            float bands = mix(0.72, 1.0, smoothstep(0.0, 0.25, fract(k * 48.0)));
+            float belly = smoothstep(-0.30, -0.42, side);
+            vec3 toLight = normalize(vec3(turn(-t * 0.55) * vec2(-0.45, 0.65), 0.75));
+            float lit = max(dot(n, toLight), 0.0);
+            vec3 skin = gilded(lit * scale * 1.05 + 0.04);
+            skin = mix(skin, mix(vec3(0.62, 0.30, 0.08), PALE_GOLD, lit * 0.6 + 0.45) * bands, belly);
+            skin = mix(vec3(0.14, 0.04, 0.01), skin, smoothstep(1.0, 0.86, abs(side)));
+            over(light, cover, skin, body);
+        }
+    }
+    vec2 tip = vec2(cos(-LENGTH), sin(-LENGTH));                 // flaming tail
+    vec2 away = vec2(tip.y, -tip.x);
+    for (int i = -1; i <= 1; i++) {
+        vec2 end = tip * (COIL + float(i) * 0.085) + away * (0.19 - 0.05 * abs(float(i))) + tip * 0.02 * sin(t * 4.0 + float(i));
+        float tuft = stroke(p, tip * COIL - away * 0.06, end, 0.030, 0.0);
+        over(light, cover, mix(vec3(0.95, 0.28, 0.04), PALE_GOLD, smoothstep(0.0, 0.024, tuft)), smoothstep(0.0, 0.010, tuft));
+    }
+
+    // head frame: snout to +x (the way it swims), brow to +y (outside)
+    vec2 q = turn(-0.16) * vec2(p.y + 0.02, p.x - COIL) / 0.245;
+    if (abs(q.x) < 2.4 && abs(q.y) < 1.6) {
+        float jaw = 0.13 + 0.05 * sin(t * 2.1);
+        for (int i = 0; i < 7; i++) {                            // mane, blown back
+            float j = float(i);
+            float sway = 0.10 * sin(t * 3.2 + j * 1.1);
+            vec2 root = vec2(0.02 - 0.05 * j, 0.42 - 0.14 * j);
+            vec2 mid = root + vec2(-0.42, 0.24 - 0.09 * j + sway * 0.4);
+            vec2 end = mid + vec2(-0.44, 0.02 + 0.16 * (1.0 - j / 3.0) + sway);
+            float lock_ = max(stroke(q, root, mid, 0.13, 0.095), stroke(q, mid, end, 0.095, 0.0));
+            over(light, cover, vec3(0.30, 0.05, 0.01), smoothstep(-0.035, -0.005, lock_));
+            over(light, cover, mix(vec3(0.95, 0.30, 0.04), PALE_GOLD, smoothstep(0.0, 0.10, lock_)), smoothstep(0.0, 0.03, lock_));
+        }
+        float skull = max(stroke(q, vec2(-0.16, 0.02), vec2(0.20, 0.10), 0.36, 0.28), stroke(q, vec2(0.16, 0.12), vec2(0.72, 0.06), 0.24, 0.15));
+        float nose = max(stroke(q, vec2(0.74, 0.12), vec2(0.86, 0.16), 0.12, 0.085), stroke(q, vec2(0.82, 0.05), vec2(0.86, -0.04), 0.075, 0.04));
+        skull = max(skull, nose);
+        float under = max(stroke(q, vec2(-0.06, -0.18), vec2(0.42, -0.28 - jaw * 0.7), 0.16, 0.095),
+                          stroke(q, vec2(0.42, -0.28 - jaw * 0.7), vec2(0.66, -0.22 - jaw), 0.095, 0.055));
+        float throat = stroke(q, vec2(0.10, -0.08), vec2(0.55, -0.14 - jaw * 0.4), 0.16, 0.06);
+        float beard = max(stroke(q, vec2(0.36, -0.36 - jaw * 0.6), vec2(0.10, -0.74), 0.080, 0.0), stroke(q, vec2(0.14, -0.30), vec2(-0.18, -0.62), 0.085, 0.0));
+        float horn = max(stroke(q, vec2(0.00, 0.34), vec2(-0.30, 0.68), 0.085, 0.062), stroke(q, vec2(-0.30, 0.68), vec2(-0.84, 0.78), 0.062, 0.0));
+        horn = max(horn, stroke(q, vec2(-0.26, 0.64), vec2(-0.40, 0.98), 0.045, 0.0));
+        float ear = stroke(q, vec2(-0.14, 0.20), vec2(-0.52, 0.38), 0.10, 0.0);
+        float aa = 0.03;
+        over(light, cover, vec3(0.12, 0.03, 0.01), smoothstep(-0.05, -0.02, max(max(skull, under), max(max(horn, beard), ear))));
+        over(light, cover, mix(vec3(0.60, 0.55, 0.50), vec3(1.0, 0.97, 0.88), smoothstep(0.0, 0.05, horn)), smoothstep(0.0, aa, horn));
+        over(light, cover, mix(vec3(0.90, 0.30, 0.05), PALE_GOLD, smoothstep(0.0, 0.07, beard)), smoothstep(0.0, aa, beard));
+        over(light, cover, mix(vec3(0.50, 0.03, 0.02), vec3(1.0, 0.45, 0.10), smoothstep(0.02, 0.14, throat)), smoothstep(0.0, aa, throat));
+        over(light, cover, gilded(under * 7.0), smoothstep(0.0, aa, under));
+        for (int i = 0; i < 4; i++) {                            // teeth
+            float x = 0.38 + 0.13 * float(i);
+            float fang = max(stroke(q, vec2(x, -0.05), vec2(x + 0.02, -0.17 - (i == 3 ? 0.07 : 0.0)), 0.035, 0.0),
+                             stroke(q, vec2(x - 0.08, -0.22 - jaw * (0.6 + 0.12 * float(i))), vec2(x - 0.06, -0.10 - jaw * (0.6 + 0.12 * float(i))), 0.030, 0.0));
+            over(light, cover, vec3(1.0, 0.98, 0.90), smoothstep(0.0, 0.015, fang));
+        }
+        over(light, cover, gilded(skull * 2.4 + q.y * 0.55 + 0.24), smoothstep(0.0, aa, skull));
+        over(light, cover, gilded(ear * 9.0), smoothstep(0.0, aa, ear));
+        float cheek = abs(length(q - vec2(-0.10, -0.02)) - 0.20);
+        over(light, cover, DEEP_GOLD * 1.4, smoothstep(0.030, 0.008, cheek) * 0.6 * step(0.05, skull) * step(q.x, 0.05));
+        float eye = length((q - vec2(0.24, 0.13)) * vec2(0.75, 1.15));
+        over(light, cover, vec3(0.12, 0.03, 0.01), smoothstep(0.115, 0.095, eye));
+        over(light, cover, vec3(0.70, 0.95, 1.0) * 1.15, smoothstep(0.085, 0.060, eye));
+        over(light, cover, vec3(0.02, 0.06, 0.20), smoothstep(0.030, 0.015, abs(q.x - 0.25)) * smoothstep(0.075, 0.055, eye));
+        float brow = stroke(q, vec2(0.02, 0.30), vec2(0.40, 0.20), 0.075, 0.030);
+        over(light, cover, mix(vec3(0.85, 0.28, 0.04), PALE_GOLD, smoothstep(0.0, 0.06, brow)), smoothstep(0.0, aa, brow));
+        over(light, cover, vec3(0.12, 0.03, 0.01), smoothstep(0.050, 0.030, length((q - vec2(0.84, 0.17)) * vec2(0.8, 1.2))));
+        float bend = 0.10 * sin(t * 2.6);
+        float whisker = max(stroke(q, vec2(0.80, 0.06), vec2(1.02, 0.42 + bend), 0.034, 0.026), stroke(q, vec2(1.02, 0.42 + bend), vec2(0.72, 0.86 + bend * 1.5), 0.026, 0.0));
+        over(light, cover, PALE_GOLD, smoothstep(0.0, 0.02, whisker));
+    }
+    vec2 pearl = p - COIL * vec2(cos(0.62), sin(0.62)) * (1.0 + 0.03 * sin(t * 3.0));   // the pearl it chases
+    float d = length(pearl);
+    float glow = smoothstep(0.20, 0.0, d);
+    light += vec3(0.55, 0.80, 1.0) * glow * glow * 0.9;
+    cover = max(cover, glow * 0.4);
+    over(light, cover, mix(vec3(0.62, 0.82, 1.0), vec3(1.0), smoothstep(0.05, 0.0, length(pearl - vec2(-0.012, 0.014)))), smoothstep(0.056, 0.046, d));
+}
+
+// A lotus petal from root towards angle a; returns (inside, how far along).
+vec2 petal(vec2 p, vec2 root, float a, float len, float wide) {
+    vec2 d = turn(a) * (p - root);
+    float k = d.y / len;
+    float w = wide * pow(max(sin(3.1416 * pow(clamp(k, 0.0, 1.0), 0.72)), 0.0), 0.8);
+    return vec2(smoothstep(0.0, 0.022, w - abs(d.x)) * step(0.0, k) * step(k, 1.0), k + abs(d.x) / wide * 0.12);
+}
+
 void main() {
     float effect = floor(coords.x / 4.0);
     seed = floor(coords.y / 4.0);
@@ -129,7 +345,7 @@ void main() {
         float bounce = smoothstep(0.10, 0.0, abs(r - 0.84)) * smoothstep(0.35, 0.95, dot(d, normalize(vec2(0.6, -0.7))));
         light = (tint.rgb * rim * 0.9 + vec3(key * 0.95) + hot * bounce * 0.45) * inside;
         cover = rim * 0.35 * inside;
-    } else {                                             // COSMOS
+    } else if (effect < 9.5) {                           // COSMOS
         float inside = smoothstep(1.0, 0.975, r);
         vec2 q = p * (0.80 + 0.45 * r * r);              // the night seems to go deep behind the disc
         float n = grain(turn(t * 0.03) * q * 0.30).r;
@@ -160,6 +376,139 @@ void main() {
         float line = smoothstep(0.90, 0.955, r);
         light = (night + tint.rgb * rim * rim * 0.75 + hot * line * 0.75 + vec3(key * 0.5)) * inside;
         cover = inside;
+    } else if (effect < 10.5) {                          // NECTAR
+        float inside = smoothstep(1.0, 0.975, r);
+        float beat = pow(0.5 + 0.5 * sin(t * 2.4), 6.0) + 0.55 * pow(0.5 + 0.5 * sin(t * 2.4 - 0.9), 10.0);
+        vec3 melt = mix(vec3(0.30, 0.02, 0.02), vec3(0.72, 0.13, 0.03), 1.0 - r * r);
+        for (int i = 0; i < 3; i++) {                    // golden streams at three depths
+            float k = float(i);
+            float s = 1.0 - 0.24 * k;
+            if (r < s) {
+                vec3 v = shell(p, s, t * (0.16 + 0.07 * k) + k * 1.9) * (1.0 + 0.35 * k);
+                float bend = cloud(v * 0.8 + vec3(0.0, -t * 0.05, k));
+                float n = cloud(v * 1.15 + bend * 0.9 + vec3(t * 0.02, 0.0, k * 2.0));
+                float stream = veins(n, 2.6);
+                float fade = smoothstep(s, s * 0.72, r);
+                melt += (vec3(1.0, 0.42, 0.06) * smoothstep(0.35, 0.85, bend) * 0.42 + vec3(1.0, 0.74, 0.22) * stream * 0.62
+                       + vec3(1.0, 0.95, 0.70) * pow(stream, 5.0) * 0.55) * fade * (1.0 - 0.2 * k);
+            }
+        }
+        melt += vec3(1.0, 0.70, 0.30) * exp(-r * r * (9.0 - 3.5 * beat)) * (0.55 + 0.65 * beat);
+        melt += vec3(1.0, 0.55, 0.20) * smoothstep(0.05, 0.0, abs(r - fract(t * 0.382) * 1.1)) * (1.0 - r) * 0.35;
+        light = (melt + sheen(p, r, mix(tint.rgb, vec3(1.0, 0.85, 0.5), 0.4))) * inside;
+        cover = inside;
+    } else if (effect < 11.5) {                          // WHIRLPOOL
+        float inside = smoothstep(1.0, 0.975, r);
+        vec2 e = p - vec2(0.0, 0.03);
+        e.y *= 1.12;
+        float a = length(e);
+        vec2 q = turn(t * 0.9 + 2.3 / (a + 0.22)) * e;
+        float n = grain(q * 0.33 + 0.13).r;
+        float fine = grain(turn(0.8) * q * 0.62 + vec2(t * 0.02, 0.0)).b;
+        float streams = smoothstep(0.38, 0.80, n * 0.75 + fine * 0.35);
+        float threads = veins(n, 4.0);
+        vec3 water = mix(vec3(0.0, 0.05, 0.14), vec3(0.01, 0.26, 0.40), smoothstep(1.0, 0.1, a));
+        water += tint.rgb * streams * 0.72 + vec3(0.75, 1.0, 1.0) * threads * threads * 0.55;
+        float ripple = pow(0.5 + 0.5 * sin(a * 30.0 + t * 3.2 + (n - 0.5) * 9.0), 10.0);
+        water += vec3(1.0, 0.86, 0.50) * ripple * smoothstep(0.10, 0.30, a) * smoothstep(0.98, 0.70, a) * 0.60;
+        water *= mix(0.45, 1.0, smoothstep(0.16, 0.34, a));       // the funnel
+        float pearl = smoothstep(0.155, 0.135, a);
+        vec3 nacre = mix(vec3(0.55, 0.90, 0.95), vec3(1.0, 0.97, 0.86), smoothstep(0.10, -0.10, dot(e, vec2(0.6, -0.8))));
+        water = mix(water, nacre, pearl) + vec3(0.65, 1.0, 1.0) * exp(-a * a * 26.0) * (0.55 + 0.15 * sin(t * 2.0));
+        light = (water + sheen(p, r, tint.rgb)) * inside;
+        cover = inside;
+    } else if (effect < 12.5) {                          // LOTUS
+        float inside = smoothstep(1.0, 0.975, r);
+        vec3 v = shell(p, 1.0, t * 0.10);
+        float haze = cloud(v * 0.9 + vec3(0.0, -t * 0.03, 0.0));
+        vec3 pool = mix(vec3(0.02, 0.20, 0.20), vec3(0.16, 0.52, 0.44), smoothstep(-0.9, 0.7, p.y + haze * 0.5));
+        pool += vec3(0.55, 0.95, 0.80) * smoothstep(0.5, 0.95, haze) * 0.30;
+        float shafts = smoothstep(0.50, 0.85, grain(vec2(p.x * 0.35 + p.y * 0.10 + t * 0.012, 0.2)).r) * smoothstep(-0.5, 0.9, p.y);
+        pool += vec3(0.80, 1.0, 0.85) * shafts * 0.28;
+        vec2 w = vec2(p.x, (p.y + 0.40) * 3.4);                   // rings on the water
+        float rings = pow(0.5 + 0.5 * sin(length(w) * 22.0 - t * 2.6), 8.0) * smoothstep(1.0, 0.25, length(w)) * smoothstep(-0.18, -0.34, p.y);
+        pool += vec3(0.85, 1.0, 0.92) * rings * 0.55;
+        pool += vec3(1.0, 0.93, 0.70) * exp(-dot(p - vec2(0.0, -0.05), p - vec2(0.0, -0.05)) * 5.0) * 0.55;
+        vec2 root = vec2(0.0, -0.40);
+        float open = 1.0 + 0.07 * sin(t * 1.1);
+        for (int i = 0; i < 13; i++) {                            // back petals first
+            float k = float(i);
+            float row = i < 5 ? 0.0 : i < 9 ? 1.0 : 2.0;
+            float at = i < 5 ? (k - 2.0) * 0.50 : i < 9 ? (k - 6.5) * 0.62 : (k - 10.5) * 0.78;
+            float len = row < 0.5 ? 0.82 : row < 1.5 ? 0.68 : 0.46;
+            vec2 leaf = petal(p, root, at * open, len * (1.0 - 0.10 * abs(at)), 0.145 + 0.018 * row);
+            vec3 tone = mix(vec3(0.97, 0.98, 0.90), vec3(1.0, 0.70, 0.80), smoothstep(0.45, 1.05, leaf.y));
+            tone = mix(vec3(0.60, 0.86, 0.66), tone, smoothstep(0.0, 0.35, leaf.y)) * (0.66 + 0.17 * row);
+            pool = mix(pool, tone, leaf.x * 0.96);
+        }
+        pool += vec3(1.0, 0.84, 0.35) * exp(-dot(p + vec2(0.0, 0.22), p + vec2(0.0, 0.22)) * 42.0) * 0.8;
+        light = (pool + sheen(p, r, mix(tint.rgb, vec3(1.0), 0.2))) * inside;
+        cover = inside;
+    } else if (effect < 13.5) {                          // VENOM
+        float inside = smoothstep(1.0, 0.975, r);
+        vec3 v = shell(p, 1.0, t * 0.14);
+        float bend = cloud(v * 0.9 + vec3(0.0, -t * 0.10, 0.0));
+        float n = cloud(v * 1.3 + bend + vec3(0.0, -t * 0.06, 1.7));
+        vec3 brew = mix(vec3(0.005, 0.035, 0.012), vec3(0.03, 0.20, 0.05), bend);
+        brew += tint.rgb * smoothstep(0.55, 0.95, n) * 0.50 + vec3(0.75, 1.0, 0.20) * veins(n, 3.0) * 0.40;
+        brew += vec3(0.25, 0.02, 0.30) * smoothstep(0.60, 0.20, n) * 0.35;                  // purple dregs
+        for (int j = 0; j < 3; j++) {
+            float k = float(j);
+            vec4 b = serpent(p, t * (0.75 - 0.12 * k) * (j == 1 ? -1.0 : 1.0) + k * 2.2, 0.70 - 0.13 * k, 0.90, 0.5 + 1.2 * k,
+                             (j == 1 ? -1.0 : 1.0) * 2.5, 0.105, 1.0);
+            if (b.x > 0.0) {
+                float back = mix(0.55, 1.0, smoothstep(0.1, 0.5, fract(b.y * 24.0 + abs(b.w) * 0.8)));
+                vec3 skin = mix(vec3(0.02, 0.12, 0.02), vec3(0.66, 1.0, 0.20), smoothstep(0.0, 0.9, b.x) * back);
+                brew = mix(brew, skin, smoothstep(0.0, 0.22, b.x) * 0.95);
+            }
+            float way = j == 1 ? -1.0 : 1.0;                      // its head
+            float at = t * (0.75 - 0.12 * k) * way + k * 2.2;
+            vec3 h = path(at, 0.70 - 0.13 * k, 0.90, 0.5 + 1.2 * k);
+            if (h.z > 0.0) {
+                vec2 f = normalize(path(at + 0.08 * way, 0.70 - 0.13 * k, 0.90, 0.5 + 1.2 * k).xy - h.xy + 1e-4);
+                vec2 q = vec2(dot(p - h.xy, f), dot(p - h.xy, vec2(-f.y, f.x))) / 0.11;
+                float face = max(stroke(q, vec2(-0.3, 0.0), vec2(0.25, 0.0), 0.85, 0.95), stroke(q, vec2(0.25, 0.0), vec2(1.15, 0.0), 0.85, 0.42));
+                float tongue = max(stroke(q, vec2(1.4, 0.0), vec2(2.1, 0.0), 0.09, 0.08), stroke(q, vec2(2.1, 0.0), vec2(2.6, 0.35 * sign(q.y)), 0.08, 0.02));
+                brew = mix(brew, vec3(1.0, 0.15, 0.25), smoothstep(0.0, 0.05, tongue) * step(0.0, sin(t * 5.0 + k)));
+                brew = mix(brew, mix(vec3(0.03, 0.16, 0.03), vec3(0.72, 1.0, 0.25), smoothstep(0.0, 0.7, face)), smoothstep(0.0, 0.12, face));
+                brew = mix(brew, vec3(1.0, 0.75, 0.10), smoothstep(0.26, 0.16, length(q - vec2(0.45, 0.48 * sign(q.y)))));
+                brew = mix(brew, vec3(0.05, 0.0, 0.0), smoothstep(0.12, 0.05, length(q - vec2(0.50, 0.48 * sign(q.y)))));
+            }
+        }
+        for (int i = 0; i < 9; i++) {                             // bubbles
+            float k = float(i);
+            float life = fract(t * (0.16 + 0.12 * hash(k)) + hash(k + 20.0));
+            vec2 at = vec2((hash(k + 5.0) - 0.5) * 1.2 + 0.05 * sin(t * 2.0 + k), life * 1.9 - 0.95);
+            float size = 0.035 + 0.075 * hash(k + 9.0) * life;
+            float dist = length(p - at);
+            brew += vec3(0.80, 1.0, 0.45) * (smoothstep(0.022, 0.0, abs(dist - size)) * 0.65
+                  + smoothstep(size * 0.45, 0.0, length(p - at - size * vec2(-0.35, 0.4))) * 0.6) * smoothstep(1.0, 0.8, life);
+        }
+        light = (brew + sheen(p, r, tint.rgb)) * inside;
+        cover = inside;
+    } else {                                             // DRAGON
+        vec2 b = p / 0.60;
+        float br = length(b);
+        float inside = smoothstep(1.0, 0.97, br);
+        if (inside > 0.0) {
+            vec3 v = shell(b, 1.0, t * 0.12);
+            float bend = cloud(v * 0.8 + vec3(t * 0.03, 0.0, 0.0));
+            float n = cloud(v * 1.2 + bend * 0.8);
+            vec3 storm = mix(vec3(0.012, 0.016, 0.08), vec3(0.17, 0.22, 0.52), smoothstep(0.25, 0.85, bend * 0.6 + n * 0.4));
+            for (int i = 0; i < 3; i++) {                         // lightning, each bolt with its own rhythm
+                float k = float(i);
+                float pace = t * (1.3 + 0.5 * k) + k * 0.37;
+                float beat = floor(pace);
+                float flash = step(0.30, hash(beat + k * 7.0)) * pow(1.0 - fract(pace), 1.6);
+                vec2 q = turn(hash(beat + k * 31.0) * 6.28) * b;
+                float slope = (bolt(q.x + 0.02, beat) - bolt(q.x - 0.02, beat)) / 0.04;
+                float off = abs(q.y - bolt(q.x, beat)) / sqrt(1.0 + slope * slope);
+                storm += (vec3(0.90, 0.97, 1.0) * smoothstep(0.045, 0.005, off) * 1.3 + vec3(0.30, 0.50, 1.0) * smoothstep(0.34, 0.0, off) * 0.6) * flash;
+            }
+            storm += GOLD * exp(-br * br * 6.0) * (0.42 + 0.12 * sin(t * 1.9));
+            over(light, cover, storm + sheen(b, br, GOLD), inside);
+        }
+        dragon(p, t, light, cover);
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;
