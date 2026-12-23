@@ -6,20 +6,25 @@ import java.util.Map;
 import net.ctd.ctdmod.CTDClientMod;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.CTDClientState;
+import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.network.EtatMeditationPayload;
 import net.ctd.ctdmod.network.MeditatePayload;
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -34,6 +39,9 @@ public final class MeditationClient {
     private static final int TICKS_ENTREE = 16;
     private static final int TICKS_SORTIE = 10;
 
+    /** Au-delà, en blocs, l'aura n'est plus dessinée. */
+    private static final double PORTEE_AURA = 64;
+
     private static final class Etat {
         final Player joueur;
         boolean active = true;
@@ -43,9 +51,18 @@ public final class MeditationClient {
         /** Orientation du corps : assis, il ne tourne pas avec la souris. */
         final float lacet;
         float corps;
+        /** Ticks de méditation, au même rythme que le serveur : l'aura marque chaque gain de Qi. */
+        int ticks;
+        final Corps silhouette;
+        final AuraMeditation aura;
+        private final Dessin dessin;
 
-        Etat(Player joueur) {
+        Etat(Player joueur, int royaume) {
             this.joueur = joueur;
+            silhouette = Corps.de((AbstractClientPlayer) joueur);
+            silhouette.jambes = JambesPliees.peau();
+            aura = new AuraMeditation(royaume, silhouette);
+            dessin = new Dessin(joueur.yBodyRot);
             lacet = joueur.yBodyRot;
             corps = lacet;
         }
@@ -67,10 +84,11 @@ public final class MeditationClient {
         Etat e = ETATS.get(p.entityId());
         if (p.active()) {
             if (e == null || e.joueur != joueur) {
-                e = new Etat(joueur);
+                e = new Etat(joueur, p.royaume());
                 ETATS.put(p.entityId(), e);
             }
             e.active = true;
+            e.ticks = p.depuis();
             if (p.depuis() > 0) {
                 e.avant = 1;
                 e.assise = 1;
@@ -149,6 +167,7 @@ public final class MeditationClient {
     }
 
     private static void avancer(Etat e) {
+        e.ticks++;
         e.avant = e.assise;
         e.assise = Mth.clamp(e.assise + (e.active ? 1F / TICKS_ENTREE : -1F / TICKS_SORTIE), 0, 1);
         // En se relevant, le corps se remet peu à peu dans l'axe du regard.
@@ -170,6 +189,15 @@ public final class MeditationClient {
         return (float) Mth.smoothstep(Mth.lerp(mc.getTimer().getGameTimeDeltaPartialTick(false), e.avant, e.assise));
     }
 
+    private static float secondes(Etat e) {
+        return (e.joueur.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20;
+    }
+
+    /** Hauteur affichée du joueur : le bassin descend au sol, puis lévite dans les hauts royaumes. */
+    private static float hauteur(Etat e, float assise) {
+        return assise * e.aura.levitation(secondes(e)) - PoseMeditation.descente(assise);
+    }
+
     /** Appelé à la fin de l'animation de chaque modèle de joueur. */
     public static void poser(LivingEntity entite, PlayerModel<?> modele, float age) {
         float assise = assise(entite);
@@ -184,7 +212,7 @@ public final class MeditationClient {
         float assise = assise(event.getEntity());
         if (assise > 0) {
             event.getPoseStack().pushPose();
-            event.getPoseStack().translate(0, -PoseMeditation.descente(assise), 0);
+            event.getPoseStack().translate(0, hauteur(ETATS.get(event.getEntity().getId()), assise), 0);
         }
     }
 
@@ -193,5 +221,38 @@ public final class MeditationClient {
         if (assise(event.getEntity()) > 0) {
             event.getPoseStack().popPose();
         }
+    }
+
+    @SubscribeEvent
+    public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || ETATS.isEmpty()) {
+            return;
+        }
+        Camera camera = event.getCamera();
+        float partiel = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        for (Etat e : ETATS.values()) {
+            float assise = assise(e.joueur);
+            if (assise > 0 && !e.joueur.isInvisible() && e.joueur.distanceToSqr(camera.getPosition()) < PORTEE_AURA * PORTEE_AURA) {
+                e.dessin.placer(e.joueur.getPosition(partiel), camera.getPosition(), camera.getLeftVector(), camera.getUpVector());
+                placerCorps(e, assise, partiel);
+                Dessin.ouvrir();
+                e.aura.dessiner(e.dessin, secondes(e), assise, depuisGain(e, partiel));
+                Dessin.fermer();
+            }
+        }
+    }
+
+    private static void placerCorps(Etat e, float assise, float partiel) {
+        Corps corps = e.silhouette;
+        corps.repos();
+        corps.modele.setupAnim((AbstractClientPlayer) e.joueur, 0, 0, e.joueur.tickCount + partiel, 0, 0);
+        corps.jambes.placer(corps.modele, assise);
+        corps.placer(e.corps, new Vec3(0, hauteur(e, assise), 0));
+    }
+
+    /** Secondes depuis le dernier gain de Qi, négatif s'il n'y en a pas encore eu ou si le joueur se relève. */
+    private static float depuisGain(Etat e, float partiel) {
+        long intervalle = CultivationSettings.MEDITATION_INTERVAL_TICKS;
+        return !e.active || e.ticks < intervalle ? -1 : (e.ticks % intervalle + partiel) / 20;
     }
 }

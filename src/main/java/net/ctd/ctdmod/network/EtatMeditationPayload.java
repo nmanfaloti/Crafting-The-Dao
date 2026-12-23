@@ -15,8 +15,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * @param entityId joueur concerné
  * @param active   vrai s'il médite
  * @param depuis   ticks déjà écoulés : au-delà de zéro, il est affiché assis sans rejouer son mouvement
+ * @param royaume  royaume du joueur (1..14), dont dépend son aura
  */
-public record EtatMeditationPayload(int entityId, boolean active, int depuis) implements CustomPacketPayload {
+public record EtatMeditationPayload(int entityId, boolean active, int depuis, int royaume) implements CustomPacketPayload {
 
     public static final Type<EtatMeditationPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "etat_meditation"));
@@ -25,6 +26,7 @@ public record EtatMeditationPayload(int entityId, boolean active, int depuis) im
         ByteBufCodecs.VAR_INT, EtatMeditationPayload::entityId,
         ByteBufCodecs.BOOL, EtatMeditationPayload::active,
         ByteBufCodecs.VAR_INT, EtatMeditationPayload::depuis,
+        ByteBufCodecs.VAR_INT, EtatMeditationPayload::royaume,
         EtatMeditationPayload::new);
 
     @Override

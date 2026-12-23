@@ -30,6 +30,8 @@ final class Corps {
 
     final PlayerModel<AbstractClientPlayer> modele;
     private final ResourceLocation peau;
+    /** Jambes articulées d'un joueur assis, ou {@code null} : le modèle cache alors les siennes. */
+    JambesPliees jambes;
     /** Du modèle (pixels / 16, y vers le bas) vers le monde, relativement aux pieds. */
     private final Matrix4f base = new Matrix4f();
     private final Matrix4f os = new Matrix4f();
@@ -240,7 +242,11 @@ final class Corps {
         }
         // Une seule face par volume : sinon l'intérieur du modèle se voit par transparence.
         RenderSystem.enableCull();
-        modele.renderToBuffer(pile, new Sortie(d, decalage, avecPeau), 0, OverlayTexture.NO_OVERLAY, couleur);
+        Sortie sortie = new Sortie(d, decalage, avecPeau);
+        modele.renderToBuffer(pile, sortie, 0, OverlayTexture.NO_OVERLAY, couleur);
+        if (jambes != null) {
+            jambes.renderToBuffer(pile, sortie, 0, OverlayTexture.NO_OVERLAY, couleur);
+        }
         d.fin();
         RenderSystem.disableCull();
     }

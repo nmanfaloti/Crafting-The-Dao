@@ -1,7 +1,9 @@
 package net.ctd.ctdmod.meditation;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationSettings;
+import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.network.EtatMeditationPayload;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
@@ -48,7 +50,7 @@ public final class MeditationServerHandler {
         } else if (!peutMediter(player)) {
             player.displayClientMessage(Component.translatable("message.ctdmod.meditation.impossible"), true);
         } else if (STATE_BY_PLAYER.putIfAbsent(player.getUUID(), new MeditationState(player.position(), 0)) == null) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EtatMeditationPayload(player.getId(), true, 0));
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, etat(player, true, 0));
         }
     }
 
@@ -58,8 +60,13 @@ public final class MeditationServerHandler {
 
     private static void arreter(ServerPlayer player) {
         if (STATE_BY_PLAYER.remove(player.getUUID()) != null) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EtatMeditationPayload(player.getId(), false, 0));
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, etat(player, false, 0));
         }
+    }
+
+    private static EtatMeditationPayload etat(ServerPlayer player, boolean active, int depuis) {
+        int royaume = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
+        return new EtatMeditationPayload(player.getId(), active, depuis, royaume);
     }
 
     private static boolean peutMediter(ServerPlayer player) {
@@ -109,7 +116,7 @@ public final class MeditationServerHandler {
         if (event.getTarget() instanceof ServerPlayer cible && event.getEntity() instanceof ServerPlayer temoin) {
             MeditationState state = STATE_BY_PLAYER.get(cible.getUUID());
             if (state != null) {
-                PacketDistributor.sendToPlayer(temoin, new EtatMeditationPayload(cible.getId(), true, state.ticks));
+                PacketDistributor.sendToPlayer(temoin, etat(cible, true, state.ticks));
             }
         }
     }
