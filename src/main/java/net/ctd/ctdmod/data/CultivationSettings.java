@@ -56,8 +56,8 @@ public final class CultivationSettings {
     // Méditation (touche + immobilité → gain de Qi)
     // -------------------------------------------------------------------------
 
-    /** Durée de méditation pour franchir un palier du premier royaume, en ticks (2 min). */
-    public static final double MEDITATION_TICKS_PER_PALIER = 2400.0;
+    /** Durée de méditation pour franchir un palier du premier royaume, en ticks (2 min 30). */
+    public static final double MEDITATION_TICKS_PER_PALIER = 3000.0;
 
     /** Allongement de cette durée à chaque royaume (1.15 = +15 %). */
     public static final double MEDITATION_TIME_GROWTH_PER_TIER = 1.15;
