@@ -11,6 +11,7 @@ import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import java.util.Map;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +42,7 @@ final class PerceeCondensation extends Percee {
 
     private static final float ABSORPTION = 1.7F;
     private static final float ONDE = 3.8F;
-    private static final float FIN_SCENE = 6.2F;
+    private static final float FIN_SCENE = Transition.duree(3) - AURA;
     private static final float FIN_FLAMME = 5.6F;
 
     private static final int NB_GRAINS = 360;

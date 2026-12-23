@@ -14,6 +14,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -42,7 +43,7 @@ final class PerceeMahayana extends Percee {
     private static final int GRIS_HORIZON = 0x807E92;
     private static final int GRIS_ZENITH = 0x545170;
 
-    private static final float DUREE = 14.5F;
+    private static final float DUREE = Transition.duree(8);
     /** Fin de la mise en scène, avant l'aura résiduelle. */
     private static final float FIN = DUREE - AURA;
     private static final float IMPURETES = .4F;

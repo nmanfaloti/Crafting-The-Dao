@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.vfx;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +50,9 @@ public final class PerceeClient {
         Map.entry(9, PerceeAscension::new),
         Map.entry(10, PerceeTranscendance::new),
         Map.entry(11, PerceeRaffinement::new),
-        Map.entry(12, PerceeIntegration::new));
+        Map.entry(12, PerceeIntegration::new),
+        Map.entry(13, PerceeFusion::new),
+        Map.entry(14, PerceeDaoCeleste::new));
 
     private static final class EnCours {
         final Percee percee;
@@ -252,18 +253,9 @@ public final class PerceeClient {
             p.d.placer(p.joueur.getPosition(partiel), camera.getPosition(), camera.getLeftVector(), camera.getUpVector());
             p.premierePersonne = camera.getEntity() == p.joueur && !camera.isDetached();
             placerCorps(e, partiel);
-            RenderSystem.enableBlend();
-            Dessin.additif();
-            RenderSystem.disableCull();
-            RenderSystem.depthMask(false);
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            Dessin.ouvrir();
             p.dessiner(e.temps(partiel));
-            RenderSystem.depthMask(true);
-            RenderSystem.enableCull();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableBlend();
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            Dessin.fermer();
         }
     }
 

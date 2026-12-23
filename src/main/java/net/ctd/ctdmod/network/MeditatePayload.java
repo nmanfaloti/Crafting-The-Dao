@@ -10,8 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Paquet envoyé du client vers le serveur pour indiquer que le joueur
- * maintient ou relâche la touche de méditation.
+ * Paquet envoyé du client vers le serveur : le joueur demande à s'asseoir
+ * pour méditer, ou à se relever. Le serveur répond par {@link EtatMeditationPayload}.
  */
 public record MeditatePayload(boolean active) implements CustomPacketPayload {
 
@@ -32,7 +32,7 @@ public record MeditatePayload(boolean active) implements CustomPacketPayload {
     public static final class Handler {
 
         /**
-         * Enregistre ou désenregistre le joueur comme « en méditation » côté serveur.
+         * Transmet la demande au serveur, qui décide.
          */
         public static void handle(MeditatePayload payload, IPayloadContext context) {
             context.enqueueWork(() -> {

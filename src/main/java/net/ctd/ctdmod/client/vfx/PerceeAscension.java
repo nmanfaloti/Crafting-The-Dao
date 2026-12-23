@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.sounds.SoundEvents;
@@ -40,7 +41,7 @@ final class PerceeAscension extends Percee {
     private static final int ENCRE_VIOLETTE = 0x4426FF;
     private static final int PASSES_RUNES = 3;
 
-    private static final float DUREE = 14.5F;
+    private static final float DUREE = Transition.duree(9);
     private static final float CERCLE = 2.7F;
     private static final float ANNEAUX = 3.1F;
     private static final float SPHERE = 3.6F;
