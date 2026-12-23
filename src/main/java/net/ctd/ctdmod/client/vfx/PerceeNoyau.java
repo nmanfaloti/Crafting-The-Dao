@@ -8,6 +8,11 @@ import static net.ctd.ctdmod.client.vfx.Courbe.lisse;
 import static net.ctd.ctdmod.client.vfx.Courbe.puis;
 import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
+import static net.ctd.ctdmod.client.vfx.NoyauDor.BLANC;
+import static net.ctd.ctdmod.client.vfx.NoyauDor.OMBRE;
+import static net.ctd.ctdmod.client.vfx.NoyauDor.OR;
+import static net.ctd.ctdmod.client.vfx.NoyauDor.OR_CLAIR;
+import static net.ctd.ctdmod.client.vfx.NoyauDor.OR_SOMBRE;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
@@ -41,13 +46,6 @@ import org.joml.Vector3f;
  */
 final class PerceeNoyau extends Percee {
 
-    private static final int OMBRE = 0x2A1804;
-    private static final int OR_SOMBRE = 0x8A5A12;
-    private static final int OR = 0xE0A526;
-    private static final int OR_CLAIR = 0xFFD766;
-    private static final int BLANC = 0xFFF6D8;
-    /** Dégradé du métal, de l'ombre au reflet. */
-    private static final int[] METAL = {OMBRE, OR_SOMBRE, OR, OR_CLAIR, BLANC};
     private static final int BRUME = 0xC9943A;
     private static final int ROCHE_SOMBRE = 0x3A3630;
     private static final int ROCHE_CLAIRE = 0xA8A296;
@@ -68,7 +66,6 @@ final class PerceeNoyau extends Percee {
     private static final int TICK_FIN_POUSSIERE = 50;
 
     private static final float DANTIAN = .95F;
-    private static final float RAYON_NOYAU = .165F;
     private static final float RAYON_CEINTURE = .66F;
     private static final float RAYON_GEANTE = 3;
     private static final float GEANTE_Y = 4;
@@ -113,8 +110,8 @@ final class PerceeNoyau extends Percee {
     private record Grain(float angle, float rayon, float hauteur, float depart, float duree, float tours, float taille, int rgb) {
     }
 
-    /** Révolution du noyau : cercle porté par deux axes perpendiculaires, gravé sur la sphère à {@code gravure}. */
-    private record Anneau(Vector3f u, Vector3f v, float debut, float gravure, float phase) {
+    /** Révolution du noyau : gravée sur la sphère à {@code gravure}. */
+    private record Anneau(NoyauDor.Anneau cercle, float debut, float gravure) {
     }
 
     /** Couche du mandala, tracée en une seconde à partir de {@code debut}. */
@@ -169,11 +166,9 @@ final class PerceeNoyau extends Percee {
     private final Vector3f ventre = new Vector3f();
     private final Vector3f geante = new Vector3f();
     private final Vector3f regard = new Vector3f();
-    /** Repère d'une sphère tournée vers la caméra ; {@code vue} pointe vers elle. */
-    private final Vector3f cote = new Vector3f();
-    private final Vector3f haut = new Vector3f();
+    /** Direction d'un point du corps vers la caméra. */
     private final Vector3f vue = new Vector3f();
-    private final Vector3f lumiere = new Vector3f();
+    private final NoyauDor or = new NoyauDor();
     private final Vector3f normale = new Vector3f();
     private final Vector3f p = new Vector3f();
     private final Vector3f q = new Vector3f();
@@ -228,9 +223,8 @@ final class PerceeNoyau extends Percee {
         float r = Mth.sqrt(1 - z * z);
         float a = i * 2.39996F + entre(-.2F, .2F);
         Vector3f n = new Vector3f(r * cos(a), r * sin(a), z);
-        Vector3f u = new Vector3f(n).cross(1, 0, .01F).normalize();
         float debut = ceinture ? .85F + .25F * i : FORMATION - .1F + .1F * i;
-        return new Anneau(u, new Vector3f(n).cross(u), debut, FORMATION + .15F + .12F * i, entre(0, Mth.TWO_PI));
+        return new Anneau(NoyauDor.Anneau.autour(n, entre(0, Mth.TWO_PI)), debut, FORMATION + .15F + .12F * i);
     }
 
     /** Hors du secteur avant, pour ne jamais cacher le joueur à la caméra. */
@@ -479,11 +473,6 @@ final class PerceeNoyau extends Percee {
         return taille * Math.min(1, p.distance(d.camera) / 3);
     }
 
-    private static int metal(float eclat) {
-        float x = borne(eclat) * (METAL.length - 1);
-        int i = Math.min((int) x, METAL.length - 2);
-        return FastColor.ARGB32.lerp(x - i, METAL[i], METAL[i + 1]);
-    }
     /** Le sol se dore avec le mandala, puis à l'explosion. */
     private void solDore(float t, boolean dessous) {
         float or = lin(t, .4F, 0, 1.6F, .3F, 3.6F, .3F, 5, .6F, 7, .35F, EXPLOSION, .35F, EXPLOSION + .15F, .9F, DUREE - .1F, 0);
@@ -646,7 +635,7 @@ final class PerceeNoyau extends Percee {
     }
 
     private static float rayonNoyau(float t) {
-        return RAYON_NOYAU * doux(t, NAISSANCE, 0, NAISSANCE + .6F, .42F, FORMATION, .6F, FORMATION + 1.2F, 1)
+        return NoyauDor.RAYON * doux(t, NAISSANCE, 0, NAISSANCE + .6F, .42F, FORMATION, .6F, FORMATION + 1.2F, 1)
             * (1 + .28F * pulsation(t));
     }
 
@@ -655,15 +644,7 @@ final class PerceeNoyau extends Percee {
         float presence = lisse((t - .1F) / .5F) * (1 - lisse((t - 11) / (DUREE - 11.1F)));
         float vif = presence * (.4F + .35F * densite(t) + .3F * Math.max(0, pulsation(t)) + .04F * sin(3 * t))
             * recul(noyau, .6F, 1.4F);
-        float r = .3F + .3F * densite(t);
-        vue.set(d.camera).sub(noyau).normalize();
-        p.set(noyau).fma(.1F, vue);
-        d.debut("lueur");
-        d.lueur(p.x, p.y, p.z, r * 1.25F, dessous ? Dessin.ombre(OR_SOMBRE, .7F * vif) : argb(OR, .7F * vif));
-        if (!dessous) {
-            d.lueur(p.x, p.y, p.z, r * .45F, argb(OR_CLAIR, .5F * vif));
-        }
-        d.fin();
+        or.lueur(d, noyau, densite(t), vif, dessous);
     }
 
     private void noyau(float t) {
@@ -671,114 +652,8 @@ final class PerceeNoyau extends Percee {
         if (force <= 0) {
             return;
         }
-        float dense = densite(t);
-        float r = rayonNoyau(t);
-        orienterSphere(noyau);
-        float eclat = .25F * (1 - dense) + .1F * dense + .16F * Math.max(0, pulsation(t));
-        RenderSystem.depthMask(true);
-        metal(noyau, r, .7F * t, force * (.55F + .45F * dense), eclat, 24, 6);
-        RenderSystem.depthMask(false);
-        gravures(noyau, r, t, force * lisse((t - FORMATION - .3F) / 1.1F) * (1 - lisse((noyau.distance(d.camera) - 3) / 1.5F)));
-        Dessin.additif();
-        reflet(noyau, r, force);
-        Dessin.translucide();
-    }
-
-    private void orienterSphere(Vector3f centre) {
-        vue.set(d.camera).sub(centre).normalize();
-        cote.set(d.ecranY).cross(vue).normalize();
-        haut.set(vue).cross(cote);
-        lumiere.set(vue).mul(.55F).fma(.75F, haut).fma(-.5F, cote).normalize();
-    }
-
-    /** Sphère d'or : corps ombré, puis veines sombres qui coulent à sa surface. À appeler et quitter en translucide. */
-    private void metal(Vector3f centre, float r, float tour, float force, float eclat, int secteurs, int couronnes) {
-        d.debutCouleur();
-        calotte(centre, r, tour, force, eclat, secteurs, couronnes, false);
-        d.fin();
-        Dessin.absorbant();
-        d.debut("energie");
-        calotte(centre, r * 1.004F, tour, force, eclat, secteurs, couronnes, true);
-        d.fin();
-        Dessin.translucide();
-    }
-
-    /** Demi-sphère tournée vers la caméra : la moitié cachée n'est pas tracée et le contour reste rond. */
-    private void calotte(Vector3f centre, float r, float tour, float force, float eclat, int secteurs, int couronnes,
-                         boolean veinee) {
-        for (int j = 0; j < couronnes; j++) {
-            float b0 = Mth.HALF_PI * j / couronnes;
-            float b1 = Mth.HALF_PI * (j + 1) / couronnes;
-            for (int i = 0; i < secteurs; i++) {
-                float a0 = Mth.TWO_PI * i / secteurs;
-                float a1 = Mth.TWO_PI * (i + 1) / secteurs;
-                pointMetal(centre, r, a0, b0, tour, force, eclat, veinee);
-                pointMetal(centre, r, a1, b0, tour, force, eclat, veinee);
-                pointMetal(centre, r, a1, b1, tour, force, eclat, veinee);
-                pointMetal(centre, r, a0, b1, tour, force, eclat, veinee);
-            }
-        }
-    }
-
-    /** Place {@link #p} sur la sphère, à l'angle {@code b} de l'axe de vue. */
-    private void surSphere(Vector3f centre, float r, float a, float b) {
-        normale.set(vue).mul(cos(b)).fma(sin(b) * cos(a), cote).fma(sin(b) * sin(a), haut);
-        p.set(centre).fma(r, normale);
-    }
-
-    private void pointMetal(Vector3f centre, float r, float a, float b, float tour, float force, float eclat, boolean veinee) {
-        surSphere(centre, r, a, b);
-        if (veinee) {
-            float x = normale.x * cos(tour) - normale.y * sin(tour);
-            float y = normale.x * sin(tour) + normale.y * cos(tour);
-            float veine = normale.z + .18F * sin(4 * x + 2 * tour) + .3F * y;
-            d.point(p.x, p.y, p.z, .12F * x + .07F * tour, .55F * veine, Dessin.ombre(OR_SOMBRE, .5F * force));
-        } else {
-            float jour = Math.max(0, normale.dot(lumiere));
-            d.point(p, argb(metal(.2F + .58F * jour + .16F * puis(sin(b), 5) + eclat), force));
-        }
-    }
-
-    /** Couronne de trigrammes et étoile à huit branches, creusées dans l'or et éclairées de l'intérieur. */
-    private void gravures(Vector3f centre, float r, float t, float force) {
-        if (force <= 0) {
-            return;
-        }
-        Dessin.absorbant();
-        motif("runes_trigrammes", centre, r, .93F, .25F * t, Dessin.ombre(OMBRE, .8F * force));
-        motif("runes_etoile", centre, r, .56F, -.35F * t, Dessin.ombre(OMBRE, .8F * force));
-        Dessin.additif();
-        motif("runes_trigrammes", centre, r * 1.01F, .93F, .25F * t, argb(OR_CLAIR, .4F * force));
-        motif("runes_etoile", centre, r * 1.01F, .56F, -.35F * t, argb(OR_CLAIR, .4F * force));
-    }
-
-    /** Texture ronde plaquée sur la sphère, jusqu'à la fraction {@code etendue} de son rayon apparent. */
-    private void motif(String texture, Vector3f centre, float r, float etendue, float rotation, int c) {
-        int couronnes = 4;
-        int secteurs = 20;
-        float limite = (float) Math.asin(etendue);
-        d.debut(texture);
-        for (int j = 0; j < couronnes; j++) {
-            for (int i = 0; i < secteurs; i++) {
-                for (int k = 0; k < 4; k++) {
-                    float a = Mth.TWO_PI * (i + (k == 1 || k == 2 ? 1 : 0)) / secteurs;
-                    float b = limite * (j + k / 2) / couronnes;
-                    surSphere(centre, r * 1.008F, a, b);
-                    float rayon = .5F * sin(b) / etendue;
-                    d.point(p.x, p.y, p.z, .5F + rayon * cos(a + rotation), .5F - rayon * sin(a + rotation), c);
-                }
-            }
-        }
-        d.fin();
-    }
-
-    /** Reflet net sur le métal. */
-    private void reflet(Vector3f centre, float r, float force) {
-        p.set(lumiere).add(vue).normalize().mul(r).add(centre).fma(.15F * r, vue);
-        d.debut("lueur");
-        d.lueur(p.x, p.y, p.z, r * .55F, argb(OR_CLAIR, .45F * force));
-        d.lueur(p.x, p.y, p.z, r * .22F, argb(BLANC, .8F * force));
-        d.fin();
+        float gravure = force * lisse((t - FORMATION - .3F) / 1.1F) * (1 - lisse((noyau.distance(d.camera) - 3) / 1.5F));
+        or.dessiner(d, noyau, rayonNoyau(t), t, force, densite(t), gravure, .16F * Math.max(0, pulsation(t)));
     }
 
     // ------------------------------------------------------------------ anneaux
@@ -812,47 +687,11 @@ final class PerceeNoyau extends Percee {
         float r = Mth.lerp(ferme, RAYON_CEINTURE, rayonNoyau(t) * 1.015F);
         float largeur = metallique ? Mth.lerp(ferme, .012F, .004F) : Mth.lerp(ferme, .06F, .03F);
         float tour = .7F * t + 1.6F * (1 - ferme) + (1 - ferme) * t;
-        axeU.set(n.u).rotateZ(tour);
-        axeV.set(n.v).rotateZ(tour);
         regard.set(ventre).lerp(noyau, ferme);
-        int cotes = ferme < 1 ? COTES_ANNEAU : COTES_GRAVURE;
-        for (int i = 0; i < cotes; i++) {
-            if (ferme < 1 || faceCamera((i + .5F) / cotes)) {
-                bordAnneau(n, t, r, (float) i / cotes, largeur, force, scelle, metallique, false);
-                bordAnneau(n, t, r, (i + 1F) / cotes, largeur, force, scelle, metallique, true);
-            }
-        }
+        or.anneau(d, n.cercle, regard, t, r, tour, ferme < 1 ? COTES_ANNEAU : COTES_GRAVURE, largeur, force, scelle, metallique,
+            ferme >= 1);
     }
 
-    /** Vrai si ce point d'un anneau gravé ({@code tour} de 0 à 1) est du côté visible du noyau. */
-    private boolean faceCamera(float tour) {
-        float a = Mth.TWO_PI * tour;
-        return cos(a) * axeU.dot(vue) + sin(a) * axeV.dot(vue) > -.05F;
-    }
-
-    private void bordAnneau(Anneau n, float t, float r, float tour, float largeur, float force, float scelle, boolean metallique,
-                            boolean retour) {
-        float a = Mth.TWO_PI * tour;
-        normale.set(axeU).mul(cos(a)).fma(sin(a), axeV);
-        p.set(regard).fma(r, normale);
-        axe.set(axeU).mul(-sin(a)).fma(cos(a), axeV).cross(q.set(d.camera).sub(p));
-        axe.normalize(largeur);
-        float opacite = force * recul(p, .6F, 1);
-        float brillance = .6F + .24F * sin(2 * a + 5 * t + n.phase) + .4F * scelle;
-        int c = metallique ? argb(metal(brillance), opacite) : argb(OR, opacite * (.5F + .5F * scelle));
-        float sens = retour ? 1 : -1;
-        bande(sens, retour ? 1 : 0, c, metallique);
-        bande(-sens, retour ? 0 : 1, c, metallique);
-    }
-
-    /** Un bord de bande, à {@code sens} fois {@link #axe} du point {@link #p}. */
-    private void bande(float sens, float u, int c, boolean uni) {
-        if (uni) {
-            d.point(p.x + sens * axe.x, p.y + sens * axe.y, p.z + sens * axe.z, c);
-        } else {
-            d.point(p.x + sens * axe.x, p.y + sens * axe.y, p.z + sens * axe.z, u, .5F, c);
-        }
-    }
     // ------------------------------------------------------------------ roches
 
     /** Fragments arrachés au sol, éclairés par le mandala ; l'explosion les laisse retomber. */
@@ -1011,8 +850,13 @@ final class PerceeNoyau extends Percee {
         float vif = force * recul(p, 1, 2.4F);
         int c = dessous ? Dessin.ombre(OR_SOMBRE, .8F * vif) : argb(OR, .7F * vif);
         float sens = retour ? 1 : -1;
-        bande(sens, retour ? 1 : 0, c, false);
-        bande(-sens, retour ? 0 : 1, c, false);
+        bande(sens, retour ? 1 : 0, c);
+        bande(-sens, retour ? 0 : 1, c);
+    }
+
+    /** Un bord de bande, à {@code sens} fois {@link #axe} du point {@link #p}. */
+    private void bande(float sens, float u, int c) {
+        d.point(p.x + sens * axe.x, p.y + sens * axe.y, p.z + sens * axe.z, u, .5F, c);
     }
     // ------------------------------------------------------------------ veines et minerais
 
@@ -1174,11 +1018,11 @@ final class PerceeNoyau extends Percee {
         float r = RAYON_GEANTE * souffle * (1 - .96F * puis(u, .8F));
         float force = lisse((t - GEANTE) / .6F) * recul(geante, r + .5F, r + 1.5F);
         halosGeante(r, force);
-        orienterSphere(geante);
-        metal(geante, r, .5F * t, .86F * force, .14F + .2F * u, 36, 7);
-        gravures(geante, r, t, .8F * force);
+        or.orienter(d, geante);
+        or.metal(d, geante, r, .5F * t, .86F * force, .14F + .2F * u, 36, 7);
+        or.gravures(d, geante, r, t, .8F * force);
         Dessin.additif();
-        reflet(geante, r, .7F * force);
+        or.reflet(d, geante, r, .7F * force);
         Dessin.translucide();
     }
 
@@ -1254,7 +1098,7 @@ final class PerceeNoyau extends Percee {
             p.set(g.rayon * jet * cos(a), g.rayon * jet * sin(a), Math.max(SOL + .02F, z));
             float eclat = .55F + .45F * sin(7 * t + g.phase);
             float vie = lisse(age / .1F) * (1 - lisse((u - .8F) / .2F)) * recul(p, .7F, 1.6F);
-            d.pixel(p.x, p.y, p.z, tailleVue(g.taille), 1, argb(metal(.55F + .4F * eclat), vie));
+            d.pixel(p.x, p.y, p.z, tailleVue(g.taille), 1, argb(NoyauDor.metal(.55F + .4F * eclat), vie));
         }
     }
 }
