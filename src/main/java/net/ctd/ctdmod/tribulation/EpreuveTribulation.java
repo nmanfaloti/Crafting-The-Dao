@@ -9,6 +9,7 @@ import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.network.FinTribulationPayload;
+import net.ctd.ctdmod.network.PerceePayload;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -103,6 +104,7 @@ public final class EpreuveTribulation {
             frapper(player, total * PART_CHATIMENT);
             // Une mort a déjà mis fin à l'épreuve dans onDeath.
             if (EN_COURS.remove(player.getUUID()) != null) {
+                transition(player, player.getData(CTDAttachments.TRIBULATION));
                 player.removeData(CTDAttachments.TRIBULATION);
                 player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.success"), false);
             }
@@ -113,6 +115,12 @@ public final class EpreuveTribulation {
                 }
             }
         }
+    }
+
+    /** Joue la transition vers un royaume chez le joueur et ceux qui le voient, une fois la Tribulation terminée. */
+    public static void transition(ServerPlayer player, int royaume) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+            new PerceePayload(player.getId(), royaume, player.getRandom().nextLong()));
     }
 
     private static void frapper(ServerPlayer player, float degats) {

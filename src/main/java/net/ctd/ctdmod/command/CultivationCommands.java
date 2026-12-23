@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.command;
 
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationUtil;
@@ -65,6 +66,15 @@ public final class CultivationCommands {
                     );
                     return 1;
                 })
+            )
+            .then(Commands.literal("transition")
+                .then(Commands.argument("royaume", IntegerArgumentType.integer(2, 20))
+                    .executes(ctx -> {
+                        EpreuveTribulation.transition(ctx.getSource().getPlayerOrException(),
+                            IntegerArgumentType.getInteger(ctx, "royaume"));
+                        return 1;
+                    })
+                )
             )
             .then(Commands.literal("reset")
                 .executes(ctx -> {

@@ -67,6 +67,10 @@ public final class TribulationClient {
         EN_COURS.removeIf(t -> t.joueur == joueur);
     }
 
+    static boolean estEnCours(int joueur) {
+        return du(joueur) != null;
+    }
+
     private static TribulationVfx du(int joueur) {
         for (TribulationVfx t : EN_COURS) {
             if (t.joueur == joueur) {
