@@ -853,7 +853,7 @@ final class PerceeTranscendance extends Percee {
         return lin(t, FOUDRE - .06F, 0, FOUDRE, 1, FOUDRE + .25F, .9F, FOUDRE + .4F, 1, FIN_FOUDRE, .85F, FIN_FOUDRE + .28F, 0);
     }
 
-    /** Colonne de foudre du sceau au joueur : gaine d'or, cœur blanc, et branches violettes qui s'enroulent autour. */
+    /** Colonne de foudre du sceau au joueur : gaine d'or, cœur blanc, et branches d'or et violette qui s'enroulent autour. */
     private void foudreGeante(float t) {
         float force = forceFoudre(t);
         if (force <= 0) {
@@ -862,12 +862,12 @@ final class PerceeTranscendance extends Percee {
         float avance = lin(t, FOUDRE - .06F, 0, FOUDRE + .02F, 1.1F);
         float corps = .55F + .45F * force;
         tordre(t, 0, .42F);
-        colonne(2.4F * corps, VIOLET, .3F * force, avance);
-        colonne(1.3F * corps, OR, .85F * force, avance);
+        colonne(2.8F * corps, OR_SOMBRE, .9F * force, avance);
+        colonne(1.4F * corps, OR, .7F * force, avance);
         colonne(.62F * corps, OR, .8F * force, avance);
-        colonne(.3F * corps, BLANC, force, avance);
+        colonne(.24F * corps, BLANC, .8F * force, avance);
         for (int i = 1; i <= 4; i++) {
-            boolean violet = i != 4;
+            boolean violet = i == 4;
             tordre(t, i, .5F);
             colonne(.24F, violet ? VIOLET : OR, .75F * force, avance);
             colonne(.06F, violet ? VIOLET_PALE : BLANC, .8F * force, avance);
@@ -901,7 +901,7 @@ final class PerceeTranscendance extends Percee {
         plat(0, 0, .06F, 5.5F * r, argb(VIOLET, .32F * force));
         plat(0, 0, .07F, 2.6F * r, argb(OR, .6F * force));
         if (!premierePersonne) {
-            d.lueur(0, .3F, .9F, 2.6F * r, argb(VIOLET, .65F * force));
+            d.lueur(0, .3F, .9F, 2.6F * r, argb(VIOLET, .3F * force));
             d.lueur(0, .3F, .9F, 1.5F * r, argb(OR, .6F * force));
         }
     }
