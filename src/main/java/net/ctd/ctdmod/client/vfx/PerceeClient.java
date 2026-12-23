@@ -52,7 +52,8 @@ public final class PerceeClient {
         Map.entry(10, PerceeTranscendance::new),
         Map.entry(11, PerceeRaffinement::new),
         Map.entry(12, PerceeIntegration::new),
-        Map.entry(13, PerceeFusion::new));
+        Map.entry(13, PerceeFusion::new),
+        Map.entry(14, PerceeDaoCeleste::new));
 
     private static final class EnCours {
         final Percee percee;
