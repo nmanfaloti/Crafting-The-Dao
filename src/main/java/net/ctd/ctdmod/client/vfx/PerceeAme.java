@@ -14,7 +14,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
@@ -62,7 +61,6 @@ final class PerceeAme extends Percee {
     private static final float EXPLOSION = 10.1F;
     private static final float SILHOUETTE = 10.45F;
 
-    private static final int TICK_FIN_CONVERGENCE = 44;
 
     private static final float POITRINE = 1.2F;
     private static final float ECHELLE_AME = .45F;
@@ -362,14 +360,6 @@ final class PerceeAme extends Percee {
         return .1F * craquement(t) + lin(t, BRIS - .02F, 0, BRIS + .04F, .35F, BRIS + .45F, 0,
             MAIN + .4F, 0, MAIN_POSEE - .2F, .14F, MAIN_POSEE + .2F, 0, IMPACT - .02F, 0, IMPACT + .04F, .25F, IMPACT + .4F, 0,
             EXPLOSION - .02F, 0, EXPLOSION + .05F, .5F, EXPLOSION + .8F, 0);
-    }
-
-    @Override
-    void tick(int tick) {
-        if (tick < TICK_FIN_CONVERGENCE && tick % 3 == 0) {
-            joueur.level().addParticle(ParticleTypes.PORTAL, joueur.getX(), joueur.getY() + 1, joueur.getZ(),
-                entre(-2, 2), entre(-.5F, 1), entre(-2, 2));
-        }
     }
 
     // ------------------------------------------------------------------ rendu
