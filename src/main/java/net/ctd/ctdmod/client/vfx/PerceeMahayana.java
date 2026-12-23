@@ -12,9 +12,10 @@ import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
+import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -55,7 +56,7 @@ final class PerceeMahayana extends Percee {
     private static final float BRULURE = 7.9F;
     /** Plus aucune impureté ne sort du corps ensuite. */
     private static final float DERNIERE_IMPURETE = 6.9F;
-    private static final float ENVOL_PLUMES = 8.7F;
+    private static final float ENVOL_PLUMES = 8.65F;
     private static final float ONDE = 9.4F;
     private static final float PETIT_LOTUS = 9.75F;
     private static final float YEUX = 10.25F;
@@ -69,23 +70,27 @@ final class PerceeMahayana extends Percee {
     private static final float HAUT_COLONNE = 45;
     private static final float DUREE_ANNEAU = 1.15F;
     private static final float ECART_ANNEAUX = .32F;
-    /** Taille de la silhouette, et sa distance derrière le joueur. */
-    private static final float GEANT = 3;
+    /** Couches de la silhouette, modelée dans Blender. */
+    private static final ResourceLocation ECHARPE = figure("echarpe");
+    private static final ResourceLocation ROBE = figure("corps");
+    private static final ResourceLocation MANCHES = figure("manches");
+    /** Hauteur de la tête de la silhouette, et sa distance derrière le joueur. */
+    private static final float TETE_GEANT = 4.96F;
     private static final float GEANT_Y = 2.5F;
 
-    private static final int NB_VOLUTES_NOIRES = 28;
-    private static final int NB_ECLATS_NOIRS = 26;
+    private static final int NB_VOLUTES_NOIRES = 23;
+    private static final int NB_ECLATS_NOIRS = 20;
     private static final int NB_BRUMES = 22;
-    private static final int NB_FILETS = 8;
-    private static final int NB_POUSSIERES = 60;
+    private static final int NB_FILETS = 6;
+    private static final int NB_POUSSIERES = 48;
     private static final int NB_RAYONS = 9;
     private static final int NB_ANNEAUX = 5;
-    private static final int NB_ECLATS = 54;
+    private static final int NB_ECLATS = 44;
     private static final int NB_GRAINS_LOTUS = 100;
     private static final int NB_BRAISES = 22;
     private static final int COTES_ANNEAU = 24;
-    private static final int COTES_ONDE = 32;
-    private static final int COTES_SOL = 24;
+    private static final int COTES_ONDE = 26;
+    private static final int COTES_SOL = 18;
     private static final int SECTEURS_CIEL = 16;
     private static final int COURONNES_CIEL = 5;
 
@@ -101,16 +106,6 @@ final class PerceeMahayana extends Percee {
     /** Bord, creux, plat et nervure d'un pétale : position dans la largeur, clarté. */
     private static final float[][] COLONNES = {{-1, 1.2F}, {-.86F, .74F}, {-.42F, 1.04F}, {0, .7F}, {.42F, 1.04F}, {.86F, .74F}, {1, 1.2F}};
     private static final int LIGNES = 4;
-
-    /** Robe de la silhouette, à sa taille : hauteur, demi-largeur, demi-épaisseur, opacité, creux des plis. */
-    private static final float[][] ROBE = {{-.7F, 2.1F, 1.3F, 0, .12F}, {.6F, 1.6F, 1, .8F, .1F}, {1.6F, 1.2F, .78F, 1, .07F},
-        {2.3F, .92F, .58F, 1, .03F}, {3.1F, 1.1F, .6F, 1, 0}, {3.75F, 1.38F, .58F, 1, 0}, {4.08F, 1.2F, .48F, 1, 0},
-        {4.3F, .5F, .38F, 1, 0}};
-    /** Manche, le long du bras : distance à l'épaule (pixels du modèle), demi-largeur, demi-hauteur, retombée du tissu. */
-    private static final float[][] MANCHE = {{-1.5F, .5F, .48F, 0}, {2, .66F, .6F, .05F}, {6, .76F, .95F, .3F}, {10.5F, .6F, 1.15F, .6F},
-        {11.5F, .5F, 1.1F, .62F}};
-    private static final int COTES_ROBE = 20;
-    private static final int COTES_MANCHE = 10;
 
     /** Rangs de plumes d'une aile, des plus longues aux plus courtes : nombre, longueur, demi-largeur. */
     private static final float[][] PLUMES = {{14, 1.95F, .23F}, {10, 1.15F, .21F}, {8, .6F, .18F}};
@@ -136,30 +131,12 @@ final class PerceeMahayana extends Percee {
     private record Grain(Vector3f place, float debut, float duree, float taille, int rgb) {
     }
 
-    /** Coupe d'un volume de la silhouette. */
-    private static final class Coupe {
-        final Vector3f[] points;
-        final Vector3f[] normales;
-        final float[] creux;
-        float opacite;
-
-        Coupe(int cotes) {
-            points = vecteurs(cotes);
-            normales = vecteurs(cotes);
-            creux = new float[cotes];
-        }
-    }
-
     private final Impurete[] volutesNoires = new Impurete[NB_VOLUTES_NOIRES];
     private final Impurete[] eclatsNoirs = new Impurete[NB_ECLATS_NOIRS];
     private final Grain[] poussieres = new Grain[NB_POUSSIERES];
     private final Grain[] eclats = new Grain[NB_ECLATS];
     private final Grain[] grainsLotus = new Grain[NB_GRAINS_LOTUS];
     private final float[] hasardPlumes = new float[64];
-    private final Coupe[] robe = coupes(ROBE.length, COTES_ROBE);
-    private final Coupe[] manche = coupes(MANCHE.length, COTES_MANCHE);
-    private final Coupe[] chignon = coupes(4, COTES_MANCHE);
-
     private final Vector3f[] filet = vecteurs(7);
     private final Vector3f[] trait = vecteurs(3);
     private final Vector3f[] faisceau = vecteurs(4);
@@ -167,8 +144,10 @@ final class PerceeMahayana extends Percee {
     private final Vector3f[] os = vecteurs(4);
     private final Vector3f[][] petale = new Vector3f[LIGNES + 1][];
     private final int[][] teintes = new int[LIGNES + 1][COLONNES.length];
-    /** Pieds de la silhouette et centre du petit lotus. */
+    /** Pieds de la silhouette, ses axes horizontaux, et centre du petit lotus. */
     private final Vector3f geant = new Vector3f();
+    private final Vector3f avant = new Vector3f();
+    private final Vector3f travers = new Vector3f();
     private final Vector3f couronne = new Vector3f();
     private final Vector3f p = new Vector3f();
     private final Vector3f q = new Vector3f();
@@ -220,18 +199,14 @@ final class PerceeMahayana extends Percee {
         return new Impurete(membre, source, entre(0, 1.7F), entre(2, 2.7F), entre(0, Mth.TWO_PI), entre(.35F, .95F), taille);
     }
 
+    private static ResourceLocation figure(String couche) {
+        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/transition/figure_" + couche + ".png");
+    }
+
     private static Vector3f[] vecteurs(int n) {
         Vector3f[] sortie = new Vector3f[n];
         for (int i = 0; i < n; i++) {
             sortie[i] = new Vector3f();
-        }
-        return sortie;
-    }
-
-    private static Coupe[] coupes(int n, int cotes) {
-        Coupe[] sortie = new Coupe[n];
-        for (int i = 0; i < n; i++) {
-            sortie[i] = new Coupe(cotes);
         }
         return sortie;
     }
@@ -319,7 +294,7 @@ final class PerceeMahayana extends Percee {
 
     @Override
     void dessiner(float t) {
-        geant.set(0, GEANT_Y, .4F + .7F * lisse((t - SILHOUETTE) / 1.5F));
+        placerGeant(t);
         corps.point(d, Membre.TETE, 0, -8, 0, couronne).add(0, 0, .26F + .03F * sin(2 * t));
 
         Dessin.translucide();
@@ -335,12 +310,10 @@ final class PerceeMahayana extends Percee {
         RenderSystem.depthMask(true);
         d.debutCouleur();
         lotus(t);
-        silhouette(t);
         petitLotus(t);
         d.fin();
         RenderSystem.depthMask(false);
-        tete(t);
-        Dessin.translucide();
+        silhouette(t);
         d.debutCouleur();
         ailes(t);
         d.fin();
@@ -587,13 +560,13 @@ final class PerceeMahayana extends Percee {
 
     /** Caractères sacrés posés sur la peau, allumés l'un après l'autre. */
     private void sceaux(float t, boolean fond) {
-        if (premierePersonne || t < SYMBOLES || t > ONDE) {
+        if (premierePersonne || t < SYMBOLES || t > AILES + .7F) {
             return;
         }
         d.debut("runes_mille");
         for (int k = 0; k < SCEAUX.length; k++) {
             float allume = t - SYMBOLES - .17F * k;
-            float force = lisse(allume / .35F) * (1 - lisse((t - ONDE + .7F) / .6F)) * (.88F + .12F * sin(2.4F * t + k));
+            float force = lisse(allume / .35F) * (1 - lisse((t - AILES) / .7F)) * (.88F + .12F * sin(2.4F * t + k));
             if (force <= 0) {
                 continue;
             }
@@ -638,7 +611,7 @@ final class PerceeMahayana extends Percee {
 
     /** Brume blanche qui naît sous les pieds et s'étale en rampant. */
     private void brumePieds(float t, boolean fond) {
-        float force = doux(t, .4F, 0, 1.6F, 1, 5.2F, .8F, 6.6F, 0, 10.8F, 0, FIN, .8F, DUREE - .1F, 0);
+        float force = doux(t, .4F, 0, 1.6F, 1, 4.3F, .8F, 5.5F, 0, 10.8F, 0, FIN, .8F, DUREE - .1F, 0);
         if (force <= 0) {
             return;
         }
@@ -675,7 +648,7 @@ final class PerceeMahayana extends Percee {
             float force = lisse((t - LOTUS) / .5F) * (1 - lisse((t - ONDE) / .6F)) * Mth.lerp(o, .72F, .97F);
             float[] g = RANGS[rang];
             float grand = Mth.lerp(o, .28F + .18F * rang, 1) * (.4F + .6F * lisse((t - LOTUS) / .6F));
-            corolle(p.set(0, 0, .04F + .03F * rang), g, .55F * grand, grand, .5F * rang, o, force, rang < 2 ? LIGNES : LIGNES - 1);
+            corolle(p.set(0, 0, .04F + .03F * rang), g, .55F * grand, grand, .5F * rang, o, force, rang < 1 ? LIGNES : LIGNES - 1);
         }
     }
 
@@ -867,113 +840,52 @@ final class PerceeMahayana extends Percee {
         return doux(t, SILHOUETTE, 0, SILHOUETTE + .9F, 1, ENVOL_PLUMES + .3F, .95F, ONDE + .2F, 0);
     }
 
-    /** Passe un point du corps du joueur à la même place sur la silhouette. */
-    private Vector3f surGeant(float t, Membre membre, float x, float y, float z, Vector3f sortie) {
-        return corps.point(d, membre, x, y, z, sortie).sub(0, 0, elevation(t)).mul(GEANT).add(geant);
+    /** La silhouette fait toujours face à la caméra, en pivotant autour de la verticale : axes {@link #travers} et {@link #avant}. */
+    private void placerGeant(float t) {
+        geant.set(0, GEANT_Y, .4F + .7F * lisse((t - SILHOUETTE) / 1.5F));
+        avant.set(d.camera).sub(geant);
+        avant.z = 0;
+        avant.normalize();
+        travers.set(-avant.y, avant.x, 0);
     }
 
-    /** Robe et manches en volume, mains jointes ; l'arrière est caché par la profondeur pour ne pas voir à travers. */
+    /** Statue de lumière sans visage, en trois couches étagées en profondeur ; les étoffes ondulent lentement. */
     private void silhouette(float t) {
-        float force = .9F * presenceGeant(t);
+        float force = .97F * presenceGeant(t);
         if (force <= 0) {
             return;
         }
-        for (int cote = -1; cote <= 1; cote += 2) {
-            for (int i = 0; i < MANCHE.length; i++) {
-                float[] m = MANCHE[i];
-                surGeant(t, cote < 0 ? Membre.BRAS_DROIT : Membre.BRAS_GAUCHE, cote, m[0], 0, p).sub(0, 0, m[3]);
-                coupe(manche[i], u.set(1, cote * .6F, 0).normalize().mul(m[1]), v.set(0, 0, m[2]), 1, 0);
-            }
-            volume(manche, force);
-        }
-        for (int i = 0; i < ROBE.length; i++) {
-            float[] r = ROBE[i];
-            p.set(geant).add(0, 0, r[0]);
-            coupe(robe[i], u.set(r[1], 0, 0), v.set(0, r[2], 0), r[3], r[4]);
-        }
-        volume(robe, force);
-        chignon(t, force);
+        couche(ECHARPE, 2.75F, 0, 6, -.3F, 5, 11, .13F, t, force);
+        couche(ROBE, 1.9F, 0, 6, 0, 3, 9, .05F, t, force);
+        couche(MANCHES, 1.4F, 1.5F, 4.6F, .15F, 3, 4, .02F, t, force);
     }
 
-    private void chignon(float t, float force) {
-        surGeant(t, Membre.TETE, 0, -8.3F, 1, vue);
-        float[][] profil = {{0, .34F}, {.16F, .4F}, {.42F, .32F}, {.6F, .04F}};
-        for (int i = 0; i < profil.length; i++) {
-            p.set(vue).add(0, 0, profil[i][0]);
-            coupe(chignon[i], u.set(profil[i][1], 0, 0), v.set(0, profil[i][1], 0), 1, 0);
-        }
-        volume(chignon, force);
-    }
-
-    /** Contour ovale centré en {@link #p}, creusé de plis réguliers. */
-    private void coupe(Coupe c, Vector3f cote, Vector3f face, float opacite, float plis) {
-        c.opacite = opacite;
-        int nb = c.points.length;
-        for (int i = 0; i < nb; i++) {
-            float a = Mth.TWO_PI * i / nb;
-            float pli = i % 2 == 0 ? 0 : 1;
-            float r = 1 - plis * pli;
-            c.points[i].set(p).fma(r * cos(a), cote).fma(r * sin(a), face);
-            c.normales[i].set(cote).mul(cos(a) / cote.lengthSquared()).fma(sin(a) / face.lengthSquared(), face).normalize();
-            c.creux[i] = 1 - 5 * plis * pli;
-        }
-    }
-
-    /** Relie les coupes ; les faces tournées à l'opposé de la caméra ne sont pas tracées. */
-    private void volume(Coupe[] coupes, float force) {
-        for (int j = 0; j + 1 < coupes.length; j++) {
-            Coupe a = coupes[j];
-            Coupe b = coupes[j + 1];
-            int nb = a.points.length;
-            for (int i = 0; i < nb; i++) {
-                int k = (i + 1) % nb;
-                vue.set(d.camera).sub(a.points[i]);
-                if (vue.dot(a.normales[i]) > 0 || vue.dot(a.normales[k]) > 0) {
-                    sommet(a, i, force);
-                    sommet(a, k, force);
-                    sommet(b, k, force);
-                    sommet(b, i, force);
+    /**
+     * Une couche de la silhouette, découpée en grille pour onduler : l'effet grandit vers le bas et vers les bords.
+     *
+     * @param demi    demi-largeur, puis hauteurs du bas et du haut (cadres du script {@code figure_dao.py})
+     * @param avance  distance vers la caméra, pour la parallaxe
+     * @param ampleur ampleur de l'ondulation, en blocs
+     */
+    private void couche(ResourceLocation image, float demi, float bas, float haut, float avance, int colonnes, int lignes, float ampleur,
+        float t, float force) {
+        d.debut(image);
+        int c = argb(BLANC, force);
+        for (int i = 0; i < lignes; i++) {
+            for (int j = 0; j < colonnes; j++) {
+                for (int k = 0; k < 4; k++) {
+                    float a = (j + (k == 1 || k == 2 ? 1F : 0)) / colonnes;
+                    float b = (i + k / 2) / (float) lignes;
+                    float x = demi * (2 * a - 1);
+                    float z = Mth.lerp(b, bas, haut);
+                    float libre = ampleur * borne(1.1F - z / 5 + .25F * Math.abs(x));
+                    p.set(geant).fma(avance, avant).fma(x + libre * sin(1.9F * z + 1.3F * t), travers);
+                    p.z += z + .5F * libre * Math.abs(x) * sin(1.4F * x - 1.1F * t);
+                    d.point(p.x, p.y, p.z, a, 1 - b, c);
                 }
             }
         }
-    }
-
-    private void sommet(Coupe c, int i, float force) {
-        vue.set(d.camera).sub(c.points[i]).normalize();
-        float bord = puis(1 - Math.abs(vue.dot(c.normales[i])), 2);
-        float jour = (.05F + puis(.5F + .5F * c.normales[i].dot(lumiere), 1.4F)) * c.creux[i];
-        d.point(c.points[i], argb(melange(jour + .7F * bord, GRIS_VIOLET, BLANC), force * c.opacite));
-    }
-
-    /** Tête de la silhouette, sans visage, pâle comme le marbre, une marque de lumière au front. */
-    private void tete(float t) {
-        float force = presenceGeant(t);
-        if (force <= 0) {
-            return;
-        }
-        Dessin.translucide();
-        RenderSystem.depthMask(true);
-        p.set(geant).sub(0, 0, GEANT * elevation(t));
-        cacherSousRobe(true);
-        corps.silhouette(d, p, GEANT, false, argb(VIOLET_PALE, force));
-        corps.silhouette(d, p, GEANT, false, argb(ARGENT, force));
-        RenderSystem.depthMask(false);
-        corps.silhouette(d, p, GEANT, false, argb(BLANC, .85F * force));
-        cacherSousRobe(false);
-        Dessin.additif();
-        d.debut("lueur");
-        surGeant(t, Membre.TETE, 0, -6, -4.4F, p);
-        d.lueur(p.x, p.y, p.z, .3F, argb(OR_PALE, force));
         d.fin();
-    }
-
-    /** Ne garde que la tête du modèle : la robe remplace le reste. */
-    private void cacherSousRobe(boolean cache) {
-        PlayerModel<?> m = corps.modele;
-        for (ModelPart piece : new ModelPart[] {m.body, m.jacket, m.rightArm, m.rightSleeve, m.leftArm, m.leftSleeve, m.rightLeg, m.rightPants,
-            m.leftLeg, m.leftPants}) {
-            piece.skipDraw = cache;
-        }
     }
 
     /** Auréole de la silhouette : disque pâle, cercles et couronne de caractères derrière sa tête. */
@@ -983,28 +895,28 @@ final class PerceeMahayana extends Percee {
             return;
         }
         float r = 2.05F * (.7F + .3F * lisse((t - SILHOUETTE) / 1.2F));
-        surGeant(t, Membre.TETE, 0, -4, 0, vue).add(0, .75F, 0);
+        vue.set(geant).fma(-.6F, avant).add(0, 0, TETE_GEANT);
         d.debut("lueur");
-        d.lueur(vue.x, vue.y + .4F, vue.z - 1.6F, 4.6F, teinte(fond, VIOLET_PALE, .55F * force));
-        d.lueur(vue.x, vue.y + .1F, vue.z, 1.5F * r, teinte(fond, OR_PALE, .75F * force));
+        halo(vue.x, vue.y, vue.z - 1.6F, -.4F, 4.6F, teinte(fond, VIOLET_PALE, .55F * force));
+        halo(vue.x, vue.y, vue.z, -.1F, 1.5F * r, teinte(fond, OR_PALE, .75F * force));
         d.fin();
         d.debut("halo");
-        cercleVertical(vue, .72F * r, .07F, teinte(fond, BLANC, force));
-        cercleVertical(vue, r, .045F, teinte(fond, BLANC, .9F * force));
+        cercleVertical(vue, travers, .72F * r, .07F, teinte(fond, BLANC, force));
+        cercleVertical(vue, travers, r, .045F, teinte(fond, BLANC, .9F * force));
         d.fin();
         float a = .15F * t;
         d.debut("runes_mille");
-        sceau(vue, u.set(r * cos(a), 0, r * sin(a)), v.set(-r * sin(a), 0, r * cos(a)), fond, force);
+        sceau(vue, u.set(travers).mul(r * cos(a)).add(0, 0, r * sin(a)), v.set(travers).mul(-r * sin(a)).add(0, 0, r * cos(a)), fond, force);
         d.fin();
         d.debut("dao_rayons");
         sceau(vue, u.mul(1.3F), v.mul(1.3F), fond, force);
         d.fin();
     }
 
-    private void cercleVertical(Vector3f centre, float r, float largeur, int c) {
+    private void cercleVertical(Vector3f centre, Vector3f cote, float r, float largeur, int c) {
         for (int i = 0; i <= COTES_ANNEAU; i++) {
             float a = Mth.TWO_PI * i / COTES_ANNEAU;
-            cercle[i].set(centre).add(r * cos(a), 0, r * sin(a));
+            cercle[i].set(centre).fma(r * cos(a), cote).add(0, 0, r * sin(a));
         }
         d.ruban(cercle, s -> largeur, s -> c);
     }
@@ -1047,7 +959,7 @@ final class PerceeMahayana extends Percee {
         p.set(os[i]).lerp(os[i + 1], 3 * b - i);
         p.y += .05F - .03F * rang;
         float angle = Mth.lerp(ouvert, -92 + 8 * b, Mth.lerp(puis(b, 1.7F), -104, 2 + 10 * rang)) + 2.5F * alea;
-        float depart = borne((t - ENVOL_PLUMES - .3F * (1 - b) - .12F * (1 + alea)) / .85F);
+        float depart = borne((t - ENVOL_PLUMES - .2F * (1 - b) - .1F * (1 + alea)) / .7F);
         if (depart >= 1) {
             return;
         }
@@ -1230,7 +1142,7 @@ final class PerceeMahayana extends Percee {
             d.lueur(vue.x, vue.y, vue.z, .95F, teinte(fond, OR_PALE, .4F * force));
             d.fin();
             d.debut("halo");
-            cercleVertical(vue, .52F, .022F, teinte(fond, BLANC, .95F * force));
+            cercleVertical(vue, u.set(1, 0, 0), .52F, .022F, teinte(fond, BLANC, .95F * force));
             d.fin();
             float r = .72F;
             float a = .2F * t;
