@@ -22,9 +22,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -69,10 +71,17 @@ public final class SagesseTerrestre {
         BlockPos centre = BlockPos.containing(mc.player.getEyePosition());
         for (BlockPos pos : BlockPos.withinManhattan(centre, RAYON, RAYON, RAYON)) {
             BlockState etat = mc.level.getBlockState(pos);
-            if (etat.is(MINERAIS) && pos.distSqr(centre) <= RAYON * RAYON) {
+            if (etat.is(MINERAIS) && pos.distSqr(centre) <= RAYON * RAYON && estCache(mc, pos)) {
                 VISIBLES.add(new Minerai(pos.immutable(), couleur(etat)));
             }
         }
+    }
+
+    /** Un minerai déjà visible n'a pas besoin de briller. */
+    private static boolean estCache(Minecraft mc, BlockPos pos) {
+        BlockHitResult vue = mc.level.clip(new ClipContext(mc.player.getEyePosition(), Vec3.atCenterOf(pos),
+            ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+        return !vue.getBlockPos().equals(pos);
     }
 
     private static int couleur(BlockState etat) {
