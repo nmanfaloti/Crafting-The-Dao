@@ -3,7 +3,6 @@ package net.ctd.ctdmod.network;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -53,16 +52,16 @@ public record SyncCultivationPayload(float qi, float maxQi, int level) implement
 
         /**
          * Met à jour les données de cultivation sur le client via {@link Player#setData}.
+         * <p>
+         * Le joueur local vient de {@link IPayloadContext#player()} et non de {@code Minecraft} : cette
+         * classe est chargée aussi sur le serveur dédié, où les classes client n'existent pas.
          *
          * @param payload données de cultivation envoyées par le serveur
          * @param context contexte réseau (coté client)
          */
         public static void handle(SyncCultivationPayload payload, IPayloadContext context) {
             context.enqueueWork(() -> {
-                Player player = Minecraft.getInstance().player;
-                if (player == null) {
-                    return;
-                }
+                Player player = context.player();
 
                 CultivationData updated = new CultivationData(
                     payload.qi(),
