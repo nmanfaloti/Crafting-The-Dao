@@ -10,6 +10,9 @@ import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
 import net.ctd.ctdmod.recipe.CompletionEffects;
@@ -28,8 +31,11 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * Main mod class for Crafting The Dao (CTD).
@@ -60,6 +66,7 @@ public class CTDMod {
         CompletionEffects.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
+        CTDAttachments.DR.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 
@@ -96,5 +103,26 @@ public class CTDMod {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("CTD Mod server starting");
+    }
+
+    @SubscribeEvent
+    public void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer && !serverPlayer.level().isClientSide()) {
+            MeditationServerHandler.tick(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer && !serverPlayer.level().isClientSide()) {
+            CultivationUtil.syncCultivationToClient(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!event.getEntity().level().isClientSide()) {
+            MeditationServerHandler.remove(event.getEntity());
+        }
     }
 }

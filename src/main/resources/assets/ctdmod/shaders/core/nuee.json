@@ -1,0 +1,12 @@
+{
+    "vertex": "ctdmod:nuee",
+    "fragment": "ctdmod:nuee",
+    "samplers": [ { "name": "Sampler0" } ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "Temps", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Forme", "type": "float", "count": 4, "values": [ 33.0, 4.5, 1.0, 0.4 ] },
+        { "name": "Dore", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}
