@@ -77,13 +77,14 @@ Précisions prises en codant (2026-12-23) :
   ne doit donner l'impression qu'il est aspiré ; le tourbillon de Qi est réservé aux pilules.
 - **Couvercle** : il se soulève, passe sur le côté et se pose ; il est projeté lors d'une explosion.
 - **Naissance d'une pilule** : elle jaillit énorme, se raffine sur place (elle rapetisse par à-coups et rejette ses
-  impuretés), s'enveloppe de couleur, puis retourne dans le chaudron. Le nombre
-  de rétrécissements annonce la qualité : 4 (Mortelle), 6 (Terrestre), 8 (Céleste), 10 (Divine), et la pilule finit plus
-  petite, donc plus dense. Autour, selon le rang et le grade :
-  - Mortelle : lueur, petite onde, quelques jets de lumière ;
-  - Terrestre : pilier de lumière, anneaux ; léger grondement aux rangs 3 et 4 ;
-  - Céleste : nuages, éclairs, apparition géante de la pilule (dragon, lotus, galaxie…) ;
-  - Divine : tribulation visible et audible jusqu'à 128 blocs, dernier éclair absorbé par la pilule.
+  impuretés), s'enveloppe de couleur, puis retourne dans le chaudron.
+- **Suspense** : toutes les pilules commencent pareil, au même rythme. Tous les deux rétrécissements vient un palier, après
+  une pause : soit la pilule s'arrête et s'enveloppe, soit elle continue et montre un meilleur grade. Rien ne doit trahir
+  le grade avant (aura, message, onde, sons).
+  - Mortelle, 4 rétrécissements : lueur, petite onde, quelques jets de lumière ;
+  - Terrestre, 6 : pilier de lumière, anneaux ; léger grondement aux rangs 3 et 4 ;
+  - Céleste, 8 : nuages, éclairs, apparition géante de la pilule (dragon, lotus, galaxie…) ;
+  - Divine, 10 : tribulation visible et audible jusqu'à 128 blocs, dernier éclair absorbé par la pilule.
 - **Tribulation** : spectacle seulement. Aucun dégât, aucun bloc cassé ; l'onde repousse légèrement à moins de 7 blocs dès
   le grade Céleste. Secousse et flash suivent les réglages d'accessibilité du jeu.
 - **Échecs** : boue = le Qi s'éteint et une fumée noire retombe ; explosion = le Qi s'effondre 12 ticks, puis tout éclate.

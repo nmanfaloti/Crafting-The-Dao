@@ -21,8 +21,6 @@ public record PillBirthPayload(BlockPos pos, ItemStack pill, int rank, int grade
     /** Distance à laquelle se remarque la naissance la plus exceptionnelle. */
     public static final double MAX_RADIUS = 128;
     private static final double MIN_RADIUS = 48;
-    /** Ticks avant que la lumière jaillisse du chaudron. */
-    public static final int BURST = 10;
 
     public static final Type<PillBirthPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "pill_birth"));
@@ -46,6 +44,10 @@ public record PillBirthPayload(BlockPos pos, ItemStack pill, int rank, int grade
      * rang, des nuages et des éclairs lointains pour une Céleste, une vraie tempête pour une Divine.
      */
     public float storm() {
+        return stormOf(grade, rank);
+    }
+
+    public static float stormOf(int grade, int rank) {
         int above = rank - 1;
         return switch (grade) {
             case 4 -> 0.64f + 0.12f * above;

@@ -27,6 +27,7 @@ import net.ctd.ctdmod.alchemy.RefiningSetup;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillBirth;
+import net.ctd.ctdmod.alchemy.pill.PillBirthTimeline;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.PillBirthPayload;
 import net.ctd.ctdmod.network.RefiningFailurePayload;
@@ -105,9 +106,11 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private MiniGameSession refining;
     /** Ticks before the pot explodes, 0 when it does not. */
     private int ticksToBlast;
-    /** Ticks before the wave of a new pill reaches the players around, 0 when there is none. */
-    private int ticksToPush;
-    private float pushStrength;
+    /** The pill coming out of the pot, or {@code null}; its grade is only told once it is refined. Not saved. */
+    @Nullable
+    private PillBirthPayload newborn;
+    private int newbornAge;
+    private Runnable announcement = () -> { };
     /** The stage last sent to the clients. */
     @Nullable
     private RefiningGame.Stage syncedStage;
@@ -157,8 +160,14 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 return; // Shattered
             }
         }
-        if (ticksToPush > 0 && --ticksToPush == 0) {
-            PillBirth.push((ServerLevel) level, worldPosition, pushStrength);
+        if (newborn != null) {
+            newbornAge++;
+            if (newbornAge == PillBirthTimeline.refinedAt(newborn.grade())) {
+                PillBirth.push((ServerLevel) level, worldPosition, PillBirth.pushOf(newborn));
+            }
+            if (newbornAge >= PillBirthTimeline.openAt(newborn.grade())) {
+                endBirth();
+            }
         }
         if (refining != null && refining.game() instanceof RefiningGame game) {
             showFusion(game);
@@ -333,11 +342,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             case COMPLETED -> {
                 int grade = game.grade();
                 if (recipe != null && grade > 0) {
-                    craft(recipe, grade, game);
                     Component gradeName = ItemGrade.fromLevel(grade).displayName();
-                    tell(session, recipe.value().makesPills()
+                    craft(recipe, grade, game, () -> tell(session, recipe.value().makesPills()
                             ? Component.translatable("alchemy.ctdmod.success_pills", gradeName, mastery, game.pills())
-                            : Component.translatable("alchemy.ctdmod.success", gradeName, mastery));
+                            : Component.translatable("alchemy.ctdmod.success", gradeName, mastery)));
                     teach(session, recipe);
                 } else {
                     // Below the threshold the ingredients turn to sludge
@@ -359,6 +367,26 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         updateRecipe();
         setChanged();
+    }
+
+    /**
+     * Shows a pill coming out of this cauldron.
+     *
+     * @param announcement run once its grade is revealed
+     */
+    public void showBirth(PillBirthPayload birth, Runnable announcement) {
+        endBirth();
+        newborn = birth;
+        newbornAge = 0;
+        this.announcement = announcement;
+        CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), birth.radius(), birth);
+    }
+
+    private void endBirth() {
+        if (newborn != null) {
+            newborn = null;
+            announcement.run();
+        }
     }
 
     private void showFailure(boolean exploded, int color) {
@@ -409,7 +437,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     }
 
     /** Consumes the ingredients and puts the graded pills in the output (twice as many, by flame luck). */
-    private void craft(RecipeHolder<AlchemyRecipe> holder, int grade, RefiningGame game) {
+    private void craft(RecipeHolder<AlchemyRecipe> holder, int grade, RefiningGame game, Runnable announcement) {
         AlchemyRecipe recipe = holder.value();
         AlchemyInput input = createRecipeInput();
         if (!consumeIngredients(holder)) {
@@ -424,9 +452,9 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 pillColor(holder), level.random.nextLong(), false);
         DroppedItemIntake.eject(level, worldPosition, inventory.addOutput(result));
         if (recipe.makesPills()) {
-            CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), birth.radius(), birth);
-            ticksToPush = PillBirthPayload.BURST;
-            pushStrength = PillBirth.pushOf(birth);
+            showBirth(birth, announcement);
+        } else {
+            announcement.run();
         }
 
         if (level instanceof ServerLevel serverLevel) {

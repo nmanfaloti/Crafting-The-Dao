@@ -10,7 +10,6 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.alchemy.pill.Pill;
-import net.ctd.ctdmod.alchemy.pill.PillBirth;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.ItemDefinition;
@@ -89,8 +88,11 @@ public final class CauldronDevCommands {
         ItemStack stack = GradedItemStack.createFromStack(ItemArgument.getItem(ctx, "pill").createItemStack(1, false), grade).getStack();
         int color = Pill.of(player.registryAccess(), stack.getItem()).map(Pill::color).orElse(Pill.PLAIN_QI);
         PillBirthPayload payload = new PillBirthPayload(pos, stack, rank, grade, color, player.getRandom().nextLong(), true);
-        CTDNetworking.sendNear(player.serverLevel(), pos.getCenter(), payload.radius(), payload);
-        PillBirth.push(player.serverLevel(), pos, PillBirth.pushOf(payload));
+        if (player.serverLevel().getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron) {
+            cauldron.showBirth(payload, () -> { });
+        } else {
+            CTDNetworking.sendNear(player.serverLevel(), pos.getCenter(), payload.radius(), payload);
+        }
         return 1;
     }
 
