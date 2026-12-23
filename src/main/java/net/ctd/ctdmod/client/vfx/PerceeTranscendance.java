@@ -14,9 +14,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
@@ -39,6 +43,7 @@ final class PerceeTranscendance extends Percee {
     private static final int VIOLET = 0x9A4BFF;
     private static final int VIOLET_PALE = 0xD8B8FF;
     private static final int VIOLET_SOMBRE = 0x2A0F55;
+    private static final int LUMIERE_JUGE = 0xB48CF0;
     private static final int NUEE = 0x4B2C86;
     private static final int NOIR = 0x07040E;
     private static final int HORIZON = 0x1C1030;
@@ -51,7 +56,6 @@ final class PerceeTranscendance extends Percee {
     private static final float[] INSTANTS_VIOLETS = {2.7F, 3.2F, 3.65F, 4.2F, 4.7F, 5.45F};
     private static final float[][] LIEUX_VIOLETS = {{-3.6F, 1.6F}, {3.9F, 2.2F}, {-2.3F, 4.6F}, {4.3F, -.6F}, {-4.6F, -.4F}, {2.2F, 4.4F}};
     private static final float JUGE = 4.7F;
-    private static final float ECHELLE_JUGE = 1.7F;
     private static final float FIN_JUGE = 6.1F;
     /** L'orage se tait, un point d'or grandit dans le sceau. */
     private static final float SILENCE = 5.9F;
@@ -84,8 +88,28 @@ final class PerceeTranscendance extends Percee {
     /** Rangs de bourgeons, du plus lointain au plus proche : distance, nombre, taille. */
     private static final float[][] RANGS = {{66, 26, 15}, {54, 24, 15}, {42, 22, 13}, {31, 20, 11}, {22, 16, 9}, {14, 12, 7.5F}, {6, 6, 6.5F}};
     /** Rang devant lequel passe le juge. */
-    private static final int RANG_JUGE = 5;
+    private static final int RANG_JUGE = 6;
     private static final int NB_ECLAIRS_NUEE = 13;
+
+    /** Images du juge, tirées de PierresEsprit/scripts/transcendance_juge.py. */
+    private static final ResourceLocation JUGE_CORPS = image("juge");
+    private static final ResourceLocation JUGE_RELIEF = image("juge_relief");
+    private static final ResourceLocation JUGE_LISERE = image("juge_lisere");
+    private static final ResourceLocation PENDELOQUE = image("pendeloque");
+    private static final Vector3f LIEU_JUGE = new Vector3f(0, 34, 25.5F);
+    /** Blocs par unité du modèle, puis cadre de ses images dans ces unités. */
+    private static final float ECHELLE_JUGE = 1.7F;
+    private static final float DEMI_JUGE = 13;
+    private static final float BAS_JUGE = -9;
+    private static final float HAUT_JUGE = 12.5F;
+    /** Hauteur des deux rangs de pendeloques, au bord avant et au bord arrière de la couronne. */
+    private static final float DEVANT = 11.15F;
+    private static final float DERRIERE = 10;
+    private static final float DEMI_COURONNE = 4.5F;
+    private static final int NB_PENDELOQUES = 12;
+    private static final int SEGMENTS_PENDELOQUE = 5;
+    private static final float LONGUEUR_PENDELOQUE = 4.9F;
+    private static final float DEMI_PERLE = .25F;
 
     private static final int NB_SEGMENTS = 26;
     private static final int NB_GERBES = 13;
@@ -156,6 +180,12 @@ final class PerceeTranscendance extends Percee {
 
     PerceeTranscendance(Player joueur, long graine) {
         super(joueur, graine);
+        if (joueur != null) {
+            // chargement anticipé : ces images bloqueraient celle où le juge apparaît
+            for (ResourceLocation image : new ResourceLocation[] {JUGE_CORPS, JUGE_RELIEF, JUGE_LISERE, PENDELOQUE}) {
+                Minecraft.getInstance().getTextureManager().preload(image, Util.backgroundExecutor());
+            }
+        }
         for (int i = 0; i < NB_ALEAS; i++) {
             aleas[i] = new Vector3f(entre(-1, 1), entre(-1, 1), entre(-1, 1));
         }
@@ -231,6 +261,10 @@ final class PerceeTranscendance extends Percee {
             sortie[i] = points[i * pas];
         }
         return sortie;
+    }
+
+    private static ResourceLocation image(String nom) {
+        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/transition/transcendance_" + nom + ".png");
     }
 
     private static Map.Entry<Integer, Son> son(float instant, SoundEvent son, float volume, float hauteur) {
@@ -357,6 +391,7 @@ final class PerceeTranscendance extends Percee {
         lueursNuee(t);
         for (int g = 0; g < RANGS.length; g++) {
             if (g == RANG_JUGE) {
+                nappe(t, 1);
                 juge(t);
             }
             bourgeons(t, g);
@@ -364,7 +399,6 @@ final class PerceeTranscendance extends Percee {
                 eclairs(eclairsNuee, t);
             }
         }
-        nappe(t, 1);
         sceau(t);
         eclairer(t);
 
@@ -738,7 +772,7 @@ final class PerceeTranscendance extends Percee {
             return;
         }
         // il pâlit derrière le juge, puis s'embrase
-        float eclat = doux(t, JUGE, .9F, JUGE + .25F, .28F, FIN_JUGE - .5F, .28F, FOUDRE - .1F, 1);
+        float eclat = doux(t, JUGE, .9F, JUGE + .25F, .15F, FIN_JUGE - .4F, .15F, FOUDRE - .1F, 1);
         Dessin.additif();
         d.debut("lueur");
         incliner(RAYON_SCEAU * 1.5F, 0, PENTE_SCEAU);
@@ -753,7 +787,7 @@ final class PerceeTranscendance extends Percee {
             // chaque cercle s'élargit au passage de la foudre
             float passage = lisse((t - FOUDRE) / .35F);
             disque(RUNES[k], centre, c[1] * (1 + .35F * passage), c[2] * t, .12F, lin(t, debut, 0, debut + .9F, 1),
-                force * (.85F - .72F * lisse((t - JUGE) / .3F) * (1 - lisse((t - FIN_JUGE) / .3F))));
+                force * (.85F - .8F * lisse((t - JUGE) / .3F) * (1 - lisse((t - FIN_JUGE) / .3F))));
         }
     }
 
@@ -778,67 +812,74 @@ final class PerceeTranscendance extends Percee {
     }
 
     /**
-     * Buste d'un juge céleste, coiffé de la couronne impériale à pendeloques, noir sur la lueur de la foudre. Il est assez
-     * haut pour dominer le sceau, et ses épaules se perdent dans la nuée.
+     * Juge céleste, coiffé de la couronne impériale, sa tablette à la main, sombre sur la lueur de la foudre. Il est assez
+     * haut pour dominer le sceau, et sa robe se perd dans la nuée. Chaque éclair allume son liseré et sculpte ses plis.
      */
     private void juge(float t) {
         float force = lin(t, JUGE, 0, JUGE + .2F, 1, JUGE + .75F, .8F, FIN_JUGE - .45F, .9F, FIN_JUGE, 0);
         if (force <= 0) {
             return;
         }
-        Vector3f c = new Vector3f(0, 34, 25.5F);
+        float eclat = lueurJuge(t);
         Dessin.additif();
         d.debut("lueur");
-        d.lueur(c.x, c.y + 1, c.z + 10, 36, argb(OR, .95F * force));
-        d.lueur(c.x, c.y + 1, c.z + 11, 22, argb(OR_CLAIR, .7F * force));
+        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 1, LIEU_JUGE.z + 10, 36, argb(OR, .95F * force));
+        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 1, LIEU_JUGE.z + 11, 22, argb(OR_CLAIR, .7F * force));
         d.fin();
         Dessin.translucide();
-        d.debutCouleur();
-        // épaules et robe, fondues vers le bas
-        trapeze(c, -7, 15, 0, 10.5F, force, 0);
-        trapeze(c, 0, 10.5F, 2.6F, 4, force, force);
-        trapeze(c, 2.4F, 2, 4, 1.9F, force, force);
-        // visage, barbe, puis couronne
-        trapeze(c, 3.2F, 1.1F, 5, 2.5F, force, force);
-        trapeze(c, 5, 2.5F, 9, 2.8F, force, force);
-        trapeze(c, 9, 3, 10.8F, 2.6F, force, force);
-        trapeze(c, 10.8F, 6.2F, 11.5F, 6.2F, force, force);
-        for (int cote = -1; cote <= 1; cote += 2) {
-            for (int i = 0; i < 4; i++) {
-                float x = cote * (3.5F + .75F * i);
-                barre(c, x, 10.8F, 7.2F + .25F * i + .25F * sin(1.6F * t + i), .11F, argb(NOIR, .95F * force));
+        pendeloques(t, DERRIERE, force, .35F * eclat);
+        plaqueJuge(JUGE_CORPS, argb(0xFFFFFF, .96F * force));
+        Dessin.additif();
+        plaqueJuge(JUGE_RELIEF, argb(LUMIERE_JUGE, (.16F + .5F * eclat) * force));
+        plaqueJuge(JUGE_LISERE, argb(OR_CLAIR, (.7F + .3F * eclat) * force));
+        Dessin.translucide();
+        pendeloques(t, DEVANT, force, eclat);
+        Dessin.additif();
+    }
+
+    /** Lumière que les éclairs violets jettent sur le juge, de 0 à 1. */
+    private float lueurJuge(float t) {
+        float eclat = 0;
+        for (Eclair e : eclairsViolets) {
+            eclat += e.force(t);
+        }
+        return Math.min(1, eclat);
+    }
+
+    private void plaqueJuge(ResourceLocation texture, int couleur) {
+        d.debut(texture);
+        pointJuge(-DEMI_JUGE, BAS_JUGE, 0, 1, couleur);
+        pointJuge(DEMI_JUGE, BAS_JUGE, 1, 1, couleur);
+        pointJuge(DEMI_JUGE, HAUT_JUGE, 1, 0, couleur);
+        pointJuge(-DEMI_JUGE, HAUT_JUGE, 0, 0, couleur);
+        d.fin();
+    }
+
+    /** Point du plan du juge, tourné vers la caméra : écart et hauteur dans ses propres unités. */
+    private void pointJuge(float x, float z, float u, float v, int couleur) {
+        p.set(LIEU_JUGE).fma(ECHELLE_JUGE * x, d.ecranX).add(0, 0, ECHELLE_JUGE * z);
+        d.point(p.x, p.y, p.z, u, v, couleur);
+    }
+
+    /** Rang de fils de perles sous le bord de la couronne : ils se balancent, et chaque éclair les agite. */
+    private void pendeloques(float t, float haut, float force, float eclat) {
+        int couleur = argb(melange(eclat, 0x5A4A5E, 0xFFFFFF), force);
+        d.debut(PENDELOQUE);
+        for (int i = 0; i < NB_PENDELOQUES; i++) {
+            float x = DEMI_COURONNE * (2F * i / (NB_PENDELOQUES - 1) - 1);
+            float balance = .32F * sin(2.1F * t + .35F * i + haut) + .16F * sin(5.3F * t + 1.9F * i);
+            for (int k = 0; k < SEGMENTS_PENDELOQUE; k++) {
+                float a = (float) k / SEGMENTS_PENDELOQUE;
+                float b = (k + 1F) / SEGMENTS_PENDELOQUE;
+                float xa = x + balance * puis(a, 1.4F);
+                float xb = x + balance * puis(b, 1.4F);
+                pointJuge(xa - DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * a, 0, a, couleur);
+                pointJuge(xa + DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * a, 1, a, couleur);
+                pointJuge(xb + DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * b, 1, b, couleur);
+                pointJuge(xb - DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * b, 0, b, couleur);
             }
         }
         d.fin();
-        Dessin.additif();
-        d.debut("lueur");
-        for (int cote = -1; cote <= 1; cote += 2) {
-            cote(c, cote * 1.15F, 7.1F);
-            d.lueur(p.x, p.y, p.z, 1.6F, argb(OR, force));
-            d.lueur(p.x, p.y, p.z, .7F, argb(BLANC, force));
-        }
-        d.fin();
-    }
-
-    /** Tranche de la silhouette du juge, face à la caméra : hauteur et demi-largeur en bas, puis en haut. */
-    private void trapeze(Vector3f c, float z0, float l0, float z1, float l1, float force, float bas) {
-        int cb = argb(NOIR, .95F * Math.min(force, bas));
-        int ch = argb(NOIR, .95F * force);
-        d.point(cote(c, -l0, z0), cb);
-        d.point(cote(c, l0, z0), cb);
-        d.point(cote(c, l1, z1), ch);
-        d.point(cote(c, -l1, z1), ch);
-    }
-
-    private void barre(Vector3f c, float x, float haut, float bas, float l, int couleur) {
-        d.point(cote(c, x - l, bas), couleur);
-        d.point(cote(c, x + l, bas), couleur);
-        d.point(cote(c, x + l, haut), couleur);
-        d.point(cote(c, x - l, haut), couleur);
-    }
-
-    private Vector3f cote(Vector3f c, float x, float z) {
-        return p.set(c).fma(ECHELLE_JUGE * x, d.ecranX).add(0, 0, ECHELLE_JUGE * z);
     }
 
     // ------------------------------------------------------------------ baptême de foudre
