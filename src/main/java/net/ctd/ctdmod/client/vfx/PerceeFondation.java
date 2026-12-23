@@ -129,7 +129,7 @@ final class PerceeFondation extends Percee {
             motes.add(new Grain(entre(0, 1.7F), entre(.8F, 1.3F), entre(0, Mth.TWO_PI), entre(1.6F, 3), entre(.1F, 2.6F), 0,
                 entre(.022F, .042F), teinteDeGrain(i)));
         }
-        etincelles(60, DIAGRAMME + .2F, 4.6F, .8F, 4.8F);
+        etincelles(50, DIAGRAMME + .2F, 4.6F, .8F, 4.8F);
         etincelles(70, FINALE, 11, .5F, 2.4F);
         for (int i = 0; i < NB_RAYONS; i++) {
             float a = Mth.TWO_PI * (i + entre(-.3F, .3F)) / NB_RAYONS;
