@@ -1,0 +1,20 @@
+{
+  "mesh": "ctdmod:item/recipe_scroll",
+  "glow": 0.5,
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.46,
+      "front": -0.12,
+      "color": "#C07A2A",
+      "strength": 0.45
+    },
+    {
+      "effect": "sparks",
+      "size": 0.4,
+      "front": 0.14,
+      "color": "#FFC25A",
+      "strength": 0.7
+    }
+  ]
+}

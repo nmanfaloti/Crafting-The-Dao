@@ -1,0 +1,12 @@
+{
+  "mesh": "ctdmod:pill/celestial_protection",
+  "glow": 0.88,
+  "layers": [
+    {"effect": "glow", "size": 0.42, "front": -0.05, "color": "#FFB43A", "strength": 0.62},
+    {"effect": "glow", "size": 0.55, "front": -0.08, "strength": 0.7},
+    {"effect": "rays", "size": 0.55, "front": -0.1, "color": "#FFC860", "strength": 0.66, "min_grade": 3},
+    {"effect": "threads", "size": 0.41, "front": -0.04, "color": "#4C9DFF", "strength": 0.53},
+    {"effect": "threads", "size": 0.35, "front": 0.27, "color": "#4C9DFF", "strength": 0.44, "min_grade": 3},
+    {"effect": "sparks", "size": 0.5, "front": 0.28, "color": "#8FCBFF", "strength": 0.79, "min_grade": 4}
+  ]
+}

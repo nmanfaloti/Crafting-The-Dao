@@ -10,14 +10,17 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Minecraft;
+import net.ctd.ctdmod.client.mesh.Meshes;
+import com.mojang.math.Axis;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 
 /**
  * Renders the content of the alchemy cauldron with {@link ItemPileRenderer}: the inputs as piles
  * at the bottom, the output floating above. While a recipe matches, its animation (see
  * {@link CraftingAnimations}) replaces the input piles. A formed multiblock cauldron also draws
- * the model of its whole structure (see {@link FormedStructureModels}).
+ * the model of its whole structure (see {@link Meshes}).
  */
 public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauldronEntity> {
     /** Radius of the circle the piles are spread on. */
@@ -26,6 +29,8 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
     private static final float OUTPUT_SCALE = 0.3f;
     /** Blocks around the core that a formed structure can cover (the dragon cauldron is 5 wide). */
     private static final double STRUCTURE_REACH = 3;
+    /** Distance, in blocks, from which the lighter meshes are drawn. */
+    private static final double FAR = 14;
 
     public AlchemyCauldronRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -47,29 +52,35 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
                 partialTick, poseStack, buffers, light);
     }
 
+    /** The body and lid of a formed structure; meshes stand one block under the core. */
     private static void renderStructure(AlchemyCauldronEntity be, PoseStack poseStack, MultiBufferSource buffers,
             int light, int overlay) {
         if (be.structure() == null || !be.structure().isFormed()) {
             return;
         }
         be.tier().formedModel().ifPresent(formed -> {
-            FormedStructureModels.render(formed.body(), formed.scale(), poseStack, buffers, light, overlay);
-            formed.lid().ifPresent(lid -> renderLid(be, formed, lid, poseStack, buffers, light, overlay));
+            boolean far = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
+                    .distanceToSqr(be.getBlockPos().getCenter()) > FAR * FAR;
+            poseStack.pushPose();
+            poseStack.translate(0.5, -1, 0.5);
+            Meshes.render(formed.body(), far, poseStack, buffers, light, overlay);
+            formed.lid().ifPresent(lid -> renderLid(lid, be.isLidClosed(), far, poseStack, buffers, light, overlay));
+            poseStack.popPose();
         });
     }
 
     /**
-     * The lid is closed while refining and lies aside otherwise, so that the ingredients show.
+     * The lid is on the pot while refining and leans against it otherwise, so that the ingredients show.
      * (An animation between both places is planned.)
      */
-    private static void renderLid(AlchemyCauldronEntity be, CauldronTier.FormedModel formed, ResourceLocation lid,
-            PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
-        poseStack.pushPose();
-        if (!be.isLidClosed()) {
-            poseStack.translate(formed.lidOpen().x, formed.lidOpen().y, formed.lidOpen().z);
+    private static void renderLid(CauldronTier.Lid lid, boolean closed, boolean far, PoseStack poseStack,
+            MultiBufferSource buffers, int light, int overlay) {
+        Vec3 place = closed ? lid.closed() : lid.open();
+        poseStack.translate(place.x, place.y, place.z);
+        if (!closed) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(lid.tilt()));
         }
-        FormedStructureModels.render(lid, formed.scale(), poseStack, buffers, light, overlay);
-        poseStack.popPose();
+        Meshes.render(lid.mesh(), far, poseStack, buffers, light, overlay);
     }
 
     @Override

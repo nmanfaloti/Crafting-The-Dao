@@ -2,6 +2,7 @@ package net.ctd.ctdmod.alchemy.pill;
 
 import java.util.List;
 
+import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.toxicity.Toxicity;
 import net.minecraft.ChatFormatting;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /** A pill: swallowed like food, it does what its {@link Pill} definition says. */
-public class PillItem extends Item {
+public class PillItem extends Item implements AuraSource {
     /** Pills of the same kind and grade stack up to this. */
     public static final int STACK = 16;
     private static final int SWALLOW_TICKS = 16;
@@ -31,6 +32,11 @@ public class PillItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(player.getItemInHand(hand));
+    }
+
+    @Override
+    public int auraLevel(ItemStack stack) {
+        return PillConsumption.gradeOf(stack).level();
     }
 
     @Override

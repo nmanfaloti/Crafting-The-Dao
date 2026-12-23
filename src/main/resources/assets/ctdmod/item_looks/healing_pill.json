@@ -1,0 +1,12 @@
+{
+  "mesh": "ctdmod:pill/healing",
+  "glow": 0.9,
+  "layers": [
+    {"effect": "glow", "size": 0.42, "front": -0.05, "color": "#FFA632", "strength": 0.65},
+    {"effect": "rays", "size": 0.55, "front": -0.08, "color": "#FFC65A", "strength": 0.75, "min_grade": 3},
+    {"effect": "mist", "size": 0.44, "y": 0.04, "front": -0.03, "color": "#FFC878", "strength": 0.45, "min_grade": 2},
+    {"effect": "sparks", "size": 0.42, "y": 0.03, "front": 0.25, "strength": 0.7},
+    {"effect": "swirl", "size": 0.46, "front": -0.04, "strength": 0.6, "min_grade": 2},
+    {"effect": "flame", "size": 0.5, "y": 0.16, "front": -0.06, "color": "#FF8A3C", "strength": 0.5, "min_grade": 4}
+  ]
+}

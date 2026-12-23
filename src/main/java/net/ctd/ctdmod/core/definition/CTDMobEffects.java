@@ -33,6 +33,11 @@ public final class CTDMobEffects {
     }
 
     /** Strength (in %) stored in an effect's amplifier. */
+    /** Every effect of the mod (for admin commands). */
+    public static java.util.List<net.minecraft.core.Holder<MobEffect>> all() {
+        return DR.getEntries().stream().<net.minecraft.core.Holder<MobEffect>>map(holder -> holder).toList();
+    }
+
     public static int toAmplifier(float percent) {
         return Math.max(0, Math.round(percent) - 1);
     }

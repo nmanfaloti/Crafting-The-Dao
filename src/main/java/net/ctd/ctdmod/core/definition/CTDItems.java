@@ -2,6 +2,9 @@ package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.alchemy.pill.JadeVialItem;
 import net.ctd.ctdmod.alchemy.pill.PillItem;
+import net.ctd.ctdmod.items.AuraSource;
+import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.items.OrnateItem;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 
 import java.util.Collections;
@@ -91,6 +94,22 @@ public class CTDItems {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Manual of an alchemy recipe. (Learning from it comes with the alchemist levels.) */
+    public static final ItemDefinition<OrnateItem> RECIPE_SCROLL = item(
+            "Alchemy Recipe Scroll",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "recipe_scroll"),
+            properties -> new OrnateItem(properties.stacksTo(1), ItemGrade.EARTHLY),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Casket that a precious pill is kept in. (Opening it comes with the refining effects.) */
+    public static final ItemDefinition<OrnateItem> PILL_CASKET = item(
+            "Pill Casket",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "pill_casket"),
+            properties -> new OrnateItem(properties.stacksTo(1), ItemGrade.HEAVENLY),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     private static ItemDefinition<PillItem> pill(String name, String id) {
         return item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), PillItem::new, CTDCreativeTabIds.ALCHEMY);
     }
@@ -105,6 +124,11 @@ public class CTDItems {
                     return pill;
                 })
                 .toList();
+    }
+
+    /** Items drawn from an item look (sculpted mesh and aura) instead of a Minecraft model. */
+    public static List<Item> sculpted() {
+        return ITEMS.stream().<Item>map(ItemDefinition::get).filter(item -> item instanceof AuraSource).toList();
     }
 
     // -------------------------------------------------------------------------

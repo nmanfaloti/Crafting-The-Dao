@@ -38,19 +38,32 @@ public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int du
         Optional<FormedModel> formedModel, List<AABB> collision) {
 
     /**
-     * @param body       standalone model of the body (in {@code models/block/formed/})
-     * @param lid        standalone model of the lid, drawn closed while refining
-     * @param lidOpen    where the lid lies when the cauldron is idle, in blocks from its closed place
-     * @param scale      how much the models are enlarged around the centre of the core (models are
-     *                   limited to 3 blocks across; a 5-block structure uses 5/3)
+     * The look of the formed structure. Meshes stand on the ground, one block under the core, with their
+     * origin in the middle of the core's column.
+     *
+     * @param body mesh of the body (in {@code models/mesh/})
      */
-    public record FormedModel(ResourceLocation body, Optional<ResourceLocation> lid, Vec3 lidOpen, float scale) {
+    public record FormedModel(ResourceLocation body, Optional<Lid> lid) {
         public static final Codec<FormedModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("body").forGetter(FormedModel::body),
-                ResourceLocation.CODEC.optionalFieldOf("lid").forGetter(FormedModel::lid),
-                Vec3.CODEC.optionalFieldOf("lid_open", Vec3.ZERO).forGetter(FormedModel::lidOpen),
-                ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("scale", 1f).forGetter(FormedModel::scale)
+                Lid.CODEC.optionalFieldOf("lid").forGetter(FormedModel::lid)
         ).apply(instance, FormedModel::new));
+    }
+
+    /**
+     * The lid: on the pot while refining, set aside otherwise. Its mesh has its origin in the middle of its underside.
+     *
+     * @param closed where it is on the pot, from the origin of the body
+     * @param open   where it is when set aside
+     * @param tilt   how much it leans when set aside, in degrees towards the pot
+     */
+    public record Lid(ResourceLocation mesh, Vec3 closed, Vec3 open, float tilt) {
+        public static final Codec<Lid> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("mesh").forGetter(Lid::mesh),
+                Vec3.CODEC.fieldOf("closed").forGetter(Lid::closed),
+                Vec3.CODEC.fieldOf("open").forGetter(Lid::open),
+                Codec.FLOAT.optionalFieldOf("tilt", 0f).forGetter(Lid::tilt)
+        ).apply(instance, Lid::new));
     }
 
     /** A box as {@code [minX, minY, minZ, maxX, maxY, maxZ]}, in blocks. */

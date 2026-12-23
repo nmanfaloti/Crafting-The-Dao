@@ -1,0 +1,12 @@
+{
+  "mesh": "ctdmod:pill/shadow",
+  "glow": 1.0,
+  "layers": [
+    {"effect": "mist", "size": 0.50, "front": -0.08, "color": "#4A1C86", "strength": 1.0},
+    {"effect": "glow", "size": 0.54, "front": -0.05, "color": "#7A28F0", "strength": 1.0},
+    {"effect": "swirl", "size": 0.44, "front": -0.06, "strength": 0.8},
+    {"effect": "mist", "size": 0.44, "y": -0.12, "front": 0.25, "color": "#3A1470", "strength": 0.45, "min_grade": 2},
+    {"effect": "threads", "size": 0.50, "front": 0.26, "color": "#B25CFF", "strength": 0.85, "min_grade": 3},
+    {"effect": "rays", "size": 0.55, "front": -0.14, "strength": 1.0, "min_grade": 4}
+  ]
+}

@@ -143,5 +143,7 @@
   "item.ctdmod.celestial_protection_pill_3": "Pilule de Protection Céleste (rang 3)",
   "item.ctdmod.breakthrough_pill_3": "Pilule de Percée (rang 3)",
   "item.ctdmod.celestial_protection_pill_4": "Pilule de Protection Céleste (rang 4)",
-  "item.ctdmod.breakthrough_pill_4": "Pilule de Percée (rang 4)"
+  "item.ctdmod.breakthrough_pill_4": "Pilule de Percée (rang 4)",
+  "item.ctdmod.recipe_scroll": "Parchemin de recette d'alchimie",
+  "item.ctdmod.pill_casket": "Coffret à pilules"
 }

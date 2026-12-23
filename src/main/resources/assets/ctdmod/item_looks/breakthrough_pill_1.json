@@ -1,0 +1,14 @@
+{
+  "mesh": "ctdmod:pill/breakthrough",
+  "glow": 0.82,
+  "layers": [
+    {"effect": "glow", "size": 0.55, "front": -0.1, "strength": 0.66},
+    {"effect": "rays", "size": 0.55, "front": -0.12, "color": "#9FC4FF", "strength": 0.45, "min_grade": 4},
+    {"effect": "fireball", "size": 0.185, "front": 0.08, "color": "#FF3C0C", "strength": 1.0},
+    {"effect": "glass", "size": 0.205, "front": 0.215, "color": "#CFE6FF", "strength": 1.0},
+    {"effect": "swirl", "size": 0.43, "front": -0.06, "color": "#8FC0FF", "strength": 0.61},
+    {"effect": "swirl", "size": 0.38, "front": 0.24, "strength": 0.41, "min_grade": 2},
+    {"effect": "threads", "size": 0.43, "front": -0.05, "color": "#6FB0FF", "strength": 0.45, "min_grade": 3},
+    {"effect": "sparks", "size": 0.48, "front": 0.26, "color": "#FFB066", "strength": 0.74, "min_grade": 3}
+  ]
+}

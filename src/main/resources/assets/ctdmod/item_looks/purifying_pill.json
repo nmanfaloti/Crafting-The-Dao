@@ -1,0 +1,12 @@
+{
+  "mesh": "ctdmod:pill/purifying",
+  "glow": 0.9,
+  "layers": [
+    {"effect": "glow", "size": 0.42, "front": -0.05, "strength": 0.65},
+    {"effect": "mist", "size": 0.50, "y": 0.03, "front": -0.10, "color": "#D9E6E2", "strength": 0.6},
+    {"effect": "threads", "size": 0.40, "front": 0.24, "color": "#FFD98A", "strength": 0.75},
+    {"effect": "sparks", "size": 0.44, "front": 0.25, "color": "#FFE9B8", "strength": 0.8, "min_grade": 2},
+    {"effect": "threads", "size": 0.50, "front": -0.08, "color": "#FFC85C", "strength": 0.9, "min_grade": 3},
+    {"effect": "swirl", "size": 0.54, "front": -0.12, "strength": 0.9, "min_grade": 4}
+  ]
+}

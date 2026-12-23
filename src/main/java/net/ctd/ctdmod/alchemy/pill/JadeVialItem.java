@@ -3,6 +3,7 @@ package net.ctd.ctdmod.alchemy.pill;
 import java.util.List;
 
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.Level;
  * (right-click in the inventory); in hand, right-click swallows the selected pill, and
  * sneak + mouse wheel selects another one.
  */
-public class JadeVialItem extends Item {
+public class JadeVialItem extends Item implements AuraSource {
     private static final int SWALLOW_TICKS = 16;
     private static final int BAR_COLOR = 0x5FD39B;
 
@@ -143,6 +144,13 @@ public class JadeVialItem extends Item {
     }
 
     // LOOKS
+
+    /** The spirit fire of the vial follows the pill swallowed next; an empty vial has none. */
+    @Override
+    public int auraLevel(ItemStack stack) {
+        ItemStack pill = contents(stack).selectedPill();
+        return pill.isEmpty() ? 0 : PillConsumption.gradeOf(pill).level();
+    }
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
