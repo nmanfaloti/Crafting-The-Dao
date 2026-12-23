@@ -55,8 +55,18 @@ public class AlchemyCauldron extends BaseEntityBlock {
         builder.add(FORMED);
     }
 
+    /** Formed, the shape comes from the structure, so it must not be cached per block state. */
+    @Override
+    public boolean hasDynamicShape() {
+        return true;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(FORMED) && level.getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron
+                && cauldron.formedShape() != null && !cauldron.formedShape().isEmpty()) {
+            return cauldron.formedShape();
+        }
         return SHAPE;
     }
 

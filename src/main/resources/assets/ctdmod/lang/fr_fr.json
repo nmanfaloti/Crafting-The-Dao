@@ -63,10 +63,8 @@
   "block.ctdmod.jade_cauldron_wall": "Paroi de chaudron en jade",
   "block.ctdmod.jade_cauldron_lid": "Couvercle de chaudron en jade",
   "block.ctdmod.dragon_cauldron_base": "Socle du Chaudron du Dragon",
-  "block.ctdmod.dragon_cauldron_pillar": "Pilier du Chaudron du Dragon",
   "block.ctdmod.dragon_cauldron_wall": "Paroi du Chaudron du Dragon",
   "block.ctdmod.dragon_cauldron_lid": "Couvercle du Chaudron du Dragon",
-  "block.ctdmod.dragon_cauldron_crown": "Couronne du Chaudron du Dragon",
   "alchemy.ctdmod.structure_incomplete": "La structure du chaudron n'est pas complète",
   "alchemy.ctdmod.cauldron_too_weak": "Ce chaudron ne peut pas raffiner une pilule de rang %s",
   "insight.ctdmod.alchemy_cauldron.max_rank": "Rang max : %s",
@@ -99,5 +97,6 @@
   "multiblock.ctdmod.build.placed": "%s pièces posées.",
   "multiblock.ctdmod.build.missing": "Il manque : %s.",
   "multiblock.ctdmod.build.count": "%s × %s",
-  "multiblock.ctdmod.build.occupied": "%s emplacements occupés."
+  "multiblock.ctdmod.build.occupied": "%s emplacements occupés.",
+  "block.ctdmod.bronze_cauldron_lid": "Couvercle de chaudron en bronze"
 }

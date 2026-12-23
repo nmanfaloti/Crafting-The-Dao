@@ -9,9 +9,15 @@
       "...",
       ".C.",
       "..."
+    ],
+    [
+      "...",
+      ".T.",
+      "..."
     ]
   ],
   "key": {
-    "L": "ctdmod:bronze_cauldron_leg"
+    "L": "ctdmod:bronze_cauldron_leg",
+    "T": "ctdmod:bronze_cauldron_lid"
   }
 }

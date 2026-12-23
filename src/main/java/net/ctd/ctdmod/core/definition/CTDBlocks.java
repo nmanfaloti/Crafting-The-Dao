@@ -69,14 +69,13 @@ public class CTDBlocks {
 
     // Pieces of the cauldron structures (see data/ctdmod/ctdmod/multiblock/)
     public static final BlockDefinition<MultiblockPartBlock> BRONZE_CAULDRON_LEG = part("Bronze Cauldron Leg", "bronze_cauldron_leg", MapColor.COLOR_ORANGE, 3.0f, SoundType.COPPER);
+    public static final BlockDefinition<MultiblockPartBlock> BRONZE_CAULDRON_LID = part("Bronze Cauldron Lid", "bronze_cauldron_lid", MapColor.COLOR_ORANGE, 3.0f, SoundType.COPPER);
     public static final BlockDefinition<MultiblockPartBlock> JADE_CAULDRON_LEG = part("Jade Cauldron Leg", "jade_cauldron_leg", MapColor.EMERALD, 4.0f, SoundType.STONE);
     public static final BlockDefinition<MultiblockPartBlock> JADE_CAULDRON_WALL = part("Jade Cauldron Wall", "jade_cauldron_wall", MapColor.EMERALD, 4.0f, SoundType.STONE);
     public static final BlockDefinition<MultiblockPartBlock> JADE_CAULDRON_LID = part("Jade Cauldron Lid", "jade_cauldron_lid", MapColor.EMERALD, 4.0f, SoundType.STONE);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_BASE = part("Dragon Cauldron Base", "dragon_cauldron_base", MapColor.GOLD, 5.0f, SoundType.METAL);
-    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_PILLAR = part("Dragon Cauldron Pillar", "dragon_cauldron_pillar", MapColor.GOLD, 5.0f, SoundType.METAL);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_WALL = part("Dragon Cauldron Wall", "dragon_cauldron_wall", MapColor.GOLD, 5.0f, SoundType.METAL);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_LID = part("Dragon Cauldron Lid", "dragon_cauldron_lid", MapColor.GOLD, 5.0f, SoundType.METAL);
-    public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_CROWN = part("Dragon Cauldron Crown", "dragon_cauldron_crown", MapColor.GOLD, 5.0f, SoundType.METAL);
 
     public static final BlockDefinition<SpiritStones> SPIRIT_STONES = block(
             "spirit_stones",

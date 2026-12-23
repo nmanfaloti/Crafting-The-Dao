@@ -1,0 +1,72 @@
+# Alchimie : décisions pour la suite (validées le 2026-12-23)
+
+Réponses du questionnaire de cadrage. Chaque chantier s'appuie sur ces choix.
+
+## Ordre des chantiers
+1. Pilules + Fiole de Jade + toxicité
+2. Mini-jeu : étapes Fusion et Ouverture
+3. Niveau d'alchimiste + recettes / manuels
+4. Flammes (Flamme de Qi, Flammes Célestes, réparation Qi + flamme)
+5. Effets visuels et sonores
+
+Avant le chantier 1 : une branche séparée corrige les problèmes déjà signalés (recettes au format 1.21.2 dont `elbaboss`, modèles `spirit_*` manquants, synchro de cultivation non protégée, `QiHudOverlay` hors de `client/`).
+
+## 1. Pilules, Fiole, toxicité
+- Effet de base × multiplicateur du grade (Mortel 100 %, Terrestre 125 %, Céleste 160 %, Divin 200 %).
+- **Soin** : 4 PV tout de suite, puis 4 PV sur 8 s.
+- **Récupération de Qi** : 20 % du Qi max.
+- **Ombre** : invisibilité + les monstres détectent de moins loin, 30 s.
+- **Accumulation** : +50 % de Qi gagné en méditant, 5 min.
+- **Purifiante** : -40 de toxicité.
+- **Cent Venins** : immunité au poison et à la toxicité externe, 2 min.
+- **Protection Céleste** (rangs 1-4, doit correspondre au palier) : -30 % de dégâts de la tribulation, pour la prochaine percée.
+- **Percée** (rangs 1-4, doit correspondre au palier) : +20 % de chances de réussir la percée.
+- Pas de temps de recharge : la toxicité limite les abus.
+- Visuel : sphère de la couleur de la pilule + halo selon le grade.
+- Empilables par pilule et par grade, 16 maximum.
+- **Fiole de Jade** (dans ce chantier) : 16 pilules, fonctionne comme un bundle ; clic droit en main avale la pilule sélectionnée, on change de pilule à la molette ou avec une touche.
+- **Toxicité** 0-100 :
+  - ajoutée par pilule = base du grade (+25 / +15 / +8 / 0) × facteur de la pilule : Soin ×0,6 ; Qi ×0,8 ; Ombre ×0,6 ; Accumulation ×1,2 ; Purifiante ×0 ; Cent Venins ×1,0 ; Protection ×1,2 ; Percée ×1,5 ;
+  - ≥ 50 : effet des pilules -50 % ; ≥ 80 : méditation ÷ 2 ;
+  - 100 = Déviation du Qi : -20 % de Qi, pilules bloquées jusqu'à < 50, nausée et 1 PV de dégât toutes les 10 s tant qu'on est au-dessus de 80 ;
+  - baisse : -1 / min naturellement, -5 / min en méditant, -20 en dormant ;
+  - affichée dans une barre près de la barre de Qi, dès qu'elle est > 0.
+
+## 2. Fusion et Ouverture
+- **Fusion** : clic droit sur le chaudron avec l'ingrédient suivant en main.
+- Un ingrédient dans le mauvais ordre : -10 points de maîtrise.
+- L'ordre est affiché (écran du mini-jeu, Lorgnon) seulement si la recette est apprise.
+- **Ouverture** : le niveau d'alchimiste donne le maximum de pilules (1 à 3), et une action de timing permet de l'atteindre.
+
+## 3. Niveau d'alchimiste, recettes
+- XP = 10 × rang de la recette × (1 + grade) ; un échec donne 25 % de cette XP.
+- Palier n : 100 × n^1,5 XP.
+- Les paliers débloquent :
+  - le rang de recette (1-5 → rang 1, 6-10 → 2, 11-15 → 3, 16-20 → 4) ;
+  - le nombre de pilules à l'Ouverture ;
+  - +1 % de zone verte par palier ;
+  - -1 % de toxicité des pilules fabriquées par palier.
+- Indépendant de la cultivation, mais un haut palier de cultivation donne un petit bonus d'XP.
+- **Manuels** : un rouleau par recette, consommé quand on l'apprend. Sources : marchands, boss, structure ajoutée aux villages (maison supplémentaire ou autre), et plus tard les sectes.
+- **Par essais** : on peut raffiner une recette inconnue ; une réussite l'apprend.
+- Ingrédients vanilla pour l'instant.
+
+## 4. Flammes
+- **Flamme de Qi** (palier 3 et plus) : sans feu sous le chaudron, le joueur la canalise pendant le mini-jeu, son Qi baisse en continu ; tous rangs.
+- **Flammes Célestes** : une graine de flamme, absorbée par le joueur, remplace sa Flamme de Qi ; une seule active, on change en en absorbant une autre. Commande de dev pour les obtenir ; les boss gardiens viendront plus tard.
+- **Réparation Qi + flamme** : mini-jeu avec un lingot du matériau dans le pot ; rester en zone verte répare, contre du Qi.
+
+## 5. Effets
+- Animation du couvercle (il se lève, se pose à côté, se referme).
+- Rougeoiement selon la température, brume pendant la Condensation.
+- Rubans dorés à l'Ouverture ; animation d'ouverture qui change selon la qualité et le grade de la pilule.
+- Sons : feu, bouillonnement, sifflement en zone rouge, gong à la réussite.
+
+## Plus tard (hors de ces chantiers)
+- Âge des herbes et Sécateur de Jade : pilier Agriculture (prévoir le champ « âge » dans les recettes).
+- Marteau de forge (assemblage, réparation au marteau) : pilier Forge.
+- Chaudron du Dragon lié à l'âme.
+- Matériaux du mod pour les chaudrons (vanilla pour l'instant).
+- Raffinage en groupe : avec les sectes.
+- Formation d'accumulation (-30 % de Qi) : pilier Formations (prévoir le point d'accroche dans le coût en Qi).
+- Boss gardiens des Flammes Célestes.

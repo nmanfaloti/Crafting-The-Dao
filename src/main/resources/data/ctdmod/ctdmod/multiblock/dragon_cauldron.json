@@ -8,32 +8,23 @@
       "BBBBB"
     ],
     [
-      "P...P",
+      ".....",
       "..W..",
       ".WCW.",
       "..W..",
-      "P...P"
+      "....."
     ],
     [
-      "P...P",
+      ".....",
       ".....",
       "..T..",
       ".....",
-      "P...P"
-    ],
-    [
-      "R...R",
-      ".....",
-      ".....",
-      ".....",
-      "R...R"
+      "....."
     ]
   ],
   "key": {
     "B": "ctdmod:dragon_cauldron_base",
-    "P": "ctdmod:dragon_cauldron_pillar",
     "W": "ctdmod:dragon_cauldron_wall",
-    "T": "ctdmod:dragon_cauldron_lid",
-    "R": "ctdmod:dragon_cauldron_crown"
+    "T": "ctdmod:dragon_cauldron_lid"
   }
 }

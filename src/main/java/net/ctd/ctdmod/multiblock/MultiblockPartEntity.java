@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Remembers which controller a {@link MultiblockPartBlock} belongs to while its structure is
@@ -26,6 +27,9 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
 
     @Nullable
     private BlockPos controller;
+    /** Shape of this part in the formed structure; computed on first use. */
+    @Nullable
+    private VoxelShape formedShape;
 
     public MultiblockPartEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.MULTIBLOCK_PART.get(), pos, state);
@@ -43,7 +47,21 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
 
     void setController(@Nullable BlockPos controller) {
         this.controller = controller;
+        this.formedShape = null;
         setChanged();
+    }
+
+    /**
+     * The part of the formed structure's collision inside this block, or {@code null} when the
+     * structure gives none (the block keeps its own shape).
+     */
+    @Nullable
+    public VoxelShape formedShape() {
+        if (formedShape == null && controllerEntity() instanceof MultiblockController owner
+                && !owner.formedCollision().isEmpty()) {
+            formedShape = MultiblockShapes.blockShape(owner.formedCollision(), worldPosition.subtract(controller));
+        }
+        return formedShape;
     }
 
     @Nullable
@@ -85,6 +103,7 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         controller = NbtUtils.readBlockPos(tag, CONTROLLER_TAG).orElse(null);
+        formedShape = null;
     }
 
     @Override

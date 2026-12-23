@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.alchemy;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
@@ -14,6 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A kind of alchemy cauldron (clay, bronze, jade, dragon...), read from datapack JSON
@@ -26,23 +29,34 @@ import net.minecraft.world.level.block.Block;
  * @param durability     explosions it can take with {@code ctdmod:wear}; 0 when it does not wear
  * @param onExplosion    what it suffers when a refining explodes
  * @param structure      the multiblock it must be built into, if any
- * @param formedModel    the model drawn over the formed structure, if any (client)
+ * @param formedModel    the models drawn over the formed structure, if any (client)
+ * @param collision      boxes of the formed cauldron's body, in blocks relative to the core's
+ *                       corner; each block of the structure collides with the part inside it
  */
 public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int durability,
         ExplosionReaction onExplosion, Optional<ResourceKey<MultiblockPattern>> structure,
-        Optional<FormedModel> formedModel) {
+        Optional<FormedModel> formedModel, List<AABB> collision) {
 
     /**
-     * @param model standalone model (in {@code models/block/formed/})
-     * @param scale how much it is enlarged around the centre of the core (models are limited to
-     *              3 blocks across; a 5-block structure uses 5/3)
+     * @param body       standalone model of the body (in {@code models/block/formed/})
+     * @param lid        standalone model of the lid, drawn closed while refining
+     * @param lidOpen    where the lid lies when the cauldron is idle, in blocks from its closed place
+     * @param scale      how much the models are enlarged around the centre of the core (models are
+     *                   limited to 3 blocks across; a 5-block structure uses 5/3)
      */
-    public record FormedModel(ResourceLocation model, float scale) {
+    public record FormedModel(ResourceLocation body, Optional<ResourceLocation> lid, Vec3 lidOpen, float scale) {
         public static final Codec<FormedModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("model").forGetter(FormedModel::model),
+                ResourceLocation.CODEC.fieldOf("body").forGetter(FormedModel::body),
+                ResourceLocation.CODEC.optionalFieldOf("lid").forGetter(FormedModel::lid),
+                Vec3.CODEC.optionalFieldOf("lid_open", Vec3.ZERO).forGetter(FormedModel::lidOpen),
                 ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("scale", 1f).forGetter(FormedModel::scale)
         ).apply(instance, FormedModel::new));
     }
+
+    /** A box as {@code [minX, minY, minZ, maxX, maxY, maxZ]}, in blocks. */
+    private static final Codec<AABB> BOX_CODEC = Codec.DOUBLE.listOf(6, 6).xmap(
+            v -> new AABB(v.get(0), v.get(1), v.get(2), v.get(3), v.get(4), v.get(5)),
+            box -> List.of(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ));
 
     public static final Codec<CauldronTier> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BuiltInRegistries.BLOCK.byNameCodec().fieldOf("core").forGetter(CauldronTier::core),
@@ -51,12 +65,14 @@ public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int du
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("durability", 0).forGetter(CauldronTier::durability),
             ExplosionReaction.CODEC.fieldOf("on_explosion").forGetter(CauldronTier::onExplosion),
             ResourceKey.codec(CTDRegistries.MULTIBLOCK_PATTERN).optionalFieldOf("structure").forGetter(CauldronTier::structure),
-            FormedModel.CODEC.optionalFieldOf("formed_model").forGetter(CauldronTier::formedModel)
+            FormedModel.CODEC.optionalFieldOf("formed_model").forGetter(CauldronTier::formedModel),
+            BOX_CODEC.listOf().optionalFieldOf("collision", List.of()).forGetter(CauldronTier::collision)
     ).apply(instance, CauldronTier::new));
 
     /** Used for a cauldron block that no tier names: a plain rank-1 cauldron that shatters. */
     public static CauldronTier fallback(Block core) {
-        return new CauldronTier(core, 1, 0f, 0, ExplosionReactions.SHATTER.get(), Optional.empty(), Optional.empty());
+        return new CauldronTier(core, 1, 0f, 0, ExplosionReactions.SHATTER.get(), Optional.empty(), Optional.empty(),
+                List.of());
     }
 
     /** The tier of a cauldron block. */

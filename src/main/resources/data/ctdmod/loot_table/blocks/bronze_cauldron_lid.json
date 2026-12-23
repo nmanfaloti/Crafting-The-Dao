@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "ctdmod:dragon_cauldron_crown"
+          "name": "ctdmod:bronze_cauldron_lid"
         }
       ],
       "conditions": [
@@ -17,5 +17,5 @@
       ]
     }
   ],
-  "random_sequence": "ctdmod:blocks/dragon_cauldron_crown"
+  "random_sequence": "ctdmod:blocks/bronze_cauldron_lid"
 }

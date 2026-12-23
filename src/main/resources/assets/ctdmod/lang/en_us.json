@@ -69,10 +69,8 @@
   "block.ctdmod.jade_cauldron_wall": "Jade Cauldron Wall",
   "block.ctdmod.jade_cauldron_lid": "Jade Cauldron Lid",
   "block.ctdmod.dragon_cauldron_base": "Dragon Cauldron Base",
-  "block.ctdmod.dragon_cauldron_pillar": "Dragon Cauldron Pillar",
   "block.ctdmod.dragon_cauldron_wall": "Dragon Cauldron Wall",
   "block.ctdmod.dragon_cauldron_lid": "Dragon Cauldron Lid",
-  "block.ctdmod.dragon_cauldron_crown": "Dragon Cauldron Crown",
   "alchemy.ctdmod.structure_incomplete": "The cauldron's structure is not complete",
   "alchemy.ctdmod.cauldron_too_weak": "This cauldron cannot refine a rank %s pill",
   "insight.ctdmod.alchemy_cauldron.max_rank": "Highest rank: %s",
@@ -105,5 +103,6 @@
   "multiblock.ctdmod.build.placed": "%s parts placed.",
   "multiblock.ctdmod.build.missing": "Missing: %s.",
   "multiblock.ctdmod.build.count": "%s × %s",
-  "multiblock.ctdmod.build.occupied": "%s spots occupied."
+  "multiblock.ctdmod.build.occupied": "%s spots occupied.",
+  "block.ctdmod.bronze_cauldron_lid": "Bronze Cauldron Lid"
 }

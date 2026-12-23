@@ -9,7 +9,11 @@ import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.multiblock.MultiblockController;
+import net.ctd.ctdmod.multiblock.MultiblockShapes;
 import net.ctd.ctdmod.multiblock.MultiblockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import java.util.List;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -84,6 +88,9 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private MiniGameSession refining;
     /** Client copy of "someone is refining", synced for the animation. */
     private boolean refiningOnClient;
+    /** Dev preview: draws the lid closed without refining (see {@code /ctd dev cauldron}). */
+    private boolean lidPreviewClosed;
+    private static final String LID_PREVIEW_TAG = "LidPreviewClosed";
 
     /** Resolved on first use from the block (tiers are datapack data). */
     @Nullable
@@ -93,6 +100,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private MultiblockState structure;
     /** Formed state read before the tier is known (loading), applied when the structure is created. */
     private CompoundTag pendingStructureTag = new CompoundTag();
+    @Nullable
+    private VoxelShape formedShape;
     /** Durability lost to explosions (see {@link CauldronTier#durability()}). */
     private int wear;
 
@@ -132,6 +141,20 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
 
     public boolean isRefining() {
         return level != null && level.isClientSide() ? refiningOnClient : refining != null;
+    }
+
+    /** The lid is closed while refining, or when forced closed for a preview. */
+    public boolean isLidClosed() {
+        return isRefining() || lidPreviewClosed;
+    }
+
+    /** Forces the lid closed (or back to normal) to preview the model; synced to clients. */
+    public void setLidPreviewClosed(boolean closed) {
+        lidPreviewClosed = closed;
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     /**
@@ -404,6 +427,20 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         return structure;
     }
 
+    @Override
+    public List<AABB> formedCollision() {
+        return tier().collision();
+    }
+
+    /** Shape of the core in the formed structure, or {@code null} to keep the block's own shape. */
+    @Nullable
+    public VoxelShape formedShape() {
+        if (formedShape == null && !tier().collision().isEmpty()) {
+            formedShape = MultiblockShapes.blockShape(tier().collision(), BlockPos.ZERO);
+        }
+        return formedShape;
+    }
+
     /** Whether the cauldron can refine: single-block, or its structure is formed. */
     public boolean isAssembled() {
         return structure() == null || structure.isFormed();
@@ -473,6 +510,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         super.saveAdditional(tag, registries);
         inventory.save(tag, registries);
         tag.putInt(WEAR_TAG, wear);
+        tag.putBoolean(LID_PREVIEW_TAG, lidPreviewClosed);
         if (structure != null) {
             structure.save(tag);
         } else {
@@ -485,6 +523,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         super.loadAdditional(tag, registries);
         inventory.load(tag, registries);
         wear = tag.getInt(WEAR_TAG);
+        lidPreviewClosed = tag.getBoolean(LID_PREVIEW_TAG);
         pendingStructureTag = tag.copy();
         if (structure != null) {
             structure.load(tag);
@@ -498,6 +537,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         CompoundTag tag = super.getUpdateTag(registries);
         inventory.save(tag, registries);
         tag.putBoolean("Refining", refining != null);
+        tag.putBoolean(LID_PREVIEW_TAG, lidPreviewClosed);
         tag.putInt(WEAR_TAG, wear);
         if (structure != null) {
             structure.save(tag);

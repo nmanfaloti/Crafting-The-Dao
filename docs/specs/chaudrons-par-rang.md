@@ -79,3 +79,11 @@ Matériaux provisoires (vanilla, à remplacer plus tard par les matériaux du mo
 ## Critères de validation
 - Gametests sur serveur dédié : formation et défaite de chaque structure ; liste des blocs manquants ; raffinage refusé si structure incomplète ou rang trop haut ; zone verte élargie pour Jade et Dragon ; explosion (Argile se brise, Bronze perd 1 point, Dragon rien) ; compatibilité de l'identifiant du chaudron d'Argile.
 - En jeu, dans le monde `ctd-test` : construction de chaque structure, modèles formés, infobulles.
+
+## Avenant du 2026-12-23 : modèles, collision et couvercle (validé)
+
+- **Modèles** refaits d'après les références (pot haut et bombé sur des pieds courts, col étroit, couvercle conique à fleuron, anses en dragons) : Bronze sombre gravé de nuages, Jade cerclé d'or, Dragon en laque rouge et or. Le feu reste juste sous le cœur.
+- **Bronze** : ajout d'un « Couvercle de bronze » au-dessus du cœur (3×3×3, 5 pièces). Le couvercle du modèle est plus petit qu'un bloc.
+- **Dragon** : les piliers et couronnes sont retirés (ils ne font pas partie du chaudron). Structure 5×3×5 : socle 5×5 autour du feu, cœur + 4 parois, couvercle.
+- **Collision** : une fois formé, chaque bloc (cœur compris) prend comme collision et contour la partie des boîtes du corps du chaudron qui tombe dans son volume. Les boîtes sont exportées depuis Blender dans le JSON du rang (`collision`). Le couvercle n'a pas de collision (il bouge). Les parties du modèle hors des blocs du motif (anses) n'ont pas de collision.
+- **Couvercle** : modèle séparé du corps. Au repos il est posé sur le côté (on voit les ingrédients au fond du pot, la panse est creuse) ; pendant le raffinage il est fermé. Deux positions pour l'instant ; l'animation de l'une à l'autre viendra plus tard.

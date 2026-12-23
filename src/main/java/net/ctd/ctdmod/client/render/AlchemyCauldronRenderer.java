@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.resources.ResourceLocation;
+import net.ctd.ctdmod.alchemy.CauldronTier;
 
 /**
  * Renders the content of the alchemy cauldron with {@link ItemPileRenderer}: the inputs as piles
@@ -50,8 +52,24 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
         if (be.structure() == null || !be.structure().isFormed()) {
             return;
         }
-        be.tier().formedModel().ifPresent(formed ->
-                FormedStructureModels.render(formed.model(), formed.scale(), poseStack, buffers, light, overlay));
+        be.tier().formedModel().ifPresent(formed -> {
+            FormedStructureModels.render(formed.body(), formed.scale(), poseStack, buffers, light, overlay);
+            formed.lid().ifPresent(lid -> renderLid(be, formed, lid, poseStack, buffers, light, overlay));
+        });
+    }
+
+    /**
+     * The lid is closed while refining and lies aside otherwise, so that the ingredients show.
+     * (An animation between both places is planned.)
+     */
+    private static void renderLid(AlchemyCauldronEntity be, CauldronTier.FormedModel formed, ResourceLocation lid,
+            PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+        poseStack.pushPose();
+        if (!be.isLidClosed()) {
+            poseStack.translate(formed.lidOpen().x, formed.lidOpen().y, formed.lidOpen().z);
+        }
+        FormedStructureModels.render(lid, formed.scale(), poseStack, buffers, light, overlay);
+        poseStack.popPose();
     }
 
     @Override

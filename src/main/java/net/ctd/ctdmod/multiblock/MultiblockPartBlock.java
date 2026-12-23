@@ -19,7 +19,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A block that is a piece of a multiblock structure (a cauldron leg, a wall...). Shown normally
@@ -30,6 +33,8 @@ public class MultiblockPartBlock extends BaseEntityBlock {
     /** The structure this part belongs to is formed: the part is drawn by its controller. */
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
     public static final MapCodec<MultiblockPartBlock> CODEC = simpleCodec(MultiblockPartBlock::new);
+    /** Shape of a formed part outside the model: a thin floor. */
+    private static final VoxelShape EMPTY_PART = Block.box(0, 0, 0, 16, 1, 16);
 
     public MultiblockPartBlock(Properties properties) {
         super(properties);
@@ -49,6 +54,29 @@ public class MultiblockPartBlock extends BaseEntityBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+    }
+
+    /** The shape depends on the structure, so it must not be cached per block state. */
+    @Override
+    public boolean hasDynamicShape() {
+        return true;
+    }
+
+    /** Formed, the part takes its piece of the structure's shape (see {@link MultiblockShapes}). */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape formed = formedShape(state, level, pos);
+        return formed == null ? super.getShape(state, level, pos, context) : formed;
+    }
+
+    @Nullable
+    private static VoxelShape formedShape(BlockState state, BlockGetter level, BlockPos pos) {
+        if (!state.getValue(FORMED) || !(level.getBlockEntity(pos) instanceof MultiblockPartEntity part)) {
+            return null;
+        }
+        VoxelShape shape = part.formedShape();
+        // A part the model does not reach keeps a thin floor, so that it can still be aimed at and broken
+        return shape == null || !shape.isEmpty() ? shape : EMPTY_PART;
     }
 
     @Nullable
