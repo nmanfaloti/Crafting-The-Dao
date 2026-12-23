@@ -14,13 +14,13 @@
 
 ## Problèmes repérés
 
-- [ ] `spirit_stones` : pas de dureté (cassé en un coup à la main) et pas de
+- [x] `spirit_stones` : pas de dureté (cassé en un coup à la main) et pas de
   loot table (ne se drop pas). Faire comme pour le chaudron d'alchimie.
 - [ ] Les recettes `misc/elbaboss`, `ore/spirit_stones` et `ore/spirit_crystal`
   ne se chargent pas : leurs ingrédients sont écrits `"minecraft:emerald"`,
   un format qui n'existe qu'à partir de la 1.21.2. En 1.21.1, il faut écrire
   `{ "item": "minecraft:emerald" }`.
-- [ ] Modèles manquants : `models/item/spirit_stones.json`,
+- [x] Modèles manquants : `models/item/spirit_stones.json`,
   `models/item/spirit_crystal.json`, et le variant du blockstate `spirit_stones`.
 - [ ] Branche `dev` : un serveur dédié plante au démarrage, parce que le handler
   de `SyncCultivationPayload` (`CTDNetworking`) appelle `Minecraft.getInstance()`.

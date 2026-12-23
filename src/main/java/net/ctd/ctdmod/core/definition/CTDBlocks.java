@@ -61,7 +61,10 @@ public class CTDBlocks {
     public static final BlockDefinition<SpiritStones> SPIRIT_STONES = block(
             "spirit_stones",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_stones"),
-            props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE).lightLevel(state -> SpiritStones.LUMIERE)),
+            // Même dureté que les minerais ; il faut une pioche en fer (tags mineable/pickaxe et needs_iron_tool)
+            props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE)
+                    .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST)
+                    .lightLevel(state -> SpiritStones.LUMIERE)),
             CTDCreativeTabIds.ALCHEMY
     );
 
