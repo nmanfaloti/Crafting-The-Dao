@@ -39,7 +39,7 @@ public final class EpreuveTribulation {
 
     /** Dégâts totaux (avant armure) pour entrer dans le royaume 2, puis supplément par royaume. */
     private static final float DEGATS_BASE = 14;
-    private static final float DEGATS_PAR_ROYAUME = 2;
+    private static final float DEGATS_PAR_ROYAUME = 3;
 
     /** Part des dégâts totaux réservée au châtiment final ; le reste est réparti entre les éclairs. */
     private static final float PART_CHATIMENT = .4F;
@@ -61,7 +61,7 @@ public final class EpreuveTribulation {
     /**
      * Commence l'épreuve ; sans effet si une épreuve est déjà en cours.
      *
-     * @param royaume royaume (1..20) dont le joueur force l'entrée, perdu en cas d'échec
+     * @param royaume royaume (1..14) dont le joueur force l'entrée, perdu en cas d'échec
      */
     public static void commencer(ServerPlayer player, int royaume) {
         if (EN_COURS.putIfAbsent(player.getUUID(), 0) == null) {
@@ -81,7 +81,7 @@ public final class EpreuveTribulation {
         }
     }
 
-    /** Dégâts totaux de l'épreuve avant armure : 14 au royaume 2, 50 au royaume 20. */
+    /** Dégâts totaux de l'épreuve avant armure : 14 au royaume 2, 50 au royaume 14. */
     public static float degatsTotaux(int royaume) {
         return DEGATS_BASE + DEGATS_PAR_ROYAUME * Math.max(0, royaume - 2);
     }

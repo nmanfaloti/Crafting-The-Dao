@@ -70,7 +70,7 @@ public final class CultivationUtil {
    * Place le joueur au début d'un sous-niveau, puis synchronise. Ne diffuse pas d'événement.
    *
    * @param player joueur serveur concerné
-   * @param level sous-niveau (1..100)
+   * @param level sous-niveau (1..56)
    */
   public static void setNiveau(ServerPlayer player, int level) {
     float maxQi = CultivationData.DEFAULT.maxQi()

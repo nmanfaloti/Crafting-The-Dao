@@ -35,7 +35,7 @@ public final class CTDAttachments {
         );
 
     /**
-     * Royaume (1..20) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.
+     * Royaume (1..14) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.
      * <p>
      * Sauvegardé pour que l'épreuve reprenne après une déconnexion, mais oublié à la mort.
      */
