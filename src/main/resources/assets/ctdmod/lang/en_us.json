@@ -48,6 +48,8 @@
   "item.ctdmod.discerning_lorgnette": "Discerning Lorgnette",
   "insight.ctdmod.alchemy_cauldron.empty": "Empty",
   "insight.ctdmod.alchemy_cauldron.add_ingredients": "Add ingredients",
+  "insight.ctdmod.alchemy_cauldron.close_lid": "Sneak + right-click, empty hand: close the lid",
+  "insight.ctdmod.alchemy_cauldron.open_lid": "Sneak + right-click, empty hand: open the lid",
   "insight.ctdmod.alchemy_cauldron.no_recipe": "No complete recipe",
   "insight.ctdmod.alchemy_cauldron.missing": "%s: missing %s",
   "insight.ctdmod.alchemy_cauldron.count": "%s × %s",

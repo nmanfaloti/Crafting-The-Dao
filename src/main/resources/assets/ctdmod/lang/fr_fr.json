@@ -42,6 +42,8 @@
   "item.ctdmod.discerning_lorgnette": "Lorgnon du Discernement",
   "insight.ctdmod.alchemy_cauldron.empty": "Vide",
   "insight.ctdmod.alchemy_cauldron.add_ingredients": "Ajoutez des ingrédients",
+  "insight.ctdmod.alchemy_cauldron.close_lid": "Accroupi + clic droit, main vide : fermer le couvercle",
+  "insight.ctdmod.alchemy_cauldron.open_lid": "Accroupi + clic droit, main vide : ouvrir le couvercle",
   "insight.ctdmod.alchemy_cauldron.no_recipe": "Aucune recette complète",
   "insight.ctdmod.alchemy_cauldron.missing": "%s : il manque %s",
   "insight.ctdmod.alchemy_cauldron.count": "%s × %s",

@@ -54,7 +54,7 @@ public final class AlchemyCauldronInsight {
         if (cauldron.isRefining()) {
             addRefining(cauldron, recipe, tooltip);
         } else if (inventory.lastInputSlot() < 0) {
-            addEmpty(tooltip);
+            addEmpty(cauldron, tooltip);
         } else if (recipe == null) {
             addIncomplete(inventory, context.level(), tooltip);
         } else {
@@ -113,9 +113,12 @@ public final class AlchemyCauldronInsight {
         }
     }
 
-    private static void addEmpty(InsightTooltip tooltip) {
+    private static void addEmpty(AlchemyCauldronEntity cauldron, InsightTooltip tooltip) {
         tooltip.status(Component.translatable(KEY + "empty"));
         tooltip.nextStep(Component.translatable(KEY + "add_ingredients"));
+        if (cauldron.tier().formedModel().flatMap(CauldronTier.FormedModel::lid).isPresent() && cauldron.getInventory().firstOutput().isEmpty()) {
+            tooltip.detail(Component.translatable(KEY + (cauldron.isLidClosed() ? "open_lid" : "close_lid")));
+        }
     }
 
     /** The inputs match no recipe yet: say so, and what the closest recipes still need. */

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /** The lid of a cauldron on its way between the pot and the place where it leans: it rises, swings over and comes down. */
 public final class LidMotion {
     /** Ticks from one place to the other. */
-    private static final float DURATION = 20;
+    private static final float DURATION = AlchemyCauldronEntity.LID_TIME;
     /** How high it rises over both places. */
     private static final double LIFT = 1.1;
 

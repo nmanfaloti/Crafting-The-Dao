@@ -95,11 +95,13 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private static final int PROGRESS_SYNC_INTERVAL = 10;
     /** Explosion power of a failed refining (no block damage). */
     private static final float EXPLOSION_POWER = 1.5f;
+    /** Ticks the lid takes to open or close. */
+    public static final int LID_TIME = 20;
     private static final String WEAR_TAG = "Wear";
 
     private final WorkstationInventory inventory = new WorkstationInventory(INPUT_SLOTS, 1, this::setChanged)
             .lockInputsWhen(this::isRefining)
-            .onInputsChanged(this::updateRecipe);
+            .onInputsChanged(this::onInputsChanged);
 
     /** The refining in progress, or {@code null}. Not saved: a game never survives a restart. */
     @Nullable
@@ -120,9 +122,11 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     @Nullable
     private FloatingIngredients floatingOnClient;
     private static final String FLOATING_TAG = "Floating";
-    /** Dev preview: draws the lid closed without refining (see {@code /ctd dev cauldron}). */
-    private boolean lidPreviewClosed;
-    private static final String LID_PREVIEW_TAG = "LidPreviewClosed";
+    /** Someone closed the lid of the empty pot. Anything put in opens it again. */
+    private boolean lidShut;
+    /** Game time from which the lid can be moved by hand. */
+    private long lidRestsAt;
+    private static final String LID_SHUT_TAG = "LidShut";
 
     /** Resolved on first use from the block (tiers are datapack data). */
     @Nullable
@@ -209,18 +213,46 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 && game.stage() == RefiningGame.Stage.FUSION;
     }
 
-    /** The lid is closed while refining, except during the Fusion, or when forced closed for a preview. */
+    /** The lid is closed while refining, except during the Fusion, or when someone shut it. */
     public boolean isLidClosed() {
-        return isRefining() && !isFusing() || lidPreviewClosed;
+        return isRefining() && !isFusing() || lidShut;
     }
 
-    /** Forces the lid closed (or back to normal) to preview the model; synced to clients. */
-    public void setLidPreviewClosed(boolean closed) {
-        lidPreviewClosed = closed;
+    public void setLidShut(boolean shut) {
+        lidShut = shut;
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
+    }
+
+    /** Opens or closes the lid by hand, if there is one, nothing in the pot and the lid at rest. */
+    public boolean toggleLid() {
+        if (!isAssembled() || tier().formedModel().flatMap(CauldronTier.FormedModel::lid).isEmpty()
+                || isRefining() || !isEmpty()) {
+            return false;
+        }
+        if (level.getGameTime() >= lidRestsAt) {
+            letLidRest();
+            setLidShut(!lidShut);
+        }
+        return true;
+    }
+
+    /** A held click must not slam the lid again and again, nor close it right after emptying the pot. */
+    private void letLidRest() {
+        lidRestsAt = level.getGameTime() + LID_TIME;
+    }
+
+    private boolean isEmpty() {
+        return inventory.lastInputSlot() < 0 && inventory.firstOutput().isEmpty();
+    }
+
+    private void onInputsChanged() {
+        if (lidShut && level != null && !level.isClientSide() && !isEmpty()) {
+            setLidShut(false);
+        }
+        updateRecipe();
     }
 
     /**
@@ -492,6 +524,9 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
 
     /** Gives the output to the player, or else the last input stack. */
     public void takeOutputOrLastInput(Player player) {
+        if (!isEmpty()) {
+            letLidRest();
+        }
         ItemStack output = inventory.takeFirstOutput();
         giveToPlayer(output.isEmpty() ? inventory.takeLastInput() : output, player);
     }
@@ -664,7 +699,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         super.saveAdditional(tag, registries);
         inventory.save(tag, registries);
         tag.putInt(WEAR_TAG, wear);
-        tag.putBoolean(LID_PREVIEW_TAG, lidPreviewClosed);
+        tag.putBoolean(LID_SHUT_TAG, lidShut);
         if (structure != null) {
             structure.save(tag);
         } else {
@@ -677,7 +712,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         super.loadAdditional(tag, registries);
         inventory.load(tag, registries);
         wear = tag.getInt(WEAR_TAG);
-        lidPreviewClosed = tag.getBoolean(LID_PREVIEW_TAG);
+        lidShut = tag.getBoolean(LID_SHUT_TAG);
         pendingStructureTag = tag.copy();
         if (structure != null) {
             structure.load(tag);
@@ -699,7 +734,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         if (isFusing() && refining.game() instanceof RefiningGame game) {
             tag.put(FLOATING_TAG, FloatingIngredients.write(game.fusion(), registries));
         }
-        tag.putBoolean(LID_PREVIEW_TAG, lidPreviewClosed);
+        tag.putBoolean(LID_SHUT_TAG, lidShut);
         tag.putInt(WEAR_TAG, wear);
         if (structure != null) {
             structure.save(tag);

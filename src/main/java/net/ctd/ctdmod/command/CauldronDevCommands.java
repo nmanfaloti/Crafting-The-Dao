@@ -133,7 +133,7 @@ public final class CauldronDevCommands {
             if (cauldron.structure() != null) {
                 cauldron.structure().tryAssemble(level, core);
             }
-            cauldron.setLidPreviewClosed(lidClosed);
+            cauldron.setLidShut(lidClosed);
         }
         ctx.getSource().sendSuccess(() -> Component.literal("Spawned " + id + " at " + core.toShortString()
                 + (lidClosed ? " (lid closed)" : "")), false);

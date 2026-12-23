@@ -75,7 +75,8 @@ Précisions prises en codant (2026-12-23) :
   il siffle et tremble ; à l'Ouverture, le couvercle vibre et la lumière filtre.
 - **Fusion** : chaque ingrédient est porté par un petit nuage de Qi, qui se dissout quand il tombe dans le chaudron. Rien
   ne doit donner l'impression qu'il est aspiré ; le tourbillon de Qi est réservé aux pilules.
-- **Couvercle** : il se soulève, passe sur le côté et se pose ; il est projeté lors d'une explosion.
+- **Couvercle** : il se soulève, passe sur le côté et se pose ; il est projeté lors d'une explosion. Chaudron vide : accroupi + clic droit, main vide,
+  pour l'ouvrir ou le fermer. Y mettre quoi que ce soit le rouvre.
 - **Naissance d'une pilule** : elle jaillit énorme, se raffine sur place (elle rapetisse par à-coups et rejette ses
   impuretés), s'enveloppe de couleur, puis retourne dans le chaudron.
 - **Suspense** : toutes les pilules commencent pareil, au même rythme. Tous les deux rétrécissements vient un palier, après
