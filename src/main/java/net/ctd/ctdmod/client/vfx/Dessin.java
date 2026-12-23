@@ -55,6 +55,11 @@ final class Dessin {
         return v.set(v.dot(droite), v.dot(arriere), v.y);
     }
 
+    /** Convertit sur place une position du monde (relative aux pieds du joueur) en position relative à la caméra. */
+    Vector3f versCamera(Vector3f v) {
+        return v.add(origine);
+    }
+
     /** Position dans le monde d'un point de la scène. */
     Vec3 monde(Vec3 base, float x, float y, float z) {
         return base.add(droite.x * x + arriere.x * y, z, droite.z * x + arriere.z * y);

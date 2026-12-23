@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Vector3f;
 
@@ -41,7 +42,6 @@ final class PerceeTranscendance extends Percee {
     private static final int NUEE = 0x4B2C86;
     private static final int NOIR = 0x07040E;
     private static final int HORIZON = 0x1C1030;
-    private static final int PAUPIERE = 0x3B2519;
 
     private static final float DUREE = 15.3F;
     /** Fin de la mise en scène, avant l'aura résiduelle. */
@@ -61,6 +61,7 @@ final class PerceeTranscendance extends Percee {
     private static final float DEBOUT = 8.8F;
     private static final float YEUX = 9.4F;
     private static final float YEUX_OUVERTS = 10.2F;
+    private static final float BATTEMENT = 10.45F;
     private static final float DERNIER = 11.05F;
     private static final float ECLAIRCIE = 11.3F;
     private static final float FIN_ECLAIRCIE = FIN + .3F;
@@ -342,6 +343,9 @@ final class PerceeTranscendance extends Percee {
 
     @Override
     void dessiner(float t) {
+        if (joueur != null && !premierePersonne) {
+            corps.paupieres(d, (AbstractClientPlayer) joueur, fermeture(t));
+        }
         avant.set(d.ecranY).cross(d.ecranX).normalize();
         for (int i = 0; i < forceLueurs.length; i++) {
             forceLueurs[i] = lueurs.get(i).force * lueurs.get(i).source.force(t);
@@ -1013,9 +1017,11 @@ final class PerceeTranscendance extends Percee {
             force += .25F * e.force(t);
         }
         Dessin.additif();
-        // un peu en avant du corps, qui le cacherait
-        q.set(d.camera).sub(0, 0, 1).normalize(.04F);
-        corps.silhouette(d, q, 1, true, argb(melange(maitrise(t), VIOLET_PALE, OR_CLAIR), Math.min(.9F, force)));
+        // un peu en avant du corps, qui le cacherait, mais derrière les paupières
+        q.set(d.camera).sub(0, 0, 1).normalize(.028F);
+        int lueur = argb(melange(maitrise(t), VIOLET_PALE, OR_CLAIR), Math.min(.9F, force));
+        corps.silhouette(d, q, 1, true, lueur);
+        corps.eclairerPaupieres(d, fermeture(t), lueur);
     }
 
     /** Arcs qui claquent autour du corps, du sol à la tête, chacun à son tour. */
@@ -1116,12 +1122,19 @@ final class PerceeTranscendance extends Percee {
         d.point(oeil(cote, x0, y1, z, p), c);
     }
 
-    /** Paupières closes qui se retirent lentement sur des pupilles d'or, d'où s'échappent de fins arcs. */
+    /**
+     * Fermeture des paupières : elles tombent sous le choc, s'entrouvrent, hésitent, puis s'ouvrent ; un battement bref suit.
+     */
+    private static float fermeture(float t) {
+        return doux(t, RELEVE, 0, RELEVE + .25F, 1, YEUX, 1, YEUX + .35F, .62F, YEUX + .5F, .7F, YEUX_OUVERTS, 0,
+            BATTEMENT, 0, BATTEMENT + .09F, 1, BATTEMENT + .13F, 1, BATTEMENT + .28F, 0);
+    }
+
+    /** Pupilles d'or derrière les paupières, d'où s'échappent de fins arcs. */
     private void yeux(float t) {
-        float clos = doux(t, RELEVE, 0, RELEVE + .3F, 1, YEUX_OUVERTS + .2F, 1, YEUX_OUVERTS + .3F, 0);
-        float leve = doux(t, YEUX, 0, YEUX_OUVERTS, 1);
+        float leve = 1 - fermeture(t);
         float or = doux(t, YEUX, 0, YEUX + .15F, 1, FIN, .9F, DUREE - .02F, 0);
-        if (clos <= 0 && or <= 0) {
+        if (or <= 0) {
             return;
         }
         Dessin.translucide();
@@ -1130,10 +1143,6 @@ final class PerceeTranscendance extends Percee {
             plaqueOeil(cote, 1, 3, -4, -3, -4.55F, argb(0xFFE7A8, or));
             plaqueOeil(cote, 1, 2.1F, -4, -3, -4.57F, argb(0xFF9500, or));
             plaqueOeil(cote, 1.35F, 1.75F, -3.7F, -3.3F, -4.59F, argb(BLANC, or));
-            if (leve < 1) {
-                plaqueOeil(cote, .95F, 3.05F, -4.1F, -2.95F - 1.15F * leve, -4.62F, argb(PAUPIERE, clos));
-                plaqueOeil(cote, .95F, 3.05F, -3.12F - .98F * leve, -2.95F - 1.15F * leve, -4.64F, argb(0x241410, clos));
-            }
         }
         d.fin();
         Dessin.additif();
