@@ -61,7 +61,7 @@ Au-delà d'Intermédiaire, les runes restent possibles et gardent la zone et le 
   4. une étoile fine à 12 branches, qui tourne dans l'autre sens autour de la rune centrale.
 - Ouverture en 2 s : runes, étoile, anneaux, lumière. Fermeture en sens inverse, les runes s'éteignent en dernier.
 - Le cercle s'adapte à la zone, les runes gardent leur taille. La zone réelle reste le carré.
-- Les drapeaux gardent leur anneau actuel.
+- Avec des drapeaux, le grand cercle s'affiche aussi, à la place de l'anneau autour du cœur.
 
 ### Cas limites
 

@@ -15,6 +15,8 @@ formation est active.
 | **Anneau** | Caché | Les 8 trigrammes brillent et tournent en sens inverse autour du cœur |
 | **Drapeau** | Fanion rouge et or marqué 陣 (« formation »), qui ondule doucement | Il ondule plus fort et le 陣 brille |
 
+- L'anneau ne s'affiche que pour une formation sans grand cercle avec des drapeaux (`circle_with_flags`). Les quatre
+  formations actuelles affichent toutes leur grand cercle à la place.
 - **Activation** : l'anneau s'agrandit depuis le cœur en 1 s. Il se referme à l'extinction.
 - Le cœur devient un peu plus bas qu'un bloc (12 pixels sur 16). On médite assis sur le taiji.
 - Le drapeau fait presque 2 blocs de haut, mais n'en occupe qu'un. Tous les fanions pointent vers l'est, quelle que soit

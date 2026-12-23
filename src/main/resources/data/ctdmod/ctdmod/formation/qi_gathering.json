@@ -15,6 +15,7 @@
     "grandmaster": 12
   },
   "look": {
-    "circle": "ctdmod:qi_gathering"
+    "circle": "ctdmod:qi_gathering",
+    "circle_with_flags": true
   }
 }

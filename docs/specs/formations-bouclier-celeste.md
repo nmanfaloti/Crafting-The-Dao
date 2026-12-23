@@ -93,7 +93,7 @@ Dégâts d'une Tribulation entière, avant armure (un joueur a 20 points de vie)
   3. deux carrés croisés en lignes doubles, qui relient les runes entre elles et les gardiens entre eux ;
   4. une carapace de tortue à 6 plaques, qui tourne lentement autour de la rune centrale 盾, hexagonale.
 - Les runes de coin sont les mêmes pour toutes les formations : on les trace avant de choisir le plan.
-- Avec des drapeaux, le Bouclier affiche aussi ce grand cercle. L'Accumulation de Qi garde son anneau.
+- Avec des drapeaux, le Bouclier affiche aussi ce grand cercle, comme l'Accumulation de Qi affiche le sien.
 - Un dôme translucide bleu clair couvre le grand cercle et s'adapte à la zone. Sa hauteur ne change pas la zone
   protégée, qui s'arrête à 4 blocs au-dessus du centre.
 - Il s'élève à la fin de l'ouverture du cercle et redescend en premier à la fermeture.
