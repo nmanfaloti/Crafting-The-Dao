@@ -8,6 +8,7 @@ import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.core.MainCreativeTab;
+import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
@@ -55,6 +56,15 @@ public class CTDItems {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
             properties -> new SpiritCrystal(properties)
     );
+
+    /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
+    public static final ItemDefinition<FormationPlanItem> FORMATION_PLAN = item(
+            "formation_plan",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
+            FormationPlanItem::new,
+            null
+    );
+
     // -------------------------------------------------------------------------
     // Registration API
     // -------------------------------------------------------------------------

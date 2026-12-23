@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.data;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.formation.FormationData;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -29,6 +30,15 @@ public final class CTDAttachments {
         DR.register("cultivation", () ->
             AttachmentType.builder(() -> CultivationData.DEFAULT)
                 .serialize(CultivationData.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Maîtrise des formations d'un joueur, conservée à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormationData>> FORMATION =
+        DR.register("formation", () ->
+            AttachmentType.builder(() -> FormationData.DEFAULT)
+                .serialize(FormationData.CODEC)
                 .copyOnDeath()
                 .build()
         );

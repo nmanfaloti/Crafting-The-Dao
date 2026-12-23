@@ -1,0 +1,17 @@
+{
+  "effect": {
+    "type": "ctdmod:qi_gathering",
+    "center_multiplier": {
+      "novice": 1.5,
+      "intermediate": 2.0,
+      "advanced": 3.0,
+      "grandmaster": 4.0
+    }
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  }
+}

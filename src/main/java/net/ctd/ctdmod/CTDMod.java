@@ -3,15 +3,18 @@ package net.ctd.ctdmod;
 import net.ctd.ctdmod.network.CTDNetwork;
 
 
+import net.ctd.ctdmod.core.FormationTabContents;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.core.definition.CTDDataMaps;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.formation.effect.FormationEffectTypes;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
@@ -55,6 +58,8 @@ public class CTDMod {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(CTDMod::registerCapabilities);
         modEventBus.addListener(CTDNetwork::register);
+        modEventBus.addListener(CTDDataMaps::register);
+        modEventBus.addListener(FormationTabContents::addPlans);
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
@@ -64,6 +69,7 @@ public class CTDMod {
         CTDRecipeTypes.register(modEventBus);
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
+        FormationEffectTypes.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);

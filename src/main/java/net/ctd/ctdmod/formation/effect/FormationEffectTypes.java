@@ -1,0 +1,25 @@
+package net.ctd.ctdmod.formation.effect;
+
+import com.mojang.serialization.MapCodec;
+
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The kinds of formation effects of the mod. */
+public final class FormationEffectTypes {
+    public static final DeferredRegister<MapCodec<? extends FormationEffect>> DR =
+            DeferredRegister.create(CTDRegistries.FORMATION_EFFECT_TYPE_KEY, CTDMod.MODID);
+
+    static {
+        DR.register("qi_gathering", () -> QiGatheringEffect.CODEC);
+    }
+
+    private FormationEffectTypes() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        DR.register(modEventBus);
+    }
+}

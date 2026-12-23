@@ -19,6 +19,8 @@ import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
+import net.ctd.ctdmod.block.formation.FormationCoreBlock;
+import net.ctd.ctdmod.block.formation.FormationFlagBlock;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.minecraft.resources.ResourceKey;
@@ -63,6 +65,20 @@ public class CTDBlocks {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_stones"),
             props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE)),
             CTDCreativeTabIds.ALCHEMY
+    );
+
+    public static final BlockDefinition<FormationCoreBlock> FORMATION_CORE = block(
+            "formation_core",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_core"),
+            props -> new FormationCoreBlock(props.noOcclusion().mapColor(MapColor.STONE).strength(2.0f)
+                    .sound(SoundType.STONE))
+    );
+
+    public static final BlockDefinition<FormationFlagBlock> FORMATION_FLAG = block(
+            "formation_flag",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_flag"),
+            props -> new FormationFlagBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.5f)
+                    .sound(SoundType.WOOD))
     );
 
     // -------------------------------------------------------------------------

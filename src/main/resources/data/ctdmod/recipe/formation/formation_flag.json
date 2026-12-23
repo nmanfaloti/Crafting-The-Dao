@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SW",
+    "S ",
+    "C "
+  ],
+  "key": {
+    "C": {
+      "item": "ctdmod:spirit_crystal"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "ctdmod:formation_flag",
+    "count": 4
+  }
+}

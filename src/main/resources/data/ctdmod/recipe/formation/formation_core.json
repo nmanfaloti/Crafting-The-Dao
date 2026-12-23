@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "SLS",
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "item": "ctdmod:spirit_crystal"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    }
+  },
+  "result": {
+    "id": "ctdmod:formation_core",
+    "count": 1
+  }
+}

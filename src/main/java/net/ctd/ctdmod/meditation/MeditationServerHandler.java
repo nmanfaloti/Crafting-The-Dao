@@ -5,6 +5,7 @@ import net.ctd.ctdmod.data.CultivationUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.Map;
 import java.util.UUID;
@@ -59,10 +60,17 @@ public final class MeditationServerHandler {
 
         int next = state.ticksAccumulated + 1;
         if (next >= CultivationSettings.MEDITATION_INTERVAL_TICKS) {
-            CultivationUtil.modifyQi(player, CultivationSettings.MEDITATION_QI_GAIN);
+            accorderQi(player);
             next = 0;
         }
         STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(true, next));
+    }
+
+    /** Accorde le Qi d'un intervalle, après les bonus apportés par {@link MeditationQiGainEvent}. */
+    private static void accorderQi(ServerPlayer player) {
+        MeditationQiGainEvent event = NeoForge.EVENT_BUS.post(
+            new MeditationQiGainEvent(player, CultivationSettings.MEDITATION_QI_GAIN));
+        CultivationUtil.modifyQi(player, event.getAmount());
     }
 
     /**

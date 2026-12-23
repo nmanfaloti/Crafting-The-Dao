@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationCoreEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationFlagEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -33,6 +35,20 @@ public class CTDBlockEntities {
             AlchemyCauldronEntity.class,
             CTDBlocks.ALCHEMY_CAULDRON
         ); 
+
+    public static final DeferredBlockEntityType<FormationCoreEntity> FORMATION_CORE =
+        create(
+            "formation_core",
+            FormationCoreEntity.class,
+            CTDBlocks.FORMATION_CORE
+        );
+
+    public static final DeferredBlockEntityType<FormationFlagEntity> FORMATION_FLAG =
+        create(
+            "formation_flag",
+            FormationFlagEntity.class,
+            CTDBlocks.FORMATION_FLAG
+        );
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);

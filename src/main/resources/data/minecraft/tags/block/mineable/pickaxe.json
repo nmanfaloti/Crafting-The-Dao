@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ctdmod:alchemy_cauldron"
+    "ctdmod:alchemy_cauldron",
+    "ctdmod:formation_core"
   ]
 }
