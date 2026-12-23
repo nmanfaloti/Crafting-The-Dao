@@ -2,7 +2,7 @@
 import json
 import os
 
-from design import CLOTH_PICTURE, CLOTH_TEXTURE, CLOTH_X, CLOTH_Y, CORE, FLAG, TAIJI_HEIGHT, TAIJI_SIZE
+from design import BRUSH, CLOTH_PICTURE, CLOTH_TEXTURE, CLOTH_X, CLOTH_Y, CORE, FLAG, TAIJI_HEIGHT, TAIJI_SIZE
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/main/resources/assets/ctdmod/models')
 TEXTURES = 'ctdmod:block/formation/'
@@ -64,6 +64,14 @@ flag = [box(*part) for part in FLAG]
 write('block/formation_core', core + [taiji()])
 write('block/formation_core_on', core)       # the renderer draws the lit taiji
 # The renderer draws the moving pennant. Ambient occlusion turns black what stands higher than the block.
+write('item/rune_brush', [box(*part) for part in BRUSH], gui_light='front', display={
+    'gui': pose(.62, (-2.2, -2.2, 0), (0, 0, -45)),
+    'fixed': pose(.62, (-2.2, -2.2, 0), (0, 0, -45)),
+    'ground': pose(.4, (0, 1, 0)),
+    'thirdperson_righthand': pose(.6, (0, 4, 1), (0, 0, 180)),
+    'thirdperson_lefthand': pose(.6, (0, 4, 1), (0, 0, 180)),
+    'firstperson_righthand': pose(.45, (0, 4.5, 0), (15, 0, 160)),
+    'firstperson_lefthand': pose(.45, (0, 4.5, 0), (15, 0, 160))})
 write('block/formation_flag', flag, ambientocclusion=False)
 write('item/formation_flag', flag + [cloth()], gui_light='front', display={
     'gui': pose(.5, (-3.5, -3.5, 0)),

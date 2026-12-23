@@ -1,9 +1,11 @@
 # Design des formations
 
-Tout part de `design.py` (formes) et de `textures.py` (images). Après une modification :
+Tout part de `design.py` (formes), de `textures.py` (images des blocs) et de
+`circle_textures.py` (runes et grand cercle). Après une modification :
 
 ```
 python textures.py
+python circle_textures.py
 python export_models.py
 blender -b --factory-startup -P blender_scene.py -- blend
 ```

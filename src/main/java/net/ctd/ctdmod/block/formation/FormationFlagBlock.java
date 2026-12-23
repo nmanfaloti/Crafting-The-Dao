@@ -33,14 +33,6 @@ public class FormationFlagBlock extends CTDBaseBlock implements EntityBlock {
         registerDefaultState(stateDefinition.any().setValue(LIT, false));
     }
 
-    /** Lights or puts out the flag at a position. Does nothing if there is no flag. */
-    public static void setLit(Level level, BlockPos pos, boolean lit) {
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof FormationFlagBlock && state.getValue(LIT) != lit) {
-            level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS);
-        }
-    }
-
     // STATE
 
     @Override

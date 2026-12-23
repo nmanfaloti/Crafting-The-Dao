@@ -7,27 +7,68 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
-/** Drawing shared by the renderers of the formation blocks. Positions are in pixels of a block model. */
+/** Drawing shared by the renderers of the formation blocks. */
 final class FormationVertices {
+    /** Size of a pixel of a block model, in blocks. */
     static final float PIXEL = 1 / 16f;
+    private static final int DISC_SLICES = 32;
 
     private FormationVertices() {}
 
     /** Both sides of a texture, without its transparent pixels. */
     static RenderType renderType(String texture) {
-        return RenderType.entityCutoutNoCull(
-                ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/" + texture + ".png"));
+        return RenderType.entityCutoutNoCull(texture(texture));
+    }
+
+    /** Full path of a texture of the mod. */
+    static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/" + name + ".png");
     }
 
     /** The normal always points up, so that only {@code shade} darkens the texture. */
     static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             float shade, int light) {
+        add(buffer, pose, x, y, z, u, v, shade, 1, light);
+    }
+
+    static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
+            float shade, float alpha, int light) {
         buffer.addVertex(pose, x, y, z)
-                .setColor(shade, shade, shade, 1f)
+                .setColor(shade, shade, shade, alpha)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
                 .setNormal(pose, 0, 1, 0);
+    }
+
+    /**
+     * Draws a round picture lying flat around the origin.
+     *
+     * @param shown the part to show, from 0 to 1, going round clockwise from the north
+     */
+    static void addDisc(VertexConsumer buffer, PoseStack.Pose pose, float radius, float shown, float alpha,
+            int light) {
+        for (int i = 0; i < DISC_SLICES; i++) {
+            float from = (float) i / DISC_SLICES;
+            if (from >= shown) {
+                return;
+            }
+            float to = Math.min(shown, (float) (i + 1) / DISC_SLICES);
+            addDiscPoint(buffer, pose, 0, 0, alpha, light);
+            addDiscPoint(buffer, pose, 0, 0, alpha, light);
+            addDiscPoint(buffer, pose, radius, from, alpha, light);
+            addDiscPoint(buffer, pose, radius, to, alpha, light);
+        }
+    }
+
+    private static void addDiscPoint(VertexConsumer buffer, PoseStack.Pose pose, float radius, float turn,
+            float alpha, int light) {
+        float x = Mth.sin(turn * Mth.TWO_PI);
+        float z = -Mth.cos(turn * Mth.TWO_PI);
+        boolean middle = radius == 0;
+        add(buffer, pose, x * radius, 0, z * radius, middle ? 0.5f : 0.5f + x / 2, middle ? 0.5f : 0.5f + z / 2, 1,
+                alpha, light);
     }
 }

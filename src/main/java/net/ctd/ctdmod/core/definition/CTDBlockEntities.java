@@ -8,8 +8,10 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationCenterRuneEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationCoreEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationFlagEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationRuneEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -50,6 +52,20 @@ public class CTDBlockEntities {
             CTDBlocks.FORMATION_FLAG
         );
 
+    public static final DeferredBlockEntityType<FormationRuneEntity> FORMATION_RUNE =
+        create(
+            "formation_rune",
+            FormationRuneEntity.class,
+            CTDBlocks.FORMATION_RUNE
+        );
+
+    public static final DeferredBlockEntityType<FormationCenterRuneEntity> FORMATION_CENTER_RUNE =
+        create(
+            "formation_center_rune",
+            FormationCenterRuneEntity.class,
+            CTDBlocks.FORMATION_CENTER_RUNE
+        );
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
     }
@@ -58,6 +74,15 @@ public class CTDBlockEntities {
             String englishName,
             Class<T> entityClass,
             BlockDefinition<?> blockDefinition
+        ){
+            return create(englishName, entityClass, blockDefinition::block);
+        }
+
+    /** For a block without an item, which has no {@link BlockDefinition}. */
+    private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
+            String englishName,
+            Class<T> entityClass,
+            Supplier<? extends Block> block
         ){
             var deferredHolder = DR.register(englishName, () -> {
                 AtomicReference<BlockEntityType<T>> typeHolder = new AtomicReference<>();
@@ -69,7 +94,7 @@ public class CTDBlockEntities {
                         throw new RuntimeException("Failed to create block entity instance for " + englishName, e);
                     }
                 };
-                var type = BlockEntityType.Builder.of(supplier, blockDefinition.block()).build(null);
+                var type = BlockEntityType.Builder.of(supplier, block.get()).build(null);
                 typeHolder.set(type);
 
                 return type;

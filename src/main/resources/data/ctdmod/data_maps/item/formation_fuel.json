@@ -1,10 +1,16 @@
 {
   "values": {
     "ctdmod:spirit_crystal": {
-      "mortal": 12000,
-      "earthly": 24000,
-      "heavenly": 48000,
-      "divine": 96000
+      "durations": {
+        "mortal": 12000,
+        "earthly": 24000,
+        "heavenly": 48000,
+        "divine": 96000
+      },
+      "permanent": {
+        "min_grade": "divine",
+        "min_level": "grandmaster"
+      }
     }
   }
 }

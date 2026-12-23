@@ -19,7 +19,7 @@ Validées le 2026-12-23. Utilisent le système du [Lorgnon du Discernement](lorg
 
 | Fichier | Rôle |
 |---|---|
-| `blockentity/formation/FormationCoreInsight` | Écrit les lignes |
+| `formation/FormationInsight` | Écrit les lignes |
 | `FormationCoreEntity` (modifié) | Fournit l'infobulle et envoie aux joueurs les données nécessaires |
 | Fichiers de langue | Nouveaux textes |
 

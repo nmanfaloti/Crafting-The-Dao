@@ -19,8 +19,10 @@ import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
+import net.ctd.ctdmod.block.formation.FormationCenterRuneBlock;
 import net.ctd.ctdmod.block.formation.FormationCoreBlock;
 import net.ctd.ctdmod.block.formation.FormationFlagBlock;
+import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.minecraft.resources.ResourceKey;
@@ -33,6 +35,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -45,6 +49,9 @@ public class CTDBlocks {
     public static final DeferredRegister.Blocks DR = DeferredRegister.createBlocks(CTDMod.MODID);
 
     public static final List<BlockDefinition<?>> BLOCKS = new ArrayList<>();
+
+    /** Light of the runes of a running formation. */
+    private static final int RUNE_LIGHT = 10;
 
     // -------------------------------------------------------------------------
     // BLOCKS
@@ -81,6 +88,13 @@ public class CTDBlocks {
                     .sound(SoundType.WOOD))
     );
 
+    /** The runes have no item: they can only be drawn, see {@code RuneDrawing}. */
+    public static final DeferredBlock<FormationRuneBlock> FORMATION_RUNE =
+            DR.registerBlock("formation_rune", FormationRuneBlock::new, runeProperties());
+
+    public static final DeferredBlock<FormationCenterRuneBlock> FORMATION_CENTER_RUNE =
+            DR.registerBlock("formation_center_rune", FormationCenterRuneBlock::new, runeProperties());
+
     // -------------------------------------------------------------------------
     // BLOCKS ENTITY TEST
     // -------------------------------------------------------------------------
@@ -88,6 +102,12 @@ public class CTDBlocks {
     // -------------------------------------------------------------------------
     // Registration API
     // -------------------------------------------------------------------------
+
+    private static Properties runeProperties() {
+        return Properties.of().mapColor(MapColor.NONE).noCollission().noOcclusion().instabreak().noLootTable()
+                .sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)
+                .lightLevel(state -> state.getValue(FormationRuneBlock.LIT) ? RUNE_LIGHT : 0);
+    }
 
     /**
      * Returns an unmodifiable list of all registered block definitions.

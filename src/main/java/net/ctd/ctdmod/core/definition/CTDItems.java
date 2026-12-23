@@ -10,6 +10,7 @@ import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
+import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
@@ -70,6 +71,12 @@ public class CTDItems {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
             FormationPlanItem::new,
             null
+    );
+
+    public static final ItemDefinition<RuneBrushItem> RUNE_BRUSH = item(
+            "rune_brush",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "rune_brush"),
+            properties -> new RuneBrushItem(properties.durability(64))
     );
 
     // -------------------------------------------------------------------------

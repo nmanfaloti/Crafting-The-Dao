@@ -70,3 +70,4 @@ for y in range(16):
 def save_cloth(picture,path):
     canvas=Image.new('RGBA',CLOTH_TEXTURE); canvas.paste(picture,(0,0)); canvas.save(path)
 save_cloth(im,f'{BLOCK}/cloth.png'); save_cloth(Image.fromarray(g),f'{ENTITY}/cloth_glow.png')
+noise('bristle',(232,222,200),10); noise('ink',(150,40,34),12)

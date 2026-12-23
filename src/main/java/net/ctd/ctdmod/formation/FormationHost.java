@@ -1,0 +1,34 @@
+package net.ctd.ctdmod.formation;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
+import net.ctd.ctdmod.insight.InsightTooltip;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+
+/** What a {@link FormationRunner} asks the centre of its formation: which one to run, and on what energy. */
+public interface FormationHost {
+    /** The formation to run, or {@code null} if there is none. */
+    @Nullable
+    ResourceKey<Formation> planKey();
+
+    /** What to tell the player when {@link #planKey()} is {@code null}. */
+    Component noPlanMessage();
+
+    /** Why there is no energy to start with, or empty if there is some. Also called on the client. */
+    Optional<Component> energyProblem();
+
+    /** Takes the energy needed to start. */
+    void startEnergy();
+
+    /** Takes the energy of one tick. Returns whether there was enough. */
+    boolean useEnergy();
+
+    /** How long the formation will last, as the end of a sentence. */
+    Component duration();
+
+    /** Adds what the insight tooltip says about the energy. */
+    void addEnergyInsight(InsightTooltip tooltip);
+}

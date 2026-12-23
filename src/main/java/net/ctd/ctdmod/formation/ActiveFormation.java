@@ -6,8 +6,8 @@ public interface ActiveFormation {
 
     FormationShape shape();
 
-    /** Last known level of the owner. */
-    FormationLevel ownerLevel();
+    /** The level that sets its power. */
+    FormationLevel powerLevel();
 
     /** Share of its power the formation has now, see {@link MentalLink}. */
     float efficiency();

@@ -7,8 +7,10 @@ import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.network.MeditatePayload;
 import net.ctd.ctdmod.ui.QiHudOverlay;
@@ -75,6 +77,8 @@ public class CTDClientMod {
         event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CORE.get(), FormationCoreRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_FLAG.get(), FormationFlagRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_RUNE.get(), FormationRuneRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), FormationCenterRuneRenderer::new);
     }
 
     /**

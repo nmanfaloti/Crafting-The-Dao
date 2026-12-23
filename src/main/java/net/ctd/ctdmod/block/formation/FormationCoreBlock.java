@@ -65,7 +65,7 @@ public class FormationCoreBlock extends CTDMultiBlockControllerBlock implements 
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide() && placer instanceof Player player
                 && level.getBlockEntity(pos) instanceof FormationCoreEntity core) {
-            core.setOwner(player);
+            core.runner().setOwner(player);
         }
     }
 
@@ -105,7 +105,7 @@ public class FormationCoreBlock extends CTDMultiBlockControllerBlock implements 
             if (player.isShiftKeyDown()) {
                 core.takeBack(serverPlayer);
             } else {
-                core.toggle(serverPlayer);
+                core.runner().toggle(serverPlayer);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

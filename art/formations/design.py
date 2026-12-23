@@ -22,6 +22,18 @@ FLAG = [
     ((7.5, 29, 7.5), (8.5, 30, 8.5), 'gold'),
 ]
 
+# Standing on its tip, the way it is held
+BRUSH = [
+    ((7.6, 0, 7.6), (8.4, 1.4, 8.4), 'ink'),
+    ((7.1, 1.4, 7.1), (8.9, 3.6, 8.9), 'ink'),
+    ((6.75, 3.6, 6.75), (9.25, 7.6, 9.25), 'bristle'),
+    ((7, 7.6, 7), (9, 9.1, 9), 'gold'),
+    ((7.25, 9.1, 7.25), (8.75, 21.6, 8.75), 'wood'),
+    ((7, 13.6, 7), (9, 14.2, 9), 'jade'),
+    ((7, 21.6, 7), (9, 22.6, 9), 'gold'),
+    ((7.5, 22.6, 7.5), (8.5, 24, 8.5), 'jade'),
+]
+
 # Flat pictures laid on the core: side in pixels, height in pixels
 TAIJI_SIZE, TAIJI_HEIGHT = 13, 12.3
 RING_SIZE, RING_HEIGHT = 48, 8

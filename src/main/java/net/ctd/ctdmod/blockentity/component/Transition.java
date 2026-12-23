@@ -22,6 +22,13 @@ public final class Transition {
         started = true;
     }
 
+    /** Goes back to off at once, to play the change again. */
+    public void restart() {
+        previous = 0;
+        current = 0;
+        started = true;
+    }
+
     /** Smoothed value between 0 and 1. */
     public float get(float partialTick) {
         return (float) Mth.smoothstep(Mth.lerp(partialTick, previous, current));
