@@ -90,6 +90,14 @@ abstract class Percee {
         sortie.zero();
     }
 
+    /**
+     * Opacité du corps du joueur. Sous 1, son armure et ses objets ne sont plus dessinés ; sous 0,1, Minecraft ne trace plus rien :
+     * utiliser alors {@link #visible}.
+     */
+    float opacite(float t) {
+        return 1;
+    }
+
     /** Faux pour cacher le joueur ; ses silhouettes restent traçables. */
     boolean visible(float t) {
         return true;

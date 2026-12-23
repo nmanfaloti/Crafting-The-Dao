@@ -40,16 +40,18 @@ public final class PerceeClient {
     }
 
     /** Transition de chaque royaume atteint ; les autres royaumes n'en ont pas encore. */
-    private static final Map<Integer, Fabrique> TRANSITIONS = Map.of(
-        2, PerceeCorps::new,
-        3, PerceeCondensation::new,
-        4, PerceeFondation::new,
-        5, PerceeNoyau::new,
-        6, PerceeAme::new,
-        7, PerceeFormation::new,
-        8, PerceeMahayana::new,
-        9, PerceeAscension::new,
-        10, PerceeTranscendance::new);
+    private static final Map<Integer, Fabrique> TRANSITIONS = Map.ofEntries(
+        Map.entry(2, PerceeCorps::new),
+        Map.entry(3, PerceeCondensation::new),
+        Map.entry(4, PerceeFondation::new),
+        Map.entry(5, PerceeNoyau::new),
+        Map.entry(6, PerceeAme::new),
+        Map.entry(7, PerceeFormation::new),
+        Map.entry(8, PerceeMahayana::new),
+        Map.entry(9, PerceeAscension::new),
+        Map.entry(10, PerceeTranscendance::new),
+        Map.entry(11, PerceeRaffinement::new),
+        Map.entry(12, PerceeIntegration::new));
 
     private static final class EnCours {
         final Percee percee;
@@ -170,6 +172,12 @@ public final class PerceeClient {
         return e.percee.d.monde(Vec3.ZERO, v.x, v.y, e.percee.elevation(t));
     }
 
+    /** Opacité du corps d'un joueur en transition, 1 en dehors. */
+    public static float opacite(Entity entite) {
+        EnCours e = de(entite);
+        return e == null ? 1 : e.percee.opacite(e.temps(partiel()));
+    }
+
     /** Vrai si l'ombre du joueur, dessinée à sa position réelle, ne serait pas sous ses pieds. */
     public static boolean sansOmbre(Entity entite) {
         EnCours e = de(entite);
@@ -177,7 +185,7 @@ public final class PerceeClient {
             return false;
         }
         float t = e.temps(partiel());
-        return !e.percee.visible(t) || decalage(e, t).horizontalDistanceSqr() > .01;
+        return !e.percee.visible(t) || e.percee.opacite(t) < .5F || decalage(e, t).horizontalDistanceSqr() > .01;
     }
 
     /** Le joueur est affiché ailleurs, ou caché ; sa position réelle ne change pas. Annulé, le rendu n'émet pas l'événement Post. */

@@ -339,7 +339,7 @@ final class PerceeMahayana extends Percee {
         petitLotus(t);
         d.fin();
         RenderSystem.depthMask(false);
-        visage(t);
+        tete(t);
         Dessin.translucide();
         d.debutCouleur();
         ailes(t);
@@ -945,8 +945,8 @@ final class PerceeMahayana extends Percee {
         d.point(c.points[i], argb(melange(jour + .7F * bord, GRIS_VIOLET, BLANC), force * c.opacite));
     }
 
-    /** Tête de la silhouette, à l'image du joueur, pâle comme le marbre, une marque de lumière au front. */
-    private void visage(float t) {
+    /** Tête de la silhouette, sans visage, pâle comme le marbre, une marque de lumière au front. */
+    private void tete(float t) {
         float force = presenceGeant(t);
         if (force <= 0) {
             return;
@@ -958,7 +958,6 @@ final class PerceeMahayana extends Percee {
         corps.silhouette(d, p, GEANT, false, argb(VIOLET_PALE, force));
         corps.silhouette(d, p, GEANT, false, argb(ARGENT, force));
         RenderSystem.depthMask(false);
-        corps.silhouette(d, p, GEANT, true, argb(BLANC, force));
         corps.silhouette(d, p, GEANT, false, argb(BLANC, .85F * force));
         cacherSousRobe(false);
         Dessin.additif();
