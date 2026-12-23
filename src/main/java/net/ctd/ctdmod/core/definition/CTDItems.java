@@ -11,6 +11,7 @@ import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
+import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
@@ -77,6 +78,12 @@ public class CTDItems {
             "rune_brush",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "rune_brush"),
             properties -> new RuneBrushItem(properties.durability(64))
+    );
+
+    public static final ItemDefinition<VoidStoneItem> VOID_STONE = item(
+            "void_stone",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_stone"),
+            VoidStoneItem::new
     );
 
     // -------------------------------------------------------------------------

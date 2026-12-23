@@ -17,6 +17,7 @@ public final class FormationAnimation {
 
     private final Transition circle = new Transition(CIRCLE_TICKS);
     private final Transition dome = new Transition(DOME_TICKS);
+    private final Transition ready = new Transition(CIRCLE_TICKS);
     private int hitAge = HIT_TICKS;
     private int shatterAge = SHATTER_TICKS;
     // Of the last formation that ran, still needed while it closes
@@ -34,6 +35,7 @@ public final class FormationAnimation {
         // The dome rises after the circle, and goes away before it
         circle.tick(active || !dome.isOff() || shatterAge < SHATTER_TICKS);
         dome.tick(active && look.dome() && circle.isOn());
+        ready.tick(runner.isReady());
     }
 
     /** Handles a block event of the centre. Returns whether it was for the animation. */
@@ -67,6 +69,11 @@ public final class FormationAnimation {
     /** How far the great circle is open, from 0 to 1. */
     public float circle(float partialTick) {
         return circle.get(partialTick);
+    }
+
+    /** Whether the effect has all it needs, from 0 to 1. */
+    public float ready(float partialTick) {
+        return ready.get(partialTick);
     }
 
     /** How high the dome is, from 0 to 1. */

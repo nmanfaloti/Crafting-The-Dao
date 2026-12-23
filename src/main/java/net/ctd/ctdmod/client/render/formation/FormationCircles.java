@@ -12,7 +12,8 @@ final class FormationCircles {
     private static final Map<ResourceLocation, FormationCircle> CIRCLES = Map.of(
             FormationLook.DEFAULT.circle(), DEFAULT,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "celestial_shield"), new CelestialShieldCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "storage"), new StorageCircle());
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "storage"), new StorageCircle(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "teleportation"), new TeleportationCircle());
 
     private FormationCircles() {}
 

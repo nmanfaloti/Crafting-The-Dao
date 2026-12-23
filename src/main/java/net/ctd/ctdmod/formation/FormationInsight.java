@@ -22,6 +22,7 @@ public final class FormationInsight {
         if (runner.isActive()) {
             int side = runner.shape().side();
             tooltip.status(Component.translatable(KEY + "active", runner.displayName(), side, side));
+            runner.addEffectInsight(tooltip);
         } else {
             addStopped(runner, tooltip, context);
         }

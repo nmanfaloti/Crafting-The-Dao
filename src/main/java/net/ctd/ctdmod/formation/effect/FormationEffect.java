@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -28,5 +29,17 @@ public interface FormationEffect {
      */
     default boolean useCenter(ActiveFormation formation, Player player) {
         return false;
+    }
+
+    /**
+     * Whether a running formation has all this effect needs. Shown by its circle: a Teleportation without a link stays
+     * closed. Also called on the client.
+     */
+    default boolean isReady(ActiveFormation formation) {
+        return true;
+    }
+
+    /** Adds what a player looking at the centre of a running formation should know. Called on the client. */
+    default void addInsight(ActiveFormation formation, InsightTooltip tooltip) {
     }
 }

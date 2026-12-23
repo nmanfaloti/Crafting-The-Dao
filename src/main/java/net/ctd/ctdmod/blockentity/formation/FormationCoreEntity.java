@@ -8,6 +8,7 @@ import net.ctd.ctdmod.block.CTDMultiBlockControllerBlock;
 import net.ctd.ctdmod.blockentity.component.Transition;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationFuel;
 import net.ctd.ctdmod.formation.FormationHost;
 import net.ctd.ctdmod.formation.FormationInsight;
@@ -17,6 +18,7 @@ import net.ctd.ctdmod.formation.FormationSupport;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -42,9 +44,10 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * Everything happens on the server. Clients animate the {@code ACTIVE} block state, and get a copy of the saved
  * data for the insight tooltip.
  */
-public class FormationCoreEntity extends BlockEntity implements FormationHost, InsightProvider {
+public class FormationCoreEntity extends BlockEntity implements FormationCenter, FormationHost, InsightProvider {
     private static final String TAG_INVENTORY = "Inventory";
     private static final String TAG_BURN_TIME = "BurnTime";
+    private static final String TAG_BURN_GRADE = "BurnGrade";
 
     private static final int PARTICLE_INTERVAL = 10;
     private static final int TRANSITION_TICKS = 20;
@@ -54,6 +57,8 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
     private final FormationCoreInventory inventory = new FormationCoreInventory(runner::sync);
     /** Ticks left on the fuel item being used. Kept while the formation is off. */
     private int burnTime;
+    /** Grade of that item. */
+    private ItemGrade burnGrade = ItemGrade.min();
     /** Client only: opening and closing of the ring. */
     private final Transition activation = new Transition(TRANSITION_TICKS);
     private final FormationAnimation formationAnimation = new FormationAnimation();
@@ -62,7 +67,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
         super(CTDBlockEntities.FORMATION_CORE.get(), pos, state);
     }
 
-    /** The formation of this core. */
+    @Override
     public FormationRunner runner() {
         return runner;
     }
@@ -169,10 +174,16 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
     /** Starts new fuel items if the last one is used up. Returns whether the formation has fuel. */
     private boolean feed() {
         while (burnTime <= 0 && FormationFuel.isFuel(inventory.fuel())) {
+            burnGrade = FormationFuel.gradeOf(inventory.fuel());
             burnTime += inventory.consumeFuel();
         }
         burnTime = Math.max(burnTime, 0);
         return burnTime > 0;
+    }
+
+    @Override
+    public Optional<ItemGrade> fuelGrade() {
+        return Optional.of(isPermanent() ? FormationFuel.gradeOf(inventory.fuel()) : burnGrade);
     }
 
     /** How long the formation can run with the fuel inside, rounded up. */
@@ -269,6 +280,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
         runner.save(tag);
         tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
         tag.putInt(TAG_BURN_TIME, burnTime);
+        tag.putInt(TAG_BURN_GRADE, burnGrade.level());
     }
 
     @Override
@@ -277,5 +289,6 @@ public class FormationCoreEntity extends BlockEntity implements FormationHost, I
         runner.load(tag);
         inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
         burnTime = tag.getInt(TAG_BURN_TIME);
+        burnGrade = ItemGrade.fromLevel(tag.getInt(TAG_BURN_GRADE));
     }
 }

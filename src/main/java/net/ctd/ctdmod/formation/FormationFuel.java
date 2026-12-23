@@ -26,7 +26,8 @@ public record FormationFuel(Map<ItemGrade, Integer> durations, Optional<Permanen
     public record Permanent(ItemGrade minGrade, FormationLevel minLevel) {
     }
 
-    private static final Codec<ItemGrade> GRADE_CODEC = Codec.stringResolver(FormationFuel::gradeName,
+    /** Codec of a grade, by its name in lower case. */
+    public static final Codec<ItemGrade> GRADE_CODEC = Codec.stringResolver(FormationFuel::gradeName,
             name -> Arrays.stream(ItemGrade.values()).filter(grade -> gradeName(grade).equals(name))
                     .findFirst().orElse(null));
 

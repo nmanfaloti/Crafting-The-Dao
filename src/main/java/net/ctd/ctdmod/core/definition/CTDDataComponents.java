@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.teleportation.VoidMark;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,6 +28,14 @@ public class CTDDataComponents {
         DR.register("formation", () -> DataComponentType.<ResourceKey<Formation>>builder()
             .persistent(ResourceKey.codec(CTDRegistries.FORMATION))
             .networkSynchronized(ResourceKey.streamCodec(CTDRegistries.FORMATION))
+            .build()
+        );
+
+    /** The formation engraved on a Void Stone. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<VoidMark>> VOID_MARK =
+        DR.register("void_mark", () -> DataComponentType.<VoidMark>builder()
+            .persistent(VoidMark.CODEC)
+            .networkSynchronized(VoidMark.STREAM_CODEC)
             .build()
         );
 

@@ -1,8 +1,13 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.Optional;
+
+import net.ctd.ctdmod.items.ItemGrade;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 /** A running formation in the world, as the effects see it. */
 public interface ActiveFormation {
@@ -15,8 +20,16 @@ public interface ActiveFormation {
 
     FormationShape shape();
 
+    Level level();
+
     /** The level that sets its power. */
     FormationLevel powerLevel();
+
+    /** Grade of the fuel it is using, or empty if it needs none. */
+    Optional<ItemGrade> fuelGrade();
+
+    /** What its effect saved with the formation, kept while it is off. Do not change it. Also known on the client. */
+    CompoundTag effectData();
 
     /** Share of its power the formation has now, see {@link MentalLink}. */
     float efficiency();

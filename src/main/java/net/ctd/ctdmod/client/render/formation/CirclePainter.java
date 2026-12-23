@@ -12,8 +12,10 @@ import net.minecraft.util.Mth;
 /**
  * Draws the shapes a {@link FormationCircle} is made of, in light. Turning shapes make a full turn in the given
  * ticks, clockwise if positive and the other way if negative.
+ *
+ * @param ready from 0 to 1, whether the effect of the formation has all it needs
  */
-record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, float partialTick) {
+record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, float partialTick, float ready) {
     /** Height of the light rising around a circle. */
     static final float LIGHT_HEIGHT = 1.1f;
     /** Rows of a picture of lines. */

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "ctdmod:spirit_crystal"
+    }
+  ],
+  "result": {
+    "id": "ctdmod:formation_plan",
+    "count": 1,
+    "components": {
+      "ctdmod:formation": "ctdmod:teleportation"
+    }
+  }
+}

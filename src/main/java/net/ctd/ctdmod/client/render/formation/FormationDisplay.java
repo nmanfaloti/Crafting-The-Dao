@@ -20,7 +20,8 @@ final class FormationDisplay {
         if (!animation.isVisible()) {
             return;
         }
-        CirclePainter painter = new CirclePainter(poseStack, buffers, center.getLevel().getGameTime(), partialTick);
+        CirclePainter painter = new CirclePainter(poseStack, buffers, center.getLevel().getGameTime(), partialTick,
+                animation.ready(partialTick));
         FormationCircles.of(animation.look()).draw(painter, animation.radius(), animation.circle(partialTick));
         if (animation.look().dome()) {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

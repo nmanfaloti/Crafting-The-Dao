@@ -8,6 +8,9 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
+import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +38,7 @@ public final class FormationRunner implements ActiveFormation {
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
     private static final String TAG_RADIUS = "Radius";
+    private static final String TAG_EFFECT_DATA = "EffectData";
 
     // Block events of the centre, telling the clients what to show
     public static final int EVENT_HIT = 2;
@@ -59,6 +63,7 @@ public final class FormationRunner implements ActiveFormation {
     @Nullable
     private Formation formation;
     private long lastUse = Long.MIN_VALUE;
+    private CompoundTag effectData = new CompoundTag();
 
     public FormationRunner(BlockEntity center, FormationHost host, FormationSupport support) {
         this.center = center;
@@ -66,7 +71,8 @@ public final class FormationRunner implements ActiveFormation {
         this.support = support;
     }
 
-    private Level level() {
+    @Override
+    public Level level() {
         return center.getLevel();
     }
 
@@ -85,6 +91,10 @@ public final class FormationRunner implements ActiveFormation {
     @Override
     public boolean canBeUsedBy(Player player) {
         return owner == null || owner.equals(player.getUUID());
+    }
+
+    public boolean isOwner(UUID player) {
+        return player.equals(owner);
     }
 
     /** Whether the player owns the formation, telling them if not. Without an owner, it goes to the first player. */
@@ -154,8 +164,22 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Lets the effect of a running formation use a click on the centre. Returns whether it did, on both sides. */
     public boolean useCenter(Player player) {
-        Formation running = isActive() ? plannedFormation() : null;
-        return running != null && running.effect().useCenter(this, player);
+        FormationEffect running = isActive() ? effect() : null;
+        return running != null && running.useCenter(this, player);
+    }
+
+    /** Whether the formation runs and its effect has all it needs. Also works on the client. */
+    public boolean isReady() {
+        FormationEffect running = isActive() ? effect() : null;
+        return running != null && running.isReady(this);
+    }
+
+    /** Adds what the effect of a running formation tells a player looking at the centre. */
+    public void addEffectInsight(InsightTooltip tooltip) {
+        FormationEffect running = isActive() ? effect() : null;
+        if (running != null) {
+            running.addInsight(this, tooltip);
+        }
     }
 
     public static void tell(ServerPlayer player, Component message) {
@@ -251,6 +275,13 @@ public final class FormationRunner implements ActiveFormation {
         return key == null ? null : level().registryAccess().registryOrThrow(CTDRegistries.FORMATION).get(key);
     }
 
+    /** What the formation of the plan does, or {@code null} if there is none. Also works on the client. */
+    @Nullable
+    public FormationEffect effect() {
+        Formation planned = plannedFormation();
+        return planned == null ? null : planned.effect();
+    }
+
     /** How the formation of the plan looks. Also works on the client. */
     public FormationLook look() {
         Formation planned = plannedFormation();
@@ -299,6 +330,22 @@ public final class FormationRunner implements ActiveFormation {
     @Override
     public FormationLevel powerLevel() {
         return support.cap(ownerLevel);
+    }
+
+    @Override
+    public Optional<ItemGrade> fuelGrade() {
+        return host.fuelGrade();
+    }
+
+    @Override
+    public CompoundTag effectData() {
+        return effectData;
+    }
+
+    /** Lets the effect keep something with the formation. */
+    public void setEffectData(CompoundTag data) {
+        effectData = data;
+        sync();
     }
 
     @Override
@@ -398,6 +445,9 @@ public final class FormationRunner implements ActiveFormation {
         if (shape != null) {
             tag.putInt(TAG_RADIUS, shape.radius());
         }
+        if (!effectData.isEmpty()) {
+            tag.put(TAG_EFFECT_DATA, effectData.copy());
+        }
     }
 
     public void load(CompoundTag tag) {
@@ -405,5 +455,6 @@ public final class FormationRunner implements ActiveFormation {
         ownerName = tag.getString(TAG_OWNER_NAME);
         ownerLevel = FormationLevel.fromXp(tag.getInt(TAG_OWNER_XP));
         shape = tag.contains(TAG_RADIUS) ? new FormationShape(pos(), tag.getInt(TAG_RADIUS)) : null;
+        effectData = tag.getCompound(TAG_EFFECT_DATA);
     }
 }

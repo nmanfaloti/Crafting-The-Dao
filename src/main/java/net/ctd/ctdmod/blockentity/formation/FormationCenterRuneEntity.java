@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationHost;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -15,6 +16,7 @@ import net.ctd.ctdmod.formation.FormationSupport;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * Central rune of a formation: remembers which formation was drawn. It needs no energy and lasts as long as its
  * runes; the {@link FormationRunner} does the rest.
  */
-public class FormationCenterRuneEntity extends BlockEntity implements FormationHost, InsightProvider, AnimatedRune {
+public class FormationCenterRuneEntity extends BlockEntity
+        implements FormationCenter, FormationHost, InsightProvider, AnimatedRune {
     private static final String TAG_FORMATION = "Formation";
     private static final int DRAWING_TICKS = 20;
 
@@ -52,7 +55,7 @@ public class FormationCenterRuneEntity extends BlockEntity implements FormationH
         runner.setOwner(player);
     }
 
-    /** The formation of this rune. */
+    @Override
     public FormationRunner runner() {
         return runner;
     }
@@ -82,6 +85,11 @@ public class FormationCenterRuneEntity extends BlockEntity implements FormationH
     @Override
     public boolean useEnergy(int ticks) {
         return true;
+    }
+
+    @Override
+    public Optional<ItemGrade> fuelGrade() {
+        return Optional.empty();
     }
 
     @Override

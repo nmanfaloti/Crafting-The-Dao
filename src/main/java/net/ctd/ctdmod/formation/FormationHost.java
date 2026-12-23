@@ -5,6 +5,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 
@@ -25,6 +26,9 @@ public interface FormationHost {
 
     /** Takes the energy of this many ticks. Returns whether the formation can go on. */
     boolean useEnergy(int ticks);
+
+    /** Grade of the fuel being used, or empty if the formation needs none. Also called on the client. */
+    Optional<ItemGrade> fuelGrade();
 
     /** How long the formation will last, as the end of a sentence. */
     Component duration();
