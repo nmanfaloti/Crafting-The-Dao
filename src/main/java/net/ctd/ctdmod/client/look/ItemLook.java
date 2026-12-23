@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.look;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -12,11 +13,11 @@ import net.minecraft.resources.ResourceLocation;
  * How an item looks in 3D: its mesh and the effects around it. One file per item in
  * {@code assets/<namespace>/item_looks/}.
  *
- * @param mesh   see {@link net.ctd.ctdmod.client.mesh.Meshes}
+ * @param mesh   see {@link net.ctd.ctdmod.client.mesh.Meshes}; without one, the item is made of effects only
  * @param glow   strength of the shining parts of the mesh at the lowest grade; it grows with the grade
  * @param layers effects, drawn in order
  */
-public record ItemLook(ResourceLocation mesh, float glow, List<Layer> layers) {
+public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> layers) {
     /**
      * @param size     half the side of the effect, in blocks
      * @param y        height of its centre above the centre of the item
@@ -42,7 +43,7 @@ public record ItemLook(ResourceLocation mesh, float glow, List<Layer> layers) {
     }
 
     public static final Codec<ItemLook> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("mesh").forGetter(ItemLook::mesh),
+            ResourceLocation.CODEC.optionalFieldOf("mesh").forGetter(ItemLook::mesh),
             Codec.FLOAT.optionalFieldOf("glow", 0f).forGetter(ItemLook::glow),
             Layer.CODEC.listOf().optionalFieldOf("layers", List.of()).forGetter(ItemLook::layers)
     ).apply(instance, ItemLook::new));

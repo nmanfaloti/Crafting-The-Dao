@@ -40,13 +40,15 @@ public final class Aura {
         /** A ball of fire (to put inside glass). */
         FIREBALL,
         /** The sheen of a glass ball. */
-        GLASS;
+        GLASS,
+        /** A ball holding a starry night and its galaxy, like the sphere of the seventh breakthrough. */
+        COSMOS;
 
         public static final Codec<Effect> CODEC = StringRepresentable.fromEnum(Effect::values);
 
         /** Whether it fills the item (and so keeps its size) instead of surrounding it. */
         public boolean isInside() {
-            return this == FIREBALL || this == GLASS;
+            return this == FIREBALL || this == GLASS || this == COSMOS;
         }
 
         @Override
@@ -94,13 +96,33 @@ public final class Aura {
     public static void draw(Effect effect, PoseStack pose, MultiBufferSource buffers, float x, float y, float z,
             float size, float toViewer, int rgb, float strength, int seed) {
         Matrix4f place = pose.last().pose();
-        Matrix3f back = new Matrix3f(RenderSystem.getModelViewMatrix()).invert();
-        boolean upsideDown = RenderSystem.getProjectionMatrix().m11() < 0;      // screens count y downwards
+        Matrix4f view = RenderSystem.getModelViewMatrix();
+        Matrix3f back = new Matrix3f(view).invert();
+        Matrix4f projection = RenderSystem.getProjectionMatrix();
+        Vector3f centre = place.transformPosition(new Vector3f(x, y, z));
         float scale = place.transformDirection(new Vector3f(1, 0, 0)).length();
-        Vector3f right = back.transform(new Vector3f(1, 0, 0)).normalize(size * scale);
-        Vector3f up = back.transform(new Vector3f(0, upsideDown ? -1 : 1, 0)).normalize(size * scale);
-        Vector3f centre = place.transformPosition(new Vector3f(x, y, z))
-                .add(back.transform(new Vector3f(0, 0, 1)).normalize(toViewer * scale + 1e-4f));
+        float half = size * scale;
+        float forward = toViewer * scale + 1e-4f;
+
+        // the square faces the eye, not the screen: held at the edge of the view, it must stay round its item
+        Vector3f right = new Vector3f(1, 0, 0);
+        Vector3f up = new Vector3f(0, projection.m11() < 0 ? -1 : 1, 0);          // screens count y downwards
+        Vector3f toEye = new Vector3f(0, 0, 1);
+        if (projection.m33() == 0) {                                              // perspective: the eye is at the origin
+            view.transformPosition(centre, toEye).negate();
+            float distance = toEye.length();
+            if (distance < 1e-3f) {
+                return;
+            }
+            toEye.div(distance);
+            up.cross(toEye, right).normalize();
+            toEye.cross(right, up);
+            forward = Math.min(forward, distance * 0.8f);
+            half *= (distance - forward) / distance;                              // nearer, but not looking bigger
+        }
+        back.transform(right).normalize(half);
+        back.transform(up).normalize(half);
+        centre.add(back.transform(toEye).normalize(forward));
         int color = Math.min(255, Math.round(strength * 255)) << 24 | rgb & 0xFFFFFF;
         VertexConsumer out = buffers.getBuffer(Type.AURA);
         for (int corner = 0; corner < 4; corner++) {

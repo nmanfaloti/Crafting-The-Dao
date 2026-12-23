@@ -40,6 +40,8 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
     private static final float STRONGEST = 1f;
     /** Auras are tighter in the inventory, not to cover the other slots. */
     private static final float SLOT_SPREAD = 0.74f;
+    /** And in the player's own hand, not to hide the view. */
+    private static final float HAND_SPREAD = 0.85f;
 
     private static final Map<ResourceLocation, ItemLook> LOOKS = new HashMap<>();
 
@@ -88,16 +90,16 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
 
     private static void draw(ItemLook look, ItemStack stack, ItemDisplayContext context, PoseStack pose,
             MultiBufferSource buffers, int light, int overlay) {
-        float spread = context == ItemDisplayContext.GUI ? SLOT_SPREAD : 1f;
+        float spread = context == ItemDisplayContext.GUI ? SLOT_SPREAD : context.firstPerson() ? HAND_SPREAD : 1f;
         int level = stack.getItem() instanceof AuraSource source ? source.auraLevel(stack) : 0;
         float power = level == 0 ? 0
                 : Mth.lerp((level - 1f) / (ItemGrade.values().length - 1), WEAKEST, STRONGEST);
         pose.pushPose();
         pose.translate(0.5f, 0.5f, 0.5f);
         layers(look, false, level, power, spread, pose, buffers);
-        Meshes.render(look.mesh(), false, pose, buffers, light, overlay);
+        look.mesh().ifPresent(mesh -> Meshes.render(mesh, false, pose, buffers, light, overlay));
         float pulse = 0.85f + 0.15f * Mth.sin(Util.getMillis() / 600f);
-        Meshes.renderGlow(look.mesh(), look.glow() * power * pulse, pose, buffers);
+        look.mesh().ifPresent(mesh -> Meshes.renderGlow(mesh, look.glow() * power * pulse, pose, buffers));
         layers(look, true, level, power, spread, pose, buffers);
         pose.popPose();
     }
@@ -109,9 +111,9 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
             seed++;
             if (level >= layer.minGrade() && layer.front() > 0 == inFront) {
                 int color = layer.color() == ItemLook.Layer.GRADE_COLOR ? ItemGrade.fromLevel(level).haloColor() : layer.color();
-                Aura.draw(layer.effect(), pose, buffers, 0, layer.y(), 0,
-                        layer.effect().isInside() ? layer.size() : layer.size() * spread, layer.front(), color,
-                        layer.strength() * power, seed);
+                boolean inside = layer.effect().isInside();                  // part of the item: always whole
+                Aura.draw(layer.effect(), pose, buffers, 0, layer.y(), 0, inside ? layer.size() : layer.size() * spread,
+                        layer.front(), color, inside ? layer.strength() : layer.strength() * power, seed);
             }
         }
     }

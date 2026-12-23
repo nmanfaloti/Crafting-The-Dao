@@ -43,12 +43,15 @@ void main() {
     if (effect < 0.5) {                                  // GLOW
         float breath = 0.88 + 0.12 * sin(t * 1.7);
         float g = pow(clamp(1.0 - r, 0.0, 1.0), 2.2) * breath;
-        light = tint.rgb * g + hot * g * g * 0.5;
+        light = tint.rgb * g + hot * g * g * 0.4;
+        cover = g * 0.45;                                // gives it body by daylight
     } else if (effect < 1.5) {                           // RAYS
         float n = grain(turn(t * 0.05) * d * 0.21).r * 0.6 + grain(turn(-t * 0.08) * d * 0.37 + 0.3).g * 0.6;
         float shafts = smoothstep(0.55, 0.95, n);
         float reach = clamp(1.0 - r / (0.55 + 0.45 * shafts), 0.0, 1.0);
-        light = mix(tint.rgb, hot, reach * 0.6) * shafts * reach * smoothstep(0.1, 0.35, r) * 1.3;
+        float ray = shafts * reach * smoothstep(0.1, 0.35, r);
+        light = mix(tint.rgb, hot, reach * 0.5) * ray * 1.2;
+        cover = ray * 0.35;
     } else if (effect < 2.5) {                           // SWIRL
         vec2 q = turn(t * 0.7 + 3.2 * (1.0 - r)) * p;
         vec2 bend = (grain(q * 0.16 + t * 0.01).rg - 0.5) * 0.35;
@@ -56,7 +59,8 @@ void main() {
         float b = veins(grain(turn(1.9) * q * 0.38 - bend + t * 0.015).r, 7.0);
         float body = smoothstep(0.35, 0.8, grain(q * 0.22 + bend * 1.6).r) * 0.30;
         float where = smoothstep(0.22, 0.5, r) * smoothstep(1.0, 0.6, r);
-        light = (tint.rgb * (a * 0.7 + body) + hot * (a * a * 0.6 + b * 0.8)) * where;
+        light = (tint.rgb * (a * 0.8 + body * 1.2 + b * 0.5) + hot * (a * a * 0.35 + b * b * 0.6)) * where;
+        cover = clamp(a * 0.5 + body * 1.3 + b * 0.3, 0.0, 0.75) * where;
     } else if (effect < 3.5) {                           // MIST
         vec2 q = p * 0.24 + vec2(sin(t * 0.13) * 0.05, -t * 0.028);
         q += (grain(q * 0.7).rg - 0.5) * 0.22;
@@ -91,6 +95,7 @@ void main() {
             light += (hot * smoothstep(0.022, 0.0, off) + tint.rgb * 0.40 * smoothstep(0.12, 0.0, off)) * alive;
         }
         light *= edge;
+        cover = clamp(max(light.r, max(light.g, light.b)) * 0.5, 0.0, 0.7);
     } else if (effect < 6.5) {                           // SPARKS
         for (int i = 0; i < 14; i++) {
             float k = float(i);
@@ -117,13 +122,44 @@ void main() {
         float cloud = smoothstep(0.55, 0.80, grain(q * 0.8 + vec2(t * 0.02, 0.5)).r) * smoothstep(0.2, -0.7, p.y);
         light = mix(fire, vec3(0.75, 0.80, 0.90), cloud * 0.8) * (0.25 + heat) * inside;
         cover = inside * 0.92;
-    } else {                                             // GLASS
+    } else if (effect < 8.5) {                           // GLASS
         float inside = smoothstep(1.0, 0.965, r);
         float rim = pow(clamp(r, 0.0, 1.0), 5.0);
         float key = smoothstep(0.20, 0.02, length((p - vec2(-0.38, 0.46)) * turn(0.7) * vec2(1.0, 2.1)));
         float bounce = smoothstep(0.10, 0.0, abs(r - 0.84)) * smoothstep(0.35, 0.95, dot(d, normalize(vec2(0.6, -0.7))));
         light = (tint.rgb * rim * 0.9 + vec3(key * 0.95) + hot * bounce * 0.45) * inside;
         cover = rim * 0.35 * inside;
+    } else {                                             // COSMOS
+        float inside = smoothstep(1.0, 0.975, r);
+        vec2 q = p * (0.80 + 0.45 * r * r);              // the night seems to go deep behind the disc
+        float n = grain(turn(t * 0.03) * q * 0.30).r;
+        float m = grain(turn(-t * 0.02) * q * 0.42 + n * 0.12 + 0.37).g;
+        vec3 night = mix(vec3(0.012, 0.006, 0.050), vec3(0.055, 0.020, 0.150), 1.0 - r * r);
+        night += tint.rgb * smoothstep(0.50, 0.85, n) * 0.55 + vec3(0.12, 0.20, 0.75) * smoothstep(0.52, 0.85, m) * 0.45;
+        for (int i = 0; i < 3; i++) {                    // stars at three depths, turning apart
+            float k = float(i);
+            vec2 s = turn(t * (0.030 + 0.022 * k) + k * 2.1) * q * (5.0 + 3.5 * k);
+            vec2 cell = floor(s);
+            float h = hash(dot(cell, vec2(12.7, 47.3)) + k * 5.0);
+            vec2 v = fract(s) - 0.5 - (vec2(hash(h * 91.0), hash(h * 57.0)) - 0.5) * 0.6;
+            float twinkle = 0.65 + 0.35 * sin(t * (1.5 + 3.0 * h) + h * 40.0);
+            float big = step(0.52, h) * (0.4 + h);
+            float dist = length(v);
+            night += mix(vec3(0.75, 0.80, 1.0), mix(tint.rgb, vec3(1.0), 0.5), hash(h * 13.0))
+                   * (smoothstep(0.13 * big, 0.0, dist) + 0.25 * smoothstep(0.32 * big, 0.0, dist)) * twinkle * big;
+        }
+        vec2 g = turn(0.45) * (q - vec2(0.03, 0.05));    // the galaxy: two arms round a golden heart
+        g.y *= 1.35;
+        float a = length(g);
+        float arms = pow(0.5 + 0.5 * cos(2.0 * atan(g.y, g.x) - 6.0 * log(a + 0.05) - t * 0.7), 2.5);
+        float dust = 0.55 + 0.9 * grain(g * 0.6).b;
+        night += (mix(vec3(1.0, 0.80, 0.52), tint.rgb * 1.2, smoothstep(0.08, 0.50, a)) * arms * dust * exp(-a * 4.2) * 2.1
+                + vec3(1.0, 0.90, 0.72) * exp(-a * a * 90.0) * 1.1 + tint.rgb * exp(-a * a * 9.0) * 0.45);
+        float key = smoothstep(0.24, 0.0, length((p - vec2(-0.45, 0.60)) * turn(-0.65) * vec2(1.0, 2.8)));
+        float rim = smoothstep(0.62, 1.0, r);
+        float line = smoothstep(0.90, 0.955, r);
+        light = (night + tint.rgb * rim * rim * 0.75 + hot * line * 0.75 + vec3(key * 0.5)) * inside;
+        cover = inside;
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;
