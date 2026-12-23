@@ -38,6 +38,16 @@ Avant le chantier 1 : une branche séparée corrige les problèmes déjà signal
 - L'ordre est affiché (écran du mini-jeu, Lorgnon) seulement si la recette est apprise.
 - **Ouverture** : le niveau d'alchimiste donne le maximum de pilules (1 à 3), et une action de timing permet de l'atteindre.
 
+Précisions prises en codant (2026-12-23) :
+- On dépose tous les ingrédients avant de commencer, comme avant : c'est ainsi que le chaudron reconnaît la recette. À la fin de l'Extraction, il **rend les ingrédients** au joueur et le couvercle s'ouvre ; on les remet dans l'ordre de la liste `ingredients` de la recette.
+- Pendant la Fusion, l'écran laisse la place à un panneau : on joue dans le monde. Le feu se repose (ni progrès, ni perte de maîtrise, ni limite de temps). Accroupi + clic droit main vide : abandonner, sans rien perdre.
+- Une erreur par ingrédient ajouté avant son tour ; il reste dans le pot. Un objet inutile est refusé, sans pénalité.
+- Une recette d'un seul ingrédient saute la Fusion ; une recette qui ne fait pas de pilule, ou un raffinage raté, saute l'Ouverture.
+- **Ouverture** : aiguille qui va et vient, un appui dans la zone dorée = maximum ; juste à côté = une de moins ; ailleurs ou après 10 s = une seule.
+- Maximum de pilules : 1, puis 2 au palier 8, 3 au palier 15.
+- Réussir une recette l'apprend (à tous les participants). Le niveau d'alchimiste existe mais ne monte pas encore (chantier 3) ; `/ctd alchemist level|learn|forget` pour tester.
+- Réglable par recette dans `refining` : `fusion_penalty`, `opening_width`, `opening_speed`.
+
 ## 3. Niveau d'alchimiste, recettes
 - XP = 10 × rang de la recette × (1 + grade) ; un échec donne 25 % de cette XP.
 - Palier n : 100 × n^1,5 XP.

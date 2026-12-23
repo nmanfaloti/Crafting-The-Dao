@@ -54,6 +54,11 @@ public final class CTDNetworking {
             SyncToxicityPayload.STREAM_CODEC,
             SyncToxicityPayload.Handler::handle
         );
+        registrar.playToClient(
+            SyncAlchemistPayload.TYPE,
+            SyncAlchemistPayload.STREAM_CODEC,
+            SyncAlchemistPayload.Handler::handle
+        );
         registrar.playToServer(
             CycleVialPayload.TYPE,
             CycleVialPayload.STREAM_CODEC,

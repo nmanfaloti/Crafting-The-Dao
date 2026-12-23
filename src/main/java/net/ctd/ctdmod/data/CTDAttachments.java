@@ -59,6 +59,15 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** Alchemist level and known alchemy recipes; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.alchemy.alchemist.Alchemist>> ALCHEMIST =
+        DR.register("alchemist", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.alchemist.Alchemist.BEGINNER)
+                .serialize(net.ctd.ctdmod.alchemy.alchemist.Alchemist.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
     /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =
         DR.register("tribulation_blessing", () ->

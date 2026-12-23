@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.multiblock.MultiblockInsight;
 import net.ctd.ctdmod.multiblock.MultiblockPattern;
@@ -47,6 +48,7 @@ public final class AlchemyCauldronInsight {
         }
         addOutput(inventory, tooltip);
         if (cauldron.isRefining()) {
+            recipe = cauldron.refinedRecipe();
             addRefining(cauldron, recipe, tooltip);
         } else if (inventory.lastInputSlot() < 0) {
             addEmpty(tooltip);
@@ -100,7 +102,12 @@ public final class AlchemyCauldronInsight {
             InsightTooltip tooltip) {
         int percent = recipe == null ? 0
                 : Math.min(100, Math.round(100f * cauldron.getCraftProgress() / recipe.value().craftTime()));
-        tooltip.status(Component.translatable(KEY + "refining", percent));
+        if (cauldron.isFusing()) {
+            tooltip.status(Component.translatable(KEY + "fusing"));
+            tooltip.nextStep(Component.translatable(KEY + "fuse"));
+        } else {
+            tooltip.status(Component.translatable(KEY + "refining", percent));
+        }
     }
 
     private static void addEmpty(InsightTooltip tooltip) {
@@ -137,6 +144,9 @@ public final class AlchemyCauldronInsight {
             InsightContext context, InsightTooltip tooltip) {
         if (recipe != null) {
             tooltip.detail(Component.translatable(KEY + "rank", recipe.value().rank()));
+            if (Alchemists.of(context.player()).knows(recipe.id())) {
+                tooltip.detail(Component.translatable(KEY + "order", order(recipe.value())));
+            }
         }
         tooltip.detail(AlchemyFlame.under(context.level(), context.pos())
                 .map(flame -> Component.translatable(KEY + "flame", AlchemyFlame.displayName(flame),
@@ -187,6 +197,15 @@ public final class AlchemyCauldronInsight {
             list.append(Component.translatable(KEY + "count", candidate.missing()[i],
                     ingredientName(candidate.recipe().ingredients().get(i).ingredient())));
             first = false;
+        }
+        return list;
+    }
+
+    /** "Glowstone > Honeycomb > Lapis", the order of the Fusion. */
+    private static Component order(AlchemyRecipe recipe) {
+        MutableComponent list = Component.empty();
+        for (int i = 0; i < recipe.ingredients().size(); i++) {
+            list.append(i > 0 ? " > " : "").append(ingredientName(recipe.ingredients().get(i).ingredient()));
         }
         return list;
     }

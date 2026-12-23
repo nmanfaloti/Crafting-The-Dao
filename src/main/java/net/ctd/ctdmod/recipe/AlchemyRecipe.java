@@ -13,6 +13,7 @@ import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.RefiningProfile;
+import net.ctd.ctdmod.alchemy.pill.PillItem;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
  * Shapeless, timed alchemy recipe, loaded from {@code data/<namespace>/recipe/*.json} with
  * {@code "type": "ctdmod:alchemy"}.
  * <p>
+ * The order of the ingredients is the one the Fusion asks for (see {@link net.ctd.ctdmod.alchemy.FusionOrder}).
  * Each ingredient needs <i>at least</i> its count, possibly spread over several slots; only that
  * count is consumed. Every non-empty slot must match one of the ingredients.
  * <p>
@@ -152,6 +154,11 @@ public record AlchemyRecipe(
             }
         }
         return consumption;
+    }
+
+    /** Whether it makes pills: only those are drawn at the Opening, and can come out by two or three. */
+    public boolean makesPills() {
+        return result.getItem() instanceof PillItem;
     }
 
     /**

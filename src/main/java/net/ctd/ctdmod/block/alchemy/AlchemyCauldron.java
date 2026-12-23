@@ -103,7 +103,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     // INTERACTION (the server is authoritative; the client only swings the arm)
 
-    /** Right-click with an item: put the held stack in. */
+    /** Right-click with an item: put the held stack in, or add it to the Fusion. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
@@ -113,8 +113,12 @@ public class AlchemyCauldron extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide()) {
-            blockEntity.addObject(stack, player);
+        if (player instanceof ServerPlayer serverPlayer) {
+            if (blockEntity.isFusing()) {
+                blockEntity.addToFusion(serverPlayer, stack);
+            } else {
+                blockEntity.addObject(stack, player);
+            }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -131,7 +135,9 @@ public class AlchemyCauldron extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            if (player.isShiftKeyDown() && !blockEntity.isAssembled()) {
+            if (blockEntity.isFusing()) {
+                blockEntity.useDuringFusion(serverPlayer);
+            } else if (player.isShiftKeyDown() && !blockEntity.isAssembled()) {
                 MultiblockBuilds.toggle(serverPlayer, pos);
             } else if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
                 blockEntity.tryRefine(serverPlayer);

@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.blockentity.alchemy;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -17,7 +18,10 @@ import java.util.List;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.ctd.ctdmod.alchemy.FusionOrder;
 import net.ctd.ctdmod.alchemy.RefiningGame;
+import net.ctd.ctdmod.alchemy.RefiningSetup;
+import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.api.CTDInventoryBlock;
 import net.ctd.ctdmod.blockentity.CTDRecipeBlockEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
@@ -41,6 +45,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -60,6 +65,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * The cauldron never crafts on its own: when the inputs match a recipe and a strong enough
  * {@link AlchemyFlame} burns under it, right-clicking with an empty hand starts the refining
  * mini-game ({@link RefiningGame}). Other players can join the refining by right-clicking too.
+ * At the Fusion the cauldron gives the ingredients back, and the players put them in again, in order.
  * The cauldron is the {@link MiniGameHost}: it locks the inputs during the game and turns the
  * result into a graded pill, sludge or an explosion. Sneak + right-click takes items back.
  * <p>
@@ -86,8 +92,19 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     /** The refining in progress, or {@code null}. Not saved: a game never survives a restart. */
     @Nullable
     private MiniGameSession refining;
+    /** The recipe being refined: during the Fusion the inputs no longer match it. {@code null} when idle. */
+    @Nullable
+    private RecipeHolder<AlchemyRecipe> refinedRecipe;
+    /** Whether the ingredients were given back for the Fusion. */
+    private boolean fusionStarted;
     /** Client copy of "someone is refining", synced for the animation. */
     private boolean refiningOnClient;
+    /** Client copy of "the ingredients are being added", for the lid and the insight. */
+    private boolean fusingOnClient;
+    private static final String REFINED_RECIPE_TAG = "RefinedRecipe";
+    /** Recipe id received by the client, looked up on first use. */
+    @Nullable
+    private ResourceLocation refinedRecipeOnClient;
     /** Dev preview: draws the lid closed without refining (see {@code /ctd dev cauldron}). */
     private boolean lidPreviewClosed;
     private static final String LID_PREVIEW_TAG = "LidPreviewClosed";
@@ -123,10 +140,12 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             structure.tick(level, worldPosition);
         }
         if (refining != null && refining.game() instanceof RefiningGame game) {
+            if (game.stage() == RefiningGame.Stage.FUSION && !fusionStarted) {
+                startFusion();
+            }
             spawnRefiningParticles(game);
-            var recipe = getCurrentRecipe();
-            if (level.getGameTime() % PROGRESS_SYNC_INTERVAL == 0 && recipe != null) {
-                craftProgress = Math.round(game.progress() * recipe.value().craftTime());
+            if (level.getGameTime() % PROGRESS_SYNC_INTERVAL == 0 && refinedRecipe != null) {
+                craftProgress = Math.round(game.progress() * refinedRecipe.value().craftTime());
                 setChanged();
             }
         }
@@ -143,9 +162,18 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         return level != null && level.isClientSide() ? refiningOnClient : refining != null;
     }
 
-    /** The lid is closed while refining, or when forced closed for a preview. */
+    /** Whether the pot waits for the ingredients of the Fusion. */
+    public boolean isFusing() {
+        if (level != null && level.isClientSide()) {
+            return fusingOnClient;
+        }
+        return refining != null && refining.game() instanceof RefiningGame game
+                && game.stage() == RefiningGame.Stage.FUSION;
+    }
+
+    /** The lid is closed while refining, except to add ingredients, or when forced closed for a preview. */
     public boolean isLidClosed() {
-        return isRefining() || lidPreviewClosed;
+        return isRefining() && !isFusing() || lidPreviewClosed;
     }
 
     /** Forces the lid closed (or back to normal) to preview the model; synced to clients. */
@@ -194,12 +222,16 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                     AlchemyFlame.displayName(flame.get())), true);
             return false;
         }
-        RefiningGame game = new RefiningGame(recipe.value().refining(), recipe.value().craftTime(),
-                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus());
+        RefiningGame game = new RefiningGame(new RefiningSetup(recipe.value().refining(), recipe.value().craftTime(),
+                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus(), recipe.value().ingredients(),
+                recipe.value().makesPills() ? Alchemists.of(player).maxPills() : 0,
+                viewer -> knowsRecipe(viewer, recipe.id())));
         refining = MiniGameManager.start(player, game, this);
         if (refining == null) {
             return false;
         }
+        refinedRecipe = recipe;
+        fusionStarted = false;
         craftProgress = 0;
         setChanged();
         return true;
@@ -213,26 +245,105 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 && player.distanceToSqr(worldPosition.getCenter()) <= MAX_REFINING_DISTANCE_SQR
                 && AlchemyFlame.under(level, worldPosition).isPresent()
                 && isAssembled()
-                && currentRecipeMatches();
+                && refinedRecipe != null
+                && (isFusing() || refinedRecipe.value().computeConsumption(createRecipeInput()) != null);
+    }
+
+    private boolean knowsRecipe(UUID playerId, ResourceLocation recipe) {
+        Player player = level.getPlayerByUUID(playerId);
+        return player != null && Alchemists.of(player).knows(recipe);
+    }
+
+    // FUSION
+
+    /** Gives the purified ingredients back to the alchemist, who must put them in again in order. */
+    private void startFusion() {
+        fusionStarted = true;
+        int[] amounts = refinedRecipe.value().computeConsumption(createRecipeInput());
+        if (amounts == null || refining.players().isEmpty()) {
+            return; // The game ends by itself: canContinue no longer holds
+        }
+        ServerPlayer alchemist = refining.players().stream()
+                .filter(player -> player.getUUID().equals(refining.owner()))
+                .findFirst().orElse(refining.players().getFirst());
+        inventory.consumeInputs(amounts).forEach(stack -> ItemHandlerHelper.giveItemToPlayer(alchemist, stack));
+        level.playSound(null, worldPosition, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0f, 1.3f);
+        tell(refining, Component.translatable("alchemy.ctdmod.fusion.start"));
+        setChanged();
+    }
+
+    /** A player adds the held ingredient during the Fusion. */
+    public void addToFusion(ServerPlayer player, ItemStack held) {
+        if (!isFusing() || !fusionStarted || !(refining.game() instanceof RefiningGame game)) {
+            return;
+        }
+        if (!refining.players().contains(player)) {
+            player.displayClientMessage(Component.translatable("alchemy.ctdmod.fusion.not_yours"), true);
+            return;
+        }
+        Component name = held.getHoverName();
+        FusionOrder.Offer offer = game.offer(held);
+        if (offer.verdict() == FusionOrder.Verdict.REFUSED) {
+            player.displayClientMessage(Component.translatable("alchemy.ctdmod.fusion.refused", name), true);
+            return;
+        }
+        DroppedItemIntake.eject(level, worldPosition, inventory.putInput(held.copyWithCount(offer.amount()), false));
+        held.consume(offer.amount(), player);
+        boolean right = offer.verdict() == FusionOrder.Verdict.RIGHT;
+        level.playSound(null, worldPosition, right ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.FIRE_EXTINGUISH,
+                SoundSource.BLOCKS, 1.0f, right ? 1.2f : 0.7f);
+        ((ServerLevel) level).sendParticles(right ? ParticleTypes.END_ROD : ParticleTypes.LARGE_SMOKE,
+                worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5, 10, 0.2, 0.15, 0.2, 0.02);
+        if (!right) {
+            tell(refining, Component.translatable("alchemy.ctdmod.fusion.too_early", name,
+                    Math.round(refinedRecipe.value().refining().fusionPenalty() * 100)));
+        }
+    }
+
+    /** Right-click with an empty hand during the Fusion: sneaking gives up, otherwise joins or reminds what to do. */
+    public void useDuringFusion(ServerPlayer player) {
+        if (!refining.players().contains(player)) {
+            tryRefine(player);
+        } else if (player.isShiftKeyDown()) {
+            MiniGameManager.leave(player);
+        } else {
+            player.displayClientMessage(Component.translatable("alchemy.ctdmod.fusion.hint"), true);
+        }
+    }
+
+    /** On the client too: the recipe being refined, known while the inputs do not match it. */
+    @Nullable
+    public RecipeHolder<AlchemyRecipe> refinedRecipe() {
+        if (refinedRecipe == null && refinedRecipeOnClient != null && level != null) {
+            refinedRecipe = level.getRecipeManager().byKey(refinedRecipeOnClient)
+                    .filter(holder -> holder.value() instanceof AlchemyRecipe)
+                    .map(holder -> new RecipeHolder<>(holder.id(), (AlchemyRecipe) holder.value()))
+                    .orElse(null);
+        }
+        return refinedRecipe;
     }
 
     @Override
     public void onMiniGameEnd(MiniGameSession session, MiniGameEndReason reason) {
+        RecipeHolder<AlchemyRecipe> recipe = refinedRecipe;
         refining = null;
+        refinedRecipe = null;
         craftProgress = 0;
         if (isRemoved() || !(session.game() instanceof RefiningGame game)) {
             setChanged();
             return;
         }
-        RecipeHolder<AlchemyRecipe> recipe = getCurrentRecipe();
         int mastery = Math.round(game.mastery() * 100);
         switch (reason) {
             case COMPLETED -> {
                 int grade = game.grade();
                 if (recipe != null && grade > 0) {
-                    craft(recipe, grade, game.flame());
-                    tell(session, Component.translatable("alchemy.ctdmod.success",
-                            ItemGrade.fromLevel(grade).displayName(), mastery));
+                    craft(recipe, grade, game);
+                    Component gradeName = ItemGrade.fromLevel(grade).displayName();
+                    tell(session, recipe.value().makesPills()
+                            ? Component.translatable("alchemy.ctdmod.success_pills", gradeName, mastery, game.pills())
+                            : Component.translatable("alchemy.ctdmod.success", gradeName, mastery));
+                    teach(session, recipe);
                 } else {
                     // Below the threshold the ingredients turn to sludge
                     // TODO give "Boue Toxique" once the item exists
@@ -261,12 +372,22 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         setChanged();
     }
 
+    /** Whoever succeeds knows the recipe from then on. */
+    private static void teach(MiniGameSession session, RecipeHolder<AlchemyRecipe> recipe) {
+        for (ServerPlayer player : session.players()) {
+            if (Alchemists.learn(player, recipe.id())) {
+                player.sendSystemMessage(Component.translatable("alchemy.ctdmod.recipe_learned",
+                        recipe.value().result().getHoverName()));
+            }
+        }
+    }
+
     private static void tell(MiniGameSession session, Component message) {
         session.players().forEach(player -> player.displayClientMessage(message, true));
     }
 
     private void spawnRefiningParticles(RefiningGame game) {
-        if (level.getGameTime() % 4 != 0) {
+        if (level.getGameTime() % 4 != 0 || !game.stage().isHeated()) {
             return;
         }
         ServerLevel serverLevel = (ServerLevel) level;
@@ -297,15 +418,16 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         return true;
     }
 
-    /** Consumes the ingredients and puts the graded result in the output (twice, by flame luck). */
-    private void craft(RecipeHolder<AlchemyRecipe> holder, int grade, AlchemyFlame flame) {
+    /** Consumes the ingredients and puts the graded pills in the output (twice as many, by flame luck). */
+    private void craft(RecipeHolder<AlchemyRecipe> holder, int grade, RefiningGame game) {
         AlchemyRecipe recipe = holder.value();
         AlchemyInput input = createRecipeInput();
         if (!consumeIngredients(holder)) {
             return;
         }
         ItemStack result = GradedItemStack.createFromStack(recipe.assemble(input, level.registryAccess()), grade).getStack();
-        if (level.random.nextFloat() < flame.doubleChance()) {
+        result.setCount(result.getCount() * game.pills());
+        if (level.random.nextFloat() < game.flame().doubleChance()) {
             result.grow(result.getCount());
         }
         DroppedItemIntake.eject(level, worldPosition, inventory.addOutput(result));
@@ -530,6 +652,11 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         // Only present in client updates
         refiningOnClient = tag.getBoolean("Refining");
+        fusingOnClient = tag.getBoolean("Fusing");
+        if (level != null && level.isClientSide()) {
+            refinedRecipe = null;
+        }
+        refinedRecipeOnClient = tag.contains(REFINED_RECIPE_TAG) ? ResourceLocation.tryParse(tag.getString(REFINED_RECIPE_TAG)) : null;
     }
 
     @Override
@@ -537,6 +664,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         CompoundTag tag = super.getUpdateTag(registries);
         inventory.save(tag, registries);
         tag.putBoolean("Refining", refining != null);
+        tag.putBoolean("Fusing", isFusing());
+        if (refinedRecipe != null) {
+            tag.putString(REFINED_RECIPE_TAG, refinedRecipe.id().toString());
+        }
         tag.putBoolean(LID_PREVIEW_TAG, lidPreviewClosed);
         tag.putInt(WEAR_TAG, wear);
         if (structure != null) {

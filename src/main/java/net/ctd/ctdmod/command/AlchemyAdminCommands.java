@@ -4,22 +4,30 @@ import java.util.Collection;
 import java.util.function.Consumer;
 
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
+import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.core.definition.CTDMobEffects;
+import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.toxicity.Toxicity;
 import net.ctd.ctdmod.toxicity.ToxicityManager;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.ctd.ctdmod.tribulation.TribulationBlessing;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
  * Admin commands for the alchemy state of players (toxicity, Qi Deviation, pill effects,
@@ -30,6 +38,7 @@ import net.minecraft.world.effect.MobEffects;
  * <li>{@code /ctd toxicity clear [targets]}: no toxicity, no deviation, no nausea</li>
  * <li>{@code /ctd pills clear [targets]}: removes every pill effect and the Tribulation blessing</li>
  * <li>{@code /ctd blessing get|clear [targets]}</li>
+ * <li>{@code /ctd alchemist get|level <1-20>|learn <recipe>|forget <recipe> [targets]}</li>
  * </ul>
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = CTDMod.MODID)
@@ -59,6 +68,19 @@ public final class AlchemyAdminCommands {
                             TribulationBlessing.consume(player);
                             feedback(ctx, "Effets de pilules retirés : " + player.getName().getString());
                         })))
+                .then(Commands.literal("alchemist")
+                        .then(targeted(Commands.literal("get"), AlchemyAdminCommands::showAlchemist))
+                        .then(Commands.literal("level").then(targeted(
+                                Commands.argument("level", IntegerArgumentType.integer(1, Alchemist.MAX_LEVEL)),
+                                (ctx, player) -> {
+                                    Alchemists.set(player, Alchemists.of(player)
+                                            .withLevel(IntegerArgumentType.getInteger(ctx, "level")));
+                                    showAlchemist(ctx, player);
+                                })))
+                        .then(Commands.literal("learn").then(recipe((ctx, player, id) ->
+                                Alchemists.set(player, Alchemists.of(player).with(id)))))
+                        .then(Commands.literal("forget").then(recipe((ctx, player, id) ->
+                                Alchemists.set(player, Alchemists.of(player).without(id))))))
                 .then(Commands.literal("blessing")
                         .then(targeted(Commands.literal("get"), (ctx, player) -> {
                             TribulationBlessing blessing = TribulationBlessing.of(player);
@@ -92,6 +114,27 @@ public final class AlchemyAdminCommands {
                     action.run(ctx, player, FloatArgumentType.getFloat(ctx, name));
                     showToxicity(ctx, player);
                 });
+    }
+
+    private interface RecipeAction {
+        void run(CommandContext<CommandSourceStack> ctx, ServerPlayer player, ResourceLocation recipe);
+    }
+
+    private static ArgumentBuilder<CommandSourceStack, ?> recipe(RecipeAction action) {
+        return targeted(Commands.argument("recipe", ResourceLocationArgument.id())
+                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(ctx.getSource().getServer()
+                        .getRecipeManager().getAllRecipesFor(CTDRecipeTypes.ALCHEMY_TYPE.get()).stream()
+                        .map(RecipeHolder::id), builder)),
+                (ctx, player) -> {
+                    action.run(ctx, player, ResourceLocationArgument.getId(ctx, "recipe"));
+                    showAlchemist(ctx, player);
+                });
+    }
+
+    private static void showAlchemist(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
+        Alchemist alchemist = Alchemists.of(player);
+        feedback(ctx, player.getName().getString() + " : alchimiste palier " + alchemist.level() + ", "
+                + alchemist.maxPills() + " pilule(s) max, " + alchemist.recipes().size() + " recette(s) connue(s)");
     }
 
     private static int each(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players, Consumer<ServerPlayer> action)
