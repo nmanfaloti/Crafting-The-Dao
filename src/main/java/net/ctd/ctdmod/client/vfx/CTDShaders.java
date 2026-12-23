@@ -1,0 +1,31 @@
+package net.ctd.ctdmod.client.vfx;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import java.io.IOException;
+import net.ctd.ctdmod.CTDMod;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+
+/** Shaders du mod. */
+@EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class CTDShaders {
+
+    private static ShaderInstance nuee;
+
+    private CTDShaders() {
+    }
+
+    @SubscribeEvent
+    public static void onRegisterShaders(RegisterShadersEvent event) throws IOException {
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "nuee"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> nuee = s);
+    }
+
+    static ShaderInstance nuee() {
+        return nuee;
+    }
+}

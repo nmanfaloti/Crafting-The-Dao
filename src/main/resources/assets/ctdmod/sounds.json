@@ -1,0 +1,90 @@
+{
+  "tribulation.qi": {
+    "subtitle": "subtitles.ctdmod.tribulation.qi",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/qi",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.dao": {
+    "subtitle": "subtitles.ctdmod.tribulation.dao",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/dao",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.nuee": {
+    "subtitle": "subtitles.ctdmod.tribulation.nuee",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/nuee",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.foudre": {
+    "subtitle": "subtitles.ctdmod.tribulation.foudre",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/foudre1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "ctdmod:tribulation/foudre2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "ctdmod:tribulation/foudre3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "ctdmod:tribulation/foudre4",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "ctdmod:tribulation/foudre5",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.oeil": {
+    "subtitle": "subtitles.ctdmod.tribulation.oeil",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/oeil",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.chatiment": {
+    "subtitle": "subtitles.ctdmod.tribulation.chatiment",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/chatiment",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.ascension": {
+    "subtitle": "subtitles.ctdmod.tribulation.ascension",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/ascension",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tribulation.lotus": {
+    "subtitle": "subtitles.ctdmod.tribulation.lotus",
+    "sounds": [
+      {
+        "name": "ctdmod:tribulation/lotus",
+        "attenuation_distance": 80
+      }
+    ]
+  }
+}

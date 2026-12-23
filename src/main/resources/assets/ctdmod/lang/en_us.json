@@ -9,5 +9,14 @@
   "creative_tab.alchemy_tab" : "Alchemy - CTD Mod",
 
   "key.ctdmod.meditate": "Meditate",
-  "key.categories.ctdmod": "Crafting The Dao"
+  "key.categories.ctdmod": "Crafting The Dao",
+
+  "subtitles.ctdmod.tribulation.qi": "Qi gathers",
+  "subtitles.ctdmod.tribulation.dao": "The Dao manifests",
+  "subtitles.ctdmod.tribulation.nuee": "Heavenly clouds rumble",
+  "subtitles.ctdmod.tribulation.foudre": "Heavenly lightning strikes",
+  "subtitles.ctdmod.tribulation.oeil": "The Eye of Heaven opens",
+  "subtitles.ctdmod.tribulation.chatiment": "Heavenly punishment falls",
+  "subtitles.ctdmod.tribulation.ascension": "An ascension resounds",
+  "subtitles.ctdmod.tribulation.lotus": "A lotus blooms"
 }

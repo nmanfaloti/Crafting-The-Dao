@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.data;
 
 import net.ctd.ctdmod.network.SyncCultivationPayload;
+import net.ctd.ctdmod.tribulation.Tribulation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -51,6 +52,11 @@ public final class CultivationUtil {
 
       PacketDistributor.sendToPlayer(
           player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
+
+      // Passage à un nouveau royaume : la Tribulation céleste se déclenche.
+      if (CultivationTier.getTierIndexFromSublevel(level) > CultivationTier.getTierIndexFromSublevel(current.level())) {
+        Tribulation.declencher(player);
+      }
     }
   }
 
