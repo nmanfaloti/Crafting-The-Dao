@@ -43,7 +43,9 @@ public final class PerceeClient {
         3, PerceeCondensation::new,
         4, PerceeFondation::new,
         5, PerceeNoyau::new,
-        6, PerceeAme::new);
+        6, PerceeAme::new,
+        7, PerceeFormation::new,
+        8, PerceeMahayana::new);
 
     private static final class EnCours {
         final Percee percee;
