@@ -13,6 +13,8 @@
   "message.ctdmod.tribulation.warning": "Le Ciel vous a remarqué. Votre prochaine percée attirera la Tribulation : préparez-vous.",
   "message.ctdmod.tribulation.success": "Vous avez survécu à la Tribulation céleste.",
   "message.ctdmod.tribulation.failure": "Le Ciel vous a rejeté. Votre cultivation retombe au royaume précédent.",
+  "message.ctdmod.ame.sauve": "Votre âme naissante a ramené la vie dans votre corps. Elle doit se reposer un cycle (20 min).",
+  "message.ctdmod.ame.prete": "Votre âme naissante est reposée.",
   "message.ctdmod.tribulation.resume": "Le Ciel ne vous a pas oublié. La Tribulation recommence.",
   "death.attack.ctdmod.tribulation": "%1$s a été foudroyé par la Tribulation céleste",
   "death.attack.ctdmod.tribulation.player": "%1$s a été foudroyé par la Tribulation céleste en combattant %2$s",
