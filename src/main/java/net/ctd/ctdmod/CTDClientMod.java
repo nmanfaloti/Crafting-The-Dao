@@ -2,6 +2,11 @@ package net.ctd.ctdmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.CTDClientState;
+import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.minigame.MiniGameKeys;
+import net.ctd.ctdmod.client.minigame.MiniGameScreens;
+import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.network.MeditatePayload;
 import net.ctd.ctdmod.ui.QiHudOverlay;
 import net.minecraft.client.KeyMapping;
@@ -11,6 +16,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -42,11 +49,26 @@ public class CTDClientMod {
     public CTDClientMod(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         container.getEventBus().addListener(this::registerKeyMappings);
+        container.getEventBus().addListener(CTDClientMod::onClientSetup);
+        container.getEventBus().addListener(CTDClientMod::registerRenderers);
         NeoForge.EVENT_BUS.register(this);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(MEDITATE_KEY);
+        MiniGameKeys.register(event);
+    }
+
+    /** Client registries that need the game registries: crafting animations and mini-game screens. */
+    private static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            CraftingAnimations.registerDefaults();
+            MiniGameScreens.registerDefaults();
+        });
+    }
+
+    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
     }
 
     /**

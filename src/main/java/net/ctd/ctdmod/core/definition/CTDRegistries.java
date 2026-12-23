@@ -1,0 +1,56 @@
+package net.ctd.ctdmod.core.definition;
+
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.minigame.MiniGameType;
+import net.ctd.ctdmod.recipe.CompletionEffect;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
+
+/**
+ * The mod's own registries. Anything listed in one of them can be added by this mod, by an addon
+ * or (for datapack registries) by a datapack, without touching the code that uses it.
+ * <ul>
+ * <li>{@link #MINIGAME_TYPES}: kinds of mini-games (code, synced to clients);</li>
+ * <li>{@link #COMPLETION_EFFECTS}: effects played at the end of a craft (code, synced);</li>
+ * <li>{@link #ALCHEMY_FLAME}: flames that can heat an alchemy cauldron (datapack JSON in
+ * {@code data/<namespace>/ctdmod/alchemy_flame/}).</li>
+ * </ul>
+ */
+public final class CTDRegistries {
+    public static final ResourceKey<Registry<MiniGameType<?>>> MINIGAME_TYPE_KEY = key("minigame_type");
+    public static final ResourceKey<Registry<CompletionEffect>> COMPLETION_EFFECT_KEY = key("completion_effect");
+    public static final ResourceKey<Registry<AlchemyFlame>> ALCHEMY_FLAME = key("alchemy_flame");
+
+    public static final Registry<MiniGameType<?>> MINIGAME_TYPES =
+            new RegistryBuilder<>(MINIGAME_TYPE_KEY).sync(true).create();
+    public static final Registry<CompletionEffect> COMPLETION_EFFECTS =
+            new RegistryBuilder<>(COMPLETION_EFFECT_KEY).sync(true).create();
+
+    private CTDRegistries() {
+    }
+
+    private static <T> ResourceKey<Registry<T>> key(String name) {
+        return ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name));
+    }
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(CTDRegistries::onNewRegistry);
+        modEventBus.addListener(CTDRegistries::onNewDataPackRegistry);
+    }
+
+    private static void onNewRegistry(NewRegistryEvent event) {
+        event.register(MINIGAME_TYPES);
+        event.register(COMPLETION_EFFECTS);
+    }
+
+    /** Flames are only needed by the server, so they are not sent to clients. */
+    private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
+        event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC);
+    }
+}

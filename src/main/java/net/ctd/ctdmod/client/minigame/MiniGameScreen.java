@@ -1,0 +1,167 @@
+package net.ctd.ctdmod.client.minigame;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+import net.ctd.ctdmod.client.ui.CTDScreen;
+import net.ctd.ctdmod.minigame.MiniGameEndReason;
+import net.ctd.ctdmod.minigame.MiniGameInput;
+import net.ctd.ctdmod.network.MiniGameInputPayload;
+import net.minecraft.Util;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Base screen of every mini-game, built with the mod's UI elements ({@link CTDScreen}). Subclasses
+ * build their elements in {@link #build()}, reading the game from {@link #state()}.
+ * <p>
+ * This class:
+ * <ul>
+ * <li>receives the states sent by the server every tick, and keeps the previous one so that
+ * drawings can be smoothed between ticks ({@link #lerp});</li>
+ * <li>turns the {@link MiniGameKeys} (rebindable in Options > Controls) into {@code PRESS} /
+ * {@code RELEASE} inputs on their channel; {@link #isHeld} tells which channels are held;</li>
+ * <li>gives clicks to the UI elements (buttons...) first, then to the mouse-bound keys;</li>
+ * <li>leaves the game when the player closes the screen (Escape), and closes itself when the
+ * server ends the game.</li>
+ * </ul>
+ *
+ * @param <S> the state record of the game
+ */
+public abstract class MiniGameScreen<S> extends CTDScreen {
+    private final int sessionId;
+    private final Set<KeyMapping> pressed = new HashSet<>();
+    private S previous;
+    private S current;
+    private long lastStateMillis;
+    private boolean ended;
+
+    protected MiniGameScreen(Component title, int sessionId, S initialState) {
+        super(title);
+        this.sessionId = sessionId;
+        this.previous = initialState;
+        this.current = initialState;
+        this.lastStateMillis = Util.getMillis();
+    }
+
+    public int sessionId() {
+        return sessionId;
+    }
+
+    // STATE
+
+    /** Called by {@link ClientMiniGames} with every state the server sends. */
+    void acceptState(S state) {
+        previous = current;
+        current = state;
+        lastStateMillis = Util.getMillis();
+    }
+
+    /** Called by {@link ClientMiniGames} when the server ends the game (or the player left it). */
+    void onEnded(MiniGameEndReason reason) {
+        ended = true;
+        if (minecraft != null && minecraft.screen == this) {
+            minecraft.setScreen(null);
+        }
+    }
+
+    protected S state() {
+        return current;
+    }
+
+    protected S previousState() {
+        return previous;
+    }
+
+    /** Value between the previous and the current state, for smooth drawings between ticks. */
+    protected float lerp(float previousValue, float currentValue) {
+        float t = Mth.clamp((Util.getMillis() - lastStateMillis) / 50f, 0f, 1f);
+        return Mth.lerp(t, previousValue, currentValue);
+    }
+
+    // INPUT
+
+    protected void sendInput(MiniGameInput input) {
+        PacketDistributor.sendToServer(new MiniGameInputPayload(sessionId, input));
+    }
+
+    /** Whether a key of this channel is held down. */
+    protected boolean isHeld(int channel) {
+        for (MiniGameKeys.Binding binding : MiniGameKeys.BINDINGS) {
+            if (binding.channel() == channel && pressed.contains(binding.key())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Presses or releases a binding, and tells the server when its channel changes state. */
+    private boolean handle(@Nullable MiniGameKeys.Binding binding, boolean down) {
+        if (binding == null) {
+            return false;
+        }
+        boolean wasHeld = isHeld(binding.channel());
+        if (down) {
+            pressed.add(binding.key());
+        } else {
+            pressed.remove(binding.key());
+        }
+        boolean held = isHeld(binding.channel());
+        if (held != wasHeld) {
+            sendInput(held ? MiniGameInput.press(binding.channel()) : MiniGameInput.release(binding.channel()));
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return handle(MiniGameKeys.forKey(keyCode, scanCode), true) || super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        return handle(MiniGameKeys.forKey(keyCode, scanCode), false) || super.keyReleased(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return ui().mouseClicked(mouseX, mouseY, button)
+                || handle(MiniGameKeys.forMouse(button), true)
+                || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return handle(MiniGameKeys.forMouse(button), false) || super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    // SCREEN
+
+    /** Mini-games are played in the world: keep it sharp behind the screen. */
+    @Override
+    protected boolean blurBackground() {
+        return false;
+    }
+
+    /** The world keeps running behind the game. */
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    /** Leaving the screen any way other than the end of the game leaves the game. */
+    @Override
+    public void removed() {
+        super.removed();
+        ClientMiniGames.markClosed(sessionId);
+        // A button still held from the game must not break or use the block behind
+        MiniGameInputGuard.activate();
+        if (!ended) {
+            sendInput(MiniGameInput.abort());
+        }
+    }
+}

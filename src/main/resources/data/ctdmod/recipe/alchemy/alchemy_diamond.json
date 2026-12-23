@@ -1,0 +1,11 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    { "ingredient": { "tag": "c:ingots/iron" }, "count": 2 },
+    { "ingredient": { "item": "minecraft:gold_ingot" }, "count": 1 }
+  ],
+  "result": { "id": "minecraft:diamond", "count": 1 },
+  "craft_time": 20,
+  "animation": "ctdmod:spiral",
+  "on_complete": "ctdmod:lightning"
+}

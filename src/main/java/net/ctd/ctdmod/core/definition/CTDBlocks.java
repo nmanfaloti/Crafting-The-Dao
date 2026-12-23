@@ -18,8 +18,8 @@ import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.misc.SpiritStones;
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldron;
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
+import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +27,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
@@ -50,7 +51,10 @@ public class CTDBlocks {
     public static final BlockDefinition<AlchemyCauldron> ALCHEMY_CAULDRON = block(
             "alchemy_cauldron",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "alchemy_cauldron"),
-            props -> new AlchemyCauldron(props.noOcclusion().mapColor(MapColor.STONE)),
+            // Same hardness as the vanilla cauldron; needs a stone pickaxe or better to drop
+            // (see the mineable/pickaxe and needs_stone_tool tags and the loot table)
+            props -> new AlchemyCauldron(props.noOcclusion().mapColor(MapColor.STONE)
+                    .strength(2.0f).requiresCorrectToolForDrops().sound(SoundType.STONE)),
             CTDCreativeTabIds.ALCHEMY
     );
 

@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.blockentity.entity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;

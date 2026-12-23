@@ -2,15 +2,11 @@
   "item.ctdmod.elbaboss": "Elbaboss",
   "item.ctdmod.katana": "Katana",
   "item.ctdmod.alchemy_cauldron": "Chaudron d'alchimie",
-
   "block.ctdmod.alchemy_cauldron": "Chaudron d'alchimie",
-
   "creative_tab.ctd_tab": "CTD Mod",
   "creative_tab.alchemy_tab": "Alchimie - CTD Mod",
-
   "key.ctdmod.meditate": "Méditer",
   "key.categories.ctdmod": "Crafting The Dao",
-
   "subtitles.ctdmod.tribulation.qi": "Le Qi se rassemble",
   "subtitles.ctdmod.tribulation.dao": "Le Dao se manifeste",
   "subtitles.ctdmod.tribulation.nuee": "La nuée céleste gronde",
@@ -18,5 +14,29 @@
   "subtitles.ctdmod.tribulation.oeil": "L’Œil du Ciel s’ouvre",
   "subtitles.ctdmod.tribulation.chatiment": "Le châtiment céleste s’abat",
   "subtitles.ctdmod.tribulation.ascension": "Une ascension retentit",
-  "subtitles.ctdmod.tribulation.lotus": "Un lotus éclôt"
+  "subtitles.ctdmod.tribulation.lotus": "Un lotus éclôt",
+  "alchemy.ctdmod.no_flame": "Le chaudron a besoin d'un feu en dessous (feu de camp allumé, feu, lave...)",
+  "alchemy.ctdmod.flame_too_weak": "%s est trop faible pour cette pilule",
+  "alchemy.ctdmod.busy": "Ce chaudron a déjà assez d'alchimistes",
+  "alchemy.ctdmod.success": "Raffinage réussi : grade %s (%s %% de maîtrise)",
+  "alchemy.ctdmod.failed": "Les ingrédients se sont changés en boue (%s %% de maîtrise)",
+  "alchemy.ctdmod.exploded": "Le chaudron a explosé !",
+  "minigame.ctdmod.hint.abort": "Échap : quitter (les ingrédients sont gardés)",
+  "minigame.ctdmod.alchemy_refining": "Le Souffle du Chaudron",
+  "minigame.ctdmod.alchemy_refining.stage": "Étape : %s",
+  "minigame.ctdmod.alchemy_refining.stage.extraction": "Extraction",
+  "minigame.ctdmod.alchemy_refining.stage.condensation": "Condensation",
+  "minigame.ctdmod.alchemy_refining.zone.cold": "Trop froid : raffinage en pause",
+  "minigame.ctdmod.alchemy_refining.zone.stable": "Stable : raffinage en cours",
+  "minigame.ctdmod.alchemy_refining.zone.hot": "Trop chaud : impuretés !",
+  "minigame.ctdmod.alchemy_refining.mastery": "Maîtrise : %s %%",
+  "minigame.ctdmod.alchemy_refining.progress": "Raffinage",
+  "minigame.ctdmod.alchemy_refining.hint": "Maintenir %s ou %s pour chauffer",
+  "minigame.ctdmod.alchemy_refining.hint.heating": "Chauffe... relâcher pour refroidir",
+  "minigame.ctdmod.alchemy_refining.danger": "Danger : explosion imminente !",
+  "alchemy_flame.ctdmod.ordinary": "Feu ordinaire",
+  "key.ctdmod.minigame.primary": "Mini-jeu : action principale",
+  "key.ctdmod.minigame.primary_alt": "Mini-jeu : action principale (alt.)",
+  "key.ctdmod.minigame.secondary": "Mini-jeu : action secondaire",
+  "minigame.ctdmod.alchemy_refining.gauge.tooltip": "Température : garder le repère dans la zone verte"
 }
