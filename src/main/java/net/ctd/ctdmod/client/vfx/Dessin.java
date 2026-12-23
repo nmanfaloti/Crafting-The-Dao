@@ -50,6 +50,11 @@ final class Dessin {
         sortie.set(monde.dot(droite), monde.dot(arriere), monde.y);
     }
 
+    /** Convertit sur place un vecteur du monde (relatif aux pieds du joueur) vers la scène. */
+    Vector3f scene(Vector3f v) {
+        return v.set(v.dot(droite), v.dot(arriere), v.y);
+    }
+
     /** Position dans le monde d'un point de la scène. */
     Vec3 monde(Vec3 base, float x, float y, float z) {
         return base.add(droite.x * x + arriere.x * y, z, droite.z * x + arriere.z * y);
@@ -83,8 +88,12 @@ final class Dessin {
     }
 
     void debut(String texture) {
+        debut(tex(texture));
+    }
+
+    void debut(ResourceLocation texture) {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, tex(texture));
+        RenderSystem.setShaderTexture(0, texture);
         debutBrut();
     }
 

@@ -1,7 +1,10 @@
 package net.ctd.ctdmod.client.vfx;
 
+import static net.ctd.ctdmod.client.vfx.Courbe.doux;
+
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Player;
 
@@ -13,6 +16,20 @@ import net.minecraft.world.entity.player.Player;
  */
 abstract class Percee {
 
+    /** Durée de l'aura résiduelle, une fois la caméra rendue au joueur. */
+    static final float AURA = 2.5F;
+
+    /**
+     * Plan de caméra en troisième personne, de face.
+     *
+     * @param lacet    angle autour du joueur, en degrés (0 : de face)
+     * @param tangage  positif : la caméra regarde vers le bas
+     * @param distance distance au point visé, en blocs
+     * @param hauteur  hauteur du point visé au-dessus des pieds
+     */
+    record Cadre(float lacet, float tangage, float distance, float hauteur) {
+    }
+
     /** Un son : vanille ou enregistré, avec son volume et sa hauteur. */
     record Son(SoundEvent son, float volume, float hauteur) {
     }
@@ -20,13 +37,15 @@ abstract class Percee {
     final Player joueur;
     final Random hasard;
     Dessin d;
+    /** Position des membres du joueur et silhouettes ; à jour avant chaque {@link #dessiner}. */
+    Corps corps;
 
     protected Percee(Player joueur, long graine) {
         this.joueur = joueur;
         this.hasard = new Random(graine);
     }
 
-    /** Durée totale, en secondes. */
+    /** Durée totale en secondes, aura résiduelle comprise ({@link #AURA}). */
     abstract float duree();
 
     /** Sons à jouer, par tick depuis le début. */
@@ -37,6 +56,35 @@ abstract class Percee {
      * Rétablir cet état après l'avoir changé.
      */
     abstract void dessiner(float t);
+
+    /** Fin de la mise en scène : la caméra revient au joueur, seule l'aura résiduelle continue. */
+    final float finScene() {
+        return duree() - AURA;
+    }
+
+    /** Léger travelling circulaire, qui revient de face à la fin. */
+    Cadre cadre(float t) {
+        float fin = finScene();
+        return new Cadre(doux(t, 0, 0, fin * .25F, -24, fin * .8F, 26, fin, 0), doux(t, 0, 8, fin * .4F, 12, fin, 8),
+            doux(t, 0, 4, fin * .3F, 5.5F, fin * .85F, 5.5F, fin, 4), 1.1F + elevation(t));
+    }
+
+    /** Hauteur à laquelle le joueur est affiché au-dessus du sol ; sa position réelle ne change pas. */
+    float elevation(float t) {
+        return 0;
+    }
+
+    /**
+     * Modifie la pose du joueur et de ses silhouettes (rotations en radians, par exemple {@code m.rightArm.xRot}).
+     * Partir des valeurs présentes et y revenir en fondu : c'est l'animation habituelle du joueur.
+     */
+    void poser(PlayerModel<?> m, float t) {
+    }
+
+    /** Couleur du ciel à l'horizon (ARGB, l'alpha donne la force du mélange) ; 0 pour aucune. */
+    int brume(float t) {
+        return 0;
+    }
 
     /** Appelé à chaque tick, pour les particules du monde. */
     void tick(int tick) {
