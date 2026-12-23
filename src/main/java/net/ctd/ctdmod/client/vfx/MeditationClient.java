@@ -89,6 +89,7 @@ public final class MeditationClient {
             }
             e.active = true;
             e.ticks = p.depuis();
+            e.aura.veine = p.veine();
             if (p.depuis() > 0) {
                 e.avant = 1;
                 e.assise = 1;

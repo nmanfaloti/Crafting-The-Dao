@@ -16,8 +16,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * @param active   vrai s'il médite
  * @param depuis   ticks déjà écoulés : au-delà de zéro, il est affiché assis sans rejouer son mouvement
  * @param royaume  royaume du joueur (1..14), dont dépend son aura
+ * @param veine    vrai près d'une Veine Spirituelle : l'aura est plus forte
  */
-public record EtatMeditationPayload(int entityId, boolean active, int depuis, int royaume) implements CustomPacketPayload {
+public record EtatMeditationPayload(int entityId, boolean active, int depuis, int royaume, boolean veine) implements CustomPacketPayload {
 
     public static final Type<EtatMeditationPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "etat_meditation"));
@@ -27,6 +28,7 @@ public record EtatMeditationPayload(int entityId, boolean active, int depuis, in
         ByteBufCodecs.BOOL, EtatMeditationPayload::active,
         ByteBufCodecs.VAR_INT, EtatMeditationPayload::depuis,
         ByteBufCodecs.VAR_INT, EtatMeditationPayload::royaume,
+        ByteBufCodecs.BOOL, EtatMeditationPayload::veine,
         EtatMeditationPayload::new);
 
     @Override

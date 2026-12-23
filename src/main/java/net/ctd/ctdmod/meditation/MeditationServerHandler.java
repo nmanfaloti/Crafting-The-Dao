@@ -72,7 +72,7 @@ public final class MeditationServerHandler {
 
     private static EtatMeditationPayload etat(ServerPlayer player, boolean active, int depuis) {
         int royaume = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
-        return new EtatMeditationPayload(player.getId(), active, depuis, royaume);
+        return new EtatMeditationPayload(player.getId(), active, depuis, royaume, active && VeinesSpirituelles.estProche(player));
     }
 
     private static boolean peutMediter(ServerPlayer player) {
