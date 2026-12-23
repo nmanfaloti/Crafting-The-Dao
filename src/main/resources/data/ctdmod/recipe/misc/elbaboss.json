@@ -1,11 +1,13 @@
 {
-  "type":"minecraft:crafting_shapeless",
-  "category":"misc",
-  "ingredients":[
-    "minecraft:emerald"
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:emerald"
+    }
   ],
-  "result":{
-    "id":"ctdmod:elbaboss",
-    "count":1
+  "result": {
+    "id": "ctdmod:elbaboss",
+    "count": 1
   }
 }

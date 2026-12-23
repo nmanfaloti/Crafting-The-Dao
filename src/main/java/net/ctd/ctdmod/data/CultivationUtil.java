@@ -51,8 +51,7 @@ public final class CultivationUtil {
     if (!updated.equals(current)) {
       player.setData(CTDAttachments.CULTIVATION, updated);
 
-      PacketDistributor.sendToPlayer(
-          player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
+      sendToClient(player, updated);
 
       int royaume = CultivationTier.getTierIndexFromSublevel(level);
       if (royaume > CultivationTier.getTierIndexFromSublevel(current.level())) {
@@ -87,9 +86,18 @@ public final class CultivationUtil {
    * @param player joueur serveur concerné
    */
   public static void syncCultivationToClient(ServerPlayer player) {
-    CultivationData data = player.getData(CTDAttachments.CULTIVATION);
-    PacketDistributor.sendToPlayer(
-        player, new SyncCultivationPayload(data.qi(), data.maxQi(), data.level()));
+    sendToClient(player, player.getData(CTDAttachments.CULTIVATION));
+  }
+
+  /**
+   * Envoie les données au client, s'il peut les recevoir (un joueur simulé, par exemple dans les
+   * gametests, n'a pas de client).
+   */
+  private static void sendToClient(ServerPlayer player, CultivationData data) {
+    if (player.connection == null || !player.connection.hasChannel(SyncCultivationPayload.TYPE)) {
+      return;
+    }
+    PacketDistributor.sendToPlayer(player, new SyncCultivationPayload(data.qi(), data.maxQi(), data.level()));
   }
 
   /**
@@ -102,8 +110,7 @@ public final class CultivationUtil {
     CultivationData updated = CultivationData.DEFAULT;
     player.setData(CTDAttachments.CULTIVATION, updated);
 
-    PacketDistributor.sendToPlayer(
-        player, new SyncCultivationPayload(updated.qi(), updated.maxQi(), updated.level()));
+    sendToClient(player, updated);
     NeoForge.EVENT_BUS.post(new CultivationEvent.Reinitialisee(player));
   }
 }

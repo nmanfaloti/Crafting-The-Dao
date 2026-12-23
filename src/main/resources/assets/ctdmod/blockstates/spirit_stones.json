@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      { "model": "ctdmod:block/spirit_stones" },
+      { "model": "ctdmod:block/spirit_stones", "y": 90 },
+      { "model": "ctdmod:block/spirit_stones", "y": 180 },
+      { "model": "ctdmod:block/spirit_stones", "y": 270 }
+    ]
+  }
+}

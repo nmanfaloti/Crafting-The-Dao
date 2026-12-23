@@ -1,4 +1,4 @@
-package net.ctd.ctdmod.ui;
+package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.data.CTDAttachments;

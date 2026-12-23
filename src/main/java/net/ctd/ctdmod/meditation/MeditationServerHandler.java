@@ -5,6 +5,8 @@ import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.data.VeinesSpirituelles;
 import net.ctd.ctdmod.network.EtatMeditationPayload;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
@@ -51,6 +53,10 @@ public final class MeditationServerHandler {
             player.displayClientMessage(Component.translatable("message.ctdmod.meditation.impossible"), true);
         } else if (STATE_BY_PLAYER.putIfAbsent(player.getUUID(), new MeditationState(player.position(), 0)) == null) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, etat(player, true, 0));
+            if (VeinesSpirituelles.estProche(player)) {
+                player.displayClientMessage(Component.translatable("message.ctdmod.meditation.spirit_vein"), true);
+                VeinesSpirituelles.afficherCourants(player);
+            }
         }
     }
 
@@ -66,7 +72,7 @@ public final class MeditationServerHandler {
 
     private static EtatMeditationPayload etat(ServerPlayer player, boolean active, int depuis) {
         int royaume = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
-        return new EtatMeditationPayload(player.getId(), active, depuis, royaume);
+        return new EtatMeditationPayload(player.getId(), active, depuis, royaume, active && VeinesSpirituelles.estProche(player));
     }
 
     private static boolean peutMediter(ServerPlayer player) {
@@ -92,7 +98,8 @@ public final class MeditationServerHandler {
         int ticks = state.ticks + 1;
         STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(place, ticks));
         if (ticks % CultivationSettings.MEDITATION_INTERVAL_TICKS == 0) {
-            CultivationUtil.modifyQi(player, CultivationSettings.MEDITATION_QI_GAIN);
+            CultivationUtil.modifyQi(player, GainQi.meditation(player));
+            VeinesSpirituelles.afficherCourants(player);
         }
     }
 

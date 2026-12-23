@@ -45,6 +45,8 @@ final class AuraMeditation {
     private static final int POINTS_CERCLE = 64;
 
     private final int royaume;
+    /** Près d'une Veine Spirituelle : courants deux fois plus nombreux, venus de plus loin, et onde plus large. */
+    boolean veine;
     private final Corps corps;
     private Dessin d;
     private float t;
@@ -172,8 +174,9 @@ final class AuraMeditation {
     /** Filets de Qi qui arrivent de tout autour en tournant et se perdent dans le dantian. */
     private void courants() {
         int[] style = COURANTS[royaume - 1];
-        int nb = style[2];
-        float portee = 1.5F + .06F * royaume;
+        int nb = veine ? 2 * style[2] : style[2];
+        float portee = (veine ? 2.3F : 1.5F) + .06F * royaume;
+        float ampleur = veine ? 1.4F : 1;
         d.debut("halo");
         for (int i = 0; i < nb; i++) {
             float temps = t / (3.4F + .8F * hasard(i, 1)) + hasard(i, 2);
@@ -189,13 +192,13 @@ final class AuraMeditation {
                 p[k] = new Vector3f(dantian.x * w + r * cos(a), dantian.y * w + r * sin(a),
                     Mth.lerp(lisse(w), hauteur, dantian.z) + .08F * sin(5 * w + i));
             }
-            float vie = lisse(tete / .35F) * lisse((1.4F - tete) / .4F) * (royaume == 1 ? .42F : .5F);
+            float vie = lisse(tete / .35F) * lisse((1.4F - tete) / .4F) * (royaume == 1 ? .42F : .5F) * ampleur;
             int rgb = style[i % 2];
-            d.ruban(p, u -> .008F + .022F * u, u -> teinte(rgb, vie * u * u));
+            d.ruban(p, u -> ampleur * (.008F + .022F * u), u -> teinte(rgb, vie * u * u));
         }
         d.fin();
         if (royaume > 1) {
-            lueur(dantian, .28F, style[0], .22F + .06F * sin(1.26F * t));
+            lueur(dantian, .28F * ampleur, style[0], ampleur * (.22F + .06F * sin(1.26F * t)));
         }
     }
 
@@ -205,7 +208,7 @@ final class AuraMeditation {
         float eclat = lisse(u / .12F) * puis(1 - u, 2);
         lueur(dantian, .3F + .35F * u, rgb, .55F * eclat);
         d.debut("halo");
-        float r = .45F + 1.5F * (1 - puis(1 - u, 2.2F));
+        float r = .45F + (veine ? 2.8F : 1.5F) * (1 - puis(1 - u, 2.2F));
         cercle(new Vector3f(0, 0, .03F), new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), r, .02F + .06F * u, x -> teinte(rgb, .6F * eclat));
         d.fin();
     }

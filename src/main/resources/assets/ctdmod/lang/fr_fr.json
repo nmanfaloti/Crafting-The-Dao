@@ -1,6 +1,8 @@
 {
   "item.ctdmod.elbaboss": "Elbaboss",
   "item.ctdmod.katana": "Katana",
+  "block.ctdmod.spirit_vein": "Veine Spirituelle",
+  "message.ctdmod.meditation.spirit_vein": "Une Veine Spirituelle coule tout près : le Qi afflue cinq fois plus vite.",
   "item.ctdmod.alchemy_cauldron": "Chaudron d'alchimie",
   "block.ctdmod.alchemy_cauldron": "Chaudron d'alchimie",
   "creative_tab.ctd_tab": "CTD Mod",
@@ -61,5 +63,7 @@
   "insight.ctdmod.alchemy_cauldron.collect": "Accroupi + clic droit pour récupérer",
   "insight.ctdmod.alchemy_cauldron.rank": "Rang de la recette : %s",
   "insight.ctdmod.alchemy_cauldron.flame": "Flamme : %s (rang %s max)",
-  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune"
+  "insight.ctdmod.alchemy_cauldron.flame.none": "Flamme : aucune",
+  "item.ctdmod.spirit_crystal": "Cristal spirituel",
+  "block.ctdmod.spirit_stones": "Pierres spirituelles"
 }
