@@ -45,6 +45,9 @@ public final class PillBirthFx implements WorldEffect {
     private static final int RISE_END = 26;
     /** Ticks the colour takes to wrap the refined pill. */
     private static final int WRAP = 32;
+    private static final int FIRST_BEAT = RISE_END + 6;
+    /** Ticks between two beats, at least. */
+    private static final int BEAT = 11;
     private static final int BANDS = 4;
     /** Part of a beat during which the pill shrinks; it rests for what is left. */
     private static final float SQUEEZE = 0.4f;
@@ -68,7 +71,7 @@ public final class PillBirthFx implements WorldEffect {
     /** Size of everything else, about 1. */
     private final float power;
     private final int length;
-    /** Times the pill shrinks. */
+    /** Times the pill shrinks: the better it is, the more it refines itself (4, 6, 8, 10). */
     private final int beats;
     /** Tick when the pill is refined; the last bolt strikes it then. */
     private final int climax;
@@ -85,9 +88,9 @@ public final class PillBirthFx implements WorldEffect {
         this.color = birth.color();
         this.storm = birth.storm();
         this.power = 0.7f + 0.1f * birth.rank() + 0.15f * (grade - 1);
-        this.length = Math.round(108 + 14 * grade + 170 * storm);
+        this.beats = 2 + 2 * grade;
+        this.length = Math.round(FIRST_BEAT + beats * BEAT + WRAP + LANDING + 130 * storm);
         this.climax = length - LANDING - WRAP;
-        this.beats = 2 + grade;
         prepareBolts(RandomSource.create(birth.seed()));
     }
 
@@ -139,8 +142,8 @@ public final class PillBirthFx implements WorldEffect {
         }
         for (int beat = 0; beat < beats; beat++) {
             if (age == Math.round(beatAt(beat))) {
-                WorldEffects.sound(mouth, SoundEvents.ANVIL_USE, 0.25f, 1.5f + 0.1f * beat);
-                WorldEffects.sound(mouth, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.6f + 0.15f * beat);
+                WorldEffects.sound(mouth, SoundEvents.ANVIL_USE, 0.25f, 1.2f + 0.08f * beat);
+                WorldEffects.sound(mouth, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.6f + 0.14f * beat);
                 WorldEffects.sound(mouth, SoundEvents.FIRE_EXTINGUISH, 0.15f, 1.6f);
             }
         }
@@ -215,7 +218,7 @@ public final class PillBirthFx implements WorldEffect {
     }
 
     private float beatAt(int beat) {
-        return Mth.lerp((float) beat / beats, RISE_END + 6, climax);
+        return Mth.lerp((float) beat / beats, FIRST_BEAT, climax);
     }
 
     /** Size of the pill when it springs out. */
@@ -225,7 +228,7 @@ public final class PillBirthFx implements WorldEffect {
 
     /** Size of the pill: it bursts out huge, shrinks beat by beat, and is at its smallest back in the pot. */
     private float scaleAt(float time) {
-        float refined = 1.3f + 0.1f * grade;
+        float refined = 1.75f - 0.2f * grade;                        // the better, the denser
         float t = Mth.clamp((time - BURST) / (RISE_END - BURST), 0, 1);
         if (time < RISE_END) {                                       // a little too far, then back
             float c = t - 1;

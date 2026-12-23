@@ -77,7 +77,9 @@ Précisions prises en codant (2026-12-23) :
   ne doit donner l'impression qu'il est aspiré ; le tourbillon de Qi est réservé aux pilules.
 - **Couvercle** : il se soulève, passe sur le côté et se pose ; il est projeté lors d'une explosion.
 - **Naissance d'une pilule** : elle jaillit énorme, se raffine sur place (elle rapetisse par à-coups et rejette ses
-  impuretés), s'enveloppe de couleur, puis retourne dans le chaudron. Autour, selon le rang et le grade :
+  impuretés), s'enveloppe de couleur, puis retourne dans le chaudron. Le nombre
+  de rétrécissements annonce la qualité : 4 (Mortelle), 6 (Terrestre), 8 (Céleste), 10 (Divine), et la pilule finit plus
+  petite, donc plus dense. Autour, selon le rang et le grade :
   - Mortelle : lueur, petite onde, quelques jets de lumière ;
   - Terrestre : pilier de lumière, anneaux ; léger grondement aux rangs 3 et 4 ;
   - Céleste : nuages, éclairs, apparition géante de la pilule (dragon, lotus, galaxie…) ;

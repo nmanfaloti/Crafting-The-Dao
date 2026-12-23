@@ -46,10 +46,10 @@ public final class FusionCircle {
     private static final double AIM_DISTANCE = 6;
     /** Half the width of the cloud under an ingredient, and how far under its middle it is. */
     private static final float CLOUD_SIZE = 0.44f;
-    private static final double CLOUD_DROP = 0.17;
-    private static final int PUFFS = 3;
+    private static final double CLOUD_DROP = 0.10;
+    private static final int PUFFS = 5;
     /** Ticks between two puffs left behind. */
-    private static final float PUFF_STEP = 9;
+    private static final float PUFF_STEP = 8;
 
     private FusionCircle() {
     }
@@ -140,10 +140,12 @@ public final class FusionCircle {
         float time = cauldron.getLevel().getGameTime() - floating.since() + partialTick;
         float shown = Mth.clamp(time / RISE_TIME, 0, 1);
         float scale = aimed ? AIMED_SCALE : 1;
-        for (int i = PUFFS; i > 0; i--) {
-            Vec3 behind = position(cauldron, floating, place, partialTick - i * PUFF_STEP);
-            float left = 1 - (float) i / (PUFFS + 1);
-            cushion(behind, CLOUD_DROP + 0.03, CLOUD_SIZE * 0.6f * left, 0, qi, 0.5f * left * shown, place * 8 + i, pose, buffers);
+        int newest = Mth.floor(time / PUFF_STEP);
+        for (int puff = Math.max(0, newest - PUFFS + 1); puff <= newest; puff++) {       // each stays where it was left, spreads and fades
+            float age = time - puff * PUFF_STEP;
+            float life = age / (PUFFS * PUFF_STEP);
+            cushion(position(cauldron, floating, place, partialTick - age), CLOUD_DROP + 0.04 + 0.12 * life, CLOUD_SIZE * (0.45f + 0.45f * life),
+                    -0.12f, qi, 0.7f * shown * Mth.sin(Mth.PI * Mth.sqrt(life)), place * 8 + puff % 6, pose, buffers);
         }
         Vec3 at = position(cauldron, floating, place, partialTick);
         cushion(at, CLOUD_DROP * scale, CLOUD_SIZE * scale, -0.08f, qi, shown, place * 8, pose, buffers);

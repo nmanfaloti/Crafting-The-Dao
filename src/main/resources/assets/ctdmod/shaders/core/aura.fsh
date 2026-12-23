@@ -622,34 +622,52 @@ void main() {
         vec3 body = mix(vec3(0.030, 0.026, 0.060), vec3(0.24, 0.22, 0.36), relief * relief);
         light = (body + tint.rgb * (0.25 + relief) * smoothstep(0.35, 0.80, grain(p * 0.30 + t * 0.02).r)) * thick;
         cover = thick * 0.92;
-    } else if (effect < 20.5) {                          // CUSHION, a small plump cloud with curls, flat underneath
-        vec2 w = p + (grain(p * 0.20 + vec2(t * 0.012, 0.0)).rg - 0.5) * 0.20;
-        float near = -1.0;
-        float thick = 0.0;
+    } else if (effect < 20.5) {                          // CUSHION, a small cloud whose billows swell, drift off and melt away
+        vec2 w = p + (grain(p * 0.22 + vec2(t * 0.045, -t * 0.03)).rg - 0.5) * 0.30;
+        float fray = grain(p * 0.55 + vec2(-t * 0.05, -t * 0.07)).g * 0.6 + grain(p * 1.1 + vec2(t * 0.06, -t * 0.09)).b * 0.4;
+        float open = 1.0;                                         // what is still seen through
+        float total = 1e-4;
         vec3 body = vec3(0.0);
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 14; i++) {
             float k = float(i);
-            float x = (k - 3.5) / 3.5;
-            float mid = 1.0 - x * x;
-            float big = 0.17 + 0.20 * mid + 0.05 * hash(k);
-            vec2 c = vec2(x * 0.66, -0.20 + 0.16 * mid * hash(k + 11.0) + 0.02 * sin(t * 0.9 + k * 1.7));
+            vec2 c;
+            float big;
+            float there;
+            if (i < 4) {                                          // the heart, that only breathes
+                float x = (k - 1.5) / 1.5;
+                c = vec2(x * 0.34 + 0.04 * sin(t * 1.1 + k * 2.0), -0.22 + 0.04 * sin(t * 1.5 + k * 1.7));
+                big = 0.27 - 0.05 * abs(x) + 0.025 * sin(t * 1.3 + k * 2.6);
+                there = 0.80;
+            } else {                                              // billows, born in it and carried outwards
+                float pace = t * (0.26 + 0.12 * hash(k)) + hash(k + 7.0);
+                float life = fract(pace);
+                float born = k + 17.0 * mod(floor(pace), 13.0);
+                float side = mod(k, 2.0) * 2.0 - 1.0;
+                float far = side * (0.08 + 0.22 * hash(born + 1.0) + (0.30 + 0.25 * hash(born + 2.0)) * life);
+                c = vec2(far, -0.24 + 0.16 * hash(born + 3.0) + (hash(born + 4.0) - 0.35) * 0.28 * life);
+                big = (0.12 + 0.12 * hash(born + 5.0)) * (0.55 + 0.75 * sqrt(life));
+                there = 0.85 * smoothstep(0.0, 0.22, life) * smoothstep(1.0, 0.35, life);
+            }
             vec2 q = (w - c) / big;
             float s = length(q);
-            thick = max(thick, smoothstep(1.0, 0.72, s));
-            float z = big * sqrt(max(1.0 - s * s, 0.0)) + 0.10 * hash(k + 5.0);
-            if (s < 1.0 && z > near) {                            // the lobe in front
-                near = z;
-                float lit = clamp(0.55 + 0.55 * dot(vec3(q, sqrt(1.0 - s * s)), vec3(-0.30, 0.80, 0.25)), 0.0, 1.0);
+            float a = there * smoothstep(1.0, 0.50, s + (fray - 0.45) * 0.75);
+            if (a > 0.0) {
+                float z = sqrt(max(1.0 - s * s, 0.0));
+                float lit = clamp(0.55 + 0.55 * dot(vec3(q, z), vec3(-0.30, 0.80, 0.25)), 0.0, 1.0);
                 float side = hash(k + 3.0) < 0.5 ? -1.0 : 1.0;
-                float curl = smoothstep(0.80, 0.98, cos(side * atan(q.y, q.x) + s * 8.0 + k)) * smoothstep(0.12, 0.3, s) * smoothstep(0.95, 0.7, s);
-                body = mix(tint.rgb * 0.62, mix(tint.rgb, vec3(1.0), 0.78), lit) + tint.rgb * smoothstep(0.75, 1.0, s) * 0.18;
-                body = mix(body, tint.rgb * 0.80, curl * 0.45);
+                float curl = smoothstep(0.55, 1.0, cos(side * atan(q.y, q.x) + s * 7.0 + k - t * 1.6)) * smoothstep(0.15, 0.4, s) * smoothstep(1.0, 0.6, s);
+                vec3 tone = mix(tint.rgb * 0.68, mix(tint.rgb, vec3(1.0), 0.80), lit);
+                tone = mix(tone, tint.rgb * 0.85, curl * 0.30);
+                float weight = a * (0.15 + z * big * 5.0 + 0.4 * hash(k + 5.0));
+                body += tone * weight;
+                total += weight;
+                open *= 1.0 - a;
             }
         }
-        thick *= smoothstep(-0.50, -0.28, w.y);
-        cover = thick * 0.86;
-        float halo = exp(-dot(p * vec2(1.0, 1.7) + vec2(0.0, 0.25), p * vec2(1.0, 1.7) + vec2(0.0, 0.25)) * 3.2) * smoothstep(1.0, 0.7, r);
-        light = body * cover + tint.rgb * halo * 0.22;
+        cover = (1.0 - open) * 0.88 * smoothstep(1.0, 0.80, r) * smoothstep(-0.62, -0.30, w.y + (fray - 0.5) * 0.25);
+        vec2 h = p * vec2(1.0, 1.7) + vec2(0.0, 0.35);
+        float halo = exp(-dot(h, h) * 3.2) * smoothstep(1.0, 0.7, r) * (0.85 + 0.15 * sin(t * 1.7));
+        light = body / total * cover + tint.rgb * halo * 0.22;
     } else {                                             // BOLT, lightning across x
         float a = abs(p.x);
         float core = smoothstep(0.24, 0.06, a);
