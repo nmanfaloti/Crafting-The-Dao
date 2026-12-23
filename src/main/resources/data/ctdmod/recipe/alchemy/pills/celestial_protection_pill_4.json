@@ -1,0 +1,22 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_scrap"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:echo_shard"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctdmod:celestial_protection_pill_4",
+    "count": 1
+  },
+  "rank": 4
+}

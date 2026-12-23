@@ -1,0 +1,15 @@
+{
+  "item": "ctdmod:celestial_protection_pill_1",
+  "color": 15918768,
+  "toxicity_factor": 1.2,
+  "effects": [
+    {
+      "type": "ctdmod:tribulation_ward",
+      "damage_reduction": 0.3
+    }
+  ],
+  "realms": {
+    "min": 1,
+    "max": 4
+  }
+}

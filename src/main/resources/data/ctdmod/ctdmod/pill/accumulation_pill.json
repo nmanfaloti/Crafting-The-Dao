@@ -1,0 +1,12 @@
+{
+  "item": "ctdmod:accumulation_pill",
+  "color": 8378367,
+  "toxicity_factor": 1.2,
+  "effects": [
+    {
+      "type": "ctdmod:meditation_boost",
+      "bonus": 0.5,
+      "seconds": 300
+    }
+  ]
+}

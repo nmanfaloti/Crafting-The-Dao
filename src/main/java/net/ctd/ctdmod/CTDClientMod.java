@@ -56,9 +56,11 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(FormedStructureModels::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.alchemy.PillColors::register);
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.ctd.ctdmod.client.alchemy.VialScroll::onScroll);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -96,6 +98,7 @@ public class CTDClientMod {
         int height = mc.getWindow().getGuiScaledHeight();
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
+        net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
     }
 
     @SubscribeEvent

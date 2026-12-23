@@ -67,6 +67,8 @@ public class CTDMod {
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
         ExplosionReactions.register(modEventBus);
+        net.ctd.ctdmod.alchemy.pill.PillEffects.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDMobEffects.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);

@@ -1,0 +1,22 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:glistering_melon_slice"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:apple"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctdmod:healing_pill",
+    "count": 1
+  },
+  "rank": 1
+}

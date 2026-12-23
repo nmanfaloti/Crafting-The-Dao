@@ -49,6 +49,16 @@ public final class CTDNetworking {
             PerceePayload.Handler::handle
         );
 
+        registrar.playToClient(
+            SyncToxicityPayload.TYPE,
+            SyncToxicityPayload.STREAM_CODEC,
+            SyncToxicityPayload.Handler::handle
+        );
+        registrar.playToServer(
+            CycleVialPayload.TYPE,
+            CycleVialPayload.STREAM_CODEC,
+            CycleVialPayload.Handler::handle
+        );
         registrar.playToServer(
             MeditatePayload.TYPE,
             MeditatePayload.STREAM_CODEC,

@@ -28,6 +28,13 @@ public class CTDDataComponents {
             .networkSynchronized(ByteBufCodecs.VAR_INT)
             .build());
 
+    /** Pills held by a Jade Vial, and the one swallowed next. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.alchemy.pill.VialContents>> VIAL_CONTENTS =
+        DR.register("vial_contents", () -> DataComponentType.<net.ctd.ctdmod.alchemy.pill.VialContents>builder()
+            .persistent(net.ctd.ctdmod.alchemy.pill.VialContents.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.alchemy.pill.VialContents.STREAM_CODEC)
+            .build());
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
     }

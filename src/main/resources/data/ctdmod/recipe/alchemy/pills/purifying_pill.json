@@ -1,0 +1,22 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:golden_carrot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:kelp"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctdmod:purifying_pill",
+    "count": 1
+  },
+  "rank": 2
+}

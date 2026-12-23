@@ -1,0 +1,15 @@
+{
+  "item": "ctdmod:breakthrough_pill_2",
+  "color": 11563263,
+  "toxicity_factor": 1.5,
+  "effects": [
+    {
+      "type": "ctdmod:breakthrough",
+      "resist_chance": 0.2
+    }
+  ],
+  "realms": {
+    "min": 5,
+    "max": 8
+  }
+}

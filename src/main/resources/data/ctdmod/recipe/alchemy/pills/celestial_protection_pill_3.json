@@ -1,0 +1,22 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:diamond"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:prismarine_crystals"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctdmod:celestial_protection_pill_3",
+    "count": 1
+  },
+  "rank": 3
+}

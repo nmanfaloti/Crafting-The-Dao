@@ -1,0 +1,12 @@
+{
+  "item": "ctdmod:shadow_pill",
+  "color": 4930938,
+  "toxicity_factor": 0.6,
+  "effects": [
+    {
+      "type": "ctdmod:shadow",
+      "seconds": 30,
+      "detection_reduction": 0.5
+    }
+  ]
+}

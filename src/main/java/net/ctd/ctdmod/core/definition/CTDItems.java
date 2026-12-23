@@ -1,12 +1,15 @@
 package net.ctd.ctdmod.core.definition;
 
+import net.ctd.ctdmod.alchemy.pill.JadeVialItem;
+import net.ctd.ctdmod.alchemy.pill.PillItem;
+import net.ctd.ctdmod.api.CTDCreativeTabIds;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
@@ -62,6 +65,48 @@ public class CTDItems {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
             properties -> new SpiritCrystal(properties)
     );
+    // -------------------------------------------------------------------------
+    // PILLS (what they do: data/ctdmod/ctdmod/pill/)
+    // -------------------------------------------------------------------------
+
+    public static final ItemDefinition<PillItem> HEALING_PILL = pill("Healing Pill", "healing_pill");
+    public static final ItemDefinition<PillItem> QI_RECOVERY_PILL = pill("Qi Recovery Pill", "qi_recovery_pill");
+    public static final ItemDefinition<PillItem> SHADOW_PILL = pill("Shadow Pill", "shadow_pill");
+    public static final ItemDefinition<PillItem> ACCUMULATION_PILL = pill("Accumulation Pill", "accumulation_pill");
+    public static final ItemDefinition<PillItem> PURIFYING_PILL = pill("Purifying Pill", "purifying_pill");
+    public static final ItemDefinition<PillItem> HUNDRED_VENOMS_PILL = pill("Hundred Venoms Pill", "hundred_venoms_pill");
+    public static final ItemDefinition<PillItem> CELESTIAL_PROTECTION_PILL_1 = pill("Celestial Protection Pill (1)", "celestial_protection_pill_1");
+    public static final ItemDefinition<PillItem> BREAKTHROUGH_PILL_1 = pill("Breakthrough Pill (1)", "breakthrough_pill_1");
+    public static final ItemDefinition<PillItem> CELESTIAL_PROTECTION_PILL_2 = pill("Celestial Protection Pill (2)", "celestial_protection_pill_2");
+    public static final ItemDefinition<PillItem> BREAKTHROUGH_PILL_2 = pill("Breakthrough Pill (2)", "breakthrough_pill_2");
+    public static final ItemDefinition<PillItem> CELESTIAL_PROTECTION_PILL_3 = pill("Celestial Protection Pill (3)", "celestial_protection_pill_3");
+    public static final ItemDefinition<PillItem> BREAKTHROUGH_PILL_3 = pill("Breakthrough Pill (3)", "breakthrough_pill_3");
+    public static final ItemDefinition<PillItem> CELESTIAL_PROTECTION_PILL_4 = pill("Celestial Protection Pill (4)", "celestial_protection_pill_4");
+    public static final ItemDefinition<PillItem> BREAKTHROUGH_PILL_4 = pill("Breakthrough Pill (4)", "breakthrough_pill_4");
+
+    public static final ItemDefinition<JadeVialItem> JADE_VIAL = item(
+            "Jade Vial",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "jade_vial"),
+            JadeVialItem::new,
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    private static ItemDefinition<PillItem> pill(String name, String id) {
+        return item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), PillItem::new, CTDCreativeTabIds.ALCHEMY);
+    }
+
+    /** Every pill item, for colours and tests. */
+    public static List<ItemDefinition<PillItem>> pills() {
+        return ITEMS.stream()
+                .filter(definition -> definition.get() instanceof PillItem)
+                .map(definition -> {
+                    @SuppressWarnings("unchecked")
+                    ItemDefinition<PillItem> pill = (ItemDefinition<PillItem>) definition;
+                    return pill;
+                })
+                .toList();
+    }
+
     // -------------------------------------------------------------------------
     // Registration API
     // -------------------------------------------------------------------------

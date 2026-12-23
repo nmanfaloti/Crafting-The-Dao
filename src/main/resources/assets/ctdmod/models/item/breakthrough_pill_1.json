@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ctdmod:item/pill",
+    "layer1": "ctdmod:item/pill_halo"
+  }
+}

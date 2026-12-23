@@ -49,5 +49,22 @@ public final class CTDAttachments {
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.
     }
-}
 
+    /** Pill toxicity (0-100) and Qi deviation; kept on death, so that dying is no cure. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.toxicity.Toxicity>> TOXICITY =
+        DR.register("toxicity", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.toxicity.Toxicity.NONE)
+                .serialize(net.ctd.ctdmod.toxicity.Toxicity.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =
+        DR.register("tribulation_blessing", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.tribulation.TribulationBlessing.NONE)
+                .serialize(net.ctd.ctdmod.tribulation.TribulationBlessing.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+}

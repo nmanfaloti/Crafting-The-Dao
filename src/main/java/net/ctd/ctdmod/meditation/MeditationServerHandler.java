@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.meditation;
 
+import net.neoforged.neoforge.common.NeoForge;
+
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,10 +61,18 @@ public final class MeditationServerHandler {
 
         int next = state.ticksAccumulated + 1;
         if (next >= CultivationSettings.MEDITATION_INTERVAL_TICKS) {
-            CultivationUtil.modifyQi(player, CultivationSettings.MEDITATION_QI_GAIN);
+            MeditationGainEvent gain = NeoForge.EVENT_BUS.post(
+                    new MeditationGainEvent(player, CultivationSettings.MEDITATION_QI_GAIN));
+            CultivationUtil.modifyQi(player, gain.getGain());
             next = 0;
         }
         STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(true, next));
+    }
+
+    /** Vrai si le joueur est en méditation (touche maintenue), même s'il bouge. */
+    public static boolean isMeditating(Player player) {
+        MeditationState state = STATE_BY_PLAYER.get(player.getUUID());
+        return state != null && state.meditating;
     }
 
     /**
