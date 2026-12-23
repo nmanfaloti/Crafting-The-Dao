@@ -68,7 +68,7 @@ public final class CultivationCommands {
                 })
             )
             .then(Commands.literal("transition")
-                .then(Commands.argument("royaume", IntegerArgumentType.integer(2, 20))
+                .then(Commands.argument("royaume", IntegerArgumentType.integer(2, 14))
                     .executes(ctx -> {
                         EpreuveTribulation.transition(ctx.getSource().getPlayerOrException(),
                             IntegerArgumentType.getInteger(ctx, "royaume"));

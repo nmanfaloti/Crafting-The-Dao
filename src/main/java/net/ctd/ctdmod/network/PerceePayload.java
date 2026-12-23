@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * Paquet serveur → client : joue la transition vers un nouveau royaume.
  *
  * @param entityId joueur concerné
- * @param royaume  royaume atteint (2..20)
+ * @param royaume  royaume atteint (2..14)
  * @param graine   graine commune : tous les clients voient la même chose
  */
 public record PerceePayload(int entityId, int royaume, long graine) implements CustomPacketPayload {
