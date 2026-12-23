@@ -31,6 +31,11 @@ public final class CTDNetworking {
             SyncCultivationPayload.Handler::handle
         );
 
+        registrar.playToClient(
+            TribulationPayload.TYPE,
+            TribulationPayload.STREAM_CODEC,
+            TribulationPayload.Handler::handle
+        );
         registrar.playToServer(
             MeditatePayload.TYPE,
             MeditatePayload.STREAM_CODEC,
