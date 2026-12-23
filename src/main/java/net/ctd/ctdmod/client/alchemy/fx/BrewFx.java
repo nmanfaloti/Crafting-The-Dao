@@ -172,11 +172,11 @@ public final class BrewFx implements WorldEffect {
         boolean opening = stage == Stage.OPENING;
 
         brush.facing(Effect.GLOW, mouth.add(0, -0.35, 0), (float) pot.radius() * 2.6f, heatColor(warm), 0.75f * warm, 1);
-        streams(brush, time, shown, qi);
-        // the whirl of Qi over the mouth
-        float whirl = (0.35f + 0.65f * progress) * shown;
-        brush.flat(Effect.SWIRL, mouth.add(0, 0.12, 0), (float) pot.radius() * (1.3f + 0.6f * progress), qi, whirl, 2);
-        brush.flat(Effect.SWIRL, mouth.add(0, 0.45, 0), (float) pot.radius() * (0.9f + 0.5f * progress), qi, whirl * 0.6f, 3);
+        // it rests during the Fusion: nothing must seem to drag the floating ingredients in
+        streams(brush, time, stage == Stage.FUSION ? 0.3f * shown : shown, qi);
+        // the Qi filling the pot, up to its mouth
+        float brimming = (0.35f + 0.65f * progress) * shown;
+        brush.flat(Effect.GLOW, mouth.add(0, 0.05, 0), (float) pot.radius() * (1.2f + 0.5f * progress), qi, brimming, 2);
         brush.flat(Effect.WAVE, foot, (float) pot.radius() * 1.7f + 0.1f * Mth.sin(time * 0.1f), qi, 0.35f * shown * progress, 4);
         brush.facing(Effect.SPARKS, mouth.add(0, 0.4, 0), 1.6f + 1.2f * progress, qi, 0.8f * shown, 5);
 

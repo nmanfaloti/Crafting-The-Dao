@@ -622,6 +622,34 @@ void main() {
         vec3 body = mix(vec3(0.030, 0.026, 0.060), vec3(0.24, 0.22, 0.36), relief * relief);
         light = (body + tint.rgb * (0.25 + relief) * smoothstep(0.35, 0.80, grain(p * 0.30 + t * 0.02).r)) * thick;
         cover = thick * 0.92;
+    } else if (effect < 20.5) {                          // CUSHION, a small plump cloud with curls, flat underneath
+        vec2 w = p + (grain(p * 0.20 + vec2(t * 0.012, 0.0)).rg - 0.5) * 0.20;
+        float near = -1.0;
+        float thick = 0.0;
+        vec3 body = vec3(0.0);
+        for (int i = 0; i < 8; i++) {
+            float k = float(i);
+            float x = (k - 3.5) / 3.5;
+            float mid = 1.0 - x * x;
+            float big = 0.17 + 0.20 * mid + 0.05 * hash(k);
+            vec2 c = vec2(x * 0.66, -0.20 + 0.16 * mid * hash(k + 11.0) + 0.02 * sin(t * 0.9 + k * 1.7));
+            vec2 q = (w - c) / big;
+            float s = length(q);
+            thick = max(thick, smoothstep(1.0, 0.72, s));
+            float z = big * sqrt(max(1.0 - s * s, 0.0)) + 0.10 * hash(k + 5.0);
+            if (s < 1.0 && z > near) {                            // the lobe in front
+                near = z;
+                float lit = clamp(0.55 + 0.55 * dot(vec3(q, sqrt(1.0 - s * s)), vec3(-0.30, 0.80, 0.25)), 0.0, 1.0);
+                float side = hash(k + 3.0) < 0.5 ? -1.0 : 1.0;
+                float curl = smoothstep(0.80, 0.98, cos(side * atan(q.y, q.x) + s * 8.0 + k)) * smoothstep(0.12, 0.3, s) * smoothstep(0.95, 0.7, s);
+                body = mix(tint.rgb * 0.62, mix(tint.rgb, vec3(1.0), 0.78), lit) + tint.rgb * smoothstep(0.75, 1.0, s) * 0.18;
+                body = mix(body, tint.rgb * 0.80, curl * 0.45);
+            }
+        }
+        thick *= smoothstep(-0.50, -0.28, w.y);
+        cover = thick * 0.86;
+        float halo = exp(-dot(p * vec2(1.0, 1.7) + vec2(0.0, 0.25), p * vec2(1.0, 1.7) + vec2(0.0, 0.25)) * 3.2) * smoothstep(1.0, 0.7, r);
+        light = body * cover + tint.rgb * halo * 0.22;
     } else {                                             // BOLT, lightning across x
         float a = abs(p.x);
         float core = smoothstep(0.24, 0.06, a);

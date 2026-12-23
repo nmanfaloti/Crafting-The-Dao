@@ -65,6 +65,8 @@ public final class Aura {
         WAVE,
         /** One layer of a whirling storm; the colour is the light inside it. */
         CLOUD,
+        /** A small plump cloud of Qi, that carries things. */
+        CUSHION,
         /** Lightning: for {@link #ribbon}. */
         BOLT;
 

@@ -128,7 +128,13 @@ public final class FailureFx implements WorldEffect {
             brush.facing(Effect.MIST, mouth.add(Math.cos(angle) * out, y + 0.2, Math.sin(angle) * out), 0.7f + 0.9f * t,
                     i % 3 == 0 ? ROT : SOOT, shown * (1 - t * 0.6f), 2 + i);
         }
-        brush.flat(Effect.SWIRL, foot, 1.2f + 1.6f * FxMath.ramp(time, 10, 45), ROT, 0.5f * shown, 12);
+        float spread = FxMath.ramp(time, 14, 50);
+        for (int i = 0; i < 7; i++) {                                                            // it crawls on the ground
+            double angle = i * Math.PI * 2 / 7;
+            double out = pot.radius() * (0.8 + 1.4 * spread);
+            brush.facing(Effect.MIST, foot.add(Math.cos(angle) * out, 0.25, Math.sin(angle) * out), 0.5f + 0.5f * spread,
+                    i % 2 == 0 ? ROT : SOOT, 0.7f * spread * shown, 12 + i);
+        }
     }
 
     private void collapse(FxBrush brush, float t) {

@@ -73,9 +73,11 @@ Précisions prises en codant (2026-12-23) :
 - **Raffinage** : le chaudron rougeoie selon sa température et attire le Qi alentour en rubans, de plus en plus nombreux,
   qui prennent peu à peu la couleur de la pilule. Une onde de choc part à chaque changement d'étape. Près de la zone rouge,
   il siffle et tremble ; à l'Ouverture, le couvercle vibre et la lumière filtre.
-- **Fusion** : chaque ingrédient flotte dans un halo de Qi, avec une traînée et un fil qui le relie au chaudron.
+- **Fusion** : chaque ingrédient est porté par un petit nuage de Qi, qui se dissout quand il tombe dans le chaudron. Rien
+  ne doit donner l'impression qu'il est aspiré ; le tourbillon de Qi est réservé aux pilules.
 - **Couvercle** : il se soulève, passe sur le côté et se pose ; il est projeté lors d'une explosion.
-- **Naissance d'une pilule** (rang et grade) :
+- **Naissance d'une pilule** : elle jaillit énorme, se raffine sur place (elle rapetisse par à-coups et rejette ses
+  impuretés), s'enveloppe de couleur, puis retourne dans le chaudron. Autour, selon le rang et le grade :
   - Mortelle : lueur, petite onde, quelques jets de lumière ;
   - Terrestre : pilier de lumière, anneaux ; léger grondement aux rangs 3 et 4 ;
   - Céleste : nuages, éclairs, apparition géante de la pilule (dragon, lotus, galaxie…) ;

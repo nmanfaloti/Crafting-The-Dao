@@ -1,12 +1,8 @@
 package net.ctd.ctdmod.client.alchemy;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
-
-import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -37,7 +33,7 @@ public final class FusionCircle {
     private static final float RISE_TIME = 15;
     private static final float TURN_SPEED = 0.018f;
     /** Height over the top of the pot. */
-    private static final double HOVER = 0.35;
+    private static final double HOVER = 0.5;
     private static final double INSIDE = 0.4;
     /** Room for each ingredient along the circle. */
     private static final double SPACING = 1.4;
@@ -48,10 +44,12 @@ public final class FusionCircle {
     /** Half the side of the box to aim at. */
     private static final double AIM_SIZE = 0.24;
     private static final double AIM_DISTANCE = 6;
-    private static final int TRAIL_POINTS = 12;
-    /** Ticks between two points of the trail. */
-    private static final float TRAIL_STEP = 2;
-    private static final int THREAD_POINTS = 10;
+    /** Half the width of the cloud under an ingredient, and how far under its middle it is. */
+    private static final float CLOUD_SIZE = 0.44f;
+    private static final double CLOUD_DROP = 0.17;
+    private static final int PUFFS = 3;
+    /** Ticks between two puffs left behind. */
+    private static final float PUFF_STEP = 9;
 
     private FusionCircle() {
     }
@@ -93,7 +91,7 @@ public final class FusionCircle {
     private static Vec3 position(AlchemyCauldronEntity cauldron, FloatingIngredients floating, int place, float partialTick) {
         PotGeometry pot = PotGeometry.of(cauldron);
         float time = cauldron.getLevel().getGameTime() - floating.since() + partialTick;
-        float out = easeOut(Mth.clamp(time / RISE_TIME, 0, 1)); // also for the past, which the trail follows
+        float out = easeOut(Mth.clamp(time / RISE_TIME, 0, 1)); // also for the past, where the puffs are
         double angle = 2 * Math.PI * place / floating.places() + time * TURN_SPEED;
         double radius = radius(pot, floating.places()) * out;
         double height = Mth.lerp(out, INSIDE, pot.top() + HOVER) + 0.05 * Mth.sin(time * 0.12f + place * 2);
@@ -119,7 +117,7 @@ public final class FusionCircle {
         int qi = brew == null ? AlchemyFx.QI : brew.qiColor();
         for (Floating item : floating.items()) {
             Vec3 at = position(cauldron, floating, item.place(), partialTick);
-            drawQi(cauldron, floating, item, at, qi, item == aimed, partialTick, pose, buffers);
+            drawCloud(cauldron, floating, item.place(), qi, item == aimed, partialTick, pose, buffers);
             drawItem(cauldron, item, at, item == aimed ? AIMED_SCALE : 1, partialTick, pose, buffers);
         }
         for (Falling fall : floating.falling()) {
@@ -128,43 +126,35 @@ public final class FusionCircle {
                 Vec3 from = position(cauldron, floating, fall.item().place(), partialTick);
                 Vec3 into = new Vec3(0.5, INSIDE, 0.5);
                 Vec3 at = new Vec3(Mth.lerp(t, from.x, into.x), Mth.lerp(t * t, from.y, into.y), Mth.lerp(t, from.z, into.z));
-                Aura.ribbon(Effect.RIBBON, pose, buffers, List.of(from.toVector3f(), from.lerp(at, 0.5).toVector3f(), at.toVector3f()),
-                        along -> 0.05f + 0.12f * along, qi, along -> along * (1 - t * 0.5f), fall.item().place());
-                Aura.draw(Effect.GLOW, pose, buffers, (float) at.x, (float) at.y, (float) at.z, 0.7f, 0, qi, 1 - t, 9);
+                // its cloud lets go of it and melts away
+                cushion(from, CLOUD_DROP, CLOUD_SIZE * (1 + 0.7f * t), 0, qi, (1 - t) * (1 - t), fall.item().place() * 8, pose, buffers);
+                Aura.draw(Effect.GLOW, pose, buffers, (float) at.x, (float) at.y, (float) at.z, 0.5f, -0.05f, qi, 0.6f * (1 - t), 9);
                 drawItem(cauldron, fall.item(), at, 1 - 0.6f * t, partialTick, pose, buffers);
             }
         }
     }
 
-    /** The Qi that carries an ingredient: a halo whirling round it, a trail behind it, a thread to the pot. */
-    private static void drawQi(AlchemyCauldronEntity cauldron, FloatingIngredients floating, Floating item, Vec3 at, int qi,
-            boolean aimed, float partialTick, PoseStack pose, MultiBufferSource buffers) {
-        int place = item.place();
-        float x = (float) at.x;
-        float y = (float) at.y;
-        float z = (float) at.z;
+    /** The small cloud of Qi that carries an ingredient, and the puffs it leaves behind. */
+    private static void drawCloud(AlchemyCauldronEntity cauldron, FloatingIngredients floating, int place, int qi, boolean aimed,
+            float partialTick, PoseStack pose, MultiBufferSource buffers) {
         float time = cauldron.getLevel().getGameTime() - floating.since() + partialTick;
         float shown = Mth.clamp(time / RISE_TIME, 0, 1);
-        float strength = shown * (aimed ? 1 : 0.7f);
-
-        List<Vector3f> trail = new ArrayList<>();
-        for (int i = TRAIL_POINTS; i >= 0; i--) {
-            trail.add(position(cauldron, floating, place, partialTick - i * TRAIL_STEP).toVector3f());
+        float scale = aimed ? AIMED_SCALE : 1;
+        for (int i = PUFFS; i > 0; i--) {
+            Vec3 behind = position(cauldron, floating, place, partialTick - i * PUFF_STEP);
+            float left = 1 - (float) i / (PUFFS + 1);
+            cushion(behind, CLOUD_DROP + 0.03, CLOUD_SIZE * 0.6f * left, 0, qi, 0.5f * left * shown, place * 8 + i, pose, buffers);
         }
-        Aura.ribbon(Effect.RIBBON, pose, buffers, trail, along -> 0.02f + 0.13f * along, qi, along -> strength * along * along, place);
+        Vec3 at = position(cauldron, floating, place, partialTick);
+        cushion(at, CLOUD_DROP * scale, CLOUD_SIZE * scale, -0.08f, qi, shown, place * 8, pose, buffers);
+        // a little of it comes up in front: the ingredient sits in the cloud
+        cushion(at, (CLOUD_DROP + 0.07) * scale, CLOUD_SIZE * 0.78f * scale, 0.16f, qi, shown, place * 8 + 7, pose, buffers);
+        Aura.draw(Effect.SPARKS, pose, buffers, (float) at.x, (float) at.y, (float) at.z, 0.5f, 0.25f, qi, aimed ? shown : 0.4f * shown, 60 + place);
+    }
 
-        Vec3 mouth = new Vec3(0.5, PotGeometry.of(cauldron).mouth() - 0.1, 0.5);
-        List<Vector3f> thread = new ArrayList<>();
-        for (int i = 0; i <= THREAD_POINTS; i++) {
-            float t = (float) i / THREAD_POINTS;
-            float bend = Mth.sin(t * Mth.PI);
-            thread.add(mouth.lerp(at, t).add(0.10 * bend * Mth.sin(time * 0.09f + t * 5 + place), 0, 0.10 * bend * Mth.cos(time * 0.08f + t * 4 + place)).toVector3f());
-        }
-        Aura.ribbon(Effect.RIBBON, pose, buffers, thread, along -> 0.045f, qi, along -> 0.5f * strength * Mth.sin(along * Mth.PI), 20 + place);
-
-        Aura.draw(Effect.GLOW, pose, buffers, x, y, z, aimed ? 0.75f : 0.6f, -0.05f, qi, strength, place);
-        Aura.draw(Effect.SWIRL, pose, buffers, x, y, z, aimed ? 0.62f : 0.5f, -0.03f, qi, strength, 40 + place);
-        Aura.draw(Effect.SPARKS, pose, buffers, x, y, z, 0.6f, 0.25f, qi, strength, 60 + place);
+    private static void cushion(Vec3 at, double drop, float size, float toViewer, int qi, float strength, int seed, PoseStack pose,
+            MultiBufferSource buffers) {
+        Aura.draw(Effect.CUSHION, pose, buffers, (float) at.x, (float) (at.y - drop), (float) at.z, size, toViewer, qi, strength, seed);
     }
 
     private static void drawItem(AlchemyCauldronEntity cauldron, Floating item, Vec3 at, float scale, float partialTick,
