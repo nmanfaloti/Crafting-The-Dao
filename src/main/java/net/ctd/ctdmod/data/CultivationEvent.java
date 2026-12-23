@@ -31,7 +31,7 @@ public abstract class CultivationEvent extends PlayerEvent {
             this.royaume = royaume;
         }
 
-        /** Royaume atteint (2..20). */
+        /** Royaume atteint (2..14). */
         public int getRoyaume() {
             return royaume;
         }
