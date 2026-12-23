@@ -123,7 +123,7 @@ final class PerceeRaffinement extends Percee {
     private static final int NB_BRAISES = 50;
     private static final int COTES_CERCLE = 40;
     private static final int COTES_ONDE = 36;
-    private static final int COTES_ANNEAU = 30;
+    private static final int COTES_ANNEAU = 64;
     private static final int COTES_ASTRE = 36;
     private static final int BANDES_TAIJI = 40;
     private static final int SECTEURS_CIEL = 16;
