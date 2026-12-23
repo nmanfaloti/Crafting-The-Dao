@@ -2,12 +2,14 @@ package net.ctd.ctdmod.alchemy;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.multiblock.MultiblockPattern;
+import net.ctd.ctdmod.multiblock.MultiblockShapes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -30,12 +32,11 @@ import net.minecraft.world.phys.Vec3;
  * @param onExplosion    what it suffers when a refining explodes
  * @param structure      the multiblock it must be built into, if any
  * @param formedModel    the models drawn over the formed structure, if any (client)
- * @param collision      boxes of the formed cauldron's body, in blocks relative to the core's
- *                       corner; each block of the structure collides with the part inside it
+ * @param collision      what the formed cauldron collides with
  */
 public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int durability,
         ExplosionReaction onExplosion, Optional<ResourceKey<MultiblockPattern>> structure,
-        Optional<FormedModel> formedModel, List<AABB> collision) {
+        Optional<FormedModel> formedModel, Collision collision) {
 
     /**
      * The look of the formed structure. Meshes stand on the ground, one block under the core, with their
@@ -66,10 +67,27 @@ public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int du
         ).apply(instance, Lid::new));
     }
 
-    /** A box as {@code [minX, minY, minZ, maxX, maxY, maxZ]}, in blocks. */
-    private static final Codec<AABB> BOX_CODEC = Codec.DOUBLE.listOf(6, 6).xmap(
-            v -> new AABB(v.get(0), v.get(1), v.get(2), v.get(3), v.get(4), v.get(5)),
-            box -> List.of(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ));
+    /**
+     * What the formed cauldron collides with, as boxes in blocks relative to the core's corner. Written by
+     * {@code tools/models3d/pixel_pots.py} from the model.
+     *
+     * @param lidClosed the lid on the pot
+     * @param lidOpen   the lid set aside
+     */
+    public record Collision(List<AABB> body, List<AABB> lidClosed, List<AABB> lidOpen) {
+        public static final Collision NONE = new Collision(List.of(), List.of(), List.of());
+        private static final Codec<List<AABB>> BOXES = MultiblockShapes.PIXEL_BOX_CODEC.listOf();
+
+        public static final Codec<Collision> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BOXES.fieldOf("body").forGetter(Collision::body),
+                BOXES.optionalFieldOf("lid_closed", List.of()).forGetter(Collision::lidClosed),
+                BOXES.optionalFieldOf("lid_open", List.of()).forGetter(Collision::lidOpen)
+        ).apply(instance, Collision::new));
+
+        public MultiblockShapes shapes(boolean closed) {
+            return new MultiblockShapes(Stream.concat(body.stream(), (closed ? lidClosed : lidOpen).stream()).toList());
+        }
+    }
 
     public static final Codec<CauldronTier> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BuiltInRegistries.BLOCK.byNameCodec().fieldOf("core").forGetter(CauldronTier::core),
@@ -79,13 +97,13 @@ public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int du
             ExplosionReaction.CODEC.fieldOf("on_explosion").forGetter(CauldronTier::onExplosion),
             ResourceKey.codec(CTDRegistries.MULTIBLOCK_PATTERN).optionalFieldOf("structure").forGetter(CauldronTier::structure),
             FormedModel.CODEC.optionalFieldOf("formed_model").forGetter(CauldronTier::formedModel),
-            BOX_CODEC.listOf().optionalFieldOf("collision", List.of()).forGetter(CauldronTier::collision)
+            Collision.CODEC.optionalFieldOf("collision", Collision.NONE).forGetter(CauldronTier::collision)
     ).apply(instance, CauldronTier::new));
 
     /** Used for a cauldron block that no tier names: a plain rank-1 cauldron that shatters. */
     public static CauldronTier fallback(Block core) {
         return new CauldronTier(core, 1, 0f, 0, ExplosionReactions.SHATTER.get(), Optional.empty(), Optional.empty(),
-                List.of());
+                Collision.NONE);
     }
 
     /** The tier of a cauldron block. */

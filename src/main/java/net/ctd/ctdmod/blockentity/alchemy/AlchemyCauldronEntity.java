@@ -2,6 +2,7 @@ package net.ctd.ctdmod.blockentity.alchemy;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
@@ -12,9 +13,11 @@ import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.multiblock.MultiblockController;
 import net.ctd.ctdmod.multiblock.MultiblockShapes;
 import net.ctd.ctdmod.multiblock.MultiblockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -117,8 +120,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private MultiblockState structure;
     /** Formed state read before the tier is known (loading), applied when the structure is created. */
     private CompoundTag pendingStructureTag = new CompoundTag();
-    @Nullable
-    private VoxelShape formedShape;
+    /** Shapes of the formed structure, lid closed and lid open; made on first use, from any thread. */
+    private final Map<Boolean, MultiblockShapes> formedShapes = new ConcurrentHashMap<>();
     /** Durability lost to explosions (see {@link CauldronTier#durability()}). */
     private int wear;
 
@@ -549,18 +552,22 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         return structure;
     }
 
+    /** Follows the model, lid included, as it is now. */
     @Override
-    public List<AABB> formedCollision() {
-        return tier().collision();
+    public VoxelShape formedShape(BlockPos offset) {
+        return formedShapes(isLidClosed()).inBlock(offset);
     }
 
-    /** Shape of the core in the formed structure, or {@code null} to keep the block's own shape. */
-    @Nullable
-    public VoxelShape formedShape() {
-        if (formedShape == null && !tier().collision().isEmpty()) {
-            formedShape = MultiblockShapes.blockShape(tier().collision(), BlockPos.ZERO);
-        }
-        return formedShape;
+    @Override
+    public Set<BlockPos> formedCells() {
+        Set<BlockPos> cells = new HashSet<>(formedShapes(true).cells());
+        cells.addAll(formedShapes(false).cells());
+        cells.remove(BlockPos.ZERO.below()); // The fire goes there
+        return cells;
+    }
+
+    private MultiblockShapes formedShapes(boolean lidClosed) {
+        return formedShapes.computeIfAbsent(lidClosed, tier().collision()::shapes);
     }
 
     /** Whether the cauldron can refine: single-block, or its structure is formed. */
@@ -570,8 +577,11 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
 
     /** A refining in progress stops on its own when the structure is undone (see {@link #canContinue}). */
     private void onStructureChanged() {
-        level.setBlock(worldPosition, getBlockState().setValue(AlchemyCauldron.FORMED, structure.isFormed()),
-                Block.UPDATE_ALL);
+        // Also called while the core is being removed: it must not put itself back
+        if (level.getBlockState(worldPosition).is(getBlockState().getBlock())) {
+            level.setBlock(worldPosition, getBlockState().setValue(AlchemyCauldron.FORMED, structure.isFormed()),
+                    Block.UPDATE_ALL);
+        }
         setChanged();
     }
 

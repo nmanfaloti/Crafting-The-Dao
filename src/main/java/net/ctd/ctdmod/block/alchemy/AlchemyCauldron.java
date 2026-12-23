@@ -8,6 +8,7 @@ import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.multiblock.ModelShapes;
 import net.ctd.ctdmod.multiblock.MultiblockBuilds;
 import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -63,11 +64,10 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (state.getValue(FORMED) && level.getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron
-                && cauldron.formedShape() != null && !cauldron.formedShape().isEmpty()) {
-            return cauldron.formedShape();
+        if (state.getValue(FORMED) && level.getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron) {
+            return cauldron.formedShape(BlockPos.ZERO);
         }
-        return SHAPE;
+        return ModelShapes.of(this, SHAPE);
     }
 
     @Override

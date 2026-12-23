@@ -49,6 +49,9 @@ public class CTDBlockEntities {
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
+        // The filler has no item, so it is not among the multiblock parts above
+        eventBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) ->
+                event.modify(MULTIBLOCK_PART.get(), CTDBlocks.MULTIBLOCK_FILLER.get()));
     }
 
     private static <T extends BlockEntity> DeferredBlockEntityType<T> create(

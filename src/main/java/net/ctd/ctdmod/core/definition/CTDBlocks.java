@@ -21,6 +21,7 @@ import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
+import net.ctd.ctdmod.multiblock.MultiblockFillerBlock;
 import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -31,6 +32,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -76,6 +79,11 @@ public class CTDBlocks {
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_BASE = part("Dragon Cauldron Base", "dragon_cauldron_base", MapColor.GOLD, 5.0f, SoundType.METAL);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_WALL = part("Dragon Cauldron Wall", "dragon_cauldron_wall", MapColor.GOLD, 5.0f, SoundType.METAL);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_LID = part("Dragon Cauldron Lid", "dragon_cauldron_lid", MapColor.GOLD, 5.0f, SoundType.METAL);
+
+    /** Fills the empty places of formed structures; placed by the structures only, so it has no item. */
+    public static final DeferredBlock<MultiblockFillerBlock> MULTIBLOCK_FILLER = DR.registerBlock("multiblock_filler",
+            props -> new MultiblockFillerBlock(props.noOcclusion().noLootTable().strength(3f, 1200f).randomTicks()
+                    .pushReaction(PushReaction.BLOCK).isValidSpawn((state, level, pos, type) -> false)));
 
     public static final BlockDefinition<SpiritStones> SPIRIT_STONES = block(
             "Spirit Stones",

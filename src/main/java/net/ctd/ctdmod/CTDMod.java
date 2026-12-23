@@ -62,7 +62,7 @@ public class CTDMod {
         CTDItems.DR.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
-        CTDBlockEntities.DR.register(modEventBus);
+        CTDBlockEntities.register(modEventBus);
         CTDRecipeTypes.register(modEventBus);
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);

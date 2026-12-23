@@ -1,11 +1,11 @@
 package net.ctd.ctdmod.multiblock;
 
-import java.util.List;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A block entity that owns a multiblock structure (see {@link MultiblockState}). Its
@@ -20,10 +20,19 @@ public interface MultiblockController {
     MultiblockState structure();
 
     /**
-     * The collision boxes of the formed structure, in blocks relative to this controller's corner.
-     * Empty: every block keeps its own shape.
+     * The shape of the formed structure inside the block at {@code offset} from this controller, or {@code null} when
+     * every block keeps its own shape. It may change with the state of the controller.
      */
-    default List<AABB> formedCollision() {
-        return List.of();
+    @Nullable
+    default VoxelShape formedShape(BlockPos offset) {
+        return null;
+    }
+
+    /**
+     * Offsets of the blocks the formed model goes through. Those that are empty get a {@link MultiblockFillerBlock},
+     * so that the model collides there too; leave out the places that must stay free.
+     */
+    default Set<BlockPos> formedCells() {
+        return Set.of();
     }
 }

@@ -1,7 +1,7 @@
 """
 The cauldrons in Minecraft's own pixels: 16 to a block, few colours, friezes drawn pixel by pixel.
 
-    python tools/models3d/pixel_pots.py            (plain Python: numpy and Pillow; then collision.py)
+    python tools/models3d/pixel_pots.py            (plain Python: numpy and Pillow)
 
 Pots are turned layer by layer; the sculpted parts (dragons, legs, phoenixes, flames) come from the smooth
 models of build/models3d, made by run.py, cut in pixels by voxel.py and painted with the same palettes.
@@ -251,7 +251,51 @@ class Pot:
             picture.save(ASSETS + f"textures/mesh/{path}.png")
             save(f"textures/mesh/{path}.png.mcmeta", json.dumps({"texture": {"blur": False}}) + "\n")
             save(f"models/mesh/{path}_far.obj", meshes[1][0])
+        if block:
+            inside = [(x + 8, z, -y - 1 + 8) for x, y, z in self.v]
+            shape = boxes(q for q in inside if all(0 <= i < 16 for i in q))
+            save(f"../../data/ctdmod/block_shape/{block}.json", rows(shape) + "\n")
         print(block or path, *[f for _, f in meshes], "faces", picture.size[0], "px")
+
+
+def boxes(cells):
+    """Joins pixels in as few boxes as possible: [x0, y0, z0, x1, y1, z1], y up."""
+    left, out = set(cells), []
+    while left:
+        lo = min(left, key=lambda c: (c[1], c[2], c[0]))
+        hi = list(lo)
+        for axis in (0, 2, 1):
+            while True:
+                span = [range(lo[i], hi[i] + 1) if i != axis else [hi[axis] + 1] for i in range(3)]
+                if not all((x, y, z) in left for x in span[0] for y in span[1] for z in span[2]):
+                    break
+                hi[axis] += 1
+        left -= {(x, y, z) for x in range(lo[0], hi[0] + 1) for y in range(lo[1], hi[1] + 1) for z in range(lo[2], hi[2] + 1)}
+        out.append([int(v) for v in (*lo, *(h + 1 for h in hi))])
+    return sorted(out)
+
+
+def placed(pot, lift=0):
+    """Pixels of a pot from the corner of the core block (y up): the pot stands one block under the core."""
+    return {(x + 8, z + lift - 16, -y - 1 + 8) for x, y, z in pot.v}
+
+
+def leaning(lid, place, tilt):
+    """Pixels of the lid set aside: place in blocks and tilt in degrees, as the renderer turns it."""
+    have = {(x, z, -y - 1) for x, y, z in lid.v}
+    a = math.radians(tilt)
+    c, s = math.cos(a), math.sin(a)
+    ox, oy, oz = (v * 16 for v in place)
+    reach = int(max(max(abs(v) for v in q) for q in have)) * 2 + 4
+    out = set()
+    for x in range(int(ox) - reach, int(ox) + reach):
+        for y in range(int(oy) - reach, int(oy) + reach):
+            for z in range(int(oz) - reach, int(oz) + reach):
+                py, pz = y + 0.5 - oy, z + 0.5 - oz
+                q = (math.floor(x + 0.5 - ox), math.floor(py * c + pz * s), math.floor(pz * c - py * s))
+                if q in have:
+                    out.add((x + 8, y - 16, z + 8))
+    return {q for q in out if q[1] >= -16}
 
 
 def save(path, text):
@@ -264,6 +308,10 @@ def save(path, text):
         except OSError:                                         # looked at by another program just now
             time.sleep(0.5)
     raise OSError("Could not write " + path)
+
+
+def rows(shape):
+    return "[\n" + ",\n".join("  " + json.dumps(b) for b in shape) + "\n]"
 
 
 def curve(points, z0, z1):
@@ -460,7 +508,14 @@ if __name__ == "__main__":
         file = voxel.HOME + f"src/main/resources/data/ctdmod/ctdmod/cauldron_tier/{name}.json"
         tier = json.load(open(file, encoding="utf-8"))
         tier["formed_model"]["lid"]["closed"] = [0.0, height / 16, 0.0]
-        json.dump(tier, open(file, "w", encoding="utf-8", newline="\n"), indent=2)
+        lean = tier["formed_model"]["lid"]
+        shapes = {"body": boxes(placed(body)), "lid_closed": boxes(placed(lid, height)),
+                  "lid_open": boxes(leaning(lid, lean["open"], lean["tilt"]) - placed(body))}
+        tier.pop("collision", None)
+        text = json.dumps(tier, indent=2)[:-2] + ',\n  "collision": {\n'
+        text += ",\n".join(f'    "{k}": ' + rows(v).replace("\n", "\n    ") for k, v in shapes.items()) + "\n  }\n}\n"
+        open(file, "w", encoding="utf-8", newline="\n").write(text)
+        print("  collision:", {k: len(v) for k, v in shapes.items()})
         core(name).write(None, f"{name}_cauldron")
         small_lid(build).write(None, f"{name}_cauldron_lid")
         if name != "dragon":

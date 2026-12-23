@@ -6,13 +6,11 @@ modèles lisses que les pièces sculptées (dragons, pattes, phénix), découpé
     blender -b -P tools/models3d/run.py -- bronze jade dragon bronze_cauldron_leg jade_cauldron_leg   # modèles lisses
     (copier les .obj et .png obtenus dans build/models3d/cauldron et build/models3d/block)
     python tools/models3d/pixel_pots.py
-    python tools/models3d/collision.py
 
 **Le reste** (fiole, coffret, parchemin, monture de la Percée) : vrais maillages lisses, sculptés par script dans Blender. Chaque modèle existe en deux versions : une détaillée (jusqu'à
 200 000 faces), d'où l'on cuit reliefs, reflets et ombres dans une texture, et une légère, la seule que le jeu dessine.
 
     blender -b -P tools/models3d/run.py -- <modèle>... [--look <dossier>] [--draft]
-    python tools/models3d/collision.py          # après un changement de forme d'un chaudron
     python tools/models3d/motifs.py             # après un changement d'ornement
 
 Modèles : `bronze`, `jade`, `dragon` (chaudrons formés, avec une version lointaine), les blocs de `cauldron_blocks.py`,
@@ -24,6 +22,9 @@ Modèles : `bronze`, `jade`, `dragon` (chaudrons formés, avec une version loint
 | `creatures.py` | dragons, masques de lion, pattes, phénix, flammes |
 | `cauldron_*.py`, `item_*.py` | un modèle par fichier, inscrit dans `MODELS` |
 | `PILLS_BRIEF.md` | consignes pour ajouter une pilule |
+
+Collisions : `pixel_pots.py` écrit aussi, au pixel près, celles des chaudrons formés (`cauldron_tier`, couvercle ouvert ou fermé)
+et celles des blocs seuls (`data/ctdmod/block_shape`).
 
 Côté jeu : une texture dont le `.mcmeta` dit `"blur": false` garde ses pixels nets et son maillage est ombré comme un bloc. `client/mesh` (lecture et dessin des maillages, `assets/ctdmod/models/mesh`), `client/look` (aspect d'un item :
 maillage + couches d'aura, `assets/ctdmod/item_looks`), `client/vfx/Aura` et le shader `aura` (effets).

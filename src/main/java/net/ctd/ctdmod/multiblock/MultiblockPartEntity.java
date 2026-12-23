@@ -27,9 +27,6 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
 
     @Nullable
     private BlockPos controller;
-    /** Shape of this part in the formed structure; computed on first use. */
-    @Nullable
-    private VoxelShape formedShape;
 
     public MultiblockPartEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.MULTIBLOCK_PART.get(), pos, state);
@@ -47,7 +44,6 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
 
     void setController(@Nullable BlockPos controller) {
         this.controller = controller;
-        this.formedShape = null;
         setChanged();
     }
 
@@ -57,11 +53,8 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
      */
     @Nullable
     public VoxelShape formedShape() {
-        if (formedShape == null && controllerEntity() instanceof MultiblockController owner
-                && !owner.formedCollision().isEmpty()) {
-            formedShape = MultiblockShapes.blockShape(owner.formedCollision(), worldPosition.subtract(controller));
-        }
-        return formedShape;
+        return controllerEntity() instanceof MultiblockController owner
+                ? owner.formedShape(worldPosition.subtract(controller)) : null;
     }
 
     @Nullable
@@ -103,7 +96,6 @@ public class MultiblockPartEntity extends BlockEntity implements InsightProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         controller = NbtUtils.readBlockPos(tag, CONTROLLER_TAG).orElse(null);
-        formedShape = null;
     }
 
     @Override

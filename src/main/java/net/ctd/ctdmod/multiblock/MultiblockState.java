@@ -3,6 +3,8 @@ package net.ctd.ctdmod.multiblock;
 import java.util.List;
 import java.util.Optional;
 
+import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -11,7 +13,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Whether the multiblock structure of a controller is formed, and the operations to form and
- * undo it. A component of the controller's block entity, which saves it and calls {@link #tick}.
+ * undo it, including the invisible blocks that fill its empty places. A component of the controller's block entity, which saves it and calls {@link #tick}.
  * <p>
  * Unformed, the structure is checked every {@value #CHECK_INTERVAL} ticks and forms when complete
  * (if its pattern {@link MultiblockPattern#assembleAutomatically() assembles automatically};
@@ -58,8 +60,12 @@ public class MultiblockState {
     public void tick(Level level, BlockPos controller) {
         long time = level.getGameTime() + controller.asLong(); // Spread the checks of different controllers
         if (formed) {
-            if (time % FORMED_CHECK_INTERVAL == 0 && !missing(level, controller).isEmpty()) {
-                disassemble(level, controller);
+            if (time % FORMED_CHECK_INTERVAL == 0) {
+                if (missing(level, controller).isEmpty()) {
+                    fill(level, controller); // A block that was in the way may be gone
+                } else {
+                    disassemble(level, controller);
+                }
             }
         } else if (time % CHECK_INTERVAL == 0
                 && pattern(level).map(MultiblockPattern::assembleAutomatically).orElse(false)) {
@@ -84,8 +90,24 @@ public class MultiblockState {
             MultiblockPartBlock.setFormed(level, controller.offset(part.offset()), controller);
         }
         formed = true;
+        fill(level, controller);
         onChange.run();
         return true;
+    }
+
+    /** Puts invisible fillers in the empty places the model goes through; anything already there is left alone. */
+    private static void fill(Level level, BlockPos controller) {
+        for (BlockPos pos : modelPositions(level, controller)) {
+            if (level.getBlockState(pos).isAir()) {
+                level.setBlock(pos, CTDBlocks.MULTIBLOCK_FILLER.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+                MultiblockPartBlock.setFormed(level, pos, controller);
+            }
+        }
+    }
+
+    private static List<BlockPos> modelPositions(Level level, BlockPos controller) {
+        return level.getBlockEntity(controller) instanceof MultiblockController owner
+                ? owner.formedCells().stream().map(controller::offset).toList() : List.of();
     }
 
     /** Undoes the structure: the parts that still belong to this controller show again. */
@@ -103,6 +125,13 @@ public class MultiblockState {
                 }
             }
         });
+        for (BlockPos pos : modelPositions(level, controller)) {
+            if (level.getBlockState(pos).getBlock() instanceof MultiblockFillerBlock
+                    && level.getBlockEntity(pos) instanceof MultiblockPartEntity filler
+                    && controller.equals(filler.controller())) {
+                level.removeBlock(pos, false);
+            }
+        }
         onChange.run();
     }
 

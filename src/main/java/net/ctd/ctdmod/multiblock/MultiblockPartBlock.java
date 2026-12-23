@@ -33,8 +33,6 @@ public class MultiblockPartBlock extends BaseEntityBlock {
     /** The structure this part belongs to is formed: the part is drawn by its controller. */
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
     public static final MapCodec<MultiblockPartBlock> CODEC = simpleCodec(MultiblockPartBlock::new);
-    /** Shape of a formed part outside the model: a thin floor. */
-    private static final VoxelShape EMPTY_PART = Block.box(0, 0, 0, 16, 1, 16);
 
     public MultiblockPartBlock(Properties properties) {
         super(properties);
@@ -62,11 +60,11 @@ public class MultiblockPartBlock extends BaseEntityBlock {
         return true;
     }
 
-    /** Formed, the part takes its piece of the structure's shape (see {@link MultiblockShapes}). */
+    /** Alone, the shape of its model; formed, its piece of the structure's shape (see {@link MultiblockShapes}). */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape formed = formedShape(state, level, pos);
-        return formed == null ? super.getShape(state, level, pos, context) : formed;
+        return formed == null ? ModelShapes.of(this, super.getShape(state, level, pos, context)) : formed;
     }
 
     @Nullable
@@ -74,9 +72,7 @@ public class MultiblockPartBlock extends BaseEntityBlock {
         if (!state.getValue(FORMED) || !(level.getBlockEntity(pos) instanceof MultiblockPartEntity part)) {
             return null;
         }
-        VoxelShape shape = part.formedShape();
-        // A part the model does not reach keeps a thin floor, so that it can still be aimed at and broken
-        return shape == null || !shape.isEmpty() ? shape : EMPTY_PART;
+        return part.formedShape();
     }
 
     @Nullable
@@ -133,7 +129,7 @@ public class MultiblockPartBlock extends BaseEntityBlock {
     }
 
     @Nullable
-    private static BlockPos formedController(BlockState state, Level level, BlockPos pos) {
+    protected static BlockPos formedController(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getValue(FORMED) && level.getBlockEntity(pos) instanceof MultiblockPartEntity part
                 ? part.controller()
                 : null;
