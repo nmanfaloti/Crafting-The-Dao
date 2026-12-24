@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Server to clients: a player starts gathering a flame, or stops (power 0). */
-public record FlameChargePayload(int player, ResourceLocation flame, float power) implements CustomPacketPayload {
+public record FlameChargePayload(int player, ResourceLocation flame, float power, float growth) implements CustomPacketPayload {
     public static final Type<FlameChargePayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_charge"));
 
@@ -18,6 +18,7 @@ public record FlameChargePayload(int player, ResourceLocation flame, float power
         ByteBufCodecs.VAR_INT, FlameChargePayload::player,
         ResourceLocation.STREAM_CODEC, FlameChargePayload::flame,
         ByteBufCodecs.FLOAT, FlameChargePayload::power,
+        ByteBufCodecs.FLOAT, FlameChargePayload::growth,
         FlameChargePayload::new);
 
     @Override

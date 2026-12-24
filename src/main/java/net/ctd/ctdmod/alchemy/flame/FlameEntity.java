@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class FlameEntity extends Projectile {
     private static final EntityDataAccessor<String> FLAME = SynchedEntityData.defineId(FlameEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(FlameEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(FlameEntity.class, EntityDataSerializers.FLOAT);
 
     /** Age at the last blow each target took from it. */
     private final Map<Integer, Integer> struck = new HashMap<>();
@@ -37,6 +38,7 @@ public abstract class FlameEntity extends Projectile {
         setOwner(owner);
         entityData.set(FLAME, flame.key().location().toString());
         entityData.set(POWER, power);
+        entityData.set(SIZE, FlameAttack.size(power, FlameMastery.growth(owner, flame.value())));
     }
 
     public Optional<Holder.Reference<AlchemyFlame>> flame() {
@@ -47,6 +49,11 @@ public abstract class FlameEntity extends Projectile {
     /** Share of the flame's full power, 0 to 1. */
     public float power() {
         return entityData.get(POWER);
+    }
+
+    /** Size of the attack compared to the one its JSON gives; it follows the power of the flame and the realm of its owner. */
+    public float size() {
+        return entityData.get(SIZE);
     }
 
     /** The attack it is part of, if it is of this kind. */
@@ -68,9 +75,13 @@ public abstract class FlameEntity extends Projectile {
 
     /** Drags the target with a flame that moves, at this speed in blocks per tick. Heavy ones resist. */
     void drag(LivingEntity target, Vec3 way) {
+        pull(target, new Vec3(way.x, target.getDeltaMovement().y, way.z));
+    }
+
+    /** As {@link #drag}, upwards and downwards too. */
+    void pull(LivingEntity target, Vec3 way) {
         double hold = Math.max(0, 1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-        Vec3 now = target.getDeltaMovement();
-        target.setDeltaMovement(Mth.lerp(hold, now.x, way.x), now.y, Mth.lerp(hold, now.z, way.z));
+        target.setDeltaMovement(target.getDeltaMovement().lerp(way, hold));
         target.hurtMarked = true;
     }
 
@@ -90,5 +101,6 @@ public abstract class FlameEntity extends Projectile {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(FLAME, "");
         builder.define(POWER, 1f);
+        builder.define(SIZE, 1f);
     }
 }

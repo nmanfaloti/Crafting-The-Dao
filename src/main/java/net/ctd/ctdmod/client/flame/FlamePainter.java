@@ -35,14 +35,20 @@ public final class FlamePainter {
     private record Style(Fire fire, Effect shape, float size, float height, Effect core) {
     }
 
-    private static final Map<FlameForm, Style> STYLES = new EnumMap<>(Map.of(
-            FlameForm.PLAIN, new Style(Fire.TONGUE, null, 0, 0, Effect.FIRE),
-            FlameForm.EMBERS, new Style(Fire.TONGUE, Effect.EMBERS, 0.9f, 0.8f, Effect.FIRE),
-            FlameForm.BEAST, new Style(Fire.SHAPE, Effect.BEAST, 1, 1, Effect.BEAST),
-            FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY),
-            FlameForm.LOTUS, new Style(Fire.AROUND, Effect.BLOSSOM, 0.5f, 0.9f, Effect.BLOSSOM),
-            FlameForm.SEA, new Style(Fire.SHAPE, Effect.SURGE, 1, 1, Effect.SURGE),
-            FlameForm.SERPENT, new Style(Fire.SHAPE, Effect.SERPENT, 1, 1, Effect.SERPENT)));
+    private static final Map<FlameForm, Style> STYLES = new EnumMap<>(Map.ofEntries(
+            Map.entry(FlameForm.PLAIN, new Style(Fire.TONGUE, null, 0, 0, Effect.FIRE)),
+            Map.entry(FlameForm.EMBERS, new Style(Fire.TONGUE, Effect.EMBERS, 0.9f, 0.8f, Effect.FIRE)),
+            Map.entry(FlameForm.BEAST, new Style(Fire.SHAPE, Effect.BEAST, 1, 1, Effect.BEAST)),
+            Map.entry(FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY)),
+            Map.entry(FlameForm.LOTUS, new Style(Fire.AROUND, Effect.BLOSSOM, 0.5f, 0.9f, Effect.BLOSSOM)),
+            Map.entry(FlameForm.SEA, new Style(Fire.SHAPE, Effect.SURGE, 1, 1, Effect.SURGE)),
+            Map.entry(FlameForm.SERPENT, new Style(Fire.SHAPE, Effect.SERPENT, 1, 1, Effect.SERPENT)),
+            Map.entry(FlameForm.FROST, new Style(Fire.SHAPE, Effect.FROST, 1, 1, Effect.FROST)),
+            Map.entry(FlameForm.STORM, new Style(Fire.SHAPE, Effect.STORM, 1, 1, Effect.STORM)),
+            Map.entry(FlameForm.STARRY, new Style(Fire.SHAPE, Effect.STARRY, 1, 1, Effect.STARRY)),
+            Map.entry(FlameForm.LIFE, new Style(Fire.SHAPE, Effect.LIFE, 1, 1, Effect.LIFE)),
+            Map.entry(FlameForm.VOID, new Style(Fire.SHAPE, Effect.VOID, 1, 1, Effect.VOID)),
+            Map.entry(FlameForm.PURITY, new Style(Fire.AROUND, Effect.PURITY, 0.55f, 0.9f, Effect.PURITY))));
 
     /** The fire round a gathered flame, compared to it. */
     private static final float GATHERED_FIRE = 1.6f;
@@ -64,7 +70,7 @@ public final class FlamePainter {
         return STYLES.get(flame.carried().map(AlchemyFlame.Carried::form).orElse(FlameForm.PLAIN));
     }
 
-    static int accent(AlchemyFlame flame) {
+    public static int accent(AlchemyFlame flame) {
         return flame.carried().map(AlchemyFlame.Carried::accent).orElse(flame.color());
     }
 

@@ -36,8 +36,9 @@ public interface FlameAttack {
     /** Lets it go around the player, with this share of its strength, 0 to 1. */
     void launch(ServerPlayer player, Holder.Reference<AlchemyFlame> flame, float power);
 
-    default float radius(float power) {
-        return radius() * Mth.lerp(power, SMALLEST, 1);
+    /** Size of an attack compared to its full one: from {@link #SMALLEST}, and over 1 with {@link FlameMastery#growth}. */
+    static float size(float power, float growth) {
+        return Mth.lerp(power, SMALLEST, 1) * growth;
     }
 
     /** Translated name, {@code flame_attack.<namespace>.<path>} in the lang files. */

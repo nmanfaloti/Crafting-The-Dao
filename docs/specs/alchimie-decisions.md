@@ -107,7 +107,7 @@ Précisions prises en codant (2026-12-23) :
 - **Tribulation** : spectacle seulement. Aucun dégât, aucun bloc cassé ; l'onde repousse légèrement à moins de 7 blocs dès
   le grade Céleste. Secousse et flash suivent les réglages d'accessibilité du jeu.
 - **Échecs** : boue = le Qi s'éteint et une fumée noire retombe ; explosion = le Qi s'effondre 12 ticks, puis tout éclate.
-- **Le grade Divin reste impossible en jeu normal.** Pour voir les effets :
+- **Le grade Divin** demande une flamme Heavenly ou Divine et un raffinage à 97 % ou plus. Pour voir les effets :
   `/ctd dev birth <pilule> <grade 1-4> [rang 1-4]` et `/ctd dev fail sludge|explosion`.
 
 ## Plus tard (hors de ces chantiers)

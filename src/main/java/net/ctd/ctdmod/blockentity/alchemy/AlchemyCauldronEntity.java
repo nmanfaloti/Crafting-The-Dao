@@ -527,8 +527,9 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         if (level.random.nextFloat() < AlchemyFlame.influenceUnder(level, worldPosition).doubleChance()) {
             result.grow(result.getCount());
         }
-        if (recipe.makesPills() && purity > 0) {
-            result.set(CTDDataComponents.PURITY.get(), purity);
+        int pure = Math.max(purity, Math.round(100 * AlchemyFlame.influenceUnder(level, worldPosition).purity()));
+        if (recipe.makesPills() && pure > 0) {
+            result.set(CTDDataComponents.PURITY.get(), pure);
         }
         PillBirthPayload birth = new PillBirthPayload(worldPosition, result.copyWithCount(1), recipe.rank(), grade,
                 pillColor(holder), level.random.nextLong(), false);

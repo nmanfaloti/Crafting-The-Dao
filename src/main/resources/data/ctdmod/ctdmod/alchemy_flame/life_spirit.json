@@ -1,0 +1,39 @@
+{
+  "max_rank": 4,
+  "best_pill_grade": "divine",
+  "color": "#59D66A",
+  "carried": {
+    "grade": "divine",
+    "min_realm": 3,
+    "full_realm": 11,
+    "meditation_cost": 3.0,
+    "form": "life",
+    "accent": "#6FE067",
+    "passives": [
+      {
+        "type": "ctdmod:growth",
+        "radius": 8.0
+      }
+    ],
+    "attack": {
+      "type": "ctdmod:tree",
+      "meditation_cost": 280,
+      "radius": 22,
+      "grow": 30,
+      "duration": 220,
+      "interval": 20,
+      "heal": 2.0,
+      "hit": {
+        "damage": 8,
+        "burning": 2,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 4,
+            "duration": 40
+          }
+        ]
+      }
+    }
+  }
+}

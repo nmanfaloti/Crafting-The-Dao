@@ -23,8 +23,6 @@ public final class GiantLotus {
     private static final float WIDTH = 0.31f;
     /** How hollow a petal is, across. */
     private static final float HOLLOW = 0.42f;
-    /** Nearer to the eyes than this, compared to its size, a light would cover the whole view. */
-    private static final float BLINDING = 0.5f;
     /** Above the ground. */
     private static final float LIFT = 0.12f;
 
@@ -41,14 +39,14 @@ public final class GiantLotus {
     public static void render(PoseStack pose, MultiBufferSource buffers, float radius, float open, float blown, int rgb, int accent, int seed) {
         float left = (1 - blown) * (1 - blown);
         float grown = Mth.clamp(open * 3, 0.25f, 1);
-        flat(Effect.GLOW, pose, buffers, radius * (1.1f + 0.6f * blown), rgb, 0.55f * left, seed);
+        Blast.flat(Effect.GLOW, pose, buffers, radius * (1.1f + 0.6f * blown), rgb, 0.55f * left, seed);
         for (int i = 0; i < PETALS; i++) {
             // two rows: one petal in two opens a little less
             petal(pose, buffers, i, radius * (blown > 0 ? 1 : Math.max(grown, 0.8f)), open * (i % 2 == 0 ? 1 : 0.80f), blown, accent, left, seed);
         }
         if (blown <= 0) {
             float heart = radius * Mth.lerp(open, 0.42f, 0.26f);
-            facing(Effect.GLOW, pose, buffers, heart * 0.9f, heart * 1.7f, rgb, 0.45f, seed);
+            Blast.facing(Effect.GLOW, pose, buffers, heart * 0.9f, heart * 1.7f, rgb, 0.45f, seed);
             for (int i = 0; i < 5; i++) {                                    // the stamens
                 float angle = Mth.TWO_PI * i / 5 + 0.4f;
                 float far = radius * 0.16f;
@@ -56,24 +54,7 @@ public final class GiantLotus {
             }
             return;
         }
-        float spread = 1 - (1 - blown) * (1 - blown);
-        flat(Effect.WAVE, pose, buffers, radius * (0.35f + 0.85f * spread), accent, left, seed);
-        flat(Effect.WAVE, pose, buffers, radius * (0.2f + 0.65f * spread), rgb, left, seed + 1);
-        facing(Effect.RAYS, pose, buffers, radius * 0.4f, radius * (0.8f + 1.1f * spread), accent, left, seed);
-        facing(Effect.GLOW, pose, buffers, radius * 0.4f, radius * (0.9f + 1.1f * spread), rgb, left, seed);
-        facing(Effect.SPARKS, pose, buffers, radius * 0.5f, radius * (0.6f + 0.8f * spread), accent, left, seed);
-        for (int i = 0; i < 3; i++) {                                        // the pillar of fire that rises from its heart
-            float size = radius * (0.75f - 0.13f * i) * (0.55f + 0.45f * spread);
-            facing(Effect.FIRE, pose, buffers, size * 0.9f + radius * 0.25f * i * spread, size, i == 1 ? accent : rgb, Math.min(1, (1 - blown) * 1.8f), seed + 60 + i * 2);
-        }
-        int tongues = PETALS * 2;
-        for (int i = 0; i < tongues; i++) {
-            float angle = Mth.TWO_PI * (i + 0.5f) / tongues;
-            float far = radius * (0.12f + 0.80f * spread) * (i % 2 == 0 ? 1 : 0.6f);
-            float size = radius * 0.38f * (1 - 0.6f * blown);
-            Aura.draw(Effect.FIRE, pose, buffers, Mth.cos(angle) * far, size * 0.8f, Mth.sin(angle) * far, size, 0, i % 2 == 0 ? rgb : accent,
-                    Math.min(1, (1 - blown) * 1.6f), seed + i * 2);
-        }
+        Blast.render(pose, buffers, radius, blown, rgb, accent, seed);
     }
 
     private static void petal(PoseStack pose, MultiBufferSource buffers, int index, float radius, float open, float blown, int rgb, float strength, int seed) {
@@ -106,18 +87,5 @@ public final class GiantLotus {
             out.set(cos * r - sin * width * u, y, sin * r + cos * width * u);
             return strength;
         }, rgb, seed + index);
-    }
-
-    /** A light over its centre, that fades when the viewer stands in it. */
-    private static void facing(Effect effect, PoseStack pose, MultiBufferSource buffers, float y, float size, int rgb, float strength, int seed) {
-        float distance = pose.last().pose().transformPosition(new Vector3f(0, y, 0)).length();
-        float seen = Mth.clamp(distance / (BLINDING * size) - 1, 0, 1);
-        if (seen > 0) {
-            Aura.draw(effect, pose, buffers, 0, y, 0, size, 0, rgb, strength * seen, seed);
-        }
-    }
-
-    private static void flat(Effect effect, PoseStack pose, MultiBufferSource buffers, float size, int rgb, float strength, int seed) {
-        Aura.drawFixed(effect, pose, buffers, new Vector3f(0, 0.07f, 0), new Vector3f(size, 0, 0), new Vector3f(0, 0, size), rgb, strength, seed);
     }
 }

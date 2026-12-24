@@ -3,8 +3,17 @@ package net.ctd.ctdmod.client.fx;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -28,6 +37,8 @@ public final class WorldEffects {
     private static final float DARK_RED = 0.07f;
     private static final float DARK_GREEN = 0.06f;
     private static final float DARK_BLUE = 0.12f;
+    /** Half the side of the box that darkens the sky, in blocks. */
+    private static final float VEIL = 40;
 
     private static final List<WorldEffect> RUNNING = new ArrayList<>();
 
@@ -91,6 +102,35 @@ public final class WorldEffects {
             event.setRed(Mth.lerp(gloom, event.getRed(), DARK_RED));
             event.setGreen(Mth.lerp(gloom, event.getGreen(), DARK_GREEN));
             event.setBlue(Mth.lerp(gloom, event.getBlue(), DARK_BLUE));
+        }
+    }
+
+    /** The sky itself has its own colour: without this only the horizon would get dark. */
+    @SubscribeEvent
+    static void onSky(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || RUNNING.isEmpty()) {
+            return;
+        }
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float gloom = strongest(event.getCamera().getPosition(), effect -> effect.gloom(partialTick));
+        if (gloom > 0.01f) {
+            RenderType veil = RenderType.debugQuads();
+            MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+            VertexConsumer out = buffers.getBuffer(veil);
+            for (Direction side : Direction.values()) {                     // a dark box round the eye, behind everything
+                Vector3f middle = side.step().mul(VEIL);
+                Vector3f u = side.getAxis() == Direction.Axis.Y ? new Vector3f(VEIL, 0, 0) : new Vector3f(0, VEIL, 0);
+                Vector3f v = side.step().cross(u, new Vector3f());
+                for (int corner = 0; corner < 4; corner++) {
+                    int a = corner == 1 || corner == 2 ? 1 : -1;
+                    int b = corner >= 2 ? 1 : -1;
+                    out.addVertex(middle.x + u.x * a + v.x * b, middle.y + u.y * a + v.y * b, middle.z + u.z * a + v.z * b)
+                            .setColor(DARK_RED, DARK_GREEN, DARK_BLUE, Math.min(1, gloom));
+                }
+            }
+            buffers.endBatch(veil);
+            // nothing is drawn yet but the sky: whatever depth the box left goes away
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         }
     }
 

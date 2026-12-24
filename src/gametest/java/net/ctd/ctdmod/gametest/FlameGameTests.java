@@ -45,7 +45,7 @@ public class FlameGameTests {
         near(h, FlameMastery.of(p), 1, "mortal at realm 3");
         AlchemyFlame y = flame(h, YELLOW);
         var c = y.carried().get();
-        AlchemyFlame divine = new AlchemyFlame(y.blocks(), 4, new FlameInfluence(2, 1, 1, 1, 0.25f, 0), 0, java.util.Optional.of(
+        AlchemyFlame divine = new AlchemyFlame(y.blocks(), 4, new FlameInfluence(2, 1, 1, 1, 0.25f, 0, 0, 3), 0, java.util.Optional.of(
                 new AlchemyFlame.Carried(c.grade(), 3, 11, 3, c.form(), 0, List.of(), c.attack())));
         p.setData(CTDAttachments.CULTIVATION, new CultivationData(5000, 10000, 29));
         near(h, FlameMastery.of(p, divine), 0.4, "divine at realm 8");
@@ -311,7 +311,7 @@ public class FlameGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 260, batch = "flameSerpent")
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "flameSerpent")
     public static void serpentGoesThroughEveryone(GameTestHelper h) {
         ServerPlayer p = player(h, 17, FALLEN);
         List<Husk> foes = List.of(husk(h, 6.5, 2, 4), husk(h, 2, 2, 5), husk(h, 5, 2, 7));
@@ -324,9 +324,7 @@ public class FlameGameTests {
             check(h, foes.stream().allMatch(foe -> foe.getHealth() < 16), "all bitten " + foes.stream().map(Husk::getHealth).toList());
             near(h, cow.getHealth(), 10, "cattle spared");
         });
-        h.runAfterDelay(215, () -> {
-            check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).isEmpty(), "gone");
-            h.succeed();
-        });
+        // no exact moment: it does not age while the chunks around are still loading
+        h.runAfterDelay(200, () -> h.succeedWhen(() -> check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).isEmpty(), "gone")));
     }
 }

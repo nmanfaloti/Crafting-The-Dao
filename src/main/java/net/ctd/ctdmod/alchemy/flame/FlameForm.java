@@ -21,7 +21,19 @@ public enum FlameForm implements StringRepresentable {
     /** A wave that rises and breaks. */
     SEA,
     /** A serpent coiled in a fire that can hardly be seen. */
-    SERPENT;
+    SERPENT,
+    /** A white fire that smokes with cold, over spikes of ice. */
+    FROST,
+    /** A fire of silver and violet, with a dragon of lightning in it. */
+    STORM,
+    /** A fire through which the night sky is seen. */
+    STARRY,
+    /** A tender fire where sprouts grow and petals fall. */
+    LIFE,
+    /** A white lotus with a pink heart. */
+    PURITY,
+    /** A black fire that drinks the light around it. */
+    VOID;
 
     public static final Codec<FlameForm> CODEC = StringRepresentable.fromEnum(FlameForm::values);
 

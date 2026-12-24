@@ -1,0 +1,34 @@
+{
+  "max_rank": 4,
+  "best_pill_grade": "divine",
+  "color": "#6A2BD9",
+  "carried": {
+    "grade": "heavenly",
+    "min_realm": 3,
+    "full_realm": 8,
+    "meditation_cost": 2.0,
+    "form": "starry",
+    "accent": "#8A3BFF",
+    "passives": [
+      {
+        "type": "ctdmod:regeneration",
+        "health": 1.0
+      }
+    ],
+    "attack": {
+      "type": "ctdmod:stars",
+      "meditation_cost": 180,
+      "radius": 16,
+      "gather": 20,
+      "duration": 130,
+      "interval": 3,
+      "splash": 2.6,
+      "hit": {
+        "damage": 7,
+        "knockback": 0.4,
+        "lift": 0.25,
+        "burning": 4
+      }
+    }
+  }
+}

@@ -81,7 +81,7 @@ public class FlameSpirit extends FlameEntity {
             return false;
         }
         Vec3 centre = attack.following() ? owner.position() : home;
-        double radius = attack.radius(power());
+        double radius = attack.radius() * size();
         if (attack.kind().piercing()) {
             pierce(owner, attack, centre, radius);
             return true;
@@ -95,7 +95,7 @@ public class FlameSpirit extends FlameEntity {
         }
         rest--;
         Vec3 goal = prey != null && rest <= 0 ? prey.getBoundingBox().getCenter() : round(centre, radius, attack.kind());
-        if (prey != null && rest <= 0 && getBoundingBox().inflate(attack.kind().reach()).intersects(prey.getBoundingBox())
+        if (prey != null && rest <= 0 && getBoundingBox().inflate(attack.kind().reach() * size()).intersects(prey.getBoundingBox())
                 && prey.invulnerableTime <= prey.invulnerableDuration / 2) {
             attack.hit().strike(this, prey, position());
             rest = attack.rest();
@@ -109,7 +109,7 @@ public class FlameSpirit extends FlameEntity {
         List<LivingEntity> foes = new ArrayList<>(FlameTargets.around(this, owner, centre, radius));
         foes.removeIf(foe -> !spared(foe, attack.rest()));
         for (LivingEntity foe : List.copyOf(foes)) {
-            if (getBoundingBox().inflate(attack.kind().reach()).intersects(foe.getBoundingBox())) {
+            if (getBoundingBox().inflate(attack.kind().reach() * size()).intersects(foe.getBoundingBox())) {
                 strike(foe, attack.hit(), position());
                 foes.remove(foe);
             }

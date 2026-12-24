@@ -1,8 +1,13 @@
 package net.ctd.ctdmod.client.render;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
+import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.client.flame.FlameManifestation;
 import net.ctd.ctdmod.client.flame.FlamePainter;
 import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.client.vfx.LateBuffers;
@@ -12,7 +17,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
-/** The flame of the brazier: one in the middle and shorter ones around it, kept under the belly of a cauldron. */
+/**
+ * The flame of the brazier: one in the middle and shorter ones around it, kept under the belly of a cauldron. The
+ * greatest also show themselves around it (see {@link FlameManifestation}).
+ */
 public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntity> {
     /** Height of the coal. */
     private static final float BED = 0.3f;
@@ -25,6 +33,15 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
     private static final float SPREAD = 0.24f;
     /** Low enough for the flames, which add up, to keep their colour. */
     private static final float SMALL_STRENGTH = 0.45f;
+    /** Room left in the middle of a manifestation: for the brazier alone, one block on it, or a formed cauldron. */
+    private static final float ALONE = 0.6f;
+    private static final float UNDER_BLOCK = 0.8f;
+    private static final float UNDER_STRUCTURE = 2.0f;
+    /** How far a manifestation goes, in blocks. */
+    private static final double MANIFESTATION = 6;
+
+    /** When each flame was first seen burning, to open its manifestation. */
+    private final Map<FlameHearthEntity, Float> lit = new WeakHashMap<>();
 
     public FlameHearthRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -32,6 +49,9 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
     @Override
     public void render(FlameHearthEntity hearth, float partialTick, PoseStack pose, MultiBufferSource solid, int light, int overlay) {
         MultiBufferSource buffers = LateBuffers.get();
+        if (hearth.flame().isEmpty()) {
+            lit.remove(hearth);
+        }
         hearth.flame().ifPresent(flame -> {
             float power = hearth.power();
             int seed = hearth.getBlockPos().hashCode() & 0x7F;
@@ -40,6 +60,8 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
             pose.translate(0.5, 0, 0.5);
             FlamePainter.burning(flame.value(), FlamePainter.upright(pose, buffers, 0, BED, 0), covered ? TALL_COVERED : TALL,
                     power, 1, seed);
+            float time = (hearth.getLevel().getGameTime() % 72000) + partialTick;
+            FlameManifestation.render(pose, buffers, flame.value(), room(hearth, covered), power, time - lit.computeIfAbsent(hearth, h -> time), time, seed);
             for (int i = 0; i < SMALL_FLAMES; i++) {
                 float angle = Mth.TWO_PI * i / SMALL_FLAMES;
                 Aura.draw(Aura.Effect.FLAME, pose, buffers, Mth.cos(angle) * SPREAD, BED + SMALL, Mth.sin(angle) * SPREAD, SMALL,
@@ -49,8 +71,16 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
         });
     }
 
+    private static float room(FlameHearthEntity hearth, boolean covered) {
+        if (hearth.getLevel().getBlockEntity(hearth.getBlockPos().above()) instanceof AlchemyCauldronEntity cauldron
+                && cauldron.structure() != null && cauldron.structure().isFormed()) {
+            return UNDER_STRUCTURE;
+        }
+        return covered ? UNDER_BLOCK : ALONE;
+    }
+
     @Override
     public AABB getRenderBoundingBox(FlameHearthEntity hearth) {
-        return new AABB(hearth.getBlockPos()).inflate(1);
+        return new AABB(hearth.getBlockPos()).inflate(MANIFESTATION);
     }
 }

@@ -17,7 +17,7 @@ Noms du wiki, traduits. Entre parenthèses, la place de la flamme d'origine. Les
 | Flamme des Dix Mille Bêtes (22) | rose rouge, gueules de bêtes | +15 % d'XP d'alchimiste | aucun | meute : 6 animaux de feu (loup, tigre, bête à cornes) chassent, bondissent et repoussent |
 | Flamme du Poison Spectral (20) | violette à verte, papillon* | raffinage 15 % plus rapide | 100 % de chances d'ignorer un poison* | nuée : 12 petits papillons de feu brûlent et empoisonnent* |
 
-### Rangs suivants (attaques à préciser à chaque livraison)
+### Rangs suivants
 | Rang | Flamme | Couleur et forme | Pouvoir |
 |---|---|---|---|
 | Earthly | Flamme du Cœur du Lotus Vert (19) | turquoise, lotus à huit feuilles* | raffinage 2 fois plus rapide* (doc) |
@@ -51,7 +51,7 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 - Le pouvoir, le coût en Qi et les effets visuels suivent tous la puissance.
 - À 0 Qi, la flamme s'éteint, comme la Flamme de Qi aujourd'hui.
 - Il faut le royaume 3 pour porter une flamme.
-- Le grade Divine des pilules demandera une flamme de rang Heavenly ou Divine (doc : « Flamme Céleste »). Règle ajoutée avec le rang Heavenly, sinon ce grade serait impossible en attendant.
+- Le grade Divine des pilules demande une flamme de rang Heavenly ou Divine (doc : « Flamme Céleste ») et un raffinage réussi à 97 % ou plus.
 
 ### Obtenir et choisir
 - Une graine de flamme s'absorbe d'un clic droit (royaume 3). On garde toutes ses flammes, même à la mort. Une seule est active.
@@ -74,11 +74,31 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 | Cœur du Lotus Vert | 7 blocs | 2,4 s | 2,5 ❤ à l'ouverture, 6 ❤ à l'explosion |
 | Cœur de la Mer | 10 blocs | 3 s | 2,5 ❤ par vague, trois vagues |
 | Cœur Déchu | 8 blocs | 8,5 s | 2,5 ❤ par passage, un toutes les 1,3 s au plus par ennemi |
+| Froid des Os | 14 blocs | 4 s | 2,5 ❤ pour le givre, 9 ❤ pour les cristaux |
+| Neuf Dragons | 16 blocs | 8 s | 7 ❤ par dragon, neuf dragons |
+| Trois Mille | 16 blocs | 6,5 s | 3,5 ❤ par étoile |
+| Esprit de Vie | 22 blocs | 11 s | 4 ❤ par seconde |
+| Lotus Démoniaque | 24 blocs | 7 s | 3 ❤ par rayon (5 fois), 20 ❤ à l'explosion |
+| Dévoreuse du Néant | 24 blocs | 7 s | 2,5 ❤ près du trou, 22,5 ❤ à l'explosion |
 
 Attaques du rang Earthly (QCM du 2026-12-24) :
 - **Lotus qui éclôt** : huit pétales de feu s'ouvrent autour du joueur et frappent en s'ouvrant. Ils se referment en attirant les ennemis au centre, puis le lotus explose.
 - **Marée de feu** : trois hautes vagues partent du joueur l'une après l'autre. Elles montent et descendent avec le relief, s'arrêtent contre un mur, et emportent les ennemis.
 - **Serpent invisible** : un grand serpent d'air brûlant suit le joueur et traverse les ennemis l'un après l'autre. On ne le voit que par l'air qu'il déforme, un liseré et ses yeux.
+
+Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
+- **Éclosion de glace** : le givre gagne le sol et immobilise les ennemis, l'eau gèle, puis des cristaux de feu blanc jaillissent et se brisent. Le milieu reste dégagé pour que le joueur voie.
+- **Neuf dragons du ciel** : des nuages noirs s'amassent, neuf dragons de foudre plongent un par un sur les ennemis. L'éclair saute aux voisins (3 ❤, à 6 blocs).
+- **Pluie d'étoiles** : un ciel étoilé s'ouvre au-dessus de la zone, des étoiles de feu violet en tombent et creusent de petits cratères.
+- **Arbre de vie** : un arbre géant pousse 5 blocs derrière le joueur. Ses racines tiennent et brûlent les ennemis ; à chaque battement il rend 1 ❤ au joueur et à ses alliés et fait pousser les plantes.
+- **Lotus tombé du ciel** : un lotus géant descend devant le joueur en tournant, frappe la zone de son rayon, puis s'écrase, explose et creuse un cratère.
+- **Trou noir** : une sphère noire s'ouvre 13 blocs devant le joueur, tord l'image, aspire les ennemis et arrache des blocs, puis s'effondre dans une explosion.
+
+### Taille et spectacle
+- La zone grandit avec le rang, puis avec la cultivation : +8 % par royaume au-delà du royaume conseillé, au plus × 1,6. Les dégâts, eux, ne montent pas au-delà du royaume conseillé.
+- Tout le spectacle suit la taille : hauteur, dragons, étoiles, explosion.
+- Le rang règle en plus les secousses, le flash, l'assombrissement du ciel et les lumières dans la zone : à peine sensibles en Mortal, au maximum en Divine. Secousses et flash suivent les réglages d'accessibilité du jeu.
+- Décor : seuls la terre, le sable, la pierre brute, la neige, la glace et la végétation sont touchés (tag `ctdmod:flame_scars`), jamais les constructions en blocs travaillés.
 
 - **Cibles** : les monstres, et tout ce qui se bat avec le joueur (il vient de le frapper, ou l'inverse). Animaux, villageois, alliés et familiers sont épargnés. Un mur protège.
 - Force = puissance libérée × charge. Le coût en Qi suit la force ; s'il manque du Qi, la force baisse d'autant.

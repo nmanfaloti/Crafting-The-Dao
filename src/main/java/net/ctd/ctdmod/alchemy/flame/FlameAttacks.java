@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class FlameAttacks {
     public static final DeferredRegister<MapCodec<? extends FlameAttack>> DR =
             DeferredRegister.create(CTDRegistries.FLAME_ATTACK_TYPE_KEY, CTDMod.MODID);
-    private static final Codec<Float> COST = Codec.floatRange(0, Float.MAX_VALUE);
+    static final Codec<Float> COST = Codec.floatRange(0, Float.MAX_VALUE);
 
     static {
         DR.register("wave", () -> Wave.CODEC);
@@ -34,6 +34,12 @@ public final class FlameAttacks {
         DR.register("spirits", () -> Spirits.CODEC);
         DR.register("bloom", () -> Bloom.CODEC);
         DR.register("tide", () -> Tide.CODEC);
+        DR.register("frost", () -> FrostBloom.CODEC);
+        DR.register("dragons", () -> DragonStorm.CODEC);
+        DR.register("stars", () -> StarRain.CODEC);
+        DR.register("tree", () -> LifeTree.CODEC);
+        DR.register("judgement", () -> FallingLotus.CODEC);
+        DR.register("void", () -> BlackHole.CODEC);
     }
 
     private FlameAttacks() {
@@ -58,14 +64,14 @@ public final class FlameAttacks {
         }
 
         /** Radius of the ring at this age, in ticks. */
-        public float reach(float age, float power) {
+        public float reach(float age, float size) {
             float t = Mth.clamp(age / duration, 0, 1);
-            return radius(power) * t * (2 - t);
+            return radius * size * t * (2 - t);
         }
 
         @Override
         public void burn(FlameField field, ServerLevel level, ServerPlayer owner) {
-            for (LivingEntity foe : FlameTargets.around(field, owner, field.position(), reach(field.tickCount, field.power()))) {
+            for (LivingEntity foe : FlameTargets.around(field, owner, field.position(), reach(field.tickCount, field.size()))) {
                 if (field.spared(foe, Integer.MAX_VALUE)) {
                     field.strike(foe, hit, field.position());
                 }
@@ -95,11 +101,16 @@ public final class FlameAttacks {
         }
 
         @Override
+        public float violence(float age) {
+            return 0.35f * Math.max(FlameField.blow(age, 0, 12), 0.4f * FlameField.blow(age % interval, 0, interval));
+        }
+
+        @Override
         public void burn(FlameField field, ServerLevel level, ServerPlayer owner) {
             if (field.tickCount % interval != 0) {
                 return;
             }
-            float radius = radius(field.power());
+            float radius = this.radius * field.size();
             for (LivingEntity foe : FlameTargets.around(field, owner, field.position(), radius)) {
                 if (field.spared(foe, rest)) {
                     Vec3 under = FlameField.ground(level, foe.position(), field);
@@ -114,7 +125,7 @@ public final class FlameAttacks {
 
         private static void geyser(FlameField field, ServerLevel level, Vec3 at) {
             field.flame().ifPresent(flame -> CTDNetworking.sendNear(level, at, FlameGeyserPayload.RADIUS,
-                    new FlameGeyserPayload(at, flame.key().location(), field.power())));
+                    new FlameGeyserPayload(at, flame.key().location(), field.size())));
             level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5f, 0.5f + field.getRandom().nextFloat() * 0.3f);
         }
     }
@@ -168,6 +179,11 @@ public final class FlameAttacks {
             return opening * (2 - opening) * (1 - closing * closing);
         }
 
+        @Override
+        public float violence(float age) {
+            return Math.max(0.35f * FlameField.blow(age, 0, unfold), FlameField.blow(age, burstAt(), ASHES));
+        }
+
         /** How far the explosion has gone at this age, from 0 to 1. */
         public float burstProgress(float age) {
             return Mth.clamp((age - burstAt()) / ASHES, 0, 1);
@@ -176,7 +192,7 @@ public final class FlameAttacks {
         @Override
         public void burn(FlameField field, ServerLevel level, ServerPlayer owner) {
             int age = field.tickCount;
-            float radius = radius(field.power());
+            float radius = this.radius * field.size();
             Vec3 centre = field.position();
             if (age <= unfold) {
                 for (LivingEntity foe : FlameTargets.around(field, owner, centre, radius * open(age))) {
@@ -232,14 +248,19 @@ public final class FlameAttacks {
             return (waves - 1) * interval + travel;
         }
 
+        @Override
+        public float violence(float age) {
+            return age < duration() ? 0.45f * FlameField.blow(age % interval, 0, interval) : 0;
+        }
+
         /** How far on its way a wave is at this age of the attack: under 0 before it leaves, over 1 once it is gone. */
         public float progress(int wave, float age) {
             return (age - wave * interval) / travel;
         }
 
         /** Distance of its crest from the centre. */
-        public float reach(float progress, float power) {
-            return radius(power) * progress * (1 + SLOWS * (1 - progress));
+        public float reach(float progress, float size) {
+            return radius * size * progress * (1 + SLOWS * (1 - progress));
         }
 
         @Override
@@ -254,8 +275,8 @@ public final class FlameAttacks {
                     level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 0.8f, 0.6f);
                     level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7f, 0.5f);
                 }
-                float reach = reach(progress, field.power());
-                double speed = reach - reach(progress - 1f / travel, field.power());
+                float reach = reach(progress, field.size());
+                double speed = reach - reach(progress - 1f / travel, field.size());
                 for (LivingEntity foe : FlameTargets.around(field, owner, centre, reach + AHEAD)) {
                     Vec3 way = foe.position().subtract(centre).multiply(1, 0, 1);
                     if (way.length() < reach - BEHIND) {
@@ -280,8 +301,8 @@ public final class FlameAttacks {
      */
     public record Spirits(SpiritKind kind, float meditationCost, float radius, int duration, int count, boolean following, float speed,
             int rest, FlameHit hit) implements FlameAttack {
-        /** Share of the creatures sent by the weakest attack. */
-        private static final float FEWEST = 0.4f;
+        /** Share of the creatures sent by the smallest attack. */
+        private static final float FEWEST = 0.5f;
 
         static final MapCodec<Spirits> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 SpiritKind.CODEC.fieldOf("kind").forGetter(Spirits::kind),
@@ -305,13 +326,13 @@ public final class FlameAttacks {
             return Component.translatable("flame_attack.ctdmod.spirits." + kind.getSerializedName());
         }
 
-        public int count(float power) {
-            return Math.max(1, Math.round(count * Mth.lerp(power, FEWEST, 1)));
+        public int count(float size) {
+            return Math.max(1, Math.round(count * Math.max(FEWEST, size)));
         }
 
         @Override
         public void launch(ServerPlayer player, Holder.Reference<AlchemyFlame> flame, float power) {
-            int sent = count(power);
+            int sent = count(count == 1 ? 1 : FlameAttack.size(power, FlameMastery.growth(player, flame.value())));
             for (int i = 0; i < sent; i++) {
                 FlameSpirit.release(player, flame, this, power, i, sent);
             }

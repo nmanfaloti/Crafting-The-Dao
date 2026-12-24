@@ -347,7 +347,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /** Grade of the pill, see {@link RefiningProfile#gradeFor}. */
     public int grade() {
-        return profile.gradeFor(mastery());
+        return Math.min(profile.gradeFor(mastery()), flame.get().pillGrade());
     }
 
     public int rank() {

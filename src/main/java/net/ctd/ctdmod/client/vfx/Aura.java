@@ -92,7 +92,23 @@ public final class Aura {
         /** The fire of a petal: for {@link #sheet}, from its root up. */
         PETAL,
         /** A wall of burning water: for {@link #sheet}, from its foot up. */
-        SURF;
+        SURF,
+        /** A white fire that smokes with cold over spikes of ice. */
+        FROST,
+        /** A fire of silver and violet, with a dragon of lightning coiled in it. */
+        STORM,
+        /** A fire through which the night sky is seen. */
+        STARRY,
+        /** A tender fire where sprouts grow and petals fall. */
+        LIFE,
+        /** A white lotus with a pink heart. */
+        PURITY,
+        /** A black fire that drinks the light. */
+        VOID,
+        /** Frost over the ground: for {@link #sheet}, across it round the centre, upwards from the centre out. */
+        RIME,
+        /** A hole in the sky, through which the stars are seen. */
+        NIGHT;
 
         private final boolean inside;
 
@@ -325,6 +341,12 @@ public final class Aura {
 
     /** Draws an effect on a curved surface, cut into this many squares each way. */
     public static void sheet(Effect effect, PoseStack pose, MultiBufferSource buffers, int across, int up, Surface surface, int rgb, int seed) {
+        sheet(effect, pose, buffers, across, up, surface, -1, 2, rgb, seed);
+    }
+
+    /** A piece of a wider sheet, that takes this share of the effect: from {@code start}, over {@code width}, out of -1 to 1. */
+    public static void sheet(Effect effect, PoseStack pose, MultiBufferSource buffers, int across, int up, Surface surface, float start, float width,
+            int rgb, int seed) {
         Matrix4f place = pose.last().pose();
         VertexConsumer out = buffers.getBuffer(Type.AURA);
         Vector3f[][] points = new Vector3f[up + 1][across + 1];
@@ -342,7 +364,7 @@ public final class Aura {
                     int a = corner == 1 || corner == 2 ? i + 1 : i;
                     int b = corner >= 2 ? j + 1 : j;
                     Vector3f p = points[b][a];
-                    vertex(out, effect, p.x, p.y, p.z, 2f * a / across - 1, 2f * b / up - 1, colors[b][a], seed);
+                    vertex(out, effect, p.x, p.y, p.z, start + width * a / across, 2f * b / up - 1, colors[b][a], seed);
                 }
             }
         }

@@ -1,0 +1,47 @@
+{
+  "max_rank": 4,
+  "best_pill_grade": "divine",
+  "temperature_multiplier": 0.7,
+  "color": "#CFEFFF",
+  "carried": {
+    "grade": "heavenly",
+    "min_realm": 3,
+    "full_realm": 8,
+    "meditation_cost": 2.0,
+    "form": "frost",
+    "accent": "#CFEFFF",
+    "attack": {
+      "type": "ctdmod:frost",
+      "meditation_cost": 180,
+      "radius": 14,
+      "spread": 18,
+      "hold": 22,
+      "hit": {
+        "damage": 5,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 6,
+            "duration": 60
+          },
+          {
+            "id": "minecraft:weakness",
+            "amplifier": 3,
+            "duration": 60
+          }
+        ]
+      },
+      "burst": {
+        "damage": 18,
+        "lift": 0.6,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 2,
+            "duration": 100
+          }
+        ]
+      }
+    }
+  }
+}
