@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.flame.Rooted;
 import net.ctd.ctdmod.alchemy.pill.effect.AccumulationEffect;
 import net.ctd.ctdmod.alchemy.pill.effect.HundredVenomsEffect;
 import net.ctd.ctdmod.alchemy.pill.effect.MendingEffect;
@@ -58,6 +59,9 @@ public final class CTDMobEffects {
     /** Walks faster. */
     public static final DeferredHolder<MobEffect, MobEffect> HASTENED =
             percent("hastened", MobEffectCategory.BENEFICIAL, 0x5AB4FF, Attributes.MOVEMENT_SPEED, 1);
+
+    /** Held by the roots of a flame: cannot move by itself. */
+    public static final DeferredHolder<MobEffect, Rooted> ROOTED = DR.register("rooted", Rooted::new);
 
     private CTDMobEffects() {
     }

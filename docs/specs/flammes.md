@@ -92,7 +92,7 @@ Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
 - **Éclosion de glace** : le givre gagne le sol et immobilise les ennemis, l'eau gèle, puis des cristaux de feu blanc jaillissent et se brisent. Le milieu reste dégagé pour que le joueur voie.
 - **Neuf dragons du ciel** : des nuages noirs s'amassent, neuf dragons de foudre plongent un par un sur les ennemis. L'éclair saute aux voisins (3 ❤, à 6 blocs).
 - **Pluie d'étoiles** : un ciel étoilé s'ouvre au-dessus de la zone, des étoiles de feu violet en tombent et creusent de petits cratères.
-- **Arbre de vie** : un arbre géant pousse 5 blocs derrière le joueur. Ses racines tiennent et brûlent les ennemis ; à chaque battement il rend 1 ❤ au joueur et à ses alliés et fait pousser les plantes.
+- **Arbre de vie** : un arbre géant pousse 5 blocs derrière le joueur. Ses racines tiennent et brûlent les ennemis : ils ne peuvent plus marcher ni sauter d'eux-mêmes tant que l'arbre est là, mais les coups, les explosions et tout ce qui propulse les déplacent toujours. Les racines ne s'enroulent qu'autour de ceux qu'elles tiennent ; à chaque battement il rend 1 ❤ au joueur et à ses alliés et fait pousser les plantes.
 - **Lotus tombé du ciel** : un lotus géant descend devant le joueur en tournant, frappe la zone de son rayon, puis s'écrase, explose et creuse un cratère.
 - **Trou noir** : une sphère noire s'ouvre 13 blocs devant le joueur, tord l'image, aspire les ennemis et arrache des blocs, puis s'effondre dans une explosion.
 
@@ -102,7 +102,8 @@ Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
 - Le rang règle en plus les secousses, le flash, l'assombrissement du ciel et les lumières dans la zone : à peine sensibles en Mortal, au maximum en Divine. Secousses et flash suivent les réglages d'accessibilité du jeu.
 - Décor : seuls la terre, le sable, la pierre brute, la neige, la glace et la végétation sont touchés (tag `ctdmod:flame_scars`), jamais les constructions en blocs travaillés.
 
-- **Cibles** : les monstres, et tout ce qui se bat avec le joueur (il vient de le frapper, ou l'inverse). Animaux, villageois, alliés et familiers sont épargnés. Un mur protège.
+- **Cibles** : les monstres, tous les autres joueurs, et tout ce qui se bat avec le joueur (il vient de le frapper, ou l'inverse). Animaux, villageois et familiers sont épargnés. Un mur protège.
+- **Entre joueurs**, la règle est celle de Minecraft : les membres d'une même équipe (`/team`) sont épargnés si elle interdit le tir allié (`/team modify <équipe> friendlyFire false`). Il est permis par défaut. Si le PvP du serveur est coupé, aucun joueur n'est touché.
 - Force = puissance libérée × charge. Le coût en Qi suit la force ; s'il manque du Qi, la force baisse d'autant.
 - Seules les flammes Heavenly et Divine abîment le décor (règle `mobGriefing`).
 - Impossible en méditation, pendant un mini-jeu ou en spectateur.

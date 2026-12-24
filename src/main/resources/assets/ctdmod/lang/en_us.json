@@ -204,6 +204,7 @@
   "insight.ctdmod.formation.visit": "Visit: %s, %s min ago",
   "effect.ctdmod.slowed": "Qi Shackles",
   "effect.ctdmod.weighed_down": "Heaviness",
+  "effect.ctdmod.rooted": "Seized by Roots",
   "effect.ctdmod.hastened": "Qi Momentum",
   "death.attack.ctdmod.formation_sword": "%1$s was pierced by a sword of Qi",
   "death.attack.ctdmod.formation_sword.player": "%1$s was pierced by a sword of Qi while fighting %2$s",

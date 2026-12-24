@@ -73,6 +73,19 @@ public abstract class FlameEntity extends Projectile {
         hit.strike(this, target, from);
     }
 
+    boolean hasStruck(LivingEntity target) {
+        return struck.containsKey(target.getId());
+    }
+
+    /** As {@link #strike}, but the blow does not push the target as any other would. */
+    void strikeInPlace(LivingEntity target, FlameHit hit, Vec3 from) {
+        Vec3 motion = target.getDeltaMovement();
+        boolean marked = target.hurtMarked;
+        strike(target, hit, from);
+        target.setDeltaMovement(motion);
+        target.hurtMarked = marked;                            // what the client of a player does with its own motion is left alone
+    }
+
     /** Drags the target with a flame that moves, at this speed in blocks per tick. Heavy ones resist. */
     void drag(LivingEntity target, Vec3 way) {
         pull(target, new Vec3(way.x, target.getDeltaMovement().y, way.z));

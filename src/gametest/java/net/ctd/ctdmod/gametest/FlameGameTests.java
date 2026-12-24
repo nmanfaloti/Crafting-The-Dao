@@ -153,6 +153,35 @@ public class FlameGameTests {
         h.runAfterDelay(ticks, () -> FlameCaster.onKey(p, false));
     }
 
+    /** All in one tick: the teams and the PvP of the server are shared with the other tests. */
+    @GameTest(template = "empty")
+    public static void playersAreFoesUnlessTheirTeamForbidsIt(GameTestHelper h) {
+        ServerPlayer p = player(h, 9, YELLOW);
+        ServerPlayer other = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "ctd-other"));
+        var server = h.getLevel().getServer();
+        var teams = h.getLevel().getScoreboard();
+        boolean pvp = server.isPvpAllowed();
+        var team = teams.addPlayerTeam("ctd-test-team");
+        try {
+            server.setPvpAllowed(true);
+            check(h, FlameTargets.isFoe(p, other), "no team");
+            teams.addPlayerToTeam(p.getScoreboardName(), team);
+            check(h, FlameTargets.isFoe(p, other), "not in my team");
+            teams.addPlayerToTeam(other.getScoreboardName(), team);
+            check(h, FlameTargets.isFoe(p, other), "friendly fire allowed");
+            team.setAllowFriendlyFire(false);
+            check(h, !FlameTargets.isFoe(p, other), "friendly fire forbidden");
+            teams.removePlayerFromTeam(other.getScoreboardName(), team);
+            server.setPvpAllowed(false);
+            check(h, !FlameTargets.isFoe(p, other), "no PvP");
+        } finally {
+            teams.removePlayerTeam(team);
+            server.setPvpAllowed(pvp);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 160, batch = "flameWave")
     public static void waveSparesFriendsAndWalls(GameTestHelper h) {
         ServerPlayer p = player(h, 9, null);

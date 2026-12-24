@@ -91,6 +91,30 @@ public class HighFlameGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 360, batch = "flameRoots")
+    public static void rootsHoldButBlowsStillThrow(GameTestHelper h) {
+        ServerPlayer p = stand(h, player(h, REALM_11, LIFE), 7.5);
+        Husk foe = tough(h, 6, 4);
+        foe.setNoAi(false);                                                     // without it, it would never move at all
+        cast(h, p, 32);
+        Vec3[] at = new Vec3[1];
+        h.runAfterDelay(80, () -> {
+            check(h, Rooted.isHeld(foe), "held");
+            near(h, foe.getAttributeValue(Attributes.MOVEMENT_SPEED), 0, "speed");
+            near(h, foe.getAttributeValue(Attributes.JUMP_STRENGTH), 0, "jump");
+            at[0] = foe.position();
+        });
+        h.runAfterDelay(125, () -> {                                            // the roots have struck twice meanwhile
+            check(h, foe.position().distanceTo(at[0]) < 0.05, "did not move " + foe.position().distanceTo(at[0]));
+            foe.knockback(1, 1, 0);
+        });
+        h.runAfterDelay(140, () -> check(h, foe.position().distanceTo(at[0]) > 0.5, "thrown " + foe.position().distanceTo(at[0])));
+        h.runAfterDelay(275, () -> {
+            check(h, !Rooted.isHeld(foe), "free");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 260, batch = "flameJudgement")
     public static void lotusFallsAndLeavesACrater(GameTestHelper h) {
         floor(h);

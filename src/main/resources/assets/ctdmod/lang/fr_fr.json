@@ -198,6 +198,7 @@
   "insight.ctdmod.formation.visit": "Passage : %s, il y a %s min",
   "effect.ctdmod.slowed": "Entrave de Qi",
   "effect.ctdmod.weighed_down": "Pesanteur",
+  "effect.ctdmod.rooted": "Pris dans les racines",
   "effect.ctdmod.hastened": "Élan de Qi",
   "death.attack.ctdmod.formation_sword": "%1$s a été transpercé par une épée de Qi",
   "death.attack.ctdmod.formation_sword.player": "%1$s a été transpercé par une épée de Qi en combattant %2$s",
