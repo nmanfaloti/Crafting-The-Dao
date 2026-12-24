@@ -1,7 +1,6 @@
 #version 150
 
 // Models made of fire (see Spirit.java): each kind has its own matter. skin: across it, then along it, 0 to 1.
-uniform sampler2D Sampler0;                              // the noise of the auras
 uniform float GameTime;
 
 in vec3 eye;
