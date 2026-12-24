@@ -226,5 +226,22 @@
   "rune_effect.ctdmod.remember_visits": "Remembers %s more visits",
   "rune_value.ctdmod.strike_damage": "damage",
   "rune_value.ctdmod.slowness": "of their speed lost by enemies",
-  "rune_value.ctdmod.watch_radius": "watched radius"
+  "rune_value.ctdmod.watch_radius": "watched radius",
+  "formation.ctdmod.eternal_spring": "Eternal Spring",
+  "formation.ctdmod.serene_heart": "Serene Heart",
+  "formation.ctdmod.time_river": "River of Time",
+  "message.ctdmod.formation.serenity": "Serene heart: +%s%% Qi",
+  "rune_effect.ctdmod.light_plants": "Plants need %s fewer light levels",
+  "rune_effect.ctdmod.grow_babies": "Baby animals grow %s%% faster",
+  "rune_effect.ctdmod.add_machines": "%s more machines",
+  "rune_value.ctdmod.plant_growth": "plant growth speed",
+  "rune_value.ctdmod.harvest_chance": "chance of one more item in a harvest",
+  "rune_value.ctdmod.farmland_chance": "chance not to trample farmland",
+  "rune_value.ctdmod.serenity_speed": "speed of the growing bonus",
+  "rune_value.ctdmod.serenity_max": "largest bonus",
+  "rune_value.ctdmod.serenity_kept": "of the bonus kept when moving",
+  "rune_value.ctdmod.meditation_damage": "damage taken while meditating",
+  "rune_value.ctdmod.machine_speed": "machine speed",
+  "rune_value.ctdmod.brewing_speed": "brewing speed",
+  "rune_value.ctdmod.furnace_fuel": "furnace fuel use"
 }

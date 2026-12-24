@@ -9,16 +9,23 @@ import net.minecraft.resources.ResourceLocation;
 /** The great circles, by the name formations give them in their {@link FormationLook}. */
 final class FormationCircles {
     private static final FormationCircle DEFAULT = new QiGatheringCircle();
-    private static final Map<ResourceLocation, FormationCircle> CIRCLES = Map.of(
-            FormationLook.DEFAULT.circle(), DEFAULT,
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "celestial_shield"), new CelestialShieldCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "storage"), new StorageCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "teleportation"), new TeleportationCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ten_thousand_swords"), new SwordCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "gravity_domain"), new GravityCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "celestial_eye"), new EyeCircle());
+    private static final Map<ResourceLocation, FormationCircle> CIRCLES = Map.ofEntries(
+            Map.entry(FormationLook.DEFAULT.circle(), DEFAULT),
+            circle("celestial_shield", new CelestialShieldCircle()),
+            circle("storage", new StorageCircle()),
+            circle("teleportation", new TeleportationCircle()),
+            circle("ten_thousand_swords", new SwordCircle()),
+            circle("gravity_domain", new GravityCircle()),
+            circle("celestial_eye", new EyeCircle()),
+            circle("eternal_spring", new SpringCircle()),
+            circle("serene_heart", new LotusCircle()),
+            circle("time_river", new RiverCircle()));
 
     private FormationCircles() {}
+
+    private static Map.Entry<ResourceLocation, FormationCircle> circle(String name, FormationCircle circle) {
+        return Map.entry(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name), circle);
+    }
 
     static FormationCircle of(FormationLook look) {
         return CIRCLES.getOrDefault(look.circle(), DEFAULT);

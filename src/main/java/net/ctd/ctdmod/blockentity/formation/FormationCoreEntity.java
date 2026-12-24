@@ -191,7 +191,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     private int minutesLeft() {
         ItemStack fuel = inventory.fuel();
         int ticks = burnTime + fuel.getCount() * FormationFuel.durationOf(fuel);
-        return minutesOf((int) (ticks / runner.runes().energyRate()));
+        return minutesOf((int) (ticks / runner.energyRate()));
     }
 
     private static int minutesOf(int ticks) {

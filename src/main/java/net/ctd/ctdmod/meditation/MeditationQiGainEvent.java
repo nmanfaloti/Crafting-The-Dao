@@ -8,11 +8,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * (formations, spirit veins, pills...) listens to it, so meditation does not have to know them.
  */
 public class MeditationQiGainEvent extends PlayerEvent {
+    private final float normalAmount;
     private float amount;
 
     public MeditationQiGainEvent(ServerPlayer player, float amount) {
         super(player);
+        this.normalAmount = amount;
         this.amount = amount;
+    }
+
+    /** The gain before anything changed it. */
+    public float getNormalAmount() {
+        return normalAmount;
     }
 
     public float getAmount() {

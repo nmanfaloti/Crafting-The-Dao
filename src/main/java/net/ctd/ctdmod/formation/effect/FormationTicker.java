@@ -12,4 +12,8 @@ public interface FormationTicker {
 
     /** Called at each tick while the formation runs, on the server. */
     void tick(ServerLevel level);
+
+    /** Called when the formation stops or its chunk is unloaded, to give back what it holds in the world. */
+    default void stop() {
+    }
 }

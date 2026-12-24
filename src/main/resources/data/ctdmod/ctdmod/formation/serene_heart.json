@@ -1,0 +1,77 @@
+{
+  "effect": {
+    "type": "ctdmod:serene_heart",
+    "max_bonus": {
+      "novice": 0.1,
+      "intermediate": 0.2,
+      "advanced": 0.35,
+      "grandmaster": 0.5
+    },
+    "bonus_per_minute": 0.05,
+    "max_multiplier": 6.0
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:serene_heart",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:meditation_damage": {
+        "min": 0.2
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:serenity_speed",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:serenity_max",
+          "amount": 0.1
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:serenity_kept",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:meditation_damage",
+          "amount": -0.2
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:heal",
+          "health": 1.0,
+          "seconds": 4,
+          "meditating": true
+        }
+      ]
+    }
+  }
+}

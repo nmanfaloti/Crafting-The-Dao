@@ -193,6 +193,9 @@ Valeurs de votre Google Doc.
 - La terre labourée de la zone reste humide sans eau.
 - Agit sur les plantes du jeu de base, avec la même liste que la rune de Bois. Les herbes spirituelles y seront ajoutées
   par l'équipe agriculture. Plan : bloc d'os.
+- L'objet de plus de la rune de Métal demande une plante mûre qu'on casse : blé et cultures semblables, verrue du
+  Nether, cacao, buisson à baies. Les plantes qu'on peut reposer aussitôt (canne à sucre, cactus) donneraient des objets
+  à l'infini.
 
 | Bois | Feu | Terre | Métal | Eau |
 |---|---|---|---|---|

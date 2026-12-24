@@ -38,6 +38,11 @@ public final class MeditationServerHandler {
         }
     }
 
+    /** Indique si le joueur a commencé à méditer, qu'il reste immobile ou non. */
+    public static boolean isMeditating(Player player) {
+        return STATE_BY_PLAYER.containsKey(player.getUUID());
+    }
+
     /**
      * Appelé chaque tick côté serveur pour chaque joueur.
      * Si le joueur est en méditation et immobile, incrémente le compteur

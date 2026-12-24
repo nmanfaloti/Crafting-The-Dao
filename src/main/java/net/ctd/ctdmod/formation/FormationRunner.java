@@ -248,7 +248,7 @@ public final class FormationRunner implements ActiveFormation {
         runes.stop(level(), shape);
         shape = null;
         formation = null;
-        ticker = FormationTicker.NONE;
+        stopTicker();
         showActive(false);
         playSound(SoundEvents.BEACON_DEACTIVATE);
     }
@@ -279,10 +279,16 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Takes the energy of a tick, which depends on the runes. */
     private boolean useNormalEnergy() {
-        energyDue += runes.energyRate();
+        energyDue += formation.energyUse() * runes.energyRate();
         int ticks = (int) energyDue;
         energyDue -= ticks;
         return host.useEnergy(ticks);
+    }
+
+    /** How fast the formation of the plan uses its energy, 1 being the normal speed. Also works on the client. */
+    public float energyRate() {
+        Formation planned = plannedFormation();
+        return planned == null ? 1 : planned.energyUse() * runes.energyRate();
     }
 
     /** Follows the runes on the client, which finds them in the world by itself. */
@@ -463,7 +469,13 @@ public final class FormationRunner implements ActiveFormation {
     public void onRemoved() {
         if (level() != null && !level().isClientSide()) {
             FormationManager.remove(level(), this);
+            stopTicker();
         }
+    }
+
+    private void stopTicker() {
+        ticker.stop();
+        ticker = FormationTicker.NONE;
     }
 
     /** The block of the centre was broken. */

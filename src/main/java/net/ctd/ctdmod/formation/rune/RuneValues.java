@@ -35,6 +35,31 @@ public final class RuneValues {
     public static final ResourceLocation SLOWNESS = value("slowness");
     public static final ResourceLocation WATCH_RADIUS = value("watch_radius");
 
+    // Eternal Spring
+    /** What the speed of the plants is multiplied by in the end. Runes change the growth: only its limit is used. */
+    public static final ResourceLocation PLANT_SPEED = value("plant_speed");
+    public static final ResourceLocation PLANT_GROWTH = value("plant_growth");
+    /** Chance of one more item in a harvest. */
+    public static final ResourceLocation HARVEST_CHANCE = value("harvest_chance");
+    /** Chance that farmland resists when someone falls on it. */
+    public static final ResourceLocation FARMLAND_CHANCE = value("farmland_chance");
+
+    // Serene Heart
+    /** How fast its bonus grows. */
+    public static final ResourceLocation SERENITY_SPEED = value("serenity_speed");
+    /** The largest bonus. */
+    public static final ResourceLocation SERENITY_MAX = value("serenity_max");
+    /** Share of the bonus left after a move. */
+    public static final ResourceLocation SERENITY_KEPT = value("serenity_kept");
+    public static final ResourceLocation MEDITATION_DAMAGE = value("meditation_damage");
+
+    // River of Time
+    /** What the speed of a machine is multiplied by in the end. Only its limit is used. */
+    public static final ResourceLocation TIME_SPEED = value("time_speed");
+    public static final ResourceLocation MACHINE_SPEED = value("machine_speed");
+    public static final ResourceLocation BREWING_SPEED = value("brewing_speed");
+    public static final ResourceLocation FURNACE_FUEL = value("furnace_fuel");
+
     private RuneValues() {
     }
 

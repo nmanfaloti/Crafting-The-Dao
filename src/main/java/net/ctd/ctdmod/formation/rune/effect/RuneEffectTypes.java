@@ -30,6 +30,9 @@ public final class RuneEffectTypes {
         DR.register("highlight_visitors", () -> HighlightVisitorsEffect.CODEC);
         DR.register("show_held_item", () -> ShowHeldItemEffect.CODEC);
         DR.register("remember_visits", () -> RememberVisitsEffect.CODEC);
+        DR.register("light_plants", () -> LightPlantsEffect.CODEC);
+        DR.register("grow_babies", () -> GrowBabiesEffect.CODEC);
+        DR.register("add_machines", () -> AddMachinesEffect.CODEC);
     }
 
     private RuneEffectTypes() {

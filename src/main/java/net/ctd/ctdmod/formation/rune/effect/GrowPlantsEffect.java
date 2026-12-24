@@ -3,33 +3,18 @@ package net.ctd.ctdmod.formation.rune.effect;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.ActiveFormation;
-import net.ctd.ctdmod.formation.FormationManager;
-import net.ctd.ctdmod.formation.FormationShape;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import net.ctd.ctdmod.formation.effect.PlantGrowth;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * Makes the plants of the zone grow faster, by giving some more of the random ticks of the game. Overlapping zones do
- * not add up: the strongest one counts.
+ * Makes the plants of the zone grow faster, see {@link PlantGrowth}.
  *
  * @param speed share of the normal speed added to it
  */
 public record GrowPlantsEffect(float speed) implements RuneEffect {
-    public static final TagKey<Block> PLANTS = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "grown_by_runes"));
-
     private static final int TICKS_PER_SECOND = 20;
 
     public static final MapCodec<GrowPlantsEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -48,28 +33,6 @@ public record GrowPlantsEffect(float speed) implements RuneEffect {
 
     @Override
     public void tick(ActiveFormation formation, ServerLevel level, float strength) {
-        FormationShape shape = formation.shape();
-        RandomSource random = level.getRandom();
-        // The game gives this many random ticks to each block section, all over its blocks
-        float ticksPerBlock = (float) level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING) * TICKS_PER_SECOND
-                / LevelChunkSection.SECTION_SIZE;
-        float expected = ticksPerBlock * shape.volume() * speed * strength * formation.efficiency();
-        int count = (int) expected + (random.nextFloat() < expected % 1 ? 1 : 0);
-        for (int i = 0; i < count; i++) {
-            BlockPos pos = shape.randomPosition(random);
-            if (!level.isLoaded(pos) || !level.shouldTickBlocksAt(pos)) {
-                continue;
-            }
-            BlockState state = level.getBlockState(pos);
-            if (state.is(PLANTS) && state.isRandomlyTicking()
-                    && FormationManager.isStrongestAt(formation, pos.getCenter(), GrowPlantsEffect::powerOf)) {
-                state.randomTick(level, pos, random);
-            }
-        }
-    }
-
-    private static double powerOf(ActiveFormation formation) {
-        return formation.efficiency() * formation.runes().effects(GrowPlantsEffect.class)
-                .mapToDouble(applied -> applied.effect().speed() * applied.strength()).sum();
+        PlantGrowth.grow(formation, level, speed * strength * formation.efficiency(), TICKS_PER_SECOND);
     }
 }

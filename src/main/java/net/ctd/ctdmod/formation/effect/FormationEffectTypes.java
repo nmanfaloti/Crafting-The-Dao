@@ -20,6 +20,9 @@ public final class FormationEffectTypes {
         DR.register("sword_array", () -> SwordArrayEffect.CODEC);
         DR.register("gravity_field", () -> GravityFieldEffect.CODEC);
         DR.register("celestial_eye", () -> CelestialEyeEffect.CODEC);
+        DR.register("eternal_spring", () -> EternalSpringEffect.CODEC);
+        DR.register("serene_heart", () -> SereneHeartEffect.CODEC);
+        DR.register("time_river", () -> TimeRiverEffect.CODEC);
     }
 
     private FormationEffectTypes() {

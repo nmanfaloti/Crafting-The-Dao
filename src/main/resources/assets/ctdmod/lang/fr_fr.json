@@ -220,5 +220,22 @@
   "rune_effect.ctdmod.remember_visits": "%s passages de plus dans la liste",
   "rune_value.ctdmod.strike_damage": "de dégâts",
   "rune_value.ctdmod.slowness": "de vitesse perdue par les ennemis",
-  "rune_value.ctdmod.watch_radius": "de rayon surveillé"
+  "rune_value.ctdmod.watch_radius": "de rayon surveillé",
+  "formation.ctdmod.eternal_spring": "Printemps Éternel",
+  "formation.ctdmod.serene_heart": "Cœur Serein",
+  "formation.ctdmod.time_river": "Rivière du Temps",
+  "message.ctdmod.formation.serenity": "Cœur serein : +%s %% de Qi",
+  "rune_effect.ctdmod.light_plants": "Les plantes ont besoin de %s niveaux de lumière en moins",
+  "rune_effect.ctdmod.grow_babies": "Les bébés animaux grandissent %s%% plus vite",
+  "rune_effect.ctdmod.add_machines": "%s machines de plus",
+  "rune_value.ctdmod.plant_growth": "de vitesse de pousse",
+  "rune_value.ctdmod.harvest_chance": "de chances d'un objet de plus à la récolte",
+  "rune_value.ctdmod.farmland_chance": "de chances de ne pas abîmer la terre labourée",
+  "rune_value.ctdmod.serenity_speed": "de vitesse de montée du bonus",
+  "rune_value.ctdmod.serenity_max": "de bonus maximum",
+  "rune_value.ctdmod.serenity_kept": "du bonus gardé en bougeant",
+  "rune_value.ctdmod.meditation_damage": "de dégâts reçus en méditant",
+  "rune_value.ctdmod.machine_speed": "de vitesse des machines",
+  "rune_value.ctdmod.brewing_speed": "de vitesse des alambics",
+  "rune_value.ctdmod.furnace_fuel": "de combustible des fours"
 }
