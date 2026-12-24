@@ -219,7 +219,6 @@
   "inner_world.ctdmod.look": "Turn towards a flame",
   "inner_world.ctdmod.power": "Power",
   "inner_world.ctdmod.active": "Active flame",
-  "inner_world.ctdmod.choose": "Choose",
   "entity.ctdmod.flame_field": "Field of Flames",
   "entity.ctdmod.flame_spirit": "Spirits of Fire",
   "flame_attack.ctdmod.wave": "Wave of Fire",
