@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.vfx;
 
+import net.ctd.ctdmod.client.mesh.MeshBuffer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import net.ctd.ctdmod.CTDMod;
@@ -19,6 +20,7 @@ public final class CTDShaders {
     private static ShaderInstance aura;
     private static ShaderInstance innerWorld;
     private static ShaderInstance fissure;
+    private static ShaderInstance mesh;
 
     private CTDShaders() {
     }
@@ -35,6 +37,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "inner_world"), DefaultVertexFormat.POSITION), s -> innerWorld = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "fissure"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), s -> fissure = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "mesh"), MeshBuffer.FORMAT), s -> mesh = s);
     }
 
     /** Le monde intérieur (voir {@link net.ctd.ctdmod.client.flame.InnerWorld}). */
@@ -45,6 +49,11 @@ public final class CTDShaders {
     /** Le sol fendu en profondeur (voir {@link Fissure}). */
     static ShaderInstance fissure() {
         return fissure;
+    }
+
+    /** Les grands modèles gardés par la carte graphique (voir {@link net.ctd.ctdmod.client.mesh.Meshes#renderKept}). */
+    public static ShaderInstance mesh() {
+        return mesh;
     }
 
     static ShaderInstance nuee() {
