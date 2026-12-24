@@ -35,6 +35,7 @@ public record RefiningProfile(
         float failBelow,
         float earthlyFrom,
         float heavenlyFrom,
+        float divineFrom,
         float fusionPenalty,
         float openingWidth,
         float openingSpeed) {
@@ -44,7 +45,7 @@ public record RefiningProfile(
             0.32f, 0.025f,
             0.16f, 0.04f,
             0.15f, 0.15f,
-            0.40f, 0.70f, 0.90f,
+            0.40f, 0.70f, 0.90f, 0.97f,
             0.10f, 0.16f, 0.09f);
 
     private static final Codec<Float> FRACTION = Codec.floatRange(0f, 1f);
@@ -62,6 +63,7 @@ public record RefiningProfile(
             FRACTION.optionalFieldOf("fail_below", DEFAULT.failBelow).forGetter(RefiningProfile::failBelow),
             FRACTION.optionalFieldOf("earthly_from", DEFAULT.earthlyFrom).forGetter(RefiningProfile::earthlyFrom),
             FRACTION.optionalFieldOf("heavenly_from", DEFAULT.heavenlyFrom).forGetter(RefiningProfile::heavenlyFrom),
+            FRACTION.optionalFieldOf("divine_from", DEFAULT.divineFrom).forGetter(RefiningProfile::divineFrom),
             FRACTION.optionalFieldOf("fusion_penalty", DEFAULT.fusionPenalty).forGetter(RefiningProfile::fusionPenalty),
             FRACTION.optionalFieldOf("opening_width", DEFAULT.openingWidth).forGetter(RefiningProfile::openingWidth),
             FRACTION.optionalFieldOf("opening_speed", DEFAULT.openingSpeed).forGetter(RefiningProfile::openingSpeed)
@@ -81,6 +83,7 @@ public record RefiningProfile(
                 buf.writeFloat(p.failBelow);
                 buf.writeFloat(p.earthlyFrom);
                 buf.writeFloat(p.heavenlyFrom);
+                buf.writeFloat(p.divineFrom);
                 buf.writeFloat(p.fusionPenalty);
                 buf.writeFloat(p.openingWidth);
                 buf.writeFloat(p.openingSpeed);
@@ -88,11 +91,12 @@ public record RefiningProfile(
             buf -> new RefiningProfile(buf.readFloat(), buf.readFloat(), ByteBufCodecs.VAR_INT.decode(buf),
                     buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                     buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                    buf.readFloat(), buf.readFloat()));
+                    buf.readFloat(), buf.readFloat(), buf.readFloat()));
 
     private static DataResult<RefiningProfile> validate(RefiningProfile profile) {
-        if (!(profile.failBelow <= profile.earthlyFrom && profile.earthlyFrom <= profile.heavenlyFrom)) {
-            return DataResult.error(() -> "Grade thresholds must be ordered: fail_below <= earthly_from <= heavenly_from");
+        if (!(profile.failBelow <= profile.earthlyFrom && profile.earthlyFrom <= profile.heavenlyFrom
+                && profile.heavenlyFrom <= profile.divineFrom)) {
+            return DataResult.error(() -> "Grade thresholds must be ordered: fail_below <= earthly_from <= heavenly_from <= divine_from");
         }
         if (profile.rankNarrowing * 3 >= 1f) {
             return DataResult.error(() -> "rank_narrowing is too high: the zone would vanish at rank 4");
@@ -101,8 +105,9 @@ public record RefiningProfile(
     }
 
     /**
-     * Grade from the mastery: 0 = failed, 1 = mortal, 2 = earthly, 3 = heavenly.
-     * Divine (4) also needs a 1000-year herb and a Celestial Flame, which do not exist yet.
+     * Grade from the mastery: 0 = failed, 1 = mortal, 2 = earthly, 3 = heavenly, 4 = divine.
+     * The flame may not allow the best ones (see {@link net.ctd.ctdmod.alchemy.flame.FlameInfluence#pillGrade}).
+     * TODO divine should also ask for a 1000-year herb, once it exists.
      */
     public int gradeFor(float mastery) {
         if (mastery < failBelow) {
@@ -114,6 +119,6 @@ public record RefiningProfile(
         if (mastery < heavenlyFrom) {
             return 2;
         }
-        return 3; // TODO divine
+        return mastery < divineFrom ? 3 : 4;
     }
 }

@@ -1,5 +1,10 @@
 package net.ctd.ctdmod.client.vfx;
 
+import java.util.LinkedHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 
 import net.ctd.ctdmod.CTDMod;
@@ -17,7 +22,15 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class LateBuffers {
     private static final int SIZE = 1536;
-    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(SIZE));
+    /**
+     * Shapes, lights and holes each gather in a buffer of their own, and are drawn in one go, in this order: with a single
+     * buffer, each change from one to another would be a drawing of its own, hundreds of them in a frame. The shapes hide
+     * the lights behind them; the holes bend all the rest.
+     */
+    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediateWithBuffers(
+            Stream.of(Spirit.type(), Aura.type(), BlackHoleLens.type())
+                    .collect(Collectors.toMap(Function.identity(), type -> new ByteBufferBuilder(type.bufferSize()), (a, b) -> a, LinkedHashMap::new)),
+            new ByteBufferBuilder(SIZE));
 
     private LateBuffers() {
     }
@@ -27,11 +40,15 @@ public final class LateBuffers {
         return BUFFERS;
     }
 
+    static void flush() {
+        BUFFERS.endBatch();
+    }
+
     @SubscribeEvent
     static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             Minecraft.getInstance().renderBuffers().bufferSource().endLastBatch();   // the last solid one may still be waiting
-            BUFFERS.endBatch();
+            flush();
         }
     }
 }

@@ -81,7 +81,7 @@ Précisions prises en codant (2026-12-23) :
 
 ### Réalisé (chantier 4, première partie, 2026-12-24)
 - **Brasero à flamme** (`flame_hearth`) : brasero chinois à trois pieds, assez bas (8 px) pour tenir sous le ventre des chaudrons formés ; trois supports apparaissent sous un pot d'un seul bloc. À poser sous le chaudron (dans le trou du socle pour les grands). Clic droit main vide : y envoyer sa flamme, ou la reprendre. Il remplace l'idée de canaliser sans bloc.
-- **Flamme de Qi** (`alchemy_flame/qi.json`) : royaume 3 et plus, tous les rangs, sans bonus. Elle ne coûte rien tant qu'elle attend ; pendant le raffinage (sauf la Fusion) elle brûle le Qi de son propriétaire, d'autant plus que le rang est haut. Elle meurt s'il n'a plus de Qi ou s'éloigne à plus de 32 blocs.
+- **Flamme de Qi** (`alchemy_flame/qi.json`) : royaume 3 et plus, tous les rangs, sans bonus. Elle ne coûte rien tant qu'elle attend ; pendant le raffinage (sauf la Fusion) elle brûle le Qi de son propriétaire, d'autant plus que le rang est haut. Elle meurt si un raffinage lui prend son dernier Qi. Si son propriétaire est à plus de 32 blocs, dans une autre dimension ou déconnecté, elle dort : elle reste visible, mais ne raffine plus jusqu'à son retour.
 - **Habillages** (`HearthCasing`) : clic droit avec un bloc, qui n'est pas consommé ; encore une fois pour le retirer. Pour l'instant : de base (cuivre et pierre) et Socle du Chaudron du Dragon.
 - **Coffret à pilules** : s'ouvre et se ferme au clic droit, garde une pilule, visible sur son coussin.
 - Reste : Flammes Célestes, réparation Qi + flamme.
@@ -107,7 +107,7 @@ Précisions prises en codant (2026-12-23) :
 - **Tribulation** : spectacle seulement. Aucun dégât, aucun bloc cassé ; l'onde repousse légèrement à moins de 7 blocs dès
   le grade Céleste. Secousse et flash suivent les réglages d'accessibilité du jeu.
 - **Échecs** : boue = le Qi s'éteint et une fumée noire retombe ; explosion = le Qi s'effondre 12 ticks, puis tout éclate.
-- **Le grade Divin reste impossible en jeu normal.** Pour voir les effets :
+- **Le grade Divin** demande une flamme Heavenly ou Divine et un raffinage à 97 % ou plus. Pour voir les effets :
   `/ctd dev birth <pilule> <grade 1-4> [rang 1-4]` et `/ctd dev fail sludge|explosion`.
 
 ## Plus tard (hors de ces chantiers)

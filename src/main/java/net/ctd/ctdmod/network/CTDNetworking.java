@@ -99,6 +99,11 @@ public final class CTDNetworking {
             FlameGeyserPayload.STREAM_CODEC,
             FlameGeyserPayload.Handler::handle
         );
+        registrar.playToClient(
+            FlameFallPayload.TYPE,
+            FlameFallPayload.STREAM_CODEC,
+            FlameFallPayload.Handler::handle
+        );
         registrar.playToServer(
             FlameAttackPayload.TYPE,
             FlameAttackPayload.STREAM_CODEC,

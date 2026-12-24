@@ -1,0 +1,33 @@
+{
+  "max_rank": 4,
+  "best_pill_grade": "divine",
+  "pill_purity": 1.0,
+  "color": "#FF9CC4",
+  "carried": {
+    "grade": "divine",
+    "min_realm": 3,
+    "full_realm": 11,
+    "meditation_cost": 3.0,
+    "form": "purity",
+    "accent": "#FFF3F6",
+    "attack": {
+      "type": "ctdmod:judgement",
+      "meditation_cost": 280,
+      "radius": 24,
+      "descend": 45,
+      "ray": 50,
+      "interval": 10,
+      "crash": 10,
+      "hit": {
+        "damage": 6,
+        "burning": 3
+      },
+      "burst": {
+        "damage": 40,
+        "knockback": 1.6,
+        "lift": 0.7,
+        "burning": 6
+      }
+    }
+  }
+}

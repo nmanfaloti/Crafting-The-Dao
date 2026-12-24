@@ -40,6 +40,19 @@ public final class Mesh {
         return vertices.length / STRIDE;
     }
 
+    /** Receives the points of a mesh, four for each face. */
+    @FunctionalInterface
+    public interface Visitor {
+        void point(float x, float y, float z, float u, float v, float nx, float ny, float nz);
+    }
+
+    public void visit(Visitor visitor) {
+        for (int i = 0; i < vertices.length; i += STRIDE) {
+            visitor.point(vertices[i], vertices[i + 1], vertices[i + 2], vertices[i + 3], 1 - vertices[i + 4],
+                    vertices[i + 5], vertices[i + 6], vertices[i + 7]);
+        }
+    }
+
     /** Writes the mesh as it is, in {@link MeshBuffer#FORMAT}. */
     void write(VertexConsumer out) {
         for (int i = 0; i < vertices.length; i += STRIDE) {

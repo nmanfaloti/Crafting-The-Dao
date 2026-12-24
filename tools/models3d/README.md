@@ -26,6 +26,7 @@ Modèles : `bronze`, `jade`, `dragon` (chaudrons formés, avec une version loint
 | Fichier | Rôle |
 |---|---|
 | `ctd3d.py` | formes, matières, cuisson, export |
+| `spirits.py` | formes des attaques des flammes : dragon, arbre, cristaux, pétale de lotus |
 | `creatures.py` | dragons, masques de lion, pattes, phénix, flammes |
 | `cauldron_*.py`, `item_*.py` | un modèle par fichier, inscrit dans `MODELS` |
 | `PILLS_BRIEF.md` | consignes pour ajouter une pilule |

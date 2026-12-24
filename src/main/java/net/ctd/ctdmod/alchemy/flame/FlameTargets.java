@@ -18,6 +18,8 @@ public final class FlameTargets {
     private static final int GRUDGE = 200;
     /** Enemies this much higher or lower than the centre are out of reach, in blocks. */
     private static final double HEIGHT = 4;
+    /** The widest attacks also reach this share of their radius up and down. */
+    private static final double TALL = 0.5;
     /** Height above its centre from which an attack looks for its targets. */
     private static final double EYES = 1;
 
@@ -36,9 +38,15 @@ public final class FlameTargets {
 
     /** The enemies within this distance that no wall hides, the nearest first. */
     public static List<LivingEntity> around(FlameEntity source, Player owner, Vec3 centre, double radius) {
-        List<LivingEntity> foes = source.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, HEIGHT * 2, radius * 2),
+        return aroundTall(source, owner, centre, radius, EYES);
+    }
+
+    /** As {@link #around}, for something this high: what it sees from its top counts too. */
+    public static List<LivingEntity> aroundTall(FlameEntity source, Player owner, Vec3 centre, double radius, double top) {
+        double height = Math.max(HEIGHT, radius * TALL);
+        List<LivingEntity> foes = source.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, height * 2, radius * 2),
                 target -> isFoe(owner, target) && target.position().subtract(centre).horizontalDistance() <= radius
-                        && sees(source, centre.add(0, EYES, 0), target));
+                        && (sees(source, centre.add(0, EYES, 0), target) || top > EYES && sees(source, centre.add(0, top, 0), target)));
         foes.sort(Comparator.comparingDouble(target -> target.distanceToSqr(centre)));
         return foes;
     }

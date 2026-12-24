@@ -19,7 +19,19 @@ public final class FlameMastery {
     /** However weak the player, the flame gives at least this. */
     public static final float LEAST = 0.1f;
 
+    /** An attack grows by this share of its size for each realm above the one the flame asks for... */
+    private static final float GROWTH_PER_REALM = 0.08f;
+    /** ...up to this many times its size. */
+    private static final float MOST_GROWN = 1.6f;
+
     private FlameMastery() {
+    }
+
+    /** How many times bigger than usual the attacks of the flame are, for a player beyond the realm it asks for: 1 or more. */
+    public static float growth(Player player, AlchemyFlame flame) {
+        int beyond = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level())
+                - flame.carried().map(AlchemyFlame.Carried::fullRealm).orElse(1);
+        return Mth.clamp(1 + GROWTH_PER_REALM * beyond, 1, MOST_GROWN);
     }
 
     /** Works on both sides; on the client, for the local player only. */
