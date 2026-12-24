@@ -22,7 +22,11 @@ final class FormationCircles {
             circle("time_river", new RiverCircle()),
             circle("nine_thunders", new ThunderCircle()),
             circle("phoenix_nirvana", new PhoenixCircle()),
-            circle("blood_sacrifice", new BloodCircle()));
+            circle("blood_sacrifice", new BloodCircle()),
+            circle("labyrinth", new LabyrinthCircle()),
+            circle("illusion_mist", new MistCircle()),
+            circle("five_elements_prison", new PrisonCircle()),
+            circle("concealment", new VeilCircle()));
 
     private FormationCircles() {}
 

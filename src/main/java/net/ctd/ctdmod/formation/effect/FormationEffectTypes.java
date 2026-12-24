@@ -4,6 +4,10 @@ import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.formation.concealment.ConcealmentEffect;
+import net.ctd.ctdmod.formation.trap.LabyrinthEffect;
+import net.ctd.ctdmod.formation.trap.MistEffect;
+import net.ctd.ctdmod.formation.trap.PrisonEffect;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -26,6 +30,10 @@ public final class FormationEffectTypes {
         DR.register("nine_thunders", () -> NineThundersEffect.CODEC);
         DR.register("phoenix_nirvana", () -> PhoenixNirvanaEffect.CODEC);
         DR.register("blood_sacrifice", () -> BloodSacrificeEffect.CODEC);
+        DR.register("concealment", () -> ConcealmentEffect.CODEC);
+        DR.register("labyrinth", () -> LabyrinthEffect.CODEC);
+        DR.register("mist", () -> MistEffect.CODEC);
+        DR.register("prison", () -> PrisonEffect.CODEC);
     }
 
     private FormationEffectTypes() {

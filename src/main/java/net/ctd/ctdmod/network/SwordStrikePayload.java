@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
  * @param flightTicks time until it hits
  */
 public record SwordStrikePayload(BlockPos center, int sword, int target, int flightTicks)
-        implements CustomPacketPayload {
+        implements CustomPacketPayload, PlacedPayload {
     public static final Type<SwordStrikePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "sword_strike"));
 

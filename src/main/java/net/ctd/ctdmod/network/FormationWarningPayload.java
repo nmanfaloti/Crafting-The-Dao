@@ -17,7 +17,8 @@ import net.minecraft.world.phys.Vec3;
  * @param center centre of the formation
  * @param ticks  time until it hits
  */
-public record FormationWarningPayload(BlockPos center, Vec3 place, int ticks) implements CustomPacketPayload {
+public record FormationWarningPayload(BlockPos center, Vec3 place, int ticks)
+        implements CustomPacketPayload, PlacedPayload {
     public static final Type<FormationWarningPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_warning"));
 

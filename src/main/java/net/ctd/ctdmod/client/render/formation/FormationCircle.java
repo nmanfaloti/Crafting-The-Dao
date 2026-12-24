@@ -14,6 +14,11 @@ interface FormationCircle {
     /** How far the circle goes from the centre. */
     float reach(int radius);
 
+    /** How high it goes. */
+    default float height() {
+        return CirclePainter.LIGHT_HEIGHT;
+    }
+
     /** @param activation from 0 to 1; the parts appear one after the other, and leave in the opposite order */
     void draw(CirclePainter painter, int radius, float activation);
 }

@@ -48,6 +48,9 @@ public final class CTDNetwork {
                         () -> net.ctd.ctdmod.client.formation.SpiritualSight.handle(payload,
                                 context.player().level())));
 
+        registrar.playToClient(MistPayload.TYPE, MistPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.formation.MistSight.handle(payload, context.player().level())));
         registrar.playToClient(RiftPayload.TYPE, RiftPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.render.formation.rift.ClientRifts.handle(payload)));

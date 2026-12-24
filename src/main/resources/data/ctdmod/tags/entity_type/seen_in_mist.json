@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:stray",
+    "minecraft:skeleton",
+    "minecraft:spider",
+    "minecraft:drowned",
+    "minecraft:vindicator"
+  ]
+}

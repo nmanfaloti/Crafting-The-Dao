@@ -47,7 +47,7 @@ public record GravityFieldEffect(Map<FormationLevel, Power> powers) implements F
         return powers.get(formation.powerLevel());
     }
 
-    static boolean isBoss(LivingEntity entity) {
+    public static boolean isBoss(LivingEntity entity) {
         return entity.getType().is(Tags.EntityTypes.BOSSES);
     }
 

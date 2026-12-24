@@ -119,6 +119,8 @@ L'intrus qui essaie de sortir est ramené de l'autre côté de la zone, sauf s'i
   descendent.
 - Elle change toutes les 120, 90, 60 ou 45 s selon le niveau. Après 3 min, l'intrus peut sortir partout.
 - Les monstres sont ramenés aussi. Une perle de l'Ender permet de sortir. Coût : 5 s par retour. Plan : boussole.
+- Chaque porte couvre un huitième du tour, même pour qui sort par le haut ou en creusant. Sans place libre pour le
+  ramener, l'intrus sort. Les 3 min repartent de zéro s'il quitte la zone ou le jeu.
 
 | Bois | Feu | Terre | Métal | Eau |
 |---|---|---|---|---|
@@ -129,7 +131,8 @@ L'intrus qui essaie de sortir est ramené de l'autre côté de la zone, sauf s'i
 - Un ennemi dans la zone ne voit qu'à 8, 6, 4 ou 3 blocs. Le propriétaire et ses amis voient normalement.
 - 1, 2, 3 ou 5 faux monstres l'attaquent. Lui seul les voit. Ils disparaissent au premier coup, sans blesser ni rien
   laisser.
-- Les monstres pris dans la brume perdent leur cible. Plan : membrane de fantôme.
+- Les monstres pris dans la brume perdent leur cible. Ils n'en reprennent une que plus près que leur distance de vue.
+- Un faux monstre détruit, à la main ou d'une flèche, est remplacé 10 s plus tard. Plan : membrane de fantôme.
 
 | Bois | Feu | Terre | Métal | Eau |
 |---|---|---|---|---|
@@ -141,6 +144,8 @@ L'intrus qui essaie de sortir est ramené de l'autre côté de la zone, sauf s'i
 - Un mur transparent bloque leur sortie, leurs perles et nos failles de Téléportation. Tout le monde peut entrer.
 - Un boss reste enfermé 2 fois moins longtemps.
 - Se déconnecter ne libère pas : le temps reprend au retour. La mort libère. Plan : barreaux de fer.
+- Le clic se fait main vide ; accroupi, il éteint la formation, ce qui libère tout le monde. Sans ennemi dans la zone,
+  la recharge n'est pas utilisée. Une commande de téléportation libère aussi.
 
 | Bois | Feu | Terre | Métal | Eau |
 |---|---|---|---|---|
@@ -156,7 +161,8 @@ Vue du dehors, la base n'existe plus : les étrangers voient le terrain naturel 
 
 - **Tout est caché** dans le carré : murs, lumières, coffres, formations, joueurs, créatures, objets, noms, sons et
   particules. Dessous, la base est cachée jusqu'au fond du monde.
-- **À la place** : le relief que le monde avait à cet endroit à sa création, avec la même surface que les blocs voisins.
+- **À la place** : le relief que le monde avait à cet endroit à sa création, avec la même surface que la
+  plupart des blocs voisins.
   Ni arbres ni grottes, sauf avec la rune de Bois.
 - Les amis voient toujours tout. Un étranger ne voit la vraie base qu'en entrant dans la zone, à tous les niveaux.
   L'illusion revient 2 s après sa sortie.
@@ -318,6 +324,7 @@ Sans cristal, comme pour le Sacrifice de Sang, les runes ne coûtent rien de plu
 | `Formation` | Champs facultatifs : niveau minimum, vitesse de consommation |
 | `FormationManager` | Recherche déjà rapide, réutilisée partout |
 | Types d'effets de runes (nouveaux) | Seulement ceux qui manquent ; la plupart changent une valeur, avec le type existant |
+| `formation/trap` (nouveau) | Labyrinthe, Brume et Prison |
 | `formation/concealment` (nouveau) | Faux terrain, joueurs qui le voient, filtrage des envois |
 | Un `FormationCircle` par formation (nouveau) | Dessin, avec les outils actuels |
 

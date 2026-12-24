@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.FormationCenter;
+import net.ctd.ctdmod.formation.concealment.Concealments;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.effect.TeleportationEffect;
 import net.ctd.ctdmod.network.RiftPayload;
@@ -25,6 +26,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -184,13 +186,14 @@ final class RiftSide {
         Set<ServerPlayer> close = new HashSet<>();
         for (ServerPlayer player : level.players()) {
             double distance = Math.sqrt(player.distanceToSqr(plane.base()));
-            if (distance > SEEN_DISTANCE) {
+            if (distance > SEEN_DISTANCE || Concealments.hides(player, center)) {
                 continue;
             }
             if (watchers.add(player)) {
                 send(player, other, RiftPayload.Event.OPEN, age, Optional.empty());
             }
-            if (distance <= VIEW_DISTANCE) {
+            if (distance <= VIEW_DISTANCE
+                    && !Concealments.hides(player, other.level, AABB.of(RiftView.box(other.center)))) {
                 close.add(player);
             }
         }

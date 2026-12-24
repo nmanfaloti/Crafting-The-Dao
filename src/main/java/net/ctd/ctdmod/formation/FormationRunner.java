@@ -50,6 +50,8 @@ public final class FormationRunner implements ActiveFormation {
     private static final int CHECK_INTERVAL = 20;
     private static final int XP_PER_USE = 1;
 
+    private static long starts;
+
     private final BlockEntity center;
     private final FormationHost host;
     private final FormationSupport support;
@@ -69,6 +71,8 @@ public final class FormationRunner implements ActiveFormation {
     private final ActiveRunes runes = new ActiveRunes();
     /** Energy to take at the next tick, when the runes make it use a part of a tick more. */
     private float energyDue;
+    /** Grows with each formation that starts or is loaded. */
+    private long startOrder;
     /** What the running formation does by itself. */
     private FormationTicker ticker = FormationTicker.NONE;
 
@@ -220,6 +224,10 @@ public final class FormationRunner implements ActiveFormation {
         if (findShape(planned).isEmpty()) {
             return Optional.of(Component.translatable(support.missingCornersKey(), maxRadius(planned)));
         }
+        if (planned.onePerOwner() && !level().isClientSide()
+                && FormationManager.sameOwner(this, planned).findAny().isPresent()) {
+            return Optional.of(Component.translatable("message.ctdmod.formation.one_per_owner"));
+        }
         return planned.usesEnergy() ? host.energyProblem() : Optional.empty();
     }
 
@@ -235,6 +243,7 @@ public final class FormationRunner implements ActiveFormation {
         if (formation.usesEnergy()) {
             host.startEnergy();
         }
+        startOrder = starts++;
         FormationManager.add(level(), this);
         showActive(true);
         lightCorners();
@@ -323,7 +332,14 @@ public final class FormationRunner implements ActiveFormation {
 
     private boolean canGoOn() {
         return support.allows(ownerLevel) && powerLevel().compareTo(formation.minLevel()) >= 0
+                && !(formation.onePerOwner() && isOneTooMany())
                 && shape.isIntact(level(), support) && shape.radius() <= maxRadius(formation);
+    }
+
+    /** Whether the owner runs another one that may only be alone, and that was there first. */
+    private boolean isOneTooMany() {
+        return FormationManager.sameOwner(this, formation)
+                .anyMatch(other -> other instanceof FormationRunner runner && runner.startOrder < startOrder);
     }
 
     private int maxRadius(Formation of) {
@@ -471,11 +487,13 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Resumes a formation that was running when the chunk was saved. */
     public void onLoad() {
-        if (level().isClientSide() || shape == null) {
+        // It already runs if it was started before the game told about its block
+        if (level().isClientSide() || shape == null || formation != null) {
             return;
         }
         formation = plannedFormation();
         if (formation != null) {
+            startOrder = starts++;
             FormationManager.add(level(), this);
             ticker = formation.effect().start(this);
         }

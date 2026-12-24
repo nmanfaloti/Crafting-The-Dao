@@ -1,0 +1,75 @@
+{
+  "effect": {
+    "type": "ctdmod:concealment",
+    "heights": {
+      "novice": 8,
+      "intermediate": 16,
+      "advanced": 32,
+      "grandmaster": 64
+    },
+    "return_ticks": 40
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "energy_use": 2.0,
+  "one_per_owner": true,
+  "look": {
+    "circle": "ctdmod:concealment",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:sound_reach": {
+        "min": 0.25
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:grow_illusion",
+          "plant_chance": 0.2,
+          "blocks_per_tree": 70
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:highlight_visitors",
+          "seconds": 10.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:hidden_height",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sound_reach",
+          "amount": -0.5
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:hide_friends",
+          "seconds": 5.0
+        }
+      ]
+    }
+  }
+}

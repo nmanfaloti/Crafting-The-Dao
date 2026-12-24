@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.effect.TeleportationEffect;
+import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +43,9 @@ record RiftPassage(TeleportationEffect.Power power, float backlashDamage) {
 
     /** Why the rift stops a traveller, if it does. */
     Optional<Component> refusal(Entity traveler) {
+        if (Confinement.around(traveler).isPresent()) {
+            return Optional.of(Component.translatable("message.ctdmod.formation.prison.held"));
+        }
         if (!(traveler instanceof ServerPlayer)) {
             if (!power.animals()) {
                 return Optional.of(SpatialLinker.message("no_animals"));

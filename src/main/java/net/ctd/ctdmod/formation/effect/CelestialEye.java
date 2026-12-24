@@ -13,7 +13,6 @@ import net.ctd.ctdmod.formation.rune.effect.HighlightVisitorsEffect;
 import net.ctd.ctdmod.formation.rune.effect.ShowHeldItemEffect;
 import net.ctd.ctdmod.formation.rune.effect.WatchMonstersEffect;
 import net.ctd.ctdmod.formation.teleportation.TeleportationInsight;
-import net.ctd.ctdmod.network.SightPayload;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -26,7 +25,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Who is in the zone of a running {@link CelestialEyeEffect}. */
 final class CelestialEye implements FormationTicker {
@@ -34,8 +32,6 @@ final class CelestialEye implements FormationTicker {
     private static final int CHECK_INTERVAL = 10;
     /** An invisible enemy stays revealed this long after the last look. */
     private static final int REVEAL_TICKS = 2 * CHECK_INTERVAL;
-    /** The friends farther than this from the centre cannot see the enemies of the zone. */
-    private static final double SIGHT_DISTANCE = 160;
     private static final String KEY = "message.ctdmod.celestial_eye.";
 
     private final ActiveFormation formation;
@@ -72,7 +68,7 @@ final class CelestialEye implements FormationTicker {
         List<LivingEntity> hidden = FormationFriends.livingIn(formation, zone, entity -> entity.isInvisible()
                 && (FormationFriends.isIntruder(formation, entity) || FormationFriends.isEnemy(formation, entity)));
         for (LivingEntity enemy : hidden) {
-            show(enemy, SightPayload.Sight.REVEALED, REVEAL_TICKS);
+            FormationSight.reveal(formation, enemy, REVEAL_TICKS);
         }
     }
 
@@ -99,8 +95,8 @@ final class CelestialEye implements FormationTicker {
         formation.onlineOwner()
                 .filter(owner -> owner.getData(CTDAttachments.EYE_ALERTS).startAlert(id, time))
                 .ifPresent(owner -> warn(owner, visitor));
-        formation.runes().effects(HighlightVisitorsEffect.class).forEach(applied -> show(visitor,
-                SightPayload.Sight.HIGHLIGHTED, Math.round(applied.effect().seconds() * applied.strength() * 20)));
+        formation.runes().effects(HighlightVisitorsEffect.class).forEach(applied -> FormationSight.highlight(formation,
+                visitor, Math.round(applied.effect().seconds() * applied.strength() * 20)));
     }
 
     private void warn(ServerPlayer owner, LivingEntity visitor) {
@@ -114,15 +110,5 @@ final class CelestialEye implements FormationTicker {
         owner.sendSystemMessage(message);
         owner.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, 1f);
         formation.onUsed();
-    }
-
-    /** Only the friends see it. */
-    private void show(LivingEntity entity, SightPayload.Sight sight, int ticks) {
-        SightPayload payload = new SightPayload(entity.getId(), sight, ticks);
-        for (ServerPlayer friend : FormationFriends.friendlyPlayers(formation)) {
-            if (friend.position().closerThan(formation.shape().core().getCenter(), SIGHT_DISTANCE)) {
-                PacketDistributor.sendToPlayer(friend, payload);
-            }
-        }
     }
 }

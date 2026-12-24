@@ -6,8 +6,10 @@ Céleste), de `storage_textures.py` (cercle du Stockage) et de `teleportation_te
 Pierre de Vide). `element_textures.py` dessine les runes élémentaires. Chaque autre formation a son script :
 `sword_textures.py` (Dix Mille Épées), `gravity_textures.py` (Domaine de Pesanteur), `eye_textures.py` (Œil Céleste, Jade
 d'invité et icônes des effets), `spring_textures.py` (Printemps Éternel), `lotus_textures.py` (Cœur Serein),
-`river_textures.py` (Rivière du Temps), `thunder_textures.py` (Neuf Foudres), `phoenix_textures.py` (Nirvana du Phénix)
-et `blood_textures.py` (Sacrifice de Sang). Après une modification :
+`river_textures.py` (Rivière du Temps), `thunder_textures.py` (Neuf Foudres), `phoenix_textures.py` (Nirvana du Phénix),
+`blood_textures.py` (Sacrifice de Sang), `labyrinth_textures.py` (Labyrinthe des Huit Trigrammes), `mist_textures.py`
+(Brume d'Illusion), `prison_textures.py` (Prison des Cinq Éléments) et `veil_textures.py` (Dissimulation).
+Après une modification :
 
 ```
 python textures.py

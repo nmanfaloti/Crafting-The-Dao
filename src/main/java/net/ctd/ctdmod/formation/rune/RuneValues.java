@@ -81,6 +81,37 @@ public final class RuneValues {
     /** Health taken from the owner. */
     public static final ResourceLocation BLOOD_COST = value("blood_cost");
 
+    // Concealment
+    /** How many blocks above the centre are hidden. */
+    public static final ResourceLocation HIDDEN_HEIGHT = value("hidden_height");
+    /** How far the sounds of the zone go. */
+    public static final ResourceLocation SOUND_REACH = value("sound_reach");
+
+    // Labyrinth
+    /** Minutes before an enemy can leave from everywhere. */
+    public static final ResourceLocation FREE_EXIT = value("free_exit");
+    /** How often the good door changes. */
+    public static final ResourceLocation DOOR_CHANGES = value("door_changes");
+    /** How well the good door is seen. */
+    public static final ResourceLocation DOOR_HINT = value("door_hint");
+    /** Chance that an ender pearl does not take an enemy out. */
+    public static final ResourceLocation PEARL_FAILURE = value("pearl_failure");
+
+    // Mist
+    /** How far the enemies see. */
+    public static final ResourceLocation SIGHT = value("sight");
+    /** How many monsters each enemy believes to see. */
+    public static final ResourceLocation FAKE_MONSTERS = value("fake_monsters");
+
+    // Prison
+    /** How long it holds, in seconds, in the end. Runes change it through its time: only its limit is used. */
+    public static final ResourceLocation PRISON_SECONDS = value("prison_seconds");
+    public static final ResourceLocation PRISON_TIME = value("prison_time");
+    /** What the prisoners do to others. */
+    public static final ResourceLocation PRISONER_DAMAGE = value("prisoner_damage");
+    /** What the prisoners get when they heal. */
+    public static final ResourceLocation PRISONER_HEALING = value("prisoner_healing");
+
     private RuneValues() {
     }
 

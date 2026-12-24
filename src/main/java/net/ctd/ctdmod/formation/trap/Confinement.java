@@ -1,0 +1,70 @@
+package net.ctd.ctdmod.formation.trap;
+
+import java.util.Optional;
+
+import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationCenter;
+import net.ctd.ctdmod.formation.FormationShape;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * The invisible walls around a prisoner of a {@link PrisonEffect}. Only this entity collides with them, on the server
+ * and for a player on their own client too, so that they feel like real ones.
+ */
+public record Confinement(BlockPos core, int radius) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, Confinement> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, Confinement::core,
+            ByteBufCodecs.VAR_INT, Confinement::radius,
+            Confinement::new);
+
+    /** The walls are this much inside the zone, for who touches them to still be in it. */
+    private static final double MARGIN = 0.01;
+
+    /** The walls that hold an entity or one of its riders. */
+    public static Optional<Confinement> around(Entity entity) {
+        Optional<Confinement> own = entity.getExistingData(CTDAttachments.CONFINEMENT);
+        if (own.isPresent() || !entity.isVehicle()) {
+            return own;
+        }
+        return ridersOf(entity);
+    }
+
+    private static Optional<Confinement> ridersOf(Entity vehicle) {
+        for (Entity rider : vehicle.getIndirectPassengers()) {
+            Optional<Confinement> confinement = rider.getExistingData(CTDAttachments.CONFINEMENT);
+            if (confinement.isPresent()) {
+                return confinement;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The running formation that holds an entity, on the server. */
+    static Optional<ActiveFormation> holding(Entity entity) {
+        return entity.getExistingData(CTDAttachments.CONFINEMENT)
+                .flatMap(confinement -> FormationCenter.runnerAt(entity.level(), confinement.core()))
+                .filter(formation -> formation.isActive() && formation.formation().effect() instanceof PrisonEffect)
+                .map(ActiveFormation.class::cast);
+    }
+
+    /**
+     * What an entity collides with. The walls stop its position and not its sides, so that it never starts inside
+     * them.
+     */
+    public VoxelShape wallsFor(Entity entity) {
+        double half = entity.getBbWidth() / 2;
+        AABB zone = new FormationShape(core, radius).bounds();
+        AABB room = new AABB(zone.minX - half + MARGIN, zone.minY, zone.minZ - half + MARGIN,
+                zone.maxX + half - MARGIN, zone.maxY + entity.getBbHeight() - MARGIN, zone.maxZ + half - MARGIN);
+        return Shapes.join(Shapes.INFINITY, Shapes.create(room), BooleanOp.ONLY_FIRST);
+    }
+}

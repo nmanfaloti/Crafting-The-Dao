@@ -38,6 +38,13 @@ public final class RuneEffectTypes {
         DR.register("burst", () -> BurstEffect.CODEC);
         DR.register("regenerate", () -> RegenerateEffect.CODEC);
         DR.register("heal_on_kill", () -> HealOnKillEffect.CODEC);
+        DR.register("grow_illusion", () -> GrowIllusionEffect.CODEC);
+        DR.register("hide_friends", () -> HideFriendsEffect.CODEC);
+        DR.register("add_value", () -> AddValueEffect.CODEC);
+        DR.register("hurt_returned", () -> HurtReturnedEffect.CODEC);
+        DR.register("burn_destroyer", () -> BurnDestroyerEffect.CODEC);
+        DR.register("highlight_enemies", () -> HighlightEnemiesEffect.CODEC);
+        DR.register("hurt_prisoners", () -> HurtPrisonersEffect.CODEC);
     }
 
     private RuneEffectTypes() {

@@ -37,7 +37,8 @@ public final class FormationFriends {
         return entity instanceof Player player && player.isAlive() && isStranger(formation, player);
     }
 
-    private static boolean isStranger(ActiveFormation formation, Player player) {
+    /** Whether it is a player the formation does not know, even dead. */
+    public static boolean isStranger(ActiveFormation formation, Player player) {
         return !player.isCreative() && !player.isSpectator() && !isFriend(formation, player);
     }
 

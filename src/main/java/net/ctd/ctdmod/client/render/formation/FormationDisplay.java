@@ -28,6 +28,7 @@ final class FormationDisplay {
         runes.draw();
         SwordLayer.draw(painter, animation.swords(), animation.radius(), center.getBlockPos(), center.getLevel(),
                 runes.mixedColor(), animation.circle(partialTick));
+        DoorLayer.draw(painter, center, animation.radius(), animation.circle(partialTick));
         WarningLayer.draw(painter, animation.warnings(), center.getBlockPos());
         if (animation.look().dome()) {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -43,7 +44,7 @@ final class FormationDisplay {
         boolean hasDome = animation.look().dome();
         float circle = FormationCircles.of(animation.look()).reach(radius);
         float reach = hasDome ? Math.max(circle, dome.reach()) : circle;
-        float height = hasDome ? dome.height() : CirclePainter.LIGHT_HEIGHT;
+        float height = hasDome ? dome.height() : FormationCircles.of(animation.look()).height();
         if (animation.swords().count() > 0) {
             height = Math.max(height, SwordOrbit.TOP);
         }

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Stream;
 
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.resources.ResourceKey;
@@ -39,6 +40,13 @@ public final class FormationManager {
     public static Collection<ActiveFormation> in(Level level) {
         FormationIndex formations = ACTIVE.get(level.dimension());
         return formations == null ? Set.of() : formations.all();
+    }
+
+    /** The running formations of a kind that belong to the same player as another one, in any dimension. */
+    public static Stream<ActiveFormation> sameOwner(ActiveFormation formation, Formation kind) {
+        return ACTIVE.values().stream().flatMap(formations -> formations.all().stream())
+                .filter(other -> other != formation && other.formation() == kind && other.owner() != null
+                        && other.owner().equals(formation.owner()));
     }
 
     /** The running formations whose dome may be met on the way, without looking at those far from it. */

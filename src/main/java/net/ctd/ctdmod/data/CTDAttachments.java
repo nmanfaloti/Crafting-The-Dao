@@ -7,6 +7,9 @@ import net.ctd.ctdmod.formation.GuestMemory;
 import net.ctd.ctdmod.formation.effect.AlertMemory;
 import net.ctd.ctdmod.formation.effect.Rebirth;
 import net.ctd.ctdmod.formation.effect.Serenity;
+import net.ctd.ctdmod.formation.trap.Confinement;
+import net.ctd.ctdmod.formation.trap.LabyrinthStay;
+import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -66,6 +69,17 @@ public final class CTDAttachments {
                 .serialize(Rebirth.CODEC)
                 .copyOnDeath()
                 .build());
+
+    /** Murs qui retiennent un prisonnier de la Prison des Cinq Éléments ; seul le prisonnier les connaît. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Confinement>> CONFINEMENT =
+        DR.register("confinement", () ->
+            AttachmentType.builder(() -> new Confinement(BlockPos.ZERO, 0))
+                .sync((holder, to) -> holder == to, Confinement.STREAM_CODEC)
+                .build());
+
+    /** Séjour d'un ennemi dans un Labyrinthe des Huit Trigrammes ; oublié à la sortie et à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LabyrinthStay>> LABYRINTH_STAY =
+        DR.register("labyrinth_stay", () -> AttachmentType.builder(() -> LabyrinthStay.NONE).build());
 
     /**
      * Royaume (1..14) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.
