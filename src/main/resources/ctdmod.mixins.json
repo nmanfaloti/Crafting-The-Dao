@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": ["BaseContainerAccessor", "ChunkMapAccessor", "ServerLevelMixin", "ShulkerBulletAccessor",
     "TrackedEntityAccessor"],
-  "client": ["LivingEntityRendererMixin", "PlayerModelMixin"],
+  "client": ["EntityMixin", "LivingEntityRendererMixin", "MinecraftMixin", "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

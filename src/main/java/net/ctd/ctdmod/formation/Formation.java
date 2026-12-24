@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.formation.rune.RuneSupport;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -17,14 +18,17 @@ import net.minecraft.resources.ResourceLocation;
  * {
  *   "effect": { "type": "ctdmod:qi_gathering", ... },   // see FormationEffect
  *   "max_radius": { "novice": 3, "intermediate": 5, "advanced": 8, "grandmaster": 12 },
- *   "look": { "circle": "ctdmod:qi_gathering" }         // optional, see FormationLook
+ *   "look": { "circle": "ctdmod:qi_gathering" },        // optional, see FormationLook
+ *   "runes": { ... }                                    // optional, see RuneSupport
  * }
  * }</pre>
  * A plan item names the formation; its translation key is {@code formation.<namespace>.<name>}.
  *
  * @param maxRadius for each level of the owner, the largest distance from the core to the flags
+ * @param runes     what the runes added to it do
  */
-public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius, FormationLook look) {
+public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius, FormationLook look,
+        RuneSupport runes) {
     /** Keeps the search for the flags short, whatever a datapack asks for. */
     private static final int RADIUS_LIMIT = 32;
 
@@ -32,7 +36,8 @@ public record Formation(FormationEffect effect, Map<FormationLevel, Integer> max
             FormationEffect.CODEC.fieldOf("effect").forGetter(Formation::effect),
             FormationLevel.perLevelCodec(Codec.intRange(1, RADIUS_LIMIT)).fieldOf("max_radius")
                     .forGetter(Formation::maxRadius),
-            FormationLook.CODEC.optionalFieldOf("look", FormationLook.DEFAULT).forGetter(Formation::look)
+            FormationLook.CODEC.optionalFieldOf("look", FormationLook.DEFAULT).forGetter(Formation::look),
+            RuneSupport.CODEC.optionalFieldOf("runes", RuneSupport.NONE).forGetter(Formation::runes)
     ).apply(instance, Formation::new));
 
     public int maxRadius(FormationLevel level) {

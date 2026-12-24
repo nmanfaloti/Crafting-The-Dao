@@ -9,6 +9,8 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.formation.effect.FormationTicker;
+import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.Util;
@@ -64,6 +66,11 @@ public final class FormationRunner implements ActiveFormation {
     private Formation formation;
     private long lastUse = Long.MIN_VALUE;
     private CompoundTag effectData = new CompoundTag();
+    private final ActiveRunes runes = new ActiveRunes();
+    /** Energy to take at the next tick, when the runes make it use a part of a tick more. */
+    private float energyDue;
+    /** What the running formation does by itself. */
+    private FormationTicker ticker = FormationTicker.NONE;
 
     public FormationRunner(BlockEntity center, FormationHost host, FormationSupport support) {
         this.center = center;
@@ -109,7 +116,13 @@ public final class FormationRunner implements ActiveFormation {
         return false;
     }
 
-    /** Name of the owner, or an empty text if unknown. */
+    @Nullable
+    @Override
+    public UUID owner() {
+        return owner;
+    }
+
+    @Override
     public String ownerName() {
         return ownerName;
     }
@@ -119,15 +132,15 @@ public final class FormationRunner implements ActiveFormation {
         return ownerLevel;
     }
 
-    /** The owner if they are online, in any dimension. */
-    @Nullable
-    private ServerPlayer onlineOwner() {
-        return owner == null ? null : ((ServerLevel) level()).getServer().getPlayerList().getPlayer(owner);
+    @Override
+    public Optional<ServerPlayer> onlineOwner() {
+        return owner == null ? Optional.empty()
+                : Optional.ofNullable(((ServerLevel) level()).getServer().getPlayerList().getPlayer(owner));
     }
 
     /** Updates what is known of the owner, if they are online. */
     private void refreshOwner() {
-        ServerPlayer player = onlineOwner();
+        ServerPlayer player = onlineOwner().orElse(null);
         if (player == null) {
             return;
         }
@@ -218,6 +231,8 @@ public final class FormationRunner implements ActiveFormation {
         FormationManager.add(level(), this);
         showActive(true);
         lightCorners();
+        refreshRunes(formation);
+        ticker = formation.effect().start(this);
         playSound(SoundEvents.BEACON_ACTIVATE);
         return Component.translatable("message.ctdmod.formation.started", displayName(), shape.side(), shape.side(),
                 host.duration());
@@ -230,8 +245,10 @@ public final class FormationRunner implements ActiveFormation {
         }
         FormationManager.remove(level(), this);
         putOutCorners();
+        runes.stop(level(), shape);
         shape = null;
         formation = null;
+        ticker = FormationTicker.NONE;
         showActive(false);
         playSound(SoundEvents.BEACON_DEACTIVATE);
     }
@@ -245,7 +262,7 @@ public final class FormationRunner implements ActiveFormation {
             return;
         }
         // Without a formation, its datapack was removed since the last save
-        if (formation == null || !host.useEnergy(1) || check && !canGoOn()) {
+        if (formation == null || !useNormalEnergy() || check && !canGoOn()) {
             deactivate();
             return;
         }
@@ -254,7 +271,32 @@ public final class FormationRunner implements ActiveFormation {
                 center.setChanged(); // Saves the energy left. Otherwise the game would save the chunk for nothing
             }
             lightCorners(); // Another formation sharing a corner may have put it out
+            refreshRunes(formation);
+            runes.tick(this, (ServerLevel) level());
         }
+        ticker.tick((ServerLevel) level()); // Last, as it may stop the formation
+    }
+
+    /** Takes the energy of a tick, which depends on the runes. */
+    private boolean useNormalEnergy() {
+        energyDue += runes.energyRate();
+        int ticks = (int) energyDue;
+        energyDue -= ticks;
+        return host.useEnergy(ticks);
+    }
+
+    /** Follows the runes on the client, which finds them in the world by itself. */
+    public void clientTick() {
+        Formation running = isActive() ? plannedFormation() : null;
+        if (running == null) {
+            runes.clear();
+        } else if (level().getGameTime() % CHECK_INTERVAL == 0) {
+            refreshRunes(running);
+        }
+    }
+
+    private void refreshRunes(Formation running) {
+        runes.refresh(level(), shape, running.runes(), powerLevel());
     }
 
     private boolean canGoOn() {
@@ -344,7 +386,7 @@ public final class FormationRunner implements ActiveFormation {
         return effectData;
     }
 
-    /** Lets the effect keep something with the formation. */
+    @Override
     public void setEffectData(CompoundTag data) {
         effectData = data;
         sync();
@@ -353,6 +395,11 @@ public final class FormationRunner implements ActiveFormation {
     @Override
     public float efficiency() {
         return MentalLink.efficiency(level(), pos(), owner, ownerLevel);
+    }
+
+    @Override
+    public ActiveRunes runes() {
+        return runes;
     }
 
     /** Gives XP to the owner, at most once per meditation gain however many players use the formation. */
@@ -367,10 +414,7 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void teachOwner(int xp) {
-        ServerPlayer player = onlineOwner();
-        if (player != null) {
-            FormationProgress.addXp(player, xp);
-        }
+        onlineOwner().ifPresent(player -> FormationProgress.addXp(player, xp));
     }
 
     @Override
@@ -411,6 +455,7 @@ public final class FormationRunner implements ActiveFormation {
         formation = plannedFormation();
         if (formation != null) {
             FormationManager.add(level(), this);
+            ticker = formation.effect().start(this);
         }
     }
 
@@ -425,6 +470,7 @@ public final class FormationRunner implements ActiveFormation {
     public void onBroken() {
         if (shape != null) {
             putOutCorners();
+            runes.stop(level(), shape);
         }
     }
 

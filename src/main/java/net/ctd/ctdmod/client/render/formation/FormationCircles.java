@@ -13,7 +13,10 @@ final class FormationCircles {
             FormationLook.DEFAULT.circle(), DEFAULT,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "celestial_shield"), new CelestialShieldCircle(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "storage"), new StorageCircle(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "teleportation"), new TeleportationCircle());
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "teleportation"), new TeleportationCircle(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ten_thousand_swords"), new SwordCircle(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "gravity_domain"), new GravityCircle(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "celestial_eye"), new EyeCircle());
 
     private FormationCircles() {}
 

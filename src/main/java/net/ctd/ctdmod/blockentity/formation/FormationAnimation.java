@@ -18,6 +18,8 @@ public final class FormationAnimation {
     private final Transition circle = new Transition(CIRCLE_TICKS);
     private final Transition dome = new Transition(DOME_TICKS);
     private final Transition ready = new Transition(CIRCLE_TICKS);
+    private final RuneSetAnimation runes = new RuneSetAnimation();
+    private final SwordAnimation swords = new SwordAnimation();
     private int hitAge = HIT_TICKS;
     private int shatterAge = SHATTER_TICKS;
     // Of the last formation that ran, still needed while it closes
@@ -36,6 +38,8 @@ public final class FormationAnimation {
         circle.tick(active || !dome.isOff() || shatterAge < SHATTER_TICKS);
         dome.tick(active && look.dome() && circle.isOn());
         ready.tick(runner.isReady());
+        runes.tick(runner.runes(), active && circle.isOn());
+        swords.tick(runner);
     }
 
     /** Handles a block event of the centre. Returns whether it was for the animation. */
@@ -74,6 +78,16 @@ public final class FormationAnimation {
     /** Whether the effect has all it needs, from 0 to 1. */
     public float ready(float partialTick) {
         return ready.get(partialTick);
+    }
+
+    /** What the added runes show. */
+    public RuneSetAnimation runes() {
+        return runes;
+    }
+
+    /** The swords turning over it, for the formations that have some. */
+    public SwordAnimation swords() {
+        return swords;
     }
 
     /** How high the dome is, from 0 to 1. */

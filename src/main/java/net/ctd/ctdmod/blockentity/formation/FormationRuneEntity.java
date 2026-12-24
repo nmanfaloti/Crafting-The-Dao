@@ -4,9 +4,10 @@ import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Lets a corner rune be animated. Holds no game data. */
+/** Lets a rune on the edge of a formation be animated. Holds no game data. */
 public class FormationRuneEntity extends BlockEntity implements AnimatedRune {
     private static final int DRAWING_TICKS = 10;
     /** Covers the time until the next call, whichever entity ticks first. */
@@ -16,7 +17,11 @@ public class FormationRuneEntity extends BlockEntity implements AnimatedRune {
     private int heldTicks;
 
     public FormationRuneEntity(BlockPos pos, BlockState state) {
-        super(CTDBlockEntities.FORMATION_RUNE.get(), pos, state);
+        this(CTDBlockEntities.FORMATION_RUNE.get(), pos, state);
+    }
+
+    protected FormationRuneEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @Override

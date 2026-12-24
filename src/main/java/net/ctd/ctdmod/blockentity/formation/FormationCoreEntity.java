@@ -190,7 +190,8 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     /** How long the formation can run with the fuel inside, rounded up. */
     private int minutesLeft() {
         ItemStack fuel = inventory.fuel();
-        return minutesOf(burnTime + fuel.getCount() * FormationFuel.durationOf(fuel));
+        int ticks = burnTime + fuel.getCount() * FormationFuel.durationOf(fuel);
+        return minutesOf((int) (ticks / runner.runes().energyRate()));
     }
 
     private static int minutesOf(int ticks) {
@@ -225,10 +226,12 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
 
     public void clientTick() {
         activation.tick(getBlockState().getValue(CTDMultiBlockControllerBlock.ACTIVE));
+        runner.clientTick();
         formationAnimation.tick(runner);
     }
 
     /** The great circle and the dome. */
+    @Override
     public FormationAnimation formationAnimation() {
         return formationAnimation;
     }

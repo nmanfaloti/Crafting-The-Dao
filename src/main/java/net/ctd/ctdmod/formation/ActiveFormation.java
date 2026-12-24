@@ -1,7 +1,11 @@
 package net.ctd.ctdmod.formation;
 
-import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
+import java.util.UUID;
+
+import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -28,11 +32,27 @@ public interface ActiveFormation {
     /** Grade of the fuel it is using, or empty if it needs none. */
     Optional<ItemGrade> fuelGrade();
 
+    /** Who controls it, or {@code null} if it was never set. */
+    @Nullable
+    UUID owner();
+
+    /** Name of the owner, or an empty text if unknown. */
+    String ownerName();
+
+    /** The owner if they are online, in any dimension. Only on the server. */
+    Optional<ServerPlayer> onlineOwner();
+
     /** What its effect saved with the formation, kept while it is off. Do not change it. Also known on the client. */
     CompoundTag effectData();
 
+    /** Replaces what its effect saved. */
+    void setEffectData(CompoundTag data);
+
     /** Share of its power the formation has now, see {@link MentalLink}. */
     float efficiency();
+
+    /** The runes added to it, and what they change. */
+    ActiveRunes runes();
 
     /** To call when the formation helped a player: its owner learns from it. */
     void onUsed();

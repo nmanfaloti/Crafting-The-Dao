@@ -30,6 +30,11 @@ final class FormationVertices {
         return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/" + name + ".png");
     }
 
+    /** Full path of a texture of the formations, also of another mod. */
+    static ResourceLocation formationTexture(ResourceLocation name) {
+        return name.withPath(path -> "textures/entity/formation/" + path + ".png");
+    }
+
     /** The normal always points up, so that only {@code shade} darkens the texture. */
     static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             float shade, int light) {
@@ -38,11 +43,16 @@ final class FormationVertices {
 
     static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             float shade, float alpha, int light) {
+        add(buffer, pose, x, y, z, u, v, FastColor.ARGB32.colorFromFloat(alpha, shade, shade, shade), light);
+    }
+
+    /** @param color what multiplies the texture, with its alpha */
+    static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
+            int color, int light) {
         Vector3f place = pose.pose().transformPosition(x, y, z, new Vector3f());
         Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
         // All at once: the game has a much faster way for it
-        buffer.addVertex(place.x, place.y, place.z, FastColor.ARGB32.colorFromFloat(alpha, shade, shade, shade), u, v,
-                OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
+        buffer.addVertex(place.x, place.y, place.z, color, u, v, OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
     }
 
     /**

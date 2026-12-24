@@ -19,6 +19,7 @@ import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
+import net.ctd.ctdmod.block.formation.ElementalRuneBlock;
 import net.ctd.ctdmod.block.formation.FormationCenterRuneBlock;
 import net.ctd.ctdmod.block.formation.FormationCoreBlock;
 import net.ctd.ctdmod.block.formation.FormationFlagBlock;
@@ -94,6 +95,9 @@ public class CTDBlocks {
 
     public static final DeferredBlock<FormationCenterRuneBlock> FORMATION_CENTER_RUNE =
             DR.registerBlock("formation_center_rune", FormationCenterRuneBlock::new, runeProperties());
+
+    public static final DeferredBlock<ElementalRuneBlock> ELEMENTAL_RUNE =
+            DR.registerBlock("elemental_rune", ElementalRuneBlock::new, runeProperties());
 
     // -------------------------------------------------------------------------
     // BLOCKS ENTITY TEST

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation;
 
 import java.util.Optional;
 
+import net.ctd.ctdmod.blockentity.formation.FormationAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -9,6 +10,9 @@ import net.minecraft.world.level.Level;
 public interface FormationCenter {
     /** The formation of this centre. */
     FormationRunner runner();
+
+    /** What the client shows of it. */
+    FormationAnimation formationAnimation();
 
     /** The formation, running or not, whose centre is at a position. Loads its chunk if needed. */
     static Optional<FormationRunner> runnerAt(Level level, BlockPos pos) {

@@ -3,10 +3,15 @@ package net.ctd.ctdmod.formation.effect;
 import java.util.Comparator;
 import java.util.Optional;
 
+import javax.annotation.Nullable;
+
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.DomeShape;
 import net.ctd.ctdmod.formation.FormationManager;
+import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.BurnShooterEffect;
+import net.ctd.ctdmod.formation.rune.effect.ReturnToShooterEffect;
 import net.ctd.ctdmod.mixin.ShulkerBulletAccessor;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +22,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
@@ -38,7 +45,7 @@ public final class ShieldProjectileHandler {
     private static final String TAG_PAID = CTDMod.MODID + ":repelled_by_shield";
 
     /** Share of its speed a projectile keeps. */
-    private static final double KEPT_SPEED = 0.5;
+    private static final float KEPT_SPEED = 0.5f;
     /** Slowest speed away from the dome, in blocks per tick, so that nothing comes to rest on it. */
     private static final double MIN_SPEED_AWAY = 0.25;
     /** Spread of the bounces, as for the shot of a bow. It makes what falls straight on the top roll off. */
@@ -113,18 +120,55 @@ public final class ShieldProjectileHandler {
     }
 
     private static void repel(Projectile projectile, Contact contact) {
+        ActiveFormation shield = contact.shield();
         Vec3 normal = contact.normal();
         Vec3 speed = projectile.getDeltaMovement();
-        // Mirrored by the dome, then slowed down
-        Vec3 away = speed.subtract(normal.scale(2 * speed.dot(normal))).scale(KEPT_SPEED);
+        LivingEntity enemy = enemyShooter(projectile, shield);
+        Vec3 wayBack = wayBack(enemy, contact);
+        // Mirrored by the dome or sent back, then slowed down
+        Vec3 direction = wayBack != null ? wayBack.scale(speed.length())
+                : speed.subtract(normal.scale(2 * speed.dot(normal)));
+        Vec3 away = direction.scale(
+                shield.runes().change(RuneValues.PROJECTILE_SPEED, KEPT_SPEED, shield.efficiency()));
         away = away.add(normal.scale(Math.max(0, MIN_SPEED_AWAY - away.dot(normal))));
         projectile.setPos(contact.position().add(normal.scale(GAP)));
-        projectile.shoot(away.x, away.y, away.z, (float) away.length(), SPREAD);
+        projectile.shoot(away.x, away.y, away.z, (float) away.length(), wayBack != null ? 0 : SPREAD);
         if (projectile instanceof ShulkerBullet bullet) {
             loseTarget((ShulkerBulletAccessor) bullet);
         }
         showBounce((ServerLevel) projectile.level(), contact.position());
-        useEnergy(projectile, contact.shield());
+        if (enemy != null) {
+            burn(enemy, contact);
+        }
+        useEnergy(projectile, shield);
+    }
+
+    /** Who shot the projectile, unless they are unknown, gone or in control of the shield. */
+    @Nullable
+    private static LivingEntity enemyShooter(Projectile projectile, ActiveFormation shield) {
+        return projectile.getOwner() instanceof LivingEntity shooter && shooter.isAlive()
+                && shooter.level() == projectile.level()
+                && !(shooter instanceof Player player && shield.canBeUsedBy(player)) ? shooter : null;
+    }
+
+    /** Direction from the dome to the shooter, or {@code null} if the projectile is not sent back to them. */
+    @Nullable
+    private static Vec3 wayBack(@Nullable LivingEntity shooter, Contact contact) {
+        if (shooter == null || contact.shield().runes().effects(ReturnToShooterEffect.class).findAny().isEmpty()) {
+            return null;
+        }
+        Vec3 way = shooter.getEyePosition().subtract(contact.position()).normalize();
+        return way.dot(contact.normal()) > 0 ? way : null; // Not through the dome
+    }
+
+    private static void burn(LivingEntity shooter, Contact contact) {
+        if (shooter instanceof Player && !shooter.getServer().isPvpAllowed()) {
+            return;
+        }
+        contact.shield().runes().effects(BurnShooterEffect.class)
+                .filter(applied -> shooter.position().closerThan(contact.position(), applied.effect().range()))
+                .forEach(applied -> shooter.igniteForSeconds(
+                        applied.effect().seconds() * applied.strength() * contact.shield().efficiency()));
     }
 
     /** Otherwise the bullet would come back again and again. */
@@ -145,7 +189,7 @@ public final class ShieldProjectileHandler {
         CompoundTag data = projectile.getPersistentData();
         if (!data.getBoolean(TAG_PAID)) {
             data.putBoolean(TAG_PAID, true);
-            shield.useEnergy(((CelestialShieldEffect) shield.formation().effect()).energyPerProjectile());
+            shield.useEnergy(((CelestialShieldEffect) shield.formation().effect()).projectileCostOf(shield));
         }
     }
 }

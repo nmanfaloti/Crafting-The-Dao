@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
  * ({@code "effect": { "type": "ctdmod:qi_gathering", ... }}).
  * <p>
  * The effect is applied by its own event handler, which finds the running formations with
- * {@link net.ctd.ctdmod.formation.FormationManager}.
+ * {@link net.ctd.ctdmod.formation.FormationManager}, or by a {@link FormationTicker} if it acts all the time.
  */
 public interface FormationEffect {
     Codec<FormationEffect> CODEC = CTDRegistries.FORMATION_EFFECT_TYPES.byNameCodec()
@@ -22,6 +22,11 @@ public interface FormationEffect {
 
     /** The codec registered for this kind of effect. */
     MapCodec<? extends FormationEffect> codec();
+
+    /** Called on the server when a formation starts or is loaded: what it then does at each tick. */
+    default FormationTicker start(ActiveFormation formation) {
+        return FormationTicker.NONE;
+    }
 
     /**
      * Called when a player right-clicks the centre of a running formation, on both sides; only act on the server.

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation;
 
 import java.util.Optional;
 
+import net.ctd.ctdmod.formation.rune.RuneInsight;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ public final class FormationInsight {
             int side = runner.shape().side();
             tooltip.status(Component.translatable(KEY + "active", runner.displayName(), side, side));
             runner.addEffectInsight(tooltip);
+            RuneInsight.addFormation(runner.runes(), context.level(), tooltip);
         } else {
             addStopped(runner, tooltip, context);
         }

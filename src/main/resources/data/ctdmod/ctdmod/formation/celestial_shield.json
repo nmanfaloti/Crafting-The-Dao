@@ -32,5 +32,83 @@
     "circle": "ctdmod:celestial_shield",
     "dome": true,
     "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:absorption": {
+        "max": 0.95
+      },
+      "ctdmod:projectile_speed": {
+        "max": 1.0
+      },
+      "ctdmod:break_chance": {
+        "min": 0.2
+      },
+      "ctdmod:projectile_cost": {
+        "min": 0.2
+      },
+      "ctdmod:explosion_damage": {
+        "min": 0.2
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:break_chance",
+          "amount": -0.5
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:projectile_cost",
+          "amount": -0.4
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:burn_shooter",
+          "seconds": 4.0,
+          "range": 32
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:absorption",
+          "amount": 0.1
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:explosion_damage",
+          "amount": -0.3
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:return_to_shooter"
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:projectile_speed",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:heal",
+          "health": 1.0,
+          "seconds": 4
+        }
+      ]
+    }
   }
 }

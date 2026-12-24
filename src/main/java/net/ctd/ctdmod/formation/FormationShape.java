@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -18,6 +20,9 @@ public record FormationShape(BlockPos core, int radius) {
     private static final int BLOCKS_BELOW = 1;
     /** The zone goes up to this many blocks over the core. */
     private static final int BLOCKS_ABOVE = 4;
+
+    /** How many runes can be added to a formation, see {@link #runeSlots()}. */
+    public static final int RUNE_SLOTS = 4;
 
     /** The largest square of corners around the core, up to {@code maxRadius}. */
     public static Optional<FormationShape> find(Level level, BlockPos core, int maxRadius,
@@ -44,6 +49,32 @@ public record FormationShape(BlockPos core, int radius) {
                 core.offset(-radius, 0, radius),
                 core.offset(radius, 0, -radius),
                 core.offset(radius, 0, radius));
+    }
+
+    /** The middles of the sides, where runes can be added: north, east, south and west. */
+    public List<BlockPos> runeSlots() {
+        return List.of(core.north(radius), core.east(radius), core.south(radius), core.west(radius));
+    }
+
+    /** A block of the zone. */
+    public BlockPos randomPosition(RandomSource random) {
+        return core.offset(random.nextInt(side()) - radius, random.nextInt(height()) - BLOCKS_BELOW,
+                random.nextInt(side()) - radius);
+    }
+
+    /** Blocks in the zone. */
+    public int volume() {
+        return side() * side() * height();
+    }
+
+    private static int height() {
+        return BLOCKS_BELOW + 1 + BLOCKS_ABOVE;
+    }
+
+    /** The box of the zone, see {@link #contains}. */
+    public AABB bounds() {
+        return new AABB(core).inflate(radius, 0, radius).expandTowards(0, BLOCKS_ABOVE, 0)
+                .expandTowards(0, -BLOCKS_BELOW, 0);
     }
 
     public boolean contains(Vec3 position) {

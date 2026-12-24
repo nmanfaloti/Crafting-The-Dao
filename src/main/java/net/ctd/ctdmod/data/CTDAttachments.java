@@ -3,6 +3,8 @@ package net.ctd.ctdmod.data;
 import com.mojang.serialization.Codec;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.FormationData;
+import net.ctd.ctdmod.formation.GuestMemory;
+import net.ctd.ctdmod.formation.effect.AlertMemory;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -42,6 +44,14 @@ public final class CTDAttachments {
                 .serialize(FormationData.CODEC)
                 .copyOnDeath()
                 .build());
+
+    /** Jades d'invité vus récemment sur un joueur ; oubliés à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GuestMemory>> GUEST_MEMORY =
+        DR.register("guest_memory", () -> AttachmentType.builder(GuestMemory::new).build());
+
+    /** Intrus déjà signalés à un joueur par ses formations d'Œil Céleste ; oubliés à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<AlertMemory>> EYE_ALERTS =
+        DR.register("eye_alerts", () -> AttachmentType.builder(AlertMemory::new).build());
 
     /**
      * Royaume (1..14) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.

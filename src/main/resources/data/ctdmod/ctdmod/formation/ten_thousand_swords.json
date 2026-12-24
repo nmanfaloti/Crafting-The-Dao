@@ -1,0 +1,79 @@
+{
+  "effect": {
+    "type": "ctdmod:sword_array",
+    "powers": {
+      "novice": {
+        "swords": 3,
+        "damage": 3.0
+      },
+      "intermediate": {
+        "swords": 6,
+        "damage": 4.0
+      },
+      "advanced": {
+        "swords": 12,
+        "damage": 6.0
+      },
+      "grandmaster": {
+        "swords": 24,
+        "damage": 8.0
+      }
+    },
+    "energy_per_strike": 20
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:ten_thousand_swords",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:drain",
+          "share": 0.1
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:ignite",
+          "seconds": 3.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:repel",
+          "blocks": 2.0
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:strike_damage",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:slow",
+          "share": 0.3,
+          "seconds": 2.0
+        }
+      ]
+    }
+  }
+}

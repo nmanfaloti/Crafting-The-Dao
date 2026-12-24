@@ -1,0 +1,41 @@
+package net.ctd.ctdmod.formation.rune.effect;
+
+import com.mojang.serialization.MapCodec;
+
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The kinds of rune effects of the mod. */
+public final class RuneEffectTypes {
+    public static final DeferredRegister<MapCodec<? extends RuneEffect>> DR =
+            DeferredRegister.create(CTDRegistries.RUNE_EFFECT_TYPE_KEY, CTDMod.MODID);
+
+    static {
+        DR.register("change_value", () -> ChangeValueEffect.CODEC);
+        DR.register("heal", () -> HealEffect.CODEC);
+        DR.register("grow_plants", () -> GrowPlantsEffect.CODEC);
+        DR.register("burn_shooter", () -> BurnShooterEffect.CODEC);
+        DR.register("return_to_shooter", () -> ReturnToShooterEffect.CODEC);
+        DR.register("ignite", () -> IgniteEffect.CODEC);
+        DR.register("slow", () -> SlowEffect.CODEC);
+        DR.register("repel", () -> RepelEffect.CODEC);
+        DR.register("drain", () -> DrainEffect.CODEC);
+        DR.register("root", () -> RootEffect.CODEC);
+        DR.register("hurt_enemies", () -> HurtEnemiesEffect.CODEC);
+        DR.register("slow_projectiles", () -> SlowProjectilesEffect.CODEC);
+        DR.register("hasten_friends", () -> HastenFriendsEffect.CODEC);
+        DR.register("watch_monsters", () -> WatchMonstersEffect.CODEC);
+        DR.register("highlight_visitors", () -> HighlightVisitorsEffect.CODEC);
+        DR.register("show_held_item", () -> ShowHeldItemEffect.CODEC);
+        DR.register("remember_visits", () -> RememberVisitsEffect.CODEC);
+    }
+
+    private RuneEffectTypes() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        DR.register(modEventBus);
+    }
+}

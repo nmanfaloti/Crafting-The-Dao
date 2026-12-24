@@ -17,5 +17,72 @@
   "look": {
     "circle": "ctdmod:qi_gathering",
     "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:qi_gain": {
+        "max": 6.0
+      },
+      "ctdmod:edge_share": {
+        "min": 0.0,
+        "max": 1.0
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:grow_plants",
+          "speed": 0.25
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.2
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:energy_use",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:edge_share",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.4
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:edge_share",
+          "amount": -0.2
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:heal",
+          "health": 1.0,
+          "seconds": 4,
+          "meditating": true
+        }
+      ]
+    }
   }
 }

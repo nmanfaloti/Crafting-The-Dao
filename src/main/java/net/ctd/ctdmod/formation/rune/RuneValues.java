@@ -1,0 +1,44 @@
+package net.ctd.ctdmod.formation.rune;
+
+import net.ctd.ctdmod.CTDMod;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * Names of the values of a formation that runes can change, see
+ * {@link net.ctd.ctdmod.formation.rune.effect.ChangeValueEffect}. Runes add a share to them, or to
+ * a factor of 1. Their names are translated by {@code rune_value.<namespace>.<name>}.
+ */
+public final class RuneValues {
+    /** Energy used all the time. */
+    public static final ResourceLocation ENERGY_USE = value("energy_use");
+
+    // Qi Gathering
+    /** What the Qi gain is multiplied by in the end. Runes change it through the bonus: only its limit is used. */
+    public static final ResourceLocation QI_GAIN = value("qi_gain");
+    /** What the formation adds to the Qi gain. */
+    public static final ResourceLocation QI_BONUS = value("qi_bonus");
+    /** Share of that left at the edge of the zone. */
+    public static final ResourceLocation EDGE_SHARE = value("edge_share");
+
+    // Celestial Shield
+    public static final ResourceLocation ABSORPTION = value("absorption");
+    public static final ResourceLocation BREAK_CHANCE = value("break_chance");
+    public static final ResourceLocation EXPLOSION_DAMAGE = value("explosion_damage");
+    /** Energy used by each projectile. */
+    public static final ResourceLocation PROJECTILE_COST = value("projectile_cost");
+    /** Share of its speed a projectile keeps. */
+    public static final ResourceLocation PROJECTILE_SPEED = value("projectile_speed");
+
+    // Combat and watch
+    public static final ResourceLocation STRIKE_DAMAGE = value("strike_damage");
+    /** Share of their speed the enemies lose. */
+    public static final ResourceLocation SLOWNESS = value("slowness");
+    public static final ResourceLocation WATCH_RADIUS = value("watch_radius");
+
+    private RuneValues() {
+    }
+
+    private static ResourceLocation value(String name) {
+        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name);
+    }
+}

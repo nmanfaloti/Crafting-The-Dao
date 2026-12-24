@@ -1,0 +1,86 @@
+{
+  "effect": {
+    "type": "ctdmod:gravity_field",
+    "powers": {
+      "novice": {
+        "slowness": 0.2,
+        "jump_weakness": 0.18
+      },
+      "intermediate": {
+        "slowness": 0.35,
+        "jump_weakness": 0.41
+      },
+      "advanced": {
+        "slowness": 0.5,
+        "jump_weakness": 1.0,
+        "grounds": true
+      },
+      "grandmaster": {
+        "slowness": 0.65,
+        "jump_weakness": 1.0,
+        "grounds": true
+      }
+    }
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:gravity_domain",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:slowness": {
+        "max": 0.8
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:root",
+          "seconds": 1.0,
+          "every": 8
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:hurt_enemies",
+          "damage": 1.0,
+          "seconds": 2
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:slowness",
+          "amount": 0.1
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:slow_projectiles",
+          "share": 0.4
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:hasten_friends",
+          "share": 0.15
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,9 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.resources.ResourceKey;
@@ -50,6 +52,32 @@ public final class FormationManager {
         return onTheWay(level, position, position).stream()
                 .filter(formation -> formation.shape().contains(position))
                 .toList();
+    }
+
+    /**
+     * Whether a formation has the most power among those whose zone contains a position, so that zones that overlap do
+     * not add up. Between equals, only the first one counts.
+     *
+     * @param power of a formation at this position, 0 if it does nothing there
+     */
+    public static boolean isStrongestAt(ActiveFormation formation, Vec3 position,
+            ToDoubleFunction<ActiveFormation> power) {
+        return strongestAt(formation.level(), position, power).filter(strongest -> strongest == formation).isPresent();
+    }
+
+    /** The formation with the most power at a position, see {@link #isStrongestAt}. Empty if none has any. */
+    public static Optional<ActiveFormation> strongestAt(Level level, Vec3 position,
+            ToDoubleFunction<ActiveFormation> power) {
+        ActiveFormation strongest = null;
+        double best = 0;
+        for (ActiveFormation formation : at(level, position)) {
+            double here = power.applyAsDouble(formation);
+            if (here > best) {
+                strongest = formation;
+                best = here;
+            }
+        }
+        return Optional.ofNullable(strongest);
     }
 
     @SubscribeEvent

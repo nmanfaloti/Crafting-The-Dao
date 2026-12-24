@@ -8,6 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 /**
@@ -52,6 +54,26 @@ public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPer
 
     /** Share of the damage the formation absorbs now. */
     public float absorptionOf(ActiveFormation formation) {
-        return powerOf(formation).absorption() * formation.efficiency();
+        return formation.runes().change(RuneValues.ABSORPTION, powerOf(formation).absorption(), 1)
+                * formation.efficiency();
+    }
+
+    /** Chance to break after a hit. */
+    float breakChanceOf(ActiveFormation formation) {
+        return powerOf(formation).breakChance() * factorOf(formation, RuneValues.BREAK_CHANCE);
+    }
+
+    /** Energy a projectile uses, in ticks of normal use. */
+    int projectileCostOf(ActiveFormation formation) {
+        return Math.round(energyPerProjectile * factorOf(formation, RuneValues.PROJECTILE_COST));
+    }
+
+    /** What the damage of explosions is multiplied by in the zone. */
+    float explosionFactorOf(ActiveFormation formation) {
+        return factorOf(formation, RuneValues.EXPLOSION_DAMAGE);
+    }
+
+    private static float factorOf(ActiveFormation formation, ResourceLocation value) {
+        return formation.runes().change(value, 1, formation.efficiency());
     }
 }

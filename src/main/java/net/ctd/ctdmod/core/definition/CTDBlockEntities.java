@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.blockentity.formation.ElementalRuneEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationCenterRuneEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationCoreEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationFlagEntity;
@@ -64,6 +65,13 @@ public class CTDBlockEntities {
             "formation_center_rune",
             FormationCenterRuneEntity.class,
             CTDBlocks.FORMATION_CENTER_RUNE
+        );
+
+    public static final DeferredBlockEntityType<ElementalRuneEntity> ELEMENTAL_RUNE =
+        create(
+            "elemental_rune",
+            ElementalRuneEntity.class,
+            CTDBlocks.ELEMENTAL_RUNE
         );
 
     public static void register(IEventBus eventBus) {

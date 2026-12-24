@@ -6,6 +6,9 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.formation.rune.FormationRune;
+import net.ctd.ctdmod.formation.rune.RuneCombination;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.recipe.CompletionEffect;
 import net.minecraft.core.Registry;
@@ -25,7 +28,12 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #ALCHEMY_FLAME}: flames that can heat an alchemy cauldron (datapack JSON in
  * {@code data/<namespace>/ctdmod/alchemy_flame/}, synced);</li>
  * <li>{@link #FORMATION_EFFECT_TYPES}: kinds of formation effects (code);</li>
- * <li>{@link #FORMATION}: formations (datapack JSON in {@code data/<namespace>/ctdmod/formation/}, synced).</li>
+ * <li>{@link #FORMATION}: formations (datapack JSON in {@code data/<namespace>/ctdmod/formation/}, synced);</li>
+ * <li>{@link #RUNE_EFFECT_TYPES}: kinds of effects of the runes added to a formation (code);</li>
+ * <li>{@link #FORMATION_RUNE}: these runes (datapack JSON in {@code data/<namespace>/ctdmod/formation_rune/},
+ * synced);</li>
+ * <li>{@link #RUNE_COMBINATION}: runes that have a name together (datapack JSON in
+ * {@code data/<namespace>/ctdmod/rune_combination/}, synced).</li>
  * </ul>
  */
 public final class CTDRegistries {
@@ -35,6 +43,10 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<MapCodec<? extends FormationEffect>>> FORMATION_EFFECT_TYPE_KEY =
             key("formation_effect_type");
     public static final ResourceKey<Registry<Formation>> FORMATION = key("formation");
+    public static final ResourceKey<Registry<MapCodec<? extends RuneEffect>>> RUNE_EFFECT_TYPE_KEY =
+            key("rune_effect_type");
+    public static final ResourceKey<Registry<FormationRune>> FORMATION_RUNE = key("formation_rune");
+    public static final ResourceKey<Registry<RuneCombination>> RUNE_COMBINATION = key("rune_combination");
 
     public static final Registry<MiniGameType<?>> MINIGAME_TYPES =
             new RegistryBuilder<>(MINIGAME_TYPE_KEY).sync(true).create();
@@ -42,6 +54,8 @@ public final class CTDRegistries {
             new RegistryBuilder<>(COMPLETION_EFFECT_KEY).sync(true).create();
     public static final Registry<MapCodec<? extends FormationEffect>> FORMATION_EFFECT_TYPES =
             new RegistryBuilder<>(FORMATION_EFFECT_TYPE_KEY).create();
+    public static final Registry<MapCodec<? extends RuneEffect>> RUNE_EFFECT_TYPES =
+            new RegistryBuilder<>(RUNE_EFFECT_TYPE_KEY).create();
 
     private CTDRegistries() {
     }
@@ -59,14 +73,17 @@ public final class CTDRegistries {
         event.register(MINIGAME_TYPES);
         event.register(COMPLETION_EFFECTS);
         event.register(FORMATION_EFFECT_TYPES);
+        event.register(RUNE_EFFECT_TYPES);
     }
 
     /**
-     * Both are also sent to clients: the insight tooltip shows the flame under a cauldron, and the
-     * creative tab lists the plans of the formations.
+     * All are also sent to clients: the insight tooltip shows the flame under a cauldron, the
+     * creative tab lists the plans of the formations, and the runes are drawn with their colours.
      */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
         event.dataPackRegistry(FORMATION, Formation.CODEC, Formation.CODEC);
+        event.dataPackRegistry(FORMATION_RUNE, FormationRune.CODEC, FormationRune.CODEC);
+        event.dataPackRegistry(RUNE_COMBINATION, RuneCombination.CODEC, RuneCombination.CODEC);
     }
 }

@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 /**
@@ -24,6 +25,7 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
     /** Width of the picture of a line, with its halo. */
     private static final float LINE_WIDTH = 0.7f;
     private static final int LIGHT_SEGMENTS = 64;
+    private static final int RING_SEGMENTS = 96;
 
     /** One end of a line, which stops at some distance from it. */
     record End(float distance, float turn, float gap) {
@@ -64,6 +66,14 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         // Half a pixel inside its row, to not catch the colour of the next one
         strip(lines, from, to, progress, LINE_WIDTH, 0, 1, (row + 1 / 128f) / LINE_ROWS,
                 (row + 127 / 128f) / LINE_ROWS);
+    }
+
+    /** Draws a round line around the centre, growing clockwise from the east. */
+    void ring(RenderType lines, int row, float distance, float progress) {
+        for (int i = 0; i < RING_SEGMENTS && i < progress * RING_SEGMENTS; i++) {
+            line(lines, row, new End(distance, (float) i / RING_SEGMENTS, 0),
+                    new End(distance, (float) (i + 1) / RING_SEGMENTS, 0), Math.min(1, progress * RING_SEGMENTS - i));
+        }
     }
 
     /** Draws a flat straight strip, showing the given part of its picture. The top of the picture is on the left. */
@@ -166,5 +176,11 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
     /** Adds a point of a shape of light. */
     void point(VertexConsumer buffer, float x, float y, float z, float u, float v, float alpha) {
         FormationVertices.add(buffer, poseStack.last(), x, y, z, u, v, 1, alpha, LightTexture.FULL_BRIGHT);
+    }
+
+    /** Adds a point of a shape of light, in a colour that multiplies its picture. */
+    void point(VertexConsumer buffer, float x, float y, float z, float u, float v, int color, float alpha) {
+        FormationVertices.add(buffer, poseStack.last(), x, y, z, u, v,
+                FastColor.ARGB32.color(FastColor.as8BitChannel(alpha), color), LightTexture.FULL_BRIGHT);
     }
 }

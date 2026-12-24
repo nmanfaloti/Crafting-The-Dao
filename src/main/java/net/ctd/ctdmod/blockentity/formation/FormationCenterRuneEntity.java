@@ -123,6 +123,7 @@ public class FormationCenterRuneEntity extends BlockEntity
 
     @Override
     public void clientTick() {
+        runner.clientTick();
         formationAnimation.tick(runner);
         animation.tick(formationAnimation.isVisible());
         if (formationAnimation.isVisible()) {
@@ -140,6 +141,7 @@ public class FormationCenterRuneEntity extends BlockEntity
     }
 
     /** The great circle and the dome. */
+    @Override
     public FormationAnimation formationAnimation() {
         return formationAnimation;
     }

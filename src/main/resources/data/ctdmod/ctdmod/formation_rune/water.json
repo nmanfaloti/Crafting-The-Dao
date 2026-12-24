@@ -1,0 +1,10 @@
+{
+  "ingredient": "minecraft:lily_pad",
+  "color": "#3C7BFF",
+  "particle": {
+    "type": "minecraft:splash"
+  },
+  "order": 4,
+  "nourishes": "ctdmod:wood",
+  "opposes": "ctdmod:fire"
+}

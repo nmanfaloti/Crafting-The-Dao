@@ -1,5 +1,6 @@
 package net.ctd.ctdmod;
 
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.network.CTDNetwork;
 import net.ctd.ctdmod.insight.InsightSources;
 
@@ -16,6 +17,7 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.effect.FormationEffectTypes;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffectTypes;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
@@ -64,6 +66,7 @@ public class CTDMod {
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
+        CTDMobEffects.DR.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
         CTDBlockEntities.DR.register(modEventBus);
@@ -71,6 +74,7 @@ public class CTDMod {
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
         FormationEffectTypes.register(modEventBus);
+        RuneEffectTypes.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);

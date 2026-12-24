@@ -40,6 +40,21 @@ public final class CelestialShieldHandler {
         }
     }
 
+    /** Only with a rune for it. The strongest shield counts, as for lightning. */
+    @SubscribeEvent
+    public static void onExplosion(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !event.getSource().is(DamageTypeTags.IS_EXPLOSION)) {
+            return;
+        }
+        float factor = 1;
+        for (ActiveFormation formation : FormationManager.at(player.level(), player.position())) {
+            if (formation.formation().effect() instanceof CelestialShieldEffect effect) {
+                factor = Math.min(factor, effect.explosionFactorOf(formation));
+            }
+        }
+        event.setAmount(event.getAmount() * factor);
+    }
+
     private static void onAbsorbed(ActiveFormation formation, ServerPlayer player, float absorbed,
             boolean isTribulation) {
         CelestialShieldEffect effect = (CelestialShieldEffect) formation.formation().effect();
@@ -51,7 +66,7 @@ public final class CelestialShieldHandler {
             float fullQi = player.getData(CTDAttachments.CULTIVATION).maxQi();
             CultivationUtil.modifyQi(player, absorbed * power.qiPerDamage() * fullQi);
         }
-        if (player.getRandom().nextFloat() < power.breakChance()) {
+        if (player.getRandom().nextFloat() < effect.breakChanceOf(formation)) {
             formation.shatter();
             player.displayClientMessage(Component.translatable("message.ctdmod.formation.shield_broken"), true);
         }

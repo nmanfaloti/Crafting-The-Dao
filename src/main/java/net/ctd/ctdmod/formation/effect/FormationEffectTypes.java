@@ -17,6 +17,9 @@ public final class FormationEffectTypes {
         DR.register("celestial_shield", () -> CelestialShieldEffect.CODEC);
         DR.register("storage", () -> StorageEffect.CODEC);
         DR.register("teleportation", () -> TeleportationEffect.CODEC);
+        DR.register("sword_array", () -> SwordArrayEffect.CODEC);
+        DR.register("gravity_field", () -> GravityFieldEffect.CODEC);
+        DR.register("celestial_eye", () -> CelestialEyeEffect.CODEC);
     }
 
     private FormationEffectTypes() {
