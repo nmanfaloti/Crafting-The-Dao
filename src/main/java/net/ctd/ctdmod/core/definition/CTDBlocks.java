@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import com.google.common.base.Preconditions;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.flame.FlameHearthBlock;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
@@ -81,6 +82,15 @@ public class CTDBlocks {
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_BASE = part("Dragon Cauldron Base", "dragon_cauldron_base", MapColor.GOLD, 5.0f, SoundType.METAL);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_WALL = part("Dragon Cauldron Wall", "dragon_cauldron_wall", MapColor.GOLD, 5.0f, SoundType.METAL);
     public static final BlockDefinition<MultiblockPartBlock> DRAGON_CAULDRON_LID = part("Dragon Cauldron Lid", "dragon_cauldron_lid", MapColor.GOLD, 5.0f, SoundType.METAL);
+
+    /** Holds the flame of a player under a cauldron. */
+    public static final BlockDefinition<FlameHearthBlock> FLAME_HEARTH = block(
+            "Flame Hearth",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_hearth"),
+            props -> new FlameHearthBlock(props.noOcclusion().mapColor(MapColor.STONE)
+                    .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.COPPER)),
+            CTDCreativeTabIds.ALCHEMY
+    );
 
     /** Fills the empty places of formed structures; placed by the structures only, so it has no item. */
     public static final DeferredBlock<MultiblockFillerBlock> MULTIBLOCK_FILLER = DR.registerBlock("multiblock_filler",

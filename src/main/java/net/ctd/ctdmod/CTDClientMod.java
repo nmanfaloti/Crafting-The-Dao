@@ -9,6 +9,7 @@ import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
@@ -77,6 +78,7 @@ public class CTDClientMod {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
     }
 
     /**

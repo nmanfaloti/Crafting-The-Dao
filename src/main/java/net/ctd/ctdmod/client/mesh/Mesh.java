@@ -86,14 +86,15 @@ public final class Mesh {
         Matrix3f turn = pose.normal();
         Vector3f p = new Vector3f();
         Vector3f n = new Vector3f();
+        float up = place.determinant3x3() < 0 ? -1 : 1;           // screens draw items with the height reversed
         for (int i = 0; i < vertices.length; i += STRIDE) {
             place.transformPosition(vertices[i], vertices[i + 1], vertices[i + 2], p);
             turn.transform(vertices[i + 5], vertices[i + 6], vertices[i + 7], n).normalize();
             int shaded = color;
             if (likeBlock) {
-                int level = Math.round(255 * blockShade(n));
+                int level = Math.round(255 * blockShade(n, up));
                 shaded = FastColor.ARGB32.multiply(color, FastColor.ARGB32.color(255, level, level, level));
-                n.set(0, 1, 0);                                   // fully lit: the shade is in the colour
+                n.set(0, up, 0);                                  // fully lit: the shade is in the colour
             }
             consumer.addVertex(p.x, p.y, p.z, shaded, vertices[i + 3], vertices[i + 4], overlay, light, n.x, n.y, n.z);
         }
@@ -118,7 +119,7 @@ public final class Mesh {
     }
 
     /** Minecraft's shade of block faces: 1 above, 0.8 north and south, 0.6 east and west, 0.5 below; blended in between. */
-    private static float blockShade(Vector3f normal) {
-        return Math.min(1, normal.x * normal.x * 0.6f + normal.y * normal.y * (3 + normal.y) / 4 + normal.z * normal.z * 0.8f);
+    private static float blockShade(Vector3f normal, float up) {
+        return Math.min(1, normal.x * normal.x * 0.6f + normal.y * normal.y * (3 + up * normal.y) / 4 + normal.z * normal.z * 0.8f);
     }
 }

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.manual.RecipeManual;
+import net.ctd.ctdmod.alchemy.pill.CasketContents;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -34,6 +35,13 @@ public class CTDDataComponents {
         DR.register("purity", () -> DataComponentType.<Integer>builder()
             .persistent(ExtraCodecs.intRange(0, 100))
             .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build());
+
+    /** The pill in a Pill Casket, and its lid. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CasketContents>> CASKET_CONTENTS =
+        DR.register("casket_contents", () -> DataComponentType.<CasketContents>builder()
+            .persistent(CasketContents.CODEC)
+            .networkSynchronized(CasketContents.STREAM_CODEC)
             .build());
 
     /** The recipe a scroll teaches. */

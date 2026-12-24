@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.multiblock.MultiblockPartEntity;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,9 @@ public class CTDBlockEntities {
             CTDBlocks.JADE_CAULDRON,
             CTDBlocks.DRAGON_CAULDRON
         );
+
+    public static final DeferredBlockEntityType<FlameHearthEntity> FLAME_HEARTH =
+        create("flame_hearth", FlameHearthEntity.class, CTDBlocks.FLAME_HEARTH);
 
     /** Every multiblock part shares this block entity. */
     public static final DeferredBlockEntityType<MultiblockPartEntity> MULTIBLOCK_PART =

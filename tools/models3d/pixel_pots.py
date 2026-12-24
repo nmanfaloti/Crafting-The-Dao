@@ -222,8 +222,8 @@ class Pot:
         for c in np.argwhere(~solid & ~out):
             self.v[tuple(int(i) for i in c + lo)] = (0, 0, 0)
 
-    def write(self, path, block=None):
-        """Writes the mesh models/mesh/<path>, or a block model when block is the block's name."""
+    def write(self, path, block=None, far=True):
+        """Writes the mesh models/mesh/<path> (and a lighter one seen from afar), or a block model when block is the block's name."""
         self.loose()
         self.seal()
         vox = {(x, z, -y - 1): np.tile(np.array(c), (6, 1)) for (x, y, z), c in self.v.items()}
@@ -250,7 +250,8 @@ class Pot:
             os.makedirs(os.path.dirname(ASSETS + f"textures/mesh/{path}"), exist_ok=True)
             picture.save(ASSETS + f"textures/mesh/{path}.png")
             save(f"textures/mesh/{path}.png.mcmeta", json.dumps({"texture": {"blur": False}}) + "\n")
-            save(f"models/mesh/{path}_far.obj", meshes[1][0])
+            if far:
+                save(f"models/mesh/{path}_far.obj", meshes[1][0])
         if block:
             inside = [(x + 8, z, -y - 1 + 8) for x, y, z in self.v]
             shape = boxes(q for q in inside if all(0 <= i < 16 for i in q))

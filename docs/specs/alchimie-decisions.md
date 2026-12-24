@@ -79,6 +79,13 @@ Précisions prises en codant (2026-12-23) :
 - **Flammes Célestes** : une graine de flamme, absorbée par le joueur, remplace sa Flamme de Qi ; une seule active, on change en en absorbant une autre. Commande de dev pour les obtenir ; les boss gardiens viendront plus tard.
 - **Réparation Qi + flamme** : mini-jeu avec un lingot du matériau dans le pot ; rester en zone verte répare, contre du Qi.
 
+### Réalisé (chantier 4, première partie, 2026-12-24)
+- **Foyer de flamme** (`flame_hearth`) : bloc à poser sous le chaudron (dans le trou du socle pour les grands). Clic droit main vide : y envoyer sa flamme, ou la reprendre. Il remplace l'idée de canaliser sans bloc.
+- **Flamme de Qi** (`alchemy_flame/qi.json`) : royaume 3 et plus, tous les rangs, sans bonus. Elle ne coûte rien tant qu'elle attend ; pendant le raffinage (sauf la Fusion) elle brûle le Qi de son propriétaire, d'autant plus que le rang est haut. Elle meurt s'il n'a plus de Qi ou s'éloigne à plus de 32 blocs.
+- **Habillages** (`HearthCasing`) : clic droit avec un bloc, qui n'est pas consommé ; encore une fois pour le retirer. Pour l'instant : de base (cuivre et pierre) et Socle du Chaudron du Dragon.
+- **Coffret à pilules** : s'ouvre et se ferme au clic droit, garde une pilule, visible sur son coussin.
+- Reste : Flammes Célestes, réparation Qi + flamme.
+
 ## 5. Effets (fait avant le chantier 3)
 
 - **Raffinage** : le chaudron rougeoie selon sa température et attire le Qi alentour en rubans, de plus en plus nombreux,

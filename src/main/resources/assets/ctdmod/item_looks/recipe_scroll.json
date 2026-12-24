@@ -1,6 +1,5 @@
 {
   "mesh": "ctdmod:item/recipe_scroll",
-  "glow": 0.5,
   "layers": [
     {
       "effect": "glow",

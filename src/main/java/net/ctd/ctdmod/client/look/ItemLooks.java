@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.mojang.serialization.JsonOps;
 
 import net.ctd.ctdmod.CTDMod;
@@ -15,6 +16,7 @@ import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.items.OpenableItem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -42,6 +44,9 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
     private static final float SLOT_SPREAD = 0.74f;
     /** And in the player's own hand, not to hide the view. */
     private static final float HAND_SPREAD = 0.85f;
+
+    /** Light that gets out of a closed item, compared to an open one. */
+    private static final float CLOSED = 0.3f;
 
     private static final Map<ResourceLocation, ItemLook> LOOKS = new HashMap<>();
 
@@ -92,16 +97,45 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
             MultiBufferSource buffers, int light, int overlay) {
         float spread = context == ItemDisplayContext.GUI ? SLOT_SPREAD : context.firstPerson() ? HAND_SPREAD : 1f;
         int level = stack.getItem() instanceof AuraSource source ? source.auraLevel(stack) : 0;
+        float open = stack.getItem() instanceof OpenableItem openable ? openable.openness(stack, time()) : 1;
         float power = level == 0 ? 0
-                : Mth.lerp((level - 1f) / (ItemGrade.values().length - 1), WEAKEST, STRONGEST);
+                : Mth.lerp((level - 1f) / (ItemGrade.values().length - 1), WEAKEST, STRONGEST) * Mth.lerp(open, CLOSED, 1);
         pose.pushPose();
         pose.translate(0.5f, 0.5f, 0.5f);
         layers(look, false, level, power, spread, pose, buffers);
         look.mesh().ifPresent(mesh -> Meshes.render(mesh, false, pose, buffers, light, overlay));
         float pulse = 0.85f + 0.15f * Mth.sin(Util.getMillis() / 600f);
         look.mesh().ifPresent(mesh -> Meshes.renderGlow(mesh, look.glow() * power * pulse, pose, buffers));
+        if (stack.getItem() instanceof OpenableItem openable && look.opening().isPresent()) {
+            opening(look.opening().get(), openable.inside(stack), open, context, pose, buffers, light, overlay);
+        }
         layers(look, true, level, power, spread, pose, buffers);
         pose.popPose();
+    }
+
+    /** The lid, turned round its hinge, and what is inside once it can be seen. */
+    private static void opening(ItemLook.Opening opening, ItemStack inside, float open, ItemDisplayContext context, PoseStack pose,
+            MultiBufferSource buffers, int light, int overlay) {
+        ItemLook look = open > 0 ? LOOKS.get(BuiltInRegistries.ITEM.getKey(inside.getItem())) : null;
+        if (look != null) {
+            pose.pushPose();
+            pose.translate(0, opening.insideY(), 0);
+            pose.scale(opening.insideSize(), opening.insideSize(), opening.insideSize());
+            pose.translate(-0.5f, -0.5f, -0.5f);                       // draw() centres it
+            draw(look, inside, context, pose, buffers, light, overlay);
+            pose.popPose();
+        }
+        pose.pushPose();
+        pose.translate(opening.hinge().x, opening.hinge().y, opening.hinge().z);
+        pose.mulPose(Axis.XP.rotationDegrees(-opening.angle() * open));
+        Meshes.render(opening.lid(), false, pose, buffers, light, overlay);
+        pose.popPose();
+    }
+
+    private static double time() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.level == null ? 0
+                : minecraft.level.getGameTime() + (double) minecraft.getTimer().getGameTimeDeltaPartialTick(false);
     }
 
     /**

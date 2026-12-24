@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.client.vfx.Aura;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * How an item looks in 3D: its mesh and the effects around it. One file per item in
@@ -16,8 +17,28 @@ import net.minecraft.resources.ResourceLocation;
  * @param mesh   see {@link net.ctd.ctdmod.client.mesh.Meshes}; without one, the item is made of effects only
  * @param glow   strength of the shining parts of the mesh at the lowest grade; it grows with the grade
  * @param layers effects, drawn in order
+ * @param opening its lid, for an item that opens
  */
-public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> layers) {
+public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> layers, Optional<Opening> opening) {
+    /**
+     * For an {@link net.ctd.ctdmod.items.OpenableItem}.
+     *
+     * @param lid        its mesh, with the hinge at the origin and the lid towards the viewer
+     * @param hinge      where the hinge is, in blocks from the centre of the item
+     * @param angle      how far it opens, in degrees
+     * @param insideY    height of the centre of what is inside
+     * @param insideSize its scale
+     */
+    public record Opening(ResourceLocation lid, Vec3 hinge, float angle, float insideY, float insideSize) {
+        public static final Codec<Opening> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("lid").forGetter(Opening::lid),
+                Vec3.CODEC.fieldOf("hinge").forGetter(Opening::hinge),
+                Codec.FLOAT.fieldOf("angle").forGetter(Opening::angle),
+                Codec.FLOAT.fieldOf("inside_y").forGetter(Opening::insideY),
+                Codec.FLOAT.fieldOf("inside_size").forGetter(Opening::insideSize)
+        ).apply(instance, Opening::new));
+    }
+
     /**
      * @param size     half the side of the effect, in blocks
      * @param y        height of its centre above the centre of the item
@@ -45,6 +66,7 @@ public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> 
     public static final Codec<ItemLook> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.optionalFieldOf("mesh").forGetter(ItemLook::mesh),
             Codec.FLOAT.optionalFieldOf("glow", 0f).forGetter(ItemLook::glow),
-            Layer.CODEC.listOf().optionalFieldOf("layers", List.of()).forGetter(ItemLook::layers)
+            Layer.CODEC.listOf().optionalFieldOf("layers", List.of()).forGetter(ItemLook::layers),
+            Opening.CODEC.optionalFieldOf("opening").forGetter(ItemLook::opening)
     ).apply(instance, ItemLook::new));
 }

@@ -2,10 +2,9 @@ package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.alchemy.pill.JadeVialItem;
 import net.ctd.ctdmod.alchemy.manual.RecipeScrollItem;
+import net.ctd.ctdmod.alchemy.pill.PillCasketItem;
 import net.ctd.ctdmod.alchemy.pill.PillItem;
 import net.ctd.ctdmod.items.AuraSource;
-import net.ctd.ctdmod.items.ItemGrade;
-import net.ctd.ctdmod.items.OrnateItem;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 
 import java.util.Collections;
@@ -103,11 +102,11 @@ public class CTDItems {
             CTDCreativeTabIds.ALCHEMY
     );
 
-    /** Casket that a precious pill is kept in. (Opening it comes with the refining effects.) */
-    public static final ItemDefinition<OrnateItem> PILL_CASKET = item(
+    /** Casket that a precious pill is kept in. */
+    public static final ItemDefinition<PillCasketItem> PILL_CASKET = item(
             "Pill Casket",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "pill_casket"),
-            properties -> new OrnateItem(properties.stacksTo(1), ItemGrade.HEAVENLY),
+            PillCasketItem::new,
             CTDCreativeTabIds.ALCHEMY
     );
 
