@@ -57,9 +57,8 @@ public final class CultivationUtil {
       if (royaume > CultivationTier.getTierIndexFromSublevel(current.level())) {
         NeoForge.EVENT_BUS.post(new CultivationEvent.RoyaumeAtteint(player, royaume));
       } else if (level > current.level()
-          && level < CultivationSettings.MAX_SUBLEVEL
-          && level % CultivationSettings.PALIERS_PER_TIER == 0) {
-        // Dernier palier : le joueur a tout ce palier pour se préparer.
+          && level == (CultivationSettings.TIER_TRIBULATION - 1) * CultivationSettings.PALIERS_PER_TIER) {
+        // Dernier palier avant la Tribulation : le joueur a tout ce palier pour se préparer.
         player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.warning"), false);
       }
     }
