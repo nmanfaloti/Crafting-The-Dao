@@ -9,7 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 
 /**
- * Runes that have a name and an emblem when they are together, without any other. Loaded from datapack JSON in
+ * Runes that have a name and an emblem when they are together. Only the runes of the same kind, rare or not, keep the
+ * name away. Loaded from datapack JSON in
  * {@code data/<namespace>/ctdmod/rune_combination/<name>.json}. The name is
  * {@code rune_combination.<namespace>.<name>} and the picture {@code emblem_<name>}.
  */

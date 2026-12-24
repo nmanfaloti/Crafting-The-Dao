@@ -25,6 +25,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -65,6 +71,37 @@
         {
           "type": "ctdmod:grow_babies",
           "speed": 0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "thunder",
+          "value": "ctdmod:plant_growth",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:harvest_to_inventory"
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:no_natural_monsters"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:replant_chance",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:breed_sooner",
+          "share": 0.25
         }
       ]
     }

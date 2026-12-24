@@ -33,6 +33,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -80,6 +86,38 @@
           "type": "ctdmod:change_value",
           "value": "ctdmod:blood_cost",
           "amount": -0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_on_hit",
+          "damage": 4.0,
+          "seconds": 5
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:hasten_owner",
+          "share": 0.2
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish",
+          "occasion": "kill",
+          "seconds": 3.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:keep_help",
+          "seconds": 8.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:qi_on_kill",
+          "share": 0.01
         }
       ]
     }

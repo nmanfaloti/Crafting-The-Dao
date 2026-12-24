@@ -28,6 +28,8 @@ public record Confinement(BlockPos core, int radius) {
 
     /** The walls are this much inside the zone, for who touches them to still be in it. */
     private static final double MARGIN = 0.01;
+    /** This close to a wall is touching it. */
+    private static final double CONTACT = 0.05;
 
     /** The walls that hold an entity or one of its riders. */
     public static Optional<Confinement> around(Entity entity) {
@@ -54,6 +56,15 @@ public record Confinement(BlockPos core, int radius) {
                 .flatMap(confinement -> FormationCenter.runnerAt(entity.level(), confinement.core()))
                 .filter(formation -> formation.isActive() && formation.formation().effect() instanceof PrisonEffect)
                 .map(ActiveFormation.class::cast);
+    }
+
+    /** Whether an entity touches the sides or the top, and not only the ground. */
+    boolean isTouchedBy(Entity entity) {
+        AABB room = new FormationShape(core, radius).bounds();
+        double contact = MARGIN + CONTACT;
+        return entity.getX() <= room.minX + contact || entity.getX() >= room.maxX - contact
+                || entity.getZ() <= room.minZ + contact || entity.getZ() >= room.maxZ - contact
+                || entity.getY() >= room.maxY - contact;
     }
 
     /**

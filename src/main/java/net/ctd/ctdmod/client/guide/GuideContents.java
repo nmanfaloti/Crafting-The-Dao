@@ -1,0 +1,46 @@
+package net.ctd.ctdmod.client.guide;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.rune.FormationRune;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+/** All the pages of the guide, by chapter. There is one for each formation and each rune of the registries. */
+record GuideContents(List<Chapter> chapters) {
+    record Chapter(Component title, List<GuidePage> pages) {
+    }
+
+    static GuideContents of(RegistryAccess registries) {
+        List<Holder.Reference<Formation>> formations = registries.registryOrThrow(CTDRegistries.FORMATION).holders()
+                .sorted(Comparator.comparing((Holder.Reference<Formation> formation) -> formation.value().minLevel())
+                        .thenComparing(formation -> Formation.displayName(formation.key()).getString()))
+                .toList();
+        List<Holder.Reference<FormationRune>> runes = registries.registryOrThrow(CTDRegistries.FORMATION_RUNE)
+                .holders()
+                .sorted(Comparator.comparing((Holder.Reference<FormationRune> rune) -> rune.value().rare())
+                        .thenComparing(rune -> rune.value().order()))
+                .toList();
+        return new GuideContents(List.of(
+                new Chapter(GuideWriter.text("chapter.basics"), BasicsPages.of(formations, runes)),
+                new Chapter(GuideWriter.text("chapter.formations"), formations.stream().<GuidePage>map(
+                        formation -> new FormationPage(formation.key(), formation.value(), runes)).toList()),
+                new Chapter(GuideWriter.text("chapter.runes"), runes.stream().<GuidePage>map(
+                        rune -> new RunePage(rune.key(), rune.value(), runes, formations)).toList())));
+    }
+
+    Optional<GuidePage> page(ResourceLocation id) {
+        return chapters.stream().flatMap(chapter -> chapter.pages().stream()).filter(page -> page.id().equals(id))
+                .findFirst();
+    }
+
+    GuidePage firstPage() {
+        return chapters.getFirst().pages().getFirst();
+    }
+}

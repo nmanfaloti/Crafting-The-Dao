@@ -11,12 +11,14 @@ import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.rune.effect.JumpEffect;
+import net.ctd.ctdmod.formation.rune.effect.SoonerPerKillEffect;
 import net.ctd.ctdmod.network.FormationWarningPayload;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,8 +44,11 @@ final class ThunderStorm implements FormationTicker {
     /** When the next series can start. */
     private long readyTime;
     private long nextStrike;
+    /** Share of the recharge it already won back with its kills. */
+    private float spared;
     /** Strikes left in the series, or 0 while it gathers. */
     private int strikesLeft;
+    private boolean isNewSeries;
     /** Where the next lightning will fall, once announced. */
     @Nullable
     private Vec3 target;
@@ -76,7 +81,8 @@ final class ThunderStorm implements FormationTicker {
             if (time < readyTime) {
                 return;
             }
-            strikesLeft = effect.strikes();
+            strikesLeft = effect.strikesOf(formation);
+            isNewSeries = true;
         }
         if (time >= nextStrike && time % CHECK_INTERVAL == 0) {
             aim(level).ifPresent(enemy -> announce(level, enemy.position()));
@@ -85,11 +91,10 @@ final class ThunderStorm implements FormationTicker {
 
     /** One of the enemies under the open sky. */
     private Optional<LivingEntity> aim(ServerLevel level) {
-        List<LivingEntity> enemies = FormationFriends.enemiesIn(formation).stream()
+        return Util.toShuffledList(FormationFriends.enemiesIn(formation).stream(), level.getRandom()).stream()
                 .filter(enemy -> level.canSeeSky(BlockPos.containing(enemy.getEyePosition()))
                         && FormationManager.isStrongestAt(formation, enemy.position(), other -> powerOn(other, enemy)))
-                .toList();
-        return Util.getRandomSafe(enemies, level.getRandom());
+                .findFirst();
     }
 
     /** Overlapping storms do not add up: only the one with the most damage falls on an enemy. */
@@ -101,19 +106,25 @@ final class ThunderStorm implements FormationTicker {
 
     private void announce(ServerLevel level, Vec3 place) {
         long time = level.getGameTime();
-        if (strikesLeft == effect.strikes()) {
+        if (isNewSeries) {
             // Turning it off and on again, or leaving, does not give a new series
-            saveReadyTime(time + (long) strikesLeft * STRIKE_INTERVAL + effect.rechargeTicks(formation));
+            isNewSeries = false;
+            spared = 0;
+            gather(time + (long) strikesLeft * STRIKE_INTERVAL);
         }
         target = place;
         nextStrike = time + STRIKE_INTERVAL;
         strikesLeft--;
         if (strikesLeft == 0) {
-            saveReadyTime(time + effect.rechargeTicks(formation));
+            gather(time);
         }
         BlockPos core = formation.shape().core();
         PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(core),
                 new FormationWarningPayload(core, place, WARNING_TICKS));
+    }
+
+    private void gather(long start) {
+        saveReadyTime(start + Math.round(effect.rechargeTicks(formation) * (1 - spared)));
     }
 
     private void saveReadyTime(long time) {
@@ -127,11 +138,26 @@ final class ThunderStorm implements FormationTicker {
         showLightning(level, place);
         AABB reach = new AABB(place, place).inflate(REACH, REACH_UP, REACH);
         nearest(level, reach, place, REACH, enemy -> true).ifPresent(enemy -> {
-            FormationStrike.hit(formation, enemy, FormationStrike.THUNDER, effect.damageOf(formation));
+            hurt(enemy, effect.damageOf(formation));
             formation.runes().effects(JumpEffect.class)
                     .forEach(applied -> jump(level, enemy, applied.effect(), applied.strength()));
         });
         formation.useEnergy(effect.energyPerStrike());
+    }
+
+    /** Hurts an enemy. Some runes make the storm come back sooner when it dies. */
+    private void hurt(LivingEntity enemy, float damage) {
+        FormationStrike.hit(formation, enemy, FormationStrike.THUNDER, damage);
+        if (enemy.isAlive()) {
+            return;
+        }
+        formation.runes().effects(SoonerPerKillEffect.class).forEach(applied -> {
+            float before = spared;
+            spared = Math.min(applied.effect().max(),
+                    spared + applied.effect().share() * applied.strength() * formation.efficiency());
+            // The storm may have gathered faster for a moment: what it won stays
+            saveReadyTime(readyTime - Math.round(effect.rechargeTicks(formation) * (spared - before)));
+        });
     }
 
     /** The lightning goes on to another enemy. */
@@ -140,8 +166,7 @@ final class ThunderStorm implements FormationTicker {
         nearest(level, new AABB(from, from).inflate(jump.blocks()), from, jump.blocks(), enemy -> enemy != first)
                 .ifPresent(second -> {
                     showLightning(level, second.position());
-                    FormationStrike.hit(formation, second, FormationStrike.THUNDER,
-                            effect.damageOf(formation) * jump.share() * strength);
+                    hurt(second, effect.damageOf(formation) * jump.share() * strength);
                 });
     }
 
@@ -156,10 +181,14 @@ final class ThunderStorm implements FormationTicker {
 
     /** Only the clients know this lightning: in the world, it would light fires and charge creepers. */
     private static void showLightning(ServerLevel level, Vec3 place) {
+        List<ServerPlayer> viewers = level.getChunkSource().chunkMap
+                .getPlayers(new ChunkPos(BlockPos.containing(place)), false);
+        if (viewers.isEmpty()) {
+            return;
+        }
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         bolt.moveTo(place);
         ClientboundAddEntityPacket packet = new ClientboundAddEntityPacket(bolt, 0, BlockPos.containing(place));
-        level.getChunkSource().chunkMap.getPlayers(new ChunkPos(BlockPos.containing(place)), false)
-                .forEach(player -> player.connection.send(packet));
+        viewers.forEach(player -> player.connection.send(packet));
     }
 }

@@ -25,6 +25,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -56,6 +62,34 @@
         {
           "type": "ctdmod:remember_visits",
           "visits": 10
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_visitors",
+          "damage": 4.0,
+          "seconds": 60
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:alert_friends"
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_circle"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:tell_stay"
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:tell_place",
+          "seconds": 10
         }
       ]
     }

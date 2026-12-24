@@ -1,14 +1,17 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 
 /**
@@ -36,16 +39,24 @@ public record PhoenixNirvanaEffect(Map<FormationLevel, Float> health, int invuln
         return CODEC;
     }
 
-    /** Share of their health a player gets back now. */
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("phoenix_nirvana", FormationEffect.percent(health.get(level))),
+                FormationEffect.line("phoenix_nirvana.invulnerable", invulnerableSeconds),
+                FormationEffect.line("phoenix_nirvana.wait", waitMinutes));
+    }
+
+    /** Share of their health the saved one gets back now. */
     float healthOf(ActiveFormation formation) {
         return formation.runes().change(RuneValues.REBIRTH_HEALTH, health.get(formation.powerLevel()), 1)
                 * formation.efficiency();
     }
 
-    /** What the player remembers of being saved at this time. */
+    /** What someone remembers of being saved at this time. */
     Rebirth rebirthAt(ActiveFormation formation, long time) {
         float wait = waitMinutes * TICKS_PER_MINUTE * formation.runes().change(RuneValues.REBIRTH_WAIT, 1, 1);
-        return new Rebirth(time + invulnerableSeconds * TICKS_PER_SECOND, time + Math.round(wait));
+        return new Rebirth(time + CTDMobEffects.ticks(formation.runes().change(RuneValues.INVULNERABLE_SECONDS,
+                invulnerableSeconds, formation.efficiency())), time + Math.round(wait));
     }
 
     static float cornerChance(ActiveFormation formation) {

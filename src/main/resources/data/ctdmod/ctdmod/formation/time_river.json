@@ -27,6 +27,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -78,6 +84,41 @@
         {
           "type": "ctdmod:change_value",
           "value": "ctdmod:brewing_speed",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:free_fuel",
+          "moment": "thunder"
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:hopper_speed",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "night",
+          "value": "ctdmod:machine_speed",
+          "amount": 0.2
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:machine_speed",
+          "amount": 0.2
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:furnace_experience",
           "amount": 0.25
         }
       ]

@@ -16,6 +16,9 @@ import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
+import net.ctd.ctdmod.formation.effect.Grounding;
+import net.ctd.ctdmod.formation.rune.effect.GroundPrisonersEffect;
+import net.ctd.ctdmod.formation.rune.effect.HurtAtWallEffect;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -42,6 +45,7 @@ final class Prison implements FormationTicker {
     private final Map<UUID, Vec3> lastPlaces = new HashMap<>();
     /** Those who are in the world. */
     private final Set<LivingEntity> holding = new HashSet<>();
+    private final Grounding grounding = new Grounding();
 
     Prison(ActiveFormation formation) {
         this.formation = formation;
@@ -116,6 +120,20 @@ final class Prison implements FormationTicker {
         if (!held.equals(prisoners)) {
             Prisoner.saveTo(formation, held);
         }
+        useRunes();
+    }
+
+    private void useRunes() {
+        if (formation.runes().effects(GroundPrisonersEffect.class).findAny().isPresent()) {
+            grounding.tick(holding);
+        }
+        formation.runes().effects(HurtAtWallEffect.class).forEach(applied -> holding.stream()
+                .filter(Prison::touchesWall)
+                .forEach(prisoner -> applied.effect().onTouch(formation, prisoner, applied.strength())));
+    }
+
+    private static boolean touchesWall(LivingEntity prisoner) {
+        return Confinement.around(prisoner).filter(walls -> walls.isTouchedBy(prisoner)).isPresent();
     }
 
     /** Keeps a prisoner in the zone. Returns them as they are now, or {@code null} if they are free. */

@@ -1,8 +1,11 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /** Shows a running formation: lights leave the flags and gather at the core. */
@@ -15,14 +18,16 @@ public final class FormationParticles {
     private FormationParticles() {
     }
 
-    public static void spawn(ServerLevel level, FormationShape shape) {
+    public static void spawn(ServerLevel level, ActiveFormation formation) {
+        FormationShape shape = formation.shape();
+        List<ServerPlayer> viewers = level.getPlayers(player -> FormationFriends.seesCircle(formation, player));
         Vec3 target = lightPosition(shape.core());
         for (BlockPos corner : shape.corners()) {
             Vec3 start = lightPosition(corner);
             Vec3 way = target.subtract(start);
             // With a count of 0, the three offsets are the direction of a single particle
-            level.sendParticles(ParticleTypes.END_ROD, start.x, start.y, start.z, 0, way.x, way.y, way.z,
-                    SPEED_PER_BLOCK);
+            viewers.forEach(player -> level.sendParticles(player, ParticleTypes.END_ROD, false, start.x, start.y,
+                    start.z, 0, way.x, way.y, way.z, SPEED_PER_BLOCK));
         }
     }
 

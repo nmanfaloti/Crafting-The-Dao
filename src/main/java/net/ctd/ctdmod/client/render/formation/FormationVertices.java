@@ -13,7 +13,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 /** Drawing shared by the renderers of the formation blocks. */
-final class FormationVertices {
+public final class FormationVertices {
     /** Size of a pixel of a block model, in blocks. */
     static final float PIXEL = 1 / 16f;
     private static final int DISC_SLICES = 32;
@@ -31,7 +31,7 @@ final class FormationVertices {
     }
 
     /** Full path of a texture of the formations, also of another mod. */
-    static ResourceLocation formationTexture(ResourceLocation name) {
+    public static ResourceLocation formationTexture(ResourceLocation name) {
         return name.withPath(path -> "textures/entity/formation/" + path + ".png");
     }
 
@@ -43,11 +43,15 @@ final class FormationVertices {
 
     static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             float shade, float alpha, int light) {
-        add(buffer, pose, x, y, z, u, v, FastColor.ARGB32.colorFromFloat(alpha, shade, shade, shade), light);
+        addColored(buffer, pose, x, y, z, u, v, FastColor.ARGB32.colorFromFloat(alpha, shade, shade, shade), light);
     }
 
-    /** @param color what multiplies the texture, with its alpha */
-    static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
+    /**
+     * Not called {@code add}, or a shade written {@code 1} would be taken for a colour, which is black.
+     *
+     * @param color what multiplies the texture, with its alpha
+     */
+    static void addColored(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             int color, int light) {
         Vector3f place = pose.pose().transformPosition(x, y, z, new Vector3f());
         Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());

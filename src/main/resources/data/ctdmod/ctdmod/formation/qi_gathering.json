@@ -25,6 +25,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -81,6 +87,40 @@
           "health": 1.0,
           "seconds": 4,
           "meditating": true
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "thunder",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.6
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:repel_from_meditators",
+          "blocks": 3.0
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_meditators"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "twilight",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:mastery",
+          "amount": 0.25
         }
       ]
     }

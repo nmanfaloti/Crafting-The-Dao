@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -8,6 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.Tags;
 
@@ -41,6 +44,21 @@ public record GravityFieldEffect(Map<FormationLevel, Power> powers) implements F
     @Override
     public MapCodec<GravityFieldEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        Power power = powers.get(level);
+        List<Component> lines = new ArrayList<>();
+        lines.add(FormationEffect.line("gravity_field", FormationEffect.percent(power.slowness())));
+        lines.add(power.jumpWeakness() < 1
+                ? FormationEffect.line("gravity_field.jump", FormationEffect.percent(power.jumpWeakness()))
+                : FormationEffect.line("gravity_field.no_jump"));
+        if (power.grounds()) {
+            lines.add(FormationEffect.line("gravity_field.no_flight"));
+        }
+        lines.add(FormationEffect.line("gravity_field.boss", FormationEffect.percent(WEAKNESS_ON_BOSSES)));
+        return lines;
     }
 
     Power powerOf(ActiveFormation formation) {

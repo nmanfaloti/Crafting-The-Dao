@@ -6,10 +6,10 @@ import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationHealing;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 
 /** Gives regeneration to the players the formation saves. */
 public record RegenerateEffect(float seconds) implements RebirthEffect {
@@ -27,9 +27,9 @@ public record RegenerateEffect(float seconds) implements RebirthEffect {
     }
 
     @Override
-    public void onRebirth(ActiveFormation formation, ServerPlayer player, float power) {
-        if (FormationHealing.canHeal(player)) {
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, CTDMobEffects.ticks(seconds * power)));
+    public void onRebirth(ActiveFormation formation, LivingEntity saved, float power) {
+        if (FormationHealing.canHeal(saved)) {
+            saved.addEffect(new MobEffectInstance(MobEffects.REGENERATION, CTDMobEffects.ticks(seconds * power)));
         }
     }
 }

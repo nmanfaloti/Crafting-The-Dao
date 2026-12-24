@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 
 /**
  * Like {@link ChangeValueEffect}, for a value that is a number of things and not a share.
@@ -25,7 +26,7 @@ public record AddValueEffect(ResourceLocation value, float amount) implements Ru
     }
 
     @Override
-    public float change(ResourceLocation changed) {
+    public float change(ResourceLocation changed, Level level) {
         return changed.equals(value) ? amount : 0;
     }
 

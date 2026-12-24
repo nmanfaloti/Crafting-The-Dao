@@ -27,6 +27,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -39,6 +45,9 @@
       },
       "ctdmod:corner_chance": {
         "max": 1.0
+      },
+      "ctdmod:invulnerable_seconds": {
+        "max": 10
       }
     },
     "effects": {
@@ -74,6 +83,39 @@
         {
           "type": "ctdmod:regenerate",
           "seconds": 10.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun_around",
+          "seconds": 3.0,
+          "range": 5.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:repel_around",
+          "blocks": 6.0,
+          "range": 5.0
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish",
+          "occasion": "rebirth",
+          "seconds": 5.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:invulnerable_seconds",
+          "amount": 3.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:save_pets"
         }
       ]
     }

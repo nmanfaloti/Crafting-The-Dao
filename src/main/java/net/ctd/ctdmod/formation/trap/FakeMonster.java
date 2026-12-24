@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.formation.trap;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -17,10 +18,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,7 +41,10 @@ public final class FakeMonster {
     private static final double CLOSEST = 0.6;
     private static final int TRIES = 8;
     private static final int[] HEIGHTS = {0, 1, -1, 2, -2};
-    private static final int UPDATE_INTERVAL = 2;
+    /** Ticks between two moves, each one sent to the player. */
+    private static final int MOVE_INTERVAL = 2;
+    /** Ticks between two looks at what is under it while it stands still. */
+    private static final int GROUND_INTERVAL = 10;
     // Its moves, in blocks per tick
     private static final double SPEED = 0.17;
     private static final double GRAVITY = 0.08;
@@ -47,17 +53,18 @@ public final class FakeMonster {
     private static final int ATTACK_INTERVAL = 20;
     private static final double PROJECTILE_ROOM = 0.3;
     /** Farther than this out of the sight of the player, another one takes its place. */
-    private static final double LOST_DISTANCE = 6;
+    static final double LOST_DISTANCE = 6;
 
     private final ServerPlayer victim;
     private final Mob body;
     private final ServerEntity messages;
     private boolean destroyed;
+    private boolean attacking;
 
     private FakeMonster(ServerLevel level, ServerPlayer victim, Mob body) {
         this.victim = victim;
         this.body = body;
-        messages = new ServerEntity(level, body, UPDATE_INTERVAL, true, victim.connection::send);
+        messages = new ServerEntity(level, body, 1, true, victim.connection::send);
         messages.addPairing(victim);
         SEEN.put(body.getId(), this);
     }
@@ -87,30 +94,82 @@ public final class FakeMonster {
         return Optional.empty();
     }
 
-    void tick(ServerLevel level) {
-        body.tickCount++;
+    /**
+     * Moves it.
+     *
+     * @param haste       its speed, 1 being the normal one
+     * @param projectiles those of the player around
+     */
+    void tick(ServerLevel level, float haste, List<Projectile> projectiles) {
+        attacking = false;
+        if (++body.tickCount % MOVE_INTERVAL == 0) {
+            act(level, haste);
+        }
+        if (!projectiles.isEmpty()) {
+            AABB reach = body.getBoundingBox().inflate(PROJECTILE_ROOM);
+            destroyed |= projectiles.stream().anyMatch(projectile -> reach.intersects(projectile.getBoundingBox()));
+        }
+    }
+
+    private void act(ServerLevel level, float haste) {
         Vec3 way = victim.position().subtract(body.position());
         double distance = way.horizontalDistance();
         float yaw = (float) Math.toDegrees(Mth.atan2(way.z, way.x)) - 90;
+        attacking = distance <= ATTACK_DISTANCE && body.tickCount % ATTACK_INTERVAL == 0;
+        if (attacking) {
+            victim.connection.send(new ClientboundAnimatePacket(body, ClientboundAnimatePacket.SWING_MAIN_HAND));
+        }
+        if (distance <= ATTACK_DISTANCE && yaw == body.getYRot() && body.onGround()
+                && body.getDeltaMovement().equals(Vec3.ZERO) && body.tickCount % GROUND_INTERVAL != 0) {
+            return; // Nothing changed since the last time
+        }
         body.setYRot(yaw);
         body.setYHeadRot(yaw);
         double fall = body.onGround() ? 0 : body.getDeltaMovement().y;
+        double speed = SPEED * haste;
         if (distance > ATTACK_DISTANCE) {
             boolean blocked = body.horizontalCollision && body.onGround();
-            body.setDeltaMovement(way.x / distance * SPEED, blocked ? JUMP : fall - GRAVITY, way.z / distance * SPEED);
+            body.setDeltaMovement(way.x / distance * speed, blocked ? JUMP : fall - GRAVITY, way.z / distance * speed);
         } else {
             body.setDeltaMovement(0, fall - GRAVITY, 0);
-            if (body.tickCount % ATTACK_INTERVAL == 0) {
-                victim.connection.send(new ClientboundAnimatePacket(body, ClientboundAnimatePacket.SWING_MAIN_HAND));
+        }
+        move(level);
+        messages.sendChanges();
+    }
+
+    /** The full move of the game is slow, and only useful against a wall or in something else than air. */
+    private void move(ServerLevel level) {
+        Vec3 speed = body.getDeltaMovement();
+        if (body.onGround() && speed.x == 0 && speed.z == 0 && body.tickCount % GROUND_INTERVAL != 0) {
+            body.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        Vec3 wanted = new Vec3(speed.x * MOVE_INTERVAL, 0, speed.z * MOVE_INTERVAL);
+        for (int i = 0; i < MOVE_INTERVAL; i++) {
+            wanted = wanted.add(0, speed.y - i * GRAVITY, 0);
+        }
+        Vec3 last = speed.add(0, (1 - MOVE_INTERVAL) * GRAVITY, 0);
+        body.setDeltaMovement(last);
+        if (body.getInBlockState().isAir()) {
+            Vec3 free = Entity.collideBoundingBox(body, wanted, body.getBoundingBox(), level, List.of());
+            if (free.x == wanted.x && free.z == wanted.z) {
+                body.setPos(body.position().add(free));
+                body.horizontalCollision = false;
+                boolean stopped = free.y != wanted.y;
+                if (body.onGround() != (stopped && wanted.y < 0)) {
+                    body.setOnGround(!body.onGround()); // Slow, as it looks for the block below
+                }
+                body.setDeltaMovement(last.x, stopped ? 0 : last.y, last.z);
+                return;
             }
         }
         body.resetFallDistance(); // It never damages the farmland
-        body.move(MoverType.SELF, body.getDeltaMovement());
-        messages.sendChanges();
-        if (!level.getEntitiesOfClass(Projectile.class, body.getBoundingBox().inflate(PROJECTILE_ROOM),
-                projectile -> projectile.getOwner() == victim).isEmpty()) {
-            destroyed = true;
-        }
+        body.move(MoverType.SELF, wanted);
+    }
+
+    /** Whether it attacked in its last tick. */
+    boolean isAttacking() {
+        return attacking;
     }
 
     boolean isDestroyed() {

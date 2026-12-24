@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.formation.effect.ProtectorEffect;
+import net.ctd.ctdmod.formation.rune.effect.HideLinkedCirclesEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.Level;
  */
 public final class FormationProtector {
     private static final String TAG = "Protector";
+    private static final String TAG_HIDES_CIRCLE = "ProtectorHidesCircle";
 
     private final FormationRunner runner;
     /** Centre of the formation it is linked to, running or not. */
@@ -29,6 +31,8 @@ public final class FormationProtector {
     private FormationRunner active;
     /** Whether that formation is not in the world now, so that nobody knows if it still runs. */
     private boolean away;
+    /** Whether the other formation hides the circle of this one. Sent to the clients, which may not see the other. */
+    private boolean hidesCircle;
 
     FormationProtector(FormationRunner runner) {
         this.runner = runner;
@@ -46,6 +50,18 @@ public final class FormationProtector {
 
     /** Looks at the other formation again. */
     void refresh() {
+        find();
+        if (runner.level().isClientSide() || away) {
+            return;
+        }
+        boolean hides = active != null && active.runes().effects(HideLinkedCirclesEffect.class).findAny().isPresent();
+        if (hides != hidesCircle) {
+            hidesCircle = hides;
+            runner.sync();
+        }
+    }
+
+    private void find() {
         active = null;
         away = false;
         if (center == null) {
@@ -79,6 +95,10 @@ public final class FormationProtector {
         return active != null && active.isActive();
     }
 
+    boolean hidesCircle() {
+        return hidesCircle;
+    }
+
     boolean isAway() {
         return away;
     }
@@ -109,10 +129,12 @@ public final class FormationProtector {
     void save(CompoundTag tag) {
         if (center != null) {
             tag.put(TAG, NbtUtils.writeBlockPos(center));
+            tag.putBoolean(TAG_HIDES_CIRCLE, hidesCircle);
         }
     }
 
     void load(CompoundTag tag) {
         center = NbtUtils.readBlockPos(tag, TAG).orElse(null);
+        hidesCircle = tag.getBoolean(TAG_HIDES_CIRCLE);
     }
 }

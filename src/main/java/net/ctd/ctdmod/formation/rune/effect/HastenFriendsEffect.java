@@ -9,6 +9,7 @@ import net.ctd.ctdmod.formation.FormationFriends;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 
 /**
  * The friends in the zone walk faster.
@@ -34,8 +35,9 @@ public record HastenFriendsEffect(float share) implements RuneEffect {
 
     @Override
     public void tick(ActiveFormation formation, ServerLevel level, float strength) {
-        for (LivingEntity friend : FormationFriends.livingIn(formation, formation.shape(),
-                entity -> FormationFriends.isFriend(formation, entity))) {
+        AABB zone = formation.formation().effect().zoneOf(formation);
+        for (LivingEntity friend : level.getEntitiesOfClass(LivingEntity.class, zone,
+                entity -> zone.contains(entity.position()) && FormationFriends.isFriend(formation, entity))) {
             CTDMobEffects.give(friend, CTDMobEffects.HASTENED, share * strength * formation.efficiency(), DURATION);
         }
     }

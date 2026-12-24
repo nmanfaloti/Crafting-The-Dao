@@ -13,7 +13,9 @@ public record RuneUse(Status status, float strength, List<RuneEffect> effects) {
         /** The same rune already works in another slot. */
         DUPLICATE,
         /** Other runes already take all the slots of this level. */
-        TOO_MANY
+        TOO_MANY,
+        /** It is a rare one, and others already work here. */
+        TOO_MANY_RARE
     }
 
     static RuneUse refused(Status status) {

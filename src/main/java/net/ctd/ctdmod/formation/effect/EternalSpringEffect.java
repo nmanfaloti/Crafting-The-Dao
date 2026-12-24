@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -9,6 +10,8 @@ import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
+import net.minecraft.network.chat.Component;
 
 /**
  * Makes the plants of the zone grow faster and keeps its farmland wet, see {@link EternalSpring}.
@@ -23,6 +26,11 @@ public record EternalSpringEffect(Map<FormationLevel, Float> growth) implements 
     @Override
     public MapCodec<EternalSpringEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("eternal_spring", RuneEffect.number(growth.get(level))));
     }
 
     /** Share of the normal speed of the plants added to it. */

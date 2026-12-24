@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -9,6 +10,8 @@ import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +31,13 @@ public record QiGatheringEffect(Map<FormationLevel, Float> centerMultiplier) imp
     @Override
     public MapCodec<QiGatheringEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        float center = centerMultiplier.get(level);
+        return List.of(FormationEffect.line("qi_gathering", RuneEffect.number(center),
+                RuneEffect.number(1 + (center - 1) * EDGE_SHARE)));
     }
 
     /** What the Qi gain is multiplied by at a position of the formation's zone. */

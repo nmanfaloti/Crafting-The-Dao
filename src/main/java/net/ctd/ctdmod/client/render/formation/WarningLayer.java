@@ -23,12 +23,13 @@ final class WarningLayer {
     private WarningLayer() {
     }
 
-    static void draw(CirclePainter painter, WarningAnimation warnings, BlockPos center) {
+    /** @param alpha how well they are seen */
+    static void draw(CirclePainter painter, WarningAnimation warnings, BlockPos center, float alpha) {
         Vec3 origin = Vec3.atBottomCenterOf(center);
         for (Warning warning : warnings.all()) {
             Vec3 place = warning.place().subtract(origin);
             float progress = warning.progress(painter.partialTick());
-            float strength = warning.strength(painter.partialTick());
+            float strength = warning.strength(painter.partialTick()) * alpha;
             painter.poseStack().pushPose();
             painter.poseStack().translate(place.x, place.y + HEIGHT, place.z);
             painter.tile(MARK, 0, 0, SIZE, 0, PARTS, strength * Mth.lerp(progress, 0.4f, 1));

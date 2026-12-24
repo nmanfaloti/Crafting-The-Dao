@@ -134,6 +134,7 @@ L'intrus qui essaie de sortir est ramené de l'autre côté de la zone, sauf s'i
 - 1, 2, 3 ou 5 faux monstres l'attaquent. Lui seul les voit. Ils disparaissent au premier coup, sans blesser ni rien
   laisser.
 - Les monstres pris dans la brume perdent leur cible. Ils n'en reprennent une que plus près que leur distance de vue.
+- Les faux monstres bougent tous les 2 ticks, au rythme où le joueur reçoit leur position.
 - Un faux monstre détruit, à la main ou d'une flèche, est remplacé 10 s plus tard. Plan : membrane de fantôme.
 
 | Bois | Feu | Terre | Métal | Eau |

@@ -73,6 +73,10 @@ public final class FormationRunner implements ActiveFormation {
     private final ActiveRunes runes = new ActiveRunes();
     /** Energy to take at the next tick, when the runes make it use a part of a tick more. */
     private float energyDue;
+    /** A part of an XP the owner is still to get, with some runes. */
+    private float xpDue;
+    /** Whether the client looked at the runes of the running formation. */
+    private boolean knowsRunes;
     /** Grows with each formation that starts or is loaded. */
     private long startOrder;
     private final FormationProtector protector = new FormationProtector(this);
@@ -188,6 +192,7 @@ public final class FormationRunner implements ActiveFormation {
         }
         if (isActive()) {
             deactivate();
+            CrystalReserve.end(this);
             tell(player, Component.translatable("message.ctdmod.formation.stopped"));
         } else {
             tell(player, activate());
@@ -351,14 +356,18 @@ public final class FormationRunner implements ActiveFormation {
         if (!formation.usesEnergy()) {
             return true;
         }
-        energyDue += energyRate();
+        energyDue += energyRateOf(formation);
         int ticks = (int) energyDue;
         energyDue -= ticks;
         return takeEnergy(ticks);
     }
 
     private boolean takeEnergy(int ticks) {
-        return host.useEnergy(ticks) || protector.useEnergy(ticks);
+        if (host.useEnergy(ticks) || protector.useEnergy(ticks)) {
+            CrystalReserve.end(this);
+            return true;
+        }
+        return CrystalReserve.covers(this);
     }
 
     /** Whether its energy matters. Also works on the client. */
@@ -370,8 +379,11 @@ public final class FormationRunner implements ActiveFormation {
     /** How fast the formation of the plan uses its energy, 1 being the normal speed. Also works on the client. */
     public float energyRate() {
         Formation planned = plannedFormation();
-        return planned == null ? 1 : planned.energyUse() * runes.energyRate()
-                * protector.change(RuneValues.LINKED_ENERGY, 1);
+        return planned == null ? 1 : energyRateOf(planned);
+    }
+
+    private float energyRateOf(Formation planned) {
+        return planned.energyUse() * runes.energyRate() * protector.change(RuneValues.LINKED_ENERGY, 1);
     }
 
     /** Follows the runes on the client, which finds them in the world by itself. */
@@ -379,7 +391,9 @@ public final class FormationRunner implements ActiveFormation {
         Formation running = isActive() ? plannedFormation() : null;
         if (running == null) {
             runes.clear();
-        } else if (level().getGameTime() % CHECK_INTERVAL == 0) {
+            knowsRunes = false;
+        } else if (!knowsRunes || level().getGameTime() % CHECK_INTERVAL == 0) {
+            knowsRunes = true;
             refreshRunes(running);
             protector.refresh();
         }
@@ -504,6 +518,11 @@ public final class FormationRunner implements ActiveFormation {
         return protector.change(value, normal);
     }
 
+    @Override
+    public boolean isCircleHiddenByProtector() {
+        return protector.hidesCircle();
+    }
+
     /** Gives XP to the owner, at most once per meditation gain however many players use the formation. */
     @Override
     public void onUsed() {
@@ -516,7 +535,10 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void teachOwner(int xp) {
-        onlineOwner().ifPresent(player -> FormationProgress.addXp(player, xp));
+        xpDue += xp * runes.change(RuneValues.MASTERY, 1, 1);
+        int whole = (int) xpDue;
+        xpDue -= whole;
+        onlineOwner().ifPresent(player -> FormationProgress.addXp(player, whole));
     }
 
     @Override

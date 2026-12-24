@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.trap;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.MapCodec;
@@ -11,7 +12,9 @@ import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +43,13 @@ public record LabyrinthEffect(Map<FormationLevel, Integer> doorSeconds, float fr
     @Override
     public MapCodec<LabyrinthEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("labyrinth", doorSeconds.get(level)),
+                FormationEffect.line("labyrinth.free_exit", RuneEffect.number(freeExitMinutes)),
+                FormationEffect.line("labyrinth.cost", FormationEffect.seconds(energyPerReturn)));
     }
 
     /** The door that lets out now. Both sides find the same one, and it is never twice the same in a row. */

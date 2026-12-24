@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
+import net.ctd.ctdmod.formation.MonsterAttention;
 import net.ctd.ctdmod.formation.effect.FormationSight;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.rune.RuneValues;
@@ -33,8 +34,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -57,8 +56,6 @@ final class Concealment implements FormationTicker {
     private static final int TICKS_AHEAD = 5;
     /** A longer move in one tick is a teleportation. */
     private static final double MAX_MOVE = 8;
-    /** Monsters farther than this do not matter to who enters. */
-    private static final double MONSTER_DISTANCE = 48;
     /** The light around is computed again after this many ticks at least. */
     private static final int LIGHT_INTERVAL = 20;
     private static final long NEVER = Long.MIN_VALUE / 2;
@@ -68,6 +65,8 @@ final class Concealment implements FormationTicker {
     private final ServerLevel level;
     private final NaturalRelief relief;
     private HiddenZone zone;
+    /** Who touches this box sees the zone. */
+    private AABB contact;
     private boolean plants;
     /** Made when a stranger first needs it. */
     @Nullable
@@ -96,6 +95,7 @@ final class Concealment implements FormationTicker {
         CompoundTag saved = formation.effectData();
         this.zone = HiddenZone.of(formation.shape(),
                 Math.max(saved.getInt(TAG_HEIGHT), effect.heightOf(formation)), level);
+        this.contact = zone.box().inflate(CONTACT);
         this.plants = saved.getBoolean(TAG_PLANTS) || hasPlants();
         this.relief = new NaturalRelief(level, zone);
         Concealments.add(level, this);
@@ -181,6 +181,7 @@ final class Concealment implements FormationTicker {
         }
         boolean changed = !wanted.equals(zone) || wantedPlants != plants;
         zone = wanted;
+        contact = zone.box().inflate(CONTACT);
         plants = wantedPlants;
         CompoundTag data = formation.effectData().copy();
         data.putInt(TAG_HEIGHT, effect.heightOf(formation));
@@ -249,7 +250,7 @@ final class Concealment implements FormationTicker {
 
     private boolean isTouchedBy(ServerPlayer player, Vec3 move) {
         AABB box = player.getRootVehicle().getBoundingBox().minmax(player.getBoundingBox()).expandTowards(move);
-        return zone.box().inflate(CONTACT).intersects(box);
+        return contact.intersects(box);
     }
 
     /** Sends the chunks again as the player sees them now, and the light around if the zone changes it. */
@@ -270,8 +271,11 @@ final class Concealment implements FormationTicker {
     // WHO IS IN IT
 
     private void followEntities() {
-        Set<Entity> present = new HashSet<>(level.getEntities((Entity) null, zone.box(),
-                entity -> zone.contains(entity.position())));
+        List<Entity> found = level.getEntities((Entity) null, zone.box(), entity -> zone.contains(entity.position()));
+        if (found.size() == inside.size() && inside.containsAll(found)) {
+            return; // Nobody moved in or out
+        }
+        Set<Entity> present = new HashSet<>(found);
         for (Entity entity : present) {
             if (!inside.contains(entity)) {
                 updateViewersOf(entity);
@@ -293,11 +297,7 @@ final class Concealment implements FormationTicker {
                     Math.round(rune.seconds() * strength * 20)));
         }
         if (entity instanceof ServerPlayer player) {
-            for (Mob monster : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(MONSTER_DISTANCE),
-                    mob -> mob.getTarget() == player && !zone.contains(mob.position()))) {
-                monster.setTarget(null);
-                monster.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-            }
+            MonsterAttention.loseSightOf(player, mob -> !zone.contains(mob.position()));
         }
     }
 

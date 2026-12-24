@@ -78,8 +78,8 @@ public final class FormationManager {
             ToDoubleFunction<ActiveFormation> power) {
         ActiveFormation strongest = null;
         double best = 0;
-        for (ActiveFormation formation : at(level, position)) {
-            double here = power.applyAsDouble(formation);
+        for (ActiveFormation formation : onTheWay(level, position, position)) {
+            double here = formation.shape().contains(position) ? power.applyAsDouble(formation) : 0;
             if (here > best) {
                 strongest = formation;
                 best = here;

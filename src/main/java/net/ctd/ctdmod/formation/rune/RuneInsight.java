@@ -15,14 +15,15 @@ import net.minecraft.world.level.Level;
 /** What the tooltips tell about the runes added to a formation. Works on the client. */
 public final class RuneInsight {
     private static final String KEY = "insight.ctdmod.rune.";
+    /** Runes in a combination that is not a trio. */
+    private static final int PAIR = 2;
 
     private RuneInsight() {
     }
 
     /** Adds the runes of a formation, for its centre. */
     public static void addFormation(ActiveRunes runes, Level level, InsightTooltip tooltip) {
-        runes.combination().ifPresent(combination -> tooltip.status(
-                Component.translatable(KEY + "combination", RuneCombination.displayName(combination))));
+        runes.combination().ifPresent(combination -> addCombination(combination, level, tooltip));
         RuneSet set = runes.set();
         set.strengths().forEach((rune, strength) -> tooltip.detail(
                 Component.translatable(KEY + "strength", name(rune, level), percent(strength))));
@@ -31,6 +32,13 @@ public final class RuneInsight {
         if (runes.freeSlots() > 0) {
             tooltip.detail(Component.translatable(KEY + "free_slots", runes.freeSlots()));
         }
+    }
+
+    private static void addCombination(ResourceKey<RuneCombination> key, Level level, InsightTooltip tooltip) {
+        RuneCombination combination = level.registryAccess().registryOrThrow(CTDRegistries.RUNE_COMBINATION).get(key);
+        boolean isPair = combination != null && combination.runes().size() == PAIR;
+        tooltip.status(Component.translatable(KEY + (isPair ? "perfect_pair" : "combination"),
+                RuneCombination.displayName(key)));
     }
 
     private static void addPairs(String key, List<Pair> pairs, Level level, InsightTooltip tooltip) {

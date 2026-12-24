@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
@@ -45,6 +47,10 @@ public final class ActiveRunes {
     private final Map<ResourceKey<FormationRune>, Integer> slots = new LinkedHashMap<>();
     private RuneSupport support = RuneSupport.NONE;
     private int slotCount;
+    private int rareSlotCount;
+    /** Where the formation runs, once its runes are known. */
+    @Nullable
+    private Level level;
     private RuneSet set = RuneSet.EMPTY;
     private List<Applied<RuneEffect>> effects = List.of();
     @Nullable
@@ -53,10 +59,13 @@ public final class ActiveRunes {
     // LOOKING AT THE SLOTS
 
     /** Looks at the slots again. The formation must run. */
-    public void refresh(Level level, FormationShape shape, RuneSupport newSupport, FormationLevel power) {
+    public void refresh(Level world, FormationShape shape, RuneSupport newSupport, FormationLevel power) {
+        level = world;
         int newSlotCount = newSupport.slotsAt(power);
+        int newRareSlotCount = newSupport.rareSlotsAt(power);
         List<BlockPos> places = shape.runeSlots();
-        boolean changed = newSupport != support || newSlotCount != slotCount;
+        boolean changed = newSupport != support || newSlotCount != slotCount
+                || newRareSlotCount != rareSlotCount;
         for (int i = 0; i < places.size(); i++) {
             if (level.isLoaded(places.get(i))) {
                 ResourceKey<FormationRune> rune = runeAt(level, places.get(i));
@@ -66,7 +75,8 @@ public final class ActiveRunes {
         if (changed) {
             support = newSupport;
             slotCount = newSlotCount;
-            combine(level);
+            rareSlotCount = newRareSlotCount;
+            combine();
         }
         for (int i = 0; i < places.size(); i++) {
             if (found.get(i) != null && level.isLoaded(places.get(i))) {
@@ -80,7 +90,7 @@ public final class ActiveRunes {
         return level.getBlockEntity(pos) instanceof ElementalRuneEntity rune ? rune.rune() : null;
     }
 
-    private void combine(Level level) {
+    private void combine() {
         Registry<FormationRune> registry = level.registryAccess().registryOrThrow(CTDRegistries.FORMATION_RUNE);
         Map<ResourceKey<FormationRune>, FormationRune> working = new LinkedHashMap<>();
         slots.clear();
@@ -88,6 +98,7 @@ public final class ActiveRunes {
             ResourceKey<FormationRune> key = found.get(i);
             FormationRune rune = key == null ? null : registry.get(key);
             if (rune != null && support.effects().containsKey(key) && working.size() < slotCount
+                    && (!rune.rare() || keysOf(working, true).size() < rareSlotCount)
                     && working.putIfAbsent(key, rune) == null) {
                 slots.put(key, i);
             }
@@ -96,8 +107,20 @@ public final class ActiveRunes {
         effects = working.keySet().stream().flatMap(key -> support.effects().get(key).stream()
                 .map(effect -> new Applied<>(effect, set.strengths().get(key)))).toList();
         combination = level.registryAccess().registryOrThrow(CTDRegistries.RUNE_COMBINATION).holders()
-                .filter(one -> set.isExactly(one.value().runes())).map(Holder.Reference::key)
+                .filter(one -> isNamed(one.value(), working)).map(Holder.Reference::key)
                 .findFirst().orElse(null);
+    }
+
+    private static Set<ResourceKey<FormationRune>> keysOf(Map<ResourceKey<FormationRune>, FormationRune> runes,
+            boolean rare) {
+        return runes.entrySet().stream().filter(entry -> entry.getValue().rare() == rare).map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
+    }
+
+    /** Whether the runes of one kind are those of a combination, all of them and no other. */
+    private static boolean isNamed(RuneCombination combination, Map<ResourceKey<FormationRune>, FormationRune> runes) {
+        Set<ResourceKey<FormationRune>> named = Set.copyOf(combination.runes());
+        return keysOf(runes, true).equals(named) || keysOf(runes, false).equals(named);
     }
 
     private RuneUse useOf(int slot) {
@@ -107,7 +130,7 @@ public final class ActiveRunes {
         }
         Integer working = slots.get(key);
         if (working == null) {
-            return RuneUse.refused(RuneUse.Status.TOO_MANY);
+            return RuneUse.refused(slots.size() < slotCount ? RuneUse.Status.TOO_MANY_RARE : RuneUse.Status.TOO_MANY);
         }
         return working != slot ? RuneUse.refused(RuneUse.Status.DUPLICATE)
                 : new RuneUse(RuneUse.Status.ACTIVE, set.strengths().get(key), support.effects().get(key));
@@ -159,6 +182,7 @@ public final class ActiveRunes {
         slots.clear();
         support = RuneSupport.NONE;
         slotCount = 0;
+        rareSlotCount = 0;
         set = RuneSet.EMPTY;
         effects = List.of();
         combination = null;
@@ -173,6 +197,12 @@ public final class ActiveRunes {
         }
     }
 
+    /** What the runes add to a value counted in whole numbers: at least one if they add something. */
+    public int addWhole(ResourceLocation value, float efficiency) {
+        float added = change(value, 0, efficiency);
+        return added > 0 ? Math.max(1, (int) added) : 0;
+    }
+
     /**
      * What the runes make of a value of the formation, see {@link RuneValues}.
      *
@@ -181,7 +211,7 @@ public final class ActiveRunes {
     public float change(ResourceLocation value, float normal, float efficiency) {
         float total = 0;
         for (Applied<RuneEffect> applied : effects) {
-            total += applied.effect().change(value) * applied.strength();
+            total += applied.effect().change(value, level) * applied.strength();
         }
         return total == 0 ? normal : limit(value, normal + total * efficiency);
     }
@@ -193,6 +223,9 @@ public final class ActiveRunes {
 
     /** The effects of a kind. */
     public <T extends RuneEffect> Stream<Applied<T>> effects(Class<T> kind) {
+        if (effects.isEmpty()) {
+            return Stream.empty();
+        }
         return effects.stream().filter(applied -> kind.isInstance(applied.effect()))
                 .map(applied -> new Applied<>(kind.cast(applied.effect()), applied.strength()));
     }

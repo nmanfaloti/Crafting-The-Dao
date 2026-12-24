@@ -121,11 +121,16 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
 
     /** Draws a round picture around the centre, growing while it appears. */
     void picture(RenderType type, float radius, int turnTicks, float progress) {
+        turnedPicture(type, radius, turn(turnTicks), progress);
+    }
+
+    /** The same, at this share of its turn. */
+    void turnedPicture(RenderType type, float radius, float turn, float progress) {
         if (progress <= 0) {
             return;
         }
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotation(-turn(turnTicks) * Mth.TWO_PI));
+        poseStack.mulPose(Axis.YP.rotation(-turn * Mth.TWO_PI));
         FormationVertices.addDisc(buffers.getBuffer(type), poseStack.last(), radius * Mth.lerp(progress, 0.5f, 1), 1,
                 progress, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
@@ -180,7 +185,7 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
 
     /** Adds a point of a shape of light, in a colour that multiplies its picture. */
     void point(VertexConsumer buffer, float x, float y, float z, float u, float v, int color, float alpha) {
-        FormationVertices.add(buffer, poseStack.last(), x, y, z, u, v,
+        FormationVertices.addColored(buffer, poseStack.last(), x, y, z, u, v,
                 FastColor.ARGB32.color(FastColor.as8BitChannel(alpha), color), LightTexture.FULL_BRIGHT);
     }
 }

@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.formation.rune.effect.HideCircleEffect;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +43,13 @@ public final class FormationFriends {
         return !player.isCreative() && !player.isSpectator() && !isFriend(formation, player);
     }
 
+    /** Whether a player may see what the formation draws, which runes can hide from strangers. Works on both sides. */
+    public static boolean seesCircle(ActiveFormation formation, Player player) {
+        boolean isHidden = formation.isCircleHiddenByProtector()
+                || formation.runes().effects(HideCircleEffect.class).findAny().isPresent();
+        return !isHidden || !isStranger(formation, player);
+    }
+
     /** Whether the formation may attack it. */
     public static boolean isEnemy(ActiveFormation formation, LivingEntity entity) {
         return entity.isAlive() && isEnemyEvenDead(formation, entity);
@@ -58,6 +66,12 @@ public final class FormationFriends {
     /** The enemies in the zone of a formation. */
     public static List<LivingEntity> enemiesIn(ActiveFormation formation) {
         return livingIn(formation, formation.shape(), entity -> isEnemy(formation, entity));
+    }
+
+    /** The enemies within a distance of someone, also out of the zone. */
+    public static List<LivingEntity> enemiesAround(ActiveFormation formation, LivingEntity center, float blocks) {
+        return center.level().getEntitiesOfClass(LivingEntity.class, center.getBoundingBox().inflate(blocks),
+                entity -> entity.closerThan(center, blocks) && isEnemy(formation, entity));
     }
 
     /** The living entities of a zone, which may be larger than the one of the formation. */

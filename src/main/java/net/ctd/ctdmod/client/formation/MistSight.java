@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.formation;
 import com.mojang.blaze3d.shaders.FogShape;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.formation.SightLimits;
 import net.ctd.ctdmod.network.MistPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -29,8 +30,9 @@ public final class MistSight {
     /** Share of its brightness the mist keeps in the dark. */
     private static final float DARKEST = 0.12f;
 
+    private static final SightLimits LIMITS = new SightLimits();
+    /** The last one, also while the mist goes away. */
     private static float sight;
-    private static long end;
     /** From 0 without mist to 1. */
     private static float thickness;
     private static float lastThickness;
@@ -39,10 +41,7 @@ public final class MistSight {
     }
 
     public static void handle(MistPayload payload, Level level) {
-        if (payload.ticks() > 0) {
-            sight = payload.sight();
-        }
-        end = level.getGameTime() + payload.ticks();
+        LIMITS.set(payload.core(), payload.sight(), level.getGameTime() + payload.ticks());
     }
 
     @SubscribeEvent
@@ -51,7 +50,11 @@ public final class MistSight {
         if (level == null) {
             return;
         }
-        float goal = level.getGameTime() < end ? 1 : 0;
+        float shortest = LIMITS.at(level.getGameTime());
+        float goal = Float.isFinite(shortest) ? 1 : 0;
+        if (goal > 0) {
+            sight = shortest;
+        }
         lastThickness = thickness;
         thickness = Mth.lerp(SPEED, thickness, goal);
         if (Math.abs(goal - thickness) < ALMOST) {
@@ -93,7 +96,7 @@ public final class MistSight {
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        end = 0;
+        LIMITS.clear();
         thickness = 0;
         lastThickness = 0;
     }

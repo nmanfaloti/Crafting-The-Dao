@@ -32,9 +32,10 @@ public final class ExterminationHandler {
             event.addReductionModifier(DamageContainer.Reduction.ARMOR,
                     (container, reduction) -> reduction * (1 - ignored));
         });
-        ExterminationEffect.over(enemy, SwordGate.EXECUTING).map(ExterminationHandler::effectOf)
-                .filter(effect -> enemy.getHealth() / enemy.getMaxHealth() < effect.executionThreshold())
-                .ifPresent(effect -> event.setAmount(event.getAmount() * effect.executionFactor()));
+        ExterminationEffect.over(enemy, SwordGate.EXECUTING)
+                .filter(formation -> enemy.getHealth() / enemy.getMaxHealth()
+                        < effectOf(formation).executionThresholdOf(formation))
+                .ifPresent(formation -> event.setAmount(event.getAmount() * effectOf(formation).executionFactor()));
     }
 
     private static ExterminationEffect effectOf(ActiveFormation formation) {

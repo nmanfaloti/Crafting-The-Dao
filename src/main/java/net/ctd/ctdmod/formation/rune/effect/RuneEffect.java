@@ -10,6 +10,7 @@ import net.ctd.ctdmod.formation.ActiveFormation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 /**
  * Something a rune does to a formation. To add one: write a record implementing this interface, register its codec in
@@ -23,8 +24,11 @@ public interface RuneEffect {
     /** One line for the tooltip of the rune. */
     Component describe(float strength);
 
-    /** What it adds to a value of the formation, see {@link net.ctd.ctdmod.formation.rune.RuneValues}. */
-    default float change(ResourceLocation value) {
+    /**
+     * What it adds now to a value of the formation, see {@link net.ctd.ctdmod.formation.rune.RuneValues}. Also
+     * called on the client.
+     */
+    default float change(ResourceLocation value, Level level) {
         return 0;
     }
 

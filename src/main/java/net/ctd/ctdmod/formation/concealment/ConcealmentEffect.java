@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.concealment;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.MapCodec;
@@ -14,6 +15,7 @@ import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Hides all that is in the zone from strangers, who see the natural terrain instead, see {@link Concealment}.
@@ -33,9 +35,21 @@ public record ConcealmentEffect(Map<FormationLevel, Integer> heights, int return
         return CODEC;
     }
 
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("concealment", heights.get(level)),
+                FormationEffect.line("concealment.return", FormationEffect.seconds(returnTicks)));
+    }
+
     int heightOf(ActiveFormation formation) {
         return Math.round(heights.get(formation.powerLevel())
                 * formation.runes().change(RuneValues.HIDDEN_HEIGHT, 1, 1));
+    }
+
+    /** All that it hides. */
+    @Override
+    public AABB zoneOf(ActiveFormation formation) {
+        return HiddenZone.of(formation.shape(), heightOf(formation), formation.level()).box();
     }
 
     @Override

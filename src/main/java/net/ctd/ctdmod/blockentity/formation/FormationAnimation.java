@@ -26,6 +26,7 @@ public final class FormationAnimation {
     // Of the last formation that ran, still needed while it closes
     private int radius;
     private FormationLook look = FormationLook.DEFAULT;
+    private boolean hidden;
 
     void tick(FormationRunner runner) {
         boolean active = runner.isActive();
@@ -68,8 +69,13 @@ public final class FormationAnimation {
         return look;
     }
 
+    /** Hides all of it from the player of this client. It stays so while it closes. */
+    public void setHidden(boolean isHidden) {
+        hidden = isHidden;
+    }
+
     public boolean isVisible() {
-        return !circle.isOff();
+        return !hidden && !circle.isOff();
     }
 
     /** How far the great circle is open, from 0 to 1. */

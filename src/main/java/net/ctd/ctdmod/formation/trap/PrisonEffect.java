@@ -45,6 +45,13 @@ public record PrisonEffect(Map<FormationLevel, Integer> seconds, int recharge, f
         return CODEC;
     }
 
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("prison", seconds.get(level)),
+                FormationEffect.line("prison.recharge", recharge),
+                FormationEffect.line("prison.boss", FormationEffect.percent(bossShare)));
+    }
+
     int ticksFor(ActiveFormation formation, LivingEntity enemy) {
         float time = formation.runes().limit(RuneValues.PRISON_SECONDS, seconds.get(formation.powerLevel())
                 * formation.runes().change(RuneValues.PRISON_TIME, 1, 1));
@@ -52,13 +59,20 @@ public record PrisonEffect(Map<FormationLevel, Integer> seconds, int recharge, f
     }
 
     int rechargeTicks(ActiveFormation formation) {
-        return Math.round(recharge * TICKS_PER_SECOND * formation.runes().change(RuneValues.RECHARGE, 1, 1));
+        return Math.round(recharge * TICKS_PER_SECOND * formation.runes().change(RuneValues.RECHARGE, 1, 1)
+                * formation.protectedValue(RuneValues.LINKED_RECHARGE, 1));
     }
 
     /** Those a formation holds now, on the server. */
     public static List<LivingEntity> prisonersOf(ActiveFormation formation) {
         return FormationFriends.livingIn(formation, formation.shape(),
                 entity -> Confinement.holding(entity).filter(prison -> prison == formation).isPresent());
+    }
+
+    /** Its runes only act on its prisoners. */
+    @Override
+    public List<LivingEntity> targetsOf(ActiveFormation formation) {
+        return prisonersOf(formation);
     }
 
     @Override

@@ -30,6 +30,12 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
@@ -42,6 +48,9 @@
       },
       "ctdmod:armor_piercing": {
         "max": 1.0
+      },
+      "ctdmod:execution_threshold": {
+        "max": 0.5
       }
     },
     "effects": {
@@ -78,6 +87,39 @@
           "type": "ctdmod:change_value",
           "value": "ctdmod:slowness",
           "amount": 0.15
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun",
+          "seconds": 0.5
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:enemy_projectile_speed",
+          "amount": -0.4
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_swords",
+          "blocks": 8.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:linger",
+          "amount": 10.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:execution_threshold",
+          "amount": 0.1
         }
       ]
     }

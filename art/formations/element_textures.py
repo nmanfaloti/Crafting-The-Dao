@@ -15,15 +15,33 @@ ELEMENTS = {
     'metal': ('金', (246, 233, 190)),
     'water': ('水', (60, 123, 255)),
 }
-# Four characters, the colours of the three elements, and the sides of the seal
+# The rings of these ones float over the centre
+RARE = {
+    'lightning': ('雷', (180, 107, 255)),
+    'wind': ('風', (168, 245, 200)),
+    'shadow': ('影', (150, 112, 214)),
+    'time': ('時', (242, 193, 78)),
+    'soul': ('魂', (159, 232, 255)),
+}
+RUNES = ELEMENTS | RARE
+SMOKE = (34, 28, 48)
+# Four characters, the colours of the runes, and the sides of the seal
 EMBLEMS = {
     'reborn_volcano': ('火山重生', ('wood', 'fire', 'earth'), 3),
     'celestial_forge': ('天工神爐', ('fire', 'earth', 'metal'), 4),
     'jade_spring': ('玉泉靈源', ('earth', 'metal', 'water'), 6),
     'autumn_rain': ('秋雨潤木', ('metal', 'water', 'wood'), 8),
     'spring_dawn': ('春曉初陽', ('water', 'wood', 'fire'), 12),
+    'celestial_storm': ('九天風雷', ('lightning', 'wind'), 5),
+    'phantom_step': ('幽影鬼步', ('wind', 'shadow'), 7),
+    'night_of_spirits': ('百鬼夜行', ('shadow', 'soul'), 9),
+    'wheel_of_rebirth': ('六道輪迴', ('soul', 'time'), 6),
+    'frozen_lightning': ('剎那雷光', ('time', 'lightning'), 4),
 }
+# Pieces of the pattern of a ring, when they are not 24
+COUNTS = {'metal': 32, 'earth': 20, 'lightning': 16, 'wind': 14, 'shadow': 18, 'time': 12}
 BAND_ALPHA = 85
+SMOKE_ALPHA = 215
 
 
 def motif(p, draw, name, radius, angle, step, size):
@@ -45,6 +63,22 @@ def motif(p, draw, name, radius, angle, step, size):
         draw.polygon([at(1, 0), at(.8, .13), at(.25, .13), at(.25, -.13), at(.8, -.13)], fill=255)
         draw.line([at(.22, -.32), at(.22, .32)], fill=255, width=7)
         draw.line([at(.2, 0), at(0, 0)], fill=255, width=7)
+    elif name == 'lightning':  # a broken bolt
+        draw.polygon([at(1, .12), at(.42, -.3), at(.5, 0), at(0, -.12), at(.56, .32), at(.48, .04)], fill=255)
+    elif name == 'wind':  # an open spiral
+        spiral = lambda t: (.5 + (.08 + .4 * t) * math.sin(6.5 * t), (.05 + .4 * t) * math.cos(6.5 * t))
+        draw.line(curve(spiral, 26), fill=255, width=6, joint='curve')
+    elif name == 'shadow':  # a rag of smoke
+        side = lambda s: curve(lambda t: (t, s * .42 * (1 - t) ** .7 * (1 + .25 * math.sin(9 * t))
+                                          + .3 * math.sin(5 * t)))
+        draw.line(side(1) + side(-1)[::-1], fill=255, width=6, joint='curve')
+    elif name == 'time':  # a mark of a dial
+        draw.line([at(.45, 0), at(.9, 0)], fill=255, width=9)
+        draw.ellipse([(x + s * 7, y + s * 7) for s in (-1, 1) for x, y in [at(.15, .5)]], fill=255)
+    elif name == 'soul':  # a small flame and its core
+        side = lambda s: curve(lambda t: (t, s * .27 * math.sin(math.pi * t ** .6) + .14 * t * t))
+        draw.line(side(1) + side(-1)[::-1], fill=255, width=5, joint='curve')
+        draw.polygon([at(.12, -.08), at(.5, .02), at(.12, .08)], fill=255)
     else:  # a wave curling over
         draw.line(curve(lambda t: (.1 + .8 * t ** 1.5, -.5 + .75 * t)), fill=255, width=7)
         curl = lambda t: (.6 + .3 * math.cos(t * 5), .25 + .2 * math.sin(t * 5))
@@ -80,8 +114,17 @@ def darken(name, p, color):
     under.save(path)
 
 
+def needle(p, color):
+    """The hand of the dial, which goes from a mark to the next one."""
+    _, d = p.layer(color)
+    d.polygon([p.at(2.25, 90), p.at(1.5, 87), p.at(1.32, 90), p.at(1.5, 93)], fill=255)
+    p.ring(d, 1.25, 5)
+
+
 def ring(name, color, count):
     p = Disc(2.8)
+    if name == 'time':
+        needle(p, color)
     _, d = p.layer(color)
     p.ring(d, 2.3, 6)
     for k in range(count):
@@ -93,6 +136,12 @@ def ring(name, color, count):
     y, x = np.mgrid[0:pixels.shape[0], 0:pixels.shape[1]] - pixels.shape[0] / 2 + .5
     distance = np.hypot(x, y) * 2 / UNIT
     band = np.clip((distance - 2.28) / .03, 0, 1) * np.clip((2.72 - distance) / .2, 0, 1) * BAND_ALPHA
+    if name == 'shadow':  # smoke instead of light, with rags on both sides
+        turn = np.arctan2(y, x) * count
+        rags = .05 * np.sin(turn) + .03 * np.sin(3 * turn + 1)
+        band = np.clip((distance - 2.14 - rags) / .12, 0, 1) * np.clip((2.76 + rags - distance) / .14, 0, 1)
+        band *= SMOKE_ALPHA
+        color = SMOKE
     pixels[..., :3][pixels[..., 3] < band] = color
     pixels[..., 3] = np.maximum(pixels[..., 3], band)
     Image.fromarray(pixels.astype(np.uint8)).save(path)
@@ -100,7 +149,9 @@ def ring(name, color, count):
 
 def emblem(name, chars, elements, sides):
     p = Disc(1.9)
-    colors = [ELEMENTS[element][1] for element in elements]
+    colors = [RUNES[element][1] for element in elements]
+    if len(colors) == 2:  # the seal has the light of both
+        colors.insert(1, tuple(sum(pair) // 2 for pair in zip(*colors)))
     _, d = p.layer(colors[1])
     p.ring(d, 1.02, 8)
     p.ring(d, 1.44, 8)
@@ -142,16 +193,25 @@ def links():
     p.save('rune_conflict', wrap=True)
 
 
+def bolt():
+    """The light across a small lightning, tinted by the game, see BoltRenderer."""
+    across = np.abs(np.arange(32) - 15.5) / 16
+    light = np.zeros((32, 8, 4), np.uint8) + 255
+    light[..., 3] = (255 * np.clip(1 - across, 0, 1) ** 1.6)[:, None]
+    Image.fromarray(light).save(f'{OUT}/bolt.png')
+
+
 def dome():
     """The white glass that the runes tint, see FormationDome."""
     Image.new('RGBA', (4, 4), (255, 255, 255, 255)).save(f'{OUT}/dome_tinted_glass.png')
 
 
 if __name__ == '__main__':
-    for element, (sign, light) in ELEMENTS.items():
+    for element, (sign, light) in RUNES.items():
         rune(element, sign, light)
-        ring(element, light, {'metal': 32, 'earth': 20}.get(element, 24))
+        ring(element, light, COUNTS.get(element, 24))
     for title, seal in EMBLEMS.items():
         emblem(title, *seal)
     links()
+    bolt()
     dome()

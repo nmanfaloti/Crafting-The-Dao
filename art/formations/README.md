@@ -3,13 +3,13 @@
 Tout part de `design.py` (formes), de `textures.py` (images des blocs) et de
 `circle_textures.py` (runes et cercle de l'Accumulation de Qi) et de `shield_textures.py` (cercle et dôme du Bouclier
 Céleste), de `storage_textures.py` (cercle du Stockage) et de `teleportation_textures.py` (cercle de la Téléportation et
-Pierre de Vide). `element_textures.py` dessine les runes élémentaires. Chaque autre formation a son script :
+Pierre de Vide). `element_textures.py` dessine les runes élémentaires et les runes rares. Chaque autre formation a son script :
 `sword_textures.py` (Dix Mille Épées), `gravity_textures.py` (Domaine de Pesanteur), `eye_textures.py` (Œil Céleste, Jade
 d'invité et icônes des effets), `spring_textures.py` (Printemps Éternel), `lotus_textures.py` (Cœur Serein),
 `river_textures.py` (Rivière du Temps), `thunder_textures.py` (Neuf Foudres), `phoenix_textures.py` (Nirvana du Phénix),
 `blood_textures.py` (Sacrifice de Sang), `labyrinth_textures.py` (Labyrinthe des Huit Trigrammes), `mist_textures.py`
 (Brume d'Illusion), `prison_textures.py` (Prison des Cinq Éléments) `veil_textures.py` (Dissimulation),
-`extermination_textures.py` (Extermination des Immortels) et `protection_textures.py` (Grande Protection de Secte).
+`extermination_textures.py` (Extermination des Immortels) et `protection_textures.py` (Grande Protection de Secte). `treatise_texture.py` dessine le livre guide.
 Après une modification :
 
 ```

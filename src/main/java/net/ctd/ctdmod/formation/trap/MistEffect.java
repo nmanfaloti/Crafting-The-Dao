@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.trap;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -15,6 +16,8 @@ import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.GravityFieldEffect;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -44,6 +47,14 @@ public record MistEffect(Map<FormationLevel, Power> powers, int returnSeconds) i
     @Override
     public MapCodec<MistEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        Power power = powers.get(level);
+        return List.of(FormationEffect.line("mist", RuneEffect.number(power.sight())),
+                FormationEffect.line("mist.monsters", power.monsters()),
+                FormationEffect.line("mist.return", returnSeconds));
     }
 
     float sightOf(ActiveFormation formation) {

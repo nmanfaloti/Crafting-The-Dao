@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 
 /**
  * Changes a value of the formation.
@@ -25,7 +26,7 @@ public record ChangeValueEffect(ResourceLocation value, float amount) implements
     }
 
     @Override
-    public float change(ResourceLocation changed) {
+    public float change(ResourceLocation changed, Level level) {
         return changed.equals(value) ? amount : 0;
     }
 

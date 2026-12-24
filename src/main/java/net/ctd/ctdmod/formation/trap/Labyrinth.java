@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.formation.trap;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -10,10 +11,9 @@ import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.SafePlace;
-import net.ctd.ctdmod.formation.effect.FormationStrike;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.GravityFieldEffect;
-import net.ctd.ctdmod.formation.rune.effect.HurtReturnedEffect;
+import net.ctd.ctdmod.formation.rune.effect.ReturnEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +57,7 @@ final class Labyrinth implements FormationTicker {
         if (lost.isEmpty()) {
             return;
         }
-        for (LivingEntity enemy : Set.copyOf(lost)) {
+        for (LivingEntity enemy : List.copyOf(lost)) {
             if (!keep(level, enemy)) {
                 lost.remove(enemy);
                 enemy.removeData(CTDAttachments.LABYRINTH_STAY);
@@ -118,8 +118,8 @@ final class Labyrinth implements FormationTicker {
         if (enemy instanceof ServerPlayer player) {
             FormationRunner.tell(player, Component.translatable("message.ctdmod.formation.labyrinth.returned"));
         }
-        formation.runes().effects(HurtReturnedEffect.class).forEach(applied -> FormationStrike.hit(formation, enemy,
-                FormationStrike.PRESSURE, applied.effect().damage() * applied.strength()));
+        formation.runes().effects(ReturnEffect.class)
+                .forEach(applied -> applied.effect().onReturn(formation, enemy, applied.strength()));
         formation.onUsed();
         formation.useEnergy(effect.energyPerReturn());
     }

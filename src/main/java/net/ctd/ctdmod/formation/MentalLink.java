@@ -13,10 +13,10 @@ import net.minecraft.world.level.Level;
 /** The bond between a formation and its owner: the formation weakens when the owner is far away. */
 public final class MentalLink {
     /** Up to this distance, in blocks, the formation keeps its full power. */
-    private static final double FULL_POWER_DISTANCE = 48;
+    public static final double FULL_POWER_DISTANCE = 48;
     /** From this distance on, in blocks, only {@link #MIN_EFFICIENCY} is left. */
-    private static final double WEAKEST_DISTANCE = 128;
-    private static final float MIN_EFFICIENCY = 0.25f;
+    public static final double WEAKEST_DISTANCE = 128;
+    public static final float MIN_EFFICIENCY = 0.25f;
 
     private MentalLink() {
     }

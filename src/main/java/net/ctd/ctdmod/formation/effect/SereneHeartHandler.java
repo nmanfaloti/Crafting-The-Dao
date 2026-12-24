@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -33,8 +34,8 @@ public final class SereneHeartHandler {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "shortened_by_serenity"));
 
     /**
-     * Effects lose this many ticks each time as many have passed, so they last half as long. It has no common factor
-     * with the moments when poison and wither hurt: they also hurt half as much.
+     * Effects lose some ticks each time this many have passed: as many without runes, so they last half as long. It
+     * has no common factor with the moments when poison and wither hurt: they also hurt half as much.
      */
     private static final int SHORTENING_TICKS = 7;
 
@@ -64,17 +65,18 @@ public final class SereneHeartHandler {
         if (isMeditating) {
             player.getFoodData().setExhaustion(0);
             if (player.level().getGameTime() % SHORTENING_TICKS == 0) {
-                shortenEffects(player);
+                shortenEffects(player, Math.round(
+                        SHORTENING_TICKS * (SereneHeartEffect.cleansingSpeed(formation) - 1)));
             }
         }
     }
 
-    private static void shortenEffects(ServerPlayer player) {
+    private static void shortenEffects(ServerPlayer player, int lostTicks) {
         for (MobEffectInstance instance : player.getActiveEffects()) {
             if (instance.getEffect().is(SHORTENED) && !instance.isInfiniteDuration()) {
                 for (MobEffectInstance one = instance; one != null; one = accessor(one).ctdmod$hiddenEffect()) {
                     accessor(one).ctdmod$setDuration(
-                            one.mapDuration(ticks -> Math.max(1, ticks - SHORTENING_TICKS)));
+                            one.mapDuration(ticks -> Math.max(1, ticks - lostTicks)));
                 }
                 player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), instance, false));
             }
@@ -94,10 +96,17 @@ public final class SereneHeartHandler {
         }
         formationAt(player).ifPresent(formation -> {
             SereneHeartEffect effect = (SereneHeartEffect) formation.formation().effect();
-            float bonus = Math.min(player.getData(CTDAttachments.SERENITY).bonus(), effect.maxBonusOf(formation));
+            float bonus = effect.bonusOf(formation, player, player.getData(CTDAttachments.SERENITY).bonus());
             event.multiply(1 + bonus * formation.efficiency(), effect.maxMultiplier());
             formation.onUsed();
         });
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent.Post event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer attacker) {
+            attacker.getExistingData(CTDAttachments.SERENITY).ifPresent(Serenity::onAttack);
+        }
     }
 
     @SubscribeEvent

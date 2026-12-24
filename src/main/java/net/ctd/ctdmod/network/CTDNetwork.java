@@ -43,6 +43,11 @@ public final class CTDNetwork {
         registrar.playToClient(FormationWarningPayload.TYPE, FormationWarningPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
+        registrar.playToClient(BoltPayload.TYPE, BoltPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.render.formation.BoltRenderer.handle(payload,
+                                context.player().level())));
+
         registrar.playToClient(SightPayload.TYPE, SightPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.formation.SpiritualSight.handle(payload,

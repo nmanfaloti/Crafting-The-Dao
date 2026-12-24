@@ -3,7 +3,7 @@
   "package": "net.ctd.ctdmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["AbstractFurnaceAccessor", "BaseContainerAccessor", "BrewingStandAccessor", "ChunkMapAccessor",
-    "CropBlockMixin", "EntityCollisionMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor",
+    "CropBlockMixin", "EntityCollisionMixin", "FurnaceExperienceMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor",
     "MapItemMixin", "MobEffectInstanceAccessor", "PlantLightMixin", "PlayerChunkSenderAccessor",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
     "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],

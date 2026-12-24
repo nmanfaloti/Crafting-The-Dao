@@ -94,7 +94,6 @@ public record FormationShape(BlockPos core, int radius) {
     }
 
     private double horizontalDistance(Vec3 position) {
-        Vec3 center = core.getCenter();
-        return Math.max(Math.abs(position.x - center.x), Math.abs(position.z - center.z));
+        return Math.max(Math.abs(position.x - core.getX() - 0.5), Math.abs(position.z - core.getZ() - 0.5));
     }
 }

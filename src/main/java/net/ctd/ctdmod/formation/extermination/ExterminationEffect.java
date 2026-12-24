@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.extermination;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
@@ -9,10 +10,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationInsight;
+import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
@@ -53,12 +56,26 @@ public record ExterminationEffect(float damage, int damageSeconds, float slownes
         return CODEC;
     }
 
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(
+                FormationEffect.line("extermination.slaying", SwordGate.SLAYING.displayName(),
+                        RuneEffect.number(damage), damageSeconds),
+                FormationEffect.line("extermination.trapping", SwordGate.TRAPPING.displayName(),
+                        FormationEffect.percent(slowness)),
+                FormationEffect.line("extermination.piercing", SwordGate.PIERCING.displayName(),
+                        FormationEffect.percent(armorPiercing)),
+                FormationEffect.line("extermination.executing", SwordGate.EXECUTING.displayName(),
+                        RuneEffect.number(executionFactor), FormationEffect.percent(executionThreshold)),
+                FormationEffect.line("extermination.health", RuneEffect.number(swordHealth), returnSeconds));
+    }
+
     /** The formation whose sword of a kind acts on an enemy, if any. Those that overlap do not add up. */
     static Optional<ActiveFormation> over(LivingEntity enemy, SwordGate gate) {
         long time = enemy.level().getGameTime();
         return FormationManager.strongestAt(enemy.level(), enemy.position(),
                 formation -> formation.formation().effect() instanceof ExterminationEffect
-                        && gate.stateOf(formation).isStanding(time)
+                        && gate.isActing(formation, time)
                         && FormationFriends.isEnemy(formation, enemy) ? formation.efficiency() : 0);
     }
 
@@ -68,6 +85,10 @@ public record ExterminationEffect(float damage, int damageSeconds, float slownes
 
     float armorPiercingOf(ActiveFormation formation) {
         return formation.runes().change(RuneValues.ARMOR_PIERCING, armorPiercing, 1) * formation.efficiency();
+    }
+
+    float executionThresholdOf(ActiveFormation formation) {
+        return formation.runes().change(RuneValues.EXECUTION_THRESHOLD, executionThreshold, formation.efficiency());
     }
 
     float swordHealthOf(ActiveFormation formation) {

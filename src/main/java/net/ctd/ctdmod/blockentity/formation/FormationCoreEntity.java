@@ -75,7 +75,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     public void serverTick() {
         runner.serverTick();
         if (runner.isActive() && level.getGameTime() % PARTICLE_INTERVAL == 0) {
-            FormationParticles.spawn((ServerLevel) level, runner.shape());
+            FormationParticles.spawn((ServerLevel) level, runner);
         }
     }
 

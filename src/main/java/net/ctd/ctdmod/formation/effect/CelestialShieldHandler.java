@@ -4,7 +4,6 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.ActiveFormation;
-import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +25,7 @@ public final class CelestialShieldHandler {
         }
         ActiveFormation best = null;
         float bestAbsorption = 0;
-        for (ActiveFormation formation : FormationManager.at(player.level(), player.position())) {
+        for (ActiveFormation formation : Lingering.formationsOver(player)) {
             if (formation.formation().effect() instanceof CelestialShieldEffect effect
                     && effect.absorptionOf(formation) > bestAbsorption) {
                 best = formation;
@@ -47,7 +46,7 @@ public final class CelestialShieldHandler {
             return;
         }
         float factor = 1;
-        for (ActiveFormation formation : FormationManager.at(player.level(), player.position())) {
+        for (ActiveFormation formation : Lingering.formationsOver(player)) {
             if (formation.formation().effect() instanceof CelestialShieldEffect effect) {
                 factor = Math.min(factor, effect.explosionFactorOf(formation));
             }

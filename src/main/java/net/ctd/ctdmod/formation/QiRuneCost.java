@@ -12,7 +12,7 @@ public final class QiRuneCost implements RuneCost {
     public static final QiRuneCost INSTANCE = new QiRuneCost();
 
     public static final int QI_PER_RUNE = 10;
-    private static final FormationLevel MIN_LEVEL = FormationLevel.INTERMEDIATE;
+    public static final FormationLevel MIN_LEVEL = FormationLevel.INTERMEDIATE;
 
     private QiRuneCost() {
     }

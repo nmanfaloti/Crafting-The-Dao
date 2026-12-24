@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -12,6 +14,7 @@ import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationFuel;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.formation.teleportation.SpatialLink;
 import net.ctd.ctdmod.formation.teleportation.SpatialLinker;
 import net.ctd.ctdmod.formation.teleportation.SpatialRifts;
@@ -20,6 +23,7 @@ import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.Player;
@@ -77,6 +81,12 @@ public record TeleportationEffect(Map<FormationLevel, Power> powers, Map<Formati
                     ? blocks.isEmpty() || from.pos().distSqr(to.pos()) <= (double) blocks.get() * blocks.get()
                     : otherDimensions;
         }
+
+        private Component describe() {
+            return blocks.map(distance -> FormationEffect.line("teleportation.range", distance))
+                    .orElseGet(() -> FormationEffect.line(
+                            otherDimensions ? "teleportation.range.anywhere" : "teleportation.range.world"));
+        }
     }
 
     public static final MapCodec<TeleportationEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -95,6 +105,29 @@ public record TeleportationEffect(Map<FormationLevel, Power> powers, Map<Formati
     @Override
     public MapCodec<TeleportationEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        Power power = powers.get(level);
+        List<Component> lines = new ArrayList<>();
+        lines.add(power.travelers().map(travelers -> FormationEffect.line("teleportation.travelers", travelers))
+                .orElseGet(() -> FormationEffect.line("teleportation.no_limit")));
+        lines.add(FormationEffect.line("teleportation.qi", FormationEffect.percent(power.qiCost())));
+        if (power.backlashChance() > 0) {
+            lines.add(FormationEffect.line("teleportation.backlash", FormationEffect.percent(power.backlashChance()),
+                    RuneEffect.number(backlashDamage)));
+        }
+        if (power.animals()) {
+            lines.add(FormationEffect.line("teleportation.animals"));
+        }
+        if (runeRanges.containsKey(level)) {
+            lines.add(FormationEffect.line("teleportation.runes", runeRanges.get(level).describe()));
+        }
+        Arrays.stream(ItemGrade.values()).filter(fuelRanges::containsKey).forEach(grade -> lines.add(
+                FormationEffect.line("teleportation.fuel", grade.displayName(), fuelRanges.get(grade).describe())));
+        lines.add(FormationEffect.line("teleportation.open", FormationEffect.seconds(openTicks)));
+        return lines;
     }
 
     public Power powerOf(ActiveFormation formation) {

@@ -12,6 +12,7 @@ import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.network.MistPayload;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,12 +31,15 @@ final class Mist implements FormationTicker {
 
     private final ActiveFormation formation;
     private final MistEffect effect;
+    /** Kept for the end, when the formation has no zone any more. */
+    private final BlockPos core;
     private final Set<LivingEntity> caught = new HashSet<>();
     private final Map<ServerPlayer, Haunting> hauntings = new HashMap<>();
 
     Mist(ActiveFormation formation, MistEffect effect) {
         this.formation = formation;
         this.effect = effect;
+        this.core = formation.shape().core();
     }
 
     @Override
@@ -43,8 +47,11 @@ final class Mist implements FormationTicker {
         if (level.getGameTime() % CHECK_INTERVAL == 0) {
             look(level);
         }
-        hauntings.values().forEach(haunting -> haunting.tick(level, effect.monstersOf(formation),
-                effect.sightOf(formation)));
+        if (!hauntings.isEmpty()) {
+            int monsters = effect.monstersOf(formation);
+            float sight = effect.sightOf(formation);
+            hauntings.values().forEach(haunting -> haunting.tick(level, monsters, sight));
+        }
     }
 
     private void look(ServerLevel level) {
@@ -62,17 +69,20 @@ final class Mist implements FormationTicker {
             return;
         }
         boolean renew = level.getGameTime() % RENEWAL_TICKS == 0;
+        int lingering = CTDMobEffects.ticks(
+                formation.runes().change(RuneValues.LINGER, 0, formation.efficiency()));
+        float sight = effect.sightOf(formation);
+        float slowness = formation.runes().change(RuneValues.SLOWNESS, 0, formation.efficiency());
         for (LivingEntity enemy : enemies) {
             boolean justCaught = caught.add(enemy);
             if (enemy instanceof Mob mob) {
-                blind(mob, justCaught);
+                blind(mob, sight, justCaught);
             } else if (enemy instanceof ServerPlayer player) {
                 hauntings.computeIfAbsent(player, victim -> new Haunting(formation, effect, victim));
                 if (renew || justCaught) {
-                    PacketDistributor.sendToPlayer(player, new MistPayload(effect.sightOf(formation), EFFECT_TICKS));
+                    PacketDistributor.sendToPlayer(player, new MistPayload(core, sight, EFFECT_TICKS + lingering));
                 }
             }
-            float slowness = formation.runes().change(RuneValues.SLOWNESS, 0, formation.efficiency());
             if (renew && slowness > 0) {
                 CTDMobEffects.give(enemy, CTDMobEffects.SLOWED, slowness, EFFECT_TICKS);
             }
@@ -81,10 +91,9 @@ final class Mist implements FormationTicker {
     }
 
     /** A monster loses its target when it is caught, then each time it cannot see it any more. */
-    private void blind(Mob mob, boolean justCaught) {
+    private void blind(Mob mob, float sight, boolean justCaught) {
         LivingEntity target = mob.getTarget();
-        if (target != null && (justCaught || !mob.position().closerThan(target.position(),
-                effect.sightOf(formation)))) {
+        if (target != null && (justCaught || !mob.position().closerThan(target.position(), sight))) {
             mob.setTarget(null);
             mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             mob.getNavigation().stop();
@@ -95,7 +104,7 @@ final class Mist implements FormationTicker {
     public void stop() {
         hauntings.forEach((player, haunting) -> {
             haunting.stop();
-            PacketDistributor.sendToPlayer(player, new MistPayload(0, 0));
+            PacketDistributor.sendToPlayer(player, new MistPayload(core, 0, 0));
         });
         hauntings.clear();
     }

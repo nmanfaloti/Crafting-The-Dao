@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -9,9 +11,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
-import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.HealOnKillEffect;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -49,6 +52,16 @@ public record BloodSacrificeEffect(Map<FormationLevel, Float> bonus, float healt
     }
 
     @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("blood_sacrifice", FormationEffect.percent(bonus.get(level))),
+                FormationEffect.line("blood_sacrifice.cost", RuneEffect.number(health), seconds,
+                        RuneEffect.number(minHealth)),
+                FormationEffect.line("blood_sacrifice.kill", RuneEffect.number(healthPerKill)),
+                FormationEffect.line("blood_sacrifice.absence", absenceSeconds),
+                FormationEffect.line("max_qi", RuneEffect.number(maxQiMultiplier)));
+    }
+
+    @Override
     public FormationTicker start(ActiveFormation formation) {
         return new BloodPact(formation, this);
     }
@@ -56,10 +69,11 @@ public record BloodSacrificeEffect(Map<FormationLevel, Float> bonus, float healt
     /** The formation feeding on an entity now. Overlapping ones do not add up: the strongest one counts. */
     public static Optional<ActiveFormation> of(LivingEntity entity) {
         return !(entity instanceof Player player) || !player.isAlive() ? Optional.empty()
-                : FormationManager.strongestAt(player.level(), player.position(),
-                        formation -> player.getUUID().equals(formation.owner())
-                                && formation.formation().effect() instanceof BloodSacrificeEffect effect
-                                ? effect.damageBonusOf(formation) : 0);
+                : Lingering.formationsOver(player).stream()
+                        .filter(formation -> player.getUUID().equals(formation.owner())
+                                && formation.formation().effect() instanceof BloodSacrificeEffect)
+                        .max(Comparator.comparingDouble(formation ->
+                                ((BloodSacrificeEffect) formation.formation().effect()).damageBonusOf(formation)));
     }
 
     float qiBonusOf(ActiveFormation formation) {

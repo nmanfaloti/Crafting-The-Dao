@@ -38,9 +38,23 @@
       "advanced": 3,
       "grandmaster": 4
     },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
     "energy_use": 0.1,
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:recharge": {
+        "min": 0.5
+      },
+      "ctdmod:strike_piercing": {
+        "max": 0.5
+      }
+    },
     "effects": {
       "ctdmod:wood": [
         {
@@ -72,6 +86,38 @@
           "type": "ctdmod:slow",
           "share": 0.3,
           "seconds": 2.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun",
+          "seconds": 1.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:recharge",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_circle"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:echo",
+          "seconds": 2.0,
+          "share": 0.25
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:strike_piercing",
+          "amount": 0.2
         }
       ]
     }

@@ -1,29 +1,22 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
-import net.ctd.ctdmod.formation.FormationFriends;
-import net.ctd.ctdmod.formation.FormationShape;
-import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.HighlightVisitorsEffect;
 import net.ctd.ctdmod.formation.rune.effect.ShowHeldItemEffect;
-import net.ctd.ctdmod.formation.rune.effect.WatchMonstersEffect;
-import net.ctd.ctdmod.formation.teleportation.TeleportationInsight;
-import net.minecraft.core.GlobalPos;
+import net.ctd.ctdmod.formation.rune.effect.TellStayEffect;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 
 /** Who is in the zone of a running {@link CelestialEyeEffect}. */
@@ -32,11 +25,15 @@ final class CelestialEye implements FormationTicker {
     private static final int CHECK_INTERVAL = 10;
     /** An invisible enemy stays revealed this long after the last look. */
     private static final int REVEAL_TICKS = 2 * CHECK_INTERVAL;
+    private static final int TICKS_PER_SECOND = 20;
+    private static final int SECONDS_PER_MINUTE = 60;
     private static final String KEY = "message.ctdmod.celestial_eye.";
 
     private final ActiveFormation formation;
     private final CelestialEyeEffect effect;
     private Set<LivingEntity> inside = Set.of();
+    /** When the players who were noticed entered. */
+    private final Map<Player, Long> stays = new HashMap<>();
     private final AlertMemory recentVisits = new AlertMemory();
 
     CelestialEye(ActiveFormation formation, CelestialEyeEffect effect) {
@@ -49,38 +46,31 @@ final class CelestialEye implements FormationTicker {
         if (level.getGameTime() % CHECK_INTERVAL != 0) {
             return;
         }
-        FormationShape zone = watchedZone();
-        Set<LivingEntity> visitors = new HashSet<>();
-        for (ServerPlayer player : level.players()) {
-            if (zone.contains(player.position()) && FormationFriends.isIntruder(formation, player)) {
-                visitors.add(player);
-            }
-        }
-        if (formation.runes().effects(WatchMonstersEffect.class).findAny().isPresent()) {
-            visitors.addAll(FormationFriends.livingIn(formation, zone, CelestialEye::isDangerous));
-        }
+        Set<LivingEntity> visitors = new HashSet<>(effect.targetsOf(formation));
         for (LivingEntity visitor : visitors) {
             if (!inside.contains(visitor)) {
                 onEnter(level, visitor);
             }
         }
         inside = visitors;
-        List<LivingEntity> hidden = FormationFriends.livingIn(formation, zone, entity -> entity.isInvisible()
-                && (FormationFriends.isIntruder(formation, entity) || FormationFriends.isEnemy(formation, entity)));
-        for (LivingEntity enemy : hidden) {
+        followStays(level);
+        for (LivingEntity enemy : CelestialEyeEffect.hiddenIn(formation)) {
             FormationSight.reveal(formation, enemy, REVEAL_TICKS);
         }
     }
 
-    /** The zone of the formation, larger with some runes. */
-    private FormationShape watchedZone() {
-        FormationShape shape = formation.shape();
-        return new FormationShape(shape.core(),
-                Math.round(shape.radius() * formation.runes().change(RuneValues.WATCH_RADIUS, 1, 1)));
-    }
-
-    private static boolean isDangerous(LivingEntity entity) {
-        return entity instanceof Raider || GravityFieldEffect.isBoss(entity);
+    /** Tells how long those who left stayed, if the runes do it. */
+    private void followStays(ServerLevel level) {
+        stays.entrySet().removeIf(stay -> {
+            boolean left = !inside.contains(stay.getKey());
+            if (left && formation.runes().effects(TellStayEffect.class).findAny().isPresent()) {
+                long seconds = (level.getGameTime() - stay.getValue()) / TICKS_PER_SECOND;
+                Component message = Component.translatable(KEY + "left", stay.getKey().getName(),
+                        seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE);
+                OwnerAlert.listenersOf(formation).forEach(listener -> listener.sendSystemMessage(message));
+            }
+            return left;
+        });
     }
 
     private void onEnter(ServerLevel level, LivingEntity visitor) {
@@ -89,26 +79,30 @@ final class CelestialEye implements FormationTicker {
                 : EntityType.getKey(visitor.getType()).toString();
         long time = level.getGameTime();
         int kept = effect.visitsKept(formation);
-        if (recentVisits.startAlert(id, time) && kept > 0) {
-            new Visit(visitor.getName(), time).saveTo(formation, kept);
+        if (recentVisits.startAlert(id, time)) {
+            if (kept > 0) {
+                new Visit(visitor.getName(), time).saveTo(formation, kept);
+            }
+            if (visitor instanceof Player player) {
+                stays.put(player, time);
+            }
         }
-        formation.onlineOwner()
-                .filter(owner -> owner.getData(CTDAttachments.EYE_ALERTS).startAlert(id, time))
-                .ifPresent(owner -> warn(owner, visitor));
+        OwnerAlert.listenersOf(formation).stream()
+                .filter(listener -> listener.getData(CTDAttachments.EYE_ALERTS).startAlert(id, time))
+                .forEach(listener -> warn(listener, visitor));
         formation.runes().effects(HighlightVisitorsEffect.class).forEach(applied -> FormationSight.highlight(formation,
                 visitor, Math.round(applied.effect().seconds() * applied.strength() * 20)));
     }
 
-    private void warn(ServerPlayer owner, LivingEntity visitor) {
+    private void warn(ServerPlayer listener, LivingEntity visitor) {
         MutableComponent message = Component.translatable(KEY + "entered", visitor.getName(),
-                TeleportationInsight.placeName(GlobalPos.of(visitor.level().dimension(), visitor.blockPosition())));
+                OwnerAlert.placeOf(visitor));
         if (formation.runes().effects(ShowHeldItemEffect.class).findAny().isPresent()) {
             ItemStack held = visitor.getMainHandItem();
             message.append(" ").append(held.isEmpty() ? Component.translatable(KEY + "empty_hand")
                     : Component.translatable(KEY + "holds", held.getDisplayName()));
         }
-        owner.sendSystemMessage(message);
-        owner.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, 1f);
+        OwnerAlert.send(listener, message);
         formation.onUsed();
     }
 }

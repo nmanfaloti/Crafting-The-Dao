@@ -130,6 +130,46 @@ public final class RuneValues {
     /** Share of the damage the linked shields absorb. */
     public static final ResourceLocation LINKED_ABSORPTION = value("linked_absorption");
 
+    // Any formation
+    /** What its owner learns from it. */
+    public static final ResourceLocation MASTERY = value("mastery");
+    /** Seconds its effect lasts after someone left the zone. */
+    public static final ResourceLocation LINGER = value("linger");
+    /** What the enemies of the zone do to others. */
+    public static final ResourceLocation ENEMY_DAMAGE = value("enemy_damage");
+    /** Share of the armour its hits ignore. */
+    public static final ResourceLocation STRIKE_PIERCING = value("strike_piercing");
+
+    // Rare runes
+    /** Lightnings added to a series of the Nine Thunders. */
+    public static final ResourceLocation MORE_STRIKES = value("more_strikes");
+    /** How well the circle that warns of a lightning is seen. */
+    public static final ResourceLocation WARNING_VISIBILITY = value("warning_visibility");
+    /** Share of their speed the projectiles of the enemies keep in the zone. */
+    public static final ResourceLocation ENEMY_PROJECTILE_SPEED = value("enemy_projectile_speed");
+    /** Share of their health under which the enemies are finished. */
+    public static final ResourceLocation EXECUTION_THRESHOLD = value("execution_threshold");
+    /** How long nothing can hurt someone who was saved. */
+    public static final ResourceLocation INVULNERABLE_SECONDS = value("invulnerable_seconds");
+
+    // Rare runes of life and of the sect
+    /** Chance that a harvested plant is put back with one of its seeds. */
+    public static final ResourceLocation REPLANT_CHANCE = value("replant_chance");
+    /** What meditation gains in the end in a Serene Heart, friends included. Only its limit is used. */
+    public static final ResourceLocation SERENITY_BONUS = value("serenity_bonus");
+    /** How fast the bad effects of those who meditate go away. */
+    public static final ResourceLocation CLEANSING_SPEED = value("cleansing_speed");
+    /** Speed of the hoppers, on top of the one of all the machines. */
+    public static final ResourceLocation HOPPER_SPEED = value("hopper_speed");
+    /** Experience given by the furnaces. */
+    public static final ResourceLocation FURNACE_EXPERIENCE = value("furnace_experience");
+    /** Time before the linked formations can act again. */
+    public static final ResourceLocation LINKED_RECHARGE = value("linked_recharge");
+
+    // Rare runes of the traps and hiding places
+    /** How fast the monsters of a mist run. */
+    public static final ResourceLocation FAKE_MONSTER_SPEED = value("fake_monster_speed");
+
     private RuneValues() {
     }
 

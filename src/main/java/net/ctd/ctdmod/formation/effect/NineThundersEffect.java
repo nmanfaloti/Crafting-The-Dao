@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -10,6 +11,7 @@ import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
@@ -48,13 +50,26 @@ public record NineThundersEffect(Map<FormationLevel, Power> powers, int strikes,
         return CODEC;
     }
 
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        Power power = powers.get(level);
+        return List.of(FormationEffect.line("nine_thunders", RuneEffect.number(power.damage()), power.recharge()),
+                FormationEffect.line("nine_thunders.strikes", strikes),
+                FormationEffect.line("nine_thunders.cost", FormationEffect.seconds(energyPerStrike)));
+    }
+
+    int strikesOf(ActiveFormation formation) {
+        return strikes + formation.runes().addWhole(RuneValues.MORE_STRIKES, formation.efficiency());
+    }
+
     float damageOf(ActiveFormation formation) {
         return powers.get(formation.powerLevel()).damage();
     }
 
     int rechargeTicks(ActiveFormation formation) {
         return Math.round(powers.get(formation.powerLevel()).recharge() * TICKS_PER_SECOND
-                * formation.runes().change(RuneValues.RECHARGE, 1, 1));
+                * formation.runes().change(RuneValues.RECHARGE, 1, 1)
+                * formation.protectedValue(RuneValues.LINKED_RECHARGE, 1));
     }
 
     @Override

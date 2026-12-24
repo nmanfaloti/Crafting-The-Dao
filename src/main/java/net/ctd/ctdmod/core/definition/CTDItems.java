@@ -10,6 +10,7 @@ import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
+import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
 import net.ctd.ctdmod.items.formation.GuestJadeItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
@@ -91,6 +92,12 @@ public class CTDItems {
             "guest_jade",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "guest_jade"),
             properties -> new GuestJadeItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<FormationTreatiseItem> FORMATION_TREATISE = item(
+            "formation_treatise",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_treatise"),
+            properties -> new FormationTreatiseItem(properties.stacksTo(1))
     );
 
     // -------------------------------------------------------------------------

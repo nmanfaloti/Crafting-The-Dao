@@ -27,8 +27,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class SwordArray implements FormationTicker {
     /** Ticks between two looks at the zone. A sword at most leaves for each enemy each time. */
     private static final int CHECK_INTERVAL = 4;
-    /** From the hit until the sword can leave again. */
-    static final int RETURN_TICKS = 60;
     private static final int SWORDS_PER_TARGET = 4;
     /** Speed of the swords, in blocks per tick. */
     private static final double SPEED = 1.5;
@@ -56,12 +54,13 @@ final class SwordArray implements FormationTicker {
     public void tick(ServerLevel level) {
         setCount(effect.powerOf(formation).swords());
         long time = level.getGameTime();
+        int returnTicks = SwordArrayEffect.returnTicks(formation);
         for (int i = 0; i < swords.size(); i++) {
             Sword sword = swords.get(i);
             if (sword.target == null) {
                 continue;
             }
-            if (time >= sword.hitTime + RETURN_TICKS) {
+            if (time >= sword.hitTime + returnTicks) {
                 sword.target = null;
             } else if (time >= sword.hitTime && !sword.hasHit) {
                 sword.hasHit = true;
@@ -105,12 +104,23 @@ final class SwordArray implements FormationTicker {
             if (free < 0) {
                 return;
             }
-            if (swords.stream().filter(sword -> sword.target == enemy).count() < SWORDS_PER_TARGET
-                    && sees(level, free, enemy)
-                    && FormationManager.isStrongestAt(formation, enemy.position(), other -> powerOn(other, enemy))) {
+            // The walls last, as looking for them is slow
+            if (swordsAt(enemy) < SWORDS_PER_TARGET
+                    && FormationManager.isStrongestAt(formation, enemy.position(), other -> powerOn(other, enemy))
+                    && sees(level, free, enemy)) {
                 launch(level, free, enemy);
             }
         }
+    }
+
+    private int swordsAt(LivingEntity enemy) {
+        int count = 0;
+        for (Sword sword : swords) {
+            if (sword.target == enemy) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private void launch(ServerLevel level, int index, LivingEntity target) {

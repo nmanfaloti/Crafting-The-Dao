@@ -12,6 +12,7 @@ import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.ProtectorEffect;
 import net.ctd.ctdmod.formation.rune.RuneValues;
@@ -40,6 +41,12 @@ public record GreatProtectionEffect(Map<FormationLevel, Integer> links, int rang
     @Override
     public MapCodec<GreatProtectionEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        return List.of(FormationEffect.line("great_protection", links.get(level)),
+                FormationEffect.line("great_protection.range", range));
     }
 
     int maxLinksOf(ActiveFormation formation) {

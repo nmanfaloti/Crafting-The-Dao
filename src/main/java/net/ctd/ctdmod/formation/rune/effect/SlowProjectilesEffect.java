@@ -41,7 +41,7 @@ public record SlowProjectilesEffect(float share) implements RuneEffect {
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Projectile projectile) || projectile.level().isClientSide()
-                || projectile.isRemoved()) {
+                || projectile.isRemoved() || !hasMoved(projectile)) {
             return;
         }
         double lost = 0;
@@ -52,6 +52,12 @@ public record SlowProjectilesEffect(float share) implements RuneEffect {
             projectile.getPersistentData().putBoolean(TAG_SLOWED, true);
             slow(projectile, Math.max(0, 1 - lost));
         }
+    }
+
+    /** Arrows can stay in a block for a long time. */
+    private static boolean hasMoved(Projectile projectile) {
+        return projectile.getX() != projectile.xo || projectile.getY() != projectile.yo
+                || projectile.getZ() != projectile.zo;
     }
 
     private static double shareLost(ActiveFormation formation, Projectile projectile) {

@@ -1,12 +1,10 @@
 package net.ctd.ctdmod.formation.rune;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import net.minecraft.resources.ResourceKey;
 
@@ -58,10 +56,5 @@ public record RuneSet(Map<ResourceKey<FormationRune>, Float> strengths, List<Pai
 
     public boolean has(ResourceKey<FormationRune> rune) {
         return strengths.containsKey(rune);
-    }
-
-    /** Whether these are its runes, all of them and no other. */
-    boolean isExactly(Collection<ResourceKey<FormationRune>> runes) {
-        return strengths.keySet().equals(Set.copyOf(runes));
     }
 }

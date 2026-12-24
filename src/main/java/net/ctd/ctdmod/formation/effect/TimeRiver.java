@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation.effect;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
@@ -40,11 +40,13 @@ final class TimeRiver implements FormationTicker {
     /** A machine, with the parts of a tick not given to it yet. */
     private static final class Machine {
         final BlockEntity block;
+        final MachineKind kind;
         float ticksDue;
         float fuelDue;
 
         Machine(BlockEntity block) {
             this.block = block;
+            this.kind = MachineKind.of(block);
         }
     }
 
@@ -67,18 +69,14 @@ final class TimeRiver implements FormationTicker {
         if (machines.isEmpty()) {
             return;
         }
-        float speed = effect.speedOf(formation, false);
-        float brewingSpeed = effect.speedOf(formation, true);
+        Map<MachineKind, Float> speeds = new EnumMap<>(MachineKind.class);
         float savedFuel = TimeRiverEffect.savedFuel(formation);
         for (Machine machine : machines) {
             if (!machine.block.isRemoved() && level.shouldTickBlocksAt(machine.block.getBlockPos())) {
-                hasten(level, machine, isBrewing(machine.block) ? brewingSpeed : speed, savedFuel);
+                hasten(level, machine, speeds.computeIfAbsent(machine.kind,
+                        kind -> effect.speedOf(formation, kind)), savedFuel);
             }
         }
-    }
-
-    private static boolean isBrewing(BlockEntity block) {
-        return block instanceof BrewingStandBlockEntity;
     }
 
     // SEARCH
@@ -117,7 +115,7 @@ final class TimeRiver implements FormationTicker {
     private boolean isFastestFor(BlockEntity block) {
         return FormationManager.isStrongestAt(formation, block.getBlockPos().getCenter(),
                 one -> one.formation().effect() instanceof TimeRiverEffect river
-                        ? river.speedOf(one, isBrewing(block)) : 0);
+                        ? river.speedOf(one, MachineKind.of(block)) : 0);
     }
 
     // WORK

@@ -3,13 +3,14 @@ package net.ctd.ctdmod.items.formation;
 import java.util.Optional;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.FormationProgress;
 import net.ctd.ctdmod.formation.RuneCost;
 import net.ctd.ctdmod.formation.RuneDrawing;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.items.CTDBaseItem;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
 /**
  * Draws runes, wearing out. With a plan in the other hand it draws the central rune, with the
@@ -40,27 +42,37 @@ public class RuneBrushItem extends CTDBaseItem {
             return RuneDrawing.draw(context, other, wear);
         }
         return runeFrom(other, context.getLevel())
-                .map(rune -> RuneDrawing.drawElement(context, rune, new WithIngredient(wear, other)))
+                .map(rune -> RuneDrawing.drawElement(context, rune.key(),
+                        new WithIngredient(wear, other, rune.value().count(), rune.value().minLevel())))
                 .orElseGet(() -> RuneDrawing.draw(context, ItemStack.EMPTY, wear));
     }
 
     /** The rune drawn with this ingredient, if any. */
-    private static Optional<ResourceKey<FormationRune>> runeFrom(ItemStack ingredient, Level level) {
+    private static Optional<Holder.Reference<FormationRune>> runeFrom(ItemStack ingredient, Level level) {
         return level.registryAccess().registryOrThrow(CTDRegistries.FORMATION_RUNE).holders()
-                .filter(rune -> ingredient.is(rune.value().ingredient())).map(Holder.Reference::key).findFirst();
+                .filter(rune -> ingredient.is(rune.value().ingredient())).findFirst();
     }
 
-    /** A cost, and one ingredient. */
-    private record WithIngredient(RuneCost cost, ItemStack ingredient) implements RuneCost {
+    /** A cost, some of an ingredient, and enough mastery of formations. */
+    private record WithIngredient(RuneCost cost, ItemStack ingredient, int count, FormationLevel minLevel)
+            implements RuneCost {
         @Override
         public Optional<Component> problem(ServerPlayer player) {
+            if (FormationProgress.levelOf(player).compareTo(minLevel) < 0) {
+                return Optional.of(Component.translatable("message.ctdmod.formation.rune_level",
+                        minLevel.displayName()));
+            }
+            if (!player.hasInfiniteMaterials() && ingredient.getCount() < count) {
+                return Optional.of(Component.translatable("message.ctdmod.formation.rune_ingredients", count,
+                        ingredient.getHoverName()));
+            }
             return cost.problem(player);
         }
 
         @Override
         public void pay(ServerPlayer player) {
             cost.pay(player);
-            ingredient.consume(1, player);
+            ingredient.consume(count, player);
         }
     }
 

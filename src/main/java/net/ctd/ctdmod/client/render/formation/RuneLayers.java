@@ -36,7 +36,17 @@ final class RuneLayers {
     private static final float RING_STEP = 0.13f;
     /** Where the line of the ring is in its picture, as a share of its radius. */
     private static final float RING_LINE = 2.3f / 2.8f;
-    private static final int RING_TURN = 700;
+
+    // Rings of the rare runes. They float over the centre, each at its own height
+    private static final float FLOATING_RADIUS = 1.1f;
+    /** Added for each block of the radius of the formation. */
+    private static final float FLOATING_GROWTH = 0.12f;
+    private static final float FLOATING_HEIGHT = 2.1f;
+    private static final float FLOATING_STEP = 0.45f;
+    private static final float SWAY = 0.08f;
+    private static final int SWAY_TICKS = 90;
+    /** No ring floats higher. */
+    static final float TOP = 4.5f;
 
     private static final float EMBLEM_RADIUS = 1.9f;
     private static final int EMBLEM_TURN = -1200;
@@ -77,16 +87,30 @@ final class RuneLayers {
 
     /** The rings of the runes, turning in opposite directions. Each rune has its own place. */
     private void drawRings() {
-        animation.runes().forEach((rune, part) -> {
-            int order = orderOf(rune);
-            painter.picture(picture(rune.location(), "ring_"), radius * (FIRST_RING + order * RING_STEP) / RING_LINE,
-                    order % 2 == 0 ? RING_TURN : -RING_TURN, part.shown(painter.partialTick()));
+        animation.runes().forEach((key, part) -> {
+            FormationRune rune = runes.get(key);
+            if (rune == null) {
+                return;
+            }
+            float turn = rune.motion().turn(painter.time(), painter.partialTick());
+            float shown = part.shown(painter.partialTick());
+            painter.poseStack().pushPose();
+            painter.poseStack().translate(0, rune.rare() ? heightOf(rune) * shown : 0, 0);
+            painter.turnedPicture(picture(key.location(), "ring_"), distanceOf(rune) / RING_LINE,
+                    rune.order() % 2 == 0 ? turn : -turn, shown);
+            painter.poseStack().popPose();
         });
     }
 
-    private int orderOf(ResourceKey<FormationRune> key) {
-        FormationRune rune = runes.get(key);
-        return rune == null ? 0 : rune.order();
+    private float distanceOf(FormationRune rune) {
+        return rune.rare() ? FLOATING_RADIUS + radius * FLOATING_GROWTH
+                : radius * (FIRST_RING + rune.order() * RING_STEP);
+    }
+
+    /** Where a ring floats now. */
+    private float heightOf(FormationRune rune) {
+        float sway = (painter.time() % SWAY_TICKS + painter.partialTick()) / SWAY_TICKS;
+        return FLOATING_HEIGHT + rune.order() * FLOATING_STEP + SWAY * Mth.sin(sway * Mth.TWO_PI + rune.order());
     }
 
     private static RenderType picture(ResourceLocation id, String prefix) {

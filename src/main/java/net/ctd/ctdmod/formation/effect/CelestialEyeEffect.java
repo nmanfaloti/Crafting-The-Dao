@@ -6,12 +6,19 @@ import java.util.Map;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.FormationShape;
+import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.RememberVisitsEffect;
+import net.ctd.ctdmod.formation.rune.effect.WatchMonstersEffect;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Tells the owner who enters the zone and reveals those who are invisible, see {@link CelestialEye}.
@@ -30,10 +37,46 @@ public record CelestialEyeEffect(Map<FormationLevel, Integer> rememberedVisits) 
         return CODEC;
     }
 
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        int visits = rememberedVisits.get(level);
+        return visits > 0 ? List.of(FormationEffect.line("celestial_eye", visits)) : List.of();
+    }
+
     int visitsKept(ActiveFormation formation) {
         double added = formation.runes().effects(RememberVisitsEffect.class)
                 .mapToDouble(applied -> applied.effect().visits() * applied.strength()).sum();
         return rememberedVisits.get(formation.powerLevel()) + (int) Math.round(added);
+    }
+
+    /** The zone of the formation, larger with some runes. */
+    private static FormationShape watchedZone(ActiveFormation formation) {
+        FormationShape shape = formation.shape();
+        return new FormationShape(shape.core(),
+                Math.round(shape.radius() * formation.runes().change(RuneValues.WATCH_RADIUS, 1, 1)));
+    }
+
+    @Override
+    public AABB zoneOf(ActiveFormation formation) {
+        return watchedZone(formation).bounds();
+    }
+
+    /** The players it does not know, even if it may not hurt them, and the dangerous monsters with some runes. */
+    @Override
+    public List<LivingEntity> targetsOf(ActiveFormation formation) {
+        boolean monsters = formation.runes().effects(WatchMonstersEffect.class).findAny().isPresent();
+        return FormationFriends.livingIn(formation, watchedZone(formation),
+                entity -> FormationFriends.isIntruder(formation, entity) || monsters && isDangerous(entity));
+    }
+
+    private static boolean isDangerous(LivingEntity entity) {
+        return entity instanceof Raider || GravityFieldEffect.isBoss(entity);
+    }
+
+    /** The invisible ones it reveals, intruders or enemies. */
+    static List<LivingEntity> hiddenIn(ActiveFormation formation) {
+        return FormationFriends.livingIn(formation, watchedZone(formation), entity -> entity.isInvisible()
+                && (FormationFriends.isIntruder(formation, entity) || FormationFriends.isEnemy(formation, entity)));
     }
 
     @Override

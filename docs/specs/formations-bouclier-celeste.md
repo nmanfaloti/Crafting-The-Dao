@@ -99,6 +99,7 @@ Dégâts d'une Tribulation entière, avant armure (un joueur a 20 points de vie)
 - Il s'élève à la fin de l'ouverture du cercle et redescend en premier à la fermeture.
 - À chaque coup absorbé, une onde part du sommet. À la rupture, il se fissure et disparaît.
 - On voit à travers, de dehors comme de dedans, et il ne cache pas les effets de la Tribulation.
+- Vu de plus loin que quatre fois son rayon, le dôme est dessiné avec moins de points.
 
 ### Obtenir le plan
 

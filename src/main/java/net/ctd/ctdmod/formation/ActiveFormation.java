@@ -58,6 +58,9 @@ public interface ActiveFormation {
     /** What the runes of the formation protecting it make of a value of it. Without one, nothing changes. */
     float protectedValue(ResourceLocation value, float normal);
 
+    /** Whether the formation protecting it hides its circle from strangers. Also known on the client. */
+    boolean isCircleHiddenByProtector();
+
     /** To call when the formation helped a player: its owner learns from it. */
     void onUsed();
 

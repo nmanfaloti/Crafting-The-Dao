@@ -7,6 +7,7 @@ import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.ReapPrisonersEffect;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,7 +59,11 @@ public final class PrisonHandler {
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
         if (!dead.level().isClientSide()) {
-            Confinement.holding(dead).ifPresent(prison -> Prison.release(prison, dead));
+            Confinement.holding(dead).ifPresent(prison -> {
+                prison.runes().effects(ReapPrisonersEffect.class)
+                        .forEach(applied -> applied.effect().onDeath(prison, applied.strength()));
+                Prison.release(prison, dead);
+            });
         }
     }
 

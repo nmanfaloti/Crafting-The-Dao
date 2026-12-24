@@ -12,6 +12,7 @@ import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.BurnShooterEffect;
 import net.ctd.ctdmod.formation.rune.effect.ReturnToShooterEffect;
+import net.ctd.ctdmod.formation.rune.effect.StrikeShooterEffect;
 import net.ctd.ctdmod.mixin.ShulkerBulletAccessor;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -82,6 +83,9 @@ public final class ShieldProjectileHandler {
     public static void onTick(EntityTickEvent.Post event) {
         if (event.getEntity() instanceof Projectile projectile && canBeRepelled(projectile)) {
             Vec3 from = new Vec3(projectile.xo, projectile.yo, projectile.zo);
+            if (from.equals(projectile.position())) {
+                return; // Arrows can stay in a block for a long time
+            }
             findContact(projectile, from, projectile.position()).ifPresent(contact -> repel(projectile, contact));
         }
     }
@@ -138,7 +142,7 @@ public final class ShieldProjectileHandler {
         }
         showBounce((ServerLevel) projectile.level(), contact.position());
         if (enemy != null) {
-            burn(enemy, contact);
+            punish(enemy, contact);
         }
         useEnergy(projectile, shield);
     }
@@ -161,7 +165,8 @@ public final class ShieldProjectileHandler {
         return way.dot(contact.normal()) > 0 ? way : null; // Not through the dome
     }
 
-    private static void burn(LivingEntity shooter, Contact contact) {
+    /** What the runes do to who shot. */
+    private static void punish(LivingEntity shooter, Contact contact) {
         if (shooter instanceof Player && !shooter.getServer().isPvpAllowed()) {
             return;
         }
@@ -169,6 +174,10 @@ public final class ShieldProjectileHandler {
                 .filter(applied -> shooter.position().closerThan(contact.position(), applied.effect().range()))
                 .forEach(applied -> shooter.igniteForSeconds(
                         applied.effect().seconds() * applied.strength() * contact.shield().efficiency()));
+        contact.shield().runes().effects(StrikeShooterEffect.class)
+                .filter(applied -> shooter.position().closerThan(contact.position(), applied.effect().range()))
+                .forEach(applied -> FormationBolt.strike(contact.shield(), shooter,
+                        applied.effect().damage() * applied.strength()));
     }
 
     /** Otherwise the bullet would come back again and again. */

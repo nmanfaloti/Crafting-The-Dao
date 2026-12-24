@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -9,6 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
@@ -46,6 +49,24 @@ public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPer
     @Override
     public MapCodec<CelestialShieldEffect> codec() {
         return CODEC;
+    }
+
+    @Override
+    public List<Component> describe(FormationLevel level) {
+        Power power = powers.get(level);
+        List<Component> lines = new ArrayList<>();
+        lines.add(FormationEffect.line("celestial_shield", FormationEffect.percent(power.absorption())));
+        if (power.breakChance() > 0) {
+            lines.add(FormationEffect.line("celestial_shield.break", FormationEffect.percent(power.breakChance())));
+        }
+        if (power.qiPerDamage() > 0) {
+            lines.add(FormationEffect.line("celestial_shield.qi", FormationEffect.percent(power.qiPerDamage())));
+        }
+        if (energyPerProjectile > 0) {
+            lines.add(FormationEffect.line("celestial_shield.projectile",
+                    FormationEffect.seconds(energyPerProjectile)));
+        }
+        return lines;
     }
 
     public Power powerOf(ActiveFormation formation) {
