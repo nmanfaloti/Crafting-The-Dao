@@ -206,7 +206,7 @@
   "item.ctdmod.flame_seed": "Graine de flamme",
   "item.ctdmod.flame_seed.of": "Graine : %s",
   "tooltip.ctdmod.flame_seed.hint": "Clic droit : l'absorber",
-  "tooltip.ctdmod.flame.attack": "Attaque : %s ❤",
+  "tooltip.ctdmod.flame.attack": "Attaque : %s (%s ❤ par coup)",
   "message.ctdmod.flame.known": "Tu portes déjà la %s",
   "message.ctdmod.flame.tamed": "%s domptée",
   "flame_influence.ctdmod.progress": "Vitesse de raffinage : %s %%",
@@ -222,7 +222,11 @@
   "inner_world.ctdmod.power": "Puissance libérée : %s %%",
   "inner_world.ctdmod.active": "Flamme active",
   "inner_world.ctdmod.choose": "Clic gauche : choisir cette flamme",
-  "entity.ctdmod.flame_projectile": "Flamme",
+  "entity.ctdmod.flame_field": "Zone de flammes",
+  "entity.ctdmod.flame_spirit": "Esprits de feu",
+  "flame_attack.ctdmod.wave": "Onde de feu",
+  "flame_attack.ctdmod.eruption": "Éruption",
+  "flame_attack.ctdmod.spirits": "Esprits de feu",
   "death.attack.ctdmod.flame": "%1$s a été réduit en cendres par une flamme",
   "death.attack.ctdmod.flame.player": "%1$s a été réduit en cendres par la flamme de %2$s"
 }

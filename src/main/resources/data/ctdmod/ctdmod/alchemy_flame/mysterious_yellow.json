@@ -10,20 +10,24 @@
     "form": "embers",
     "accent": "#FFB020",
     "attack": {
-      "damage": 8,
+      "type": "ctdmod:eruption",
       "meditation_cost": 60,
-      "speed": 0.95,
-      "gravity": 0.035,
-      "size": 0.45,
-      "burst": 3,
-      "knockback": 0.4,
-      "effects": [
-        {
-          "id": "minecraft:slowness",
-          "amplifier": 1,
-          "duration": 80
-        }
-      ]
+      "radius": 5,
+      "duration": 70,
+      "interval": 5,
+      "rest": 20,
+      "hit": {
+        "damage": 4,
+        "lift": 0.35,
+        "burning": 2,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 1,
+            "duration": 80
+          }
+        ]
+      }
     }
   }
 }

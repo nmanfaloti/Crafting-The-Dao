@@ -12,7 +12,7 @@ import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 
-/** Draws a flame the same way everywhere: in a brazier, as a seed, in the inner world, or flying at an enemy. */
+/** Draws a flame the same way everywhere: in a brazier, as a seed, in the inner world, or gathered in a hand. */
 public final class FlamePainter {
     /** Where the fire of a flame is. */
     private enum Fire {
@@ -30,20 +30,19 @@ public final class FlamePainter {
      * @param shape  the effect that gives the form, or null
      * @param size   of the shape in a burning flame
      * @param height of the shape in a burning flame
-     * @param core   what flies when the flame is thrown
+     * @param core   what is seen when the flame is gathered
      */
     private record Style(Fire fire, Effect shape, float size, float height, Effect core) {
     }
 
     private static final Map<FlameForm, Style> STYLES = new EnumMap<>(Map.of(
-            FlameForm.PLAIN, new Style(Fire.TONGUE, null, 0, 0, Effect.ORB),
-            FlameForm.EMBERS, new Style(Fire.TONGUE, Effect.EMBERS, 0.9f, 0.8f, Effect.ORB),
+            FlameForm.PLAIN, new Style(Fire.TONGUE, null, 0, 0, Effect.FIRE),
+            FlameForm.EMBERS, new Style(Fire.TONGUE, Effect.EMBERS, 0.9f, 0.8f, Effect.FIRE),
             FlameForm.BEAST, new Style(Fire.SHAPE, Effect.BEAST, 1, 1, Effect.BEAST),
             FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY)));
 
-    /** The fire round a thrown flame, compared to it. */
-    private static final float THROWN_FIRE = 1.6f;
-    private static final float FIRE_STRENGTH = 0.8f;
+    /** The fire round a gathered flame, compared to it. */
+    private static final float GATHERED_FIRE = 1.6f;
     private static final float GLOW_STRENGTH = 0.4f;
     private static final float SPARKS_STRENGTH = 0.7f;
     /** Size of a flame that gives almost nothing, compared to its full size. */
@@ -62,7 +61,7 @@ public final class FlamePainter {
         return STYLES.get(flame.carried().map(AlchemyFlame.Carried::form).orElse(FlameForm.PLAIN));
     }
 
-    private static int accent(AlchemyFlame flame) {
+    static int accent(AlchemyFlame flame) {
         return flame.carried().map(AlchemyFlame.Carried::accent).orElse(flame.color());
     }
 
@@ -84,7 +83,7 @@ public final class FlamePainter {
         Style style = style(flame);
         canvas.draw(Effect.GLOW, half * 0.6f, half * 1.1f, flame.color(), GLOW_STRENGTH * strength, seed);
         switch (style.fire()) {
-            case TONGUE -> canvas.draw(Effect.FLAME, half, half, flame.color(), FIRE_STRENGTH * strength, seed);
+            case TONGUE -> canvas.draw(Effect.FIRE, half, half, flame.color(), strength, seed);
             case AROUND -> {
                 canvas.draw(Effect.BLAZE, half, half, flame.color(), strength, seed * 2);
                 canvas.draw(Effect.BLAZE, half, half, accent(flame), strength, seed * 2 + 1);
@@ -97,15 +96,15 @@ public final class FlamePainter {
         }
     }
 
-    /** A flame gathered into a missile, centred on the pose. */
+    /** A flame gathered in a hand, centred on the pose. */
     public static void gathered(AlchemyFlame flame, PoseStack pose, MultiBufferSource buffers, float size, float strength, int seed) {
         Effect core = style(flame).core();
         if (style(flame).fire() == Fire.AROUND) {
-            Aura.draw(Effect.BLAZE, pose, buffers, 0, 0, 0, size * THROWN_FIRE, 0, flame.color(), 0.8f * strength, seed * 2);
-            Aura.draw(Effect.BLAZE, pose, buffers, 0, 0, 0, size * THROWN_FIRE, 0, accent(flame), 0.8f * strength, seed * 2 + 1);
+            Aura.draw(Effect.BLAZE, pose, buffers, 0, 0, 0, size * GATHERED_FIRE, 0, flame.color(), 0.8f * strength, seed * 2);
+            Aura.draw(Effect.BLAZE, pose, buffers, 0, 0, 0, size * GATHERED_FIRE, 0, accent(flame), 0.8f * strength, seed * 2 + 1);
         }
         Aura.draw(Effect.GLOW, pose, buffers, 0, 0, 0, size * 1.9f, 0, flame.color(), 0.6f * strength, seed);
-        Aura.draw(core, pose, buffers, 0, 0, 0, size, 0, core == Effect.ORB ? flame.color() : accent(flame), strength, seed);
+        Aura.draw(core, pose, buffers, 0, 0, 0, size, 0, core == Effect.FIRE ? flame.color() : accent(flame), strength, seed);
         Aura.draw(Effect.SPARKS, pose, buffers, 0, 0, 0, size * 1.3f, 0, flame.color(), 0.8f * strength, seed);
     }
 }

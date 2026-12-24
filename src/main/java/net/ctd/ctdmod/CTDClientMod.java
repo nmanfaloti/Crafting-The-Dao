@@ -13,7 +13,8 @@ import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.flame.FlameKeys;
-import net.ctd.ctdmod.client.flame.FlameProjectileRenderer;
+import net.ctd.ctdmod.client.flame.FlameFieldRenderer;
+import net.ctd.ctdmod.client.flame.FlameSpiritRenderer;
 import net.ctd.ctdmod.client.flame.FlameSeedRenderer;
 import net.ctd.ctdmod.client.flame.InnerWorld;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
@@ -87,7 +88,8 @@ public class CTDClientMod {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
-        event.registerEntityRenderer(CTDEntities.FLAME_PROJECTILE.get(), FlameProjectileRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
     }
 
     /**

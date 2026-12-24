@@ -10,13 +10,19 @@
     "form": "beast",
     "accent": "#FF5A70",
     "attack": {
-      "damage": 7,
+      "type": "ctdmod:spirits",
+      "kind": "beast",
       "meditation_cost": 60,
-      "speed": 1.0,
-      "size": 0.7,
-      "piercing": true,
-      "knockback": 1.4,
-      "lifetime": 24
+      "radius": 8,
+      "duration": 110,
+      "count": 6,
+      "following": false,
+      "speed": 0.42,
+      "rest": 22,
+      "hit": {
+        "damage": 3,
+        "knockback": 0.6
+      }
     }
   }
 }

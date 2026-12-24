@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.alchemy.flame.FlameAttack;
 import net.ctd.ctdmod.alchemy.flame.FlameCaster;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
@@ -13,13 +14,14 @@ import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.network.FlameBurstPayload;
 import net.ctd.ctdmod.network.FlameChargePayload;
+import net.ctd.ctdmod.network.FlameGeyserPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** What players see of the flames thrown around them, besides the flames in flight. */
+/** What players see of the attacks around them, besides those that are entities. */
 public final class FlameFx {
     private FlameFx() {
     }
@@ -43,6 +45,10 @@ public final class FlameFx {
         flame(payload.flame()).ifPresent(flame -> WorldEffects.add(new Burst(payload, flame)));
     }
 
+    public static void geyser(FlameGeyserPayload payload) {
+        flame(payload.flame()).ifPresent(flame -> WorldEffects.add(new Geyser(payload, flame)));
+    }
+
     /** A flame growing in front of the player who gathers it. */
     private static final class Charge implements WorldEffect {
         private static final java.util.Map<Integer, Charge> RUNNING = new java.util.HashMap<>();
@@ -55,6 +61,8 @@ public final class FlameFx {
         private final Entity player;
         private final AlchemyFlame flame;
         private final float power;
+        /** Radius of the attack, once gathered. */
+        private final float radius;
         private int age;
         private boolean over;
 
@@ -62,6 +70,7 @@ public final class FlameFx {
             this.player = player;
             this.flame = flame;
             this.power = power;
+            this.radius = flame.carried().flatMap(AlchemyFlame.Carried::attack).map(FlameAttack::radius).orElse(0f);
         }
 
         static void start(Charge charge) {
@@ -101,6 +110,8 @@ public final class FlameFx {
             FlamePainter.gathered(flame, pose, brush.buffers(), Mth.lerp(gathered * power, SMALLEST, BIGGEST) * (1 + full),
                     Mth.lerp(gathered, 0.5f, 1), player.getId());
             pose.popPose();
+            float reach = radius * Mth.lerp(gathered * power, FlameAttack.SMALLEST, 1);          // the zone, at the feet
+            brush.flat(Effect.WAVE, player.getPosition(partialTick).add(0, 0.08, 0), reach, flame.color(), 0.15f + 0.35f * gathered, player.getId() & 0x7F);
         }
 
         @Override
@@ -114,7 +125,7 @@ public final class FlameFx {
         }
     }
 
-    /** A thrown flame that bursts, or a seed that is absorbed. */
+    /** A flame that bursts: a seed that is absorbed. */
     private static final class Burst implements WorldEffect {
         private static final int LENGTH = 16;
         private static final int TONGUES = 6;
@@ -154,7 +165,7 @@ public final class FlameFx {
                 float angle = Mth.TWO_PI * i / TONGUES + seed;
                 float size = radius * 0.4f * (1 - t * 0.6f);
                 Vec3 at = burst.at().add(Mth.cos(angle) * radius * 0.7 * open, size * 0.5, Mth.sin(angle) * radius * 0.7 * open);
-                brush.facing(Effect.FLAME, at, size, flame.color(), fade * 0.8f, seed + i);
+                brush.facing(Effect.FIRE, at, size, flame.color(), fade * 0.8f, seed + i);
             }
         }
 
@@ -166,6 +177,56 @@ public final class FlameFx {
         @Override
         public double reach() {
             return FlameBurstPayload.RADIUS;
+        }
+    }
+
+    /** A geyser of fire bursting out of the cracked ground. */
+    private static final class Geyser implements WorldEffect {
+        private static final int LENGTH = 18;
+        private static final float HEIGHT = 1.5f;
+        private static final float WEAKEST = 0.6f;
+
+        private final FlameGeyserPayload geyser;
+        private final AlchemyFlame flame;
+        private final int seed;
+        private int age;
+
+        private Geyser(FlameGeyserPayload geyser, AlchemyFlame flame) {
+            this.geyser = geyser;
+            this.flame = flame;
+            this.seed = geyser.at().hashCode() & 0x7F;
+        }
+
+        @Override
+        public void tick() {
+            age++;
+        }
+
+        @Override
+        public boolean isOver() {
+            return age >= LENGTH;
+        }
+
+        @Override
+        public void render(FxBrush brush, float partialTick) {
+            float t = (age + partialTick) / LENGTH;
+            float up = Mth.sin(Mth.PI * Math.min(1, (float) Math.pow(t, 0.45)));             // bursts at once, sinks slowly
+            float size = HEIGHT * Mth.lerp(geyser.power(), WEAKEST, 1) * up;
+            float fade = Math.min(1, (1 - t) * 3);
+            brush.flat(Effect.GLOW, geyser.at().add(0, 0.07, 0), 1.4f, flame.color(), fade * 0.8f, seed);
+            brush.facing(Effect.FIRE, geyser.at().add(0, size * 0.8, 0), size, flame.color(), fade, seed);
+            brush.facing(Effect.FIRE, geyser.at().add(0, size * 0.45, 0), size * 0.6f, FlamePainter.accent(flame), fade, seed + 2);
+            brush.facing(Effect.EMBERS, geyser.at().add(0, size * 0.7, 0), size * 0.9f, FlamePainter.accent(flame), fade, seed);
+        }
+
+        @Override
+        public Vec3 center() {
+            return geyser.at();
+        }
+
+        @Override
+        public double reach() {
+            return FlameGeyserPayload.RADIUS;
         }
     }
 }

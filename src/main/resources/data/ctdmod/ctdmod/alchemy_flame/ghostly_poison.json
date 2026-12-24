@@ -16,19 +16,26 @@
       }
     ],
     "attack": {
-      "damage": 4,
+      "type": "ctdmod:spirits",
+      "kind": "butterfly",
       "meditation_cost": 60,
-      "speed": 0.6,
-      "size": 0.5,
-      "homing": 0.22,
-      "lifetime": 80,
-      "effects": [
-        {
-          "id": "minecraft:poison",
-          "amplifier": 1,
-          "duration": 140
-        }
-      ]
+      "radius": 5,
+      "duration": 140,
+      "count": 12,
+      "following": true,
+      "speed": 0.3,
+      "rest": 35,
+      "hit": {
+        "damage": 1,
+        "burning": 3,
+        "effects": [
+          {
+            "id": "minecraft:poison",
+            "amplifier": 1,
+            "duration": 100
+          }
+        ]
+      }
     }
   }
 }

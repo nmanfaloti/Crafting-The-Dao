@@ -212,7 +212,7 @@
   "item.ctdmod.flame_seed": "Flame Seed",
   "item.ctdmod.flame_seed.of": "Seed: %s",
   "tooltip.ctdmod.flame_seed.hint": "Right-click: absorb it",
-  "tooltip.ctdmod.flame.attack": "Attack: %s ❤",
+  "tooltip.ctdmod.flame.attack": "Attack: %s (%s ❤ per hit)",
   "message.ctdmod.flame.known": "You already carry the %s",
   "message.ctdmod.flame.tamed": "%s tamed",
   "flame_influence.ctdmod.progress": "Refining speed: %s%%",
@@ -228,7 +228,11 @@
   "inner_world.ctdmod.power": "Power released: %s%%",
   "inner_world.ctdmod.active": "Active flame",
   "inner_world.ctdmod.choose": "Left-click: use this flame",
-  "entity.ctdmod.flame_projectile": "Flame",
+  "entity.ctdmod.flame_field": "Field of Flames",
+  "entity.ctdmod.flame_spirit": "Spirits of Fire",
+  "flame_attack.ctdmod.wave": "Wave of Fire",
+  "flame_attack.ctdmod.eruption": "Eruption",
+  "flame_attack.ctdmod.spirits": "Spirits of Fire",
   "death.attack.ctdmod.flame": "%1$s was burnt to ashes by a flame",
   "death.attack.ctdmod.flame.player": "%1$s was burnt to ashes by %2$s's flame"
 }

@@ -354,6 +354,29 @@ float beast(vec2 p, int kind, float melt) {
     return max(head, ear - melt);
 }
 
+// Distance to the nearest edge between the slabs of a broken ground.
+float rift(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 nearest = vec2(9.0);
+    vec2 mine = vec2(0.0);
+    for (int pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < 25; i++) {
+            vec2 c = vec2(float(i % 5), float(i / 5)) - 2.0;
+            float k = dot(cell + c, vec2(1.0, 57.0));
+            vec2 q = c + 0.15 + 0.7 * vec2(hash(k), hash(k + 0.37)) - (p - cell);
+            if (pass == 0) {
+                if (dot(q, q) < nearest.x) {
+                    nearest.x = dot(q, q);
+                    mine = q;
+                }
+            } else if (dot(q - mine, q - mine) > 1e-4) {
+                nearest.y = min(nearest.y, dot(0.5 * (mine + q), normalize(q - mine)));
+            }
+        }
+    }
+    return nearest.y;
+}
+
 void main() {
     float effect = floor(coords.x / 4.0);
     seed = floor(coords.y / 4.0);
@@ -808,16 +831,15 @@ void main() {
             vec2 at = vec2((hash(k + 5.0) - 0.5) * 1.5 + 0.06 * sin(t * 2.0 + k), 0.1 - life);
             light += mix(tint.rgb, vec3(0.62, 0.25, 0.95), hash(k + 2.0)) * smoothstep(0.035, 0.0, length(p - at)) * (1.0 - life) * 0.9;
         }
-    } else if (effect < 25.5) {                          // ORB
-        float deep = sqrt(max(0.0, 1.0 - r * r));
-        vec2 q = p * (0.34 + 0.12 * (1.0 - deep));
-        q += (grain(q * 0.9 + vec2(0.0, t * 0.06)).rg - 0.5) * 0.28;
-        float n = grain(q + vec2(t * 0.03, t * 0.16)).r * 0.65 + grain(q * 2.1 - vec2(t * 0.1, 0.0)).g * 0.45;
-        float shape = smoothstep(1.0, 0.72, r + (n - 0.5) * 0.45);
-        float heat = smoothstep(0.35, 0.95, n * 0.7 + deep * 0.55 - 0.05);
-        light = mix(tint.rgb * 0.35, mix(tint.rgb, hot, heat * 0.8), smoothstep(0.1, 0.8, heat)) * (0.6 + heat * 0.6) * shape;
-        cover = shape * 0.85;
-    } else {                                             // BLAZE, a fire that parts round its heart
+    } else if (effect < 25.5) {                          // FIRE
+        float rise = smoothstep(-0.9, 0.6, p.y);
+        float sway = (soft(vec2(p.y * 1.5 - t * 1.6, 3.0)) - 0.5) * 0.36 * rise;
+        vec2 w = vec2(p.x + sway, p.y);
+        float depth = max(0.36 - length((w - vec2(0.0, -0.46)) * vec2(1.0, 0.90)), stroke(w, vec2(0.0, -0.40), vec2(0.0, 0.70), 0.36, 0.03));
+        vec4 fire = burning(p, depth, rise, t);
+        light = fire.rgb * within(p);
+        cover = fire.a * within(p);
+    } else if (effect < 26.5) {                          // BLAZE, a fire that parts round its heart
         bool second = mod(seed, 2.0) > 0.5;
         float heart = 0.34;
         vec2 u = vec2(p.x * (1.0 - 0.55 * exp(-dot(p, p) * 3.5)), p.y);                      // the tongues go round it
@@ -835,6 +857,26 @@ void main() {
         }
         light = fire.rgb * within(p);
         cover = fire.a * within(p);
+    } else if (effect < 27.5) {                          // HIDE, in the pixels of the model
+        vec2 q = floor((p * 0.5 + 0.5) * 64.0) / 64.0;
+        float n = grain(q * 0.55 + vec2(t * 0.010, -t * 0.035)).r;
+        float glow = smoothstep(0.42, 0.75, n);          // the fire breathes under the hide
+        float vein = smoothstep(0.80, 0.97, 1.0 - abs(n - 0.52) * 4.0);
+        light = tint.rgb * tint.rgb * mix(0.07, 0.24, glow) + mix(tint.rgb * tint.rgb, tint.rgb + vec3(0.0, 0.25, 0.0), glow) * vein * 0.65;
+        cover = 1.0;
+    } else if (effect < 28.5) {                          // EYES
+        light = tint.rgb;
+        cover = 1.0;
+    } else {                                             // CRACKS, in pixels as the ground is
+        vec2 q = floor(p * 64.0 + 0.5) / 64.0;
+        float far = length(q) + (grain(q * 0.5).g - 0.5) * 0.35;
+        vec2 bent = q + (vec2(soft(q * 7.0), soft(q * 7.0 + 9.0)) - 0.5) * 0.10;
+        float wide = 0.17 * (1.15 - far);                // gaping in the middle, closed at the rim
+        float crack = max(smoothstep(wide, wide * 0.25, rift(bent * 3.2)), 0.7 * smoothstep(wide * 0.7, 0.0, rift(bent * 6.5 + 20.0)) * step(far, 0.6));
+        float beat = 0.80 + 0.20 * sin(t * 5.0 - far * 9.0);
+        float inside = smoothstep(0.92, 0.70, far);
+        light = (mix(tint.rgb, vec3(1.0, 0.95, 0.70), smoothstep(0.4, 1.0, crack) * 0.6) * crack * beat * 1.1 + tint.rgb * 0.10) * inside;
+        cover = (0.30 + 0.5 * crack) * inside;
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

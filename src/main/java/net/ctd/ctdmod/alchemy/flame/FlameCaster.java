@@ -25,12 +25,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/** Players throwing their flame: they hold a key to gather it and release it to let it go. */
+/** Players attacking with their flame: they hold a key to gather it and release it to let it go around them. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class FlameCaster {
     /** Ticks to gather all the power the player can draw. */
     public static final int FULL_CHARGE = 30;
-    /** Share of the power thrown by a mere tap. */
+    /** Share of the power let go by a mere tap. */
     private static final float LEAST_CHARGE = 0.3f;
     /** Ticks of rest after an attack. */
     private static final int REST = 10;
@@ -87,7 +87,8 @@ public final class FlameCaster {
             float power = pay(player, attack.get(), FlameMastery.of(player, flame.get().value()) * charge(now - start));
             if (power > 0) {
                 RESTING.put(player.getUUID(), now + REST);
-                FlameProjectile.launch(player, flame.get(), attack.get(), power);
+                attack.get().launch(player, flame.get(), power);
+                player.level().playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.8f, Mth.lerp(power, 1.4f, 0.8f));
             }
         }
     }

@@ -13,9 +13,9 @@ Noms du wiki, traduits. Entre parenthèses, la place de la flamme d'origine. Les
 ### Mortal (livré en premier)
 | Flamme | Couleur et forme | Dans le chaudron | Bonus permanent | Attaque |
 |---|---|---|---|---|
-| Flamme Jaune Mystérieuse (23) | jaune sombre, braises lourdes | la zone verte bouge 15 % moins vite | aucun | boule lourde qui retombe et explose, ralentit |
-| Flamme des Dix Mille Bêtes (22) | rose rouge, gueules de bêtes | +15 % d'XP d'alchimiste | aucun | tête de bête qui traverse les cibles et les repousse |
-| Flamme du Poison Spectral (20) | violette à verte, papillon* | raffinage 15 % plus rapide | 100 % de chances d'ignorer un poison* | papillon qui poursuit sa cible et l'empoisonne* |
+| Flamme Jaune Mystérieuse (23) | jaune sombre, braises lourdes | la zone verte bouge 15 % moins vite | aucun | éruption : le sol se fend, des geysers jaillissent sous les ennemis, les soulèvent, les brûlent et les ralentissent |
+| Flamme des Dix Mille Bêtes (22) | rose rouge, gueules de bêtes | +15 % d'XP d'alchimiste | aucun | meute : 6 animaux de feu (loup, tigre, bête à cornes) chassent, bondissent et repoussent |
+| Flamme du Poison Spectral (20) | violette à verte, papillon* | raffinage 15 % plus rapide | 100 % de chances d'ignorer un poison* | nuée : 12 petits papillons de feu brûlent et empoisonnent* |
 
 ### Rangs suivants (attaques à préciser à chaque livraison)
 | Rang | Flamme | Couleur et forme | Pouvoir |
@@ -30,7 +30,7 @@ Noms du wiki, traduits. Entre parenthèses, la place de la flamme d'origine. Les
 | Divine | Flamme du Lotus Démoniaque Purificateur (3) | blanc laiteux, cœur rose, lotus* | pilules sans toxicité* |
 | Divine | Flamme Dévoreuse du Néant (2) | noire, aspire la lumière* | 25 % de chance de doubler les pilules* (doc) |
 
-La Flamme de Qi reste celle de départ, sans rang ni pouvoir, avec une petite attaque. La Flamme de l'Empereur (1), fusion de toutes les autres, est gardée pour plus tard.
+La Flamme de Qi reste celle de départ, sans rang ni pouvoir, avec une petite attaque : une onde de feu qui part du joueur. La Flamme de l'Empereur (1), fusion de toutes les autres, est gardée pour plus tard.
 
 ## Comportement attendu
 
@@ -60,7 +60,19 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 - Un seul vide pour l'instant ; il y en aura un par palier de cultivation plus tard.
 
 ### Attaque
-- Touche R maintenue : la flamme grossit devant le joueur (1,5 s pour la charge complète). Relâchée : elle part. Un appui court donne 30 % de la force.
+- Les flammes faibles attaquent **en zone autour du joueur**, pas en projectile. Chaque attaque met en scène ce qu'est la flamme (QCM du 2026-12-24).
+- Touche R maintenue : la flamme grossit devant le joueur et un cercle au sol montre la zone (1,5 s pour la charge complète). Relâchée : l'attaque part. Un appui court donne 30 % de la force.
+- La force change les dégâts, la durée des effets, la taille de la zone (de 60 à 100 %) et le nombre de créatures.
+- Les papillons suivent le joueur ; la meute, l'éruption et l'onde restent là où elles ont été lancées.
+
+| Flamme | Zone | Durée | Dégâts par coup |
+|---|---|---|---|
+| Qi | 4 blocs | 0,5 s | 2 ❤, un seul coup |
+| Jaune Mystérieuse | 5 blocs | 3,5 s | 2 ❤, un coup par seconde au plus |
+| Dix Mille Bêtes | 8 blocs | 5,5 s | 1,5 ❤ par morsure |
+| Poison Spectral | 5 blocs | 7 s | 0,5 ❤, feu et poison |
+
+- **Cibles** : les monstres, et tout ce qui se bat avec le joueur (il vient de le frapper, ou l'inverse). Animaux, villageois, alliés et familiers sont épargnés. Un mur protège.
 - Force = puissance libérée × charge. Le coût en Qi suit la force ; s'il manque du Qi, la force baisse d'autant.
 - Seules les flammes Heavenly et Divine abîment le décor (règle `mobGriefing`).
 - Impossible en méditation, pendant un mini-jeu ou en spectateur.
@@ -82,14 +94,15 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 - `FlameInfluence` : ce que la flamme change au raffinage, réduit selon la puissance.
 - `FlameMastery` : calcul de la puissance, seul endroit de la formule.
 - `FlamePassive` et son registre : un type par bonus permanent.
-- `FlameAttack` (nombres), `FlameCaster` (charge et tir), `FlameProjectile` (vol et impact).
+- `FlameAttack` et son registre (`FlameAttacks` : onde, éruption, esprits), `FlameHit` (un coup), `FlameTargets` (qui est visé), `FlameCaster` (charge et coût).
+- `FlameField` (attaque posée au sol) et `FlameSpirit` (créature de feu, `SpiritKind` pour sa façon de bouger).
 - `PlayerFlames` (donnée du joueur) : flammes possédées et flamme active.
 - `FlameSeedItem` : graine à absorber.
 - Client : `FlamePainter` dessine une flamme partout (brasero, graine, attaque, monde intérieur), `InnerWorld` pour le choix.
 - Commande `/ctd flame`, tests, textes en français et en anglais.
 
 ## Extensibilité
-Nouvelle flamme : un fichier JSON et ses textes. Nouveau bonus permanent : une classe et une ligne de registre. Nouvelle forme : une valeur de `FlameForm` et son effet dans le shader.
+Nouvelle flamme : un fichier JSON et ses textes. Nouveau bonus permanent ou nouvelle sorte d'attaque : une classe et une ligne de registre. Nouvelle forme : une valeur de `FlameForm` et son effet dans le shader.
 
 ## Hors périmètre
 Boss gardiens, fusion de flammes, Flamme de l'Empereur, réparation du chaudron.

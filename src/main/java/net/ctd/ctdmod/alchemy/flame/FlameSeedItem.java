@@ -105,8 +105,8 @@ public class FlameSeedItem extends Item {
             carried.grade().map(ItemGrade::displayName).ifPresent(lines::add);
             flame.influence().at(power).describe().forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
             carried.passives().forEach(passive -> lines.add(passive.describe(power).copy().withStyle(ChatFormatting.GRAY)));
-            carried.attack().ifPresent(attack -> lines.add(Component.translatable("tooltip.ctdmod.flame.attack",
-                    String.format("%.1f", attack.damage() * power / 2)).withStyle(ChatFormatting.GRAY)));
+            carried.attack().ifPresent(attack -> lines.add(Component.translatable("tooltip.ctdmod.flame.attack", attack.displayName(),
+                    String.format("%.1f", attack.hit().damage() * power / 2)).withStyle(ChatFormatting.GRAY)));
         });
         return lines;
     }
