@@ -12,6 +12,7 @@ import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDDataMaps;
 import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CTDAttachments;
@@ -67,6 +68,7 @@ public class CTDMod {
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         CTDMobEffects.DR.register(modEventBus);
+        CTDEntities.DR.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
         CTDBlockEntities.DR.register(modEventBus);

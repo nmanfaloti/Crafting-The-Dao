@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.List;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -22,12 +23,24 @@ public final class MentalLink {
 
     /** Share of the formation's power that is left, from {@link #MIN_EFFICIENCY} to 1. */
     public static float efficiency(Level level, BlockPos core, @Nullable UUID owner, FormationLevel ownerLevel) {
+        return efficiency(level, List.of(core), owner, ownerLevel);
+    }
+
+    /** Same, for formations that share the presence of their owner: the nearest one counts. */
+    static float efficiency(Level level, List<BlockPos> cores, @Nullable UUID owner, FormationLevel ownerLevel) {
         if (ownerLevel == FormationLevel.GRANDMASTER) {
             return 1f;
         }
         // Null when the owner is offline or in another dimension
         Player player = owner == null ? null : level.getPlayerByUUID(owner);
-        return player == null ? MIN_EFFICIENCY : atDistance(Math.sqrt(player.distanceToSqr(core.getCenter())));
+        if (player == null) {
+            return MIN_EFFICIENCY;
+        }
+        double nearest = Double.MAX_VALUE;
+        for (BlockPos core : cores) {
+            nearest = Math.min(nearest, player.distanceToSqr(core.getCenter()));
+        }
+        return atDistance(Math.sqrt(nearest));
     }
 
     static float atDistance(double distance) {

@@ -5,6 +5,7 @@ import java.util.List;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.teleportation.SpatialLinker;
 import net.ctd.ctdmod.formation.teleportation.TeleportationInsight;
 import net.ctd.ctdmod.formation.teleportation.VoidMark;
 import net.ctd.ctdmod.items.CTDBaseItem;
@@ -17,22 +18,27 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 
 /**
- * Links two Teleportation formations. The first one is engraved on the stone, as the {@code ctdmod:void_mark}
- * component. {@code SpatialLinker} does the work when the stone is used on a centre.
+ * Links two formations. The first one is engraved on the stone, as the {@code ctdmod:void_mark} component. The effect
+ * of the second one does the rest: a Teleportation or a Great Protection.
  */
 public class VoidStoneItem extends CTDBaseItem {
     public VoidStoneItem(Properties properties) {
         super(properties);
     }
 
-    /** Only called on a centre that did not use the stone: it is off, or runs another kind of formation. */
+    /** Only called on a centre that did not use the stone: any running formation can be engraved on it. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (FormationCenter.runnerAt(context.getLevel(), context.getClickedPos()).isEmpty()) {
+        FormationRunner runner = FormationCenter.runnerAt(context.getLevel(), context.getClickedPos()).orElse(null);
+        if (runner == null) {
             return InteractionResult.PASS;
         }
         if (context.getPlayer() instanceof ServerPlayer player) {
-            FormationRunner.tell(player, Component.translatable("message.ctdmod.teleportation.not_running"));
+            if (!runner.isActive()) {
+                FormationRunner.tell(player, Component.translatable("message.ctdmod.teleportation.not_running"));
+            } else if (runner.checkOwner(player)) {
+                SpatialLinker.engrave(runner, player, context.getItemInHand());
+            }
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
     }

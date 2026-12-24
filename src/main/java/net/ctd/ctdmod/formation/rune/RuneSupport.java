@@ -55,7 +55,8 @@ public record RuneSupport(Map<FormationLevel, Integer> slots, float energyUse, f
         return slots.getOrDefault(level, 0);
     }
 
-    float limit(ResourceLocation value, float amount) {
+    /** Keeps a value within the limits of the runes. */
+    public float limit(ResourceLocation value, float amount) {
         Limit limit = limits.getOrDefault(value, Limit.NONE);
         return Mth.clamp(amount, limit.min(), limit.max());
     }

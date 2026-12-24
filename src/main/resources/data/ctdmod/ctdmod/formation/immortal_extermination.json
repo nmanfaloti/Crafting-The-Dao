@@ -1,0 +1,85 @@
+{
+  "effect": {
+    "type": "ctdmod:extermination",
+    "damage": 6.0,
+    "damage_seconds": 2,
+    "slowness": 0.5,
+    "armor_piercing": 0.5,
+    "execution_threshold": 0.3,
+    "execution_factor": 2.0,
+    "sword_health": 100.0,
+    "return_seconds": 60
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "min_level": "grandmaster",
+  "energy_use": 4.0,
+  "one_per_owner": true,
+  "look": {
+    "circle": "ctdmod:immortal_extermination",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:sword_return": {
+        "min": 0.5
+      },
+      "ctdmod:slowness": {
+        "max": 0.8
+      },
+      "ctdmod:armor_piercing": {
+        "max": 1.0
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sword_return",
+          "amount": -0.3
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:strike_damage",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sword_health",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:armor_piercing",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:slowness",
+          "amount": 0.15
+        }
+      ]
+    }
+  }
+}

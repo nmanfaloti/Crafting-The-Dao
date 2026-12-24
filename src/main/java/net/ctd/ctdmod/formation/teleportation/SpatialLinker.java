@@ -4,14 +4,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
-import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.effect.TeleportationEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,7 +36,8 @@ public final class SpatialLinker {
         }
     }
 
-    private static void engrave(FormationRunner formation, ServerPlayer player, ItemStack stone) {
+    /** Engraves a running formation on the held stone, so that another one can be linked to it. */
+    public static void engrave(FormationRunner formation, ServerPlayer player, ItemStack stone) {
         VoidMark mark = new VoidMark(positionOf(formation), facing(formation, player), player.getUUID());
         if (stone.getCount() == 1) {
             stone.set(CTDDataComponents.VOID_MARK.get(), mark);
@@ -57,7 +56,8 @@ public final class SpatialLinker {
             FormationRunner.tell(player, message("same_formation"));
             return;
         }
-        Optional<FormationRunner> first = markedFormation(player, mark);
+        Optional<FormationRunner> first = mark.formation(player.server)
+                .filter(marked -> marked.effect() instanceof TeleportationEffect);
         if (first.isEmpty()) {
             stone.remove(CTDDataComponents.VOID_MARK.get());
             FormationRunner.tell(player, message("first_lost"));
@@ -68,13 +68,6 @@ public final class SpatialLinker {
         new SpatialLink(frequency, mark.center(), facing(formation, player)).saveTo(formation);
         stone.consume(1, player);
         finish(formation, player, "linked");
-    }
-
-    /** The formation engraved on the stone, if it is still there and still belongs to the same player. */
-    private static Optional<FormationRunner> markedFormation(ServerPlayer player, VoidMark mark) {
-        ServerLevel level = player.server.getLevel(mark.center().dimension());
-        return level == null ? Optional.empty() : FormationCenter.runnerAt(level, mark.center().pos())
-                .filter(first -> first.effect() instanceof TeleportationEffect && first.isOwner(mark.owner()));
     }
 
     /** The side of the formation where the player stands. */

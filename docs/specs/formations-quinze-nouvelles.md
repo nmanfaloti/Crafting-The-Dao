@@ -87,6 +87,8 @@ Grand Maître seulement. Une épée géante se dresse au milieu de chaque côté
 | Ouest, Épée qui achève | Dégâts doublés sous 30 % de vie |
 
 - Un ennemi peut faire tomber une épée : 100 points de vie chacune. Elle se relève 60 s plus tard.
+- Une épée se frappe à la main ou à distance. L'armure ignorée et les dégâts doublés comptent pour tous les coups reçus
+  par l'ennemi, pas seulement ceux de la formation. Éteindre la formation ne relève pas une épée tombée.
 - Rayon 12. Coût : le cristal brûle 4 fois plus vite. Une seule par propriétaire.
 - Les épées flottent à 3 blocs du sol, au-dessus des emplacements de runes.
 - Plan : étoile du Nether.
@@ -253,6 +255,11 @@ Avancé au moins. Elle relie les autres formations du même propriétaire.
 - Les formations reliées puisent dans le cristal de la Protection quand elles n'en ont plus.
 - Elles gardent leur pleine force tant que le propriétaire est près de l'une d'elles.
 - Quand la Protection s'éteint, les autres continuent seules. Des lignes de lumière montrent les liens. Plan : balise.
+- La Pierre de Vide se grave sur le centre de toute formation active, comme pour la Téléportation. Elle est utilisée par
+  le lien. Un second clic avec une pierre gravée sur la même formation retire le lien, et la pierre est gardée.
+- Une formation n'a qu'une Protection, et une Protection ne se relie pas à une autre.
+- Si le chunk de la Protection n'est pas chargé, une formation reliée sans cristal attend au lieu de s'éteindre.
+- Seul le propriétaire voit les lignes, sinon elles mèneraient un étranger à une base cachée.
 
 | Bois | Feu | Terre | Métal | Eau |
 |---|---|---|---|---|
@@ -325,6 +332,8 @@ Sans cristal, comme pour le Sacrifice de Sang, les runes ne coûtent rien de plu
 | `FormationManager` | Recherche déjà rapide, réutilisée partout |
 | Types d'effets de runes (nouveaux) | Seulement ceux qui manquent ; la plupart changent une valeur, avec le type existant |
 | `formation/trap` (nouveau) | Labyrinthe, Brume et Prison |
+| `formation/extermination` (nouveau) | Les quatre épées géantes et leur état |
+| `formation/protection` (nouveau) | Liens de la Grande Protection |
 | `formation/concealment` (nouveau) | Faux terrain, joueurs qui le voient, filtrage des envois |
 | Un `FormationCircle` par formation (nouveau) | Dessin, avec les outils actuels |
 

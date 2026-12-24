@@ -28,6 +28,9 @@ public final class FormationInsight {
         } else {
             addStopped(runner, tooltip, context);
         }
+        if (runner.protector().isActive()) {
+            tooltip.detail(Component.translatable(KEY + "protected"));
+        }
         if (runner.needsFuel()) {
             host.addEnergyInsight(tooltip);
         } else {

@@ -9,6 +9,7 @@ import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -53,6 +54,9 @@ public interface ActiveFormation {
 
     /** The runes added to it, and what they change. */
     ActiveRunes runes();
+
+    /** What the runes of the formation protecting it make of a value of it. Without one, nothing changes. */
+    float protectedValue(ResourceLocation value, float normal);
 
     /** To call when the formation helped a player: its owner learns from it. */
     void onUsed();

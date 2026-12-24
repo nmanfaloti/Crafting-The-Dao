@@ -29,6 +29,8 @@ final class FormationDisplay {
         SwordLayer.draw(painter, animation.swords(), animation.radius(), center.getBlockPos(), center.getLevel(),
                 runes.mixedColor(), animation.circle(partialTick));
         DoorLayer.draw(painter, center, animation.radius(), animation.circle(partialTick));
+        GiantSwordLayer.draw(painter, center, animation.radius(), animation.circle(partialTick));
+        LinkLayer.draw(painter, center, animation.circle(partialTick));
         WarningLayer.draw(painter, animation.warnings(), center.getBlockPos());
         if (animation.look().dome()) {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -48,6 +50,7 @@ final class FormationDisplay {
         if (animation.swords().count() > 0) {
             height = Math.max(height, SwordOrbit.TOP);
         }
-        return new AABB(center.getBlockPos()).inflate(reach, 0, reach).expandTowards(0, height, 0);
+        return LinkLayer.extend(new AABB(center.getBlockPos()).inflate(reach, 0, reach)
+                .expandTowards(0, height, 0), center);
     }
 }

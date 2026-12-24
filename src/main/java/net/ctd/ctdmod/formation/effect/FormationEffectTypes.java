@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.concealment.ConcealmentEffect;
+import net.ctd.ctdmod.formation.extermination.ExterminationEffect;
+import net.ctd.ctdmod.formation.protection.GreatProtectionEffect;
 import net.ctd.ctdmod.formation.trap.LabyrinthEffect;
 import net.ctd.ctdmod.formation.trap.MistEffect;
 import net.ctd.ctdmod.formation.trap.PrisonEffect;
@@ -34,6 +36,8 @@ public final class FormationEffectTypes {
         DR.register("labyrinth", () -> LabyrinthEffect.CODEC);
         DR.register("mist", () -> MistEffect.CODEC);
         DR.register("prison", () -> PrisonEffect.CODEC);
+        DR.register("extermination", () -> ExterminationEffect.CODEC);
+        DR.register("great_protection", () -> GreatProtectionEffect.CODEC);
     }
 
     private FormationEffectTypes() {

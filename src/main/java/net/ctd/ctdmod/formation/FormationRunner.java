@@ -11,6 +11,7 @@ import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
+import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.Util;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -73,6 +75,9 @@ public final class FormationRunner implements ActiveFormation {
     private float energyDue;
     /** Grows with each formation that starts or is loaded. */
     private long startOrder;
+    private final FormationProtector protector = new FormationProtector(this);
+    /** Whether it waits for the energy of a formation that is not in the world now. */
+    private boolean paused;
     /** What the running formation does by itself. */
     private FormationTicker ticker = FormationTicker.NONE;
 
@@ -89,6 +94,16 @@ public final class FormationRunner implements ActiveFormation {
 
     private BlockPos pos() {
         return center.getBlockPos();
+    }
+
+    /** Position of its centre, also while it is off. */
+    public BlockPos core() {
+        return pos();
+    }
+
+    /** The formation helping this one, if any. */
+    public FormationProtector protector() {
+        return protector;
     }
 
     // OWNER
@@ -228,7 +243,12 @@ public final class FormationRunner implements ActiveFormation {
                 && FormationManager.sameOwner(this, planned).findAny().isPresent()) {
             return Optional.of(Component.translatable("message.ctdmod.formation.one_per_owner"));
         }
-        return planned.usesEnergy() ? host.energyProblem() : Optional.empty();
+        return planned.usesEnergy() ? host.energyProblem().filter(missing -> !hasSharedEnergy()) : Optional.empty();
+    }
+
+    private boolean hasSharedEnergy() {
+        protector.refresh();
+        return protector.isActive();
     }
 
     /** Starts the formation if nothing is missing. Returns what to tell the player. */
@@ -264,6 +284,7 @@ public final class FormationRunner implements ActiveFormation {
         runes.stop(level(), shape);
         shape = null;
         formation = null;
+        paused = false;
         stopTicker();
         showActive(false);
         playSound(SoundEvents.BEACON_DEACTIVATE);
@@ -278,10 +299,23 @@ public final class FormationRunner implements ActiveFormation {
             return;
         }
         // Without a formation, its datapack was removed since the last save
-        if (formation == null || !useNormalEnergy() || check && !canGoOn()) {
+        if (formation == null) {
             deactivate();
             return;
         }
+        if (check) {
+            protector.refresh();
+        }
+        boolean hasEnergy = useNormalEnergy();
+        if (check && !canGoOn()) {
+            deactivate();
+            return;
+        }
+        if (!hasEnergy) {
+            runOut();
+            return;
+        }
+        resume();
         if (check) {
             if (!host.isPermanent()) {
                 center.setChanged(); // Saves the energy left. Otherwise the game would save the chunk for nothing
@@ -293,15 +327,38 @@ public final class FormationRunner implements ActiveFormation {
         ticker.tick((ServerLevel) level()); // Last, as it may stop the formation
     }
 
+    /** It has no energy left: stops it, or waits if the formation that feeds it is not in the world. */
+    private void runOut() {
+        if (!protector.isAway()) {
+            deactivate();
+        } else if (!paused) {
+            paused = true;
+            FormationManager.remove(level(), this);
+            stopTicker();
+        }
+    }
+
+    private void resume() {
+        if (paused) {
+            paused = false;
+            FormationManager.add(level(), this);
+            ticker = formation.effect().start(this);
+        }
+    }
+
     /** Takes the energy of a tick, which depends on the runes. */
     private boolean useNormalEnergy() {
         if (!formation.usesEnergy()) {
             return true;
         }
-        energyDue += formation.energyUse() * runes.energyRate();
+        energyDue += energyRate();
         int ticks = (int) energyDue;
         energyDue -= ticks;
-        return host.useEnergy(ticks);
+        return takeEnergy(ticks);
+    }
+
+    private boolean takeEnergy(int ticks) {
+        return host.useEnergy(ticks) || protector.useEnergy(ticks);
     }
 
     /** Whether its energy matters. Also works on the client. */
@@ -313,7 +370,8 @@ public final class FormationRunner implements ActiveFormation {
     /** How fast the formation of the plan uses its energy, 1 being the normal speed. Also works on the client. */
     public float energyRate() {
         Formation planned = plannedFormation();
-        return planned == null ? 1 : planned.energyUse() * runes.energyRate();
+        return planned == null ? 1 : planned.energyUse() * runes.energyRate()
+                * protector.change(RuneValues.LINKED_ENERGY, 1);
     }
 
     /** Follows the runes on the client, which finds them in the world by itself. */
@@ -323,6 +381,7 @@ public final class FormationRunner implements ActiveFormation {
             runes.clear();
         } else if (level().getGameTime() % CHECK_INTERVAL == 0) {
             refreshRunes(running);
+            protector.refresh();
         }
     }
 
@@ -432,12 +491,17 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public float efficiency() {
-        return MentalLink.efficiency(level(), pos(), owner, ownerLevel);
+        return MentalLink.efficiency(level(), protector.bondPlaces(), owner, ownerLevel);
     }
 
     @Override
     public ActiveRunes runes() {
         return runes;
+    }
+
+    @Override
+    public float protectedValue(ResourceLocation value, float normal) {
+        return protector.change(value, normal);
     }
 
     /** Gives XP to the owner, at most once per meditation gain however many players use the formation. */
@@ -457,8 +521,8 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void useEnergy(int ticks) {
-        if (formation.usesEnergy() && !host.useEnergy(ticks)) {
-            deactivate();
+        if (formation.usesEnergy() && !takeEnergy(ticks)) {
+            runOut();
         }
     }
 
@@ -542,6 +606,7 @@ public final class FormationRunner implements ActiveFormation {
         if (!effectData.isEmpty()) {
             tag.put(TAG_EFFECT_DATA, effectData.copy());
         }
+        protector.save(tag);
     }
 
     public void load(CompoundTag tag) {
@@ -550,5 +615,6 @@ public final class FormationRunner implements ActiveFormation {
         ownerLevel = FormationLevel.fromXp(tag.getInt(TAG_OWNER_XP));
         shape = tag.contains(TAG_RADIUS) ? new FormationShape(pos(), tag.getInt(TAG_RADIUS)) : null;
         effectData = tag.getCompound(TAG_EFFECT_DATA);
+        protector.load(tag);
     }
 }

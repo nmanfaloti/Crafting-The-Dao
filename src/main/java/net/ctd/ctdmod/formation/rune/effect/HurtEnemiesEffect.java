@@ -45,7 +45,7 @@ public record HurtEnemiesEffect(float damage, int seconds) implements RuneEffect
         for (LivingEntity enemy : FormationFriends.enemiesIn(formation)) {
             if (FormationManager.isStrongestAt(formation, enemy.position(), other -> powerOn(other, enemy))) {
                 enemy.hurt(enemy.damageSources().source(FormationStrike.PRESSURE),
-                        damage * strength * formation.efficiency());
+                        FormationStrike.runeDamageOf(formation, damage * strength));
             }
         }
     }
@@ -54,6 +54,7 @@ public record HurtEnemiesEffect(float damage, int seconds) implements RuneEffect
         double power = formation.runes().effects(HurtEnemiesEffect.class)
                 .mapToDouble(applied -> applied.effect().damage() * applied.strength() / applied.effect().seconds())
                 .sum();
-        return power > 0 && FormationFriends.isEnemy(formation, enemy) ? power * formation.efficiency() : 0;
+        return power > 0 && FormationFriends.isEnemy(formation, enemy) 
+                ? FormationStrike.runeDamageOf(formation, (float) power) : 0;
     }
 }

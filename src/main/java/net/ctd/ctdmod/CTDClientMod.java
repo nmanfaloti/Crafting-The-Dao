@@ -15,11 +15,13 @@ import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.network.MeditatePayload;
 import net.ctd.ctdmod.ui.QiHudOverlay;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -92,6 +94,8 @@ public class CTDClientMod {
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_RUNE.get(), FormationRuneRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.ELEMENTAL_RUNE.get(), ElementalRuneRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), FormationCenterRuneRenderer::new);
+        // Drawn with the circle of its formation
+        event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
     }
 
     /**

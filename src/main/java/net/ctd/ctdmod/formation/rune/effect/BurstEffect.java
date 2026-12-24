@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.effect.FormationStrike;
+import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
@@ -37,7 +38,8 @@ public record BurstEffect(float damage, float blocks) implements RebirthEffect {
         for (LivingEntity enemy : player.level().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(blocks), entity -> entity.closerThan(player, blocks)
                         && FormationFriends.isEnemy(formation, entity))) {
-            enemy.hurt(enemy.damageSources().source(FormationStrike.FIRE), damage * power);
+            enemy.hurt(enemy.damageSources().source(FormationStrike.FIRE),
+                    formation.protectedValue(RuneValues.LINKED_DAMAGE, 1) * damage * power);
         }
     }
 }

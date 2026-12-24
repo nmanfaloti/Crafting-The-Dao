@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.effect.TeleportationEffect;
+import net.ctd.ctdmod.formation.extermination.ExterminationHandler;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
@@ -45,6 +46,9 @@ record RiftPassage(TeleportationEffect.Power power, float backlashDamage) {
     Optional<Component> refusal(Entity traveler) {
         if (Confinement.around(traveler).isPresent()) {
             return Optional.of(Component.translatable("message.ctdmod.formation.prison.held"));
+        }
+        if (ExterminationHandler.isTrapped(traveler)) {
+            return Optional.of(ExterminationHandler.refusal());
         }
         if (!(traveler instanceof ServerPlayer)) {
             if (!power.animals()) {

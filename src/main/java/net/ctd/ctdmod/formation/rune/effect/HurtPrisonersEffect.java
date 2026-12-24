@@ -39,7 +39,7 @@ public record HurtPrisonersEffect(float damage, int seconds) implements RuneEffe
         if (level.getGameTime() / TICKS_PER_SECOND % seconds == 0) {
             PrisonEffect.prisonersOf(formation).forEach(prisoner -> prisoner.hurt(
                     prisoner.damageSources().source(FormationStrike.PRESSURE),
-                    damage * strength * formation.efficiency()));
+                    FormationStrike.runeDamageOf(formation, damage * strength)));
         }
     }
 }

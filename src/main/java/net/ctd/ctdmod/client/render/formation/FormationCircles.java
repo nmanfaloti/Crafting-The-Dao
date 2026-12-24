@@ -26,7 +26,9 @@ final class FormationCircles {
             circle("labyrinth", new LabyrinthCircle()),
             circle("illusion_mist", new MistCircle()),
             circle("five_elements_prison", new PrisonCircle()),
-            circle("concealment", new VeilCircle()));
+            circle("concealment", new VeilCircle()),
+            circle("immortal_extermination", new ExterminationCircle()),
+            circle("great_protection", new ProtectionCircle()));
 
     private FormationCircles() {}
 

@@ -28,7 +28,12 @@ public final class FormationStrike {
 
     /** Damage of a hit with the runes and the {@link net.ctd.ctdmod.formation.MentalLink}. */
     public static float damageOf(ActiveFormation formation, float normal) {
-        return normal * formation.runes().change(RuneValues.STRIKE_DAMAGE, 1, 1) * formation.efficiency();
+        return runeDamageOf(formation, normal * formation.runes().change(RuneValues.STRIKE_DAMAGE, 1, 1));
+    }
+
+    /** Damage given by a rune, with the {@link net.ctd.ctdmod.formation.MentalLink} and the protection it has. */
+    public static float runeDamageOf(ActiveFormation formation, float normal) {
+        return formation.protectedValue(RuneValues.LINKED_DAMAGE, 1) * normal * formation.efficiency();
     }
 
     /** Hits an enemy. The runes only act if it was hurt. */

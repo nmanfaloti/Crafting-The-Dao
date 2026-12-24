@@ -112,6 +112,24 @@ public final class RuneValues {
     /** What the prisoners get when they heal. */
     public static final ResourceLocation PRISONER_HEALING = value("prisoner_healing");
 
+    // Extermination of Immortals
+    /** Damage a giant sword takes before it falls. */
+    public static final ResourceLocation SWORD_HEALTH = value("sword_health");
+    /** Time before a fallen sword stands again. */
+    public static final ResourceLocation SWORD_RETURN = value("sword_return");
+
+    // Great Protection
+    /** How many formations it can be linked to. */
+    public static final ResourceLocation LINKS = value("links");
+    /** How far they can be. */
+    public static final ResourceLocation LINK_RANGE = value("link_range");
+    /** Energy used by the linked formations. */
+    public static final ResourceLocation LINKED_ENERGY = value("linked_energy");
+    /** Damage of the linked formations. */
+    public static final ResourceLocation LINKED_DAMAGE = value("linked_damage");
+    /** Share of the damage the linked shields absorb. */
+    public static final ResourceLocation LINKED_ABSORPTION = value("linked_absorption");
+
     private RuneValues() {
     }
 

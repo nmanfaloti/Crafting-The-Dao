@@ -54,8 +54,9 @@ public record CelestialShieldEffect(Map<FormationLevel, Power> powers, int xpPer
 
     /** Share of the damage the formation absorbs now. */
     public float absorptionOf(ActiveFormation formation) {
-        return formation.runes().change(RuneValues.ABSORPTION, powerOf(formation).absorption(), 1)
-                * formation.efficiency();
+        float absorption = formation.runes().change(RuneValues.ABSORPTION, powerOf(formation).absorption(), 1);
+        return formation.formation().runes().limit(RuneValues.ABSORPTION,
+                formation.protectedValue(RuneValues.LINKED_ABSORPTION, absorption)) * formation.efficiency();
     }
 
     /** Chance to break after a hit. */
