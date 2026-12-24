@@ -6,8 +6,10 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import io.netty.buffer.ByteBuf;
+import net.ctd.ctdmod.alchemy.flame.FlameInfluence;
 import net.ctd.ctdmod.minigame.MiniGame;
 import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.minigame.MiniGameStatus;
@@ -131,7 +133,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     private final RefiningProfile profile;
     private final int rank;
-    private final AlchemyFlame flame;
+    private final Supplier<FlameInfluence> flame;
     /** How much wider the cauldron makes the green zone (0.1 = +10 %). */
     private final float greenZoneBonus;
     private final float requiredProgress;
@@ -154,7 +156,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /** A refining of heat only, without Fusion nor Opening. */
     public RefiningGame(RefiningProfile profile, int requiredTicks, int rank, AlchemyFlame flame, float greenZoneBonus) {
-        this(new RefiningSetup(profile, requiredTicks, rank, flame, greenZoneBonus, BlockPos.ZERO, List.of(), 0,
+        this(new RefiningSetup(profile, requiredTicks, rank, flame::influence, greenZoneBonus, BlockPos.ZERO, List.of(), 0,
                 player -> false));
     }
 
@@ -205,15 +207,16 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     private MiniGameStatus tickHeat() {
         totalTicks++;
+        FlameInfluence influence = flame.get();
         float rate = isHeating() ? profile.heatRate() : -profile.coolRate();
-        temperature = Mth.clamp(temperature + rate * flame.temperatureMultiplier(), 0f, 1f);
+        temperature = Mth.clamp(temperature + rate * influence.temperature(), 0f, 1f);
         float speed = stage == Stage.EXTRACTION ? profile.extractionSpeed() : profile.condensationSpeed();
-        phase += speed * rankSpeed();
+        phase += speed * rankSpeed() * influence.zoneSpeed();
 
         switch (zoneOf(temperature, zoneCenter(), zoneWidth())) {
             case STABLE -> {
                 greenTicks++;
-                greenProgress += flame.progressMultiplier();
+                greenProgress += influence.progress();
                 hotStreak = 0;
             }
             case COLD -> hotStreak = 0;
@@ -349,9 +352,5 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     public int rank() {
         return rank;
-    }
-
-    public AlchemyFlame flame() {
-        return flame;
     }
 }

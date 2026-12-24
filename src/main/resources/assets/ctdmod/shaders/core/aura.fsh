@@ -668,12 +668,100 @@ void main() {
         vec2 h = p * vec2(1.0, 1.7) + vec2(0.0, 0.35);
         float halo = exp(-dot(h, h) * 3.2) * smoothstep(1.0, 0.7, r) * (0.85 + 0.15 * sin(t * 1.7));
         light = body / total * cover + tint.rgb * halo * 0.22;
-    } else {                                             // BOLT, lightning across x
+    } else if (effect < 21.5) {                          // BOLT, lightning across x
         float a = abs(p.x);
         float core = smoothstep(0.24, 0.06, a);
         float halo = pow(clamp(1.0 - a, 0.0, 1.0), 2.5);
         light = vec3(1.0) * core * 1.2 + tint.rgb * halo * 0.85;
         cover = core * 0.8 + halo * 0.2;
+    } else if (effect < 22.5) {                          // EMBERS
+        for (int i = 0; i < 12; i++) {
+            float k = float(i);
+            float life = fract(t * (0.22 + 0.16 * hash(k)) + hash(k + 20.0));
+            float throwUp = (0.45 + 1.05 * hash(k + 7.0)) * 4.0 * life * (1.0 - life);
+            vec2 at = vec2((hash(k + 5.0) - 0.5) * (0.5 + 1.1 * life), -0.85 + throwUp);
+            vec2 q = turn(t * (hash(k + 3.0) - 0.5) * 4.0 + k) * (p - at);
+            float size = 0.050 + 0.060 * hash(k + 9.0);
+            float coal = smoothstep(size, size * 0.80, max(abs(q.x), abs(q.y)));
+            float heat = smoothstep(1.0, 0.2, life) * (0.75 + 0.25 * sin(t * 5.0 + k));
+            float crust = smoothstep(0.35, 0.65, grain(q * 1.6 + k * 0.1).r);
+            vec3 tone = mix(tint.rgb * 0.22, mix(tint.rgb, hot, heat * 0.6), clamp(heat * 1.1 - crust * 0.35, 0.0, 1.0));
+            light = mix(light, tone, coal);
+            cover = max(cover, coal * 0.95);
+            light += tint.rgb * exp(-dot(q, q) / (size * size * 5.0)) * heat * 0.30 * (1.0 - coal);
+        }
+    } else if (effect < 23.5) {                          // BEAST
+        float turnOf = floor(t / 3.5);
+        float now = fract(t / 3.5);
+        float shown = smoothstep(0.0, 0.10, now) * smoothstep(1.0, 0.90, now);
+        float kind = hash(turnOf + 2.0);
+        vec2 q = vec2(abs(p.x), p.y + 0.06);
+        q += (grain(vec2(q.x * 0.30, p.y * 0.30 - t * 0.22)).rg - 0.5) * 0.30 * smoothstep(-0.3, 1.0, p.y) ;
+        float jaw = 0.5 + 0.5 * sin(t * 2.6);
+        float skull = 0.46 - length((q - vec2(0.0, 0.06)) * vec2(1.0, 1.05));
+        float muzzle = max(0.27 - length((q - vec2(0.0, -0.30)) * vec2(1.05, 0.95)), stroke(q, vec2(0.0, -0.45), vec2(0.0, -0.52 - 0.14 * jaw), 0.20, 0.15));
+        float ear;
+        if (kind < 0.34) {                               // wolf
+            ear = stroke(q, vec2(0.28, 0.32), vec2(0.42, 0.92), 0.17, 0.01);
+        } else if (kind < 0.67) {                        // tiger
+            ear = max(0.17 - length(q - vec2(0.38, 0.44)), stroke(q, vec2(0.38, -0.05), vec2(0.62, -0.26), 0.12, 0.02));
+        } else {                                         // horned
+            ear = max(stroke(q, vec2(0.28, 0.32), vec2(0.70, 0.42), 0.11, 0.08), stroke(q, vec2(0.70, 0.42), vec2(0.74, 0.95), 0.08, 0.005));
+        }
+        float shape = max(max(skull, muzzle), ear);
+        float body = smoothstep(0.0, 0.05, shape);
+        float rim = body * smoothstep(0.13, 0.02, shape);
+        float fur = grain(vec2(p.x * 0.5, p.y * 0.35 - t * 0.25)).r;
+        vec3 skin = mix(tint.rgb * 0.30, tint.rgb * 1.05, smoothstep(0.30, 0.75, fur));
+        skin += hot * rim * 0.80;
+        skin *= 1.0 - 0.75 * smoothstep(0.05, 0.0, abs(q.x)) * smoothstep(-0.20, -0.24, q.y) * step(-0.34, q.y);   // nose
+        float nose = smoothstep(0.02, 0.0, length((q - vec2(0.0, -0.20)) * vec2(0.75, 1.2)) - 0.07);
+        skin = mix(skin, tint.rgb * 0.08, nose);
+        float mouth = smoothstep(0.0, 0.03, 0.15 - length((q - vec2(0.0, -0.45 - 0.05 * jaw)) * vec2(1.0, 1.9 - 0.7 * jaw)));
+        skin = mix(skin, tint.rgb * 0.05, mouth);
+        float fang = stroke(q, vec2(0.09, -0.36), vec2(0.075, -0.50), 0.032, 0.002);
+        skin = mix(skin, vec3(1.0, 0.95, 0.85), smoothstep(0.0, 0.012, fang));
+        vec2 e = turn(0.42) * (q - vec2(0.20, 0.08));
+        float eye = smoothstep(1.0, 0.75, length(e / vec2(0.125, 0.055)));
+        skin = mix(skin, vec3(1.0, 0.92, 0.55), eye);
+        skin = mix(skin, tint.rgb * 0.1, smoothstep(1.0, 0.6, length((q - vec2(0.195, 0.08)) / vec2(0.022, 0.055))) * eye);
+        light = skin * body * shown + tint.rgb * exp(min(shape, 0.0) * 9.0) * (1.0 - body) * 0.30 * shown * smoothstep(1.0, 0.8, r);
+        cover = body * 0.80 * shown;
+    } else if (effect < 24.5) {                          // BUTTERFLY
+        float beat = 0.30 + 0.70 * abs(cos(t * 4.2));
+        vec2 q = vec2(abs(p.x) / beat, p.y - 0.04 * sin(t * 8.4));
+        vec2 up = petal(q, vec2(0.02, 0.02), -0.92, 0.98, 0.32);
+        vec2 low = petal(q, vec2(0.02, -0.02), -2.25, 0.70, 0.24);
+        float wing = max(up.x, low.x);
+        float along = up.x > 0.0 ? up.y : low.y;
+        vec2 fromRoot = q - vec2(0.02, 0.0);
+        float rib = pow(0.5 + 0.5 * cos(atan(fromRoot.y, fromRoot.x) * 26.0), 6.0);
+        float spot = smoothstep(0.09, 0.05, abs(length(q - vec2(0.52, 0.42)) - 0.05)) + smoothstep(0.07, 0.04, length(q - vec2(0.38, -0.30)));
+        vec3 tone = mix(vec3(0.36, 0.08, 0.62), tint.rgb, smoothstep(0.15, 0.85, along + (grain(q * 0.4 - t * 0.03).r - 0.5) * 0.5));
+        tone = mix(tone, vec3(0.05, 0.02, 0.08), rib * 0.45 + smoothstep(0.86, 1.02, along) * 0.35);
+        tone += mix(tint.rgb, vec3(1.0), 0.4) * spot * 0.7;
+        light = tone * wing;
+        cover = wing * 0.85;
+        float trunk = max(stroke(vec2(abs(p.x), q.y), vec2(0.0, -0.26), vec2(0.0, 0.16), 0.030, 0.045),
+                          stroke(vec2(abs(p.x), q.y), vec2(0.01, 0.16), vec2(0.14, 0.42), 0.012, 0.010));
+        float trunkIn = smoothstep(0.0, 0.012, trunk);
+        light = mix(light, mix(tint.rgb, vec3(1.0), 0.55), trunkIn);
+        cover = max(cover, trunkIn);
+        for (int i = 0; i < 7; i++) {                    // dust falling from the wings
+            float k = float(i);
+            float life = fract(t * (0.30 + 0.2 * hash(k)) + hash(k + 11.0));
+            vec2 at = vec2((hash(k + 5.0) - 0.5) * 1.5 + 0.06 * sin(t * 2.0 + k), 0.1 - life);
+            light += mix(tint.rgb, vec3(0.62, 0.25, 0.95), hash(k + 2.0)) * smoothstep(0.035, 0.0, length(p - at)) * (1.0 - life) * 0.9;
+        }
+    } else {                                             // ORB
+        float deep = sqrt(max(0.0, 1.0 - r * r));
+        vec2 q = p * (0.34 + 0.12 * (1.0 - deep));
+        q += (grain(q * 0.9 + vec2(0.0, t * 0.06)).rg - 0.5) * 0.28;
+        float n = grain(q + vec2(t * 0.03, t * 0.16)).r * 0.65 + grain(q * 2.1 - vec2(t * 0.1, 0.0)).g * 0.45;
+        float shape = smoothstep(1.0, 0.72, r + (n - 0.5) * 0.45);
+        float heat = smoothstep(0.35, 0.95, n * 0.7 + deep * 0.55 - 0.05);
+        light = mix(tint.rgb * 0.35, mix(tint.rgb, hot, heat * 0.8), smoothstep(0.1, 0.8, heat)) * (0.6 + heat * 0.6) * shape;
+        cover = shape * 0.85;
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

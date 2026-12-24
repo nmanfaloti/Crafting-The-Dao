@@ -1,0 +1,29 @@
+{
+  "max_rank": 4,
+  "zone_speed_multiplier": 0.85,
+  "color": "#D99A12",
+  "carried": {
+    "grade": "mortal",
+    "min_realm": 3,
+    "full_realm": 3,
+    "meditation_cost": 0.75,
+    "form": "embers",
+    "accent": "#FFB020",
+    "attack": {
+      "damage": 8,
+      "meditation_cost": 60,
+      "speed": 0.95,
+      "gravity": 0.035,
+      "size": 0.45,
+      "burst": 3,
+      "knockback": 0.4,
+      "effects": [
+        {
+          "id": "minecraft:slowness",
+          "amplifier": 1,
+          "duration": 80
+        }
+      ]
+    }
+  }
+}

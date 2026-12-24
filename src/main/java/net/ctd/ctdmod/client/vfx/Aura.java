@@ -68,7 +68,15 @@ public final class Aura {
         /** A small plump cloud of Qi, that carries things. */
         CUSHION,
         /** Lightning: for {@link #ribbon}. */
-        BOLT;
+        BOLT,
+        /** Heavy coals thrown up and falling back. */
+        EMBERS,
+        /** The face of a beast made of fire; the beast changes. */
+        BEAST,
+        /** A butterfly of poison fire beating its wings. */
+        BUTTERFLY,
+        /** A ball of fire, all of its colour. */
+        ORB;
 
         private final boolean inside;
 
@@ -114,6 +122,9 @@ public final class Aura {
             super("", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
         }
     }
+
+    /** The noise the shaders are made of. */
+    public static final net.minecraft.resources.ResourceLocation NOISE = Dessin.tex("bruit");
 
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;

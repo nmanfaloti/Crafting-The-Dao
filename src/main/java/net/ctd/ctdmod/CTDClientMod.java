@@ -12,7 +12,12 @@ import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
+import net.ctd.ctdmod.client.flame.FlameKeys;
+import net.ctd.ctdmod.client.flame.FlameProjectileRenderer;
+import net.ctd.ctdmod.client.flame.FlameSeedRenderer;
+import net.ctd.ctdmod.client.flame.InnerWorld;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -56,6 +61,8 @@ public class CTDClientMod {
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
+        container.getEventBus().addListener(FlameSeedRenderer::register);
+        container.getEventBus().addListener(FlameSeedRenderer::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
@@ -65,6 +72,7 @@ public class CTDClientMod {
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(MEDITATE_KEY);
         MiniGameKeys.register(event);
+        FlameKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
 
@@ -79,6 +87,7 @@ public class CTDClientMod {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLAME_PROJECTILE.get(), FlameProjectileRenderer::new);
     }
 
     /**
@@ -90,7 +99,7 @@ public class CTDClientMod {
     public void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.isPaused()) {
+        if (player == null || mc.options.hideGui || mc.isPaused() || InnerWorld.isOpen()) {
             return;
         }
 

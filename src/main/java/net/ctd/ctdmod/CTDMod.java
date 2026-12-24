@@ -72,6 +72,8 @@ public class CTDMod {
         CompletionEffects.register(modEventBus);
         ExplosionReactions.register(modEventBus);
         net.ctd.ctdmod.alchemy.pill.PillEffects.register(modEventBus);
+        net.ctd.ctdmod.alchemy.flame.FlamePassives.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDEntities.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDMobEffects.register(modEventBus);
         RandomRecipeFunction.register(modEventBus);
         AlchemistVillager.register(modEventBus);

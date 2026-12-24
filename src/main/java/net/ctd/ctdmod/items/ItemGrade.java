@@ -1,16 +1,22 @@
 package net.ctd.ctdmod.items;
 
+import com.mojang.serialization.Codec;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringRepresentable;
 
 /**
  * Quality grades of crafted items, stored as an integer level in the {@code ctdmod:grade} data component.
  */
-public enum ItemGrade {
+public enum ItemGrade implements StringRepresentable {
     MORTAL(1, "mortal", ChatFormatting.GRAY, 1.0f, 25f, 0x8A8A8A),
     EARTHLY(2, "earthly", ChatFormatting.GREEN, 1.25f, 15f, 0x55E06A),
     HEAVENLY(3, "heavenly", ChatFormatting.AQUA, 1.6f, 8f, 0x5AD8FF),
     DIVINE(4, "divine", ChatFormatting.GOLD, 2.0f, 0f, 0xFFC93C);
+
+    /** By name, for data files. */
+    public static final Codec<ItemGrade> CODEC = StringRepresentable.fromEnum(ItemGrade::values);
 
     private final int level;
     private final String name;
@@ -41,6 +47,15 @@ public enum ItemGrade {
     /** Colour (RGB) of the halo drawn around items of this grade. */
     public int haloColor() {
         return haloColor;
+    }
+
+    public ChatFormatting color() {
+        return color;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name;
     }
 
     public int level() {

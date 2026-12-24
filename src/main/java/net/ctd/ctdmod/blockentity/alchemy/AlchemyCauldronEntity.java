@@ -302,7 +302,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             return false;
         }
         RefiningGame game = new RefiningGame(new RefiningSetup(recipe.value().refining(), recipe.value().craftTime(),
-                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus() + alchemist.greenZoneBonus(), worldPosition,
+                recipe.value().rank(), () -> AlchemyFlame.influenceUnder(level, worldPosition), tier().greenZoneBonus() + alchemist.greenZoneBonus(), worldPosition,
                 recipe.value().fusionOrder(createRecipeInput(), MAX_FLOATING),
                 recipe.value().makesPills() ? alchemist.maxPills() : 0,
                 viewer -> knowsRecipe(viewer, recipe.id())));
@@ -467,9 +467,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
      *
      * @param grade 0 for a failure
      */
-    private static void conclude(MiniGameSession session, @Nullable RecipeHolder<AlchemyRecipe> recipe, int grade, Component message) {
+    private void conclude(MiniGameSession session, @Nullable RecipeHolder<AlchemyRecipe> recipe, int grade, Component message) {
         for (ServerPlayer player : session.players()) {
-            int xp = recipe == null ? 0 : Alchemists.reward(player, recipe.value().rank(), grade);
+            int xp = recipe == null ? 0 : Alchemists.reward(player, recipe.value().rank(), grade,
+                    AlchemyFlame.influenceUnder(level, worldPosition).experience());
             player.displayClientMessage(xp == 0 ? message
                     : message.copy().append(Component.translatable("alchemy.ctdmod.xp", xp)), true);
         }
@@ -509,7 +510,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         ItemStack result = GradedItemStack.createFromStack(recipe.assemble(input, level.registryAccess()), grade).getStack();
         result.setCount(result.getCount() * game.pills());
-        if (level.random.nextFloat() < game.flame().doubleChance()) {
+        if (level.random.nextFloat() < AlchemyFlame.influenceUnder(level, worldPosition).doubleChance()) {
             result.grow(result.getCount());
         }
         if (recipe.makesPills() && purity > 0) {

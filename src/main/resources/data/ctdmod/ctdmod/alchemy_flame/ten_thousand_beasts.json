@@ -1,0 +1,22 @@
+{
+  "max_rank": 4,
+  "experience_multiplier": 1.15,
+  "color": "#FF4A6E",
+  "carried": {
+    "grade": "mortal",
+    "min_realm": 3,
+    "full_realm": 3,
+    "meditation_cost": 0.75,
+    "form": "beast",
+    "accent": "#FF5A70",
+    "attack": {
+      "damage": 7,
+      "meditation_cost": 60,
+      "speed": 1.0,
+      "size": 0.7,
+      "piercing": true,
+      "knockback": 1.4,
+      "lifetime": 24
+    }
+  }
+}

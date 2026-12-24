@@ -81,6 +81,15 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** Tamed flames and the active one; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.alchemy.flame.PlayerFlames>> FLAMES =
+        DR.register("flames", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.flame.PlayerFlames.BEGINNER)
+                .serialize(net.ctd.ctdmod.alchemy.flame.PlayerFlames.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
     /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =
         DR.register("tribulation_blessing", () ->
