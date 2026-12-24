@@ -1,0 +1,109 @@
+{
+  "effect": {
+    "type": "ctdmod:eternal_spring",
+    "growth": {
+      "novice": 2.0,
+      "intermediate": 4.0,
+      "advanced": 7.0,
+      "grandmaster": 10.0
+    }
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:eternal_spring",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:plant_speed": {
+        "max": 12.0
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:plant_growth",
+          "amount": 0.2
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:light_plants",
+          "levels": 4
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:farmland_chance",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:harvest_chance",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:grow_babies",
+          "speed": 0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "thunder",
+          "value": "ctdmod:plant_growth",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:harvest_to_inventory"
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:no_natural_monsters"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:replant_chance",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:breed_sooner",
+          "share": 0.25
+        }
+      ]
+    }
+  }
+}

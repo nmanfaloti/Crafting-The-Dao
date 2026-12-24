@@ -3,6 +3,7 @@ package net.ctd.ctdmod.core.definition;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
+import net.ctd.ctdmod.formation.extermination.GateSword;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -22,6 +23,12 @@ public final class CTDEntities {
             DR.register("flame_spirit", () -> EntityType.Builder.<FlameSpirit>of(FlameSpirit::new, MobCategory.MISC)
                     .sized(0.6f, 0.8f).clientTrackingRange(6).updateInterval(1).setShouldReceiveVelocityUpdates(false)
                     .noSummon().noSave().fireImmune().build("flame_spirit"));
+
+    /** Only lives while its formation runs, which makes it again when needed. */
+    public static final DeferredHolder<EntityType<?>, EntityType<GateSword>> GATE_SWORD = DR.register("gate_sword",
+            () -> EntityType.Builder.<GateSword>of(GateSword::new, MobCategory.MISC)
+                    .sized(GateSword.WIDTH, GateSword.LENGTH).noSave().noSummon().fireImmune()
+                    .updateInterval(Integer.MAX_VALUE).build(CTDMod.MODID + ":gate_sword"));
 
     private CTDEntities() {
     }

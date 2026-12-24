@@ -1,0 +1,15 @@
+{
+  "ingredient": "minecraft:breeze_rod",
+  "count": 2,
+  "min_level": "intermediate",
+  "rare": true,
+  "color": "#A8F5C8",
+  "particle": {
+    "type": "minecraft:small_gust"
+  },
+  "motion": {
+    "turn_ticks": 260
+  },
+  "order": 1,
+  "nourishes": "ctdmod:shadow"
+}

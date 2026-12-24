@@ -1,0 +1,56 @@
+package net.ctd.ctdmod.formation.teleportation;
+
+import java.util.Optional;
+
+import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationInsight;
+import net.ctd.ctdmod.formation.effect.TeleportationEffect;
+import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.ItemGrade;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/** Says where a Teleportation formation leads, and what keeps it from going there. */
+public final class TeleportationInsight {
+    private static final String KEY = FormationInsight.KEY + "teleportation.";
+
+    private TeleportationInsight() {
+    }
+
+    public static void fill(ActiveFormation formation, TeleportationEffect effect, InsightTooltip tooltip) {
+        Optional<SpatialLink> link = SpatialLink.of(formation);
+        if (link.isEmpty()) {
+            tooltip.nextStep(Component.translatable(KEY + "link"));
+            return;
+        }
+        GlobalPos here = GlobalPos.of(formation.level().dimension(), formation.shape().core());
+        GlobalPos other = link.get().other();
+        tooltip.status(Component.translatable(KEY + "destination", placeName(other)));
+        if (here.dimension().equals(other.dimension())) {
+            tooltip.status(Component.translatable(KEY + "distance",
+                    Mth.ceil(Math.sqrt(here.pos().distSqr(other.pos())))));
+        }
+        if (effect.reaches(formation, here, other)) {
+            tooltip.nextStep(Component.translatable(KEY + "open"));
+        } else {
+            tooltip.problem(tooFar(effect, here, other));
+        }
+    }
+
+    static Component tooFar(TeleportationEffect effect, GlobalPos from, GlobalPos to) {
+        return effect.gradeFor(from, to).map(ItemGrade::displayName)
+                .map(grade -> SpatialLinker.message("too_far", grade))
+                .orElseGet(() -> SpatialLinker.message("unreachable"));
+    }
+
+    /** A place as the players read it, e.g. "120, 64, -30 (Nether)". */
+    public static Component placeName(GlobalPos place) {
+        BlockPos pos = place.pos();
+        ResourceLocation dimension = place.dimension().location();
+        return Component.translatable(KEY + "place", pos.getX(), pos.getY(), pos.getZ(),
+                Component.translatableWithFallback(dimension.toLanguageKey("dimension"), dimension.toString()));
+    }
+}

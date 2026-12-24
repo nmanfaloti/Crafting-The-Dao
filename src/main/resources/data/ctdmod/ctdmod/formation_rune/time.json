@@ -1,0 +1,16 @@
+{
+  "ingredient": "minecraft:clock",
+  "count": 2,
+  "min_level": "intermediate",
+  "rare": true,
+  "color": "#F2C14E",
+  "particle": {
+    "type": "minecraft:wax_on"
+  },
+  "motion": {
+    "turn_ticks": 240,
+    "steps": 12
+  },
+  "order": 4,
+  "nourishes": "ctdmod:lightning"
+}

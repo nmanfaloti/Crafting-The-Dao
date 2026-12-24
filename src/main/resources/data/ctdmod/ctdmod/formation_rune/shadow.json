@@ -1,0 +1,15 @@
+{
+  "ingredient": "minecraft:echo_shard",
+  "count": 1,
+  "min_level": "intermediate",
+  "rare": true,
+  "color": "#5A4A78",
+  "particle": {
+    "type": "minecraft:smoke"
+  },
+  "motion": {
+    "turn_ticks": 900
+  },
+  "order": 2,
+  "nourishes": "ctdmod:soul"
+}

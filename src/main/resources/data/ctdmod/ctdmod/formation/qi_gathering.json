@@ -1,0 +1,128 @@
+{
+  "effect": {
+    "type": "ctdmod:qi_gathering",
+    "center_multiplier": {
+      "novice": 1.5,
+      "intermediate": 2.0,
+      "advanced": 3.0,
+      "grandmaster": 4.0
+    }
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:qi_gathering",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:qi_gain": {
+        "max": 6.0
+      },
+      "ctdmod:edge_share": {
+        "min": 0.0,
+        "max": 1.0
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:grow_plants",
+          "speed": 0.25
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.2
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:energy_use",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:edge_share",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.4
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:edge_share",
+          "amount": -0.2
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:heal",
+          "health": 1.0,
+          "seconds": 4,
+          "meditating": true
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "thunder",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.6
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:repel_from_meditators",
+          "blocks": 3.0
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_meditators"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "twilight",
+          "value": "ctdmod:qi_bonus",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:mastery",
+          "amount": 0.25
+        }
+      ]
+    }
+  }
+}

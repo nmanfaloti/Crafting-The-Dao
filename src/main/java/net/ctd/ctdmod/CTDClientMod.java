@@ -1,34 +1,45 @@
 package net.ctd.ctdmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.formation.StorageScreen;
 import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
-import net.ctd.ctdmod.client.render.FlameHearthRenderer;
+import net.ctd.ctdmod.client.flame.FlameFieldRenderer;
+import net.ctd.ctdmod.client.flame.FlameKeys;
+import net.ctd.ctdmod.client.flame.FlameSeedRenderer;
+import net.ctd.ctdmod.client.flame.FlameSpiritRenderer;
+import net.ctd.ctdmod.client.flame.InnerWorld;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
-import net.ctd.ctdmod.client.flame.FlameKeys;
-import net.ctd.ctdmod.client.flame.FlameFieldRenderer;
-import net.ctd.ctdmod.client.flame.FlameSpiritRenderer;
-import net.ctd.ctdmod.client.flame.FlameSeedRenderer;
-import net.ctd.ctdmod.client.flame.InnerWorld;
+import net.ctd.ctdmod.client.render.FlameHearthRenderer;
+import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDEntities;
+import net.ctd.ctdmod.menu.CTDMenus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -53,10 +64,12 @@ public class CTDClientMod {
     );
 
     public CTDClientMod(ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         container.getEventBus().addListener(this::registerKeyMappings);
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
+        container.getEventBus().addListener(CTDClientMod::registerMenuScreens);
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(Meshes::register);
         container.getEventBus().addListener(ItemLooks::register);
@@ -85,8 +98,19 @@ public class CTDClientMod {
         });
     }
 
+    private static void registerMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(CTDMenus.STORAGE.get(), StorageScreen::new);
+    }
+
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CORE.get(), FormationCoreRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_FLAG.get(), FormationFlagRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_RUNE.get(), FormationRuneRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.ELEMENTAL_RUNE.get(), ElementalRuneRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), FormationCenterRuneRenderer::new);
+        // Drawn with the circle of its formation
+        event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);

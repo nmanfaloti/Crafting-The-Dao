@@ -1,15 +1,19 @@
 package net.ctd.ctdmod.core.definition;
 
 import com.mojang.serialization.MapCodec;
-import net.ctd.ctdmod.alchemy.pill.Pill;
-import net.ctd.ctdmod.alchemy.flame.FlameAttack;
-import net.ctd.ctdmod.alchemy.flame.FlamePassive;
-import net.ctd.ctdmod.alchemy.pill.PillEffect;
-
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.alchemy.ExplosionReaction;
+import net.ctd.ctdmod.alchemy.flame.FlameAttack;
+import net.ctd.ctdmod.alchemy.flame.FlamePassive;
+import net.ctd.ctdmod.alchemy.pill.Pill;
+import net.ctd.ctdmod.alchemy.pill.PillEffect;
+import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.formation.rune.FormationRune;
+import net.ctd.ctdmod.formation.rune.RuneCombination;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.recipe.CompletionEffect;
@@ -38,13 +42,27 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #FLAME_ATTACK_TYPES}: kinds of attacks made with flames (code, synced);</li>
  * <li>{@link #FLAME_PASSIVE_TYPES}: kinds of permanent bonuses given by flames (code, synced);</li>
  * <li>{@link #PILL}: what each pill does (datapack JSON in {@code data/<namespace>/ctdmod/pill/},
- * synced for tooltips and colours).</li>
+ * synced for tooltips and colours);</li>
+ * <li>{@link #FORMATION_EFFECT_TYPES}: kinds of formation effects (code);</li>
+ * <li>{@link #FORMATION}: formations (datapack JSON in {@code data/<namespace>/ctdmod/formation/}, synced);</li>
+ * <li>{@link #RUNE_EFFECT_TYPES}: kinds of effects of the runes added to a formation (code);</li>
+ * <li>{@link #FORMATION_RUNE}: these runes (datapack JSON in {@code data/<namespace>/ctdmod/formation_rune/},
+ * synced);</li>
+ * <li>{@link #RUNE_COMBINATION}: runes that have a name together (datapack JSON in
+ * {@code data/<namespace>/ctdmod/rune_combination/}, synced).</li>
  * </ul>
  */
 public final class CTDRegistries {
     public static final ResourceKey<Registry<MiniGameType<?>>> MINIGAME_TYPE_KEY = key("minigame_type");
     public static final ResourceKey<Registry<CompletionEffect>> COMPLETION_EFFECT_KEY = key("completion_effect");
     public static final ResourceKey<Registry<AlchemyFlame>> ALCHEMY_FLAME = key("alchemy_flame");
+    public static final ResourceKey<Registry<MapCodec<? extends FormationEffect>>> FORMATION_EFFECT_TYPE_KEY =
+            key("formation_effect_type");
+    public static final ResourceKey<Registry<Formation>> FORMATION = key("formation");
+    public static final ResourceKey<Registry<MapCodec<? extends RuneEffect>>> RUNE_EFFECT_TYPE_KEY =
+            key("rune_effect_type");
+    public static final ResourceKey<Registry<FormationRune>> FORMATION_RUNE = key("formation_rune");
+    public static final ResourceKey<Registry<RuneCombination>> RUNE_COMBINATION = key("rune_combination");
     public static final ResourceKey<Registry<ExplosionReaction>> EXPLOSION_REACTION_KEY = key("explosion_reaction");
     public static final ResourceKey<Registry<MultiblockPattern>> MULTIBLOCK_PATTERN = key("multiblock");
     public static final ResourceKey<Registry<CauldronTier>> CAULDRON_TIER = key("cauldron_tier");
@@ -57,6 +75,10 @@ public final class CTDRegistries {
             new RegistryBuilder<>(MINIGAME_TYPE_KEY).sync(true).create();
     public static final Registry<CompletionEffect> COMPLETION_EFFECTS =
             new RegistryBuilder<>(COMPLETION_EFFECT_KEY).sync(true).create();
+    public static final Registry<MapCodec<? extends FormationEffect>> FORMATION_EFFECT_TYPES =
+            new RegistryBuilder<>(FORMATION_EFFECT_TYPE_KEY).create();
+    public static final Registry<MapCodec<? extends RuneEffect>> RUNE_EFFECT_TYPES =
+            new RegistryBuilder<>(RUNE_EFFECT_TYPE_KEY).create();
     public static final Registry<ExplosionReaction> EXPLOSION_REACTIONS =
             new RegistryBuilder<>(EXPLOSION_REACTION_KEY).sync(true).create();
     public static final Registry<MapCodec<? extends PillEffect>> PILL_EFFECT_TYPES =
@@ -85,16 +107,21 @@ public final class CTDRegistries {
         event.register(PILL_EFFECT_TYPES);
         event.register(FLAME_PASSIVE_TYPES);
         event.register(FLAME_ATTACK_TYPES);
+        event.register(FORMATION_EFFECT_TYPES);
+        event.register(RUNE_EFFECT_TYPES);
     }
 
     /**
      * All are sent to clients: flames and structures for the insight tooltip, tiers also for the
-     * model of formed cauldrons.
+     * model of formed cauldrons, formations for the creative tab, which lists their plans, and runes for their colours.
      */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
         event.dataPackRegistry(MULTIBLOCK_PATTERN, MultiblockPattern.CODEC, MultiblockPattern.CODEC);
         event.dataPackRegistry(CAULDRON_TIER, CauldronTier.CODEC, CauldronTier.CODEC);
         event.dataPackRegistry(PILL, Pill.CODEC, Pill.CODEC);
+        event.dataPackRegistry(FORMATION, Formation.CODEC, Formation.CODEC);
+        event.dataPackRegistry(FORMATION_RUNE, FormationRune.CODEC, FormationRune.CODEC);
+        event.dataPackRegistry(RUNE_COMBINATION, RuneCombination.CODEC, RuneCombination.CODEC);
     }
 }

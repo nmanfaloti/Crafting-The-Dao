@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:overworld_carver_replaceables",
+    "#minecraft:nether_carver_replaceables",
+    "#minecraft:nylium",
+    "minecraft:end_stone",
+    "minecraft:clay",
+    "minecraft:powder_snow",
+    "minecraft:blue_ice"
+  ]
+}

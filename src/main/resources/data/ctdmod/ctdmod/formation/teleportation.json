@@ -1,0 +1,59 @@
+{
+  "effect": {
+    "type": "ctdmod:teleportation",
+    "powers": {
+      "novice": {
+        "travelers": 1,
+        "qi_cost": 0.2,
+        "backlash_chance": 0.25
+      },
+      "intermediate": {
+        "travelers": 3,
+        "qi_cost": 0.15
+      },
+      "advanced": {
+        "travelers": 8,
+        "qi_cost": 0.1
+      },
+      "grandmaster": {
+        "qi_cost": 0.05,
+        "animals": true
+      }
+    },
+    "rune_ranges": {
+      "novice": {
+        "blocks": 500
+      },
+      "intermediate": {
+        "blocks": 2000
+      }
+    },
+    "fuel_ranges": {
+      "mortal": {
+        "blocks": 5000
+      },
+      "earthly": {
+        "blocks": 20000
+      },
+      "heavenly": {},
+      "divine": {
+        "other_dimensions": true
+      }
+    },
+    "backlash_damage": 4,
+    "xp_per_opening": 5,
+    "open_ticks": 300,
+    "cooldown_ticks": 0,
+    "max_seen_creatures": 32
+  },
+  "max_radius": {
+    "novice": 1,
+    "intermediate": 2,
+    "advanced": 2,
+    "grandmaster": 2
+  },
+  "look": {
+    "circle": "ctdmod:teleportation",
+    "circle_with_flags": true
+  }
+}

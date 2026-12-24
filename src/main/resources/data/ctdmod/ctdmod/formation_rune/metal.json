@@ -1,0 +1,10 @@
+{
+  "ingredient": "minecraft:iron_ingot",
+  "color": "#F6E9BE",
+  "particle": {
+    "type": "minecraft:electric_spark"
+  },
+  "order": 3,
+  "nourishes": "ctdmod:water",
+  "opposes": "ctdmod:wood"
+}

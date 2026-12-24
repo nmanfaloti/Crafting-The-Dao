@@ -1,0 +1,113 @@
+{
+  "effect": {
+    "type": "ctdmod:great_protection",
+    "links": {
+      "novice": 0,
+      "intermediate": 0,
+      "advanced": 4,
+      "grandmaster": 8
+    },
+    "range": 128
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "min_level": "advanced",
+  "look": {
+    "circle": "ctdmod:great_protection",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:linked_energy": {
+        "min": 0.5
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:linked_energy",
+          "amount": -0.15
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:linked_damage",
+          "amount": 0.1
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:linked_absorption",
+          "amount": 0.05
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:links",
+          "amount": 1.0
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:link_range",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_linked_visitors",
+          "damage": 4.0,
+          "seconds": 60
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:linked_recharge",
+          "amount": -0.15
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_linked_circles"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:outlast",
+          "seconds": 60,
+          "every": 600
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:warn_linked_visitors"
+        }
+      ]
+    }
+  }
+}

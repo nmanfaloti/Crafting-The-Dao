@@ -1,0 +1,128 @@
+{
+  "effect": {
+    "type": "ctdmod:mist",
+    "powers": {
+      "novice": {
+        "sight": 8.0,
+        "monsters": 1
+      },
+      "intermediate": {
+        "sight": 6.0,
+        "monsters": 2
+      },
+      "advanced": {
+        "sight": 4.0,
+        "monsters": 3
+      },
+      "grandmaster": {
+        "sight": 3.0,
+        "monsters": 5
+      }
+    },
+    "return_seconds": 10
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:illusion_mist",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:slowness": {
+        "max": 0.8
+      },
+      "ctdmod:sight": {
+        "min": 0.5
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:fake_monsters",
+          "amount": 2.0
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:burn_destroyer",
+          "seconds": 2.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:slowness",
+          "amount": 0.2
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:highlight_enemies",
+          "blocks": 16.0
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sight",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun_destroyer",
+          "seconds": 1.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:fake_monster_speed",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish",
+          "occasion": "entry",
+          "seconds": 10.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:linger",
+          "amount": 5.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:hurt_victims",
+          "damage": 1.0,
+          "seconds": 2
+        }
+      ]
+    }
+  }
+}

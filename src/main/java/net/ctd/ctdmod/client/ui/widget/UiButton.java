@@ -16,6 +16,7 @@ public class UiButton extends UiElement {
     private final Supplier<Component> label;
     private final Runnable onPress;
     private BooleanSupplier enabled = () -> true;
+    private int color = UiTheme.TEXT;
 
     public UiButton(int width, int height, Supplier<Component> label, Runnable onPress) {
         this.label = label;
@@ -33,6 +34,12 @@ public class UiButton extends UiElement {
         return this;
     }
 
+    /** Colour of the label while the button is enabled. */
+    public UiButton color(int color) {
+        this.color = color;
+        return this;
+    }
+
     public boolean isEnabled() {
         return enabled.getAsBoolean();
     }
@@ -45,7 +52,7 @@ public class UiButton extends UiElement {
         Component text = label.get();
         int textX = x() + (width - context.font().width(text)) / 2;
         int textY = y() + (height - UiTheme.LINE_HEIGHT) / 2 + 1;
-        context.graphics().drawString(context.font(), text, textX, textY, active ? UiTheme.TEXT : UiTheme.TEXT_DISABLED, active);
+        context.graphics().drawString(context.font(), text, textX, textY, active ? color : UiTheme.TEXT_DISABLED, active);
     }
 
     @Override

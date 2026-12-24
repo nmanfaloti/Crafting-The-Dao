@@ -1,0 +1,25 @@
+package net.ctd.ctdmod.formation.rune;
+
+import java.util.List;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+
+/**
+ * Runes that have a name and an emblem when they are together. Only the runes of the same kind, rare or not, keep the
+ * name away. Loaded from datapack JSON in
+ * {@code data/<namespace>/ctdmod/rune_combination/<name>.json}. The name is
+ * {@code rune_combination.<namespace>.<name>} and the picture {@code emblem_<name>}.
+ */
+public record RuneCombination(List<ResourceKey<FormationRune>> runes) {
+    public static final Codec<RuneCombination> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            FormationRune.KEY_CODEC.listOf(2, 4).fieldOf("runes").forGetter(RuneCombination::runes)
+    ).apply(instance, RuneCombination::new));
+
+    public static Component displayName(ResourceKey<RuneCombination> key) {
+        return FormationRune.nameOf("rune_combination", key);
+    }
+}

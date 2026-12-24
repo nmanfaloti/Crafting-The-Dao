@@ -15,6 +15,11 @@ import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
+import net.ctd.ctdmod.items.formation.FormationPlanItem;
+import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
+import net.ctd.ctdmod.items.formation.GuestJadeItem;
+import net.ctd.ctdmod.items.formation.RuneBrushItem;
+import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
@@ -68,6 +73,39 @@ public class CTDItems {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
             properties -> new SpiritCrystal(properties)
     );
+
+    /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
+    public static final ItemDefinition<FormationPlanItem> FORMATION_PLAN = item(
+            "formation_plan",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
+            FormationPlanItem::new,
+            null
+    );
+
+    public static final ItemDefinition<RuneBrushItem> RUNE_BRUSH = item(
+            "rune_brush",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "rune_brush"),
+            properties -> new RuneBrushItem(properties.durability(64))
+    );
+
+    public static final ItemDefinition<VoidStoneItem> VOID_STONE = item(
+            "void_stone",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_stone"),
+            VoidStoneItem::new
+    );
+
+    public static final ItemDefinition<GuestJadeItem> GUEST_JADE = item(
+            "guest_jade",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "guest_jade"),
+            properties -> new GuestJadeItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<FormationTreatiseItem> FORMATION_TREATISE = item(
+            "formation_treatise",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_treatise"),
+            properties -> new FormationTreatiseItem(properties.stacksTo(1))
+    );
+
     // -------------------------------------------------------------------------
     // PILLS (what they do: data/ctdmod/ctdmod/pill/)
     // -------------------------------------------------------------------------

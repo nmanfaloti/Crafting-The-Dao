@@ -1,0 +1,125 @@
+{
+  "effect": {
+    "type": "ctdmod:blood_sacrifice",
+    "bonus": {
+      "novice": 0.3,
+      "intermediate": 0.3,
+      "advanced": 0.5,
+      "grandmaster": 0.8
+    },
+    "health": 1.0,
+    "seconds": 5,
+    "min_health": 2.0,
+    "absence_seconds": 10,
+    "health_per_kill": 2.0,
+    "max_qi_multiplier": 6.0
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "min_level": "intermediate",
+  "energy_use": 0.0,
+  "look": {
+    "circle": "ctdmod:blood_sacrifice",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:damage_taken": {
+        "min": 0.5
+      },
+      "ctdmod:armor_piercing": {
+        "max": 1.0
+      },
+      "ctdmod:blood_cost": {
+        "min": 0.5
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:heal_on_kill",
+          "health": 1.0
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sacrifice_damage",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:damage_taken",
+          "amount": -0.1
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:armor_piercing",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:blood_cost",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_on_hit",
+          "damage": 4.0,
+          "seconds": 5
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:hasten_owner",
+          "share": 0.2
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish",
+          "occasion": "kill",
+          "seconds": 3.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:keep_help",
+          "seconds": 8.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:qi_on_kill",
+          "share": 0.01
+        }
+      ]
+    }
+  }
+}

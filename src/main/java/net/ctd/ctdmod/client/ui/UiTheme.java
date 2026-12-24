@@ -46,6 +46,12 @@ public final class UiTheme {
     private UiTheme() {
     }
 
+    /** Draws a filled frame: a 1-pixel border around a background. */
+    public static void drawFrame(GuiGraphics graphics, int x, int y, int width, int height, int border, int background) {
+        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, background);
+        graphics.renderOutline(x, y, width, height, border);
+    }
+
     /** Draws the standard panel of the mod: translucent night blue with a faint gold line. */
     public static void drawPanel(GuiGraphics graphics, int x, int y, int width, int height) {
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, PANEL_BACKGROUND);

@@ -21,6 +21,11 @@ import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.misc.SpiritVein;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
+import net.ctd.ctdmod.block.formation.ElementalRuneBlock;
+import net.ctd.ctdmod.block.formation.FormationCenterRuneBlock;
+import net.ctd.ctdmod.block.formation.FormationCoreBlock;
+import net.ctd.ctdmod.block.formation.FormationFlagBlock;
+import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.multiblock.MultiblockFillerBlock;
@@ -37,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -52,6 +56,9 @@ public class CTDBlocks {
     public static final List<BlockDefinition<?>> BLOCKS = new ArrayList<>();
     /** Pieces of multiblock structures; they share {@link CTDBlockEntities#MULTIBLOCK_PART}. */
     public static final List<BlockDefinition<MultiblockPartBlock>> MULTIBLOCK_PARTS = new ArrayList<>();
+
+    /** Light of the runes of a running formation. */
+    private static final int RUNE_LIGHT = 10;
 
     // -------------------------------------------------------------------------
     // BLOCKS
@@ -117,6 +124,30 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    public static final BlockDefinition<FormationCoreBlock> FORMATION_CORE = block(
+            "formation_core",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_core"),
+            props -> new FormationCoreBlock(props.noOcclusion().mapColor(MapColor.STONE).strength(2.0f)
+                    .sound(SoundType.STONE))
+    );
+
+    public static final BlockDefinition<FormationFlagBlock> FORMATION_FLAG = block(
+            "formation_flag",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_flag"),
+            props -> new FormationFlagBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.5f)
+                    .sound(SoundType.WOOD))
+    );
+
+    /** The runes have no item: they can only be drawn, see {@code RuneDrawing}. */
+    public static final DeferredBlock<FormationRuneBlock> FORMATION_RUNE =
+            DR.registerBlock("formation_rune", FormationRuneBlock::new, runeProperties());
+
+    public static final DeferredBlock<FormationCenterRuneBlock> FORMATION_CENTER_RUNE =
+            DR.registerBlock("formation_center_rune", FormationCenterRuneBlock::new, runeProperties());
+
+    public static final DeferredBlock<ElementalRuneBlock> ELEMENTAL_RUNE =
+            DR.registerBlock("elemental_rune", ElementalRuneBlock::new, runeProperties());
+
     // -------------------------------------------------------------------------
     // BLOCKS ENTITY TEST
     // -------------------------------------------------------------------------
@@ -124,6 +155,12 @@ public class CTDBlocks {
     // -------------------------------------------------------------------------
     // Registration API
     // -------------------------------------------------------------------------
+
+    private static Properties runeProperties() {
+        return Properties.of().mapColor(MapColor.NONE).noCollission().noOcclusion().instabreak().noLootTable()
+                .sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)
+                .lightLevel(state -> state.getValue(FormationRuneBlock.LIT) ? RUNE_LIGHT : 0);
+    }
 
     /** An alchemy cauldron core: needs a pickaxe of stone or better to drop, like the clay one. */
     private static BlockDefinition<AlchemyCauldron> cauldron(String englishName, String path, MapColor color,

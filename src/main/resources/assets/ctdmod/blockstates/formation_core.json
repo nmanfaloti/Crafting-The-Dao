@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "ctdmod:block/formation_core"
+    },
+    "lit=true": {
+      "model": "ctdmod:block/formation_core_on"
+    }
+  }
+}

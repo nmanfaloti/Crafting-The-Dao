@@ -1,0 +1,10 @@
+{
+  "ingredient": "minecraft:charcoal",
+  "color": "#FF6A32",
+  "particle": {
+    "type": "minecraft:small_flame"
+  },
+  "order": 1,
+  "nourishes": "ctdmod:earth",
+  "opposes": "ctdmod:metal"
+}

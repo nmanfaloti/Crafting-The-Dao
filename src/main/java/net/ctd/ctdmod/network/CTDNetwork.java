@@ -30,5 +30,42 @@ public final class CTDNetwork {
         registrar.playToClient(MiniGameStatePayload.TYPE, MiniGameStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.minigame.ClientMiniGames.onState(payload)));
+
+        registrar.playToServer(StorageActionPayload.TYPE, StorageActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(StorageContentsPayload.TYPE, StorageContentsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(SwordStrikePayload.TYPE, SwordStrikePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(FormationWarningPayload.TYPE, FormationWarningPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(BoltPayload.TYPE, BoltPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.render.formation.BoltRenderer.handle(payload,
+                                context.player().level())));
+
+        registrar.playToClient(SightPayload.TYPE, SightPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.formation.SpiritualSight.handle(payload,
+                                context.player().level())));
+
+        registrar.playToClient(MistPayload.TYPE, MistPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.formation.MistSight.handle(payload, context.player().level())));
+        registrar.playToClient(RiftPayload.TYPE, RiftPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.render.formation.rift.ClientRifts.handle(payload)));
+
+        registrar.playToClient(RiftBlocksPayload.TYPE, RiftBlocksPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.render.formation.rift.ClientRifts.handle(payload)));
+
+        registrar.playToClient(RiftEntityPayload.TYPE, RiftEntityPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.render.formation.rift.ClientRifts.handle(payload)));
     }
 }

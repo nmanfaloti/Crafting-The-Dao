@@ -1,0 +1,126 @@
+{
+  "effect": {
+    "type": "ctdmod:nine_thunders",
+    "powers": {
+      "novice": {
+        "damage": 4.0,
+        "recharge": 60
+      },
+      "intermediate": {
+        "damage": 6.0,
+        "recharge": 45
+      },
+      "advanced": {
+        "damage": 9.0,
+        "recharge": 30
+      },
+      "grandmaster": {
+        "damage": 14.0,
+        "recharge": 20
+      }
+    },
+    "strikes": 9,
+    "energy_per_strike": 200
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:nine_thunders",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:recharge": {
+        "min": 0.5
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:recharge",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:ignite",
+          "seconds": 4.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:slow",
+          "share": 0.6,
+          "seconds": 2.0
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:jump",
+          "share": 0.5,
+          "blocks": 4.0
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:hurt_wet",
+          "share": 0.3
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:more_strikes",
+          "amount": 2.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:repel",
+          "blocks": 2.0
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:warning_visibility",
+          "amount": -0.5
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:echo",
+          "seconds": 3.0,
+          "share": 0.25
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:sooner_per_kill",
+          "share": 0.1,
+          "max": 0.5
+        }
+      ]
+    }
+  }
+}
