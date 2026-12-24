@@ -1,0 +1,9 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    { "ingredient": { "item": "minecraft:emerald" }, "count": 1 }
+  ],
+  "result": { "id": "minecraft:diamond", "count": 1 },
+  "craft_time": 20,
+  "rank": 3
+}
