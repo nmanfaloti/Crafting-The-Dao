@@ -29,4 +29,11 @@ public class MeditationQiGainEvent extends PlayerEvent {
     public void setAmount(float amount) {
         this.amount = amount;
     }
+
+    /**
+     * Multiplies the gain, without going over a multiple of the normal one. A gain already over it does not change.
+     */
+    public void multiply(float factor, float maxMultiplier) {
+        amount = Math.min(Math.max(amount, normalAmount * maxMultiplier), amount * factor);
+    }
 }

@@ -60,6 +60,27 @@ public final class RuneValues {
     public static final ResourceLocation BREWING_SPEED = value("brewing_speed");
     public static final ResourceLocation FURNACE_FUEL = value("furnace_fuel");
 
+    // Nine Thunders
+    /** Time before the formation can act again. */
+    public static final ResourceLocation RECHARGE = value("recharge");
+
+    // Phoenix Nirvana
+    /** Share of their health the saved player gets back. */
+    public static final ResourceLocation REBIRTH_HEALTH = value("rebirth_health");
+    /** Time before the same player can be saved again. */
+    public static final ResourceLocation REBIRTH_WAIT = value("rebirth_wait");
+    /** Chance of not losing a corner. */
+    public static final ResourceLocation CORNER_CHANCE = value("corner_chance");
+
+    // Blood Sacrifice
+    /** Share added to the damage of the owner. */
+    public static final ResourceLocation SACRIFICE_DAMAGE = value("sacrifice_damage");
+    public static final ResourceLocation DAMAGE_TAKEN = value("damage_taken");
+    /** Share of the armour of the enemies that is ignored. */
+    public static final ResourceLocation ARMOR_PIERCING = value("armor_piercing");
+    /** Health taken from the owner. */
+    public static final ResourceLocation BLOOD_COST = value("blood_cost");
+
     private RuneValues() {
     }
 

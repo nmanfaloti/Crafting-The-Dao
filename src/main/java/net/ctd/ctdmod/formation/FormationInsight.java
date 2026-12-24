@@ -28,7 +28,11 @@ public final class FormationInsight {
         } else {
             addStopped(runner, tooltip, context);
         }
-        host.addEnergyInsight(tooltip);
+        if (runner.needsFuel()) {
+            host.addEnergyInsight(tooltip);
+        } else {
+            tooltip.detail(Component.translatable(KEY + "no_fuel"));
+        }
         if (!runner.ownerName().isEmpty()) {
             tooltip.detail(Component.translatable(KEY + "owner", runner.ownerName()));
             tooltip.detail(Component.translatable(KEY + "mastery", runner.ownerLevel().displayName()));

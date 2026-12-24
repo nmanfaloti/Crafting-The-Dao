@@ -34,16 +34,24 @@ public final class FormationFriends {
 
     /** Whether it is a player the formation does not know, whom it may watch. */
     public static boolean isIntruder(ActiveFormation formation, Entity entity) {
-        return entity instanceof Player player && player.isAlive() && !player.isCreative() && !player.isSpectator()
-                && !isFriend(formation, player);
+        return entity instanceof Player player && player.isAlive() && isStranger(formation, player);
+    }
+
+    private static boolean isStranger(ActiveFormation formation, Player player) {
+        return !player.isCreative() && !player.isSpectator() && !isFriend(formation, player);
     }
 
     /** Whether the formation may attack it. */
     public static boolean isEnemy(ActiveFormation formation, LivingEntity entity) {
-        if (entity instanceof Player) {
-            return entity.getServer().isPvpAllowed() && isIntruder(formation, entity);
+        return entity.isAlive() && isEnemyEvenDead(formation, entity);
+    }
+
+    /** Whether the formation could attack it, before it died. */
+    public static boolean isEnemyEvenDead(ActiveFormation formation, LivingEntity entity) {
+        if (entity instanceof Player player) {
+            return player.getServer().isPvpAllowed() && isStranger(formation, player);
         }
-        return entity instanceof Enemy && entity.isAlive() && !isFriend(formation, entity);
+        return entity instanceof Enemy && !isFriend(formation, entity);
     }
 
     /** The enemies in the zone of a formation. */

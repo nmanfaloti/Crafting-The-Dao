@@ -212,10 +212,15 @@ public final class FormationRunner implements ActiveFormation {
         if (planned == null) {
             return Optional.of(Component.translatable("message.ctdmod.formation.unknown_plan"));
         }
+        if (powerLevel().compareTo(planned.minLevel()) < 0) {
+            return Optional.of(Component.translatable("message.ctdmod.formation."
+                    + (support.cap(planned.minLevel()) == planned.minLevel() ? "plan_level_too_low" : "needs_flags"),
+                    planned.minLevel().displayName()));
+        }
         if (findShape(planned).isEmpty()) {
             return Optional.of(Component.translatable(support.missingCornersKey(), maxRadius(planned)));
         }
-        return host.energyProblem();
+        return planned.usesEnergy() ? host.energyProblem() : Optional.empty();
     }
 
     /** Starts the formation if nothing is missing. Returns what to tell the player. */
@@ -227,7 +232,9 @@ public final class FormationRunner implements ActiveFormation {
         }
         formation = plannedFormation();
         shape = findShape(formation).orElseThrow();
-        host.startEnergy();
+        if (formation.usesEnergy()) {
+            host.startEnergy();
+        }
         FormationManager.add(level(), this);
         showActive(true);
         lightCorners();
@@ -235,10 +242,10 @@ public final class FormationRunner implements ActiveFormation {
         ticker = formation.effect().start(this);
         playSound(SoundEvents.BEACON_ACTIVATE);
         return Component.translatable("message.ctdmod.formation.started", displayName(), shape.side(), shape.side(),
-                host.duration());
+                needsFuel() ? host.duration() : Component.translatable("message.ctdmod.formation.duration.no_fuel"));
     }
 
-    /** Stops the formation if it runs. */
+    @Override
     public void deactivate() {
         if (shape == null) {
             return;
@@ -279,10 +286,19 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Takes the energy of a tick, which depends on the runes. */
     private boolean useNormalEnergy() {
+        if (!formation.usesEnergy()) {
+            return true;
+        }
         energyDue += formation.energyUse() * runes.energyRate();
         int ticks = (int) energyDue;
         energyDue -= ticks;
         return host.useEnergy(ticks);
+    }
+
+    /** Whether its energy matters. Also works on the client. */
+    public boolean needsFuel() {
+        Formation planned = plannedFormation();
+        return planned == null || planned.usesEnergy() || host.isPermanent();
     }
 
     /** How fast the formation of the plan uses its energy, 1 being the normal speed. Also works on the client. */
@@ -306,8 +322,8 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     private boolean canGoOn() {
-        return support.allows(ownerLevel) && shape.isIntact(level(), support)
-                && shape.radius() <= maxRadius(formation);
+        return support.allows(ownerLevel) && powerLevel().compareTo(formation.minLevel()) >= 0
+                && shape.isIntact(level(), support) && shape.radius() <= maxRadius(formation);
     }
 
     private int maxRadius(Formation of) {
@@ -425,7 +441,7 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void useEnergy(int ticks) {
-        if (!host.useEnergy(ticks)) {
+        if (formation.usesEnergy() && !host.useEnergy(ticks)) {
             deactivate();
         }
     }

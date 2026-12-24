@@ -5,6 +5,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.FormationData;
 import net.ctd.ctdmod.formation.GuestMemory;
 import net.ctd.ctdmod.formation.effect.AlertMemory;
+import net.ctd.ctdmod.formation.effect.Rebirth;
 import net.ctd.ctdmod.formation.effect.Serenity;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -57,6 +58,14 @@ public final class CTDAttachments {
     /** Calme d'un joueur dans une formation de Cœur Serein ; oublié à la sortie et à la déconnexion. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Serenity>> SERENITY =
         DR.register("serenity", () -> AttachmentType.builder(Serenity::new).build());
+
+    /** Dernier sauvetage d'un joueur par le Nirvana du Phénix, conservé à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Rebirth>> REBIRTH =
+        DR.register("rebirth", () ->
+            AttachmentType.builder(() -> Rebirth.NONE)
+                .serialize(Rebirth.CODEC)
+                .copyOnDeath()
+                .build());
 
     /**
      * Royaume (1..14) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.

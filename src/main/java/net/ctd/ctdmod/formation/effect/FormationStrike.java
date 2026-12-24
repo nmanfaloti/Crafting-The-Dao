@@ -3,6 +3,7 @@ package net.ctd.ctdmod.formation.effect;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.rune.effect.HurtWetEffect;
 import net.ctd.ctdmod.formation.rune.effect.StrikeEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 /** A hit of a formation on an enemy, with what its runes add to it. */
 public final class FormationStrike {
     public static final ResourceKey<DamageType> SWORD = type("formation_sword");
+    public static final ResourceKey<DamageType> THUNDER = type("formation_thunder");
+    public static final ResourceKey<DamageType> FIRE = type("formation_fire");
     /** Damage given little by little by a zone. */
     public static final ResourceKey<DamageType> PRESSURE = type("formation_pressure");
 
@@ -31,8 +34,9 @@ public final class FormationStrike {
     /** Hits an enemy. The runes only act if it was hurt. */
     public static void hit(ActiveFormation formation, LivingEntity target, ResourceKey<DamageType> type,
             float normalDamage) {
+        float wet = 1 + HurtWetEffect.bonusOn(formation, target);
         float before = target.getHealth() + target.getAbsorptionAmount();
-        if (!target.hurt(target.damageSources().source(type), damageOf(formation, normalDamage))) {
+        if (!target.hurt(target.damageSources().source(type), damageOf(formation, normalDamage) * wet)) {
             return;
         }
         float dealt = Math.max(0, before - target.getHealth() - target.getAbsorptionAmount());

@@ -68,6 +68,7 @@ La foudre tombe sur un ennemi de la zone, 9 fois, puis la formation se recharge.
 
 - Un éclair par seconde, sur un ennemi à ciel ouvert. Un cercle au sol prévient 0,5 s avant : on peut l'esquiver.
 - Pendant un orage, la recharge est divisée par 2. Pas de feu au sol, pas de creeper chargé. Coût : 10 s par éclair.
+- La recharge commence avec la série et continue formation éteinte : l'éteindre et la rallumer ne sert à rien.
 - Plan : bâton de blaze.
 
 | Bois | Feu | Terre | Métal | Eau |
@@ -207,6 +208,7 @@ Valeurs de votre Google Doc.
 - La formation s'éteint, perd un coin, et la même personne ne peut plus être sauvée pendant 20 min, où qu'elle soit.
 - Aucun effet contre le vide ou `/kill`. Pendant une Tribulation, elle sauve la vie mais la Tribulation continue.
 - Un totem d'immortalité en main sert en premier. Taille : rayon 2 au plus. Plan : larme de ghast.
+- Elle sauve les joueurs, pas les animaux apprivoisés : un loup userait la formation de son maître.
 
 | Bois | Feu | Terre | Métal | Eau |
 |---|---|---|---|---|

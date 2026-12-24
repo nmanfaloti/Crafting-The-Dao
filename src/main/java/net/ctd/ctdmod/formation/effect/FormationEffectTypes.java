@@ -23,6 +23,9 @@ public final class FormationEffectTypes {
         DR.register("eternal_spring", () -> EternalSpringEffect.CODEC);
         DR.register("serene_heart", () -> SereneHeartEffect.CODEC);
         DR.register("time_river", () -> TimeRiverEffect.CODEC);
+        DR.register("nine_thunders", () -> NineThundersEffect.CODEC);
+        DR.register("phoenix_nirvana", () -> PhoenixNirvanaEffect.CODEC);
+        DR.register("blood_sacrifice", () -> BloodSacrificeEffect.CODEC);
     }
 
     private FormationEffectTypes() {

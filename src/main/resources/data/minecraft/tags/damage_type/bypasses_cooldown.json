@@ -2,6 +2,8 @@
   "values": [
     "ctdmod:tribulation",
     "ctdmod:formation_sword",
-    "ctdmod:formation_pressure"
+    "ctdmod:formation_pressure",
+    "ctdmod:formation_thunder",
+    "ctdmod:formation_fire"
   ]
 }

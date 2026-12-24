@@ -33,6 +33,11 @@ public final class RuneEffectTypes {
         DR.register("light_plants", () -> LightPlantsEffect.CODEC);
         DR.register("grow_babies", () -> GrowBabiesEffect.CODEC);
         DR.register("add_machines", () -> AddMachinesEffect.CODEC);
+        DR.register("hurt_wet", () -> HurtWetEffect.CODEC);
+        DR.register("jump", () -> JumpEffect.CODEC);
+        DR.register("burst", () -> BurstEffect.CODEC);
+        DR.register("regenerate", () -> RegenerateEffect.CODEC);
+        DR.register("heal_on_kill", () -> HealOnKillEffect.CODEC);
     }
 
     private RuneEffectTypes() {

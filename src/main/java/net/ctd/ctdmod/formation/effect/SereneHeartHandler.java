@@ -95,8 +95,7 @@ public final class SereneHeartHandler {
         formationAt(player).ifPresent(formation -> {
             SereneHeartEffect effect = (SereneHeartEffect) formation.formation().effect();
             float bonus = Math.min(player.getData(CTDAttachments.SERENITY).bonus(), effect.maxBonusOf(formation));
-            float most = Math.max(event.getAmount(), event.getNormalAmount() * effect.maxMultiplier());
-            event.setAmount(Math.min(most, event.getAmount() * (1 + bonus * formation.efficiency())));
+            event.multiply(1 + bonus * formation.efficiency(), effect.maxMultiplier());
             formation.onUsed();
         });
     }

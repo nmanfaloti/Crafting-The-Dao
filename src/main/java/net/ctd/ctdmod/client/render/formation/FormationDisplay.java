@@ -28,6 +28,7 @@ final class FormationDisplay {
         runes.draw();
         SwordLayer.draw(painter, animation.swords(), animation.radius(), center.getBlockPos(), center.getLevel(),
                 runes.mixedColor(), animation.circle(partialTick));
+        WarningLayer.draw(painter, animation.warnings(), center.getBlockPos());
         if (animation.look().dome()) {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             Vec3 origin = Vec3.atBottomCenterOf(center.getBlockPos()).add(0, RunePicture.HEIGHT, 0);

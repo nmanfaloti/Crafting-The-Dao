@@ -40,6 +40,9 @@ public final class CTDNetwork {
         registrar.playToClient(SwordStrikePayload.TYPE, SwordStrikePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
+        registrar.playToClient(FormationWarningPayload.TYPE, FormationWarningPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
         registrar.playToClient(SightPayload.TYPE, SightPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.formation.SpiritualSight.handle(payload,

@@ -66,6 +66,9 @@ public interface ActiveFormation {
     /** Shows that it took a hit. */
     void showHit();
 
+    /** Stops it, if it runs. */
+    void deactivate();
+
     /** Breaks it: it stops and loses one of its corners. */
     void shatter();
 

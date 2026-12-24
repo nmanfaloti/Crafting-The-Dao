@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
  * {
  *   "effect": { "type": "ctdmod:qi_gathering", ... },   // see FormationEffect
  *   "max_radius": { "novice": 3, "intermediate": 5, "advanced": 8, "grandmaster": 12 },
+ *   "min_level": "intermediate",                        // optional
  *   "energy_use": 2,                                    // optional, compared to the other formations
  *   "look": { "circle": "ctdmod:qi_gathering" },        // optional, see FormationLook
  *   "runes": { ... }                                    // optional, see RuneSupport
@@ -26,11 +27,12 @@ import net.minecraft.resources.ResourceLocation;
  * A plan item names the formation; its translation key is {@code formation.<namespace>.<name>}.
  *
  * @param maxRadius for each level of the owner, the largest distance from the core to the flags
- * @param energyUse how fast it uses its energy, 1 being the normal speed
+ * @param minLevel  the lowest level that can run it
+ * @param energyUse how fast it uses its energy, 1 being the normal speed. With 0, it needs no fuel at all
  * @param runes     what the runes added to it do
  */
-public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius, float energyUse,
-        FormationLook look, RuneSupport runes) {
+public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius, FormationLevel minLevel,
+        float energyUse, FormationLook look, RuneSupport runes) {
     /** Keeps the search for the flags short, whatever a datapack asks for. */
     private static final int RADIUS_LIMIT = 32;
 
@@ -38,6 +40,7 @@ public record Formation(FormationEffect effect, Map<FormationLevel, Integer> max
             FormationEffect.CODEC.fieldOf("effect").forGetter(Formation::effect),
             FormationLevel.perLevelCodec(Codec.intRange(1, RADIUS_LIMIT)).fieldOf("max_radius")
                     .forGetter(Formation::maxRadius),
+            FormationLevel.CODEC.optionalFieldOf("min_level", FormationLevel.NOVICE).forGetter(Formation::minLevel),
             Codec.floatRange(0, Float.MAX_VALUE).optionalFieldOf("energy_use", 1f).forGetter(Formation::energyUse),
             FormationLook.CODEC.optionalFieldOf("look", FormationLook.DEFAULT).forGetter(Formation::look),
             RuneSupport.CODEC.optionalFieldOf("runes", RuneSupport.NONE).forGetter(Formation::runes)
@@ -45,6 +48,10 @@ public record Formation(FormationEffect effect, Map<FormationLevel, Integer> max
 
     public int maxRadius(FormationLevel level) {
         return maxRadius.get(level);
+    }
+
+    public boolean usesEnergy() {
+        return energyUse > 0;
     }
 
     public static Component displayName(ResourceKey<Formation> key) {

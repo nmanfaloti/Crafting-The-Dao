@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationHealing;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -31,6 +32,6 @@ public record DrainEffect(float share) implements StrikeEffect {
         formation.onlineOwner()
                 .filter(owner -> owner.level() == formation.level() && owner.isAlive()
                         && formation.shape().contains(owner.position()))
-                .ifPresent(owner -> owner.heal(dealt * share * power));
+                .ifPresent(owner -> FormationHealing.heal(owner, dealt * share * power));
     }
 }

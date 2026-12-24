@@ -19,7 +19,10 @@ final class FormationCircles {
             circle("celestial_eye", new EyeCircle()),
             circle("eternal_spring", new SpringCircle()),
             circle("serene_heart", new LotusCircle()),
-            circle("time_river", new RiverCircle()));
+            circle("time_river", new RiverCircle()),
+            circle("nine_thunders", new ThunderCircle()),
+            circle("phoenix_nirvana", new PhoenixCircle()),
+            circle("blood_sacrifice", new BloodCircle()));
 
     private FormationCircles() {}
 
