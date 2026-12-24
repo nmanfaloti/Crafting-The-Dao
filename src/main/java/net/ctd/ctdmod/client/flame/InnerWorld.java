@@ -15,22 +15,17 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.flame.FlameMastery;
-import net.ctd.ctdmod.alchemy.flame.FlameSeedItem;
 import net.ctd.ctdmod.alchemy.flame.PlayerFlame;
 import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.client.vfx.CTDShaders;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.network.ChooseFlamePayload;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -77,10 +72,6 @@ public final class InnerWorld {
     /** How far the sky is drawn; only its direction matters. */
     private static final float SKY = 10;
 
-    private static final int LINE = 11;
-    private static final int TEXT_MARGIN = 78;
-    private static final int WHITE = 0xFFFFFF;
-
     private static boolean open;
     private static int openness;
     private static int opennessBefore;
@@ -90,7 +81,7 @@ public final class InnerWorld {
     /** Place in the circle of the flame that was active then: it burns in front of the player. */
     private static int first;
     private static int focus = -1;
-    /** Growth of the flame looked at, 0 to 1. */
+    /** Growth of the flame looked at and fade in of its card, 0 to 1. */
     private static float grown;
 
     private InnerWorld() {
@@ -353,29 +344,13 @@ public final class InnerWorld {
         if (!open || openness < FADE || minecraft.player == null) {
             return;
         }
-        GuiGraphics gui = event.getGuiGraphics();
         List<Holder.Reference<AlchemyFlame>> flames = flames(minecraft.player);
-        int x = gui.guiWidth() / 2;
         if (focus < 0 || focus >= flames.size()) {
-            gui.drawCenteredString(minecraft.font, Component.translatable("inner_world.ctdmod.look").withStyle(ChatFormatting.GRAY),
-                    x, gui.guiHeight() - TEXT_MARGIN, WHITE);
+            FlameCard.renderHint(event.getGuiGraphics(), grown);
             return;
         }
         Holder.Reference<AlchemyFlame> flame = flames.get(focus);
-        float power = FlameMastery.of(minecraft.player, flame.value());
-        List<Component> lines = new java.util.ArrayList<>();
-        lines.add(AlchemyFlame.displayName(flame).copy().withStyle(ChatFormatting.BOLD));
-        lines.addAll(FlameSeedItem.describe(flame.value(), power));
-        lines.add(Component.translatable("inner_world.ctdmod.power", Math.round(power * 100)).withStyle(ChatFormatting.AQUA));
-        lines.add(Component.translatable(flame.key().location().equals(active(minecraft.player))
-                ? "inner_world.ctdmod.active" : "inner_world.ctdmod.choose").withStyle(ChatFormatting.WHITE));
-        write(gui, minecraft.font, lines, x, gui.guiHeight() - 8 - lines.size() * LINE);
-    }
-
-    private static void write(GuiGraphics gui, Font font, List<Component> lines, int x, int y) {
-        for (Component line : lines) {
-            gui.drawCenteredString(font, line, x, y, WHITE);
-            y += LINE;
-        }
+        FlameCard.render(event.getGuiGraphics(), minecraft.player, flame,
+                flame.key().location().equals(active(minecraft.player)), grown);
     }
 }

@@ -41,9 +41,9 @@ public final class UiSkin {
     private static final int CIEL_PAR_ETOILE = 700;
     private static final int BRAISES = 12;
 
-    /** Ce qui vit derrière un panneau : le ciel étoilé de la cultivation, ou la suie et les braises de l'alchimie. */
+    /** Ce qui vit derrière un panneau : le ciel étoilé de la cultivation, la suie et les braises de l'alchimie, ou rien que la nuit. */
     public enum Fond {
-        CIEL(texture("veil_panel")), ALCHIMIE(texture("veil_alchemy"));
+        CIEL(texture("veil_panel")), ALCHIMIE(texture("veil_alchemy")), NUIT(texture("veil_panel"));
 
         private final ResourceLocation voile;
 
@@ -139,6 +139,7 @@ public final class UiSkin {
         switch (fond) {
             case CIEL -> ciel(graphics, x, y, largeur, hauteur, 1);
             case ALCHIMIE -> braises(graphics, x, y, largeur, hauteur);
+            case NUIT -> { }
         }
     }
 
