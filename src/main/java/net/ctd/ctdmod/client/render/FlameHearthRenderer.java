@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.client.vfx.Aura;
+import net.ctd.ctdmod.client.vfx.LateBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -31,7 +32,8 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
     }
 
     @Override
-    public void render(FlameHearthEntity hearth, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public void render(FlameHearthEntity hearth, float partialTick, PoseStack pose, MultiBufferSource solid, int light, int overlay) {
+        MultiBufferSource buffers = LateBuffers.get();
         hearth.flame().ifPresent(flame -> {
             int color = flame.value().color();
             int seed = hearth.getBlockPos().hashCode() & 0x7F;
