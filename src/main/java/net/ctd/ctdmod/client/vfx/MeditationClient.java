@@ -14,6 +14,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -61,6 +62,7 @@ public final class MeditationClient {
             this.joueur = joueur;
             silhouette = Corps.de((AbstractClientPlayer) joueur);
             silhouette.jambes = JambesPliees.peau();
+            silhouette.bras = BrasPlies.peau(((AbstractClientPlayer) joueur).getSkin().model() == PlayerSkin.Model.SLIM);
             aura = new AuraMeditation(royaume, silhouette);
             dessin = new Dessin(joueur.yBodyRot);
             lacet = joueur.yBodyRot;
@@ -248,6 +250,7 @@ public final class MeditationClient {
         corps.repos();
         corps.modele.setupAnim((AbstractClientPlayer) e.joueur, 0, 0, e.joueur.tickCount + partiel, 0, 0);
         corps.jambes.placer(corps.modele, assise);
+        corps.bras.placer(corps.modele, assise);
         corps.placer(e.corps, new Vec3(0, hauteur(e, assise), 0));
     }
 
