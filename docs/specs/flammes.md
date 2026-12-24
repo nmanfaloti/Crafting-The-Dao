@@ -58,6 +58,7 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 - Une graine de flamme s'absorbe d'un clic droit (royaume 3). On garde toutes ses flammes, même à la mort. Une seule est active.
 - En attendant les gardiens : inventaire créatif et `/ctd flame`.
 - **Monde intérieur** (touche G) : le monde disparaît derrière un vide étoilé posé sur un lac. Les flammes possédées brûlent en cercle autour du joueur, rangées par rang (Qi, Mortal, Earthly, Heavenly, Divine). Il arrive face à la flamme active, tourne la tête pour en viser une, clic gauche pour la choisir. G, Échap ou un coup reçu : retour au monde.
+- Pendant ce temps, les autres joueurs voient son corps assis en position de méditation, sans aura ; lui ne voit rien de changé. Ce n'est qu'une pose : aucun gain de Qi. En l'air, dans l'eau ou sur une monture, il ne s'assoit pas.
 - Un seul vide pour l'instant ; il y en aura un par palier de cultivation plus tard.
 
 ### Attaque
@@ -130,7 +131,7 @@ Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
 - `FlameField` (attaque posée au sol) et `FlameSpirit` (créature de feu, `SpiritKind` pour sa façon de bouger).
 - `PlayerFlames` (donnée du joueur) : flammes possédées et flamme active.
 - `FlameSeedItem` : graine à absorber.
-- Client : `FlamePainter` dessine une flamme partout (brasero, graine, attaque, monde intérieur), `InnerWorld` pour le choix.
+- Client : `FlamePainter` dessine une flamme partout (brasero, graine, attaque, monde intérieur), `InnerWorld` pour le choix ; `InnerWorldPresence` dit aux autres qui y est.
 - Commande `/ctd flame`, tests, textes en français et en anglais.
 
 ## Extensibilité

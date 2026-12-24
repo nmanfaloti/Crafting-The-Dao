@@ -40,6 +40,21 @@ public class FlameGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void innerWorldIsOnlyAPose(GameTestHelper h) {
+        ServerPlayer p = player(h, 9, YELLOW);
+        p.setOnGround(true);
+        InnerWorldPresence.enter(p);
+        check(h, InnerWorldPresence.isSitting(p), "sits on the ground");
+        check(h, !net.ctd.ctdmod.meditation.MeditationServerHandler.estEnMeditation(p), "does not meditate");
+        p.setOnGround(false);
+        InnerWorldPresence.enter(p);
+        check(h, !InnerWorldPresence.isSitting(p), "does not sit in the air");
+        InnerWorldPresence.leave(p);
+        check(h, !p.hasData(CTDAttachments.INNER_WORLD), "forgotten");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void powerFollowsRealmAndQi(GameTestHelper h) {
         ServerPlayer p = player(h, 9, YELLOW);
         near(h, FlameMastery.of(p), 1, "mortal at realm 3");

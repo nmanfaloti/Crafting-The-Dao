@@ -20,6 +20,7 @@ import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.client.vfx.CTDShaders;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.network.ChooseFlamePayload;
+import net.ctd.ctdmod.network.InnerWorldPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -105,6 +106,7 @@ public final class InnerWorld {
             return;
         }
         open = true;
+        PacketDistributor.sendToServer(new InnerWorldPayload(true));
         yaw = player.getYRot();
         pitch = player.getXRot();
         ResourceLocation active = active(player);
@@ -125,6 +127,7 @@ public final class InnerWorld {
         }
         open = false;
         if (player != null) {
+            PacketDistributor.sendToServer(new InnerWorldPayload(false));
             float turn = Mth.wrapDegrees(yaw - player.getYRot());       // the short way round
             player.setYRot(player.getYRot() + turn);
             player.setXRot(pitch);

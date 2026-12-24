@@ -115,6 +115,11 @@ public final class CTDNetworking {
             ChooseFlamePayload.Handler::handle
         );
         registrar.playToServer(
+            InnerWorldPayload.TYPE,
+            InnerWorldPayload.STREAM_CODEC,
+            InnerWorldPayload.Handler::handle
+        );
+        registrar.playToServer(
             CycleVialPayload.TYPE,
             CycleVialPayload.STREAM_CODEC,
             CycleVialPayload.Handler::handle
