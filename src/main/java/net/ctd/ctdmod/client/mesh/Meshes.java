@@ -4,8 +4,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -21,6 +23,7 @@ import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
@@ -41,6 +44,10 @@ public final class Meshes {
     private static final String GLOW = "_glow";
 
     private static final Map<ResourceLocation, Mesh> MESHES = new HashMap<>();
+    /** Those kept on the graphics card, made when first drawn. */
+    private static final Map<Mesh, MeshBuffer> KEPT = new IdentityHashMap<>();
+    /** Shader packs replace Minecraft's shaders and do not know ours: solid things would vanish. */
+    private static final boolean SHADER_PACKS = Stream.of("iris", "oculus").anyMatch(ModList.get()::isLoaded);
     private static final Set<ResourceLocation> GLOWING = new HashSet<>();
     private static final Set<ResourceLocation> PIXELATED = new HashSet<>();
 
@@ -53,6 +60,8 @@ public final class Meshes {
 
     private static void load(ResourceManager resources) {
         MESHES.clear();
+        KEPT.values().forEach(MeshBuffer::close);
+        KEPT.clear();
         GLOWING.clear();
         PIXELATED.clear();
         for (Map.Entry<ResourceLocation, Resource> file
@@ -89,9 +98,31 @@ public final class Meshes {
         return id.withPath(path -> "textures/mesh/" + path + ".png");
     }
 
+    /**
+     * Draws a big mesh in the world from a block entity renderer: like {@link #render} then {@link #renderHeat}, but the
+     * graphics card keeps the mesh.
+     */
+    public static void renderKept(ResourceLocation id, boolean far, Heat heat, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        // Other buffers want the points themselves, to draw the cracks of a block being broken
+        boolean plain = buffers instanceof MultiBufferSource.BufferSource;
+        if (SHADER_PACKS || !plain || !PIXELATED.contains(texture(id))) {
+            render(id, far, pose, buffers, light, overlay);
+            renderHeat(id, far, heat, pose, buffers);
+            return;
+        }
+        Mesh mesh = mesh(id, far);
+        if (mesh != null) {
+            KEPT.computeIfAbsent(mesh, MeshBuffer::new).draw(type(MeshRenderTypes.KEPT, id), pose.last().pose(), light, heat);
+        }
+    }
+
+    private static Mesh mesh(ResourceLocation id, boolean far) {
+        return far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
+    }
+
     /** Draws a mesh with its origin at the pose's. {@code far}: use the lighter version if there is one. */
     public static void render(ResourceLocation id, boolean far, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        Mesh mesh = far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
+        Mesh mesh = mesh(id, far);
         if (mesh != null) {
             mesh.render(pose.last(), buffers.getBuffer(type(MeshRenderTypes.LIT, id)), -1, light, overlay,
                     PIXELATED.contains(texture(id)));
@@ -99,10 +130,10 @@ public final class Meshes {
     }
 
     /** Makes the mesh glow like hot metal (see {@link Mesh#renderHeat}), over what {@link #render} drew. */
-    public static void renderHeat(ResourceLocation id, boolean far, int rgb, float strength, float height, PoseStack pose, MultiBufferSource buffers) {
-        Mesh mesh = far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
-        if (mesh != null && strength > 0) {
-            mesh.renderHeat(pose.last(), buffers.getBuffer(type(MeshRenderTypes.GLOW, id)), rgb, strength, height);
+    private static void renderHeat(ResourceLocation id, boolean far, Heat heat, PoseStack pose, MultiBufferSource buffers) {
+        Mesh mesh = mesh(id, far);
+        if (mesh != null && heat.strength() > 0) {
+            mesh.renderHeat(pose.last(), buffers.getBuffer(type(MeshRenderTypes.GLOW, id)), heat.rgb(), heat.strength(), heat.height());
         }
     }
 

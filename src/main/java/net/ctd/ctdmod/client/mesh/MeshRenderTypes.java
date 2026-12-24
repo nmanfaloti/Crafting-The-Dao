@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.mesh;
 
+import net.ctd.ctdmod.client.vfx.CTDShaders;
 import java.util.function.Function;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -35,6 +36,16 @@ final class MeshRenderTypes extends RenderType {
                     .setTransparencyState(ADDITIVE_TRANSPARENCY)
                     .setCullState(NO_CULL)
                     .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false)));
+
+    /** For a {@link MeshBuffer}: like {@link #LIT} with the shade of blocks, and {@link #GLOW} in the same pass. */
+    static final Function<Skin, RenderType> KEPT = Util.memoize(skin -> create("ctdmod_mesh_kept",
+            MeshBuffer.FORMAT, VertexFormat.Mode.QUADS, 0, false, false,
+            CompositeState.builder()
+                    .setShaderState(new ShaderStateShard(CTDShaders::mesh))
+                    .setTextureState(new TextureStateShard(skin.texture(), skin.smooth(), skin.smooth()))
+                    .setCullState(NO_CULL)
+                    .setLightmapState(LIGHTMAP)
                     .createCompositeState(false)));
 
     private MeshRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling,

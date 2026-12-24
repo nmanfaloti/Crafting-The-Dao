@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.client.Minecraft;
+import net.ctd.ctdmod.client.mesh.Heat;
 import net.ctd.ctdmod.client.mesh.Meshes;
 
 /**
@@ -83,11 +84,11 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
 
             poseStack.pushPose();
             poseStack.translate(0.5 + rattle * 0.4 * Math.sin(beat), -1, 0.5 + rattle * 0.4 * Math.cos(beat * 1.2));
-            Meshes.render(formed.body(), far, poseStack, buffers, light, overlay);
-            Meshes.renderHeat(formed.body(), far, BrewFx.heatColor(heat), heat * GLOW_STRENGTH, GLOW_HEIGHT, poseStack, buffers);
+            Meshes.renderKept(formed.body(), far, new Heat(BrewFx.heatColor(heat), heat * GLOW_STRENGTH, GLOW_HEIGHT), poseStack, buffers,
+                    light, overlay);
             formed.lid().filter(lid -> !AlchemyFx.isLidFlying(be.getBlockPos())).ifPresent(lid -> {
                 LidMotion.place(be, lid, rattle, partialTick, poseStack);
-                Meshes.render(lid.mesh(), far, poseStack, buffers, light, overlay);
+                Meshes.renderKept(lid.mesh(), far, Heat.NONE, poseStack, buffers, light, overlay);
             });
             poseStack.popPose();
         });
