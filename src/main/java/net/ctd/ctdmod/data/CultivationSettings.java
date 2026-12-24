@@ -16,6 +16,9 @@ public final class CultivationSettings {
      */
     public static final int MAX_SUBLEVEL = 56;
 
+    /** Seul royaume dont l'entrée passe par la Tribulation céleste : Tribulation Transcendence. */
+    public static final int TIER_TRIBULATION = 10;
+
     /**
      * Facteur multiplicatif appliqué à la capacité max à chaque montée de sous-niveau (palier).
      * Ex. 1.75 → nouveau max = ancien max × 1.75 ; le Qi actuel est conservé (pas de reset).

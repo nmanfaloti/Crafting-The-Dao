@@ -87,10 +87,14 @@ public final class EpreuveTribulation {
         return DEGATS_BASE + DEGATS_PAR_ROYAUME * Math.max(0, royaume - 2);
     }
 
-    /** Tout nouveau royaume se mérite : la Tribulation céleste se déclenche. */
+    /** La Tribulation céleste garde l'entrée d'un seul royaume ; les autres n'ont que leur transition. */
     @SubscribeEvent
     public static void onRoyaumeAtteint(CultivationEvent.RoyaumeAtteint event) {
-        commencer(event.getJoueur(), event.getRoyaume());
+        if (event.getRoyaume() == CultivationSettings.TIER_TRIBULATION) {
+            commencer(event.getJoueur(), event.getRoyaume());
+        } else {
+            Transition.jouer(event.getJoueur(), event.getRoyaume(), 0);
+        }
     }
 
     @SubscribeEvent
