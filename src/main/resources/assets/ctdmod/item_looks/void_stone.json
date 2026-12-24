@@ -1,27 +1,20 @@
 {
   "mesh": "ctdmod:item/void_stone",
-  "glow": 0.9,
+  "void": "#A05CFF",
   "layers": [
     {
-      "effect": "mist",
-      "size": 0.46,
-      "front": -0.1,
-      "color": "#5A2E9C",
-      "strength": 0.7
-    },
-    {
       "effect": "glow",
-      "size": 0.4,
-      "front": -0.12,
-      "color": "#8A3FE0",
-      "strength": 0.7
+      "size": 0.42,
+      "front": -0.14,
+      "color": "#7A35D8",
+      "strength": 0.55
     },
     {
       "effect": "swirl",
       "size": 0.46,
       "front": 0.3,
       "color": "#B57CF0",
-      "strength": 0.7,
+      "strength": 0.6,
       "min_grade": 3
     },
     {
