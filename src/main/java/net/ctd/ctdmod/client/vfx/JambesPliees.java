@@ -18,11 +18,11 @@ import net.minecraft.core.Direction;
  */
 public final class JambesPliees extends Model {
 
-    private static final Set<Direction> COTES = EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
+    static final Set<Direction> COTES = EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
     /** Dans un modèle, y descend : la face du haut est sous le pied. */
     private static final Set<Direction> SEMELLE = EnumSet.of(Direction.UP);
     /** Le tibia est un rien plus fin : au genou, ses faces ne se confondent pas avec celles de la cuisse. */
-    private static final float RETRAIT = .03F;
+    static final float RETRAIT = .03F;
 
     private final ModelPart droite;
     private final ModelPart gauche;
@@ -55,14 +55,16 @@ public final class JambesPliees extends Model {
     private static ModelPart jambe(int u, int v, boolean miroir, float epaisseur, int hauteurTexture) {
         // Le tibia remonte de deux pixels dans la cuisse, pour que le genou plié reste plein.
         ModelPart tibia = new ModelPart(List.of(
-            bloc(u, v + 4, -2, 8, miroir, epaisseur - RETRAIT, hauteurTexture, COTES),
-            bloc(u, v, -2, 8, miroir, epaisseur - RETRAIT, hauteurTexture, SEMELLE)), Map.of());
+            bloc(u, v + 4, -2, -2, 4, 8, miroir, epaisseur - RETRAIT, hauteurTexture, COTES),
+            bloc(u, v, -2, -2, 4, 8, miroir, epaisseur - RETRAIT, hauteurTexture, SEMELLE)), Map.of());
         tibia.setPos(0, 6, 0);
-        return new ModelPart(List.of(bloc(u, v, 0, 6, miroir, epaisseur, hauteurTexture, COTES)), Map.of("tibia", tibia));
+        return new ModelPart(List.of(bloc(u, v, -2, 0, 4, 6, miroir, epaisseur, hauteurTexture, COTES)), Map.of("tibia", tibia));
     }
 
-    private static ModelPart.Cube bloc(int u, int v, float y, float hauteur, boolean miroir, float epaisseur, int hauteurTexture, Set<Direction> faces) {
-        return new ModelPart.Cube(u, v, -2, y, -2, 4, hauteur, 4, epaisseur, epaisseur, epaisseur, miroir, 64, hauteurTexture, faces);
+    /** Pavé de quatre pixels de profondeur, réduit à certaines de ses faces. */
+    static ModelPart.Cube bloc(int u, int v, float x, float y, float largeur, float hauteur, boolean miroir, float epaisseur,
+                               int hauteurTexture, Set<Direction> faces) {
+        return new ModelPart.Cube(u, v, x, y, -2, largeur, hauteur, 4, epaisseur, epaisseur, epaisseur, miroir, 64, hauteurTexture, faces);
     }
 
     /** Reprend la place des jambes du modèle, dont l'orientation est celle des cuisses, et plie les genoux. */
