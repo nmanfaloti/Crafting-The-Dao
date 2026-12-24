@@ -49,7 +49,8 @@ Une flamme a une puissance de 10 à 100 %, le plus petit de deux nombres :
 Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant double alors dans 10 % des cas au lieu de 25 %.
 
 - Le pouvoir, le coût en Qi et les effets visuels suivent tous la puissance.
-- À 0 Qi, la flamme s'éteint, comme la Flamme de Qi aujourd'hui.
+- Si un raffinage prend le dernier Qi, la flamme s'éteint, comme la Flamme de Qi aujourd'hui.
+- Une flamme posée dans un brasero y reste, même si son propriétaire s'éloigne ou se déconnecte : on peut l'exposer. De loin elle n'est plus dessinée ; au retour elle est là, déjà ouverte. Sans son propriétaire à moins de 32 blocs, elle ne raffine pas.
 - Il faut le royaume 3 pour porter une flamme.
 - Le grade Divine des pilules demande une flamme de rang Heavenly ou Divine (doc : « Flamme Céleste ») et un raffinage réussi à 97 % ou plus.
 

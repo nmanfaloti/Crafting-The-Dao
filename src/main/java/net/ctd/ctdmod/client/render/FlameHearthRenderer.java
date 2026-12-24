@@ -40,8 +40,9 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
     /** How far a manifestation goes, in blocks. */
     private static final double MANIFESTATION = 6;
 
-    /** When each flame was first seen burning, to open its manifestation. */
-    private final Map<FlameHearthEntity, Float> lit = new WeakHashMap<>();
+    /** When each brazier was lit, to open its manifestation; {@link #UNLIT} while it is empty. One found already burning is not there. */
+    private final Map<FlameHearthEntity, Long> lit = new WeakHashMap<>();
+    private static final long UNLIT = Long.MIN_VALUE;
 
     public FlameHearthRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -50,7 +51,7 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
     public void render(FlameHearthEntity hearth, float partialTick, PoseStack pose, MultiBufferSource solid, int light, int overlay) {
         MultiBufferSource buffers = LateBuffers.get();
         if (hearth.flame().isEmpty()) {
-            lit.remove(hearth);
+            lit.put(hearth, UNLIT);
         }
         hearth.flame().ifPresent(flame -> {
             float power = hearth.power();
@@ -60,8 +61,9 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
             pose.translate(0.5, 0, 0.5);
             FlamePainter.burning(flame.value(), FlamePainter.upright(pose, buffers, 0, BED, 0), covered ? TALL_COVERED : TALL,
                     power, 1, seed);
-            float time = (hearth.getLevel().getGameTime() % 72000) + partialTick;
-            FlameManifestation.render(pose, buffers, flame.value(), room(hearth, covered), power, time - lit.computeIfAbsent(hearth, h -> time), time, seed);
+            long now = hearth.getLevel().getGameTime();
+            float time = now % 72000 + partialTick;
+            FlameManifestation.render(pose, buffers, flame.value(), room(hearth, covered), power, age(hearth, now) + partialTick, time, seed);
             for (int i = 0; i < SMALL_FLAMES; i++) {
                 float angle = Mth.TWO_PI * i / SMALL_FLAMES;
                 Aura.draw(Aura.Effect.FLAME, pose, buffers, Mth.cos(angle) * SPREAD, BED + SMALL, Mth.sin(angle) * SPREAD, SMALL,
@@ -69,6 +71,12 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
             }
             pose.popPose();
         });
+    }
+
+    /** Ticks since it was lit, as far as this player saw it: one that was burning when they came is fully open. */
+    private float age(FlameHearthEntity hearth, long now) {
+        Long since = lit.computeIfPresent(hearth, (h, at) -> at == UNLIT ? now : at);
+        return since == null ? Float.MAX_VALUE : now - since;
     }
 
     private static float room(FlameHearthEntity hearth, boolean covered) {

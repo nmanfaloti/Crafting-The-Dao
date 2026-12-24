@@ -1,6 +1,10 @@
 package net.ctd.ctdmod.blockentity.alchemy;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -8,51 +12,45 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.CauldronTier;
-import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
-import net.ctd.ctdmod.core.definition.CTDDataComponents;
-import net.ctd.ctdmod.multiblock.MultiblockController;
-import net.ctd.ctdmod.multiblock.MultiblockShapes;
-import net.ctd.ctdmod.multiblock.MultiblockState;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.ctd.ctdmod.alchemy.FusionOrder;
 import net.ctd.ctdmod.alchemy.RefiningGame;
 import net.ctd.ctdmod.alchemy.RefiningSetup;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
+import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillBirth;
 import net.ctd.ctdmod.alchemy.pill.PillBirthTimeline;
-import net.ctd.ctdmod.network.CTDNetworking;
-import net.ctd.ctdmod.network.PillBirthPayload;
-import net.ctd.ctdmod.network.RefiningFailurePayload;
-import net.ctd.ctdmod.network.RefiningPulsePayload;
 import net.ctd.ctdmod.api.CTDInventoryBlock;
+import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
 import net.ctd.ctdmod.blockentity.CTDRecipeBlockEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
 import net.ctd.ctdmod.blockentity.component.WorkstationInventory;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
-import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.minigame.MiniGameEndReason;
 import net.ctd.ctdmod.minigame.MiniGameHost;
 import net.ctd.ctdmod.minigame.MiniGameManager;
 import net.ctd.ctdmod.minigame.MiniGameSession;
+import net.ctd.ctdmod.multiblock.MultiblockController;
+import net.ctd.ctdmod.multiblock.MultiblockShapes;
+import net.ctd.ctdmod.multiblock.MultiblockState;
+import net.ctd.ctdmod.network.CTDNetworking;
+import net.ctd.ctdmod.network.PillBirthPayload;
+import net.ctd.ctdmod.network.RefiningFailurePayload;
+import net.ctd.ctdmod.network.RefiningPulsePayload;
 import net.ctd.ctdmod.recipe.AlchemyInput;
 import net.ctd.ctdmod.recipe.AlchemyRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -65,7 +63,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
@@ -293,7 +294,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         Optional<Holder.Reference<AlchemyFlame>> flame = AlchemyFlame.under(level, worldPosition);
         if (flame.isEmpty()) {
-            player.displayClientMessage(Component.translatable("alchemy.ctdmod.no_flame"), true);
+            boolean asleep = level.getBlockEntity(worldPosition.below()) instanceof FlameHearthEntity hearth && hearth.flame().isPresent();
+            player.displayClientMessage(Component.translatable(asleep ? "alchemy.ctdmod.flame_asleep" : "alchemy.ctdmod.no_flame"), true);
             return false;
         }
         if (recipe.value().rank() > flame.get().value().maxRank()) {

@@ -191,6 +191,8 @@
   "message.ctdmod.flame.no_qi": "Not enough Qi to feed your flame",
   "insight.ctdmod.flame_hearth.lit": "%s of %s",
   "insight.ctdmod.flame_hearth.rank": "Refines up to rank %s",
+  "alchemy.ctdmod.flame_asleep": "The flame sleeps: its owner is too far",
+  "insight.ctdmod.flame_hearth.asleep": "The flame sleeps: %s is too far to refine",
   "insight.ctdmod.flame_hearth.empty": "No flame",
   "insight.ctdmod.flame_hearth.send": "Right-click, empty hand: send your flame",
   "insight.ctdmod.flame_hearth.casing": "Right-click with a Dragon Cauldron Base: change its look",

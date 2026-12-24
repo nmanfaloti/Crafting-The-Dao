@@ -76,6 +76,37 @@ public class HearthGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void flameStaysWithoutItsOwner(GameTestHelper h) {
+        h.setBlock(AT, CTDBlocks.FLAME_HEARTH.block());
+        h.setBlock(AT.above(), CTDBlocks.ALCHEMY_CAULDRON.block());
+        ServerPlayer owner = player(h, 9), friend = player(h, 9);
+        AlchemyCauldronEntity pot = h.getBlockEntity(AT.above());
+        FlameHearthEntity hearth = h.getBlockEntity(AT);
+        BlockPos potPos = h.absolutePos(AT.above());
+        for (Item i : new Item[] {Items.APPLE, Items.GLISTERING_MELON_SLICE, Items.APPLE}) pot.addObject(new ItemStack(i), friend);
+        click(h, owner, ItemStack.EMPTY);
+        Vec3 home = owner.position();
+        owner.moveTo(home.x + 100, home.y, home.z);
+        h.runAfterDelay(25, () -> {
+            check(h, hearth.flame().isPresent() && h.getBlockState(AT).getValue(FlameHearthBlock.LIT), "still burns from afar");
+            check(h, AlchemyFlame.under(h.getLevel(), potPos).isEmpty() && !pot.tryRefine(friend), "but refines nothing");
+            FlameHearthEntity copy = new FlameHearthEntity(h.absolutePos(AT), h.getBlockState(AT));
+            copy.setLevel(h.getLevel());
+            copy.loadWithComponents(hearth.getUpdateTag(h.getLevel().registryAccess()), h.getLevel().registryAccess());
+            check(h, copy.flame().isPresent() && !copy.isAwake(), "clients know");
+            owner.moveTo(home.x, home.y, home.z);
+        });
+        h.runAfterDelay(50, () -> {
+            check(h, AlchemyFlame.under(h.getLevel(), potPos).isPresent(), "awake again");
+            h.getLevel().getServer().getPlayerList().remove(owner);
+        });
+        h.runAfterDelay(75, () -> {
+            check(h, hearth.flame().isPresent() && !hearth.isAwake(), "stays when they log out");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void refiningBurnsQi(GameTestHelper h) {
         h.setBlock(AT, CTDBlocks.FLAME_HEARTH.block());

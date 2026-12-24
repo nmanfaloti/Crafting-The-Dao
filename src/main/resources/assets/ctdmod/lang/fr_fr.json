@@ -185,6 +185,8 @@
   "message.ctdmod.flame.no_qi": "Pas assez de Qi pour nourrir ta flamme",
   "insight.ctdmod.flame_hearth.lit": "%s de %s",
   "insight.ctdmod.flame_hearth.rank": "Raffine jusqu'au rang %s",
+  "alchemy.ctdmod.flame_asleep": "La flamme dort : son propriétaire est trop loin",
+  "insight.ctdmod.flame_hearth.asleep": "La flamme dort : %s est trop loin pour raffiner",
   "insight.ctdmod.flame_hearth.empty": "Pas de flamme",
   "insight.ctdmod.flame_hearth.send": "Clic droit main vide : envoyer ta flamme",
   "insight.ctdmod.flame_hearth.casing": "Clic droit avec un Socle du Chaudron du Dragon : changer son habillage",

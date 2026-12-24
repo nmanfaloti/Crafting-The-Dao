@@ -102,7 +102,7 @@ public record AlchemyFlame(HolderSet<Block> blocks, int maxRank, FlameInfluence 
             return Optional.empty();
         }
         if (level.getBlockEntity(cauldronPos.below()) instanceof FlameHearthEntity hearth) {
-            return hearth.flame();
+            return hearth.isAwake() ? hearth.flame() : Optional.empty();
         }
         return level.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).holders()
                 .filter(flame -> flame.value().blocks().contains(below.getBlockHolder()))
