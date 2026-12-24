@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.commands.CommandSourceStack;
@@ -54,6 +55,21 @@ public final class CultivationCommands {
                             () -> Component.literal("Ajout de " + amount + " Qi au joueur " + player.getName().getString()),
                             true
                         );
+                        return 1;
+                    })
+                )
+            )
+            .then(Commands.literal("use_reserve")
+                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                    .executes(ctx -> {
+                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                        if (!ReserveQi.consommer(player, FloatArgumentType.getFloat(ctx, "amount"))) {
+                            ctx.getSource().sendFailure(Component.literal("Réserve de Qi insuffisante : "
+                                + (int) ReserveQi.valeur(player) + " / " + (int) ReserveQi.max(player)));
+                            return 0;
+                        }
+                        ctx.getSource().sendSuccess(() -> Component.literal("Réserve de Qi : "
+                            + (int) ReserveQi.valeur(player) + " / " + (int) ReserveQi.max(player)), false);
                         return 1;
                     })
                 )

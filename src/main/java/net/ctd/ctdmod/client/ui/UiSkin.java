@@ -246,6 +246,16 @@ public final class UiSkin {
         }
     }
 
+    /** Comme {@link #trait}, avec un rail visible, et placé au plus fin que permet l'écran : il avance sans à-coups. */
+    public static void traitFin(GuiGraphics graphics, Pointe pointe, float x, float y, float largeur, float hauteur, float progression, int couleur) {
+        float longueur = largeur * Mth.clamp(progression, 0, 1);
+        etirerFin(graphics, JAUGE_RAIL, x, y, largeur, hauteur, 0xFFFFFFFF);
+        if (longueur > 0) {
+            etirerFin(graphics, TRAIT, x, y, longueur, hauteur, couleur);
+            pointe.dessiner(graphics, x + longueur, y + hauteur / 2, couleur);
+        }
+    }
+
     /** Nom d'une barre à sa gauche, valeur ou effet à sa droite : une barre seule ne dit pas ce qu'elle mesure. */
     public static void legende(GuiGraphics graphics, Component nom, Component valeur, int x, int y, int largeur, int couleur, float alpha) {
         // Sous une opacité de 4/255, Minecraft dessine le texte opaque.
@@ -283,19 +293,20 @@ public final class UiSkin {
     /** La même, placée au plus fin que permet l'écran : elle avance sans à-coups. */
     public static void jauge(GuiGraphics graphics, float x, float y, float largeur, float hauteur, float progression, float etoile, float alpha) {
         float longueur = largeur * Mth.clamp(progression, 0, 1);
-        etirerFin(graphics, JAUGE_RAIL, x, y, largeur, hauteur, alpha);
+        int blanc = (int) (255 * Mth.clamp(alpha, 0, 1)) << 24 | 0xFFFFFF;
+        etirerFin(graphics, JAUGE_RAIL, x, y, largeur, hauteur, blanc);
         if (longueur > 0) {
-            etirerFin(graphics, JAUGE_QI, x, y, longueur, hauteur, alpha);
+            etirerFin(graphics, JAUGE_QI, x, y, longueur, hauteur, blanc);
             float eclat = .8F + .2F * onde(3200, 0);
             motif(graphics, Motif.STAR, x + longueur, y + hauteur / 2, etoile, etoile, (int) (255 * Mth.clamp(alpha * eclat, 0, 1)) << 24 | 0xFFF0C4);
         }
     }
 
-    private static void etirerFin(GuiGraphics graphics, ResourceLocation texture, float x, float y, float largeur, float hauteur, float alpha) {
+    private static void etirerFin(GuiGraphics graphics, ResourceLocation texture, float x, float y, float largeur, float hauteur, int couleur) {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
         graphics.pose().scale(largeur, hauteur, 1);
-        etirer(graphics, texture, 0, 0, 1, 1, alpha);
+        etirer(graphics, texture, 0, 0, 1, 1, couleur);
         graphics.pose().popPose();
     }
 

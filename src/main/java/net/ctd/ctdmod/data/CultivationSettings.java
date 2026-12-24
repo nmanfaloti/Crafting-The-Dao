@@ -87,6 +87,23 @@ public final class CultivationSettings {
     public static final float MEDITATION_QI_LERP_SPEED = 0.1F;
 
     // -------------------------------------------------------------------------
+    // Réserve de Qi (dépensée par les techniques, voir ReserveQi)
+    // -------------------------------------------------------------------------
+
+    /** Contenance à son ouverture, à Qi Gathering. */
+    public static final float RESERVE_BASE = 100F;
+
+    /** Contenance ajoutée par chaque royaume suivant. */
+    public static final float RESERVE_PAR_ROYAUME = 25F;
+
+    /** Temps pour la remplir entièrement, en ticks (1 min), et en méditant (12 s). */
+    public static final int RESERVE_TICKS_REPOS = 1200;
+    public static final int RESERVE_TICKS_MEDITATION = 240;
+
+    /** Intervalle entre deux envois au client pendant le remplissage, en ticks. */
+    public static final int RESERVE_SYNC_TICKS = 5;
+
+    // -------------------------------------------------------------------------
     // Animation palier (Early → Mid → Late → Peak)
     // -------------------------------------------------------------------------
 

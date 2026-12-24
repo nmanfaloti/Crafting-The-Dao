@@ -59,6 +59,19 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /**
+     * Qi qui manque dans la réserve, voir {@link ReserveQi} ; absent quand elle est pleine.
+     * <p>
+     * Gardé à la mort : mourir ne doit pas la remplir.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> RESERVE_MANQUANTE =
+        DR.register("reserve_manquante", () ->
+            AttachmentType.builder(() -> 0F)
+                .serialize(Codec.FLOAT)
+                .copyOnDeath()
+                .build()
+        );
+
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.
     }
