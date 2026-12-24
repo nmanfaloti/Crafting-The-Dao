@@ -6,12 +6,13 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 
 /**
- * A vertical gauge from 0 (bottom) to 1 (top), made of coloured bands, with a marker showing the
+ * A vertical gauge from 0 (bottom) to 1 (top), a thin rail made of coloured bands, with a glowing marker on the
  * current value. Bands can move every frame: a temperature with a moving target zone, a Qi meter
  * with thresholds, a forge heat window...
  */
@@ -25,23 +26,20 @@ public class UiGauge extends UiElement {
 
     private final Supplier<List<Band>> bands;
     private final FloatSupplier marker;
-    private IntSupplier borderColor = () -> UiTheme.BORDER;
+    private static final int RAIL = 3;
+
+    private IntSupplier markerColor = () -> UiTheme.HIGHLIGHT;
 
     public UiGauge(int width, int height, Supplier<List<Band>> bands, FloatSupplier marker) {
         this.bands = bands;
         this.marker = marker;
-        // Room for the marker arrow on the right
-        size(width + 8, height);
+        size(width, height);
     }
 
-    /** Colour of the frame, e.g. flashing red on danger. */
-    public UiGauge borderColor(IntSupplier color) {
-        this.borderColor = color;
+    /** Colour of the marker, e.g. pulsing red on danger. */
+    public UiGauge markerColor(IntSupplier color) {
+        this.markerColor = color;
         return this;
-    }
-
-    private int barWidth() {
-        return width - 8;
     }
 
     /** Screen Y of a value of the gauge. */
@@ -52,21 +50,18 @@ public class UiGauge extends UiElement {
     @Override
     public void render(UiContext context) {
         GuiGraphics graphics = context.graphics();
-        int x = x();
-        int bar = barWidth();
-        graphics.fill(x, y(), x + bar, y() + height, borderColor.getAsInt());
-        graphics.fill(x + 1, y() + 1, x + bar - 1, y() + height - 1, UiTheme.FRAME);
-
+        int middle = x() + width / 2;
+        int left = middle - RAIL / 2;
         for (Band band : bands.get()) {
             int top = toY(Math.max(band.from(), band.to()));
             int bottom = toY(Math.min(band.from(), band.to()));
             if (bottom > top) {
-                graphics.fillGradient(x + 2, top, x + bar - 2, bottom, band.colorTop(), band.colorBottom());
+                graphics.fillGradient(left, top, left + RAIL, bottom, band.colorTop(), band.colorBottom());
             }
         }
-
         int markerY = toY(marker.get());
-        graphics.fill(x - 2, markerY - 1, x + bar + 2, markerY + 1, UiTheme.HIGHLIGHT);
-        graphics.drawString(context.font(), "◀", x + bar + 2, markerY - 4, UiTheme.HIGHLIGHT, false);
+        int color = markerColor.getAsInt();
+        UiSkin.lueur(graphics, middle, markerY, width + 4, width + 4, color);
+        graphics.fill(x() + 2, markerY, x() + width - 1, markerY + 1, color);
     }
 }
