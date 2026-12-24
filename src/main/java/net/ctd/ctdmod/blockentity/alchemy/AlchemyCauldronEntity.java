@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.ctd.ctdmod.alchemy.FusionOrder;
 import net.ctd.ctdmod.alchemy.RefiningGame;
 import net.ctd.ctdmod.alchemy.RefiningSetup;
+import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillBirth;
@@ -106,6 +107,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     /** The refining in progress, or {@code null}. Not saved: a game never survives a restart. */
     @Nullable
     private MiniGameSession refining;
+    /** What the skill of the alchemist who started it takes off the toxicity of the pills, in percent. */
+    private int purity;
     /** Ticks before the pot explodes, 0 when it does not. */
     private int ticksToBlast;
     /** The pill coming out of the pot, or {@code null}; its grade is only told once it is refined. Not saved. */
@@ -282,6 +285,12 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                     recipe.value().rank()), true);
             return false;
         }
+        Alchemist alchemist = Alchemists.of(player);
+        if (recipe.value().rank() > alchemist.maxRank()) {
+            player.displayClientMessage(Component.translatable("alchemy.ctdmod.alchemist_too_weak",
+                    recipe.value().rank(), Alchemist.levelForRank(recipe.value().rank())), true);
+            return false;
+        }
         Optional<Holder.Reference<AlchemyFlame>> flame = AlchemyFlame.under(level, worldPosition);
         if (flame.isEmpty()) {
             player.displayClientMessage(Component.translatable("alchemy.ctdmod.no_flame"), true);
@@ -293,14 +302,15 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             return false;
         }
         RefiningGame game = new RefiningGame(new RefiningSetup(recipe.value().refining(), recipe.value().craftTime(),
-                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus(), worldPosition,
+                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus() + alchemist.greenZoneBonus(), worldPosition,
                 recipe.value().fusionOrder(createRecipeInput(), MAX_FLOATING),
-                recipe.value().makesPills() ? Alchemists.of(player).maxPills() : 0,
+                recipe.value().makesPills() ? alchemist.maxPills() : 0,
                 viewer -> knowsRecipe(viewer, recipe.id())));
         refining = MiniGameManager.start(player, game, this);
         if (refining == null) {
             return false;
         }
+        purity = alchemist.purity();
         syncedStage = null;
         craftProgress = 0;
         setChanged();
@@ -375,7 +385,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 int grade = game.grade();
                 if (recipe != null && grade > 0) {
                     Component gradeName = ItemGrade.fromLevel(grade).displayName();
-                    craft(recipe, grade, game, () -> tell(session, recipe.value().makesPills()
+                    craft(recipe, grade, game, () -> conclude(session, recipe, grade, recipe.value().makesPills()
                             ? Component.translatable("alchemy.ctdmod.success_pills", gradeName, mastery, game.pills())
                             : Component.translatable("alchemy.ctdmod.success", gradeName, mastery)));
                     teach(session, recipe);
@@ -384,14 +394,14 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                     // TODO give "Boue Toxique" once the item exists
                     consumeIngredients(recipe);
                     showFailure(false, color);
-                    tell(session, Component.translatable("alchemy.ctdmod.failed", mastery));
+                    conclude(session, recipe, 0, Component.translatable("alchemy.ctdmod.failed", mastery));
                 }
             }
             case FAILED -> {
                 consumeIngredients(recipe);
                 showFailure(true, color);
                 ticksToBlast = RefiningFailurePayload.FUSE;
-                tell(session, Component.translatable("alchemy.ctdmod.exploded"));
+                conclude(session, recipe, 0, Component.translatable("alchemy.ctdmod.exploded"));
             }
             case ABORTED -> {
                 // Nothing is lost: the ingredients stay in the cauldron
@@ -421,6 +431,15 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
     }
 
+    /** Gone or unloaded before the grade was told: it is told, and rewarded, now. */
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && !level.isClientSide()) {
+            endBirth();
+        }
+    }
+
     private void showFailure(boolean exploded, int color) {
         CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), RefiningFailurePayload.RADIUS,
                 new RefiningFailurePayload(worldPosition, exploded, color));
@@ -440,6 +459,19 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 player.sendSystemMessage(Component.translatable("alchemy.ctdmod.recipe_learned",
                         recipe.value().result().getHoverName()));
             }
+        }
+    }
+
+    /**
+     * Tells how it ended, and what it taught.
+     *
+     * @param grade 0 for a failure
+     */
+    private static void conclude(MiniGameSession session, @Nullable RecipeHolder<AlchemyRecipe> recipe, int grade, Component message) {
+        for (ServerPlayer player : session.players()) {
+            int xp = recipe == null ? 0 : Alchemists.reward(player, recipe.value().rank(), grade);
+            player.displayClientMessage(xp == 0 ? message
+                    : message.copy().append(Component.translatable("alchemy.ctdmod.xp", xp)), true);
         }
     }
 
@@ -479,6 +511,9 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         result.setCount(result.getCount() * game.pills());
         if (level.random.nextFloat() < game.flame().doubleChance()) {
             result.grow(result.getCount());
+        }
+        if (recipe.makesPills() && purity > 0) {
+            result.set(CTDDataComponents.PURITY.get(), purity);
         }
         PillBirthPayload birth = new PillBirthPayload(worldPosition, result.copyWithCount(1), recipe.rank(), grade,
                 pillColor(holder), level.random.nextLong(), false);

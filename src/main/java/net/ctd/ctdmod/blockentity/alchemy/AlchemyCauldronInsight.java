@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.multiblock.MultiblockInsight;
@@ -136,6 +137,8 @@ public final class AlchemyCauldronInsight {
         Optional<Holder.Reference<AlchemyFlame>> flame = AlchemyFlame.under(context.level(), context.pos());
         if (recipe.rank() > tier.maxRank()) {
             tooltip.problem(Component.translatable(KEY + "cauldron_too_weak", recipe.rank()));
+        } else if (recipe.rank() > Alchemists.of(context.player()).maxRank()) {
+            tooltip.problem(Component.translatable("alchemy.ctdmod.alchemist_too_weak", recipe.rank(), Alchemist.levelForRank(recipe.rank())));
         } else if (flame.isEmpty()) {
             tooltip.problem(Component.translatable(KEY + "no_flame"));
         } else if (recipe.rank() > flame.get().value().maxRank()) {
@@ -148,9 +151,13 @@ public final class AlchemyCauldronInsight {
 
     private static void addDetails(WorkstationInventory inventory, RecipeHolder<AlchemyRecipe> recipe,
             InsightContext context, InsightTooltip tooltip) {
+        Alchemist alchemist = Alchemists.of(context.player());
+        tooltip.detail(alchemist.xpToNext() > 0
+                ? Component.translatable(KEY + "alchemist", alchemist.level(), alchemist.xp(), alchemist.xpToNext())
+                : Component.translatable(KEY + "alchemist.max", alchemist.level()));
         if (recipe != null) {
             tooltip.detail(Component.translatable(KEY + "rank", recipe.value().rank()));
-            if (Alchemists.of(context.player()).knows(recipe.id())) {
+            if (alchemist.knows(recipe.id())) {
                 tooltip.detail(Component.translatable(KEY + "order", order(recipe.value())));
             }
         }

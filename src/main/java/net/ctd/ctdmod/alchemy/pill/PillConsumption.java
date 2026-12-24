@@ -2,6 +2,7 @@ package net.ctd.ctdmod.alchemy.pill;
 
 import java.util.Optional;
 
+import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.items.GradedItemStack;
@@ -44,6 +45,11 @@ public final class PillConsumption {
         return grade.pillPotency() * (toxicity.weakensPills() ? WEAKENED : 1f);
     }
 
+    /** Toxicity this very pill leaves: less for a better grade or a better alchemist. */
+    public static float toxicity(Pill pill, ItemStack stack) {
+        return gradeOf(stack).pillToxicity() * pill.toxicityFactor() * (100 - stack.getOrDefault(CTDDataComponents.PURITY.get(), 0)) / 100f;
+    }
+
     public static ItemGrade gradeOf(ItemStack stack) {
         return ItemGrade.fromLevel(GradedItemStack.getGradeFromStack(stack));
     }
@@ -65,7 +71,7 @@ public final class PillConsumption {
         for (PillEffect effect : pill.effects()) {
             effect.apply(player, potency);
         }
-        ToxicityManager.add(player, grade.pillToxicity() * pill.toxicityFactor());
+        ToxicityManager.add(player, toxicity(pill, stack));
         player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.6f, 1.6f);
         return true;
     }

@@ -28,6 +28,13 @@ public class CTDDataComponents {
             .networkSynchronized(ByteBufCodecs.VAR_INT)
             .build());
 
+    /** By how many percent a pill is less toxic, thanks to its alchemist. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PURITY =
+        DR.register("purity", () -> DataComponentType.<Integer>builder()
+            .persistent(ExtraCodecs.intRange(0, 100))
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build());
+
     /** Pills held by a Jade Vial, and the one swallowed next. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.alchemy.pill.VialContents>> VIAL_CONTENTS =
         DR.register("vial_contents", () -> DataComponentType.<net.ctd.ctdmod.alchemy.pill.VialContents>builder()

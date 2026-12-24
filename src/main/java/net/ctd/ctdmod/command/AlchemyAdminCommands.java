@@ -133,7 +133,9 @@ public final class AlchemyAdminCommands {
 
     private static void showAlchemist(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
         Alchemist alchemist = Alchemists.of(player);
-        feedback(ctx, player.getName().getString() + " : alchimiste palier " + alchemist.level() + ", "
+        feedback(ctx, player.getName().getString() + " : alchimiste palier " + alchemist.level()
+                + (alchemist.xpToNext() > 0 ? " (" + alchemist.xp() + "/" + alchemist.xpToNext() + " XP)" : "") + ", rang "
+                + alchemist.maxRank() + " max, "
                 + alchemist.maxPills() + " pilule(s) max, " + alchemist.recipes().size() + " recette(s) connue(s)");
     }
 

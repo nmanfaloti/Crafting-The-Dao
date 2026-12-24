@@ -163,5 +163,12 @@
   "insight.ctdmod.alchemy_cauldron.fusing": "Fusion : les ingrédients flottent au-dessus du chaudron",
   "insight.ctdmod.alchemy_cauldron.fuse": "Clique dessus dans l'ordre",
   "insight.ctdmod.alchemy_cauldron.order": "Ordre de Fusion : %s",
-  "alchemy.ctdmod.success_pills": "Raffinage réussi : grade %s (%s %% de maîtrise), %s pilule(s)"
+  "alchemy.ctdmod.success_pills": "Raffinage réussi : grade %s (%s %% de maîtrise), %s pilule(s)",
+  "alchemy.ctdmod.xp": " · +%s XP",
+  "alchemy.ctdmod.alchemist_too_weak": "Les pilules de rang %s demandent le palier d'alchimiste %s",
+  "alchemy.ctdmod.level_up": "Tu es maintenant alchimiste de palier %s",
+  "alchemy.ctdmod.level_up.rank": "Tu peux raffiner les pilules de rang %s",
+  "alchemy.ctdmod.level_up.pills": "Tu peux tirer jusqu'à %s pilules à l'Ouverture",
+  "insight.ctdmod.alchemy_cauldron.alchemist": "Alchimiste palier %s (%s / %s XP)",
+  "insight.ctdmod.alchemy_cauldron.alchemist.max": "Alchimiste palier %s (maximum)"
 }

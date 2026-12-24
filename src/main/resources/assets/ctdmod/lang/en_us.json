@@ -169,5 +169,12 @@
   "insight.ctdmod.alchemy_cauldron.fusing": "Fusion: the ingredients float over the cauldron",
   "insight.ctdmod.alchemy_cauldron.fuse": "Click them in order",
   "insight.ctdmod.alchemy_cauldron.order": "Fusion order: %s",
-  "alchemy.ctdmod.success_pills": "Refining succeeded: %s grade (%s%% mastery), %s pill(s)"
+  "alchemy.ctdmod.success_pills": "Refining succeeded: %s grade (%s%% mastery), %s pill(s)",
+  "alchemy.ctdmod.xp": " · +%s XP",
+  "alchemy.ctdmod.alchemist_too_weak": "Rank %s pills need alchemist level %s",
+  "alchemy.ctdmod.level_up": "You are now a level %s alchemist",
+  "alchemy.ctdmod.level_up.rank": "You can refine rank %s pills",
+  "alchemy.ctdmod.level_up.pills": "You can draw up to %s pills at the Opening",
+  "insight.ctdmod.alchemy_cauldron.alchemist": "Alchemist level %s (%s / %s XP)",
+  "insight.ctdmod.alchemy_cauldron.alchemist.max": "Alchemist level %s (highest)"
 }
