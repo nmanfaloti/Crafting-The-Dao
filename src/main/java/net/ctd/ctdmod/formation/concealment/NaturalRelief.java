@@ -5,13 +5,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
@@ -41,11 +39,18 @@ final class NaturalRelief {
                 .toList();
     }
 
-    /** What the world was made of there. The first call may wait for the end of the work. */
-    BlockState at(BlockPos pos) {
-        int x = SectionPos.blockToSectionCoord(pos.getX()) - first.x;
-        int z = SectionPos.blockToSectionCoord(pos.getZ()) - first.z;
-        return chunks.get(z * chunksWide + x).join().getBlockState(pos);
+    /** What the world was made of around a column. The first call may wait for the end of the work. */
+    ChunkAccess chunkAt(int x, int z) {
+        int chunkX = SectionPos.blockToSectionCoord(x) - first.x;
+        int chunkZ = SectionPos.blockToSectionCoord(z) - first.z;
+        return chunks.get(chunkZ * chunksWide + chunkX).join();
+    }
+
+    /** The highest place of a chunk of the relief that may not be air. */
+    static int topOf(ChunkAccess chunk) {
+        int section = chunk.getHighestFilledSectionIndex();
+        return section < 0 ? chunk.getMinBuildHeight() : SectionPos.sectionToBlockCoord(
+                chunk.getSectionYFromSectionIndex(section), SectionPos.SECTION_MAX_INDEX);
     }
 
     /** The relief is made without the changes structures bring, as the real chunks cannot be read in the background. */

@@ -101,11 +101,12 @@ final class PuppetArmy implements FormationTicker {
     private void refresh(ServerLevel level) {
         PuppetData data = PuppetData.of(formation);
         int allowed = countAllowed();
+        float size = effect.sizeOf(formation);
         PuppetData changed = data.withAllowed(allowed);
         for (int i = 0; i < allowed; i++) {
             PuppetState state = data.puppet(i);
             if (!state.isBroken(level.getGameTime())) {
-                changed = changed.with(i, refresh(level, i, state));
+                changed = changed.with(i, refresh(level, i, state, size));
             }
         }
         puppets.entrySet().removeIf(entry -> {
@@ -120,8 +121,7 @@ final class PuppetArmy implements FormationTicker {
         }
     }
 
-    private PuppetState refresh(ServerLevel level, int index, PuppetState state) {
-        float size = effect.sizeOf(formation);
+    private PuppetState refresh(ServerLevel level, int index, PuppetState state, float size) {
         StonePuppet puppet = puppets.get(index);
         if (puppet != null && !level.isPositionEntityTicking(puppet.blockPosition())
                 && level.isPositionEntityTicking(core())) {

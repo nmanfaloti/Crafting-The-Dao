@@ -1,12 +1,9 @@
 package net.ctd.ctdmod.formation.concealment;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -57,6 +54,9 @@ final class NearbyGround {
     /** The columns just out of the zone, turning around it from the east. */
     private final List<Column> ring = new ArrayList<>();
     private final Column unknown;
+    /** The surfaces of the ring, each one once, and which one each of its columns has: they are counted often. */
+    private final List<Surface> surfaces;
+    private final int[] surfaceNumbers;
 
     NearbyGround(ServerLevel level, HiddenZone zone) {
         this.level = level;
@@ -78,6 +78,8 @@ final class NearbyGround {
                 }
             }
         }
+        surfaces = ring.stream().map(Column::surface).distinct().toList();
+        surfaceNumbers = ring.stream().mapToInt(column -> surfaces.indexOf(column.surface())).toArray();
     }
 
     /** The real column the closest to one of the zone. */
@@ -89,19 +91,27 @@ final class NearbyGround {
     Surface surfaceAt(int x, int z, boolean wet) {
         int closest = indexOfClosest(x, z);
         int reach = Math.min(VOTERS + zone.depthOf(x, z), (ring.size() - 1) / 2);
-        List<Column> near = IntStream.rangeClosed(closest - reach, closest + reach)
-                .mapToObj(i -> ring.get(Math.floorMod(i, ring.size()))).toList();
-        return mostCommon(near, wet).or(() -> mostCommon(ring, wet)).orElse(ring.get(closest).surface());
+        return mostCommon(closest - reach, reach * 2 + 1, wet).or(() -> mostCommon(0, ring.size(), wet))
+                .orElse(ring.get(closest).surface());
     }
 
-    private static Optional<Surface> mostCommon(List<Column> columns, boolean wet) {
-        Map<Surface, Integer> counts = new LinkedHashMap<>();
-        for (Column column : columns) {
-            if (column.wet() == wet) {
-                counts.merge(column.surface(), 1, Integer::sum);
+    /** Among some columns of the ring, the first one if several are as common. */
+    private Optional<Surface> mostCommon(int from, int count, boolean wet) {
+        int[] votes = new int[surfaces.size()];
+        int most = 0;
+        for (int i = from; i < from + count; i++) {
+            int place = Math.floorMod(i, ring.size());
+            if (ring.get(place).wet() == wet) {
+                most = Math.max(most, ++votes[surfaceNumbers[place]]);
             }
         }
-        return counts.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey);
+        for (int i = from; most > 0 && i < from + count; i++) {
+            int number = surfaceNumbers[Math.floorMod(i, ring.size())];
+            if (votes[number] == most) {
+                return Optional.of(surfaces.get(number));
+            }
+        }
+        return Optional.empty();
     }
 
     private int indexOfClosest(int x, int z) {

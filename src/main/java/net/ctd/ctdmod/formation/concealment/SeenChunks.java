@@ -11,6 +11,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.UpgradeData;
@@ -78,7 +79,10 @@ final class SeenChunks {
                     continue;
                 }
                 for (int y = bottom; y <= Math.min(bottom + SectionPos.SECTION_MAX_INDEX, zone.top()); y++) {
-                    section.setBlockState(x & 15, y & 15, z & 15, terrain.at(x, y, z), false);
+                    BlockState seen = terrain.at(x, y, z);
+                    if (section.getBlockState(x & 15, y & 15, z & 15) != seen) {
+                        section.setBlockState(x & 15, y & 15, z & 15, seen, false);
+                    }
                 }
             }
         }
