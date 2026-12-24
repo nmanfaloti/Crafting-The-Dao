@@ -1,0 +1,11 @@
+{
+  "item": "ctdmod:hundred_venoms_pill",
+  "color": 5151290,
+  "toxicity_factor": 1.0,
+  "effects": [
+    {
+      "type": "ctdmod:poison_immunity",
+      "seconds": 120
+    }
+  ]
+}

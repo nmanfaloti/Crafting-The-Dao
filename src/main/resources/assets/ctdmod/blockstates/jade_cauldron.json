@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "ctdmod:block/jade_cauldron"
+    },
+    "formed=true": {
+      "model": "ctdmod:block/jade_cauldron"
+    }
+  }
+}

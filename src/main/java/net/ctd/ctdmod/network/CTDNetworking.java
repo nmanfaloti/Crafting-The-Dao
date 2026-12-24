@@ -1,6 +1,11 @@
 package net.ctd.ctdmod.network;
 
 import net.ctd.ctdmod.CTDMod;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -50,6 +55,36 @@ public final class CTDNetworking {
         );
 
         registrar.playToClient(
+            SyncToxicityPayload.TYPE,
+            SyncToxicityPayload.STREAM_CODEC,
+            SyncToxicityPayload.Handler::handle
+        );
+        registrar.playToClient(
+            RefiningPulsePayload.TYPE,
+            RefiningPulsePayload.STREAM_CODEC,
+            RefiningPulsePayload.Handler::handle
+        );
+        registrar.playToClient(
+            PillBirthPayload.TYPE,
+            PillBirthPayload.STREAM_CODEC,
+            PillBirthPayload.Handler::handle
+        );
+        registrar.playToClient(
+            RefiningFailurePayload.TYPE,
+            RefiningFailurePayload.STREAM_CODEC,
+            RefiningFailurePayload.Handler::handle
+        );
+        registrar.playToClient(
+            SyncAlchemistPayload.TYPE,
+            SyncAlchemistPayload.STREAM_CODEC,
+            SyncAlchemistPayload.Handler::handle
+        );
+        registrar.playToServer(
+            CycleVialPayload.TYPE,
+            CycleVialPayload.STREAM_CODEC,
+            CycleVialPayload.Handler::handle
+        );
+        registrar.playToClient(
             EtatMeditationPayload.TYPE,
             EtatMeditationPayload.STREAM_CODEC,
             EtatMeditationPayload.Handler::handle
@@ -61,5 +96,14 @@ public final class CTDNetworking {
             MeditatePayload.Handler::handle
         );
     }
-}
 
+    /** Envoie un effet aux joueurs proches qui peuvent le recevoir (un client sans le mod n'a pas le canal). */
+    public static void sendNear(ServerLevel level, Vec3 center, double radius, CustomPacketPayload payload) {
+        for (ServerPlayer player : level.players()) {
+            if (player.position().closerThan(center, radius) && player.connection != null
+                    && player.connection.hasChannel(payload.type())) {
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
+    }
+}

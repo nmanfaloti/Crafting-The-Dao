@@ -76,6 +76,7 @@ public final class EpreuveTribulation {
     /** Interrompt l'épreuve sans réussite ni échec, et arrête l'effet visuel. */
     public static void annuler(ServerPlayer player) {
         player.removeData(CTDAttachments.TRIBULATION);
+        TribulationBlessing.consume(player);
         if (EN_COURS.remove(player.getUUID()) != null) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new FinTribulationPayload(player.getId()));
         }
@@ -117,6 +118,7 @@ public final class EpreuveTribulation {
             if (EN_COURS.remove(player.getUUID()) != null) {
                 Transition.jouer(player, player.getData(CTDAttachments.TRIBULATION), Tribulation.DUREE_TICKS - tick);
                 player.removeData(CTDAttachments.TRIBULATION);
+                TribulationBlessing.consume(player);
                 player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.success"), false);
             }
         } else {
@@ -128,8 +130,12 @@ public final class EpreuveTribulation {
         }
     }
 
+    /** Les bénédictions des pilules (Protection Céleste, Percée) réduisent ou annulent le coup. */
     private static void frapper(ServerPlayer player, float degats) {
-        player.hurt(player.damageSources().source(DEGATS), degats);
+        float subis = TribulationBlessing.strike(player, degats);
+        if (subis > 0) {
+            player.hurt(player.damageSources().source(DEGATS), subis);
+        }
     }
 
     /** En dernier, pour ne pas punir une mort annulée par un autre mod. */

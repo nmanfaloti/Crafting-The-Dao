@@ -1,12 +1,17 @@
 package net.ctd.ctdmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
-import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.hud.QiHudOverlay;
+import net.ctd.ctdmod.client.insight.InsightOverlay;
+import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.client.render.FlameHearthRenderer;
+import net.ctd.ctdmod.client.look.ItemLooks;
+import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -47,12 +52,20 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(InsightOverlay::register);
+        container.getEventBus().addListener(Meshes::register);
+        container.getEventBus().addListener(ItemLooks::register);
+        container.getEventBus().addListener(ItemLooks::registerItems);
+        container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
+        NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.ctd.ctdmod.client.alchemy.VialScroll::onScroll);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(MEDITATE_KEY);
         MiniGameKeys.register(event);
+        MultiblockHologram.registerKey(event);
     }
 
     /** Client registries that need the game registries: crafting animations and mini-game screens. */
@@ -65,6 +78,7 @@ public class CTDClientMod {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CTDBlockEntities.ALCHEMY_CAULDRON.get(), AlchemyCauldronRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
     }
 
     /**
@@ -84,5 +98,6 @@ public class CTDClientMod {
         int height = mc.getWindow().getGuiScaledHeight();
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
+        net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
     }
 }

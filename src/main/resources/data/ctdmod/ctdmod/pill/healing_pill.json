@@ -1,0 +1,13 @@
+{
+  "item": "ctdmod:healing_pill",
+  "color": 14698331,
+  "toxicity_factor": 0.6,
+  "effects": [
+    {
+      "type": "ctdmod:heal",
+      "instant": 4,
+      "over_time": 4,
+      "seconds": 8
+    }
+  ]
+}

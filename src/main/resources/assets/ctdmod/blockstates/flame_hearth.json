@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "casing=plain": {
+      "model": "ctdmod:block/flame_hearth_plain"
+    },
+    "casing=dragon": {
+      "model": "ctdmod:block/flame_hearth_dragon"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.46,
+      "front": -0.05,
+      "color": "#FF8A2E",
+      "strength": 0.9
+    },
+    {
+      "effect": "rays",
+      "size": 0.52,
+      "front": -0.06,
+      "color": "#FFB347",
+      "strength": 0.8,
+      "min_grade": 3
+    },
+    {
+      "effect": "swirl",
+      "size": 0.44,
+      "front": -0.04,
+      "strength": 0.8,
+      "min_grade": 2
+    },
+    {
+      "effect": "nectar",
+      "size": 0.225,
+      "front": 0,
+      "color": "#FFB040",
+      "strength": 1.0
+    },
+    {
+      "effect": "mist",
+      "size": 0.42,
+      "front": 0.23,
+      "color": "#FFC27A",
+      "strength": 0.35,
+      "min_grade": 4,
+      "y": -0.05
+    },
+    {
+      "effect": "sparks",
+      "size": 0.44,
+      "front": 0.24,
+      "color": "#FFD27A",
+      "strength": 1.0
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "layers": [
+    [
+      "L.L",
+      "...",
+      "L.L"
+    ],
+    [
+      ".W.",
+      "WCW",
+      ".W."
+    ],
+    [
+      "...",
+      ".T.",
+      "..."
+    ]
+  ],
+  "key": {
+    "L": "ctdmod:jade_cauldron_leg",
+    "W": "ctdmod:jade_cauldron_wall",
+    "T": "ctdmod:jade_cauldron_lid"
+  }
+}

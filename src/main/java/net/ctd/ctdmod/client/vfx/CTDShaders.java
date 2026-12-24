@@ -16,6 +16,7 @@ public final class CTDShaders {
 
     private static ShaderInstance nuee;
     private static ShaderInstance effet;
+    private static ShaderInstance aura;
 
     private CTDShaders() {
     }
@@ -26,6 +27,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "nuee"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> nuee = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "effet"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> effet = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "aura"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> aura = s);
     }
 
     static ShaderInstance nuee() {
@@ -35,5 +38,10 @@ public final class CTDShaders {
     /** Texture et couleur, avec des fondus qui vont jusqu'à zéro (le shader de Minecraft coupe sous 10 % d'opacité). */
     static ShaderInstance effet() {
         return effet;
+    }
+
+    /** Auras des pilules, fioles et chaudrons (voir {@link Aura}). */
+    static ShaderInstance aura() {
+        return aura;
     }
 }

@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "ctdmod:alchemy_cauldron"
+    "ctdmod:alchemy_cauldron",
+    "ctdmod:bronze_cauldron",
+    "ctdmod:bronze_cauldron_leg",
+    "ctdmod:bronze_cauldron_lid",
+    "ctdmod:flame_hearth"
   ]
 }

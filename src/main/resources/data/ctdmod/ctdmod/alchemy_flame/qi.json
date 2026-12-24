@@ -1,0 +1,8 @@
+{
+  "max_rank": 4,
+  "color": "#2E9BFF",
+  "carried": {
+    "min_realm": 3,
+    "meditation_cost": 0.5
+  }
+}

@@ -1,6 +1,9 @@
 {
-  "variants" : {
-    "" : {
+  "variants": {
+    "formed=false": {
+      "model": "ctdmod:block/alchemy_cauldron"
+    },
+    "formed=true": {
       "model": "ctdmod:block/alchemy_cauldron"
     }
   }

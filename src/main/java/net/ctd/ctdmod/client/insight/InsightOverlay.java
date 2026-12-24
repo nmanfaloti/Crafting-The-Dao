@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -64,7 +63,7 @@ public final class InsightOverlay {
             return;
         }
 
-        UiPanel panel = build(context, lines);
+        UiPanel panel = build(context, provider.insightTitle(context), lines);
         panel.measure(minecraft.font);
         panel.setPosition(graphics.guiWidth() / 2 + OFFSET_X, graphics.guiHeight() / 2 + OFFSET_Y);
         panel.render(new UiContext(graphics, minecraft.font, -1, -1, delta.getGameTimeDeltaPartialTick(false)));
@@ -81,12 +80,11 @@ public final class InsightOverlay {
         return new InsightContext(player, level, pos, InsightSources.hasInsight(player), player.isShiftKeyDown());
     }
 
-    private static UiPanel build(InsightContext context, List<InsightTooltip.Line> lines) {
+    private static UiPanel build(InsightContext context, Component title, List<InsightTooltip.Line> lines) {
         UiPanel panel = UiPanel.column(LINE_GAP);
         panel.padding(PADDING);
         if (context.hasInsight()) {
-            BlockEntity blockEntity = context.level().getBlockEntity(context.pos());
-            panel.add(UiLabel.of(blockEntity.getBlockState().getBlock().getName()).color(UiTheme.TEXT_TITLE));
+            panel.add(UiLabel.of(title).color(UiTheme.TEXT_TITLE));
         }
         for (InsightTooltip.Line line : lines) {
             Component text = Component.literal(line.kind().icon() + " ").append(line.text());

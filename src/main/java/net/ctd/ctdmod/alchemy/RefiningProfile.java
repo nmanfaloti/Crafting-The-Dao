@@ -19,6 +19,8 @@ import net.minecraft.util.ExtraCodecs;
  * Rates and speeds are per tick, on a temperature scale from 0 to 1. The zone moves at up to about
  * {@code 0.38 × speed × (1 + rank_speedup × (rank - 1))} per tick: keep that below the heat and
  * cool rates, or the zone can outrun the player.
+ * {@code fusion_penalty} is the mastery lost per ingredient added in the wrong order; {@code opening_width} and
+ * {@code opening_speed} are the zone and the swing (radians per tick) of the {@link OpeningGesture}.
  */
 public record RefiningProfile(
         float heatRate,
@@ -32,14 +34,18 @@ public record RefiningProfile(
         float rankSpeedup,
         float failBelow,
         float earthlyFrom,
-        float heavenlyFrom) {
+        float heavenlyFrom,
+        float fusionPenalty,
+        float openingWidth,
+        float openingSpeed) {
 
     public static final RefiningProfile DEFAULT = new RefiningProfile(
             0.025f, 0.02f, 60,
             0.32f, 0.025f,
             0.16f, 0.04f,
             0.15f, 0.15f,
-            0.40f, 0.70f, 0.90f);
+            0.40f, 0.70f, 0.90f,
+            0.10f, 0.16f, 0.09f);
 
     private static final Codec<Float> FRACTION = Codec.floatRange(0f, 1f);
 
@@ -55,7 +61,10 @@ public record RefiningProfile(
             FRACTION.optionalFieldOf("rank_speedup", DEFAULT.rankSpeedup).forGetter(RefiningProfile::rankSpeedup),
             FRACTION.optionalFieldOf("fail_below", DEFAULT.failBelow).forGetter(RefiningProfile::failBelow),
             FRACTION.optionalFieldOf("earthly_from", DEFAULT.earthlyFrom).forGetter(RefiningProfile::earthlyFrom),
-            FRACTION.optionalFieldOf("heavenly_from", DEFAULT.heavenlyFrom).forGetter(RefiningProfile::heavenlyFrom)
+            FRACTION.optionalFieldOf("heavenly_from", DEFAULT.heavenlyFrom).forGetter(RefiningProfile::heavenlyFrom),
+            FRACTION.optionalFieldOf("fusion_penalty", DEFAULT.fusionPenalty).forGetter(RefiningProfile::fusionPenalty),
+            FRACTION.optionalFieldOf("opening_width", DEFAULT.openingWidth).forGetter(RefiningProfile::openingWidth),
+            FRACTION.optionalFieldOf("opening_speed", DEFAULT.openingSpeed).forGetter(RefiningProfile::openingSpeed)
     ).apply(instance, RefiningProfile::new)).validate(RefiningProfile::validate);
 
     public static final StreamCodec<ByteBuf, RefiningProfile> STREAM_CODEC = StreamCodec.of(
@@ -72,10 +81,14 @@ public record RefiningProfile(
                 buf.writeFloat(p.failBelow);
                 buf.writeFloat(p.earthlyFrom);
                 buf.writeFloat(p.heavenlyFrom);
+                buf.writeFloat(p.fusionPenalty);
+                buf.writeFloat(p.openingWidth);
+                buf.writeFloat(p.openingSpeed);
             },
             buf -> new RefiningProfile(buf.readFloat(), buf.readFloat(), ByteBufCodecs.VAR_INT.decode(buf),
                     buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                    buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
+                    buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                    buf.readFloat(), buf.readFloat()));
 
     private static DataResult<RefiningProfile> validate(RefiningProfile profile) {
         if (!(profile.failBelow <= profile.earthlyFrom && profile.earthlyFrom <= profile.heavenlyFrom)) {

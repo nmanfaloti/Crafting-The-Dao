@@ -1,0 +1,30 @@
+{
+  "layers": [
+    [
+      "BBBBB",
+      "BBBBB",
+      "BB.BB",
+      "BBBBB",
+      "BBBBB"
+    ],
+    [
+      ".....",
+      "..W..",
+      ".WCW.",
+      "..W..",
+      "....."
+    ],
+    [
+      ".....",
+      ".....",
+      "..T..",
+      ".....",
+      "....."
+    ]
+  ],
+  "key": {
+    "B": "ctdmod:dragon_cauldron_base",
+    "W": "ctdmod:dragon_cauldron_wall",
+    "T": "ctdmod:dragon_cauldron_lid"
+  }
+}

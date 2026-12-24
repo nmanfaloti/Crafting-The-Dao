@@ -19,4 +19,21 @@ public final class CTDClientState {
     public static boolean isMeditating() {
         return meditating;
     }
+
+    private static volatile float toxicity;
+    private static volatile boolean qiDeviated;
+
+    /** Toxicité du joueur local (0-100) et Déviation du Qi, envoyées par le serveur. */
+    public static void setToxicity(float value, boolean deviated) {
+        toxicity = value;
+        qiDeviated = deviated;
+    }
+
+    public static float toxicity() {
+        return toxicity;
+    }
+
+    public static boolean isQiDeviated() {
+        return qiDeviated;
+    }
 }

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.meditation;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.neoforged.neoforge.common.NeoForge;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
@@ -98,7 +99,9 @@ public final class MeditationServerHandler {
         int ticks = state.ticks + 1;
         STATE_BY_PLAYER.put(player.getUUID(), new MeditationState(place, ticks));
         if (ticks % CultivationSettings.MEDITATION_INTERVAL_TICKS == 0) {
-            CultivationUtil.modifyQi(player, GainQi.meditation(player));
+            MeditationGainEvent gain = NeoForge.EVENT_BUS.post(
+                    new MeditationGainEvent(player, GainQi.meditation(player)));
+            CultivationUtil.modifyQi(player, gain.getGain());
             VeinesSpirituelles.afficherCourants(player);
         }
     }

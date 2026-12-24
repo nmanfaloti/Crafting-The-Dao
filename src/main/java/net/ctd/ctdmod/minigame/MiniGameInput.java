@@ -27,6 +27,8 @@ public record MiniGameInput(Action action, int channel, float value) {
     public static final int PRIMARY = 0;
     /** A second control, for games that need one. */
     public static final int SECONDARY = 1;
+    /** Choosing one thing among several: {@link #value} is its number. */
+    public static final int CHOICE = 2;
 
     public static final StreamCodec<ByteBuf, MiniGameInput> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT.map(i -> Action.values()[i], Action::ordinal), MiniGameInput::action,
@@ -36,6 +38,10 @@ public record MiniGameInput(Action action, int channel, float value) {
 
     public static MiniGameInput press(int channel) {
         return new MiniGameInput(Action.PRESS, channel, 0f);
+    }
+
+    public static MiniGameInput choose(int number) {
+        return new MiniGameInput(Action.PRESS, CHOICE, number);
     }
 
     public static MiniGameInput release(int channel) {

@@ -2,7 +2,19 @@
   "replace": false,
   "values": [
     "ctdmod:alchemy_cauldron",
+    "ctdmod:bronze_cauldron",
+    "ctdmod:jade_cauldron",
+    "ctdmod:dragon_cauldron",
+    "ctdmod:bronze_cauldron_leg",
+    "ctdmod:jade_cauldron_leg",
+    "ctdmod:jade_cauldron_wall",
+    "ctdmod:jade_cauldron_lid",
+    "ctdmod:dragon_cauldron_base",
+    "ctdmod:dragon_cauldron_wall",
+    "ctdmod:dragon_cauldron_lid",
+    "ctdmod:bronze_cauldron_lid",
     "ctdmod:spirit_stones",
-    "ctdmod:spirit_vein"
+    "ctdmod:spirit_vein",
+    "ctdmod:flame_hearth"
   ]
 }

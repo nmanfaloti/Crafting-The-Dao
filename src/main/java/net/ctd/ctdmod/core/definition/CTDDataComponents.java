@@ -3,9 +3,12 @@ package net.ctd.ctdmod.core.definition;
 import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.manual.RecipeManual;
+import net.ctd.ctdmod.alchemy.pill.CasketContents;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -19,6 +22,41 @@ public class CTDDataComponents {
             .networkSynchronized(ByteBufCodecs.VAR_INT) //Sync
             .build()
         );
+
+    /** Durability an alchemy cauldron has lost, kept on its item when broken (see CauldronTier). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CAULDRON_WEAR =
+        DR.register("cauldron_wear", () -> DataComponentType.<Integer>builder()
+            .persistent(ExtraCodecs.NON_NEGATIVE_INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build());
+
+    /** By how many percent a pill is less toxic, thanks to its alchemist. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PURITY =
+        DR.register("purity", () -> DataComponentType.<Integer>builder()
+            .persistent(ExtraCodecs.intRange(0, 100))
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build());
+
+    /** The pill in a Pill Casket, and its lid. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CasketContents>> CASKET_CONTENTS =
+        DR.register("casket_contents", () -> DataComponentType.<CasketContents>builder()
+            .persistent(CasketContents.CODEC)
+            .networkSynchronized(CasketContents.STREAM_CODEC)
+            .build());
+
+    /** The recipe a scroll teaches. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RecipeManual>> RECIPE_MANUAL =
+        DR.register("recipe_manual", () -> DataComponentType.<RecipeManual>builder()
+            .persistent(RecipeManual.CODEC)
+            .networkSynchronized(RecipeManual.STREAM_CODEC)
+            .build());
+
+    /** Pills held by a Jade Vial, and the one swallowed next. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.alchemy.pill.VialContents>> VIAL_CONTENTS =
+        DR.register("vial_contents", () -> DataComponentType.<net.ctd.ctdmod.alchemy.pill.VialContents>builder()
+            .persistent(net.ctd.ctdmod.alchemy.pill.VialContents.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.alchemy.pill.VialContents.STREAM_CODEC)
+            .build());
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
