@@ -18,7 +18,7 @@ public final class FlamePainter {
     private enum Fire {
         /** A tongue of fire, with the shape in front of it. */
         TONGUE,
-        /** Whirling round the shape, which is its heart. */
+        /** All round the shape, which is its heart. */
         AROUND,
         /** The shape is the fire. */
         SHAPE
@@ -41,8 +41,8 @@ public final class FlamePainter {
             FlameForm.BEAST, new Style(Fire.SHAPE, Effect.BEAST, 1, 1, Effect.BEAST),
             FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY)));
 
-    /** The whirl round a thrown flame, compared to it. */
-    private static final float THROWN_WHIRL = 1.6f;
+    /** The fire round a thrown flame, compared to it. */
+    private static final float THROWN_FIRE = 1.6f;
     private static final float FIRE_STRENGTH = 0.8f;
     private static final float GLOW_STRENGTH = 0.4f;
     private static final float SPARKS_STRENGTH = 0.7f;
@@ -86,8 +86,8 @@ public final class FlamePainter {
         switch (style.fire()) {
             case TONGUE -> canvas.draw(Effect.FLAME, half, half, flame.color(), FIRE_STRENGTH * strength, seed);
             case AROUND -> {
-                canvas.draw(Effect.VORTEX, half, half, flame.color(), strength, seed * 2);
-                canvas.draw(Effect.VORTEX, half, half, accent(flame), strength, seed * 2 + 1);
+                canvas.draw(Effect.BLAZE, half, half, flame.color(), strength, seed * 2);
+                canvas.draw(Effect.BLAZE, half, half, accent(flame), strength, seed * 2 + 1);
             }
             case SHAPE -> { }
         }
@@ -101,8 +101,8 @@ public final class FlamePainter {
     public static void gathered(AlchemyFlame flame, PoseStack pose, MultiBufferSource buffers, float size, float strength, int seed) {
         Effect core = style(flame).core();
         if (style(flame).fire() == Fire.AROUND) {
-            Aura.draw(Effect.VORTEX, pose, buffers, 0, 0, 0, size * THROWN_WHIRL, 0, flame.color(), 0.8f * strength, seed * 2);
-            Aura.draw(Effect.VORTEX, pose, buffers, 0, 0, 0, size * THROWN_WHIRL, 0, accent(flame), 0.8f * strength, seed * 2 + 1);
+            Aura.draw(Effect.BLAZE, pose, buffers, 0, 0, 0, size * THROWN_FIRE, 0, flame.color(), 0.8f * strength, seed * 2);
+            Aura.draw(Effect.BLAZE, pose, buffers, 0, 0, 0, size * THROWN_FIRE, 0, accent(flame), 0.8f * strength, seed * 2 + 1);
         }
         Aura.draw(Effect.GLOW, pose, buffers, 0, 0, 0, size * 1.9f, 0, flame.color(), 0.6f * strength, seed);
         Aura.draw(core, pose, buffers, 0, 0, 0, size, 0, core == Effect.ORB ? flame.color() : accent(flame), strength, seed);

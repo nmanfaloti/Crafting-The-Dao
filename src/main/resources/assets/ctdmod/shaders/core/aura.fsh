@@ -287,6 +287,73 @@ vec2 petal(vec2 p, vec2 root, float a, float len, float wide) {
     return vec2(smoothstep(0.0, 0.022, w - abs(d.x)) * step(0.0, k) * step(k, 1.0), k + abs(d.x) / wide * 0.12);
 }
 
+// ---- fire with a shape
+
+// Smooth noise: the texture is made for clouds, and would tear the tongues of a fire.
+float soft(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = p - i;
+    f = f * f * (3.0 - 2.0 * f);
+    vec4 h = fract(sin(vec4(0.0, 1.0, 57.0, 58.0) + dot(i, vec2(1.0, 57.0)) + floor(seed * 0.5) * 37.0) * 43758.5453);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
+// The tongues of a fire, 0 to 1: long, rising, twisted by their own draught.
+float tongues(vec2 p, float t) {
+    vec2 q = vec2(p.x * 4.0, p.y * 1.5 - t * 2.2);
+    q.x += (soft(q * vec2(0.6, 0.9) + 4.0) - 0.5) * 2.0;
+    float n = soft(q) * 0.56;
+    q = vec2(q.x * 2.0 + (n - 0.28) * 1.8, q.y * 1.7 - t * 1.0);
+    n += soft(q) * 0.29;
+    q = vec2(q.x * 2.0 + 1.7, q.y * 1.5 - t * 1.4);
+    return n + soft(q) * 0.15;
+}
+
+// A fire in the shape given by its depth (negative outside): sheets of tongues, the hotter the smaller, one before the other.
+// rise: how much its edges are torn, from its foot (0) to its top (1). Returns the light and how much it hides.
+vec4 burning(vec2 p, float depth, float rise, float t) {
+    vec3 ember = tint.rgb * tint.rgb * 0.32;
+    vec3 deep = tint.rgb * mix(vec3(0.72), tint.rgb, 0.65);
+    vec3 bright = min(tint.rgb * 1.10 + vec3(0.22, 0.24, 0.06), vec3(1.0));
+    vec3 heart = mix(bright, vec3(1.0, 0.97, 0.80), 0.75);
+    vec4 fire = vec4(tint.rgb * 0.30 * pow(smoothstep(-0.55, 0.10, depth), 2.0), 0.0);
+    for (int i = 0; i < 5; i++) {
+        float k = float(i);
+        float n = tongues(p * (1.0 + k * 0.10) + k * 5.3, t * (1.0 + k * 0.09));
+        float field = depth - k * 0.062 + (n - 0.5) * mix(0.34, 0.95, rise) - 0.02 * k * rise;
+        float sheet = smoothstep(0.0, 0.05 + 0.03 * k, field);
+        vec3 c = i == 0 ? ember : i == 1 ? deep : i == 2 ? mix(deep, bright, 0.55) : i == 3 ? bright : heart;
+        c *= 0.88 + 0.06 * k + 0.22 * smoothstep(0.14, 0.0, field) + 0.35 * (n - 0.5);     // brighter at its edge
+        fire.rgb = mix(fire.rgb, c, sheet * (i == 0 ? 0.60 : 0.88));
+        fire.a = max(fire.a, sheet * 0.45);
+    }
+    fire.rgb += tint.rgb * 0.16 * smoothstep(0.0, 0.25, depth);                              // its own glow
+    return fire;
+}
+
+// Fades a fire before the sides of its square.
+float within(vec2 p) {
+    return smoothstep(-1.0, -0.80, p.y) * smoothstep(1.0, 0.85, abs(p.x)) * smoothstep(1.0, 0.80, p.y);
+}
+
+// Head of a beast, seen from the front: 0 a wolf, 1 a tiger, 2 horned. melt: how far its ears are gone.
+float beast(vec2 p, int kind, float melt) {
+    vec2 q = vec2(abs(p.x), p.y);
+    float head = 0.235 - length((q - vec2(0.0, 0.05)) * vec2(0.92, 1.12));
+    head = max(head, stroke(q, vec2(0.12, 0.02), vec2(0.36, -0.20), 0.15, 0.01));            // cheeks
+    head = max(head, stroke(q, vec2(0.0, -0.05), vec2(0.0, -0.36), 0.17, 0.075));            // muzzle
+    float ear;
+    if (kind == 0) {
+        ear = stroke(q, vec2(0.15, 0.16), vec2(0.30, 0.62), 0.16, 0.012);
+    } else if (kind == 1) {
+        ear = max(stroke(q, vec2(0.12, 0.10), vec2(0.235, 0.255), 0.17, 0.075), stroke(q, vec2(0.10, -0.06), vec2(0.40, -0.10), 0.17, 0.02));
+        ear = max(ear, stroke(q, vec2(0.06, -0.20), vec2(0.17, -0.34), 0.13, 0.03));          // heavy jaw
+    } else {
+        ear = max(stroke(q, vec2(0.14, 0.22), vec2(0.46, 0.27), 0.105, 0.080), stroke(q, vec2(0.46, 0.27), vec2(0.52, 0.68), 0.080, 0.012));
+    }
+    return max(head, ear - melt);
+}
+
 void main() {
     float effect = floor(coords.x / 4.0);
     seed = floor(coords.y / 4.0);
@@ -690,55 +757,31 @@ void main() {
             cover = max(cover, coal * 0.95);
             light += tint.rgb * exp(-dot(q, q) / (size * size * 5.0)) * heat * 0.30 * (1.0 - coal);
         }
-    } else if (effect < 23.5) {                          // BEAST, the fire itself has the shape of the head
-        float turnOf = floor(t / 4.5);
+    } else if (effect < 23.5) {                          // BEAST, a fire that takes the shape of the dark head in its heart
         float now = fract(t / 4.5);
-        float shown = smoothstep(0.0, 0.12, now) * smoothstep(1.0, 0.88, now);              // ears grow, then melt into the fire
-        float kind = hash(turnOf + 2.0);
-        float lift = smoothstep(-0.6, 0.9, p.y);
-        vec2 blow = (grain(vec2(p.x * 0.34, p.y * 0.30 - t * 0.26)).rg - 0.5) * vec2(0.34, 0.50);
-        vec2 w = p + blow * (0.20 + 0.80 * lift) * smoothstep(0.15, 0.65, length(p + vec2(0.0, 0.08)));
-        vec2 q = vec2(abs(w.x), w.y);
-        float head = 0.40 - length((q - vec2(0.0, 0.08)) * vec2(1.0, 1.10));
-        head = max(head, stroke(q, vec2(0.24, 0.02), vec2(0.60, -0.26), 0.20, 0.01));      // cheeks
-        head = max(head, stroke(q, vec2(0.0, -0.10), vec2(0.0, -0.46), 0.24, 0.13));       // muzzle
-        float melt = (1.0 - shown) * 0.22;
-        float ear;
-        if (kind < 0.34) {                               // wolf
-            ear = stroke(q, vec2(0.24, 0.26), vec2(0.42, 0.90), 0.19, 0.01);
-        } else if (kind < 0.67) {                        // tiger
-            ear = max(0.19 - length(q - vec2(0.34, 0.42)), stroke(q, vec2(0.30, -0.12), vec2(0.62, -0.44), 0.13, 0.01));
-        } else {                                         // horned
-            ear = max(stroke(q, vec2(0.24, 0.30), vec2(0.66, 0.44), 0.13, 0.09), stroke(q, vec2(0.66, 0.44), vec2(0.70, 0.95), 0.09, 0.005));
+        float which = hash(floor(t / 4.5) + 2.0);
+        int kind = which < 0.34 ? 0 : which < 0.67 ? 1 : 2;
+        float melt = (1.0 - smoothstep(0.0, 0.14, now) * smoothstep(1.0, 0.86, now)) * 0.16;
+        float rise = smoothstep(-0.9, 0.7, p.y);
+        float sway = (soft(vec2(p.y * 1.5 - t * 1.6, 3.0)) - 0.5) * 0.20 * rise;
+        vec2 at = vec2(p.x + sway, p.y + 0.12);
+        float depth = -1.0;
+        for (int i = 0; i < 6; i++) {                    // the fire leaves the head upwards
+            float k = float(i);
+            depth = max(depth, beast(at + vec2(sway * k * 0.25, -k * 0.075), kind, melt) + 0.13 - k * 0.034);
         }
-        head = max(head, ear - melt);
-        float n = grain(vec2(p.x * 0.42, p.y * 0.32 - t * 0.34)).r;
-        float fine = grain(vec2(p.x * 0.95, p.y * 0.70 - t * 0.55)).b;
-        float lick = (n * 0.7 + fine * 0.35 - 0.52);
-        float body = smoothstep(-0.02, 0.07, head + lick * 0.16);
-        float root = stroke(q, vec2(0.0, -0.40), vec2(0.0, -1.05), 0.46, 0.34);            // the fire it rises from
-        float plume = 0.62 - length((w - vec2(0.0, 0.34)) * vec2(1.25, 0.88));             // and the fire that leaves it
-        float loose = smoothstep(0.02, 0.38, max(root + 0.05, plume) + lick * 0.95) * (1.0 - body);
-        float rim = body * smoothstep(0.16, 0.0, head);
-        vec3 deep = tint.rgb * tint.rgb * vec3(0.95, 0.55, 0.55);                            // saturated, so that it stays fire
-        vec3 blaze = min(tint.rgb * 1.15 + vec3(0.10, 0.22, 0.02), vec3(1.0));
-        vec3 fire = mix(deep, blaze, smoothstep(0.34, 0.72, n * 0.7 + fine * 0.35));
-        fire = mix(fire, vec3(1.0, 0.66, 0.38), clamp(rim * 0.45 + smoothstep(0.66, 0.92, n) * 0.30, 0.0, 1.0));
-        vec2 f = vec2(abs(p.x), p.y);                    // the features stay still in the moving fire
-        float jaw = 0.5 + 0.5 * sin(t * 2.6);
-        vec2 e = turn(0.42) * (f - vec2(0.19, 0.09));
-        fire = mix(fire, deep * 0.35, 0.80 * smoothstep(1.7, 0.8, length(e / vec2(0.135, 0.075))));                              // sockets
-        fire += blaze * 0.35 * smoothstep(0.08, 0.0, f.x) * smoothstep(-0.26, -0.10, p.y) * smoothstep(0.30, 0.05, p.y);   // bridge
-        fire = mix(fire, deep * 0.15, 0.9 * smoothstep(0.025, 0.0, length((f - vec2(0.0, -0.27)) * vec2(0.80, 1.35)) - 0.050));     // nose
-        float mouth = smoothstep(0.0, 0.04, 0.13 - length((f - vec2(0.0, -0.47 - 0.04 * jaw)) * vec2(0.95, 1.9 - 0.8 * jaw)));
-        fire = mix(fire, deep * 0.12, mouth * 0.92);
-        fire = mix(fire, vec3(1.0, 0.94, 0.86), smoothstep(0.0, 0.014, stroke(f, vec2(0.085, -0.40), vec2(0.07, -0.53), 0.030, 0.002)));
-        float eye = smoothstep(1.0, 0.65, length(e / vec2(0.115, 0.046)));
-        fire = mix(fire, vec3(1.0, 0.82, 0.28) * 1.2, eye);
-        fire = mix(fire, deep * 0.1, eye * smoothstep(1.0, 0.5, length((f - vec2(0.185, 0.09)) / vec2(0.020, 0.050))));
-        float ends = smoothstep(1.0, 0.82, max(abs(p.x), abs(p.y)));
-        light = (fire * body + mix(deep, blaze, smoothstep(0.35, 0.8, n)) * loose) * ends;
-        cover = (body * 0.62 + loose * 0.22) * ends;
+        depth = max(depth, stroke(at, vec2(0.0, -0.20), vec2(0.0, -0.58), 0.36, 0.25));
+        vec4 fire = burning(p, depth, rise, t);
+        float n = tongues(p + 7.0, t);
+        float head = beast(at + (n - 0.5) * vec2(0.05, 0.10), kind, melt) + (n - 0.5) * 0.07;     // eaten by the tongues before it
+        float dark = smoothstep(-0.010, 0.045, head);
+        vec2 e = turn(0.52) * (vec2(abs(at.x), at.y) - vec2(0.130, 0.035));
+        float eye = 1.0 - length(e / vec2(0.095, 0.026 + 0.010 * smoothstep(0.06, -0.06, e.x)));
+        fire.rgb = mix(fire.rgb, tint.rgb * tint.rgb * (0.06 + 0.22 * smoothstep(0.45, 0.85, n)), dark * 0.90);
+        fire.rgb += (vec3(1.0, 0.86, 0.55) * smoothstep(0.0, 0.45, eye) + tint.rgb * 0.45 * smoothstep(-1.6, 0.0, eye)) * dark;
+        fire.a = mix(fire.a, 0.92, dark);
+        light = fire.rgb * within(p);
+        cover = fire.a * within(p);
     } else if (effect < 24.5) {                          // BUTTERFLY
         float beat = 0.30 + 0.70 * abs(cos(t * 4.2));
         vec2 q = vec2(abs(p.x) / beat, p.y - 0.04 * sin(t * 8.4));
@@ -774,23 +817,24 @@ void main() {
         float heat = smoothstep(0.35, 0.95, n * 0.7 + deep * 0.55 - 0.05);
         light = mix(tint.rgb * 0.35, mix(tint.rgb, hot, heat * 0.8), smoothstep(0.1, 0.8, heat)) * (0.6 + heat * 0.6) * shape;
         cover = shape * 0.85;
-    } else {                                             // VORTEX
-        float up = d.y * 0.5 + 0.5;
-        float wind = 2.6 * log(r + 0.10) + t * 0.55;                                        // the arms wind up towards the heart
-        vec2 q = turn(wind) * p;
-        q += (grain(q * 0.30 + vec2(t * 0.012, 0.0)).rg - 0.5) * 0.50 * smoothstep(0.1, 0.6, r);
-        float side = mod(seed, 2.0) * 1.5708;
-        float arm = 0.5 + 0.5 * cos(2.0 * atan(q.y, q.x) + 2.0 * side);
-        float n = grain(q * 0.36 + side).r;
-        float fine = grain(turn(0.8) * q * 0.85 + side - t * 0.02).b;
-        float tongues = grain(vec2(p.x * 0.45, p.y * 0.35 - t * 0.24)).r;                   // its edge burns upwards
-        float reach = mix(0.66, 0.88, up) + (tongues - 0.5) * mix(0.30, 0.75, up);
-        float where = smoothstep(reach, reach - 0.30, r) * smoothstep(0.24, 0.48, r + (n - 0.5) * 0.18);
-        float fire = smoothstep(0.42, 0.80, arm * 0.55 + n * 0.40 + fine * 0.22) * where;
-        float thread = veins(n * 0.6 + fine * 0.4, 5.0) * smoothstep(0.25, 0.7, arm) * where;
-        light = tint.rgb * fire * (0.55 + 0.55 * fine) + hot * (pow(fire, 3.0) * 0.40 + thread * 0.45);
-        light *= smoothstep(1.0, 0.85, r);
-        cover = fire * 0.50 * smoothstep(1.0, 0.85, r);
+    } else {                                             // BLAZE, a fire that parts round its heart
+        bool second = mod(seed, 2.0) > 0.5;
+        float heart = 0.34;
+        vec2 u = vec2(p.x * (1.0 - 0.55 * exp(-dot(p, p) * 3.5)), p.y);                      // the tongues go round it
+        float rise = smoothstep(-0.9, 0.7, p.y);
+        float sway = (soft(vec2(p.y * 1.5 - t * 1.6, 3.0)) - 0.5) * 0.30 * rise;
+        vec2 w = vec2(p.x + sway, p.y);
+        float depth = 0.52 - length((w - vec2(0.0, -0.20)) * vec2(1.0, 0.95));
+        depth = max(depth, stroke(w, vec2(0.0, -0.10), vec2(0.0, 0.80), 0.50, 0.04));
+        float n = tongues(u + 7.0, t);
+        float hole = heart * 1.10 - length(p * vec2(1.0, 1.05)) + (n - 0.5) * 0.46;
+        depth -= smoothstep(-0.06, 0.24, hole) * 0.17;   // it cools towards the heart
+        vec4 fire = burning(u, depth, rise, t) * mix(1.0, 0.35, smoothstep(0.02, 0.22, hole));
+        if (second) {                                    // some of the tongues only
+            fire *= smoothstep(0.44, 0.72, soft(vec2(u.x * 3.4 + 9.0, p.y * 1.0 - t * 1.8)) * 0.70 + n * 0.30);
+        }
+        light = fire.rgb * within(p);
+        cover = fire.a * within(p);
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;
