@@ -58,6 +58,7 @@ public final class Tribulation {
      */
     public static void declencher(ServerPlayer player) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new TribulationPayload(
-            player.getId(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getRandom().nextLong()));
+            player.getId(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getRandom().nextLong(),
+            TribulationBlessing.of(player)));
     }
 }

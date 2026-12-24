@@ -6,6 +6,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.client.ui.CTDScreen;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.minigame.MiniGameEndReason;
 import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.network.MiniGameInputPayload;
@@ -37,6 +38,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * @param <S> the state record of the game
  */
 public abstract class MiniGameScreen<S> extends CTDScreen {
+    private static final float FADE_IN_MS = 700f;
+
     private final int sessionId;
     private final Set<KeyMapping> pressed = new HashSet<>();
     private S previous;
@@ -45,6 +48,8 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
     private boolean ended;
     /** Closed for a while, not for good: see {@link #isPlayedInWorld}. */
     private boolean steppedAside;
+    /** First frame drawn, for the fade in; 0 before it. */
+    private long shownMillis;
 
     protected MiniGameScreen(Component title, int sessionId, S initialState) {
         super(title);
@@ -186,6 +191,16 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
     }
 
     // SCREEN
+
+    /** The whole game appears smoothly. */
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (shownMillis == 0) {
+            shownMillis = Util.getMillis();
+        }
+        UiSkin.avecOpacite(graphics, (Util.getMillis() - shownMillis) / FADE_IN_MS,
+                () -> super.render(graphics, mouseX, mouseY, partialTick));
+    }
 
     /** Mini-games are played in the world: keep it sharp behind the screen. */
     @Override

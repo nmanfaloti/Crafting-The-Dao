@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.client.CTDClientState;
+import net.ctd.ctdmod.client.ui.UiSkin;
+import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationSettings;
@@ -9,18 +11,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 public class QiHudOverlay
 {
-  // Tes deux textures : fond et remplissage (à placer dans assets/ctdmod/textures/gui/).
-  private static final ResourceLocation QI_BAR_BACKGROUND = ResourceLocation.fromNamespaceAndPath("ctdmod", "textures/gui/qi_bar_background.png");
-  private static final ResourceLocation QI_BAR_FILL = ResourceLocation.fromNamespaceAndPath("ctdmod", "textures/gui/qi_bar_fill.png");
-
-  // Dimensions d’affichage de la barre (ajuste si tes PNG ont d’autres dimensions).
+  // Dimensions d’affichage de la barre.
   private static final int BAR_WIDTH = 182;
-  private static final int BAR_HEIGHT = 5;
+  private static final int BAR_HEIGHT = 2;
+
+  /** Grand panneau de la méditation et de la Tribulation : il remplace alors la petite barre. */
+  private final CultivationPanel panel = new CultivationPanel();
 
   // Derniers états connus pour détecter un changement de Qi côté client.
   private float lastQi = -1.0F;
@@ -117,23 +118,33 @@ public class QiHudOverlay
       }
     }
 
-    boolean showBar = (lastChangeTimeMs != 0L && elapsedSinceChange <= CultivationSettings.HUD_DISPLAY_DURATION_MS)
-        || CTDClientState.isMeditating();
+    // Interpolation du Qi affiché (lerp plus doux pendant la méditation)
+    float lerpSpeed = CTDClientState.isMeditating()
+        ? CultivationSettings.MEDITATION_QI_LERP_SPEED
+        : CultivationSettings.HUD_QI_LERP_SPEED;
+    if (displayedQi < 0.0F) {
+      displayedQi = currentQi;
+    } else {
+      displayedQi = Mth.lerp(lerpSpeed, displayedQi, currentQi);
+    }
+
+    panel.render(guiGraphics, screenWidth, player, displayedQi);
+
+    boolean showBar = lastChangeTimeMs != 0L && elapsedSinceChange <= CultivationSettings.HUD_DISPLAY_DURATION_MS
+        && !CultivationPanel.estActif(player);
     if (showBar) {
-      // Fade-in / fade-out alpha (pleine opacité pendant la méditation)
+      // Fade-in / fade-out alpha
       float alpha = 1.0F;
-      if (!CTDClientState.isMeditating()) {
-        if (elapsedSinceChange < CultivationSettings.HUD_FADE_IN_DURATION_MS) {
-          alpha = (float) elapsedSinceChange / (float) CultivationSettings.HUD_FADE_IN_DURATION_MS;
-        } else {
-          long fadeOutStart = CultivationSettings.HUD_DISPLAY_DURATION_MS - CultivationSettings.HUD_FADE_DURATION_MS;
-          if (elapsedSinceChange > fadeOutStart) {
-            long fadeElapsed = elapsedSinceChange - fadeOutStart;
-            alpha = 1.0F - (float) fadeElapsed / (float) CultivationSettings.HUD_FADE_DURATION_MS;
-          }
+      if (elapsedSinceChange < CultivationSettings.HUD_FADE_IN_DURATION_MS) {
+        alpha = (float) elapsedSinceChange / (float) CultivationSettings.HUD_FADE_IN_DURATION_MS;
+      } else {
+        long fadeOutStart = CultivationSettings.HUD_DISPLAY_DURATION_MS - CultivationSettings.HUD_FADE_DURATION_MS;
+        if (elapsedSinceChange > fadeOutStart) {
+          long fadeElapsed = elapsedSinceChange - fadeOutStart;
+          alpha = 1.0F - (float) fadeElapsed / (float) CultivationSettings.HUD_FADE_DURATION_MS;
         }
-        alpha = Mth.clamp(alpha, 0.0F, 1.0F);
       }
+      alpha = Mth.clamp(alpha, 0.0F, 1.0F);
 
       // Scale de la barre pendant le fade (0.92 → 1.0)
       float barScale = 1.0F;
@@ -161,29 +172,16 @@ public class QiHudOverlay
 
       float totalBarScale = barScale * pulseScale;
 
-      // Interpolation du Qi affiché (lerp plus doux pendant la méditation)
-      float lerpSpeed = CTDClientState.isMeditating()
-          ? CultivationSettings.MEDITATION_QI_LERP_SPEED
-          : CultivationSettings.HUD_QI_LERP_SPEED;
-      if (displayedQi < 0.0F) {
-        displayedQi = currentQi;
-      } else {
-        displayedQi = Mth.lerp(lerpSpeed, displayedQi, currentQi);
-      }
       float progress = Mth.clamp(displayedQi / maxQi, 0.0f, 1.0f);
-      int filledWidth = (int) (progress * BAR_WIDTH);
 
       guiGraphics.pose().pushPose();
       guiGraphics.pose().translate(barCenterX, barCenterY, 0.0);
       guiGraphics.pose().scale(totalBarScale, totalBarScale, 1.0F);
       guiGraphics.pose().translate(-barCenterX, -barCenterY, 0.0);
 
-      guiGraphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-      guiGraphics.blit(QI_BAR_BACKGROUND, x, y, 0, 0, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
-      if (filledWidth > 0) {
-        guiGraphics.blit(QI_BAR_FILL, x, y, 0, 0, filledWidth, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
-      }
-      guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+      UiSkin.jauge(guiGraphics, x, y, BAR_WIDTH, BAR_HEIGHT, progress, alpha);
+      UiSkin.legende(guiGraphics, Component.translatable("hud.ctdmod.qi"),
+          Component.literal(CultivationPanel.abreger(currentQi) + " / " + CultivationPanel.abreger(maxQi)), x, y, BAR_WIDTH, UiTheme.TEXT, alpha);
 
       guiGraphics.pose().popPose();
 
