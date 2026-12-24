@@ -6,7 +6,7 @@ import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiSkin;
 
-/** A small sign (flame, frost...), dim until its condition holds. */
+/** A small sign (frost...), dim until its condition holds. */
 public class UiGlyph extends UiElement {
     private static final int DIM = 0x99000000;
 

@@ -12,6 +12,7 @@ import net.ctd.ctdmod.alchemy.RefiningGame.State;
 import net.ctd.ctdmod.alchemy.RefiningGame.Zone;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.client.alchemy.FusionCircle;
+import net.ctd.ctdmod.client.flame.FlameSign;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreen;
 import net.ctd.ctdmod.client.ui.UiContainer;
@@ -46,6 +47,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
     private static final int GAUGE_WIDTH = 150;
     private static final int GAUGE_HEIGHT = 14;
     private static final int GLYPH_SIDE = 12;
+    private static final int FLAME_HEIGHT = 20;
     /** Room for the hotbar and the messages above it. */
     private static final int MESSAGES_HEIGHT = 76;
     /** Room for the crosshair and the name of the ingredient under it. */
@@ -95,7 +97,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
     private UiElement heatPart() {
         UiTimingBar gauge = new UiTimingBar(GAUGE_WIDTH, GAUGE_HEIGHT, this::heatZones,
                 () -> lerp(previousState().temperature(), state().temperature())).needleSign(UiSkin.Motif.PILL).needleColor(this::needleColor);
-        UiFade danger = new UiFade(new UiProgressBar(GAUGE_WIDTH, 4, () -> state().danger()).color(UiTheme.DANGER_TEXT).tip(UiSkin.Motif.FLAME),
+        UiFade danger = new UiFade(new UiProgressBar(GAUGE_WIDTH, 4, () -> state().danger()).color(UiTheme.DANGER_TEXT).tip(FlameSign.tip()),
                 () -> state().danger() > 0);
         UiKeyCap key = new UiKeyCap(MiniGameKeys::primaryKeyName, () -> state().zone() == Zone.COLD, () -> isHeld(MiniGameInput.PRIMARY))
                 .heldColor(() -> state().zone() == Zone.HOT ? UiTheme.DANGER_TEXT : UiTheme.PROGRESS);
@@ -103,7 +105,7 @@ public class RefiningScreen extends MiniGameScreen<State> {
                 UiContainer.row(5,
                         new UiGlyph(UiSkin.Motif.FROST, GLYPH_SIDE, UiTheme.COLD_TEXT, () -> state().zone() == Zone.COLD),
                         gauge,
-                        new UiGlyph(UiSkin.Motif.FLAME, GLYPH_SIDE, UiTheme.DANGER_TEXT, () -> state().zone() == Zone.HOT)).align(Align.CENTER),
+                        new FlameSign(GLYPH_SIDE, FLAME_HEIGHT, () -> state().zone() == Zone.HOT)).align(Align.CENTER),
                 danger, key).align(Align.CENTER);
     }
 

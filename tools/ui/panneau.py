@@ -69,8 +69,6 @@ TEXTURES = {
                  '<path d="M1.6 5.4H3V7.6H1.6ZM13 5.4H14.4V7.6H13Z"/><g transform="rotate(-14 8 4)"><path d="M4 5.2C4.6 3 6.4 2.4 8 2.4S11.4 3 12 5.2Z"/><circle cx="8" cy="1.5" r="1"/></g></g>'),
     "frost": (16, 16, '<g stroke="#FFF" stroke-width="1" stroke-linecap="round" fill="none">' + "".join(
         f'<path d="M8 8V1.4M6.2 2.6L8 4.4L9.8 2.6" transform="rotate({60 * i} 8 8)"/>' for i in range(6)) + '</g>'),
-    "flame": (16, 16, '<mask id="m"><rect width="16" height="16" fill="#FFF"/><path d="M8.2 9C8.6 10.4 10 11 10 12.6A2 2 0 0 1 6 12.6C6 11.2 7.6 10.6 8.2 9Z" fill="#000" fill-opacity=".6"/></mask>'
-              '<path d="M8.4 .6C9 4 13 6 13 10.2A5 5 0 0 1 3 10.2C3 8 4.4 6.8 4.7 4.8C5.8 5.4 6.4 6.2 6.5 7.3C8 5.6 8.8 3.2 8.4 .6Z" fill="#FFF" mask="url(#m)"/>'),
     # Bouche d'un chaudron vue de dessus, avec ses deux anses.
     "pot": (24, 24, '<path d="M2.6 8.6H1.5A.9 .9 0 0 0 .6 9.5V14.5A.9 .9 0 0 0 1.5 15.4H2.6M21.4 8.6H22.5A.9 .9 0 0 1 23.4 9.5V14.5A.9 .9 0 0 1 22.5 15.4H21.4" fill="none" stroke="#FFF" stroke-width="1"/>'
             '<circle cx="12" cy="12" r="9.8" fill="#150B06" fill-opacity=".6" stroke="#FFF" stroke-width="1.3"/><circle cx="12" cy="12" r="8.3" fill="none" stroke="#FFF" stroke-width=".4" stroke-opacity=".6"/>'),

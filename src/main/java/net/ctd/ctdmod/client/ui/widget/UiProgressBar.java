@@ -11,7 +11,7 @@ public class UiProgressBar extends UiElement {
     private static final int THICKNESS = 2;
 
     private int color = UiTheme.PROGRESS;
-    private UiSkin.Motif tip = UiSkin.Motif.STAR;
+    private UiSkin.Pointe tip = UiSkin.Motif.STAR;
 
     public UiProgressBar(int width, int height, FloatSupplier value) {
         this.value = value;
@@ -23,8 +23,8 @@ public class UiProgressBar extends UiElement {
         return this;
     }
 
-    /** Sign at the end of the filled part. */
-    public UiProgressBar tip(UiSkin.Motif tip) {
+    /** What shines at the end of the filled part. */
+    public UiProgressBar tip(UiSkin.Pointe tip) {
         this.tip = tip;
         return this;
     }

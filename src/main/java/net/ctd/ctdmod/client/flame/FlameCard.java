@@ -41,7 +41,7 @@ final class FlameCard {
                 card.add(UiLabel.of(line.copy().setStyle(Style.EMPTY)).wrap(WRAP_WIDTH).centered().color(UiTheme.TEXT)));
         card.add(UiContainer.row(8,
                 UiLabel.of(Component.translatable("inner_world.ctdmod.power")).color(UiTheme.TEXT_HINT),
-                new UiProgressBar(POWER_WIDTH, 8, () -> power).color(color).tip(UiSkin.Motif.FLAME)).align(Align.CENTER));
+                new UiProgressBar(POWER_WIDTH, 8, () -> power).color(color).tip(FlameSign.tip(flame.value()))).align(Align.CENTER));
         card.add(active
                 ? UiLabel.of(Component.translatable("inner_world.ctdmod.active")).color(UiTheme.TEXT_TITLE)
                 : UiContainer.row(6, new UiKeyCap(() -> Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage(), () -> true, () -> false),

@@ -35,8 +35,8 @@ public final class UiSkin {
     /** Largeur du fondu à l'écran. */
     private static final int FONDU = 30;
 
-    /** Côté de l'étoile à la pointe d'une jauge. */
-    private static final int ETOILE = 14;
+    /** Côté du signe à la pointe d'une jauge. */
+    private static final int POINTE = 14;
     /** Une étoile du fond pour tant de pixels. */
     private static final int CIEL_PAR_ETOILE = 700;
     private static final int BRAISES = 12;
@@ -52,11 +52,22 @@ public final class UiSkin {
         }
     }
 
+    /** Ce qui brille au bout d'une jauge. */
+    @FunctionalInterface
+    public interface Pointe {
+        void dessiner(GuiGraphics graphics, float x, float y, int couleur);
+    }
+
     /** Signes blancs, teintés au dessin. */
-    public enum Motif {
-        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, FLAME, POT;
+    public enum Motif implements Pointe {
+        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT;
 
         private final ResourceLocation texture = texture(name().toLowerCase(Locale.ROOT));
+
+        @Override
+        public void dessiner(GuiGraphics graphics, float x, float y, int couleur) {
+            motif(graphics, this, x, y, POINTE, POINTE, couleur);
+        }
     }
 
     /**
@@ -101,6 +112,11 @@ public final class UiSkin {
     /** Met un texte dans la police courante de l'habillage. */
     public static MutableComponent texte(Component texte) {
         return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_TEXTE)));
+    }
+
+    /** Opacité du fondu en cours, pour ce qui se dessine sans passer par ici. */
+    public static float opacite() {
+        return opacite;
     }
 
     /** Dessine des éléments avec une opacité commune, pour un fondu ; peut s'imbriquer. */
@@ -221,12 +237,12 @@ public final class UiSkin {
     }
 
     /** Comme {@link #jauge}, d'une autre couleur, avec un autre signe à sa pointe. */
-    public static void trait(GuiGraphics graphics, Motif pointe, int x, int y, int largeur, int hauteur, float progression, int couleur) {
+    public static void trait(GuiGraphics graphics, Pointe pointe, int x, int y, int largeur, int hauteur, float progression, int couleur) {
         int longueur = Math.round(largeur * Mth.clamp(progression, 0, 1));
         etirer(graphics, JAUGE_RAIL, x, y, largeur, hauteur, 1);
         if (longueur > 0) {
             etirer(graphics, TRAIT, x, y, longueur, hauteur, couleur);
-            motif(graphics, pointe, x + longueur, y + hauteur / 2F, ETOILE, ETOILE, couleur);
+            pointe.dessiner(graphics, x + longueur, y + hauteur / 2F, couleur);
         }
     }
 
@@ -266,7 +282,7 @@ public final class UiSkin {
         if (longueur > 0) {
             etirer(graphics, JAUGE_QI, x, y, longueur, hauteur, alpha);
             float eclat = .8F + .2F * onde(3200, 0);
-            motif(graphics, Motif.STAR, x + longueur, y + hauteur / 2F, ETOILE, ETOILE, (int) (255 * Mth.clamp(alpha * eclat, 0, 1)) << 24 | 0xFFF0C4);
+            motif(graphics, Motif.STAR, x + longueur, y + hauteur / 2F, POINTE, POINTE, (int) (255 * Mth.clamp(alpha * eclat, 0, 1)) << 24 | 0xFFF0C4);
         }
     }
 
