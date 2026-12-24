@@ -12,7 +12,7 @@ import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.QiOnKillEffect;
 import net.ctd.ctdmod.formation.rune.effect.StrikeOnHitEffect;
 import net.ctd.ctdmod.formation.rune.effect.VanishEffect;
-import net.ctd.ctdmod.meditation.MeditationQiGainEvent;
+import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,8 +54,8 @@ public final class BloodSacrificeHandler {
 
     /** Next to the Serene Heart, after the formations without a limit. */
     @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onMeditationQiGain(MeditationQiGainEvent event) {
-        BloodSacrificeEffect.of(event.getEntity()).ifPresent(formation -> {
+    public static void onMeditationQiGain(MeditationGainEvent event) {
+        BloodSacrificeEffect.of(event.getPlayer()).ifPresent(formation -> {
             BloodSacrificeEffect effect = (BloodSacrificeEffect) formation.formation().effect();
             event.multiply(1 + effect.qiBonusOf(formation), effect.maxQiMultiplier());
         });

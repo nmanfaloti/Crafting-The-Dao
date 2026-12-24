@@ -1,0 +1,11 @@
+{
+  "item": "ctdmod:qi_recovery_pill",
+  "color": 5220607,
+  "toxicity_factor": 0.8,
+  "effects": [
+    {
+      "type": "ctdmod:restore_qi",
+      "share": 0.2
+    }
+  ]
+}

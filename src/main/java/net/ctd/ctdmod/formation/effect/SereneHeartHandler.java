@@ -7,7 +7,7 @@ import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.FormationRunner;
-import net.ctd.ctdmod.meditation.MeditationQiGainEvent;
+import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.mixin.MobEffectInstanceAccessor;
 import net.minecraft.core.registries.Registries;
@@ -47,7 +47,7 @@ public final class SereneHeartHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        boolean isMeditating = MeditationServerHandler.isMeditating(player);
+        boolean isMeditating = MeditationServerHandler.estEnMeditation(player);
         if (!isMeditating && !player.hasData(CTDAttachments.SERENITY)) {
             return;
         }
@@ -89,8 +89,8 @@ public final class SereneHeartHandler {
 
     /** After the other formations, to keep all of them under the limit. */
     @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onMeditationQiGain(MeditationQiGainEvent event) {
-        Player player = event.getEntity();
+    public static void onMeditationQiGain(MeditationGainEvent event) {
+        Player player = event.getPlayer();
         if (!player.hasData(CTDAttachments.SERENITY)) {
             return;
         }
@@ -111,7 +111,7 @@ public final class SereneHeartHandler {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && MeditationServerHandler.isMeditating(player)
+        if (event.getEntity() instanceof ServerPlayer player && MeditationServerHandler.estEnMeditation(player)
                 && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             formationAt(player).ifPresent(formation -> event.setAmount(
                     event.getAmount() * SereneHeartEffect.damageFactor(formation)));

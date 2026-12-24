@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glowstone_dust"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctdmod:breakthrough_pill_1",
+    "count": 1
+  },
+  "rank": 1
+}

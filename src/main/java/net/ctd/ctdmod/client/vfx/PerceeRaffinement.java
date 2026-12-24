@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -54,7 +55,7 @@ final class PerceeRaffinement extends Percee {
     private static final int HORIZON = 0x1E1612;
     private static final int ZENITH = 0x0C0A0C;
 
-    private static final float DUREE = 14.9F;
+    private static final float DUREE = Transition.duree(11);
     private static final float FIN = DUREE - AURA;
     private static final float CERCLES = .55F;
     private static final float ECART_CERCLES = .42F;

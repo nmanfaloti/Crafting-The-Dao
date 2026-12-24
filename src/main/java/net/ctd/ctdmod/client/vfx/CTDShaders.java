@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.vfx;
 
+import net.ctd.ctdmod.client.mesh.MeshBuffer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import net.ctd.ctdmod.CTDMod;
@@ -16,6 +17,10 @@ public final class CTDShaders {
 
     private static ShaderInstance nuee;
     private static ShaderInstance effet;
+    private static ShaderInstance aura;
+    private static ShaderInstance innerWorld;
+    private static ShaderInstance fissure;
+    private static ShaderInstance mesh;
 
     private CTDShaders() {
     }
@@ -26,6 +31,29 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "nuee"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> nuee = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "effet"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> effet = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "aura"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> aura = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "inner_world"), DefaultVertexFormat.POSITION), s -> innerWorld = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "fissure"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), s -> fissure = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "mesh"), MeshBuffer.FORMAT), s -> mesh = s);
+    }
+
+    /** Le monde intérieur (voir {@link net.ctd.ctdmod.client.flame.InnerWorld}). */
+    public static ShaderInstance innerWorld() {
+        return innerWorld;
+    }
+
+    /** Le sol fendu en profondeur (voir {@link Fissure}). */
+    static ShaderInstance fissure() {
+        return fissure;
+    }
+
+    /** Les grands modèles gardés par la carte graphique (voir {@link net.ctd.ctdmod.client.mesh.Meshes#renderKept}). */
+    public static ShaderInstance mesh() {
+        return mesh;
     }
 
     static ShaderInstance nuee() {
@@ -35,5 +63,10 @@ public final class CTDShaders {
     /** Texture et couleur, avec des fondus qui vont jusqu'à zéro (le shader de Minecraft coupe sous 10 % d'opacité). */
     static ShaderInstance effet() {
         return effet;
+    }
+
+    /** Auras des pilules, fioles et chaudrons (voir {@link Aura}). */
+    static ShaderInstance aura() {
+        return aura;
     }
 }

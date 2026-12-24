@@ -10,7 +10,6 @@ import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.network.FinTribulationPayload;
-import net.ctd.ctdmod.network.PerceePayload;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -77,6 +76,7 @@ public final class EpreuveTribulation {
     /** Interrompt l'épreuve sans réussite ni échec, et arrête l'effet visuel. */
     public static void annuler(ServerPlayer player) {
         player.removeData(CTDAttachments.TRIBULATION);
+        TribulationBlessing.consume(player);
         if (EN_COURS.remove(player.getUUID()) != null) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new FinTribulationPayload(player.getId()));
         }
@@ -87,10 +87,14 @@ public final class EpreuveTribulation {
         return DEGATS_BASE + DEGATS_PAR_ROYAUME * Math.max(0, royaume - 2);
     }
 
-    /** Tout nouveau royaume se mérite : la Tribulation céleste se déclenche. */
+    /** La Tribulation céleste garde l'entrée d'un seul royaume ; les autres n'ont que leur transition. */
     @SubscribeEvent
     public static void onRoyaumeAtteint(CultivationEvent.RoyaumeAtteint event) {
-        commencer(event.getJoueur(), event.getRoyaume());
+        if (event.getRoyaume() == CultivationSettings.TIER_TRIBULATION) {
+            commencer(event.getJoueur(), event.getRoyaume());
+        } else {
+            Transition.jouer(event.getJoueur(), event.getRoyaume(), 0);
+        }
     }
 
     @SubscribeEvent
@@ -116,8 +120,9 @@ public final class EpreuveTribulation {
             frapper(player, total * PART_CHATIMENT);
             // Une mort a déjà mis fin à l'épreuve dans onDeath.
             if (EN_COURS.remove(player.getUUID()) != null) {
-                transition(player, player.getData(CTDAttachments.TRIBULATION));
+                Transition.jouer(player, player.getData(CTDAttachments.TRIBULATION), Tribulation.DUREE_TICKS - tick);
                 player.removeData(CTDAttachments.TRIBULATION);
+                TribulationBlessing.consume(player);
                 player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.success"), false);
             }
         } else {
@@ -129,14 +134,12 @@ public final class EpreuveTribulation {
         }
     }
 
-    /** Joue la transition vers un royaume chez le joueur et ceux qui le voient, une fois la Tribulation terminée. */
-    public static void transition(ServerPlayer player, int royaume) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-            new PerceePayload(player.getId(), royaume, player.getRandom().nextLong()));
-    }
-
+    /** Les bénédictions des pilules (Protection Céleste, Percée) réduisent ou annulent le coup. */
     private static void frapper(ServerPlayer player, float degats) {
-        player.hurt(player.damageSources().source(DEGATS), degats);
+        float subis = TribulationBlessing.strike(player, degats);
+        if (subis > 0) {
+            player.hurt(player.damageSources().source(DEGATS), subis);
+        }
     }
 
     /** En dernier, pour ne pas punir une mort annulée par un autre mod. */

@@ -1,0 +1,37 @@
+{
+  "mesh": "ctdmod:item/jade_vial",
+  "layers": [
+    {
+      "effect": "flame",
+      "size": 0.26,
+      "y": 0.58,
+      "front": 0.0,
+      "color": "#8CFF2E",
+      "strength": 1.0
+    },
+    {
+      "effect": "glow",
+      "size": 0.4,
+      "y": 0.38,
+      "front": -0.06,
+      "strength": 0.6
+    },
+    {
+      "effect": "mist",
+      "size": 0.34,
+      "y": 0.42,
+      "front": 0.1,
+      "color": "#7DD84A",
+      "strength": 0.5,
+      "min_grade": 2
+    },
+    {
+      "effect": "sparks",
+      "size": 0.42,
+      "y": 0.4,
+      "front": 0.2,
+      "strength": 0.9,
+      "min_grade": 3
+    }
+  ]
+}

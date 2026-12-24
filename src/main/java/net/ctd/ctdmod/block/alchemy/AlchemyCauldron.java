@@ -6,7 +6,13 @@ import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
+import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.multiblock.ModelShapes;
+import net.ctd.ctdmod.multiblock.MultiblockBuilds;
+import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,17 +35,39 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+/**
+ * An alchemy cauldron core (clay, bronze, jade, dragon): its {@link CauldronTier} comes from data.
+ * When it is the controller of a formed structure, it turns invisible and its renderer draws the
+ * whole structure.
+ */
 public class AlchemyCauldron extends BaseEntityBlock {
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
     public static final MapCodec<AlchemyCauldron> CODEC = simpleCodec(AlchemyCauldron::new);
+    /** The cauldron's structure is formed: the renderer draws the structure's model instead. */
+    public static final BooleanProperty FORMED = MultiblockPartBlock.FORMED;
 
     public AlchemyCauldron(BlockBehaviour.Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FORMED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FORMED);
+    }
+
+    /** Formed, the shape comes from the structure, so it must not be cached per block state. */
+    @Override
+    public boolean hasDynamicShape() {
+        return true;
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        if (state.getValue(FORMED) && level.getBlockEntity(pos) instanceof AlchemyCauldronEntity cauldron) {
+            return cauldron.formedShape(BlockPos.ZERO);
+        }
+        return ModelShapes.of(this, SHAPE);
     }
 
     @Override
@@ -51,7 +79,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return state.getValue(FORMED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
     }
 
     @Nullable
@@ -65,6 +93,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
         // Drop the contents unless the block is only changing state
         if (state.getBlock() != newState.getBlock()) {
             if (level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity) {
+                blockEntity.disassemble();
                 blockEntity.dropContents();
                 level.updateNeighbourForOutputSignal(pos, this);
             }
@@ -74,7 +103,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     // INTERACTION (the server is authoritative; the client only swings the arm)
 
-    /** Right-click with an item: put the held stack in. */
+    /** Right-click with an item: put the held stack in (nothing goes in while refining). */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
@@ -84,15 +113,21 @@ public class AlchemyCauldron extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof AlchemyCauldronEntity blockEntity)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide()) {
-            blockEntity.addObject(stack, player);
+        if (player instanceof ServerPlayer serverPlayer) {
+            if (blockEntity.isFusing()) {
+                blockEntity.useDuringFusion(serverPlayer);
+            } else {
+                blockEntity.addObject(stack, player);
+            }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
     /**
      * Right-click with an empty hand: start refining when the inputs match a recipe (or join the
-     * refining in progress), otherwise take the output or the last input. Sneaking always takes.
+     * refining in progress), otherwise take the output or the last input. Sneaking takes, except on
+     * an unfinished structure, where it builds the missing parts from the player's inventory, and on an
+     * empty cauldron, where it opens or closes the lid.
      */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
@@ -101,9 +136,13 @@ public class AlchemyCauldron extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
+            if (blockEntity.isFusing()) {
+                blockEntity.useDuringFusion(serverPlayer);
+            } else if (player.isShiftKeyDown() && !blockEntity.isAssembled()) {
+                MultiblockBuilds.toggle(serverPlayer, pos);
+            } else if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
                 blockEntity.tryRefine(serverPlayer);
-            } else {
+            } else if (!player.isShiftKeyDown() || !blockEntity.toggleLid()) {
                 blockEntity.takeOutputOrLastInput(player); // The inputs stay locked while refining
             }
         }

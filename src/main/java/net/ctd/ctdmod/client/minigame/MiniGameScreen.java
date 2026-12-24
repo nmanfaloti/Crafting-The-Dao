@@ -6,11 +6,14 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.client.ui.CTDScreen;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.minigame.MiniGameEndReason;
 import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.network.MiniGameInputPayload;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -27,18 +30,26 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * {@code RELEASE} inputs on their channel; {@link #isHeld} tells which channels are held;</li>
  * <li>gives clicks to the UI elements (buttons...) first, then to the mouse-bound keys;</li>
  * <li>leaves the game when the player closes the screen (Escape), and closes itself when the
- * server ends the game.</li>
+ * server ends the game;</li>
+ * <li>steps aside while the game is played in the world ({@link #isPlayedInWorld}): the player moves and uses items,
+ * and the same elements stay drawn over the game.</li>
  * </ul>
  *
  * @param <S> the state record of the game
  */
 public abstract class MiniGameScreen<S> extends CTDScreen {
+    private static final float FADE_IN_MS = 700f;
+
     private final int sessionId;
     private final Set<KeyMapping> pressed = new HashSet<>();
     private S previous;
     private S current;
     private long lastStateMillis;
     private boolean ended;
+    /** Closed for a while, not for good: see {@link #isPlayedInWorld}. */
+    private boolean steppedAside;
+    /** First frame drawn, for the fade in; 0 before it. */
+    private long shownMillis;
 
     protected MiniGameScreen(Component title, int sessionId, S initialState) {
         super(title);
@@ -67,6 +78,46 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
         if (minecraft != null && minecraft.screen == this) {
             minecraft.setScreen(null);
         }
+    }
+
+    /**
+     * Whether, in the current state, the game is played in the world rather than on the screen (adding ingredients by
+     * hand, hitting a block...). Meanwhile the elements are still drawn, but get neither mouse nor keys
+     * (see {@link #onWorldClick} for clicks in the world).
+     */
+    protected boolean isPlayedInWorld() {
+        return false;
+    }
+
+    /**
+     * The player attacks or uses something while the game is played in the world.
+     *
+     * @return whether the click was for the game, and must do nothing else
+     */
+    protected boolean onWorldClick() {
+        return false;
+    }
+
+    /** Opens or steps aside as the state asks. */
+    void updatePresence(Minecraft minecraft) {
+        if (isPlayedInWorld()) {
+            if (minecraft.screen == this) {
+                steppedAside = true;
+                pressed.clear();
+                minecraft.setScreen(null);
+            }
+        } else if (minecraft.screen != this) {
+            steppedAside = false;
+            minecraft.setScreen(this);
+        }
+    }
+
+    /** Draws the elements over the game while it is played in the world. */
+    void renderInWorld(Minecraft minecraft, GuiGraphics graphics, float partialTick) {
+        if (width != graphics.guiWidth() || height != graphics.guiHeight()) {
+            init(minecraft, graphics.guiWidth(), graphics.guiHeight());
+        }
+        render(graphics, -1, -1, partialTick);
     }
 
     protected S state() {
@@ -141,6 +192,16 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
 
     // SCREEN
 
+    /** The whole game appears smoothly. */
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (shownMillis == 0) {
+            shownMillis = Util.getMillis();
+        }
+        UiSkin.avecOpacite(graphics, (Util.getMillis() - shownMillis) / FADE_IN_MS,
+                () -> super.render(graphics, mouseX, mouseY, partialTick));
+    }
+
     /** Mini-games are played in the world: keep it sharp behind the screen. */
     @Override
     protected boolean blurBackground() {
@@ -157,9 +218,12 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
     @Override
     public void removed() {
         super.removed();
-        ClientMiniGames.markClosed(sessionId);
         // A button still held from the game must not break or use the block behind
         MiniGameInputGuard.activate();
+        if (steppedAside) {
+            return;
+        }
+        ClientMiniGames.markClosed(sessionId);
         if (!ended) {
             sendInput(MiniGameInput.abort());
         }

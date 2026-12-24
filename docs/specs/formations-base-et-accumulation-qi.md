@@ -117,7 +117,7 @@ La première formation, l'Accumulation de Qi, augmente le Qi gagné en méditant
 
 - Enregistrements : `CTDMod`, `CTDBlocks`, `CTDItems`, `CTDBlockEntities`, `CTDRegistries`, `CTDDataComponents`,
   `CTDAttachments`.
-- `MeditationServerHandler` envoie `MeditationQiGainEvent` avant de donner le Qi. La méditation ne connaît pas les
+- `MeditationServerHandler` envoie `MeditationGainEvent` avant de donner le Qi. La méditation ne connaît pas les
   formations.
 
 ### Données
@@ -131,7 +131,7 @@ La première formation, l'Accumulation de Qi, augmente le Qi gagné en méditant
 - **Variante d'une formation** : un fichier JSON.
 - **Nouvelle formation** : une classe d'effet, son enregistrement et un JSON.
 - **Autre pierre ou autre durée** : une ligne dans `formation_fuel.json`.
-- **Veines, biomes purs, pilules** : ils peuvent utiliser `MeditationQiGainEvent`.
+- **Veines, biomes purs, pilules** : ils peuvent utiliser `MeditationGainEvent`.
 
 ## 5. Hors périmètre
 

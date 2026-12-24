@@ -109,8 +109,56 @@ public final class CTDAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<SightLimits>> SIGHT_LIMITS =
         DR.register("sight_limits", () -> AttachmentType.builder(SightLimits::new).build());
 
+    /**
+     * Tick de jeu auquel l'âme naissante aura fini de se reposer ; absent quand elle est prête.
+     * <p>
+     * Gardé à la mort : mourir ne doit pas la recharger.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> REPOS_AME =
+        DR.register("repos_ame", () ->
+            AttachmentType.builder(() -> 0L)
+                .serialize(Codec.LONG)
+                .copyOnDeath()
+                .build()
+        );
+
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.
     }
-}
 
+    /** Pill toxicity (0-100) and Qi deviation; kept on death, so that dying is no cure. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.toxicity.Toxicity>> TOXICITY =
+        DR.register("toxicity", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.toxicity.Toxicity.NONE)
+                .serialize(net.ctd.ctdmod.toxicity.Toxicity.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Alchemist level and known alchemy recipes; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.alchemy.alchemist.Alchemist>> ALCHEMIST =
+        DR.register("alchemist", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.alchemist.Alchemist.BEGINNER)
+                .serialize(net.ctd.ctdmod.alchemy.alchemist.Alchemist.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Tamed flames and the active one; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.alchemy.flame.PlayerFlames>> FLAMES =
+        DR.register("flames", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.flame.PlayerFlames.BEGINNER)
+                .serialize(net.ctd.ctdmod.alchemy.flame.PlayerFlames.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =
+        DR.register("tribulation_blessing", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.tribulation.TribulationBlessing.NONE)
+                .serialize(net.ctd.ctdmod.tribulation.TribulationBlessing.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+}

@@ -7,6 +7,7 @@
     "MapItemMixin", "MobEffectInstanceAccessor", "PlantLightMixin", "PlayerChunkSenderAccessor",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
     "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],
-  "client": ["EntityMixin", "LivingEntityRendererMixin", "MinecraftMixin", "PlayerModelMixin"],
+  "client": ["EntityMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
+    "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

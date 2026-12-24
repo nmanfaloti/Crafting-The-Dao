@@ -42,7 +42,7 @@ public record CalmTogetherEffect(float share, int friends) implements RuneEffect
             return 0;
         }
         long others = player.level().players().stream().filter(other -> other != player
-                && MeditationServerHandler.isMeditating(other) && formation.shape().contains(other.position())
+                && MeditationServerHandler.estEnMeditation(other) && formation.shape().contains(other.position())
                 && FormationFriends.isFriend(formation, other)).count();
         return (float) effects.stream().mapToDouble(applied -> applied.effect().share() * applied.strength()
                 * Math.min(others, applied.effect().friends())).sum();

@@ -9,7 +9,7 @@ import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationHealing;
 import net.ctd.ctdmod.formation.FormationManager;
-import net.ctd.ctdmod.meditation.MeditationQiGainEvent;
+import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
@@ -59,8 +59,8 @@ public record HealEffect(float health, int seconds, boolean meditating) implemen
     }
 
     @SubscribeEvent
-    public static void onMeditationQiGain(MeditationQiGainEvent event) {
-        Player player = event.getEntity();
+    public static void onMeditationQiGain(MeditationGainEvent event) {
+        Player player = event.getPlayer();
         FormationManager.strongestAt(player.level(), player.position(), formation -> perSecond(formation, true))
                 .ifPresent(formation -> FormationHealing.heal(player, perSecond(formation, true)
                         * CultivationSettings.MEDITATION_INTERVAL_TICKS / TICKS_PER_SECOND));

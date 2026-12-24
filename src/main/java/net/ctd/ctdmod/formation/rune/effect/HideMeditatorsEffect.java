@@ -36,13 +36,13 @@ public record HideMeditatorsEffect() implements RuneEffect {
     }
 
     private static boolean hides(ActiveFormation formation, Player player) {
-        return MeditationServerHandler.isMeditating(player) && formation.shape().contains(player.position());
+        return MeditationServerHandler.estEnMeditation(player) && formation.shape().contains(player.position());
     }
 
     @SubscribeEvent
     public static void onTarget(LivingChangeTargetEvent event) {
         if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player
-                && MeditationServerHandler.isMeditating(player)
+                && MeditationServerHandler.estEnMeditation(player)
                 && FormationManager.at(player.level(), player.position()).stream().anyMatch(formation ->
                         formation.runes().effects(HideMeditatorsEffect.class).findAny().isPresent())) {
             event.setCanceled(true);

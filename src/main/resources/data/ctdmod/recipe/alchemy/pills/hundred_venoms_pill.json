@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:spider_eye"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:poisonous_potato"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:spider_eye"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctdmod:hundred_venoms_pill",
+    "count": 1
+  },
+  "rank": 2
+}

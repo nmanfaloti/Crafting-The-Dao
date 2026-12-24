@@ -1,18 +1,21 @@
 package net.ctd.ctdmod.core.definition;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.blockentity.formation.ElementalRuneEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationCenterRuneEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationCoreEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationFlagEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationRuneEntity;
+import net.ctd.ctdmod.multiblock.MultiblockPartEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -32,12 +36,27 @@ public class CTDBlockEntities {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CTDMod.MODID);
 
 
+    /** Every alchemy cauldron core (clay, bronze, jade, dragon) shares this block entity. */
     public static final DeferredBlockEntityType<AlchemyCauldronEntity> ALCHEMY_CAULDRON =
         create(
             "alchemy_cauldron",
             AlchemyCauldronEntity.class,
-            CTDBlocks.ALCHEMY_CAULDRON
-        ); 
+            CTDBlocks.ALCHEMY_CAULDRON,
+            CTDBlocks.BRONZE_CAULDRON,
+            CTDBlocks.JADE_CAULDRON,
+            CTDBlocks.DRAGON_CAULDRON
+        );
+
+    public static final DeferredBlockEntityType<FlameHearthEntity> FLAME_HEARTH =
+        create("flame_hearth", FlameHearthEntity.class, CTDBlocks.FLAME_HEARTH);
+
+    /** Every multiblock part shares this block entity. */
+    public static final DeferredBlockEntityType<MultiblockPartEntity> MULTIBLOCK_PART =
+        create(
+            "multiblock_part",
+            MultiblockPartEntity.class,
+            CTDBlocks.MULTIBLOCK_PARTS.toArray(BlockDefinition[]::new)
+        );
 
     public static final DeferredBlockEntityType<FormationCoreEntity> FORMATION_CORE =
         create(
@@ -76,21 +95,33 @@ public class CTDBlockEntities {
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
+        // The filler has no item, so it is not among the multiblock parts above
+        eventBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) ->
+                event.modify(MULTIBLOCK_PART.get(), CTDBlocks.MULTIBLOCK_FILLER.get()));
     }
 
     private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
             String englishName,
             Class<T> entityClass,
-            BlockDefinition<?> blockDefinition
+            BlockDefinition<?>... blockDefinitions
         ){
-            return create(englishName, entityClass, blockDefinition::block);
+            return create(englishName, entityClass,
+                    () -> Arrays.stream(blockDefinitions).map(BlockDefinition::block).toArray(Block[]::new));
         }
 
     /** For a block without an item, which has no {@link BlockDefinition}. */
     private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
             String englishName,
             Class<T> entityClass,
-            Supplier<? extends Block> block
+            DeferredBlock<?> block
+        ){
+            return create(englishName, entityClass, () -> new Block[] { block.get() });
+        }
+
+    private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
+            String englishName,
+            Class<T> entityClass,
+            Supplier<Block[]> blocks
         ){
             var deferredHolder = DR.register(englishName, () -> {
                 AtomicReference<BlockEntityType<T>> typeHolder = new AtomicReference<>();
@@ -102,7 +133,7 @@ public class CTDBlockEntities {
                         throw new RuntimeException("Failed to create block entity instance for " + englishName, e);
                     }
                 };
-                var type = BlockEntityType.Builder.of(supplier, block.get()).build(null);
+                var type = BlockEntityType.Builder.of(supplier, blocks.get()).build(null);
                 typeHolder.set(type);
 
                 return type;

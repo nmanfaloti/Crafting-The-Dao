@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,8 @@ public class UiLabel extends UiElement {
     private IntSupplier color = () -> UiTheme.TEXT;
     private int wrapWidth = -1;
     private boolean centered;
-    private boolean shadow = true;
+    private boolean shadow;
+    private boolean title;
     private List<FormattedCharSequence> lines = List.of();
 
     public UiLabel(Supplier<Component> text) {
@@ -56,14 +58,21 @@ public class UiLabel extends UiElement {
         return this;
     }
 
-    public UiLabel noShadow() {
-        this.shadow = false;
+    /** Uses the font of the titles. */
+    public UiLabel title() {
+        this.title = true;
+        return this;
+    }
+
+    /** Adds the vanilla shadow, for a text without a panel behind it. */
+    public UiLabel shadow() {
+        this.shadow = true;
         return this;
     }
 
     @Override
     public void measure(Font font) {
-        Component current = text.get();
+        Component current = title ? UiSkin.titre(text.get()) : UiSkin.texte(text.get());
         if (wrapWidth > 0) {
             lines = font.split(current, wrapWidth);
             width = wrapWidth;

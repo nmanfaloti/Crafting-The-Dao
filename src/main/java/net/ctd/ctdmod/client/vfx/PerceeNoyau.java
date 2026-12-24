@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -50,7 +51,7 @@ final class PerceeNoyau extends Percee {
     private static final int ROCHE_SOMBRE = 0x3A3630;
     private static final int ROCHE_CLAIRE = 0xA8A296;
 
-    private static final float DUREE = 12.8F;
+    private static final float DUREE = Transition.duree(5);
     private static final float NAISSANCE = .35F;
     private static final float FORMATION = 2.4F;
     private static final float MANDALA = 3.7F;

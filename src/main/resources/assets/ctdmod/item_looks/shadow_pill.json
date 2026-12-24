@@ -1,0 +1,52 @@
+{
+  "layers": [
+    {
+      "effect": "mist",
+      "size": 0.5,
+      "front": -0.08,
+      "color": "#3A1470",
+      "strength": 0.9
+    },
+    {
+      "effect": "glow",
+      "size": 0.44,
+      "front": -0.05,
+      "color": "#7A35FF",
+      "strength": 1.0
+    },
+    {
+      "effect": "swirl",
+      "size": 0.46,
+      "front": -0.04,
+      "strength": 0.8,
+      "min_grade": 2
+    },
+    {
+      "effect": "rays",
+      "size": 0.52,
+      "front": -0.06,
+      "strength": 0.8,
+      "min_grade": 4
+    },
+    {
+      "effect": "cosmos",
+      "size": 0.225,
+      "color": "#8A4BFF"
+    },
+    {
+      "effect": "threads",
+      "size": 0.42,
+      "front": 0.23,
+      "color": "#B070FF",
+      "strength": 0.7,
+      "min_grade": 3
+    },
+    {
+      "effect": "sparks",
+      "size": 0.44,
+      "front": 0.24,
+      "color": "#C9A0FF",
+      "strength": 1.0
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:alchemy",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:ink_sac"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:fermented_spider_eye"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:ink_sac"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctdmod:shadow_pill",
+    "count": 1
+  },
+  "rank": 1
+}

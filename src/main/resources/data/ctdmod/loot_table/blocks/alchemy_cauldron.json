@@ -5,10 +5,15 @@
       "rolls": 1,
       "bonus_rolls": 0,
       "entries": [
-        { "type": "minecraft:item", "name": "ctdmod:alchemy_cauldron" }
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:alchemy_cauldron"
+        }
       ],
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        {
+          "condition": "minecraft:survives_explosion"
+        }
       ]
     }
   ],

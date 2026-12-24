@@ -1,14 +1,24 @@
 package net.ctd.ctdmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.ClientConfig;
+import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.formation.StorageScreen;
+import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
+import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreens;
 import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
+import net.ctd.ctdmod.client.flame.FlameFieldRenderer;
+import net.ctd.ctdmod.client.flame.FlameKeys;
+import net.ctd.ctdmod.client.flame.FlameSeedRenderer;
+import net.ctd.ctdmod.client.flame.FlameSpiritRenderer;
+import net.ctd.ctdmod.client.flame.InnerWorld;
+import net.ctd.ctdmod.client.look.ItemLooks;
+import net.ctd.ctdmod.client.mesh.Meshes;
+import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
@@ -17,8 +27,6 @@ import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.menu.CTDMenus;
-import net.ctd.ctdmod.network.MeditatePayload;
-import net.ctd.ctdmod.ui.QiHudOverlay;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -36,8 +44,6 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Client-only mod initializer. Loaded only on the physical client; safe to use client-side APIs.
@@ -49,15 +55,13 @@ public class CTDClientMod {
 
     private static final QiHudOverlay QI_HUD = new QiHudOverlay();
 
-    /** Touche de méditation (personnalisable dans Contrôles). */
+    /** Touche de méditation (personnalisable dans Contrôles), lue par {@link net.ctd.ctdmod.client.vfx.MeditationClient}. */
     public static final KeyMapping MEDITATE_KEY = new KeyMapping(
         "key.ctdmod.meditate",
         InputConstants.Type.KEYSYM,
         InputConstants.KEY_M,
         "key.categories.ctdmod"
     );
-
-    private boolean lastMeditateState;
 
     public CTDClientMod(ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
@@ -67,12 +71,23 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(CTDClientMod::registerMenuScreens);
         container.getEventBus().addListener(InsightOverlay::register);
+        container.getEventBus().addListener(Meshes::register);
+        container.getEventBus().addListener(ItemLooks::register);
+        container.getEventBus().addListener(ItemLooks::registerItems);
+        container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
+        container.getEventBus().addListener(FlameSeedRenderer::register);
+        container.getEventBus().addListener(FlameSeedRenderer::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
+        NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.ctd.ctdmod.client.alchemy.VialScroll::onScroll);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(MEDITATE_KEY);
         MiniGameKeys.register(event);
+        FlameKeys.register(event);
+        MultiblockHologram.registerKey(event);
     }
 
     /** Client registries that need the game registries: crafting animations and mini-game screens. */
@@ -96,6 +111,9 @@ public class CTDClientMod {
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), FormationCenterRuneRenderer::new);
         // Drawn with the circle of its formation
         event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
     }
 
     /**
@@ -107,7 +125,7 @@ public class CTDClientMod {
     public void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.isPaused()) {
+        if (player == null || mc.options.hideGui || mc.isPaused() || InnerWorld.isOpen()) {
             return;
         }
 
@@ -115,19 +133,7 @@ public class CTDClientMod {
         int height = mc.getWindow().getGuiScaledHeight();
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
-    }
-
-    @SubscribeEvent
-    public void onClientTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
-            return;
-        }
-        boolean keyDown = MEDITATE_KEY.isDown();
-        if (keyDown != lastMeditateState) {
-            lastMeditateState = keyDown;
-            PacketDistributor.sendToServer(new MeditatePayload(keyDown));
-            CTDClientState.setMeditating(keyDown);
-        }
+        net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
+        net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }
 }

@@ -69,6 +69,25 @@ final class Dessin {
         return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/tribulation/" + nom + ".png");
     }
 
+    /** Prépare le tracé des effets : mélange additif, faces des deux côtés, test de profondeur actif sans écriture. */
+    static void ouvrir() {
+        RenderSystem.enableBlend();
+        additif();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableDepthTest();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    /** Rend à Minecraft l'état qu'il attend. */
+    static void fermer() {
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
     static void additif() {
         RenderSystem.blendFunc(SourceFactor.SRC_ALPHA, DestFactor.ONE);
     }

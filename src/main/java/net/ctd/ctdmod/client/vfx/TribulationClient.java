@@ -6,6 +6,7 @@ import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.network.TribulationPayload;
 import net.ctd.ctdmod.tribulation.Tribulation;
+import net.ctd.ctdmod.tribulation.TribulationBlessing;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -45,6 +46,7 @@ public final class TribulationClient {
 
     private static final List<TribulationVfx> EN_COURS = new ArrayList<>();
     private static CameraType vueInitiale;
+    private static TribulationBlessing benedictionLocale = TribulationBlessing.NONE;
 
     private TribulationClient() {
     }
@@ -56,6 +58,9 @@ public final class TribulationClient {
             return;
         }
         EN_COURS.add(new TribulationVfx(mc.level, p.entityId(), new Vec3(p.x(), p.y(), p.z()), p.yaw(), p.graine()));
+        if (p.entityId() == mc.player.getId()) {
+            benedictionLocale = p.benediction();
+        }
         if (p.entityId() == mc.player.getId() && vueInitiale == null) {
             vueInitiale = mc.options.getCameraType();
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -69,6 +74,18 @@ public final class TribulationClient {
 
     static boolean estEnCours(int joueur) {
         return du(joueur) != null;
+    }
+
+    /** Ticks écoulés de la Tribulation du joueur local, ou -1 s'il n'en subit pas. */
+    public static float tickLocal() {
+        LocalPlayer joueur = Minecraft.getInstance().player;
+        TribulationVfx t = joueur == null ? null : du(joueur.getId());
+        return t == null ? -1 : Math.max(0, (t.image(partiel()) - 1) / 1.5F);
+    }
+
+    /** Protection des pilules pendant la Tribulation du joueur local. */
+    public static TribulationBlessing benedictionLocale() {
+        return benedictionLocale;
     }
 
     private static TribulationVfx du(int joueur) {

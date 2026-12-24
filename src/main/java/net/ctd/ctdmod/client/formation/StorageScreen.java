@@ -173,7 +173,7 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
     protected void drawPanels(GuiGraphics graphics) {
         UiTheme.drawPanel(graphics, leftPos, topPos, MAIN_WIDTH, HEIGHT);
         UiTheme.drawFrame(graphics, leftPos + SEARCH_X, topPos + HEADER_Y, SEARCH_WIDTH, HEADER_HEIGHT,
-                UiTheme.BORDER_DARK, UiTheme.SLOT_BACKGROUND);
+                UiTheme.BORDER_FAINT, UiTheme.SLOT_BACKGROUND);
         UiTheme.drawPanel(graphics, leftPos + CRAFT_X, topPos, CRAFT_WIDTH, CRAFT_HEIGHT);
         int middle = leftPos + CRAFT_X + CRAFT_WIDTH / 2;
         drawArrow(graphics, middle, topPos + ARROW_Y);

@@ -1,0 +1,11 @@
+{
+  "item": "ctdmod:purifying_pill",
+  "color": 14218720,
+  "toxicity_factor": 0.0,
+  "effects": [
+    {
+      "type": "ctdmod:purify",
+      "amount": 40
+    }
+  ]
+}

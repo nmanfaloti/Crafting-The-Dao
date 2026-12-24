@@ -79,7 +79,7 @@ public class GuideScreen extends CTDScreen {
                     UiLabel.of(chapter.title()).color(UiTheme.TEXT_TITLE).wrap(textWidth));
             for (GuidePage entry : chapter.pages()) {
                 list.add(new UiLink(entry.title(), () -> open(entry))
-                        .color(() -> entry.id().equals(page.id()) ? UiTheme.PROGRESS_TOP : UiTheme.TEXT)
+                        .color(() -> entry.id().equals(page.id()) ? UiTheme.PROGRESS : UiTheme.TEXT)
                         .wrap(textWidth));
             }
             panel.add(list);

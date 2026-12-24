@@ -3,7 +3,7 @@ package net.ctd.ctdmod.formation.effect;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationManager;
-import net.ctd.ctdmod.meditation.MeditationQiGainEvent;
+import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,11 +15,11 @@ public final class QiGatheringHandler {
     }
 
     @SubscribeEvent
-    public static void onMeditationQiGain(MeditationQiGainEvent event) {
-        Vec3 position = event.getEntity().position();
+    public static void onMeditationQiGain(MeditationGainEvent event) {
+        Vec3 position = event.getPlayer().position();
         ActiveFormation best = null;
         float bestMultiplier = 1f;
-        for (ActiveFormation formation : FormationManager.at(event.getEntity().level(), position)) {
+        for (ActiveFormation formation : FormationManager.at(event.getPlayer().level(), position)) {
             if (formation.formation().effect() instanceof QiGatheringEffect effect) {
                 float multiplier = effect.multiplierAt(formation, position);
                 if (multiplier > bestMultiplier) {
@@ -29,7 +29,7 @@ public final class QiGatheringHandler {
             }
         }
         if (best != null) {
-            event.setAmount(event.getAmount() * bestMultiplier);
+            event.multiply(bestMultiplier);
             best.onUsed();
         }
     }

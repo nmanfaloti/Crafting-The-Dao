@@ -1,0 +1,48 @@
+{
+  "mesh": "ctdmod:item/pill_casket",
+  "layers": [
+    {
+      "effect": "rays",
+      "size": 0.44,
+      "y": 0.08,
+      "front": -0.02,
+      "color": "#FFE27A",
+      "strength": 0.6
+    },
+    {
+      "effect": "glow",
+      "size": 0.34,
+      "y": 0.02,
+      "front": 0.16,
+      "color": "#FFD75A",
+      "strength": 0.55
+    },
+    {
+      "effect": "mist",
+      "size": 0.4,
+      "y": 0.1,
+      "front": 0.24,
+      "color": "#E8E4FF",
+      "strength": 0.5
+    },
+    {
+      "effect": "sparks",
+      "size": 0.36,
+      "y": 0.14,
+      "front": 0.26,
+      "color": "#FFE9A0",
+      "strength": 0.8
+    }
+  ],
+  "opening": {
+    "lid": "ctdmod:item/pill_casket_lid",
+    "hinge": [
+      0.0,
+      0.0,
+      -0.3125
+    ],
+    "angle": 105,
+    "inside_y": -0.06,
+    "inside_size": 0.42
+  }
+}

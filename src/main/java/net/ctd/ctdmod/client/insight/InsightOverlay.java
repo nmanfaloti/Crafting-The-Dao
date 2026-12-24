@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.ui.UiContext;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiPanel;
@@ -11,6 +12,7 @@ import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightSources;
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,7 +21,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -40,6 +41,12 @@ public final class InsightOverlay {
     /** Text width before wrapping, in GUI pixels. */
     private static final int WRAP_WIDTH = 180;
 
+    private static final float FADE_IN_MS = 250f;
+
+    /** Block looked at and since when, for the fade in; {@code null} when nothing is shown. */
+    private static BlockPos shownPos;
+    private static long shownMillis;
+
     private InsightOverlay() {
     }
 
@@ -49,6 +56,8 @@ public final class InsightOverlay {
 
     private static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
+        BlockPos before = shownPos;
+        shownPos = null;
         if (minecraft.options.hideGui || minecraft.screen != null || minecraft.player == null) {
             return;
         }
@@ -64,10 +73,15 @@ public final class InsightOverlay {
             return;
         }
 
-        UiPanel panel = build(context, lines);
+        UiPanel panel = build(context, provider.insightTitle(context), lines);
         panel.measure(minecraft.font);
         panel.setPosition(graphics.guiWidth() / 2 + OFFSET_X, graphics.guiHeight() / 2 + OFFSET_Y);
-        panel.render(new UiContext(graphics, minecraft.font, -1, -1, delta.getGameTimeDeltaPartialTick(false)));
+        shownPos = context.pos();
+        if (!shownPos.equals(before)) {
+            shownMillis = Util.getMillis();
+        }
+        UiSkin.avecOpacite(graphics, (Util.getMillis() - shownMillis) / FADE_IN_MS, () ->
+                panel.render(new UiContext(graphics, minecraft.font, -1, -1, delta.getGameTimeDeltaPartialTick(false))));
     }
 
     /** The block the player looks at, or {@code null}. */
@@ -81,12 +95,11 @@ public final class InsightOverlay {
         return new InsightContext(player, level, pos, InsightSources.hasInsight(player), player.isShiftKeyDown());
     }
 
-    private static UiPanel build(InsightContext context, List<InsightTooltip.Line> lines) {
+    private static UiPanel build(InsightContext context, Component title, List<InsightTooltip.Line> lines) {
         UiPanel panel = UiPanel.column(LINE_GAP);
         panel.padding(PADDING);
         if (context.hasInsight()) {
-            BlockEntity blockEntity = context.level().getBlockEntity(context.pos());
-            panel.add(UiLabel.of(blockEntity.getBlockState().getBlock().getName()).color(UiTheme.TEXT_TITLE));
+            panel.add(UiLabel.of(title).title().color(UiTheme.TEXT_TITLE));
         }
         for (InsightTooltip.Line line : lines) {
             Component text = Component.literal(line.kind().icon() + " ").append(line.text());

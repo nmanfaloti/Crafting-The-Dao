@@ -32,7 +32,7 @@ public record RepelFromMeditatorsEffect(float blocks) implements RuneEffect {
     @Override
     public void tick(ActiveFormation formation, ServerLevel level, float strength) {
         for (ServerPlayer player : level.players()) {
-            if (!MeditationServerHandler.isMeditating(player) || !formation.shape().contains(player.position())) {
+            if (!MeditationServerHandler.estEnMeditation(player) || !formation.shape().contains(player.position())) {
                 continue;
             }
             for (Mob monster : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR),

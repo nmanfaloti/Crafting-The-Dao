@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "E E",
+    "EPE",
+    "EBE"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "P": {
+      "item": "minecraft:prismarine"
+    },
+    "B": {
+      "item": "ctdmod:bronze_cauldron"
+    }
+  },
+  "result": {
+    "id": "ctdmod:jade_cauldron",
+    "count": 1
+  }
+}
