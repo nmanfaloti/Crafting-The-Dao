@@ -170,5 +170,12 @@
   "alchemy.ctdmod.level_up.rank": "Tu peux raffiner les pilules de rang %s",
   "alchemy.ctdmod.level_up.pills": "Tu peux tirer jusqu'à %s pilules à l'Ouverture",
   "insight.ctdmod.alchemy_cauldron.alchemist": "Alchimiste palier %s (%s / %s XP)",
-  "insight.ctdmod.alchemy_cauldron.alchemist.max": "Alchimiste palier %s (maximum)"
+  "insight.ctdmod.alchemy_cauldron.alchemist.max": "Alchimiste palier %s (maximum)",
+  "item.ctdmod.recipe_scroll.of": "Parchemin de recette : %s",
+  "tooltip.ctdmod.recipe_scroll.blank": "Rien n'est écrit dessus",
+  "tooltip.ctdmod.recipe_scroll.rank": "Rang %s · palier d'alchimiste %s pour la raffiner",
+  "tooltip.ctdmod.recipe_scroll.hint": "Clic droit : apprendre la recette",
+  "message.ctdmod.recipe_scroll.known": "Tu connais déjà cette recette : %s",
+  "message.ctdmod.recipe_scroll.faded": "L'encre s'est effacée, la recette est perdue",
+  "entity.minecraft.villager.ctdmod.alchemist": "Alchimiste"
 }

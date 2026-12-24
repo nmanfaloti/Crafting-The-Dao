@@ -3,6 +3,7 @@ package net.ctd.ctdmod.core.definition;
 import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.manual.RecipeManual;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -33,6 +34,13 @@ public class CTDDataComponents {
         DR.register("purity", () -> DataComponentType.<Integer>builder()
             .persistent(ExtraCodecs.intRange(0, 100))
             .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build());
+
+    /** The recipe a scroll teaches. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RecipeManual>> RECIPE_MANUAL =
+        DR.register("recipe_manual", () -> DataComponentType.<RecipeManual>builder()
+            .persistent(RecipeManual.CODEC)
+            .networkSynchronized(RecipeManual.STREAM_CODEC)
             .build());
 
     /** Pills held by a Jade Vial, and the one swallowed next. */

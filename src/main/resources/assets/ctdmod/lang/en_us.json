@@ -176,5 +176,12 @@
   "alchemy.ctdmod.level_up.rank": "You can refine rank %s pills",
   "alchemy.ctdmod.level_up.pills": "You can draw up to %s pills at the Opening",
   "insight.ctdmod.alchemy_cauldron.alchemist": "Alchemist level %s (%s / %s XP)",
-  "insight.ctdmod.alchemy_cauldron.alchemist.max": "Alchemist level %s (highest)"
+  "insight.ctdmod.alchemy_cauldron.alchemist.max": "Alchemist level %s (highest)",
+  "item.ctdmod.recipe_scroll.of": "Recipe Scroll: %s",
+  "tooltip.ctdmod.recipe_scroll.blank": "Nothing is written on it",
+  "tooltip.ctdmod.recipe_scroll.rank": "Rank %s · alchemist level %s to refine it",
+  "tooltip.ctdmod.recipe_scroll.hint": "Right-click: learn the recipe",
+  "message.ctdmod.recipe_scroll.known": "You already know this recipe: %s",
+  "message.ctdmod.recipe_scroll.faded": "The ink has faded, the recipe is lost",
+  "entity.minecraft.villager.ctdmod.alchemist": "Alchemist"
 }

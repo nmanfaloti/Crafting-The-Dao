@@ -51,18 +51,23 @@ public final class Alchemists {
      * @return the experience gained, 0 at the last level
      */
     public static int reward(ServerPlayer player, int rank, int grade) {
-        Alchemist before = of(player);
-        if (before.level() >= Alchemist.MAX_LEVEL) {
+        if (of(player).level() >= Alchemist.MAX_LEVEL) {
             return 0;
         }
         int realm = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
         int xp = Math.round(AlchemistSettings.xpOf(rank, grade) * (1 + (realm - 1) * AlchemistSettings.REALM_BONUS));
+        gain(player, xp);
+        return xp;
+    }
+
+    /** Gives raw experience, and celebrates the levels it brings. */
+    public static void gain(ServerPlayer player, int xp) {
+        Alchemist before = of(player);
         Alchemist after = before.gain(xp);
         set(player, after);
         if (after.level() > before.level()) {
             celebrate(player, before, after);
         }
-        return xp;
     }
 
     /** Tells the new level and what it unlocks. */

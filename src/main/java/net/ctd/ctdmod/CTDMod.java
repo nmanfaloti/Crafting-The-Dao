@@ -3,6 +3,7 @@ package net.ctd.ctdmod;
 import net.ctd.ctdmod.network.CTDNetwork;
 import net.ctd.ctdmod.insight.InsightSources;
 import net.ctd.ctdmod.alchemy.ExplosionReactions;
+import net.ctd.ctdmod.alchemy.manual.RandomRecipeFunction;
 
 
 import net.ctd.ctdmod.core.MainCreativeTab;
@@ -18,6 +19,7 @@ import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
 import net.ctd.ctdmod.recipe.CompletionEffects;
+import net.ctd.ctdmod.village.AlchemistVillager;
 
 import org.slf4j.Logger;
 
@@ -69,6 +71,8 @@ public class CTDMod {
         ExplosionReactions.register(modEventBus);
         net.ctd.ctdmod.alchemy.pill.PillEffects.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDMobEffects.register(modEventBus);
+        RandomRecipeFunction.register(modEventBus);
+        AlchemistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);

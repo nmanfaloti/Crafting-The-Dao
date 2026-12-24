@@ -38,11 +38,13 @@ import net.minecraft.world.item.crafting.RecipeHolder;
  * <li>{@code /ctd toxicity clear [targets]}: no toxicity, no deviation, no nausea</li>
  * <li>{@code /ctd pills clear [targets]}: removes every pill effect and the Tribulation blessing</li>
  * <li>{@code /ctd blessing get|clear [targets]}</li>
- * <li>{@code /ctd alchemist get|level <1-20>|learn <recipe>|forget <recipe> [targets]}</li>
+ * <li>{@code /ctd alchemist get|level <1-20>|xp <amount>|learn <recipe>|forget <recipe> [targets]}</li>
  * </ul>
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = CTDMod.MODID)
 public final class AlchemyAdminCommands {
+    private static final int MAX_XP = 1_000_000;
+
     private AlchemyAdminCommands() {
     }
 
@@ -75,6 +77,12 @@ public final class AlchemyAdminCommands {
                                 (ctx, player) -> {
                                     Alchemists.set(player, Alchemists.of(player)
                                             .withLevel(IntegerArgumentType.getInteger(ctx, "level")));
+                                    showAlchemist(ctx, player);
+                                })))
+                        .then(Commands.literal("xp").then(targeted(
+                                Commands.argument("amount", IntegerArgumentType.integer(1, MAX_XP)),
+                                (ctx, player) -> {
+                                    Alchemists.gain(player, IntegerArgumentType.getInteger(ctx, "amount"));
                                     showAlchemist(ctx, player);
                                 })))
                         .then(Commands.literal("learn").then(recipe((ctx, player, id) ->

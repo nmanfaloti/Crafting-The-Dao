@@ -63,6 +63,17 @@ Précisions prises en codant (2026-12-23) :
 - **Par essais** : on peut raffiner une recette inconnue ; une réussite l'apprend.
 - Ingrédients vanilla pour l'instant.
 
+### Réalisé (chantier 3)
+
+- Nombres des paliers dans `AlchemistSettings`. Bonus d'XP de la cultivation : +2 % par royaume après le premier. Les bonus de zone verte et de toxicité partent du palier 2 (palier 1 = 0).
+- L'XP d'une réussite est annoncée avec le grade, à la fin de la naissance de la pilule, pour garder le suspens.
+- Rang de recette au-dessus du palier : le chaudron refuse, et le lorgnon dit le palier demandé.
+- Parchemin : composant `recipe_manual`, un par recette de pilule dans l'onglet alchimie, gardé si la recette est déjà connue.
+- Marchands : villageois alchimiste (poste : un chaudron d'alchimie), recettes de rang 1, 1, 2, 2, 3 selon son niveau ; marchand ambulant, rarement, rang 1 à 3.
+- Boss : gardien ancien (rang 2-3, une fois sur deux), warden et wither (3-4), dragon (4, donné à chaque joueur présent). Une table par boss dans `loot_table/bosses`.
+- Villages : maison de l'alchimiste dans les 5 styles, faite par `tools/village/alchemist_house.py`, présente dans un peu plus d'un village sur deux ; coffre avec un parchemin de rang 1.
+- Une nouvelle recette de pilule entre toute seule dans les marchands, butins et parchemins, selon son rang.
+
 ## 4. Flammes
 - **Flamme de Qi** (palier 3 et plus) : sans feu sous le chaudron, le joueur la canalise pendant le mini-jeu, son Qi baisse en continu ; tous rangs.
 - **Flammes Célestes** : une graine de flamme, absorbée par le joueur, remplace sa Flamme de Qi ; une seule active, on change en en absorbant une autre. Commande de dev pour les obtenir ; les boss gardiens viendront plus tard.

@@ -2,6 +2,7 @@ package net.ctd.ctdmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.CTDClientState;
+import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
@@ -59,6 +60,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(Meshes::register);
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(ItemLooks::registerItems);
+        container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);

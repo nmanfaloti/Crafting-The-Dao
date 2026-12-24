@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.alchemy.pill.JadeVialItem;
+import net.ctd.ctdmod.alchemy.manual.RecipeScrollItem;
 import net.ctd.ctdmod.alchemy.pill.PillItem;
 import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.items.ItemGrade;
@@ -94,11 +95,11 @@ public class CTDItems {
             CTDCreativeTabIds.ALCHEMY
     );
 
-    /** Manual of an alchemy recipe. (Learning from it comes with the alchemist levels.) */
-    public static final ItemDefinition<OrnateItem> RECIPE_SCROLL = item(
+    /** Manual of an alchemy recipe. */
+    public static final ItemDefinition<RecipeScrollItem> RECIPE_SCROLL = item(
             "Alchemy Recipe Scroll",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "recipe_scroll"),
-            properties -> new OrnateItem(properties.stacksTo(1), ItemGrade.EARTHLY),
+            RecipeScrollItem::new,
             CTDCreativeTabIds.ALCHEMY
     );
 
