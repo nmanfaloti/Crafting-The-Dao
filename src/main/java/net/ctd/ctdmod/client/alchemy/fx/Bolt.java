@@ -9,7 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /** A forked lightning bolt, drawn once and flickering out. */
-final class Bolt {
+public final class Bolt {
     private static final int SPLITS = 5;
     private static final int LIFE = 9;
 
@@ -20,7 +20,7 @@ final class Bolt {
     private final List<List<Vec3>> strokes = new ArrayList<>();
 
     /** @param at tick when it strikes */
-    Bolt(RandomSource random, int at, Vec3 from, Vec3 to, int color, float width) {
+    public Bolt(RandomSource random, int at, Vec3 from, Vec3 to, int color, float width) {
         this.at = at;
         this.to = to;
         this.color = color;
@@ -49,7 +49,7 @@ final class Bolt {
     }
 
     /** How bright it is, 0 to 1: it strikes, dims, strikes again and dies. */
-    float light(float time) {
+    public float light(float time) {
         float t = time - at;
         if (t < 0 || t > LIFE) {
             return 0;
@@ -57,7 +57,7 @@ final class Bolt {
         return t < 1.5f ? 1 : t < 2.5f ? 0.35f : t < 4 ? 0.85f : (LIFE - t) / (LIFE - 4) * 0.6f;
     }
 
-    void render(FxBrush brush, float time) {
+    public void render(FxBrush brush, float time) {
         float light = light(time);
         if (light <= 0) {
             return;

@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Server to clients: a geyser of fire bursts out of the ground. */
-public record FlameGeyserPayload(Vec3 at, ResourceLocation flame, float power) implements CustomPacketPayload {
+public record FlameGeyserPayload(Vec3 at, ResourceLocation flame, float size) implements CustomPacketPayload {
     public static final Type<FlameGeyserPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_geyser"));
 
@@ -21,7 +21,7 @@ public record FlameGeyserPayload(Vec3 at, ResourceLocation flame, float power) i
     public static final StreamCodec<RegistryFriendlyByteBuf, FlameGeyserPayload> STREAM_CODEC = StreamCodec.composite(
         StreamCodec.of((buf, v) -> buf.writeVec3(v), buf -> buf.readVec3()), FlameGeyserPayload::at,
         ResourceLocation.STREAM_CODEC, FlameGeyserPayload::flame,
-        ByteBufCodecs.FLOAT, FlameGeyserPayload::power,
+        ByteBufCodecs.FLOAT, FlameGeyserPayload::size,
         FlameGeyserPayload::new);
 
     @Override

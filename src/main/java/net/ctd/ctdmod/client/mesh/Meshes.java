@@ -116,6 +116,11 @@ public final class Meshes {
         }
     }
 
+    /** The points of a mesh, for who draws them in their own way. */
+    public static java.util.Optional<Mesh> find(ResourceLocation id, boolean far) {
+        return java.util.Optional.ofNullable(mesh(id, far));
+    }
+
     private static Mesh mesh(ResourceLocation id, boolean far) {
         return far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
     }

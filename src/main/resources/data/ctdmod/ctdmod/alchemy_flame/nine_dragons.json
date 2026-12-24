@@ -1,0 +1,38 @@
+{
+  "max_rank": 4,
+  "best_pill_grade": "divine",
+  "color": "#9A7CFF",
+  "carried": {
+    "grade": "heavenly",
+    "min_realm": 3,
+    "full_realm": 8,
+    "meditation_cost": 2.0,
+    "form": "storm",
+    "accent": "#8E6BFF",
+    "passives": [
+      {
+        "type": "ctdmod:lightning_ward",
+        "reduction": 0.25
+      }
+    ],
+    "attack": {
+      "type": "ctdmod:dragons",
+      "meditation_cost": 180,
+      "radius": 16,
+      "gather": 24,
+      "dragons": 9,
+      "interval": 11,
+      "splash": 2.8,
+      "leap": 6,
+      "hit": {
+        "damage": 14,
+        "knockback": 0.6,
+        "lift": 0.3,
+        "burning": 3
+      },
+      "chain": {
+        "damage": 6
+      }
+    }
+  }
+}

@@ -1,6 +1,13 @@
 package net.ctd.ctdmod.client.flame;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -8,10 +15,13 @@ import com.mojang.math.Axis;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.flame.FlameAttacks;
 import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
-import net.ctd.ctdmod.client.vfx.Aura;
+import net.ctd.ctdmod.alchemy.flame.SpiritKind;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
+import net.ctd.ctdmod.client.vfx.Aura;
+import net.ctd.ctdmod.client.vfx.HazeSerpent;
 import net.ctd.ctdmod.client.vfx.LateBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -20,7 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The butterflies and the beasts of fire. */
+/** The butterflies, the beasts and the serpents of fire. */
 public class FlameSpiritRenderer extends EntityRenderer<FlameSpirit> {
     /** Ticks they take to grow out of the fire, and to die down. */
     private static final float GROW = 6;
@@ -31,6 +41,15 @@ public class FlameSpiritRenderer extends EntityRenderer<FlameSpirit> {
     /** Radians of gallop for each tick at full speed. */
     private static final float STRIDE = 0.75f;
     private static final int EYES = 0xFFE9A0;
+    /** Size of a serpent, and its length compared to it, in blocks. */
+    private static final float SERPENT = 1.7f;
+    private static final float SERPENT_LENGTH = 7.5f;
+    /** Places of its head that are remembered, one a tick. */
+    private static final int MEMORY = 90;
+
+    /** Where the head of each serpent was, the latest first. */
+    private final Map<FlameSpirit, Deque<Vec3>> trails = new WeakHashMap<>();
+    private final Map<FlameSpirit, Integer> remembered = new WeakHashMap<>();
 
     public FlameSpiritRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -54,6 +73,7 @@ public class FlameSpiritRenderer extends EntityRenderer<FlameSpirit> {
         switch (spirit.kind()) {
             case BUTTERFLY -> butterfly(spirit, flame, size * BUTTERFLY, pose, buffers, seed);
             case BEAST -> beast(spirit, flame, size * BEAST, age, partialTick, pose, buffers, seed);
+            case SERPENT -> serpent(spirit, flame, size, life, age, partialTick, pose, buffers, seed);
         }
     }
 
@@ -87,6 +107,31 @@ public class FlameSpiritRenderer extends EntityRenderer<FlameSpirit> {
         }
         Aura.draw(Effect.GLOW, pose, buffers, 0, 0.7f, 0, 1.3f, 0, flame.color(), 0.35f, seed);
         pose.popPose();
+    }
+
+    private void serpent(FlameSpirit spirit, AlchemyFlame flame, float size, float life, float age, float partialTick, PoseStack pose,
+            MultiBufferSource buffers, int seed) {
+        Vec3 now = spirit.getPosition(partialTick);
+        Deque<Vec3> trail = trails.computeIfAbsent(spirit, s -> new ArrayDeque<>());
+        if (!Integer.valueOf(spirit.tickCount).equals(remembered.put(spirit, spirit.tickCount))) {
+            trail.addFirst(new Vec3(spirit.xo, spirit.yo, spirit.zo));
+            if (trail.size() > MEMORY) {
+                trail.removeLast();
+            }
+        }
+        List<Vector3f> places = new ArrayList<>(trail.size() + 1);
+        places.add(new Vector3f());
+        float scale = SERPENT * size;
+        trail.forEach(place -> places.add(place.subtract(now).toVector3f().div(scale)));
+        pose.pushPose();
+        pose.scale(scale, scale, scale);
+        HazeSerpent.render(pose, buffers, places, SERPENT_LENGTH, age, flame.color(), life, seed);
+        pose.popPose();
+    }
+
+    @Override
+    public boolean shouldRender(FlameSpirit spirit, Frustum frustum, double x, double y, double z) {
+        return spirit.kind() == SpiritKind.SERPENT || super.shouldRender(spirit, frustum, x, y, z);          // its body is far behind its head
     }
 
     @Override

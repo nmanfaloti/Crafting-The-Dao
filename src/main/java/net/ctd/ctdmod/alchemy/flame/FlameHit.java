@@ -42,7 +42,11 @@ public record FlameHit(float damage, float knockback, float lift, float burning,
      * @return whether the target was hurt
      */
     public boolean strike(FlameEntity source, LivingEntity target, Vec3 from) {
-        float power = source.power();
+        return strike(source, target, from, source.power());
+    }
+
+    /** @param power share of the blow, 0 to 1 */
+    public boolean strike(FlameEntity source, LivingEntity target, Vec3 from, float power) {
         if (!target.hurt(source.damageSources().source(DAMAGE, source, source.getOwner()), damage * power)) {
             return false;
         }

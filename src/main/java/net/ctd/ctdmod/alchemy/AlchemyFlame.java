@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  *   "progress_multiplier": 1.0,                    // > 1: refines faster (Cœur de Magma: 2)
  *   "temperature_multiplier": 1.0,                 // < 1: temperature changes slower (Givre Pâle)
  *   "double_chance": 0.0,                          // chance to get twice the result (Vide: 0.25)
+ *   "refund_chance": 0.0,                          // chance to keep the ingredients of a failure (Mer: 0.3)
  *   "zone_speed_multiplier": 1.0,                  // < 1: the green zone moves slower
  *   "experience_multiplier": 1.0,                  // > 1: more alchemist experience
  *   "color": "#FF9A2E",
@@ -101,7 +102,7 @@ public record AlchemyFlame(HolderSet<Block> blocks, int maxRank, FlameInfluence 
             return Optional.empty();
         }
         if (level.getBlockEntity(cauldronPos.below()) instanceof FlameHearthEntity hearth) {
-            return hearth.flame();
+            return hearth.isAwake() ? hearth.flame() : Optional.empty();
         }
         return level.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).holders()
                 .filter(flame -> flame.value().blocks().contains(below.getBlockHolder()))

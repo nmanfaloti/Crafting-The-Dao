@@ -1,0 +1,25 @@
+{
+  "max_rank": 4,
+  "refund_chance": 0.3,
+  "color": "#1E6FE8",
+  "carried": {
+    "grade": "earthly",
+    "min_realm": 3,
+    "full_realm": 5,
+    "meditation_cost": 1.25,
+    "form": "sea",
+    "accent": "#2A86FF",
+    "attack": {
+      "type": "ctdmod:tide",
+      "meditation_cost": 110,
+      "radius": 10,
+      "waves": 3,
+      "interval": 16,
+      "travel": 26,
+      "hit": {
+        "damage": 5,
+        "burning": 4
+      }
+    }
+  }
+}

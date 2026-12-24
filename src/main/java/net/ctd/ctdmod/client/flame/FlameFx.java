@@ -5,8 +5,10 @@ import java.util.Optional;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.alchemy.flame.DragonStorm;
 import net.ctd.ctdmod.alchemy.flame.FlameAttack;
 import net.ctd.ctdmod.alchemy.flame.FlameCaster;
+import net.ctd.ctdmod.alchemy.flame.StarRain;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -14,6 +16,7 @@ import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.network.FlameBurstPayload;
 import net.ctd.ctdmod.network.FlameChargePayload;
+import net.ctd.ctdmod.network.FlameFallPayload;
 import net.ctd.ctdmod.network.FlameGeyserPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +40,7 @@ public final class FlameFx {
         Minecraft minecraft = Minecraft.getInstance();
         Entity player = minecraft.level == null ? null : minecraft.level.getEntity(payload.player());
         if (player != null && payload.power() > 0) {
-            flame(payload.flame()).ifPresent(flame -> Charge.start(new Charge(player, flame, payload.power())));
+            flame(payload.flame()).ifPresent(flame -> Charge.start(new Charge(player, flame, payload.power(), payload.growth())));
         }
     }
 
@@ -47,6 +50,17 @@ public final class FlameFx {
 
     public static void geyser(FlameGeyserPayload payload) {
         flame(payload.flame()).ifPresent(flame -> WorldEffects.add(new Geyser(payload, flame)));
+    }
+
+    /** Something of an attack comes down from the sky. */
+    public static void fall(FlameFallPayload payload) {
+        flame(payload.flame()).ifPresent(flame -> flame.carried().flatMap(AlchemyFlame.Carried::attack).ifPresent(attack -> {
+            if (attack instanceof DragonStorm storm) {
+                WorldEffects.add(new DivingDragon(payload, flame, storm));
+            } else if (attack instanceof StarRain rain) {
+                WorldEffects.add(new FallingStar(payload, flame, rain));
+            }
+        }));
     }
 
     /** A flame growing in front of the player who gathers it. */
@@ -61,15 +75,17 @@ public final class FlameFx {
         private final Entity player;
         private final AlchemyFlame flame;
         private final float power;
+        private final float growth;
         /** Radius of the attack, once gathered. */
         private final float radius;
         private int age;
         private boolean over;
 
-        private Charge(Entity player, AlchemyFlame flame, float power) {
+        private Charge(Entity player, AlchemyFlame flame, float power, float growth) {
             this.player = player;
             this.flame = flame;
             this.power = power;
+            this.growth = growth;
             this.radius = flame.carried().flatMap(AlchemyFlame.Carried::attack).map(FlameAttack::radius).orElse(0f);
         }
 
@@ -110,7 +126,7 @@ public final class FlameFx {
             FlamePainter.gathered(flame, pose, brush.buffers(), Mth.lerp(gathered * power, SMALLEST, BIGGEST) * (1 + full),
                     Mth.lerp(gathered, 0.5f, 1), player.getId());
             pose.popPose();
-            float reach = radius * Mth.lerp(gathered * power, FlameAttack.SMALLEST, 1);          // the zone, at the feet
+            float reach = radius * FlameAttack.size(gathered * power, growth);          // the zone, at the feet
             brush.flat(Effect.WAVE, player.getPosition(partialTick).add(0, 0.08, 0), reach, flame.color(), 0.15f + 0.35f * gathered, player.getId() & 0x7F);
         }
 
@@ -184,7 +200,6 @@ public final class FlameFx {
     private static final class Geyser implements WorldEffect {
         private static final int LENGTH = 18;
         private static final float HEIGHT = 1.5f;
-        private static final float WEAKEST = 0.6f;
 
         private final FlameGeyserPayload geyser;
         private final AlchemyFlame flame;
@@ -211,7 +226,7 @@ public final class FlameFx {
         public void render(FxBrush brush, float partialTick) {
             float t = (age + partialTick) / LENGTH;
             float up = Mth.sin(Mth.PI * Math.min(1, (float) Math.pow(t, 0.45)));             // bursts at once, sinks slowly
-            float size = HEIGHT * Mth.lerp(geyser.power(), WEAKEST, 1) * up;
+            float size = HEIGHT * geyser.size() * up;
             float fade = Math.min(1, (1 - t) * 3);
             brush.flat(Effect.GLOW, geyser.at().add(0, 0.07, 0), 1.4f, flame.color(), fade * 0.8f, seed);
             brush.facing(Effect.FIRE, geyser.at().add(0, size * 0.8, 0), size, flame.color(), fade, seed);

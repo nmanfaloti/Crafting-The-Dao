@@ -117,7 +117,7 @@ public final class FlameCaster {
 
     private static void show(ServerPlayer player, Holder.Reference<AlchemyFlame> flame, float power) {
         CTDNetworking.sendNear(player.serverLevel(), player.position(), VISIBLE,
-                new FlameChargePayload(player.getId(), flame.key().location(), power));
+                new FlameChargePayload(player.getId(), flame.key().location(), power, FlameMastery.growth(player, flame.value())));
     }
 
     @SubscribeEvent

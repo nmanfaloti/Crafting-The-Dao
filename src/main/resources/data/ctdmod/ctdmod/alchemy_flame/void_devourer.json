@@ -1,0 +1,37 @@
+{
+  "max_rank": 4,
+  "best_pill_grade": "divine",
+  "double_chance": 0.25,
+  "color": "#6B2FA8",
+  "carried": {
+    "grade": "divine",
+    "min_realm": 3,
+    "full_realm": 11,
+    "meditation_cost": 3.0,
+    "form": "void",
+    "accent": "#8A3FD8",
+    "attack": {
+      "type": "ctdmod:void",
+      "meditation_cost": 280,
+      "radius": 24,
+      "grow": 20,
+      "duration": 110,
+      "interval": 10,
+      "hit": {
+        "damage": 5,
+        "effects": [
+          {
+            "id": "minecraft:blindness",
+            "amplifier": 0,
+            "duration": 40
+          }
+        ]
+      },
+      "burst": {
+        "damage": 45,
+        "knockback": 2.2,
+        "lift": 0.6
+      }
+    }
+  }
+}
