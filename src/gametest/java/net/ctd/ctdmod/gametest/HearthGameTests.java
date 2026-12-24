@@ -99,7 +99,8 @@ public class HearthGameTests {
         });
         h.runAfterDelay(50, () -> {
             check(h, AlchemyFlame.under(h.getLevel(), potPos).isPresent(), "awake again");
-            h.getLevel().getServer().getPlayerList().remove(owner);
+            // not through the player list: what listens to it talks to the client, and this player has none
+            h.getLevel().removePlayerImmediately(owner, net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_WITH_PLAYER);
         });
         h.runAfterDelay(75, () -> {
             check(h, hearth.flame().isPresent() && !hearth.isAwake(), "stays when they log out");
