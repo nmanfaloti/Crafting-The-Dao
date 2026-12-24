@@ -7,8 +7,8 @@ modèles lisses que les pièces sculptées (dragons, pattes, phénix), découpé
     (copier les .obj et .png obtenus dans build/models3d/cauldron et build/models3d/block)
     python tools/models3d/pixel_pots.py
 
-**La fiole, le coffret, le parchemin et le foyer de flamme** sont aussi en pixels : `python tools/models3d/pixel_items.py`, sans Blender.
-Un habillage de foyer = une ligne dans `CASINGS`. Les scripts `item_vial.py`, `item_casket.py` et `item_scroll.py` font les anciennes
+**La fiole, le coffret, le parchemin et le brasero à flamme** sont aussi en pixels : `python tools/models3d/pixel_items.py`, sans Blender.
+Un habillage de brasero = une ligne dans `CASINGS`. Les scripts `item_vial.py`, `item_casket.py` et `item_scroll.py` font les anciennes
 versions lisses : les relancer écraserait celles en pixels.
 
 **Le reste** (monture de la Percée) : vrais maillages lisses, sculptés par script dans Blender. Chaque modèle existe en deux versions : une détaillée (jusqu'à

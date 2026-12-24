@@ -87,7 +87,14 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
     }
 
     public void tick() {
-        if (flame == null || level.getGameTime() % INTERVAL != 0) {
+        if (level.getGameTime() % INTERVAL != 0) {
+            return;
+        }
+        boolean supports = FlameHearthBlock.needsSupports(level, worldPosition);   // a structure forms without a neighbour changing
+        if (getBlockState().getValue(FlameHearthBlock.SUPPORTS) != supports) {
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(FlameHearthBlock.SUPPORTS, supports));
+        }
+        if (flame == null) {
             return;
         }
         if (!(level.getPlayerByUUID(owner) instanceof ServerPlayer player)

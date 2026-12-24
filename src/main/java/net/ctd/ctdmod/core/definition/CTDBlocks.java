@@ -85,7 +85,7 @@ public class CTDBlocks {
 
     /** Holds the flame of a player under a cauldron. */
     public static final BlockDefinition<FlameHearthBlock> FLAME_HEARTH = block(
-            "Flame Hearth",
+            "Flame Brazier",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_hearth"),
             props -> new FlameHearthBlock(props.noOcclusion().mapColor(MapColor.STONE)
                     .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.COPPER)),

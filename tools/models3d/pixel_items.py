@@ -10,7 +10,7 @@ import math
 import os
 
 import voxel
-from pixel_pots import KNOT, PALETTES, Pot, blotch, colour
+from pixel_pots import PALETTES, Pot, blotch, colour
 
 PALETTES.update({
     "teal": ("#0b1f20", "#12302f", "#1b4442", "#265a55", "#34736b", "#4a9086"),
@@ -149,53 +149,58 @@ def scroll():
 
 
 # ============================================================================= THE FLAME HEARTH
-def hearth(frame, panel):
-    """A hollow block: a bed of cold coal inside (the light is that of the flame), an arched opening on each side and a round one on top."""
+# A Chinese brazier. It has to fit under the belly of the formed cauldrons, 9 pixels above the ground for the lowest;
+# a pot that is a single block stands higher, on three supports placed under its feet (pixel_pots.clay).
+FEET = ((-5, -4), (4, -4), (0, 4))
+
+
+def hearth(bowl, trim, supports):
+    """bowl, trim: palettes of the basin, and of its rim, legs and ears."""
     p = Pot()
-    for x in range(-8, 8):
-        for y in range(-8, 8):
-            for z in range(16):
-                c = (x + 8, y + 8, z)
-                walls = [i for i in range(3) if c[i] <= 1 or c[i] >= 14]
-                if not walls:
-                    if z <= 3 and math.hypot(x + 0.5, y + 0.5) < 6.6:
-                        p.v[(x, y, z)] = colour("stone", 0.2 + 1.8 * blotch(x, y, z, 1.7))
-                    continue
-                if z >= 14:
-                    r = math.hypot(x + 0.5, y + 0.5)
-                    if r < 4.9:
-                        continue
-                    if r < 5.9:
-                        p.v[(x, y, z)] = colour(*frame(x, y, z, 0))
-                        continue
-                elif z > 1:
-                    along = y if c[0] <= 1 or c[0] >= 14 else x
-                    a = abs(along + 0.5)
-                    corner = (c[0] <= 1 or c[0] >= 14) and (c[1] <= 1 or c[1] >= 14)
-                    top = 11 if a < 2 else 10 if a < 3 else 9
-                    if not corner and a < 4 and 4 <= z < top:
-                        continue
-                    if not corner and a < 5 and 3 <= z < top + 1:
-                        p.v[(x, y, z)] = colour(*frame(x, y, z, 0))
-                        continue
-                out = [i for i in range(3) if c[i] in (0, 15)]
-                near = sorted(min(i, 15 - i) for i in c)
-                if near[1] <= 1:
-                    p.v[(x, y, z)] = colour(*frame(x, y, z, near[1]))
-                elif out:
-                    a, b = [c[i] for i in range(3) if i != out[0]]
-                    p.v[(x, y, z)] = colour(*panel(x, y, z, a, b))
-                else:
-                    p.v[(x, y, z)] = colour("stone", 0.6)
+    radii = [2.6, 4.6, 5.9, 6.5, 6.7]                               # layers 2 to 6
+    for i, r in enumerate(radii):
+        z = 2 + i
+
+        def side(x, y, z_, u, edge, i=i):
+            if edge and i == 3 and abs((u * 12) % 1 - 0.5) < 0.27:
+                return None                                         # slits the fire shows through
+            if i == 4:
+                return colour(trim, 2.6 + 0.6 * blotch(x, y, z_, 2))
+            return colour(bowl, 1.2 + 0.75 * i + 0.6 * blotch(x, y, z_, 2.2))
+        p.disc(z, r, side, 0 if i < 2 else r - 1.5)
+    p.disc(7, 7.4, lambda x, y, z, u, edge: colour(trim, 4.4 + 0.5 * blotch(x, y, z, 2)), 5.5)
+    for x in range(-6, 6):                                          # cold coal: the light is that of the flame
+        for y in range(-6, 6):
+            r = math.hypot(x + 0.5, y + 0.5)
+            if r < 5.0:
+                for z in range(4, 6 if r + 1.6 * blotch(x, y, 9, 1.5) < 3.6 else 5):
+                    p.v[(x, y, z)] = colour("stone", 0.3 + 1.7 * blotch(x, y, z, 1.4))
+    for s in (7, -8):                                               # upright ears
+        for y in (-2, -1, 0, 1):
+            for z in (7, 8, 9):
+                if y in (-2, 1) or z != 8:
+                    p.v[(s, y, z)] = colour(trim, 2.4 + 0.9 * (z - 7))
+    for fx, fy in FEET:                                             # beast legs: a round shoulder, a thin ankle, a paw
+        d = math.hypot(fx + 0.5, fy + 0.5)
+        ux, uy = (fx + 0.5) / d, (fy + 0.5) / d
+        for z, out, wide in ((0, 6.7, 1.5), (1, 6.1, 1.0), (2, 5.9, 1.1), (3, 6.1, 1.6), (4, 6.5, 1.5)):
+            for x in range(-9, 9):
+                for y in range(-9, 9):
+                    if math.hypot(x + 0.5 - ux * out, y + 0.5 - uy * out) <= wide:
+                        p.v[(x, y, z)] = colour(trim, (3.6, 1.8, 2.2, 3.4, 4.6)[z])
+        if supports:
+            for z in range(7, 16):
+                x0, y0 = (fx, fy) if z > 10 else (round(fx + 0.5 + ux * 0.8 - 0.5), round(fy + 0.5 + uy * 0.8 - 0.5))
+                for x in (x0, x0 - 1 if fx <= 0 else x0 + 1):
+                    p.v[(x, y0, z)] = colour(trim, 2.0 + 0.32 * (z - 7))
+                    if z in (7, 8, 15):
+                        p.v[(x, y0 + (1 if fy > 0 else -1), z)] = colour(trim, 2.6 + 0.3 * (z - 7))
     return p
 
 
-CASINGS = {                                                         # one for each value of HearthCasing
-    "plain": lambda: hearth(lambda x, y, z, deep: ("copper", (3.4 if deep == 0 else 2.2) + 0.7 * blotch(x, y, z, 2)),
-                            lambda x, y, z, a, b: ("stone", (1.8 if b % 5 == 0 or (a + b // 5 * 4) % 8 == 0 else 3.4) + 0.8 * blotch(x, y, z, 2.2))),
-    # the frame, colours and knots of the floor of the dragon cauldron (pixel_pots.base)
-    "dragon": lambda: hearth(lambda x, y, z, deep: ("gold", (4.8 if deep == 0 else 2.6) + 0.6 * blotch(x, y, z, 2)),
-                             lambda x, y, z, a, b: ("gold", 4.2) if KNOT[b - 1][a - 1] == "#" else ("red", 2.8 + 0.9 * blotch(x, y, z))),
+CASINGS = {                                                         # one for each value of HearthCasing: bowl, trim
+    "plain": ("iron", "bronze"),
+    "dragon": ("red", "gold"),                                      # the colours of the floor of the dragon cauldron
 }
 
 if __name__ == "__main__":
@@ -203,7 +208,8 @@ if __name__ == "__main__":
     casket().write("item/pill_casket", far=False)
     casket_lid().write("item/pill_casket_lid", far=False)
     scroll().write("item/recipe_scroll", far=False)
-    for name, build in CASINGS.items():
-        build().write(None, f"flame_hearth_{name}")
-        # drawn hollow, but it is a full block to walk on
-        os.remove(voxel.HOME + f"src/main/resources/data/ctdmod/block_shape/flame_hearth_{name}.json")
+    for name, palettes in CASINGS.items():
+        for supports in (False, True):
+            block = f"flame_hearth_{name}" + ("_supports" if supports else "")
+            hearth(*palettes, supports).write(None, block)
+            os.remove(voxel.HOME + f"src/main/resources/data/ctdmod/block_shape/{block}.json")    # the block has its own simple shape
