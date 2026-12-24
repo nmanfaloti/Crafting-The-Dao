@@ -2,7 +2,7 @@ package net.ctd.ctdmod.client;
 
 /**
  * État client lisible par le HUD (ex. barre de Qi).
- * Mis à jour par le code qui gère la touche de méditation ; ne contient pas de référence
+ * Mis à jour quand le serveur annonce la méditation du joueur ; ne contient pas de référence
  * à des classes client-only pour rester chargeable côté serveur.
  */
 public final class CTDClientState {

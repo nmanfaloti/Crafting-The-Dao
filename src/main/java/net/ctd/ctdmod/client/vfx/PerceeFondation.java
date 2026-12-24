@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -46,7 +47,7 @@ final class PerceeFondation extends Percee {
     /** Teinte laissée au fond sous les runes : tout le bleu, un peu de vert, plus de rouge. */
     private static final int OMBRE_RUNES = 0x0050FF;
 
-    private static final float DUREE = 12.5F;
+    private static final float DUREE = Transition.duree(4);
     private static final float DIAGRAMME = 2.3F;
     private static final float PAGODE = 2.8F;
     private static final float FIN_PAGODE = 4.6F;

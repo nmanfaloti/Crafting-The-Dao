@@ -84,6 +84,12 @@ public final class CTDNetworking {
             CycleVialPayload.STREAM_CODEC,
             CycleVialPayload.Handler::handle
         );
+        registrar.playToClient(
+            EtatMeditationPayload.TYPE,
+            EtatMeditationPayload.STREAM_CODEC,
+            EtatMeditationPayload.Handler::handle
+        );
+
         registrar.playToServer(
             MeditatePayload.TYPE,
             MeditatePayload.STREAM_CODEC,

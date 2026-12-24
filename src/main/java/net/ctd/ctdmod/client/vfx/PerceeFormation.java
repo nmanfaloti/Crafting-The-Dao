@@ -14,6 +14,7 @@ import static net.ctd.ctdmod.client.vfx.Dessin.ombre;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
@@ -42,7 +43,7 @@ final class PerceeFormation extends Percee {
     private static final int ENCRE = 0x443AFF;
     private static final int PASSES = 3;
 
-    private static final float DUREE = 14.9F;
+    private static final float DUREE = Transition.duree(7);
     /** Fin de la mise en scène, avant l'aura résiduelle. */
     private static final float FIN = DUREE - AURA;
     private static final float SILHOUETTE = .5F;

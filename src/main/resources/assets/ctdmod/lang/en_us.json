@@ -183,5 +183,10 @@
   "tooltip.ctdmod.recipe_scroll.hint": "Right-click: learn the recipe",
   "message.ctdmod.recipe_scroll.known": "You already know this recipe: %s",
   "message.ctdmod.recipe_scroll.faded": "The ink has faded, the recipe is lost",
-  "entity.minecraft.villager.ctdmod.alchemist": "Alchemist"
+  "entity.minecraft.villager.ctdmod.alchemist": "Alchemist",
+  "block.ctdmod.spirit_vein": "Spirit Vein",
+  "message.ctdmod.meditation.spirit_vein": "A Spirit Vein flows nearby: Qi gathers five times faster.",
+  "message.ctdmod.meditation.impossible": "You must be standing on the ground to meditate",
+  "message.ctdmod.ame.sauve": "Your nascent soul has brought your body back to life. It must rest for one cycle (20 min).",
+  "message.ctdmod.ame.prete": "Your nascent soul has recovered."
 }

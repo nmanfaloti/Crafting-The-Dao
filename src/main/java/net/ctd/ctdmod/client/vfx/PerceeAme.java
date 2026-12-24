@@ -13,6 +13,7 @@ import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -39,7 +40,7 @@ final class PerceeAme extends Percee {
     private static final int CIEL = 0x32176B;
     private static final int HORIZON = 0x6A3CA8;
 
-    private static final float DUREE = 14.5F;
+    private static final float DUREE = Transition.duree(6);
     /** Fin de la mise en scène, avant l'aura résiduelle. */
     private static final float FIN = DUREE - AURA;
     private static final float[] CRAQUEMENTS = {1.25F, 1.8F, 2.25F, 2.6F};

@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
+import net.ctd.ctdmod.tribulation.Transition;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -70,8 +71,7 @@ public final class CultivationCommands {
             .then(Commands.literal("transition")
                 .then(Commands.argument("royaume", IntegerArgumentType.integer(2, 14))
                     .executes(ctx -> {
-                        EpreuveTribulation.transition(ctx.getSource().getPlayerOrException(),
-                            IntegerArgumentType.getInteger(ctx, "royaume"));
+                        Transition.jouer(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "royaume"), 0);
                         return 1;
                     })
                 )

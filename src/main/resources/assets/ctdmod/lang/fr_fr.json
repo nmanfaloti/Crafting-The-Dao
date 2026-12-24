@@ -177,5 +177,10 @@
   "tooltip.ctdmod.recipe_scroll.hint": "Clic droit : apprendre la recette",
   "message.ctdmod.recipe_scroll.known": "Tu connais déjà cette recette : %s",
   "message.ctdmod.recipe_scroll.faded": "L'encre s'est effacée, la recette est perdue",
-  "entity.minecraft.villager.ctdmod.alchemist": "Alchimiste"
+  "entity.minecraft.villager.ctdmod.alchemist": "Alchimiste",
+  "block.ctdmod.spirit_vein": "Veine Spirituelle",
+  "message.ctdmod.meditation.spirit_vein": "Une Veine Spirituelle coule tout près : le Qi afflue cinq fois plus vite.",
+  "message.ctdmod.meditation.impossible": "Il faut être debout au sol pour méditer",
+  "message.ctdmod.ame.sauve": "Votre âme naissante a ramené la vie dans votre corps. Elle doit se reposer un cycle (20 min).",
+  "message.ctdmod.ame.prete": "Votre âme naissante est reposée."
 }

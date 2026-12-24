@@ -1,9 +1,9 @@
 package net.ctd.ctdmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
 import net.ctd.ctdmod.client.multiblock.MultiblockHologram;
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
@@ -12,8 +12,6 @@ import net.ctd.ctdmod.client.render.AlchemyCauldronRenderer;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
-import net.ctd.ctdmod.network.MeditatePayload;
-import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -28,8 +26,6 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Client-only mod initializer. Loaded only on the physical client; safe to use client-side APIs.
@@ -41,15 +37,13 @@ public class CTDClientMod {
 
     private static final QiHudOverlay QI_HUD = new QiHudOverlay();
 
-    /** Touche de méditation (personnalisable dans Contrôles). */
+    /** Touche de méditation (personnalisable dans Contrôles), lue par {@link net.ctd.ctdmod.client.vfx.MeditationClient}. */
     public static final KeyMapping MEDITATE_KEY = new KeyMapping(
         "key.ctdmod.meditate",
         InputConstants.Type.KEYSYM,
         InputConstants.KEY_M,
         "key.categories.ctdmod"
     );
-
-    private boolean lastMeditateState;
 
     public CTDClientMod(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -103,19 +97,5 @@ public class CTDClientMod {
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
-    }
-
-    @SubscribeEvent
-    public void onClientTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
-            return;
-        }
-        boolean keyDown = MEDITATE_KEY.isDown();
-        if (keyDown != lastMeditateState) {
-            lastMeditateState = keyDown;
-            PacketDistributor.sendToServer(new MeditatePayload(keyDown));
-            CTDClientState.setMeditating(keyDown);
-        }
     }
 }

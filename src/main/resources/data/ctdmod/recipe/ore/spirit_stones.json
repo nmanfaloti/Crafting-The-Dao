@@ -7,9 +7,8 @@
     }
   },
   "pattern": [
-    "SSS",
-    "S S",
-    "SSS"
+    "SS",
+    "SS"
   ],
   "result": {
     "id": "ctdmod:spirit_stones",

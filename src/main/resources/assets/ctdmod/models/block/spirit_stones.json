@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/spirit_stones.obj",
+  "flip_v": true,
   "textures": {
-    "all": "ctdmod:block/spirit_stones"
+    "texture": "ctdmod:block/spirit_stones",
+    "particle": "ctdmod:block/spirit_stones"
   }
 }

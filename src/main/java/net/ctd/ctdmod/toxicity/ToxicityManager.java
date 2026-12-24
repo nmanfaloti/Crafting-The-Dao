@@ -80,7 +80,7 @@ public final class ToxicityManager {
         if (toxicity.value() <= 0f) {
             return;
         }
-        float perMinute = MeditationServerHandler.isMeditating(player)
+        float perMinute = MeditationServerHandler.estEnMeditation(player)
                 ? ToxicitySettings.MEDITATION_DECAY_PER_MINUTE
                 : ToxicitySettings.DECAY_PER_MINUTE;
         add(player, -perMinute / TICKS_PER_MINUTE);
