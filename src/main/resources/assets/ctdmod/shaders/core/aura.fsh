@@ -690,43 +690,55 @@ void main() {
             cover = max(cover, coal * 0.95);
             light += tint.rgb * exp(-dot(q, q) / (size * size * 5.0)) * heat * 0.30 * (1.0 - coal);
         }
-    } else if (effect < 23.5) {                          // BEAST
-        float turnOf = floor(t / 3.5);
-        float now = fract(t / 3.5);
-        float shown = smoothstep(0.0, 0.10, now) * smoothstep(1.0, 0.90, now);
+    } else if (effect < 23.5) {                          // BEAST, the fire itself has the shape of the head
+        float turnOf = floor(t / 4.5);
+        float now = fract(t / 4.5);
+        float shown = smoothstep(0.0, 0.12, now) * smoothstep(1.0, 0.88, now);              // ears grow, then melt into the fire
         float kind = hash(turnOf + 2.0);
-        vec2 q = vec2(abs(p.x), p.y + 0.06);
-        q += (grain(vec2(q.x * 0.30, p.y * 0.30 - t * 0.22)).rg - 0.5) * 0.30 * smoothstep(-0.3, 1.0, p.y) ;
-        float jaw = 0.5 + 0.5 * sin(t * 2.6);
-        float skull = 0.46 - length((q - vec2(0.0, 0.06)) * vec2(1.0, 1.05));
-        float muzzle = max(0.27 - length((q - vec2(0.0, -0.30)) * vec2(1.05, 0.95)), stroke(q, vec2(0.0, -0.45), vec2(0.0, -0.52 - 0.14 * jaw), 0.20, 0.15));
+        float lift = smoothstep(-0.6, 0.9, p.y);
+        vec2 blow = (grain(vec2(p.x * 0.34, p.y * 0.30 - t * 0.26)).rg - 0.5) * vec2(0.34, 0.50);
+        vec2 w = p + blow * (0.20 + 0.80 * lift) * smoothstep(0.15, 0.65, length(p + vec2(0.0, 0.08)));
+        vec2 q = vec2(abs(w.x), w.y);
+        float head = 0.40 - length((q - vec2(0.0, 0.08)) * vec2(1.0, 1.10));
+        head = max(head, stroke(q, vec2(0.24, 0.02), vec2(0.60, -0.26), 0.20, 0.01));      // cheeks
+        head = max(head, stroke(q, vec2(0.0, -0.10), vec2(0.0, -0.46), 0.24, 0.13));       // muzzle
+        float melt = (1.0 - shown) * 0.22;
         float ear;
         if (kind < 0.34) {                               // wolf
-            ear = stroke(q, vec2(0.28, 0.32), vec2(0.42, 0.92), 0.17, 0.01);
+            ear = stroke(q, vec2(0.24, 0.26), vec2(0.42, 0.90), 0.19, 0.01);
         } else if (kind < 0.67) {                        // tiger
-            ear = max(0.17 - length(q - vec2(0.38, 0.44)), stroke(q, vec2(0.38, -0.05), vec2(0.62, -0.26), 0.12, 0.02));
+            ear = max(0.19 - length(q - vec2(0.34, 0.42)), stroke(q, vec2(0.30, -0.12), vec2(0.62, -0.44), 0.13, 0.01));
         } else {                                         // horned
-            ear = max(stroke(q, vec2(0.28, 0.32), vec2(0.70, 0.42), 0.11, 0.08), stroke(q, vec2(0.70, 0.42), vec2(0.74, 0.95), 0.08, 0.005));
+            ear = max(stroke(q, vec2(0.24, 0.30), vec2(0.66, 0.44), 0.13, 0.09), stroke(q, vec2(0.66, 0.44), vec2(0.70, 0.95), 0.09, 0.005));
         }
-        float shape = max(max(skull, muzzle), ear);
-        float body = smoothstep(0.0, 0.05, shape);
-        float rim = body * smoothstep(0.13, 0.02, shape);
-        float fur = grain(vec2(p.x * 0.5, p.y * 0.35 - t * 0.25)).r;
-        vec3 skin = mix(tint.rgb * 0.30, tint.rgb * 1.05, smoothstep(0.30, 0.75, fur));
-        skin += hot * rim * 0.80;
-        skin *= 1.0 - 0.75 * smoothstep(0.05, 0.0, abs(q.x)) * smoothstep(-0.20, -0.24, q.y) * step(-0.34, q.y);   // nose
-        float nose = smoothstep(0.02, 0.0, length((q - vec2(0.0, -0.20)) * vec2(0.75, 1.2)) - 0.07);
-        skin = mix(skin, tint.rgb * 0.08, nose);
-        float mouth = smoothstep(0.0, 0.03, 0.15 - length((q - vec2(0.0, -0.45 - 0.05 * jaw)) * vec2(1.0, 1.9 - 0.7 * jaw)));
-        skin = mix(skin, tint.rgb * 0.05, mouth);
-        float fang = stroke(q, vec2(0.09, -0.36), vec2(0.075, -0.50), 0.032, 0.002);
-        skin = mix(skin, vec3(1.0, 0.95, 0.85), smoothstep(0.0, 0.012, fang));
-        vec2 e = turn(0.42) * (q - vec2(0.20, 0.08));
-        float eye = smoothstep(1.0, 0.75, length(e / vec2(0.125, 0.055)));
-        skin = mix(skin, vec3(1.0, 0.92, 0.55), eye);
-        skin = mix(skin, tint.rgb * 0.1, smoothstep(1.0, 0.6, length((q - vec2(0.195, 0.08)) / vec2(0.022, 0.055))) * eye);
-        light = skin * body * shown + tint.rgb * exp(min(shape, 0.0) * 9.0) * (1.0 - body) * 0.30 * shown * smoothstep(1.0, 0.8, r);
-        cover = body * 0.80 * shown;
+        head = max(head, ear - melt);
+        float n = grain(vec2(p.x * 0.42, p.y * 0.32 - t * 0.34)).r;
+        float fine = grain(vec2(p.x * 0.95, p.y * 0.70 - t * 0.55)).b;
+        float lick = (n * 0.7 + fine * 0.35 - 0.52);
+        float body = smoothstep(-0.02, 0.07, head + lick * 0.16);
+        float root = stroke(q, vec2(0.0, -0.40), vec2(0.0, -1.05), 0.46, 0.34);            // the fire it rises from
+        float plume = 0.62 - length((w - vec2(0.0, 0.34)) * vec2(1.25, 0.88));             // and the fire that leaves it
+        float loose = smoothstep(0.02, 0.38, max(root + 0.05, plume) + lick * 0.95) * (1.0 - body);
+        float rim = body * smoothstep(0.16, 0.0, head);
+        vec3 deep = tint.rgb * tint.rgb * vec3(0.95, 0.55, 0.55);                            // saturated, so that it stays fire
+        vec3 blaze = min(tint.rgb * 1.15 + vec3(0.10, 0.22, 0.02), vec3(1.0));
+        vec3 fire = mix(deep, blaze, smoothstep(0.34, 0.72, n * 0.7 + fine * 0.35));
+        fire = mix(fire, vec3(1.0, 0.66, 0.38), clamp(rim * 0.45 + smoothstep(0.66, 0.92, n) * 0.30, 0.0, 1.0));
+        vec2 f = vec2(abs(p.x), p.y);                    // the features stay still in the moving fire
+        float jaw = 0.5 + 0.5 * sin(t * 2.6);
+        vec2 e = turn(0.42) * (f - vec2(0.19, 0.09));
+        fire = mix(fire, deep * 0.35, 0.80 * smoothstep(1.7, 0.8, length(e / vec2(0.135, 0.075))));                              // sockets
+        fire += blaze * 0.35 * smoothstep(0.08, 0.0, f.x) * smoothstep(-0.26, -0.10, p.y) * smoothstep(0.30, 0.05, p.y);   // bridge
+        fire = mix(fire, deep * 0.15, 0.9 * smoothstep(0.025, 0.0, length((f - vec2(0.0, -0.27)) * vec2(0.80, 1.35)) - 0.050));     // nose
+        float mouth = smoothstep(0.0, 0.04, 0.13 - length((f - vec2(0.0, -0.47 - 0.04 * jaw)) * vec2(0.95, 1.9 - 0.8 * jaw)));
+        fire = mix(fire, deep * 0.12, mouth * 0.92);
+        fire = mix(fire, vec3(1.0, 0.94, 0.86), smoothstep(0.0, 0.014, stroke(f, vec2(0.085, -0.40), vec2(0.07, -0.53), 0.030, 0.002)));
+        float eye = smoothstep(1.0, 0.65, length(e / vec2(0.115, 0.046)));
+        fire = mix(fire, vec3(1.0, 0.82, 0.28) * 1.2, eye);
+        fire = mix(fire, deep * 0.1, eye * smoothstep(1.0, 0.5, length((f - vec2(0.185, 0.09)) / vec2(0.020, 0.050))));
+        float ends = smoothstep(1.0, 0.82, max(abs(p.x), abs(p.y)));
+        light = (fire * body + mix(deep, blaze, smoothstep(0.35, 0.8, n)) * loose) * ends;
+        cover = (body * 0.62 + loose * 0.22) * ends;
     } else if (effect < 24.5) {                          // BUTTERFLY
         float beat = 0.30 + 0.70 * abs(cos(t * 4.2));
         vec2 q = vec2(abs(p.x) / beat, p.y - 0.04 * sin(t * 8.4));
@@ -753,7 +765,7 @@ void main() {
             vec2 at = vec2((hash(k + 5.0) - 0.5) * 1.5 + 0.06 * sin(t * 2.0 + k), 0.1 - life);
             light += mix(tint.rgb, vec3(0.62, 0.25, 0.95), hash(k + 2.0)) * smoothstep(0.035, 0.0, length(p - at)) * (1.0 - life) * 0.9;
         }
-    } else {                                             // ORB
+    } else if (effect < 25.5) {                          // ORB
         float deep = sqrt(max(0.0, 1.0 - r * r));
         vec2 q = p * (0.34 + 0.12 * (1.0 - deep));
         q += (grain(q * 0.9 + vec2(0.0, t * 0.06)).rg - 0.5) * 0.28;
@@ -762,6 +774,23 @@ void main() {
         float heat = smoothstep(0.35, 0.95, n * 0.7 + deep * 0.55 - 0.05);
         light = mix(tint.rgb * 0.35, mix(tint.rgb, hot, heat * 0.8), smoothstep(0.1, 0.8, heat)) * (0.6 + heat * 0.6) * shape;
         cover = shape * 0.85;
+    } else {                                             // VORTEX
+        float up = d.y * 0.5 + 0.5;
+        float wind = 2.6 * log(r + 0.10) + t * 0.55;                                        // the arms wind up towards the heart
+        vec2 q = turn(wind) * p;
+        q += (grain(q * 0.30 + vec2(t * 0.012, 0.0)).rg - 0.5) * 0.50 * smoothstep(0.1, 0.6, r);
+        float side = mod(seed, 2.0) * 1.5708;
+        float arm = 0.5 + 0.5 * cos(2.0 * atan(q.y, q.x) + 2.0 * side);
+        float n = grain(q * 0.36 + side).r;
+        float fine = grain(turn(0.8) * q * 0.85 + side - t * 0.02).b;
+        float tongues = grain(vec2(p.x * 0.45, p.y * 0.35 - t * 0.24)).r;                   // its edge burns upwards
+        float reach = mix(0.66, 0.88, up) + (tongues - 0.5) * mix(0.30, 0.75, up);
+        float where = smoothstep(reach, reach - 0.30, r) * smoothstep(0.24, 0.48, r + (n - 0.5) * 0.18);
+        float fire = smoothstep(0.42, 0.80, arm * 0.55 + n * 0.40 + fine * 0.22) * where;
+        float thread = veins(n * 0.6 + fine * 0.4, 5.0) * smoothstep(0.25, 0.7, arm) * where;
+        light = tint.rgb * fire * (0.55 + 0.55 * fine) + hot * (pow(fire, 3.0) * 0.40 + thread * 0.45);
+        light *= smoothstep(1.0, 0.85, r);
+        cover = fire * 0.50 * smoothstep(1.0, 0.85, r);
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

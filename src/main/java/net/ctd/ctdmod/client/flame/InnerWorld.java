@@ -72,6 +72,8 @@ public final class InnerWorld {
     private static final float REFLECTION = 0.3f;
     /** A flame is looked at when it is nearer than this to the middle of the view, in degrees. */
     private static final float AIM = 40;
+    /** Where the head tilts while the void opens, to face the middle of the flames, in degrees. */
+    private static final float FACING = 9;
     /** How far the sky is drawn; only its direction matters. */
     private static final float SKY = 10;
 
@@ -85,6 +87,8 @@ public final class InnerWorld {
     /** Where the player looked before, to look there again after. */
     private static float yaw;
     private static float pitch;
+    /** Place in the circle of the flame that was active then: it burns in front of the player. */
+    private static int first;
     private static int focus = -1;
     /** Growth of the flame looked at, 0 to 1. */
     private static float grown;
@@ -112,6 +116,14 @@ public final class InnerWorld {
         open = true;
         yaw = player.getYRot();
         pitch = player.getXRot();
+        ResourceLocation active = active(player);
+        List<Holder.Reference<AlchemyFlame>> flames = flames(player);
+        first = 0;
+        for (int i = 0; i < flames.size(); i++) {
+            if (flames.get(i).key().location().equals(active)) {
+                first = i;
+            }
+        }
         player.playSound(SoundEvents.BEACON_ACTIVATE, 0.5f, 0.7f);
     }
 
@@ -143,9 +155,9 @@ public final class InnerWorld {
         return PlayerFlame.of(player).map(flame -> flame.key().location()).orElse(PlayerFlame.QI.location());
     }
 
-    /** Direction of a flame, as a yaw: the first one is where the player looked when they came. */
+    /** Direction of a flame, as a yaw: the active one is where the player looked when they came. */
     private static float yawOf(int index, int count) {
-        return yaw + 360f * index / count;
+        return yaw + 360f * (index - first) / count;
     }
 
     private static int lookedAt(LocalPlayer player, int count) {
@@ -178,6 +190,9 @@ public final class InnerWorld {
         if (player.hurtTime > 0 || !player.isAlive()) {
             close();
             return;
+        }
+        if (openness < FADE) {
+            player.setXRot(Mth.lerp((float) openness / FADE, pitch, FACING));
         }
         int now = lookedAt(player, flames(player).size());
         if (now != focus) {

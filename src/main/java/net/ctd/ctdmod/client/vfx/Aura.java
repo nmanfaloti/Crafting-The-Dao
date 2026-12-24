@@ -71,12 +71,14 @@ public final class Aura {
         BOLT,
         /** Heavy coals thrown up and falling back. */
         EMBERS,
-        /** The face of a beast made of fire; the beast changes. */
+        /** A fire in the shape of the head of a beast; the beast changes. */
         BEAST,
         /** A butterfly of poison fire beating its wings. */
         BUTTERFLY,
         /** A ball of fire, all of its colour. */
-        ORB;
+        ORB,
+        /** Fire whirling round an empty heart. An even seed and an odd one fill the gaps of each other. */
+        VORTEX;
 
         private final boolean inside;
 

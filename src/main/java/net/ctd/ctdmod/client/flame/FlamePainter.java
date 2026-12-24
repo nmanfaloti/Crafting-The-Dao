@@ -14,23 +14,35 @@ import net.minecraft.util.Mth;
 
 /** Draws a flame the same way everywhere: in a brazier, as a seed, in the inner world, or flying at an enemy. */
 public final class FlamePainter {
+    /** Where the fire of a flame is. */
+    private enum Fire {
+        /** A tongue of fire, with the shape in front of it. */
+        TONGUE,
+        /** Whirling round the shape, which is its heart. */
+        AROUND,
+        /** The shape is the fire. */
+        SHAPE
+    }
+
     /**
      * How a {@link FlameForm} is drawn. Sizes are compared to the flame, heights go from 0 at its foot to 2 at its top.
      *
-     * @param shape  the effect added to the fire, or null
+     * @param shape  the effect that gives the form, or null
      * @param size   of the shape in a burning flame
      * @param height of the shape in a burning flame
      * @param core   what flies when the flame is thrown
      */
-    private record Style(Effect shape, float size, float height, Effect core) {
+    private record Style(Fire fire, Effect shape, float size, float height, Effect core) {
     }
 
     private static final Map<FlameForm, Style> STYLES = new EnumMap<>(Map.of(
-            FlameForm.PLAIN, new Style(null, 0, 0, Effect.ORB),
-            FlameForm.EMBERS, new Style(Effect.EMBERS, 0.9f, 0.8f, Effect.ORB),
-            FlameForm.BEAST, new Style(Effect.BEAST, 0.5f, 0.72f, Effect.BEAST),
-            FlameForm.BUTTERFLY, new Style(Effect.BUTTERFLY, 0.42f, 1.25f, Effect.BUTTERFLY)));
+            FlameForm.PLAIN, new Style(Fire.TONGUE, null, 0, 0, Effect.ORB),
+            FlameForm.EMBERS, new Style(Fire.TONGUE, Effect.EMBERS, 0.9f, 0.8f, Effect.ORB),
+            FlameForm.BEAST, new Style(Fire.SHAPE, Effect.BEAST, 1, 1, Effect.BEAST),
+            FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY)));
 
+    /** The whirl round a thrown flame, compared to it. */
+    private static final float THROWN_WHIRL = 1.6f;
     private static final float FIRE_STRENGTH = 0.8f;
     private static final float GLOW_STRENGTH = 0.4f;
     private static final float SPARKS_STRENGTH = 0.7f;
@@ -71,7 +83,14 @@ public final class FlamePainter {
         float half = size * Mth.lerp(power, WEAKEST, 1);
         Style style = style(flame);
         canvas.draw(Effect.GLOW, half * 0.6f, half * 1.1f, flame.color(), GLOW_STRENGTH * strength, seed);
-        canvas.draw(Effect.FLAME, half, half, flame.color(), FIRE_STRENGTH * strength, seed);
+        switch (style.fire()) {
+            case TONGUE -> canvas.draw(Effect.FLAME, half, half, flame.color(), FIRE_STRENGTH * strength, seed);
+            case AROUND -> {
+                canvas.draw(Effect.VORTEX, half, half, flame.color(), strength, seed * 2);
+                canvas.draw(Effect.VORTEX, half, half, accent(flame), strength, seed * 2 + 1);
+            }
+            case SHAPE -> { }
+        }
         canvas.draw(Effect.SPARKS, half, half, flame.color(), SPARKS_STRENGTH * strength * power, seed);
         if (style.shape() != null) {
             canvas.draw(style.shape(), half * style.height(), half * style.size(), accent(flame), strength, seed);
@@ -81,6 +100,10 @@ public final class FlamePainter {
     /** A flame gathered into a missile, centred on the pose. */
     public static void gathered(AlchemyFlame flame, PoseStack pose, MultiBufferSource buffers, float size, float strength, int seed) {
         Effect core = style(flame).core();
+        if (style(flame).fire() == Fire.AROUND) {
+            Aura.draw(Effect.VORTEX, pose, buffers, 0, 0, 0, size * THROWN_WHIRL, 0, flame.color(), 0.8f * strength, seed * 2);
+            Aura.draw(Effect.VORTEX, pose, buffers, 0, 0, 0, size * THROWN_WHIRL, 0, accent(flame), 0.8f * strength, seed * 2 + 1);
+        }
         Aura.draw(Effect.GLOW, pose, buffers, 0, 0, 0, size * 1.9f, 0, flame.color(), 0.6f * strength, seed);
         Aura.draw(core, pose, buffers, 0, 0, 0, size, 0, core == Effect.ORB ? flame.color() : accent(flame), strength, seed);
         Aura.draw(Effect.SPARKS, pose, buffers, 0, 0, 0, size * 1.3f, 0, flame.color(), 0.8f * strength, seed);
