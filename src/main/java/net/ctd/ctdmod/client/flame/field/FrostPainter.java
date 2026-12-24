@@ -129,7 +129,7 @@ public final class FrostPainter implements FieldPainter<FrostBloom> {
                 pose.mulPose(Axis.ZP.rotation(-0.10f * ring));                             // leaning outwards
                 pose.mulPose(Axis.YP.rotation(scene.chance(index + 20) * Mth.TWO_PI));
                 pose.scale(high * 0.8f, high, high * 0.8f);
-                Spirit.render(Shape.CRYSTALS, Matter.ICE, pose, scene.buffers(), scene.rgb(), (1 - gone) * open);
+                Spirit.render(Shape.CRYSTALS, eye.length() > radius * 1.5f, Matter.ICE, pose, scene.buffers(), scene.rgb(), (1 - gone) * open);
                 pose.popPose();
                 Aura.draw(Effect.FIRE, pose, scene.buffers(), Mth.cos(angle) * away, relief.height(angle, away) + high * 0.55f, Mth.sin(angle) * away, high * 0.7f, 0,
                         scene.accent(), 0.45f * open * Math.max(0, 1 - since / 20), scene.seed() + index * 2);

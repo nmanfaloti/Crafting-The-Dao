@@ -144,14 +144,15 @@ def leaves():
 
 
 # ============================================================================= ICE
-def _crystal(bm, foot, way, length, width):
-    """A six-sided crystal with an uneven point."""
+def _crystal(bm, foot, way, length, width, plain=False):
+    """A six-sided crystal with an uneven point; plain: without the ring in the middle of its sides."""
     m = Matrix.Translation(foot) @ Vector((0, 0, 1)).rotation_difference(Vector(way).normalized()).to_matrix().to_4x4() @ Matrix.Rotation(random.uniform(0, 1), 4, "Z")
     layer = bm.loops.layers.uv.verify()
     radii = [random.uniform(0.82, 1.18) for _ in range(6)]
     rows = [(-0.12, 0.70), (0.45, 1.0), (0.74, 0.86)]
+    rows = [rows[0], rows[2]] if plain else rows
     rings = [[(width * w * radii[i] * math.cos(math.pi * i / 3), width * w * radii[i] * math.sin(math.pi * i / 3),
-               length * (z + (random.uniform(-0.05, 0.05) if j == 2 else 0))) for i in range(6)] for j, (z, w) in enumerate(rows)]
+               length * (z + (random.uniform(-0.05, 0.05) if z > 0.7 else 0))) for i in range(6)] for j, (z, w) in enumerate(rows)]
     tip = (width * random.uniform(-0.2, 0.2), width * random.uniform(-0.2, 0.2), length)
     faces = []
     for a, b in zip(rings, rings[1:]):
@@ -176,6 +177,18 @@ def crystals():
 
 
 @spirit(0, flat=True)
+def crystals_far():
+    """The same from afar: fewer crystals, with plain sides."""
+    bm = bmesh.new()
+    _crystal(bm, (0, 0, 0), (0.05, 0.03, 1), 1.0, 0.13, True)
+    for i in range(4):
+        a = 2 * math.pi * i / 4 + 0.4
+        lean = 0.45 + 0.2 * (i % 3)
+        _crystal(bm, (0.08 * math.cos(a), 0.08 * math.sin(a), 0), (lean * math.cos(a), lean * math.sin(a), 1), 0.75 - 0.08 * i, 0.09, True)
+    return mesh("crystals_far", bm, False), None
+
+
+@spirit(0, flat=True)
 def shard():
     """One crystal, 1 high."""
     bm = bmesh.new()
@@ -186,8 +199,17 @@ def shard():
 # ============================================================================= LOTUS
 @spirit(0)
 def petal():
+    return _petal("petal", 8, 14)
+
+
+@spirit(0)
+def petal_far():
+    """For small ones, and from afar."""
+    return _petal("petal_far", 2, 6)
+
+
+def _petal(name, across, along):
     """A petal lying along +X, 1 long, hinged at the origin: hollow like a spoon, its tip turned up in a point."""
-    across, along = 8, 14
     bm = bmesh.new()
     layer = bm.loops.layers.uv.new()
 
@@ -202,7 +224,7 @@ def petal():
             f = bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
             for loop, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
                 loop[layer].uv = (a / across, b / along)
-    return mesh("petal", bm), None
+    return mesh(name, bm), None
 
 
 @spirit(1400)

@@ -46,10 +46,12 @@ public final class DragonBody {
         for (int i = 0; i <= KNOTS; i++) {
             ways[i] = places[Math.max(i - 1, 0)].sub(places[Math.min(i + 1, KNOTS)], new Vector3f());
             ways[i] = ways[i].lengthSquared() < 1e-8f ? new Vector3f(0, -1, 0) : ways[i].normalize();
-            Vector3f across = side != null ? side : ways[i].cross(0, 1, 0, new Vector3f());
-            ups[i] = across.cross(ways[i], new Vector3f()).normalize();
+            Vector3f level = side != null ? side : ways[i].cross(0, 1, 0, new Vector3f());
+            ups[i] = level.cross(ways[i], new Vector3f()).normalize();
             sides[i] = ways[i].cross(ups[i], new Vector3f());
         }
+        Vector3f up = new Vector3f();                          // used again for each of its thousands of points
+        Vector3f across = new Vector3f();
         Spirit.Bend bend = (point, normal) -> {
             float at = Mth.clamp((SNOUT - point.x) / whole, 0, 0.9999f) * KNOTS;
             int i = (int) at;
@@ -57,8 +59,8 @@ public final class DragonBody {
             float y = point.y * scale;
             float z = point.z * scale;
             point.set(places[i]).lerp(places[i + 1], t);
-            Vector3f up = new Vector3f(ups[i]).lerp(ups[i + 1], t);
-            Vector3f across = new Vector3f(sides[i]).lerp(sides[i + 1], t);
+            up.set(ups[i]).lerp(ups[i + 1], t);
+            across.set(sides[i]).lerp(sides[i + 1], t);
             point.add(up.x * y + across.x * z, up.y * y + across.y * z, up.z * y + across.z * z);
             Vector3f way = ways[i];
             normal.set(way.x * normal.x + up.x * normal.y + across.x * normal.z, way.y * normal.x + up.y * normal.y + across.y * normal.z,

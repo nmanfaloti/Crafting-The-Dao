@@ -35,7 +35,7 @@ public final class HeavenlyLotus {
      */
     public static void render(PoseStack pose, MultiBufferSource buffers, float radius, float open, float shown, int rgb) {
         for (int i = 0; i < ROWS.length; i++) {
-            row(ROWS[i], pose, buffers, radius, 0, open, shown, i * 0.3f, rgb);
+            row(ROWS[i], pose, buffers, radius, 0, open, shown, i * 0.3f, rgb, false);
         }
         pose.pushPose();
         pose.translate(0, radius * 0.02, 0);
@@ -46,12 +46,12 @@ public final class HeavenlyLotus {
     }
 
     /** The two outer rows only, their roots on a circle: an open flower with something in its middle. */
-    public static void crown(PoseStack pose, MultiBufferSource buffers, float inside, float length, float open, float shown, int rgb) {
-        row(ROWS[1], pose, buffers, length, inside, open, shown, 0.3f, rgb);
-        row(ROWS[0], pose, buffers, length, inside, open * 0.92f, shown, 0, rgb);
+    public static void crown(PoseStack pose, MultiBufferSource buffers, float inside, float length, float open, float shown, int rgb, boolean far) {
+        row(ROWS[1], pose, buffers, length, inside, open, shown, 0.3f, rgb, far);
+        row(ROWS[0], pose, buffers, length, inside, open * 0.92f, shown, 0, rgb, far);
     }
 
-    private static void row(Row row, PoseStack pose, MultiBufferSource buffers, float radius, float inside, float open, float shown, float turned, int rgb) {
+    private static void row(Row row, PoseStack pose, MultiBufferSource buffers, float radius, float inside, float open, float shown, float turned, int rgb, boolean far) {
         for (int i = 0; i < row.petals; i++) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotation(Mth.TWO_PI * i / row.petals + turned));
@@ -59,7 +59,7 @@ public final class HeavenlyLotus {
             pose.mulPose(Axis.ZP.rotation(Mth.lerp(open, SHUT, row.lean)));
             float size = radius * row.size;
             pose.scale(size, size, size * (inside > 0 ? 1.5f : 1.15f));
-            Spirit.render(Shape.PETAL, Matter.PETAL, pose, buffers, rgb, shown);
+            Spirit.render(Shape.PETAL, far, Matter.PETAL, pose, buffers, rgb, shown);
             pose.popPose();
         }
     }

@@ -21,7 +21,9 @@ import net.ctd.ctdmod.client.vfx.Spirit.Matter;
 import net.ctd.ctdmod.client.vfx.Spirit.Shape;
 import net.ctd.ctdmod.client.vfx.Spirit;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 
 /**
  * What the greatest flames do around their brazier: the ground answers a Heavenly one, and a Divine one shows itself all
@@ -31,13 +33,19 @@ public final class FlameManifestation {
     /** Ticks it takes to open. */
     private static final float OPENING = 45;
     private static final int PIECES = 4;
+    /** Distance from the eye beyond which lighter shapes are enough, in blocks. */
+    private static final float FAR = 14;
+    /** How far it goes beyond what stands on the brazier, and its height, in blocks. */
+    private static final double WIDE = 2.6;
+    private static final double HIGH = 3.6;
 
     /**
      * @param inside radius that must stay free, in blocks
      * @param open   0 to 1
      * @param time   in ticks
+     * @param far    whether lighter shapes are enough
      */
-    private record Stage(PoseStack pose, MultiBufferSource buffers, AlchemyFlame flame, float inside, float open, float time, int seed) {
+    private record Stage(PoseStack pose, MultiBufferSource buffers, AlchemyFlame flame, float inside, float open, float time, int seed, boolean far) {
         int accent() {
             return FlamePainter.accent(flame);
         }
@@ -73,10 +81,16 @@ public final class FlameManifestation {
         if (drawing != null) {
             float t = Mth.clamp(age / OPENING, 0, 1);
             float open = (1 - (1 - t) * (1 - t) * (1 - t)) * Mth.lerp(power, 0.6f, 1);
-            Stage stage = new Stage(pose, buffers, flame, inside, open, time, seed);
+            Stage stage = new Stage(pose, buffers, flame, inside, open, time, seed, pose.last().pose().getTranslation(new Vector3f()).length() > FAR);
             Blast.flat(Effect.GLOW, pose, buffers, 0.03f, (inside + 1.9f) * open, flame.color(), 0.55f * open, seed);
             drawing.draw(stage);
         }
+    }
+
+    /** The room it takes, to know whether it is in view. {@code inside}: see {@link #render}. */
+    public static AABB bounds(AlchemyFlame flame, BlockPos hearth, float inside) {
+        boolean shown = flame.carried().map(AlchemyFlame.Carried::form).filter(DRAWINGS::containsKey).isPresent();
+        return shown ? new AABB(hearth).inflate(inside + WIDE - 0.5, 0, inside + WIDE - 0.5).expandTowards(0, HIGH - 1, 0) : new AABB(hearth).inflate(0.5);
     }
 
     private static void frost(Stage stage) {
@@ -100,7 +114,7 @@ public final class FlameManifestation {
             stage.pose.mulPose(Axis.ZP.rotation(-0.25f));
             stage.pose.mulPose(Axis.YP.rotation(i * 1.7f));
             stage.pose.scale(size, size, size);
-            Spirit.render(Shape.CRYSTALS, Matter.ICE, stage.pose, stage.buffers, stage.flame.color(), 1);
+            Spirit.render(Shape.CRYSTALS, stage.far, Matter.ICE, stage.pose, stage.buffers, stage.flame.color(), 1);
             stage.pose.popPose();
             stage.at(angle + 0.2f, stage.inside + 0.5f, 0.35f, Effect.MIST, 0.7f, stage.accent(), 0.4f, i);
         }
@@ -135,8 +149,9 @@ public final class FlameManifestation {
             float start = Mth.TWO_PI * i / vines;
             float grown = stage.open * (0.75f + 0.25f * Mth.sin(i * 4.1f));
             List<Vector3f> points = new ArrayList<>();
-            for (int j = 0; j <= 14; j++) {
-                float k = j / 14f * grown;
+            int steps = stage.far ? 7 : 14;
+            for (int j = 0; j <= steps; j++) {
+                float k = (float) j / steps * grown;
                 float angle = start + 0.9f * k + 0.04f * Mth.sin(stage.time * 0.04f + i + k * 4);
                 float far = stage.inside + 0.25f + 0.85f * Mth.sin(k * 2.6f);
                 points.add(new Vector3f(Mth.cos(angle) * far, high * k, Mth.sin(angle) * far));
@@ -145,7 +160,7 @@ public final class FlameManifestation {
             Vector3f tip = points.getLast();
             Aura.draw(Effect.GLOW, stage.pose, stage.buffers, tip.x, tip.y, tip.z, 0.5f, 0, stage.flame.color(), 0.5f * stage.open, stage.seed);
             for (int j = 4; j <= 14; j += 2) {
-                petal(stage, points.get(j), i * 3 + j, j == 14 ? 0.42f : 0.28f, j == 14 ? 0xFFB3CE : -1);
+                petal(stage, points.get(j * steps / 14), i * 3 + j, j == 14 ? 0.42f : 0.28f, j == 14 ? 0xFFB3CE : -1);
             }
             stage.at(start + 0.35f, stage.inside + 0.5f, 0.45f, Effect.LIFE, 0.5f, stage.accent(), 0.9f, i);
         }
@@ -164,7 +179,7 @@ public final class FlameManifestation {
         stage.pose.mulPose(Axis.YP.rotation(turn * 2.4f));
         stage.pose.mulPose(Axis.ZP.rotation(0.5f + 0.25f * Mth.sin(stage.time * 0.06f + turn)));
         stage.pose.scale(size * stage.open, size * stage.open, size * stage.open);
-        Spirit.render(Shape.PETAL, rgb == -1 ? Matter.LEAF : Matter.PETAL, stage.pose, stage.buffers, rgb == -1 ? stage.accent() : rgb, 1);
+        Spirit.render(Shape.PETAL, true, rgb == -1 ? Matter.LEAF : Matter.PETAL, stage.pose, stage.buffers, rgb == -1 ? stage.accent() : rgb, 1);
         stage.pose.popPose();
     }
 
@@ -173,7 +188,7 @@ public final class FlameManifestation {
         float breath = 0.03f * Mth.sin(stage.time * 0.04f);
         stage.pose.pushPose();
         stage.pose.translate(0, 0.08, 0);
-        HeavenlyLotus.crown(stage.pose, stage.buffers, stage.inside, length, stage.open + breath, Math.min(1, stage.open * 3), stage.flame.color());
+        HeavenlyLotus.crown(stage.pose, stage.buffers, stage.inside, length, stage.open + breath, Math.min(1, stage.open * 3), stage.flame.color(), stage.far);
         stage.pose.popPose();
         for (int i = 0; i < 10; i++) {
             float angle = Mth.TWO_PI * i / 10;

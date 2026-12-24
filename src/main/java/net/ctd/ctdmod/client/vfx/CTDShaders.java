@@ -45,7 +45,7 @@ public final class CTDShaders {
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "haze"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> haze = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> spirit = s);
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit"), Spirit.FORMAT), s -> spirit = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "hole"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> hole = s);
     }

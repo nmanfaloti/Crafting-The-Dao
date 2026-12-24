@@ -36,6 +36,11 @@ public final class BlackHoleLens {
     private BlackHoleLens() {
     }
 
+    /** To gather all of them in one buffer (see {@link LateBuffers}). */
+    static RenderType type() {
+        return Type.HOLE;
+    }
+
     /**
      * @param pose  at its centre; in the world only
      * @param core  radius of the ball, in blocks

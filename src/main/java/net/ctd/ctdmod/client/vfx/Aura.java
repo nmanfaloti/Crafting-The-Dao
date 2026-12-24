@@ -169,6 +169,11 @@ public final class Aura {
     private Aura() {
     }
 
+    /** To gather all of them in one buffer (see {@link LateBuffers}). */
+    static RenderType type() {
+        return Type.AURA;
+    }
+
     /**
      * @param x        centre of the square, in the pose
      * @param size     half its side

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 import net.ctd.ctdmod.CTDMod;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,10 +38,9 @@ public final class LateScene {
     @SubscribeEvent
     static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER && !WAITING.isEmpty()) {
-            MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-            WAITING.forEach(one -> one.drawing.accept(one.pose, buffers));
+            WAITING.forEach(one -> one.drawing.accept(one.pose, LateBuffers.get()));
             WAITING.clear();
-            buffers.endBatch();
+            LateBuffers.flush();
         }
     }
 }

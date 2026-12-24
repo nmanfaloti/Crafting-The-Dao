@@ -17,8 +17,10 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.mesh.Meshes;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -64,9 +66,12 @@ public final class Spirit {
     private static final int PACK = 4;
     private static final int SIDES = 7;
 
+    /** Holds more than the shader needs, but it is one the game writes in one go, several times faster than any other. */
+    static final VertexFormat FORMAT = DefaultVertexFormat.NEW_ENTITY;
+
     private static final class Type extends RenderType {
-        private static final RenderType SPIRIT = create("ctdmod_spirit", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL,
-                VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+        private static final RenderType SPIRIT = create("ctdmod_spirit", FORMAT,
+                VertexFormat.Mode.QUADS, 1 << 18, false, false, CompositeState.builder()
                         .setShaderState(new ShaderStateShard(CTDShaders::spirit))
                         .setTextureState(new TextureStateShard(Aura.NOISE, true, false))
                         .setTransparencyState(new TransparencyStateShard("ctdmod_spirit", () -> {
@@ -81,15 +86,25 @@ public final class Spirit {
                         .createCompositeState(false));
 
         private Type() {
-            super("", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
+            super("", FORMAT, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
         }
     }
 
     private Spirit() {
     }
 
+    /** To gather all of them in one buffer (see {@link LateBuffers}). */
+    static RenderType type() {
+        return Type.SPIRIT;
+    }
+
     public static void render(Shape shape, Matter matter, PoseStack pose, MultiBufferSource buffers, int rgb, float shown) {
-        render(shape, false, matter, pose, buffers, rgb, shown, null);
+        render(shape, false, matter, pose, buffers, rgb, shown);
+    }
+
+    /** @param far uses a lighter model, if there is one: for what is small or far away */
+    public static void render(Shape shape, boolean far, Matter matter, PoseStack pose, MultiBufferSource buffers, int rgb, float shown) {
+        render(shape, far, matter, pose, buffers, rgb, shown, null);
     }
 
     /**
@@ -163,6 +178,6 @@ public final class Spirit {
     }
 
     private static void point(VertexConsumer out, Matter matter, Vector3f at, Vector3f normal, float u, float v, int color) {
-        out.addVertex(at.x, at.y, at.z).setUv(matter.ordinal() * PACK + 1 + u, v).setColor(color).setNormal(normal.x, normal.y, normal.z);
+        out.addVertex(at.x, at.y, at.z, color, matter.ordinal() * PACK + 1 + u, v, OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, normal.x, normal.y, normal.z);
     }
 }

@@ -144,7 +144,7 @@ public final class TreePainter implements FieldPainter<LifeTree> {
             pose.mulPose(Axis.ZP.rotation(0.9f * Mth.sin(scene.age() * 0.09f + i * 2)));
             float size = (0.42f + 0.25f * scene.chance(i + 400)) * Math.min(1, eye / CLEAR);
             pose.scale(size, size, size);
-            Spirit.render(Shape.PETAL, Matter.PETAL, pose, scene.buffers(), PINK, shown * Math.min(1, 8 * life * (1 - life)));
+            Spirit.render(Shape.PETAL, eye > CLEAR * 2, Matter.PETAL, pose, scene.buffers(), PINK, shown * Math.min(1, 8 * life * (1 - life)));
             pose.popPose();
         }
     }

@@ -50,7 +50,7 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 
 - Le pouvoir, le coût en Qi et les effets visuels suivent tous la puissance.
 - Si un raffinage prend le dernier Qi, la flamme s'éteint, comme la Flamme de Qi aujourd'hui.
-- Une flamme posée dans un brasero y reste, même si son propriétaire s'éloigne ou se déconnecte : on peut l'exposer. De loin elle n'est plus dessinée ; au retour elle est là, déjà ouverte. Sans son propriétaire à moins de 32 blocs, elle ne raffine pas.
+- Une flamme posée dans un brasero y reste, même si son propriétaire s'éloigne ou se déconnecte : on peut l'exposer. De loin elle n'est plus dessinée (64 blocs), et au-delà de 14 blocs ses formes 3D sont allégées ; au retour elle est là, déjà ouverte. Sans son propriétaire à moins de 32 blocs, elle ne raffine pas.
 - Il faut le royaume 3 pour porter une flamme.
 - Le grade Divine des pilules demande une flamme de rang Heavenly ou Divine (doc : « Flamme Céleste ») et un raffinage réussi à 97 % ou plus.
 

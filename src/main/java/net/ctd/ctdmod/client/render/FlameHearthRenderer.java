@@ -37,8 +37,6 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
     private static final float ALONE = 0.6f;
     private static final float UNDER_BLOCK = 0.8f;
     private static final float UNDER_STRUCTURE = 2.0f;
-    /** How far a manifestation goes, in blocks. */
-    private static final double MANIFESTATION = 6;
 
     /** When each brazier was lit, to open its manifestation; {@link #UNLIT} while it is empty. One found already burning is not there. */
     private final Map<FlameHearthEntity, Long> lit = new WeakHashMap<>();
@@ -89,6 +87,8 @@ public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntit
 
     @Override
     public AABB getRenderBoundingBox(FlameHearthEntity hearth) {
-        return new AABB(hearth.getBlockPos()).inflate(MANIFESTATION);
+        boolean covered = !hearth.getLevel().isEmptyBlock(hearth.getBlockPos().above());
+        return hearth.flame().map(flame -> FlameManifestation.bounds(flame.value(), hearth.getBlockPos(), room(hearth, covered)))
+                .orElseGet(() -> new AABB(hearth.getBlockPos()));
     }
 }
