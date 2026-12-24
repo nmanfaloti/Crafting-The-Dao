@@ -354,29 +354,6 @@ float beast(vec2 p, int kind, float melt) {
     return max(head, ear - melt);
 }
 
-// Distance to the nearest edge between the slabs of a broken ground.
-float rift(vec2 p) {
-    vec2 cell = floor(p);
-    vec2 nearest = vec2(9.0);
-    vec2 mine = vec2(0.0);
-    for (int pass = 0; pass < 2; pass++) {
-        for (int i = 0; i < 25; i++) {
-            vec2 c = vec2(float(i % 5), float(i / 5)) - 2.0;
-            float k = dot(cell + c, vec2(1.0, 57.0));
-            vec2 q = c + 0.15 + 0.7 * vec2(hash(k), hash(k + 0.37)) - (p - cell);
-            if (pass == 0) {
-                if (dot(q, q) < nearest.x) {
-                    nearest.x = dot(q, q);
-                    mine = q;
-                }
-            } else if (dot(q - mine, q - mine) > 1e-4) {
-                nearest.y = min(nearest.y, dot(0.5 * (mine + q), normalize(q - mine)));
-            }
-        }
-    }
-    return nearest.y;
-}
-
 void main() {
     float effect = floor(coords.x / 4.0);
     seed = floor(coords.y / 4.0);
@@ -772,10 +749,13 @@ void main() {
             vec2 at = vec2((hash(k + 5.0) - 0.5) * (0.5 + 1.1 * life), -0.85 + throwUp);
             vec2 q = turn(t * (hash(k + 3.0) - 0.5) * 4.0 + k) * (p - at);
             float size = 0.050 + 0.060 * hash(k + 9.0);
-            float coal = smoothstep(size, size * 0.80, max(abs(q.x), abs(q.y)));
+            vec2 e = q / size;                           // a lump of molten rock, with blunt corners
+            float bumpy = length(e * vec2(1.0, 0.85 + 0.3 * hash(k + 13.0))) + 0.13 * sin(atan(e.y, e.x) * 3.0 + k) + 0.08 * sin(atan(e.y, e.x) * 5.0 + k * 2.3);
+            float coal = smoothstep(1.0, 0.86, bumpy);
             float heat = smoothstep(1.0, 0.2, life) * (0.75 + 0.25 * sin(t * 5.0 + k));
-            float crust = smoothstep(0.35, 0.65, grain(q * 1.6 + k * 0.1).r);
-            vec3 tone = mix(tint.rgb * 0.22, mix(tint.rgb, hot, heat * 0.6), clamp(heat * 1.1 - crust * 0.35, 0.0, 1.0));
+            float split = 1.0 - smoothstep(0.0, 0.16, abs(soft(e * 1.7 + k * 5.0) - 0.5));  // fire in the splits of its crust
+            float crust = (1.0 - split) * smoothstep(-0.2, 0.9, 1.1 - bumpy + 0.3 * e.y);
+            vec3 tone = mix(tint.rgb * 0.22, mix(tint.rgb, hot, heat * 0.6), clamp(heat * 1.15 - crust * 0.85, 0.0, 1.0));
             light = mix(light, tone, coal);
             cover = max(cover, coal * 0.95);
             light += tint.rgb * exp(-dot(q, q) / (size * size * 5.0)) * heat * 0.30 * (1.0 - coal);
@@ -864,19 +844,9 @@ void main() {
         float vein = smoothstep(0.80, 0.97, 1.0 - abs(n - 0.52) * 4.0);
         light = tint.rgb * tint.rgb * mix(0.07, 0.24, glow) + mix(tint.rgb * tint.rgb, tint.rgb + vec3(0.0, 0.25, 0.0), glow) * vein * 0.65;
         cover = 1.0;
-    } else if (effect < 28.5) {                          // EYES
+    } else {                                             // EYES
         light = tint.rgb;
         cover = 1.0;
-    } else {                                             // CRACKS, in pixels as the ground is
-        vec2 q = floor(p * 64.0 + 0.5) / 64.0;
-        float far = length(q) + (grain(q * 0.5).g - 0.5) * 0.35;
-        vec2 bent = q + (vec2(soft(q * 7.0), soft(q * 7.0 + 9.0)) - 0.5) * 0.10;
-        float wide = 0.17 * (1.15 - far);                // gaping in the middle, closed at the rim
-        float crack = max(smoothstep(wide, wide * 0.25, rift(bent * 3.2)), 0.7 * smoothstep(wide * 0.7, 0.0, rift(bent * 6.5 + 20.0)) * step(far, 0.6));
-        float beat = 0.80 + 0.20 * sin(t * 5.0 - far * 9.0);
-        float inside = smoothstep(0.92, 0.70, far);
-        light = (mix(tint.rgb, vec3(1.0, 0.95, 0.70), smoothstep(0.4, 1.0, crack) * 0.6) * crack * beat * 1.1 + tint.rgb * 0.10) * inside;
-        cover = (0.30 + 0.5 * crack) * inside;
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

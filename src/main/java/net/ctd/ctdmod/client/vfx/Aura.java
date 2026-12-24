@@ -82,9 +82,7 @@ public final class Aura {
         /** The hide of a beast of fire, black with embers running under it: for {@link #skin}. */
         HIDE,
         /** Burning eyes: for {@link #skin}. */
-        EYES,
-        /** Cracks full of fire, in the ground. */
-        CRACKS;
+        EYES;
 
         private final boolean inside;
 

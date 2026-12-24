@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.client.flame;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,6 +12,7 @@ import net.ctd.ctdmod.alchemy.flame.FlameAttacks;
 import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
+import net.ctd.ctdmod.client.vfx.Fissure;
 import net.ctd.ctdmod.client.vfx.LateBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -18,7 +22,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** The attacks that burn on the ground: a ring that spreads, or cracks full of fire. */
+/** The attacks that burn on the ground: a ring that spreads, or broken ground. */
 public class FlameFieldRenderer extends EntityRenderer<FlameField> {
     /** Above the ground, so as not to flicker with it. */
     private static final float LIFT = 0.06f;
@@ -26,8 +30,11 @@ public class FlameFieldRenderer extends EntityRenderer<FlameField> {
     private static final float SPACING = 0.75f;
     private static final float TONGUE = 0.75f;
     /** Ticks the cracks take to spread, and to close. */
-    private static final float OPEN = 7;
+    private static final float OPEN = 9;
     private static final float CLOSE = 14;
+
+    /** The broken ground of each eruption, found once. */
+    private final Map<FlameField, Fissure> fissures = new WeakHashMap<>();
 
     public FlameFieldRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -40,7 +47,11 @@ public class FlameFieldRenderer extends EntityRenderer<FlameField> {
             MultiBufferSource buffers = LateBuffers.get();
             int seed = field.getId() & 0x7F;
             field.attack(FlameAttacks.Wave.class).ifPresent(wave -> ring(wave, holder.value(), age, field.power(), pose, buffers, seed));
-            field.attack(FlameAttacks.Eruption.class).ifPresent(eruption -> cracks(eruption, holder.value(), age, field.power(), pose, buffers, seed));
+            field.attack(FlameAttacks.Eruption.class).ifPresent(eruption -> {
+                float open = Mth.clamp(Math.min(age / OPEN, (eruption.duration() - age) / CLOSE), 0, 1);
+                fissures.computeIfAbsent(field, f -> new Fissure(f.level(), f.position(), eruption.radius(f.power()), seed))
+                        .render(pose, solid, buffers, field.level(), holder.value().color(), 1 - (1 - open) * (1 - open));
+            });
         });
     }
 
@@ -57,15 +68,6 @@ public class FlameFieldRenderer extends EntityRenderer<FlameField> {
             Aura.draw(Effect.FIRE, pose, buffers, Mth.cos(angle) * reach, size * 0.75f, Mth.sin(angle) * reach, size, 0, flame.color(), strength,
                     seed + i * 2);
         }
-    }
-
-    private static void cracks(FlameAttacks.Eruption eruption, AlchemyFlame flame, float age, float power, PoseStack pose,
-            MultiBufferSource buffers, int seed) {
-        float open = Mth.clamp(age / OPEN, 0, 1);
-        float strength = Mth.clamp((eruption.duration() - age) / CLOSE, 0, 1);
-        float radius = eruption.radius(power) * (1 - (1 - open) * (1 - open));
-        flat(Effect.CRACKS, radius * 1.15f, flame.color(), strength, pose, buffers, seed);
-        flat(Effect.GLOW, radius * 1.2f, flame.color(), strength * 0.35f, pose, buffers, seed);
     }
 
     private static void flat(Effect effect, float size, int rgb, float strength, PoseStack pose, MultiBufferSource buffers, int seed) {

@@ -78,6 +78,8 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 - Impossible en méditation, pendant un mini-jeu ou en spectateur.
 
 ### Effets visuels par rang
+- Les effets en shader sont lisses, jamais pixelisés. Seuls les créatures, blocs et objets gardent le style pixel.
+- Éruption : le sol paraît fendu en profondeur (parois de roche, magma au fond) et suit le relief ; des mottes du vrai sol se soulèvent. Aucun bloc n'est modifié.
 - Une flamme qui a un symbole n'est jamais une colonne de feu avec une image devant : soit le symbole est son cœur et le feu monte en s'écartant autour (papillon, lotus), soit le feu prend sa forme, autour d'une silhouette sombre sans détail (bête). Dans les deux cas on doit d'abord voir une flamme : langues qui montent, cœur plus chaud que les pointes.
 - **Mortal** : flamme colorée et étincelles.
 - **Earthly** : une forme propre apparaît dedans (lotus, vague, serpent).
