@@ -13,7 +13,10 @@ import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.client.vfx.Fissure;
+import net.ctd.ctdmod.client.vfx.GiantLotus;
 import net.ctd.ctdmod.client.vfx.LateBuffers;
+import net.ctd.ctdmod.client.vfx.Relief;
+import net.ctd.ctdmod.client.vfx.Surf;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -22,7 +25,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** The attacks that burn on the ground: a ring that spreads, or broken ground. */
+/** The attacks that burn on the ground: a ring that spreads, broken ground, a giant lotus or a tide. */
 public class FlameFieldRenderer extends EntityRenderer<FlameField> {
     /** Above the ground, so as not to flicker with it. */
     private static final float LIFT = 0.06f;
@@ -33,6 +36,12 @@ public class FlameFieldRenderer extends EntityRenderer<FlameField> {
     private static final float OPEN = 9;
     private static final float CLOSE = 14;
 
+    /** Height of the waves of a tide at full power, in blocks. */
+    private static final float WAVE_HEIGHT = 3.2f;
+    private static final float WEAKEST = 0.6f;
+
+    /** The ground each tide runs over, found once. */
+    private final Map<FlameField, Relief> reliefs = new WeakHashMap<>();
     /** The broken ground of each eruption, found once. */
     private final Map<FlameField, Fissure> fissures = new WeakHashMap<>();
 
@@ -52,6 +61,9 @@ public class FlameFieldRenderer extends EntityRenderer<FlameField> {
                 fissures.computeIfAbsent(field, f -> new Fissure(f.level(), f.position(), eruption.radius(f.power()), seed))
                         .render(pose, solid, buffers, field.level(), holder.value().color(), 1 - (1 - open) * (1 - open));
             });
+            field.attack(FlameAttacks.Bloom.class).ifPresent(bloom -> GiantLotus.render(pose, buffers, bloom.radius(field.power()), bloom.open(age),
+                    bloom.burstProgress(age), holder.value().color(), FlamePainter.accent(holder.value()), seed));
+            field.attack(FlameAttacks.Tide.class).ifPresent(tide -> tide(tide, field, holder.value(), age, pose, buffers, seed));
         });
     }
 
@@ -67,6 +79,19 @@ public class FlameFieldRenderer extends EntityRenderer<FlameField> {
             float size = TONGUE * (0.75f + 0.25f * Mth.sin(i * 2.4f)) * Mth.lerp(left, 0.55f, 1);
             Aura.draw(Effect.FIRE, pose, buffers, Mth.cos(angle) * reach, size * 0.75f, Mth.sin(angle) * reach, size, 0, flame.color(), strength,
                     seed + i * 2);
+        }
+    }
+
+    private void tide(FlameAttacks.Tide tide, FlameField field, AlchemyFlame flame, float age, PoseStack pose, MultiBufferSource buffers, int seed) {
+        Relief relief = reliefs.computeIfAbsent(field, f -> new Relief(f.level(), f.position(), tide.radius(f.power()) + WAVE_HEIGHT));
+        for (int wave = tide.waves() - 1; wave >= 0; wave--) {                 // the nearest to the centre first
+            float progress = tide.progress(wave, age);
+            if (progress > 0 && progress < 1) {
+                float swell = Mth.sin(Mth.PI * (float) Math.pow(progress, 0.6));             // rises fast, sinks slowly
+                float fade = Math.min(1, (1 - progress) * 4);
+                Surf.render(pose, buffers, relief, tide.reach(progress, field.power()), WAVE_HEIGHT * Mth.lerp(field.power(), WEAKEST, 1) * swell,
+                        flame.color(), fade, seed + wave * 40);
+            }
         }
     }
 

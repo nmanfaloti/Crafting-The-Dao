@@ -21,7 +21,8 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("ctdmod")
 @PrefixGameTestTemplate(false)
 public class FlameGameTests {
-    static final ResourceLocation YELLOW = id("mysterious_yellow"), BEAST = id("ten_thousand_beasts"), POISON = id("ghostly_poison");
+    static final ResourceLocation YELLOW = id("mysterious_yellow"), BEAST = id("ten_thousand_beasts"), POISON = id("ghostly_poison"),
+            LOTUS = id("green_lotus"), SEA = id("sea_heart"), FALLEN = id("fallen_heart");
     static ResourceLocation id(String s) { return ResourceLocation.fromNamespaceAndPath("ctdmod", s); }
     static void check(GameTestHelper h, boolean ok, String what) { if (!ok) h.fail(what); }
     static void near(GameTestHelper h, double a, double b, String what) { check(h, Math.abs(a - b) < 1e-3, what + ": " + a); }
@@ -44,7 +45,7 @@ public class FlameGameTests {
         near(h, FlameMastery.of(p), 1, "mortal at realm 3");
         AlchemyFlame y = flame(h, YELLOW);
         var c = y.carried().get();
-        AlchemyFlame divine = new AlchemyFlame(y.blocks(), 4, new FlameInfluence(2, 1, 1, 1, 0.25f), 0, java.util.Optional.of(
+        AlchemyFlame divine = new AlchemyFlame(y.blocks(), 4, new FlameInfluence(2, 1, 1, 1, 0.25f, 0), 0, java.util.Optional.of(
                 new AlchemyFlame.Carried(c.grade(), 3, 11, 3, c.form(), 0, List.of(), c.attack())));
         p.setData(CTDAttachments.CULTIVATION, new CultivationData(5000, 10000, 29));
         near(h, FlameMastery.of(p, divine), 0.4, "divine at realm 8");
@@ -72,6 +73,7 @@ public class FlameGameTests {
         p.setItemInHand(InteractionHand.MAIN_HAND, again);
         again.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         check(h, again.getCount() == 1 && PlayerFlame.all(p).tamed().size() == 2, "not twice");
+        long every = h.getLevel().registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).stream().filter(f -> f.carried().isPresent()).count();
         PlayerFlames all = PlayerFlame.all(p);
         check(h, all.using(PlayerFlame.QI.location()).active().equals(PlayerFlame.QI.location()) && all.using(YELLOW).active().equals(BEAST), "choose only tamed");
         var ops = net.minecraft.nbt.NbtOps.INSTANCE;
@@ -80,7 +82,7 @@ public class FlameGameTests {
         check(h, PlayerFlame.of(p).get().key().equals(PlayerFlame.QI), "a removed flame falls back");
         for (String cmd : List.of("ctd flame clear", "ctd flame tame all", "ctd flame give ctdmod:ghostly_poison"))
             p.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), cmd);
-        check(h, PlayerFlame.all(p).tamed().size() == 4 && p.getInventory().countItem(CTDItems.FLAME_SEED.get()) == 2, "commands");
+        check(h, PlayerFlame.all(p).tamed().size() == every && p.getInventory().countItem(CTDItems.FLAME_SEED.get()) == 2, "commands");
         h.succeed();
     }
 
@@ -214,6 +216,116 @@ public class FlameGameTests {
             var all = h.getLevel().getEntitiesOfClass(FlameSpirit.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40));
             check(h, all.size() == 12 && all.stream().allMatch(b -> b.distanceTo(p) < 8), "around their owner");
             System.out.println("[flame] poisoned left " + a.getHealth());
+            h.succeed();
+        });
+    }
+
+    // THE EARTHLY RANK
+
+    @GameTest(template = "empty")
+    public static void earthlyFlamesNeedTheFifthRealm(GameTestHelper h) {
+        for (ResourceLocation id : List.of(LOTUS, SEA, FALLEN)) {
+            AlchemyFlame f = flame(h, id);
+            near(h, FlameMastery.of(player(h, 9, id), f), 0.6, id + " at realm 3");
+            near(h, FlameMastery.of(player(h, 17, id), f), 1, id + " at realm 5");
+        }
+        near(h, flame(h, LOTUS).influence().progress(), 2, "lotus twice as fast");
+        near(h, flame(h, LOTUS).influence().at(0.6f).progress(), 1.6, "lotus at 60%");
+        near(h, flame(h, SEA).influence().at(0.5f).refund(), 0.15, "sea at 50%");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fallenHeartHelpsMeditation(GameTestHelper h) {
+        ServerPlayer p = player(h, 17, FALLEN), weak = player(h, 9, FALLEN), other = player(h, 17, SEA);
+        near(h, meditate(p), 125, "a quarter more");
+        near(h, meditate(weak), 115, "less at realm 3");
+        near(h, meditate(other), 100, "only that flame");
+        h.succeed();
+    }
+
+    private static float meditate(ServerPlayer p) {
+        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.ctd.ctdmod.meditation.MeditationGainEvent(p, 100)).getGain();
+    }
+
+    /** Failures of a pot over the flame, that leave the ingredients whole. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void seaHeartSavesIngredients(GameTestHelper h) {
+        h.setBlock(HearthGameTests.AT, CTDBlocks.FLAME_HEARTH.block());
+        h.setBlock(HearthGameTests.AT.above(), CTDBlocks.ALCHEMY_CAULDRON.block());
+        ServerPlayer p = player(h, 17, SEA);
+        HearthGameTests.click(h, p, ItemStack.EMPTY);
+        net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity pot = h.getBlockEntity(HearthGameTests.AT.above());
+        h.runAfterDelay(5, () -> {
+            int saved = 0, tries = 400;
+            var lose = java.util.Arrays.stream(pot.getClass().getDeclaredMethods()).filter(m -> m.getName().equals("loseIngredients")).findFirst().get();
+            lose.setAccessible(true);
+            try {
+                for (int i = 0; i < tries; i++) saved += (boolean) lose.invoke(pot, new Object[] {null}) ? 0 : 1;
+            } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+            check(h, saved > tries * 0.2 && saved < tries * 0.4, "saved " + saved + " of " + tries);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "flameLotus")
+    public static void lotusStrikesTwice(GameTestHelper h) {
+        ServerPlayer p = player(h, 17, LOTUS);
+        Husk a = husk(h, 6, 2, 4), far = husk(h, 4.5, 2, 11);
+        a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+        a.setHealth(60);
+        a.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+        float[] life = new float[2];
+        cast(h, p, 32);
+        h.runAfterDelay(56, () -> life[0] = a.getHealth());
+        h.runAfterDelay(76, () -> life[1] = a.getHealth());
+        h.runAfterDelay(110, () -> {
+            near(h, life[0], 55, "the petals open");
+            near(h, life[1], 55, "nothing more until it closes");
+            near(h, a.getHealth(), 43, "it bursts");
+            near(h, far.getHealth(), 20, "too far");
+            check(h, p.getHealth() == p.getMaxHealth(), "owner safe");
+            check(h, h.getLevel().getEntitiesOfClass(FlameField.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40)).isEmpty(), "over");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "flameTide")
+    public static void tideCarriesAway(GameTestHelper h) {
+        ServerPlayer p = player(h, 17, SEA);
+        Husk still = husk(h, 6, 2, 4), carried = husk(h, 3, 2, 4);
+        for (Husk k : List.of(still, carried)) {
+            k.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+            k.setHealth(60);
+            k.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+        }
+        carried.setNoAi(false);
+        carried.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+        Vec3 before = carried.position();
+        cast(h, p, 32);
+        h.runAfterDelay(110, () -> {
+            near(h, still.getHealth(), 45, "three waves");
+            check(h, carried.position().subtract(before).horizontalDistance() > 2.5, "carried " + carried.position().subtract(before));
+            check(h, p.getHealth() == p.getMaxHealth(), "owner safe");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 260, batch = "flameSerpent")
+    public static void serpentGoesThroughEveryone(GameTestHelper h) {
+        ServerPlayer p = player(h, 17, FALLEN);
+        List<Husk> foes = List.of(husk(h, 6.5, 2, 4), husk(h, 2, 2, 5), husk(h, 5, 2, 7));
+        var cow = h.spawn(EntityType.COW, new Vec3(4, 2, 5));
+        cow.setNoAi(true);
+        cast(h, p, 32);
+        AABB zone = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40);
+        h.runAfterDelay(40, () -> check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).size() == 1, "one serpent"));
+        h.runAfterDelay(110, () -> {
+            check(h, foes.stream().allMatch(foe -> foe.getHealth() < 16), "all bitten " + foes.stream().map(Husk::getHealth).toList());
+            near(h, cow.getHealth(), 10, "cattle spared");
+        });
+        h.runAfterDelay(215, () -> {
+            check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).isEmpty(), "gone");
             h.succeed();
         });
     }

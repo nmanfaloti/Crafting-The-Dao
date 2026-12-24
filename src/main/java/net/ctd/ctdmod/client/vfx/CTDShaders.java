@@ -21,6 +21,7 @@ public final class CTDShaders {
     private static ShaderInstance innerWorld;
     private static ShaderInstance fissure;
     private static ShaderInstance mesh;
+    private static ShaderInstance haze;
 
     private CTDShaders() {
     }
@@ -39,6 +40,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "fissure"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), s -> fissure = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "mesh"), MeshBuffer.FORMAT), s -> mesh = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "haze"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> haze = s);
     }
 
     /** Le monde intérieur (voir {@link net.ctd.ctdmod.client.flame.InnerWorld}). */
@@ -54,6 +57,11 @@ public final class CTDShaders {
     /** Les grands modèles gardés par la carte graphique (voir {@link net.ctd.ctdmod.client.mesh.Meshes#renderKept}). */
     public static ShaderInstance mesh() {
         return mesh;
+    }
+
+    /** L'air brûlant qui déforme ce qui est derrière lui (voir {@link HazeSerpent}). */
+    static ShaderInstance haze() {
+        return haze;
     }
 
     static ShaderInstance nuee() {

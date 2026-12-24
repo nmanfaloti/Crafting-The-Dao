@@ -82,7 +82,17 @@ public final class Aura {
         /** The hide of a beast of fire, black with embers running under it: for {@link #skin}. */
         HIDE,
         /** Burning eyes: for {@link #skin}. */
-        EYES;
+        EYES,
+        /** A lotus of fire with eight petals. */
+        BLOSSOM,
+        /** A fire as heavy as water, that rises and breaks like a wave. */
+        SURGE,
+        /** A fire that can hardly be seen, with a serpent coiled in it. */
+        SERPENT,
+        /** The fire of a petal: for {@link #sheet}, from its root up. */
+        PETAL,
+        /** A wall of burning water: for {@link #sheet}, from its foot up. */
+        SURF;
 
         private final boolean inside;
 
@@ -298,6 +308,43 @@ public final class Aura {
             }
             sideBefore.set(side);
             colorBefore = color;
+        }
+    }
+
+    /** A curved surface: gives the place of a point of it, and the strength of the effect there. */
+    @FunctionalInterface
+    public interface Surface {
+        /**
+         * @param u   across, -1 to 1
+         * @param v   upwards, -1 to 1
+         * @param out receives the place, in the pose
+         * @return the strength, 0 to 1
+         */
+        float at(float u, float v, Vector3f out);
+    }
+
+    /** Draws an effect on a curved surface, cut into this many squares each way. */
+    public static void sheet(Effect effect, PoseStack pose, MultiBufferSource buffers, int across, int up, Surface surface, int rgb, int seed) {
+        Matrix4f place = pose.last().pose();
+        VertexConsumer out = buffers.getBuffer(Type.AURA);
+        Vector3f[][] points = new Vector3f[up + 1][across + 1];
+        int[][] colors = new int[up + 1][across + 1];
+        for (int j = 0; j <= up; j++) {
+            for (int i = 0; i <= across; i++) {
+                Vector3f point = new Vector3f();
+                colors[j][i] = color(rgb, surface.at(2f * i / across - 1, 2f * j / up - 1, point));
+                points[j][i] = place.transformPosition(point);
+            }
+        }
+        for (int j = 0; j < up; j++) {
+            for (int i = 0; i < across; i++) {
+                for (int corner = 0; corner < 4; corner++) {
+                    int a = corner == 1 || corner == 2 ? i + 1 : i;
+                    int b = corner >= 2 ? j + 1 : j;
+                    Vector3f p = points[b][a];
+                    vertex(out, effect, p.x, p.y, p.z, 2f * a / across - 1, 2f * b / up - 1, colors[b][a], seed);
+                }
+            }
         }
     }
 

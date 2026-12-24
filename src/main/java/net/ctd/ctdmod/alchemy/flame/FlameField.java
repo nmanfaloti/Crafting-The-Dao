@@ -1,7 +1,5 @@
 package net.ctd.ctdmod.alchemy.flame;
 
-import java.util.HashMap;
-import java.util.Map;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.core.definition.CTDEntities;
@@ -9,7 +7,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -36,9 +33,6 @@ public class FlameField extends FlameEntity {
     /** How far under a place its ground is looked for, in blocks. */
     private static final double DROP = 6;
 
-    /** Age of the field at the last blow each target took from it. */
-    private final Map<Integer, Integer> struck = new HashMap<>();
-
     public FlameField(EntityType<? extends FlameField> type, Level level) {
         super(type, level);
         noPhysics = true;
@@ -57,16 +51,5 @@ public class FlameField extends FlameEntity {
             attack.burn(this, level, owner);
             return true;
         }).orElse(false);
-    }
-
-    /** Whether the target took no blow from this field in the last ticks. */
-    boolean spared(LivingEntity target, int ticks) {
-        Integer last = struck.get(target.getId());
-        return last == null || tickCount - last >= ticks;
-    }
-
-    void strike(LivingEntity target, FlameHit hit, Vec3 from) {
-        struck.put(target.getId(), tickCount);
-        hit.strike(this, target, from);
     }
 }

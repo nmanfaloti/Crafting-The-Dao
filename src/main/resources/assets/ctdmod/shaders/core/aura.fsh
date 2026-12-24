@@ -354,6 +354,41 @@ float beast(vec2 p, int kind, float melt) {
     return max(head, ear - melt);
 }
 
+// ---- the flames of the Earthly rank
+
+// Fire on a petal: x across (-1 to 1), y along (0 to 1). Dark at its root, its edge white-hot, embers running in its veins.
+vec3 petalFire(vec2 q, float t, float n) {
+    float edge = smoothstep(0.55, 1.0, abs(q.x) + 0.35 * smoothstep(0.75, 1.0, q.y));
+    float rib = pow(0.5 + 0.5 * cos(q.x * (9.0 - 4.0 * q.y)), 5.0) * smoothstep(0.02, 0.25, q.y) * smoothstep(0.95, 0.5, q.y);
+    vec3 bright = mix(tint.rgb, vec3(1.0), 0.72);
+    vec3 tone = mix(tint.rgb * tint.rgb * 0.22, tint.rgb * 0.85, smoothstep(0.0, 0.85, q.y + (n - 0.5) * 0.7));
+    tone += tint.rgb * rib * 0.35 * (0.5 + n);
+    tone = mix(tone, bright, edge * (0.55 + 0.45 * n) * smoothstep(0.05, 0.4, q.y));
+    return tone + tint.rgb * smoothstep(0.50, 0.80, tongues(vec2(q.x * 0.9, q.y * 1.3), t * 0.6)) * 0.35;
+}
+
+// Water that burns: the net of light on it, 0 to 1.
+float caustic(vec2 p, float t) {
+    vec2 q = p + (vec2(soft(p * 1.3 + t * 0.35), soft(p * 1.3 + 9.0 - t * 0.30)) - 0.5) * 1.3;
+    float a = abs(soft(q * 2.2 + vec2(0.0, -t * 0.7)) - 0.5);
+    float b = abs(soft(q * 2.2 + vec2(5.0, t * 0.5)) - 0.5);
+    return pow(1.0 - clamp(min(a, b) * 3.4, 0.0, 1.0), 4.0);
+}
+
+// The breaking wave of the sea flame: how deep p is in it. surge: -1 to 1, its breath.
+float breaker(vec2 p, float surge) {
+    vec2 a = vec2(-0.30, -0.62);
+    float depth = -1.0;
+    for (int i = 1; i <= 14; i++) {
+        float k = float(i) / 14.0;
+        float round_ = 3.9 * k * k * (1.0 + 0.08 * surge);                // it curls over more and more
+        vec2 b = a + vec2(sin(round_ - 0.30), cos(round_ - 0.30)) * 0.128 * (1.0 - 0.35 * k);
+        depth = max(depth, stroke(p, a, b, mix(0.36, 0.035, pow(k - 1.0 / 14.0, 0.75)), mix(0.36, 0.035, pow(k, 0.75))));
+        a = b;
+    }
+    return depth;
+}
+
 void main() {
     float effect = floor(coords.x / 4.0);
     seed = floor(coords.y / 4.0);
@@ -844,9 +879,145 @@ void main() {
         float vein = smoothstep(0.80, 0.97, 1.0 - abs(n - 0.52) * 4.0);
         light = tint.rgb * tint.rgb * mix(0.07, 0.24, glow) + mix(tint.rgb * tint.rgb, tint.rgb + vec3(0.0, 0.25, 0.0), glow) * vein * 0.65;
         cover = 1.0;
-    } else {                                             // EYES
+    } else if (effect < 28.5) {                          // EYES
         light = tint.rgb;
         cover = 1.0;
+    } else if (effect < 29.5) {                          // BLOSSOM, a lotus of fire with eight petals
+        vec2 root = vec2(0.0, -0.52);
+        float breath = 1.0 + 0.06 * sin(t * 1.3);
+        for (int i = 0; i < 8; i++) {                    // the ones behind first
+            float k = float(i);
+            float at = i < 3 ? (k - 1.0) * 0.52 : i < 5 ? (k - 3.5) * 2.30 : (k - 6.0) * 0.66;
+            float row = i < 3 ? 0.0 : i < 5 ? 1.0 : 2.0;
+            float a = at * breath;
+            float len = (row < 0.5 ? 1.22 : row < 1.5 ? 1.0 : 0.86) * (1.0 - 0.07 * abs(at));
+            float wide = row < 1.5 ? 0.25 : 0.27;
+            vec2 q = turn(a) * (p - root);
+            q.x += (soft(vec2(q.y * 3.0 - t * 1.5, k * 7.0)) - 0.5) * 0.09 * smoothstep(0.3, 1.0, q.y);
+            float along = q.y / len;
+            float w = wide * pow(max(sin(3.1416 * pow(clamp(along, 0.0, 1.0), 0.80)), 0.0), 0.75);
+            float n = soft(vec2(q.x * 5.0 + k * 3.0, q.y * 3.0 - t * 1.9));
+            float in_ = smoothstep(0.0, 0.02, w - abs(q.x) - 0.05 * n * smoothstep(0.5, 1.0, along)) * step(0.0, along) * step(along, 1.0);
+            vec3 tone = petalFire(vec2(q.x / max(w, 1e-3), along), t + k, n) * (0.62 + 0.19 * row);
+            light = mix(light, tone, in_ * 0.92);
+            cover = max(cover, in_ * 0.80);
+        }
+        vec2 heart = p - vec2(0.0, -0.36);
+        light += mix(tint.rgb, vec3(1.0, 0.98, 0.80), 0.7) * exp(-dot(heart, heart) * 26.0) * (0.75 + 0.15 * sin(t * 2.6));
+        light *= within(p);
+        cover *= within(p);
+    } else if (effect < 30.5) {                          // SURGE, a fire as heavy as water, that rises and breaks
+        float surge = sin(t * 1.5);
+        vec2 q = p + vec2(0.03 * surge, 0.05 * surge);
+        q += (vec2(soft(p * 2.4 + vec2(0.0, -t * 1.3)), soft(p * 2.4 + vec2(7.0, -t * 1.1))) - 0.5) * 0.13;
+        float wave = breaker(q, surge);
+        float back = 0.42 - length((q - vec2(-0.05, -0.55)) * vec2(0.62, 1.1));                 // the swell it comes from
+        float depth = max(wave, back);
+        float n = tongues(p * vec2(0.8, 0.7), t * 0.7);
+        float torn = depth + (n - 0.5) * 0.24 * smoothstep(-0.3, 0.6, p.y);
+        float in_ = smoothstep(0.0, 0.025, torn);
+        vec3 deep = tint.rgb * tint.rgb * 0.30;
+        vec3 foam = mix(tint.rgb, vec3(1.0), 0.80);
+        light = mix(deep, tint.rgb * 0.95, smoothstep(0.30, 0.0, torn) * 0.75 + 0.35 * smoothstep(-0.7, 0.5, p.y));
+        light += mix(tint.rgb, vec3(0.75, 1.0, 1.0), 0.5) * caustic(p * vec2(1.7, 1.2) + vec2(0.0, -t * 0.5), t) * 0.60;
+        light = mix(light, foam, smoothstep(0.075, 0.015, torn) * (0.55 + 0.45 * soft(p * 9.0 - vec2(0.0, t * 3.0))));
+        light *= in_;
+        light += tint.rgb * 0.55 * pow(smoothstep(-0.38, 0.03, depth), 2.4) * (1.0 - in_);
+        cover = in_ * 0.82;
+        for (int i = 0; i < 9; i++) {                    // drops thrown by the crest
+            float k = float(i);
+            float life = fract(t * (0.45 + 0.25 * hash(k)) + hash(k + 11.0));
+            vec2 at = vec2(0.10 + (hash(k + 5.0) - 0.35) * 1.1 * life, 0.30 + 1.3 * life * (0.75 + 0.4 * hash(k + 2.0) - 1.35 * life));
+            float drop = smoothstep(0.034, 0.012, length(p - at)) * (1.0 - life);
+            light = mix(light, foam, drop);
+            cover = max(cover, drop * 0.7);
+        }
+        light *= within(p);
+        cover *= within(p);
+    } else if (effect < 31.5) {                          // SERPENT, a fire hardly seen, and what coils in it
+        float rise = smoothstep(-0.9, 0.7, p.y);
+        float depth = max(0.44 - length((p - vec2(0.0, -0.40)) * vec2(1.0, 0.9)), stroke(p, vec2(0.0, -0.35), vec2(0.0, 0.75), 0.42, 0.03));
+        float n = tongues(p, t * 0.8);
+        float field = depth + (n - 0.5) * mix(0.30, 0.85, rise);
+        float skin = smoothstep(0.0, 0.03, field) * smoothstep(0.15, 0.02, field);               // only the edges of the tongues
+        float skin2 = smoothstep(0.17, 0.20, field) * smoothstep(0.30, 0.20, field);
+        light = tint.rgb * (skin * 0.40 + skin2 * 0.28 + 0.07 * smoothstep(-0.1, 0.3, field));
+        cover = 0.10 * smoothstep(0.0, 0.1, field);
+        float best = -1.0;
+        float at = 0.0;
+        float side = 0.0;
+        float near = -2.0;
+        vec2 a = vec2(0.0);
+        float az = 0.0;
+        for (int i = 0; i <= 44; i++) {                  // it climbs in a coil; k = 0 at the head
+            float k = float(i) / 44.0;
+            float turn_ = k * 11.5 - t * 1.1;
+            float wide = 0.13 + 0.27 * smoothstep(0.0, 0.75, k);
+            vec2 b = vec2(sin(turn_) * wide, 0.50 - 1.22 * k + 0.07 * cos(turn_));
+            float bz = cos(turn_);
+            if (i > 0) {
+                float girth = 0.088 * (0.55 + 0.45 * smoothstep(0.02, 0.22, k)) * pow(1.02 - k, 0.45);
+                girth += 0.034 * smoothstep(0.075, 0.03, abs(k - 0.045));                        // the head
+                vec2 ab = b - a;
+                float m = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
+                vec2 off = p - a - ab * m;
+                float in_ = 1.0 - length(off) / girth;
+                float z = mix(az, bz, m);
+                if (in_ > 0.0 && (z > near + 0.35 || (z > near - 0.35 && in_ > best))) {   // the same coil, or one before it
+                    best = in_;
+                    at = k - (1.0 - m) / 44.0;
+                    near = z;
+                    side = sign(ab.x * off.y - ab.y * off.x) * (1.0 - in_);
+                }
+            }
+            a = b;
+            az = bz;
+        }
+        if (best > 0.0) {
+            float front = 0.40 + 0.60 * smoothstep(-0.7, 0.7, near);
+            float rim = pow(1.0 - best, 1.6);
+            float scales = pow(0.5 + 0.5 * cos(at * 260.0 + abs(side) * 6.0), 2.0) * smoothstep(0.1, 0.7, best) * 0.6;
+            vec3 body = tint.rgb * (0.16 + 0.75 * rim + 0.42 * scales) + vec3(1.0) * pow(rim, 5.0) * 0.25;
+            float in_ = smoothstep(0.0, 0.12, best);
+            light = mix(light, body * front, in_ * (0.45 + 0.50 * front));
+            cover = max(cover, in_ * 0.55 * front);
+        }
+        vec2 neck = vec2(sin(-t * 1.1) * 0.13, 0.57);    // a viper's head, swaying above the coils
+        vec2 h = turn(-0.45 * sin(-t * 1.1 + 0.6)) * (p - neck - vec2(0.0, 0.06));
+        float jaw = max(stroke(vec2(abs(h.x), h.y), vec2(0.0, -0.10), vec2(0.055, 0.02), 0.075, 0.070), stroke(h, vec2(0.0, 0.02), vec2(0.0, 0.20), 0.105, 0.040));
+        float head = smoothstep(0.0, 0.010, jaw);
+        float lit = smoothstep(0.050, 0.0, jaw);
+        light = mix(light, tint.rgb * (0.22 + 0.80 * lit * lit), head * 0.95);
+        cover = max(cover, head * 0.70);
+        vec2 e = turn(0.55) * (vec2(abs(h.x), h.y) - vec2(0.058, 0.075));
+        light += vec3(1.0) * smoothstep(1.0, 0.3, length(e / vec2(0.014, 0.034))) * head;
+        light *= within(p);
+        cover *= within(p);
+    } else if (effect < 32.5) {                          // PETAL, on a curved surface: across x, from its root up y
+        float along = p.y * 0.5 + 0.5;
+        float n = tongues(vec2(p.x * 0.8, along * 1.5), t * 0.7);
+        float torn = 1.0 - abs(p.x) - 0.30 * n * smoothstep(0.55, 1.0, along);
+        float in_ = smoothstep(0.0, 0.06, torn) * smoothstep(0.0, 0.05, 1.0 - along - 0.10 * n);
+        float body = mix(0.30, 0.80, smoothstep(0.35, 1.0, max(abs(p.x), along)));              // seen through, but for its edges
+        light = petalFire(vec2(p.x, along), t, n) * in_ * body;
+        cover = in_ * body * 0.80;
+    } else {                                             // SURF, a wall of burning water: round x, from its foot up y
+        float high = p.y * 0.5 + 0.5;
+        vec2 q = vec2(p.x * 1.0, high);
+        float around = p.x;
+        float n = soft(vec2(around * 9.0, high * 2.2 - t * 2.0)) * 0.65 + soft(vec2(around * 21.0, high * 4.6 - t * 3.1)) * 0.35;
+        float crest = 0.80 + 0.30 * (n - 0.5) + 0.06 * sin(around * 14.0 + t * 2.0);
+        float in_ = smoothstep(0.0, 0.05, crest - high);
+        vec3 foam = mix(tint.rgb, vec3(1.0), 0.82);
+        light = mix(tint.rgb * tint.rgb * 0.28, tint.rgb * 0.95, smoothstep(0.05, 0.85, high + (n - 0.5) * 0.35));
+        light += mix(tint.rgb, vec3(0.75, 1.0, 1.0), 0.5) * caustic(vec2(around * 5.5, high * 4.6 - t * 1.1), t) * 0.20 * smoothstep(0.10, 0.60, high);
+        light = mix(light, foam, smoothstep(0.20, 0.03, crest - high) * (0.45 + 0.75 * soft(vec2(around * 34.0, high * 9.0 - t * 4.0))));
+        light *= in_;
+        cover = in_ * mix(0.55, 0.88, high);
+        float foot = smoothstep(0.0, 0.10, high);
+        light *= foot;
+        cover *= foot;
+        light += tint.rgb * 0.35 * smoothstep(0.14, 0.0, high - crest) * (1.0 - in_);
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

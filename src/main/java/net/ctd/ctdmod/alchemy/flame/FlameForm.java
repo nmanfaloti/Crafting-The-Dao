@@ -15,7 +15,13 @@ public enum FlameForm implements StringRepresentable {
     /** The face of a beast, never the same for long. */
     BEAST,
     /** A butterfly of poison. */
-    BUTTERFLY;
+    BUTTERFLY,
+    /** A lotus of fire with eight petals. */
+    LOTUS,
+    /** A wave that rises and breaks. */
+    SEA,
+    /** A serpent coiled in a fire that can hardly be seen. */
+    SERPENT;
 
     public static final Codec<FlameForm> CODEC = StringRepresentable.fromEnum(FlameForm::values);
 

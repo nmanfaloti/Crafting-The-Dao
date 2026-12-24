@@ -392,16 +392,17 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 } else {
                     // Below the threshold the ingredients turn to sludge
                     // TODO give "Boue Toxique" once the item exists
-                    consumeIngredients(recipe);
+                    boolean saved = !loseIngredients(recipe);
                     showFailure(false, color);
-                    conclude(session, recipe, 0, Component.translatable("alchemy.ctdmod.failed", mastery));
+                    conclude(session, recipe, 0, saved ? Component.translatable("alchemy.ctdmod.failed_saved", mastery)
+                            : Component.translatable("alchemy.ctdmod.failed", mastery));
                 }
             }
             case FAILED -> {
-                consumeIngredients(recipe);
+                boolean saved = !loseIngredients(recipe);
                 showFailure(true, color);
                 ticksToBlast = RefiningFailurePayload.FUSE;
-                conclude(session, recipe, 0, Component.translatable("alchemy.ctdmod.exploded"));
+                conclude(session, recipe, 0, Component.translatable(saved ? "alchemy.ctdmod.exploded_saved" : "alchemy.ctdmod.exploded"));
             }
             case ABORTED -> {
                 // Nothing is lost: the ingredients stay in the cauldron
@@ -498,6 +499,19 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             return false;
         }
         inventory.consumeInputs(consumption);
+        return true;
+    }
+
+    /**
+     * A failure takes the ingredients, unless the flame keeps them whole.
+     *
+     * @return whether they are lost
+     */
+    private boolean loseIngredients(@Nullable RecipeHolder<AlchemyRecipe> recipe) {
+        if (level.random.nextFloat() < AlchemyFlame.influenceUnder(level, worldPosition).refund()) {
+            return false;
+        }
+        consumeIngredients(recipe);
         return true;
     }
 

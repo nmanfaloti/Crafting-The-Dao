@@ -39,7 +39,10 @@ public final class FlamePainter {
             FlameForm.PLAIN, new Style(Fire.TONGUE, null, 0, 0, Effect.FIRE),
             FlameForm.EMBERS, new Style(Fire.TONGUE, Effect.EMBERS, 0.9f, 0.8f, Effect.FIRE),
             FlameForm.BEAST, new Style(Fire.SHAPE, Effect.BEAST, 1, 1, Effect.BEAST),
-            FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY)));
+            FlameForm.BUTTERFLY, new Style(Fire.AROUND, Effect.BUTTERFLY, 0.4f, 1, Effect.BUTTERFLY),
+            FlameForm.LOTUS, new Style(Fire.AROUND, Effect.BLOSSOM, 0.5f, 0.9f, Effect.BLOSSOM),
+            FlameForm.SEA, new Style(Fire.SHAPE, Effect.SURGE, 1, 1, Effect.SURGE),
+            FlameForm.SERPENT, new Style(Fire.SHAPE, Effect.SERPENT, 1, 1, Effect.SERPENT)));
 
     /** The fire round a gathered flame, compared to it. */
     private static final float GATHERED_FIRE = 1.6f;

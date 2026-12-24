@@ -6,7 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +26,7 @@ public final class FlamePassives {
 
     static {
         DR.register("poison_ward", () -> PoisonWard.CODEC);
+        DR.register("meditation", () -> Meditation.CODEC);
     }
 
     private FlamePassives() {
@@ -52,6 +55,33 @@ public final class FlamePassives {
         public Component describe(float power) {
             return Component.translatable(KEY + "poison_ward", Math.round(chance * power * 100));
         }
+    }
+
+    /**
+     * Meditation gives more Qi.
+     *
+     * @param bonus share of the Qi added at full power
+     */
+    public record Meditation(float bonus) implements FlamePassive {
+        static final MapCodec<Meditation> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("bonus").forGetter(Meditation::bonus)
+        ).apply(instance, Meditation::new));
+
+        @Override
+        public MapCodec<Meditation> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public Component describe(float power) {
+            return Component.translatable(KEY + "meditation", Math.round(bonus * power * 100));
+        }
+    }
+
+    @SubscribeEvent
+    static void onMeditation(MeditationGainEvent event) {
+        FlamePassive.of(event.getPlayer(), Meditation.class)
+                .ifPresent(passive -> event.multiply(1 + passive.bonus() * FlameMastery.of(event.getPlayer())));
     }
 
     @SubscribeEvent

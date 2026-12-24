@@ -71,6 +71,14 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 | Jaune Mystérieuse | 5 blocs | 3,5 s | 2 ❤, un coup par seconde au plus |
 | Dix Mille Bêtes | 8 blocs | 5,5 s | 1,5 ❤ par morsure |
 | Poison Spectral | 5 blocs | 7 s | 0,5 ❤, feu et poison |
+| Cœur du Lotus Vert | 7 blocs | 2,4 s | 2,5 ❤ à l'ouverture, 6 ❤ à l'explosion |
+| Cœur de la Mer | 10 blocs | 3 s | 2,5 ❤ par vague, trois vagues |
+| Cœur Déchu | 8 blocs | 8,5 s | 2,5 ❤ par passage, un toutes les 1,3 s au plus par ennemi |
+
+Attaques du rang Earthly (QCM du 2026-12-24) :
+- **Lotus qui éclôt** : huit pétales de feu s'ouvrent autour du joueur et frappent en s'ouvrant. Ils se referment en attirant les ennemis au centre, puis le lotus explose.
+- **Marée de feu** : trois hautes vagues partent du joueur l'une après l'autre. Elles montent et descendent avec le relief, s'arrêtent contre un mur, et emportent les ennemis.
+- **Serpent invisible** : un grand serpent d'air brûlant suit le joueur et traverse les ennemis l'un après l'autre. On ne le voit que par l'air qu'il déforme, un liseré et ses yeux.
 
 - **Cibles** : les monstres, et tout ce qui se bat avec le joueur (il vient de le frapper, ou l'inverse). Animaux, villageois, alliés et familiers sont épargnés. Un mur protège.
 - Force = puissance libérée × charge. Le coût en Qi suit la force ; s'il manque du Qi, la force baisse d'autant.
@@ -96,7 +104,8 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 - `FlameInfluence` : ce que la flamme change au raffinage, réduit selon la puissance.
 - `FlameMastery` : calcul de la puissance, seul endroit de la formule.
 - `FlamePassive` et son registre : un type par bonus permanent.
-- `FlameAttack` et son registre (`FlameAttacks` : onde, éruption, esprits), `FlameHit` (un coup), `FlameTargets` (qui est visé), `FlameCaster` (charge et coût).
+- `FlameAttack` et son registre (`FlameAttacks` : onde, éruption, esprits, lotus, marée), `FlameHit` (un coup), `FlameTargets` (qui est visé), `FlameCaster` (charge et coût).
+- `Relief` (sol autour d'un point), `Surf` (vague), `GiantLotus` (pétales en volume) et `HazeSerpent` (corps qui dévie l'image derrière lui) : dessin des attaques Earthly.
 - `FlameField` (attaque posée au sol) et `FlameSpirit` (créature de feu, `SpiritKind` pour sa façon de bouger).
 - `PlayerFlames` (donnée du joueur) : flammes possédées et flamme active.
 - `FlameSeedItem` : graine à absorber.
