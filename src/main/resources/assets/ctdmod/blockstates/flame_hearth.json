@@ -1,10 +1,16 @@
 {
   "variants": {
-    "casing=plain": {
+    "casing=plain,supports=false": {
       "model": "ctdmod:block/flame_hearth_plain"
     },
-    "casing=dragon": {
+    "casing=plain,supports=true": {
+      "model": "ctdmod:block/flame_hearth_plain_supports"
+    },
+    "casing=dragon,supports=false": {
       "model": "ctdmod:block/flame_hearth_dragon"
+    },
+    "casing=dragon,supports=true": {
+      "model": "ctdmod:block/flame_hearth_dragon_supports"
     }
   }
 }

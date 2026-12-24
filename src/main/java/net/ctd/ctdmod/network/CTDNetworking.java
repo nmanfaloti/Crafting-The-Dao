@@ -79,6 +79,36 @@ public final class CTDNetworking {
             SyncAlchemistPayload.STREAM_CODEC,
             SyncAlchemistPayload.Handler::handle
         );
+        registrar.playToClient(
+            SyncFlamesPayload.TYPE,
+            SyncFlamesPayload.STREAM_CODEC,
+            SyncFlamesPayload.Handler::handle
+        );
+        registrar.playToClient(
+            FlameChargePayload.TYPE,
+            FlameChargePayload.STREAM_CODEC,
+            FlameChargePayload.Handler::handle
+        );
+        registrar.playToClient(
+            FlameBurstPayload.TYPE,
+            FlameBurstPayload.STREAM_CODEC,
+            FlameBurstPayload.Handler::handle
+        );
+        registrar.playToClient(
+            FlameGeyserPayload.TYPE,
+            FlameGeyserPayload.STREAM_CODEC,
+            FlameGeyserPayload.Handler::handle
+        );
+        registrar.playToServer(
+            FlameAttackPayload.TYPE,
+            FlameAttackPayload.STREAM_CODEC,
+            FlameAttackPayload.Handler::handle
+        );
+        registrar.playToServer(
+            ChooseFlamePayload.TYPE,
+            ChooseFlamePayload.STREAM_CODEC,
+            ChooseFlamePayload.Handler::handle
+        );
         registrar.playToServer(
             CycleVialPayload.TYPE,
             CycleVialPayload.STREAM_CODEC,

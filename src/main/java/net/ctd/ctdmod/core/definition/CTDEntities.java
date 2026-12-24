@@ -1,0 +1,32 @@
+package net.ctd.ctdmod.core.definition;
+
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.flame.FlameField;
+import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The entities of the mod. */
+public final class CTDEntities {
+    private static final DeferredRegister<EntityType<?>> DR = DeferredRegister.create(Registries.ENTITY_TYPE, CTDMod.MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FlameField>> FLAME_FIELD =
+            DR.register("flame_field", () -> EntityType.Builder.<FlameField>of(FlameField::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(6).updateInterval(20)
+                    .noSummon().noSave().fireImmune().build("flame_field"));
+    public static final DeferredHolder<EntityType<?>, EntityType<FlameSpirit>> FLAME_SPIRIT =
+            DR.register("flame_spirit", () -> EntityType.Builder.<FlameSpirit>of(FlameSpirit::new, MobCategory.MISC)
+                    .sized(0.6f, 0.8f).clientTrackingRange(6).updateInterval(1).setShouldReceiveVelocityUpdates(false)
+                    .noSummon().noSave().fireImmune().build("flame_spirit"));
+
+    private CTDEntities() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        DR.register(modEventBus);
+    }
+}

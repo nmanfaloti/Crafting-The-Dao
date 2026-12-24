@@ -2,6 +2,8 @@ package net.ctd.ctdmod.core.definition;
 
 import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.alchemy.pill.Pill;
+import net.ctd.ctdmod.alchemy.flame.FlameAttack;
+import net.ctd.ctdmod.alchemy.flame.FlamePassive;
 import net.ctd.ctdmod.alchemy.pill.PillEffect;
 
 import net.ctd.ctdmod.CTDMod;
@@ -33,6 +35,8 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #CAULDRON_TIER}: kinds of alchemy cauldrons (datapack JSON in
  * {@code data/<namespace>/ctdmod/cauldron_tier/}, synced);</li>
  * <li>{@link #PILL_EFFECT_TYPES}: kinds of pill effects (code, synced);</li>
+ * <li>{@link #FLAME_ATTACK_TYPES}: kinds of attacks made with flames (code, synced);</li>
+ * <li>{@link #FLAME_PASSIVE_TYPES}: kinds of permanent bonuses given by flames (code, synced);</li>
  * <li>{@link #PILL}: what each pill does (datapack JSON in {@code data/<namespace>/ctdmod/pill/},
  * synced for tooltips and colours).</li>
  * </ul>
@@ -46,6 +50,8 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<CauldronTier>> CAULDRON_TIER = key("cauldron_tier");
     public static final ResourceKey<Registry<MapCodec<? extends PillEffect>>> PILL_EFFECT_TYPE_KEY = key("pill_effect_type");
     public static final ResourceKey<Registry<Pill>> PILL = key("pill");
+    public static final ResourceKey<Registry<MapCodec<? extends FlamePassive>>> FLAME_PASSIVE_TYPE_KEY = key("flame_passive_type");
+    public static final ResourceKey<Registry<MapCodec<? extends FlameAttack>>> FLAME_ATTACK_TYPE_KEY = key("flame_attack_type");
 
     public static final Registry<MiniGameType<?>> MINIGAME_TYPES =
             new RegistryBuilder<>(MINIGAME_TYPE_KEY).sync(true).create();
@@ -55,6 +61,10 @@ public final class CTDRegistries {
             new RegistryBuilder<>(EXPLOSION_REACTION_KEY).sync(true).create();
     public static final Registry<MapCodec<? extends PillEffect>> PILL_EFFECT_TYPES =
             new RegistryBuilder<>(PILL_EFFECT_TYPE_KEY).sync(true).create();
+    public static final Registry<MapCodec<? extends FlamePassive>> FLAME_PASSIVE_TYPES =
+            new RegistryBuilder<>(FLAME_PASSIVE_TYPE_KEY).sync(true).create();
+    public static final Registry<MapCodec<? extends FlameAttack>> FLAME_ATTACK_TYPES =
+            new RegistryBuilder<>(FLAME_ATTACK_TYPE_KEY).sync(true).create();
 
     private CTDRegistries() {
     }
@@ -73,6 +83,8 @@ public final class CTDRegistries {
         event.register(COMPLETION_EFFECTS);
         event.register(EXPLOSION_REACTIONS);
         event.register(PILL_EFFECT_TYPES);
+        event.register(FLAME_PASSIVE_TYPES);
+        event.register(FLAME_ATTACK_TYPES);
     }
 
     /**

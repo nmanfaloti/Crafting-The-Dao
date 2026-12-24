@@ -17,6 +17,8 @@ public final class CTDShaders {
     private static ShaderInstance nuee;
     private static ShaderInstance effet;
     private static ShaderInstance aura;
+    private static ShaderInstance innerWorld;
+    private static ShaderInstance fissure;
 
     private CTDShaders() {
     }
@@ -29,6 +31,20 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "effet"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> effet = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "aura"), DefaultVertexFormat.POSITION_TEX_COLOR), s -> aura = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "inner_world"), DefaultVertexFormat.POSITION), s -> innerWorld = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "fissure"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), s -> fissure = s);
+    }
+
+    /** Le monde intérieur (voir {@link net.ctd.ctdmod.client.flame.InnerWorld}). */
+    public static ShaderInstance innerWorld() {
+        return innerWorld;
+    }
+
+    /** Le sol fendu en profondeur (voir {@link Fissure}). */
+    static ShaderInstance fissure() {
+        return fissure;
     }
 
     static ShaderInstance nuee() {

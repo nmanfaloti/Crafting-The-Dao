@@ -10,13 +10,24 @@ import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.network.SyncFlamesPayload;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The flame a player carries inside, that they can send into a {@link FlameHearthBlock} and that burns their Qi. */
+/**
+ * The flame a player uses among their {@link PlayerFlames}: they can send it into a {@link FlameHearthBlock} or throw
+ * it, and it burns their Qi.
+ */
+@EventBusSubscriber(modid = CTDMod.MODID)
 public final class PlayerFlame {
     /** The one every cultivator gets. */
     public static final ResourceKey<AlchemyFlame> QI = ResourceKey.create(CTDRegistries.ALCHEMY_FLAME,
@@ -25,32 +36,80 @@ public final class PlayerFlame {
     private PlayerFlame() {
     }
 
-    /** The flame this player carries, whether or not they are able to use it. */
-    public static Optional<Holder.Reference<AlchemyFlame>> of(ServerPlayer player) {
-        return player.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).getHolder(QI);
+    // WHICH ONE
+
+    /** On the client, only the local player's are known. */
+    public static PlayerFlames all(Player player) {
+        return player.getData(CTDAttachments.FLAMES);
     }
 
-    /** Why this player cannot send the flame, or empty when they can. */
-    public static Optional<Component> refusal(ServerPlayer player, AlchemyFlame flame) {
-        int needed = flame.carried().map(AlchemyFlame.Carried::minRealm).orElse(1);
-        CultivationData cultivation = player.getData(CTDAttachments.CULTIVATION);
-        if (CultivationTier.getTierIndexFromSublevel(cultivation.level()) < needed) {
-            return Optional.of(Component.translatable("message.ctdmod.flame.realm", needed));
+    /** The active flame, whether or not the player is able to use it. If it no longer exists, the Qi Flame. */
+    public static Optional<Holder.Reference<AlchemyFlame>> of(Player player) {
+        Registry<AlchemyFlame> flames = player.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME);
+        return flames.getHolder(all(player).active()).or(() -> flames.getHolder(QI));
+    }
+
+    public static void set(ServerPlayer player, PlayerFlames flames) {
+        if (!flames.equals(all(player))) {
+            player.setData(CTDAttachments.FLAMES, flames);
+            sync(player);
         }
-        return cultivation.qi() > 0 ? Optional.empty() : Optional.of(Component.translatable("message.ctdmod.flame.no_qi"));
+    }
+
+    // USING IT
+
+    private static int neededRealm(AlchemyFlame flame) {
+        return flame.carried().map(AlchemyFlame.Carried::minRealm).orElse(1);
+    }
+
+    public static boolean hasRealm(Player player, AlchemyFlame flame) {
+        return CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level()) >= neededRealm(flame);
+    }
+
+    /** Why this player cannot use the flame, or empty when they can. */
+    public static Optional<Component> refusal(Player player, AlchemyFlame flame) {
+        if (!hasRealm(player, flame)) {
+            return Optional.of(Component.translatable("message.ctdmod.flame.realm", neededRealm(flame)));
+        }
+        return player.getData(CTDAttachments.CULTIVATION).qi() > 0 ? Optional.empty()
+                : Optional.of(Component.translatable("message.ctdmod.flame.no_qi"));
     }
 
     /**
-     * Takes the Qi the flame burns during a refining.
+     * Takes the Qi the flame burns during a refining, according to the power it gives.
      *
      * @param rank rank of the recipe: the higher, the hungrier
      * @return whether the player had enough
      */
     public static boolean burn(ServerPlayer player, AlchemyFlame flame, int rank, int ticks) {
-        float cost = flame.carried().map(AlchemyFlame.Carried::meditationCost).orElse(0f);
+        float cost = flame.carried().map(AlchemyFlame.Carried::meditationCost).orElse(0f) * FlameMastery.of(player, flame);
         CultivationData cultivation = player.getData(CTDAttachments.CULTIVATION);
         float qi = GainQi.pourDuree(cultivation, (double) cost * rank * ticks);
         CultivationUtil.modifyQi(player, -qi);
         return cultivation.qi() >= qi;
+    }
+
+    // SYNC: the client's player is a new one each time, without the data
+
+    private static void sync(Player player) {
+        if (player instanceof ServerPlayer receiver && receiver.connection != null
+                && receiver.connection.hasChannel(SyncFlamesPayload.TYPE)) {
+            PacketDistributor.sendToPlayer(receiver, new SyncFlamesPayload(all(receiver)));
+        }
+    }
+
+    @SubscribeEvent
+    static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        sync(event.getEntity());
+    }
+
+    @SubscribeEvent
+    static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        sync(event.getEntity());
+    }
+
+    @SubscribeEvent
+    static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        sync(event.getEntity());
     }
 }

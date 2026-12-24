@@ -94,6 +94,13 @@ public class CTDItems {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** A flame waiting to be tamed. */
+    public static final ItemDefinition<net.ctd.ctdmod.alchemy.flame.FlameSeedItem> FLAME_SEED = item(
+            "Flame Seed",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_seed"),
+            net.ctd.ctdmod.alchemy.flame.FlameSeedItem::new,
+            CTDCreativeTabIds.ALCHEMY);
+
     /** Manual of an alchemy recipe. */
     public static final ItemDefinition<RecipeScrollItem> RECIPE_SCROLL = item(
             "Alchemy Recipe Scroll",

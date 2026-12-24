@@ -51,6 +51,13 @@ public class CTDDataComponents {
             .networkSynchronized(RecipeManual.STREAM_CODEC)
             .build());
 
+    /** The flame in a flame seed. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> FLAME =
+        DR.register("flame", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()
+            .persistent(net.minecraft.resources.ResourceLocation.CODEC)
+            .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
+            .build());
+
     /** Pills held by a Jade Vial, and the one swallowed next. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.alchemy.pill.VialContents>> VIAL_CONTENTS =
         DR.register("vial_contents", () -> DataComponentType.<net.ctd.ctdmod.alchemy.pill.VialContents>builder()

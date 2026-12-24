@@ -3,6 +3,16 @@
   "color": "#2E9BFF",
   "carried": {
     "min_realm": 3,
-    "meditation_cost": 0.5
+    "meditation_cost": 0.5,
+    "attack": {
+      "type": "ctdmod:wave",
+      "meditation_cost": 30,
+      "radius": 4,
+      "duration": 10,
+      "hit": {
+        "damage": 4,
+        "knockback": 0.7
+      }
+    }
   }
 }
