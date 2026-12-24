@@ -110,5 +110,6 @@ public class CTDClientMod {
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
+        net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }
 }

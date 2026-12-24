@@ -196,6 +196,13 @@ public final class MeditationClient {
         return (e.joueur.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20;
     }
 
+    /** Respiration du joueur local, de -1 à 1 : l'interface respire avec son corps. */
+    public static float souffle() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? 0
+            : PoseMeditation.souffle((mc.player.tickCount + mc.getTimer().getGameTimeDeltaPartialTick(false)) / 20);
+    }
+
     /** Hauteur affichée du joueur : le bassin descend au sol, puis lévite dans les hauts royaumes. */
     private static float hauteur(Etat e, float assise) {
         return assise * e.aura.levitation(secondes(e)) - PoseMeditation.descente(assise);

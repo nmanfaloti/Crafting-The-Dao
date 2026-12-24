@@ -277,13 +277,26 @@ public final class UiSkin {
      * @param progression remplissage, de 0 à 1
      */
     public static void jauge(GuiGraphics graphics, int x, int y, int largeur, int hauteur, float progression, float alpha) {
-        int longueur = Math.round(largeur * Mth.clamp(progression, 0, 1));
-        etirer(graphics, JAUGE_RAIL, x, y, largeur, hauteur, alpha);
+        jauge(graphics, x, y, largeur, hauteur, progression, POINTE, alpha);
+    }
+
+    /** La même, placée au plus fin que permet l'écran : elle avance sans à-coups. */
+    public static void jauge(GuiGraphics graphics, float x, float y, float largeur, float hauteur, float progression, float etoile, float alpha) {
+        float longueur = largeur * Mth.clamp(progression, 0, 1);
+        etirerFin(graphics, JAUGE_RAIL, x, y, largeur, hauteur, alpha);
         if (longueur > 0) {
-            etirer(graphics, JAUGE_QI, x, y, longueur, hauteur, alpha);
+            etirerFin(graphics, JAUGE_QI, x, y, longueur, hauteur, alpha);
             float eclat = .8F + .2F * onde(3200, 0);
-            motif(graphics, Motif.STAR, x + longueur, y + hauteur / 2F, POINTE, POINTE, (int) (255 * Mth.clamp(alpha * eclat, 0, 1)) << 24 | 0xFFF0C4);
+            motif(graphics, Motif.STAR, x + longueur, y + hauteur / 2, etoile, etoile, (int) (255 * Mth.clamp(alpha * eclat, 0, 1)) << 24 | 0xFFF0C4);
         }
+    }
+
+    private static void etirerFin(GuiGraphics graphics, ResourceLocation texture, float x, float y, float largeur, float hauteur, float alpha) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(largeur, hauteur, 1);
+        etirer(graphics, texture, 0, 0, 1, 1, alpha);
+        graphics.pose().popPose();
     }
 
     private static void etirer(GuiGraphics graphics, ResourceLocation texture, int x, int y, int largeur, int hauteur, float alpha) {

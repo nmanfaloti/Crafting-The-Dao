@@ -128,7 +128,7 @@ public class QiHudOverlay
       displayedQi = Mth.lerp(lerpSpeed, displayedQi, currentQi);
     }
 
-    panel.render(guiGraphics, screenWidth, player, displayedQi);
+    panel.render(guiGraphics, screenWidth, player);
 
     boolean showBar = lastChangeTimeMs != 0L && elapsedSinceChange <= CultivationSettings.HUD_DISPLAY_DURATION_MS
         && !CultivationPanel.estActif(player);
@@ -199,7 +199,9 @@ public class QiHudOverlay
     }
 
     // (3) Titre montée de niveau (avec scale animé au passage de tier)
-    if (levelUpTierName != null && now < levelUpDisplayUntilMs) {
+    // Pendant la méditation, le panneau fête lui-même un simple palier.
+    boolean isTierShown = now - tierAnimStartMs < CultivationSettings.LEVEL_UP_DISPLAY_DURATION_MS;
+    if (levelUpTierName != null && now < levelUpDisplayUntilMs && (isTierShown || !CultivationPanel.estActif(player))) {
       Minecraft minecraft = Minecraft.getInstance();
       Font font = minecraft.font;
       int centerX = screenWidth / 2;
