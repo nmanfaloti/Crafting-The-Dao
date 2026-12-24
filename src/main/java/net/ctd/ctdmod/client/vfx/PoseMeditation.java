@@ -34,8 +34,13 @@ final class PoseMeditation {
     private PoseMeditation() {
     }
 
+    /** Respiration, de -1 (poumons vides) à 1 (pleins). */
+    static float souffle(float secondes) {
+        return Mth.sin(Mth.TWO_PI * secondes / RESPIRATION);
+    }
+
     static void poser(PlayerModel<?> m, float assise, float secondes) {
-        float souffle = assise * Mth.sin(Mth.TWO_PI * secondes / RESPIRATION);
+        float souffle = assise * souffle(secondes);
 
         tourner(m.head, assise, TETE, 0, 0);
         m.head.y -= .25F * souffle;
