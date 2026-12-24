@@ -36,7 +36,7 @@ final class LabyrinthCircle implements FormationCircle {
     }
 
     @Override
-    public float height() {
+    public float height(int zoneHeight) {
         return DoorLayer.HEIGHT;
     }
 

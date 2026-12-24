@@ -58,6 +58,8 @@ public final class RuneEffectTypes {
         DR.register("attract", () -> AttractEffect.CODEC);
         DR.register("sooner_per_kill", () -> SoonerPerKillEffect.CODEC);
         DR.register("hide_swords", () -> HideSwordsEffect.CODEC);
+        DR.register("hide_puppets", () -> HidePuppetsEffect.CODEC);
+        DR.register("strike_nearby", () -> StrikeNearbyEffect.CODEC);
         DR.register("keep_help", () -> KeepHelpEffect.CODEC);
         DR.register("strike_on_hit", () -> StrikeOnHitEffect.CODEC);
         DR.register("qi_on_kill", () -> QiOnKillEffect.CODEC);

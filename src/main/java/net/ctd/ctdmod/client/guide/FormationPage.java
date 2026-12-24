@@ -11,7 +11,6 @@ import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.FormationLevel;
-import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneSupport;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
@@ -122,8 +121,12 @@ record FormationPage(ResourceKey<Formation> key, Formation formation, List<Holde
                 writer.heading(level.displayName());
             }
             formation.effect().describe(level).stream().filter(line -> !common.contains(line)).forEach(writer::line);
-            int side = new FormationShape(BlockPos.ZERO, formation.maxRadius(level)).side();
-            writer.line(GuideWriter.text("size", side, side));
+            writer.line(GuideWriter.text("size", formation.largestZone(BlockPos.ZERO, level).describe(),
+                    formation.height(level)));
+            if (formation.usesEnergy()) {
+                writer.line(GuideWriter.text("crystal_time",
+                        RuneEffect.number(formation.crystalTime(level) / formation.energyUse())));
+            }
             writeSlots(writer, level);
         }
     }

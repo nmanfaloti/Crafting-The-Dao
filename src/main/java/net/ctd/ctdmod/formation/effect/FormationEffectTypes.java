@@ -7,6 +7,8 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.concealment.ConcealmentEffect;
 import net.ctd.ctdmod.formation.extermination.ExterminationEffect;
 import net.ctd.ctdmod.formation.protection.GreatProtectionEffect;
+import net.ctd.ctdmod.formation.puppet.PuppetArmyEffect;
+import net.ctd.ctdmod.formation.source.SpiritSourceEffect;
 import net.ctd.ctdmod.formation.trap.LabyrinthEffect;
 import net.ctd.ctdmod.formation.trap.MistEffect;
 import net.ctd.ctdmod.formation.trap.PrisonEffect;
@@ -38,6 +40,8 @@ public final class FormationEffectTypes {
         DR.register("prison", () -> PrisonEffect.CODEC);
         DR.register("extermination", () -> ExterminationEffect.CODEC);
         DR.register("great_protection", () -> GreatProtectionEffect.CODEC);
+        DR.register("spirit_source", () -> SpiritSourceEffect.CODEC);
+        DR.register("puppet_army", () -> PuppetArmyEffect.CODEC);
     }
 
     private FormationEffectTypes() {

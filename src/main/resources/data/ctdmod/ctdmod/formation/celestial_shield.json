@@ -23,10 +23,10 @@
     "energy_per_projectile": 100
   },
   "max_radius": {
-    "novice": 3,
-    "intermediate": 5,
-    "advanced": 8,
-    "grandmaster": 12
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
   },
   "look": {
     "circle": "ctdmod:celestial_shield",

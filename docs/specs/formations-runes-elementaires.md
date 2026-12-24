@@ -4,6 +4,9 @@ Validées le 24 décembre 2026. S'appuient sur [la base des formations](formatio
 [les runes et la durée](formations-runes-et-duree.md) et sur [le Bouclier Céleste](formations-bouclier-celeste.md).
 Sans rune élémentaire, une formation reste exactement comme aujourd'hui.
 
+> La consommation des cristaux a changé : les formations à runes consomment aussi, et aucune n'est plus sans durée.
+> Voir [Cristaux, Source Spirituelle et aperçu](formations-cristaux-collecte-apercu.md).
+
 ## 1. Objectif
 
 Ajouter à une formation des runes en plus de ses 4 coins. Chacune lui donne un effet, et leur mélange change à la fois

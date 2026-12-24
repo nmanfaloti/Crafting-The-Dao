@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -28,7 +29,8 @@ record GuideContents(List<Chapter> chapters) {
                         .thenComparing(rune -> rune.value().order()))
                 .toList();
         return new GuideContents(List.of(
-                new Chapter(GuideWriter.text("chapter.basics"), BasicsPages.of(formations, runes)),
+                new Chapter(GuideWriter.text("chapter.basics"), BasicsPages.of(formations, runes,
+                        BreachRules.of(registries))),
                 new Chapter(GuideWriter.text("chapter.formations"), formations.stream().<GuidePage>map(
                         formation -> new FormationPage(formation.key(), formation.value(), runes)).toList()),
                 new Chapter(GuideWriter.text("chapter.runes"), runes.stream().<GuidePage>map(

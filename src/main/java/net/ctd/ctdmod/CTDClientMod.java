@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.formation.FormationKeys;
+import net.ctd.ctdmod.client.formation.FormationScreen;
 import net.ctd.ctdmod.client.formation.StorageScreen;
 import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
@@ -24,6 +26,7 @@ import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
+import net.ctd.ctdmod.client.render.formation.puppet.StonePuppetRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.menu.CTDMenus;
@@ -87,6 +90,7 @@ public class CTDClientMod {
         event.register(MEDITATE_KEY);
         MiniGameKeys.register(event);
         FlameKeys.register(event);
+        FormationKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
 
@@ -100,6 +104,7 @@ public class CTDClientMod {
 
     private static void registerMenuScreens(RegisterMenuScreensEvent event) {
         event.register(CTDMenus.STORAGE.get(), StorageScreen::new);
+        event.register(CTDMenus.FORMATION.get(), FormationScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -111,6 +116,7 @@ public class CTDClientMod {
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), FormationCenterRuneRenderer::new);
         // Drawn with the circle of its formation
         event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
+        event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);

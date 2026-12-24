@@ -8,7 +8,9 @@ import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.teleportation.SpatialLinker;
 import net.ctd.ctdmod.formation.teleportation.TeleportationInsight;
 import net.ctd.ctdmod.formation.teleportation.VoidMark;
+import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.items.CTDBaseItem;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +23,7 @@ import net.minecraft.world.item.context.UseOnContext;
  * Links two formations. The first one is engraved on the stone, as the {@code ctdmod:void_mark} component. The effect
  * of the second one does the rest: a Teleportation or a Great Protection.
  */
-public class VoidStoneItem extends CTDBaseItem {
+public class VoidStoneItem extends CTDBaseItem implements AuraSource {
     public VoidStoneItem(Properties properties) {
         super(properties);
     }
@@ -43,9 +45,10 @@ public class VoidStoneItem extends CTDBaseItem {
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
     }
 
+    /** It shines more once engraved. */
     @Override
-    public boolean isFoil(ItemStack stack) {
-        return stack.has(CTDDataComponents.VOID_MARK.get()) || super.isFoil(stack);
+    public int auraLevel(ItemStack stack) {
+        return (stack.has(CTDDataComponents.VOID_MARK.get()) ? ItemGrade.HEAVENLY : ItemGrade.MORTAL).level();
     }
 
     @Override

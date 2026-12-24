@@ -26,9 +26,12 @@ final class PrisonCircle implements FormationCircle {
     private static final float CHAIN_WIDTH = 0.5f;
     /** Links of a chain in its picture. */
     private static final float CHAIN_LENGTH = 2;
-    private static final float WALL_HEIGHT = 5.5f;
+    /** From the top of the zone, for the feet of the prisoners, to the top of the walls. */
+    private static final float WALL_OVERHANG = 1.5f;
     /** Blocks covered by the picture of the bars. */
     private static final float BARS_LENGTH = 4;
+    /** The same upwards. The picture stretches a little to end at the top. */
+    private static final float BARS_HEIGHT = 5.5f;
     private static final float WALL_ALPHA = 0.75f;
     // Rows of the picture of the lines
     private static final int IRON = 0;
@@ -45,8 +48,8 @@ final class PrisonCircle implements FormationCircle {
     }
 
     @Override
-    public float height() {
-        return WALL_HEIGHT;
+    public float height(int zoneHeight) {
+        return zoneHeight + WALL_OVERHANG;
     }
 
     @Override
@@ -63,7 +66,11 @@ final class PrisonCircle implements FormationCircle {
                     COUNT, Mth.clamp(shown - i, 0, 1));
         }
         drawSquare(painter, radius, CirclePainter.part(activation, 0.4f, 1));
-        drawWalls(painter, radius + 0.5f, painter.ready() * activation);
+    }
+
+    @Override
+    public void drawDangers(CirclePainter painter, int radius, int zoneHeight, float activation) {
+        drawWalls(painter, radius + 0.5f, height(zoneHeight), painter.ready() * activation);
     }
 
     /** The first one to the north. */
@@ -82,20 +89,21 @@ final class PrisonCircle implements FormationCircle {
         }
     }
 
-    private static void drawWalls(CirclePainter painter, float distance, float shown) {
+    private static void drawWalls(CirclePainter painter, float distance, float fullHeight, float shown) {
         if (shown <= 0) {
             return;
         }
         VertexConsumer buffer = painter.buffers().getBuffer(BARS);
-        float height = WALL_HEIGHT * shown;
+        float height = fullHeight * shown;
+        int rows = Math.max(1, Math.round(fullHeight / BARS_HEIGHT));
         float length = distance * 2 / BARS_LENGTH;
         for (int side = 0; side < 4; side++) {
             float x = side == 0 || side == 3 ? -distance : distance;
             float z = side < 2 ? -distance : distance;
             float nextX = side < 2 ? distance : -distance;
             float nextZ = side == 1 || side == 2 ? distance : -distance;
-            painter.point(buffer, x, 0, z, 0, 1, WALL_ALPHA);
-            painter.point(buffer, nextX, 0, nextZ, length, 1, WALL_ALPHA);
+            painter.point(buffer, x, 0, z, 0, rows, WALL_ALPHA);
+            painter.point(buffer, nextX, 0, nextZ, length, rows, WALL_ALPHA);
             painter.point(buffer, nextX, height, nextZ, length, 0, WALL_ALPHA);
             painter.point(buffer, x, height, z, 0, 0, WALL_ALPHA);
         }

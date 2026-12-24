@@ -48,6 +48,11 @@ public enum FormationSupport {
         return "message.ctdmod.formation.no_" + name;
     }
 
+    /** A corner as it is when it was just placed. */
+    public BlockState cornerState() {
+        return corner.get().defaultBlockState();
+    }
+
     public boolean isCorner(BlockState state) {
         return state.is(corner.get());
     }

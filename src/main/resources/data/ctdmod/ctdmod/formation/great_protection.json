@@ -10,10 +10,10 @@
     "range": 128
   },
   "max_radius": {
-    "novice": 3,
-    "intermediate": 5,
-    "advanced": 8,
-    "grandmaster": 12
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
   },
   "min_level": "advanced",
   "look": {
@@ -88,6 +88,11 @@
         {
           "type": "ctdmod:change_value",
           "value": "ctdmod:linked_recharge",
+          "amount": -0.15
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:linked_qi_cost",
           "amount": -0.15
         }
       ],

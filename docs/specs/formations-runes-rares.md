@@ -3,6 +3,12 @@
 Validées le 24 décembre 2026. S'appuient sur [les runes élémentaires](formations-runes-elementaires.md) et sur
 [les quinze nouvelles formations](formations-quinze-nouvelles.md). Sans rune rare, rien ne change.
 
+> Les attentes (Neuf Foudres, Prison, Nirvana, épées géantes) et les tailles maximales ont changé :
+> voir [Qi, masquage, tailles et protection](formations-qi-taille-protection.md).
+
+> La consommation des cristaux a changé : les formations à runes consomment aussi, et aucune n'est plus sans durée.
+> Voir [Cristaux, Source Spirituelle et aperçu](formations-cristaux-collecte-apercu.md).
+
 ## 1. Objectif
 
 Ajouter 5 runes rares, plus difficiles à obtenir que les 5 éléments, sur les 17 formations qui acceptent des runes. Elles
@@ -84,7 +90,7 @@ un nombre entier est arrondi vers le bas, avec 1 au moins.
 
 | Formation | Foudre | Vent | Ombre | Temps | Âme |
 |---|---|---|---|---|---|
-| Dix Mille Épées | Un coup immobilise 1 s | Les épées reviennent 25 % plus vite | Cercle et épées cachés | Écho 2 s plus tard, avec 25 % des dégâts | Ignore 20 % de l'armure |
+| Dix Mille Épées | Un coup immobilise 1 s | Les épées reviennent 25 % plus vite | Cercle caché, et épées cachées aux ennemis à plus de 8 blocs | Écho 2 s plus tard, avec 25 % des dégâts | Ignore 20 % de l'armure |
 | Neuf Foudres | 2 éclairs de plus par série | Un éclair repousse de 2 blocs | Le cercle qui prévient est 50 % moins visible | Écho 3 s plus tard, avec 25 % des dégâts | Un ennemi tué par un éclair retire 10 % à la recharge en cours |
 | Extermination des Immortels | L'Épée qui tue immobilise 0,5 s | Les tirs ennemis dans la zone perdent 40 % de leur vitesse | Épées cachées aux ennemis à plus de 8 blocs | Une épée tombée agit encore 10 s | L'Épée qui achève agit 10 points de vie sur 100 plus tôt (40 % au lieu de 30) |
 | Domaine de Pesanteur | Éclair de 4 dégâts sur un ennemi, toutes les 10 s | Attire les ennemis de 1 bloc vers le centre toutes les 2 s | Cercle caché | L'effet dure encore 5 s après la sortie | Les ennemis font 15 % de dégâts en moins |
@@ -143,6 +149,8 @@ Les limites déjà en place restent les mêmes et comptent aussi les runes rares
 - Le reste suit le système actuel : signe dans un médaillon, lumière qui relie deux runes en harmonie, emblème des 5 paires,
   teinte du dôme, apparition en 1 s.
 - Avec l'Ombre, un ennemi ne voit rien de tout cela sur une formation au cercle caché.
+- De près, il voit toujours ce qui l'attaque : les épées et les marionnettes à moins de 8 blocs de lui. C'est aussi vrai
+  pour les épées d'une formation dont le cercle est caché par une Grande Protection.
 - Un éclair est un trait de lumière violet qui tombe du ciel, court et sans flash plein écran.
 - L'aspect est validé sur image avant d'être intégré : les 5 runes, les 5 paires, et des mélanges avec des éléments.
 

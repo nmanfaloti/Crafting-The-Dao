@@ -113,6 +113,9 @@ final class FakeLight {
         for (int x = Math.max(section.minBlockX(), zone.minX()); x <= Math.min(section.maxBlockX(), zone.maxX()); x++) {
             for (int z = Math.max(section.minBlockZ(), zone.minZ());
                     z <= Math.min(section.maxBlockZ(), zone.maxZ()); z++) {
+                if (!zone.containsColumn(x, z)) {
+                    continue;
+                }
                 for (int y = section.minBlockY(); y <= Math.min(section.maxBlockY(), zone.top()); y++) {
                     int value = terrain.skyAt(x, y, z);
                     if (changed || value != everywhere) {
@@ -251,7 +254,9 @@ final class FakeLight {
         }
         for (BlockPos pos : BlockPos.betweenClosed(zone.minX(), zone.bottom(), zone.minZ(), zone.maxX(), zone.top(),
                 zone.maxZ())) {
-            add(waiting, pos, terrain.at(pos.getX(), pos.getY(), pos.getZ()).getLightEmission());
+            if (zone.contains(pos)) {
+                add(waiting, pos, terrain.at(pos.getX(), pos.getY(), pos.getZ()).getLightEmission());
+            }
         }
     }
 

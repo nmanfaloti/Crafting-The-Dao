@@ -1,4 +1,4 @@
-"""Paints the circle of the Celestial Eye, the Guest Jade and the icons of the effects. Needs Pillow, NumPy and SimSun."""
+"""Paints the circle of the Celestial Eye and the icons of the effects. Needs Pillow, NumPy and SimSun."""
 import math
 import os
 
@@ -10,24 +10,6 @@ from circle_textures import FONT, INK, OUT, UNIT, Disc, lines, wisps
 GOLD, SUN, PALE = (255, 200, 40), (255, 236, 120), (255, 250, 215)
 RAYS = 48
 
-JADE_COLORS = {'.': (0, 0, 0, 0), 'O': (8, 44, 34, 255), 'd': (22, 110, 82, 255), 'j': (44, 172, 122, 255),
-               'l': (118, 226, 172, 255), 'w': (222, 255, 238, 255), 'r': (188, 38, 44, 255), 'R': (120, 18, 28, 255)}
-JADE = ('.......rr.......',
-        '......r..r......',
-        '......r..r......',
-        '.....OOOOOO.....',
-        '....OljjjjdO....',
-        '...OlwjOOjjdO...',
-        '...OljO..OjdO...',
-        '...OjjO..OjdO...',
-        '...OjjjOOjddO...',
-        '...OjljjjjddO...',
-        '...OjjjddjddO...',
-        '....OjjjjddO....',
-        '.....OOrROO.....',
-        '.......rR.......',
-        '......r.r.R.....',
-        '......r.r.R.....')
 
 # Icons of 18 x 18: a foot in chains, a weight and the wind
 ICON_COLORS = {'.': (0, 0, 0, 0), 'o': (120, 52, 10, 255), 'a': (255, 150, 50, 255), 'l': (255, 214, 150, 255),
@@ -166,6 +148,5 @@ if __name__ == '__main__':
     ray()
     lines('eye_lines', ((GOLD, 5, 1), (SUN, 3, 1), (GOLD, 2, .8), (PALE, 2, .5)), .3)
     wisps('eye_wisps', GOLD)
-    pixel_art(JADE, JADE_COLORS, 'item', 'guest_jade.png')
     for name, rows in (('slowed', SLOWED), ('weighed_down', WEIGHED), ('hastened', HASTENED)):
         pixel_art(rows, ICON_COLORS, 'mob_effect', f'{name}.png')

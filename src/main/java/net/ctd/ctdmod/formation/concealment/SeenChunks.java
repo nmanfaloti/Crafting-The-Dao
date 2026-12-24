@@ -74,6 +74,9 @@ final class SeenChunks {
                 x++) {
             for (int z = Math.max(chunk.getMinBlockZ(), zone.minZ());
                     z <= Math.min(chunk.getMaxBlockZ(), zone.maxZ()); z++) {
+                if (!zone.containsColumn(x, z)) {
+                    continue;
+                }
                 for (int y = bottom; y <= Math.min(bottom + SectionPos.SECTION_MAX_INDEX, zone.top()); y++) {
                     section.setBlockState(x & 15, y & 15, z & 15, terrain.at(x, y, z), false);
                 }

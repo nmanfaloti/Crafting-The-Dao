@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
+import net.ctd.ctdmod.formation.journal.FormationJournal;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +31,7 @@ public interface ActiveFormation {
     /** The level that sets its power. */
     FormationLevel powerLevel();
 
-    /** Grade of the fuel it is using, or empty if it needs none. */
+    /** Grade of the fuel it is using, or empty if it changes nothing. */
     Optional<ItemGrade> fuelGrade();
 
     /** Who controls it, or {@code null} if it was never set. */
@@ -60,6 +61,12 @@ public interface ActiveFormation {
 
     /** Whether the formation protecting it hides its circle from strangers. Also known on the client. */
     boolean isCircleHiddenByProtector();
+
+    /** Whether a player chose to see it, see {@link FormationMask}. Also known on the client. */
+    DisplayChoice displayChoiceOf(Player player);
+
+    /** What happened to it lately. Only on the server. */
+    FormationJournal journal();
 
     /** To call when the formation helped a player: its owner learns from it. */
     void onUsed();

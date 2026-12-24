@@ -52,6 +52,13 @@
     "advanced": 2,
     "grandmaster": 2
   },
+  "height": {
+    "novice": 4,
+    "intermediate": 4,
+    "advanced": 4,
+    "grandmaster": 4
+  },
+  "zone": "square",
   "look": {
     "circle": "ctdmod:teleportation",
     "circle_with_flags": true

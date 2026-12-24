@@ -1,7 +1,16 @@
 # Specs : quinze nouvelles formations
 
+> Le Jade d'invité a depuis été remplacé par la [liste d'invités](formations-ecran-invites-alertes.md).
+
 Validées le 24 décembre 2026. S'appuient sur [la base des formations](formations-base-et-accumulation-qi.md),
 [les runes et la durée](formations-runes-et-duree.md) et [les runes élémentaires](formations-runes-elementaires.md).
+
+> Les attentes (Neuf Foudres, Prison, Nirvana, épées géantes) et les tailles maximales ont changé :
+> voir [Qi, masquage, tailles et protection](formations-qi-taille-protection.md).
+
+> La consommation des cristaux a changé : les formations à runes consomment aussi, et aucune n'est plus sans durée.
+> Voir [Cristaux, Source Spirituelle et aperçu](formations-cristaux-collecte-apercu.md).
+> La Prison se ferme maintenant toute seule.
 
 ## 1. Objectif
 

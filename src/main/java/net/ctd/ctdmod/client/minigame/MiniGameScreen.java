@@ -150,6 +150,11 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
         return false;
     }
 
+    /** What to send with each press, see {@link MiniGameInput#value}. */
+    protected float pressValue() {
+        return 0;
+    }
+
     /** Presses or releases a binding, and tells the server when its channel changes state. */
     private boolean handle(@Nullable MiniGameKeys.Binding binding, boolean down) {
         if (binding == null) {
@@ -163,7 +168,8 @@ public abstract class MiniGameScreen<S> extends CTDScreen {
         }
         boolean held = isHeld(binding.channel());
         if (held != wasHeld) {
-            sendInput(held ? MiniGameInput.press(binding.channel()) : MiniGameInput.release(binding.channel()));
+            sendInput(held ? MiniGameInput.press(binding.channel(), pressValue())
+                    : MiniGameInput.release(binding.channel()));
         }
         return true;
     }

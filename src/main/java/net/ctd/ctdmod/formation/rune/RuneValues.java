@@ -60,15 +60,17 @@ public final class RuneValues {
     public static final ResourceLocation BREWING_SPEED = value("brewing_speed");
     public static final ResourceLocation FURNACE_FUEL = value("furnace_fuel");
 
+    // Formations that ask for Qi
+    /** What a player pays for the formation to act again at once, see {@link net.ctd.ctdmod.formation.QiPrice}. */
+    public static final ResourceLocation QI_COST = value("qi_cost");
+
     // Nine Thunders
-    /** Time before the formation can act again. */
+    /** Time before the formation can act again without Qi. */
     public static final ResourceLocation RECHARGE = value("recharge");
 
     // Phoenix Nirvana
     /** Share of their health the saved player gets back. */
     public static final ResourceLocation REBIRTH_HEALTH = value("rebirth_health");
-    /** Time before the same player can be saved again. */
-    public static final ResourceLocation REBIRTH_WAIT = value("rebirth_wait");
     /** Chance of not losing a corner. */
     public static final ResourceLocation CORNER_CHANCE = value("corner_chance");
 
@@ -104,6 +106,8 @@ public final class RuneValues {
     public static final ResourceLocation FAKE_MONSTERS = value("fake_monsters");
 
     // Prison
+    /** Energy used by each enemy locked up. */
+    public static final ResourceLocation CAPTURE_COST = value("capture_cost");
     /** How long it holds, in seconds, in the end. Runes change it through its time: only its limit is used. */
     public static final ResourceLocation PRISON_SECONDS = value("prison_seconds");
     public static final ResourceLocation PRISON_TIME = value("prison_time");
@@ -130,7 +134,35 @@ public final class RuneValues {
     /** Share of the damage the linked shields absorb. */
     public static final ResourceLocation LINKED_ABSORPTION = value("linked_absorption");
 
+    // Spiritual Source
+    /** How fast it collects Qi. */
+    public static final ResourceLocation COLLECTION = value("collection");
+    /** Added to it when there is water in the zone. */
+    public static final ResourceLocation WATER_COLLECTION = value("water_collection");
+    /** Added to it high in the sky. */
+    public static final ResourceLocation HIGH_COLLECTION = value("high_collection");
+    /** Seconds of collection given by each monster killed in the zone. */
+    public static final ResourceLocation KILL_COLLECTION = value("kill_collection");
+    /** How much Qi it can keep. */
+    public static final ResourceLocation QI_RESERVE = value("qi_reserve");
+    /** Qi taken by the formations it feeds. */
+    public static final ResourceLocation COLLECTED_USE = value("collected_use");
+
+    // Puppet Army
+    public static final ResourceLocation PUPPET_HEALTH = value("puppet_health");
+    public static final ResourceLocation PUPPET_SPEED = value("puppet_speed");
+    /** Health the puppets get back out of a fight. */
+    public static final ResourceLocation PUPPET_REPAIR = value("puppet_repair");
+    /** Share of it they also get in a fight. */
+    public static final ResourceLocation PUPPET_COMBAT_REPAIR = value("puppet_combat_repair");
+    /** Share of their health all of them get back for each enemy they kill. */
+    public static final ResourceLocation PUPPET_KILL_REPAIR = value("puppet_kill_repair");
+    /** Time before a destroyed one is whole again. */
+    public static final ResourceLocation PUPPET_RETURN = value("puppet_return");
+
     // Any formation
+    /** Minutes it goes on after it lost a corner. */
+    public static final ResourceLocation LOST_CORNER = value("lost_corner");
     /** What its owner learns from it. */
     public static final ResourceLocation MASTERY = value("mastery");
     /** Seconds its effect lasts after someone left the zone. */
@@ -165,6 +197,7 @@ public final class RuneValues {
     public static final ResourceLocation FURNACE_EXPERIENCE = value("furnace_experience");
     /** Time before the linked formations can act again. */
     public static final ResourceLocation LINKED_RECHARGE = value("linked_recharge");
+    public static final ResourceLocation LINKED_QI_COST = value("linked_qi_cost");
 
     // Rare runes of the traps and hiding places
     /** How fast the monsters of a mist run. */

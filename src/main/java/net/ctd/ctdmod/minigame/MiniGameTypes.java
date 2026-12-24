@@ -3,6 +3,7 @@ package net.ctd.ctdmod.minigame;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.RefiningGame;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.formation.breach.SealView;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,6 +19,10 @@ public final class MiniGameTypes {
     /** Alchemy: keep the cauldron's temperature in the moving zone ("Le Souffle du Chaudron"). */
     public static final DeferredHolder<MiniGameType<?>, MiniGameType<RefiningGame.State>> ALCHEMY_REFINING =
             DR.register("alchemy_refining", () -> new MiniGameType<>(RefiningGame.State.STREAM_CODEC));
+
+    /** Formations: guide a spark to the middle of a seal ("Le Sceau aux anneaux"). */
+    public static final DeferredHolder<MiniGameType<?>, MiniGameType<SealView>> FORMATION_BREACH =
+            DR.register("formation_breach", () -> new MiniGameType<>(SealView.STREAM_CODEC));
 
     private MiniGameTypes() {
     }

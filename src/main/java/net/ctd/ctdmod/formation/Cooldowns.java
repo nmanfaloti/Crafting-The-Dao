@@ -33,6 +33,13 @@ public final class Cooldowns {
         return entity.getData(CTDAttachments.COOLDOWNS).start(new Key(name, formation.shape().core()), entity, ticks);
     }
 
+    /** Whether something that counts for all formations cannot happen yet. */
+    public static boolean isRunning(Entity entity, String name) {
+        return entity.getExistingData(CTDAttachments.COOLDOWNS)
+                .map(cooldowns -> cooldowns.readyTimes.get(new Key(name, null)))
+                .filter(ready -> entity.level().getGameTime() < ready).isPresent();
+    }
+
     /** Ends a time that counts for all formations. Whether it was still running. */
     public static boolean end(Entity entity, String name) {
         Long ready = entity.getExistingData(CTDAttachments.COOLDOWNS)

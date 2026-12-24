@@ -9,10 +9,10 @@
     }
   },
   "max_radius": {
-    "novice": 8,
-    "intermediate": 16,
-    "advanced": 24,
-    "grandmaster": 32
+    "novice": 12,
+    "intermediate": 24,
+    "advanced": 36,
+    "grandmaster": 48
   },
   "look": {
     "circle": "ctdmod:celestial_eye",

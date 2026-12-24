@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 /** When some runes act. The hours are those of the overworld; a dimension without days has none. */
 public enum RuneMoment implements StringRepresentable {
     THUNDER,
+    DAY,
     NIGHT,
     /** Around the rise and the fall of the sun. */
     TWILIGHT;
@@ -33,7 +34,12 @@ public enum RuneMoment implements StringRepresentable {
             return false;
         }
         int hour = (int) Math.floorMod(level.getDayTime(), (long) DAY_TICKS);
-        return this == NIGHT ? hour >= NIGHT_START && hour < NIGHT_END : isTwilight(hour);
+        boolean night = hour >= NIGHT_START && hour < NIGHT_END;
+        return switch (this) {
+            case NIGHT -> night;
+            case DAY -> !night;
+            default -> isTwilight(hour);
+        };
     }
 
     private static boolean isTwilight(int hour) {

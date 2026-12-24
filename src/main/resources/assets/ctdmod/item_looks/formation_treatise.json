@@ -1,0 +1,27 @@
+{
+  "mesh": "ctdmod:item/formation_treatise",
+  "glow": 0.6,
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.5,
+      "front": -0.24,
+      "color": "#E0702A",
+      "strength": 0.55
+    },
+    {
+      "effect": "rays",
+      "size": 0.5,
+      "front": -0.26,
+      "color": "#FFC93C",
+      "strength": 0.45
+    },
+    {
+      "effect": "sparks",
+      "size": 0.42,
+      "front": 0.3,
+      "color": "#FFE27A",
+      "strength": 0.7
+    }
+  ]
+}

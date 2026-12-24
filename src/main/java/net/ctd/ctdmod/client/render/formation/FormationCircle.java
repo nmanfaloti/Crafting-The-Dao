@@ -14,11 +14,19 @@ interface FormationCircle {
     /** How far the circle goes from the centre. */
     float reach(int radius);
 
-    /** How high it goes. */
-    default float height() {
+    /**
+     * How high it goes.
+     *
+     * @param zoneHeight how many blocks over the centre the zone goes up to
+     */
+    default float height(int zoneHeight) {
         return CirclePainter.LIGHT_HEIGHT;
     }
 
     /** @param activation from 0 to 1; the parts appear one after the other, and leave in the opposite order */
     void draw(CirclePainter painter, int radius, float activation);
+
+    /** Draws what warns of a danger, also for those who masked the circle. It comes after the rest. */
+    default void drawDangers(CirclePainter painter, int radius, int zoneHeight, float activation) {
+    }
 }

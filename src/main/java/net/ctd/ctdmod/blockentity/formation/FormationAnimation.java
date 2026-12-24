@@ -3,6 +3,7 @@ package net.ctd.ctdmod.blockentity.formation;
 import net.ctd.ctdmod.blockentity.component.Transition;
 import net.ctd.ctdmod.formation.FormationLook;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.FormationSight;
 import net.minecraft.util.Mth;
 
 /**
@@ -21,23 +22,34 @@ public final class FormationAnimation {
     private final RuneSetAnimation runes = new RuneSetAnimation();
     private final SwordAnimation swords = new SwordAnimation();
     private final WarningAnimation warnings = new WarningAnimation();
+    /** Whether it is breached: it keeps its circle, broken and still. */
+    private boolean breached;
+    /** When it stopped turning. */
+    private long stillSince;
     private int hitAge = HIT_TICKS;
     private int shatterAge = SHATTER_TICKS;
     // Of the last formation that ran, still needed while it closes
     private int radius;
+    private int height;
     private FormationLook look = FormationLook.DEFAULT;
-    private boolean hidden;
+    private FormationSight sight = FormationSight.ALL;
+    private float swordDistance = Float.POSITIVE_INFINITY;
 
     void tick(FormationRunner runner) {
         boolean active = runner.isActive();
-        if (active) {
+        if (runner.isBreached() && !breached) {
+            stillSince = runner.level().getGameTime();
+        }
+        breached = runner.isBreached();
+        if (active || breached) {
             radius = runner.shape().radius();
+            height = runner.shape().height();
             look = runner.look();
         }
         hitAge = Math.min(hitAge + 1, HIT_TICKS);
         shatterAge = Math.min(shatterAge + 1, SHATTER_TICKS);
         // The dome rises after the circle, and goes away before it
-        circle.tick(active || !dome.isOff() || shatterAge < SHATTER_TICKS);
+        circle.tick(active || breached || !dome.isOff() || shatterAge < SHATTER_TICKS);
         dome.tick(active && look.dome() && circle.isOn());
         ready.tick(runner.isReady());
         runes.tick(runner.runes(), active && circle.isOn());
@@ -65,17 +77,56 @@ public final class FormationAnimation {
         return radius;
     }
 
+    /** How many blocks over the centre the zone goes up to. */
+    public int height() {
+        return height;
+    }
+
+    public boolean isBreached() {
+        return breached;
+    }
+
+    /** The moment to draw the circle at: a breached one does not turn any more. */
+    public long time(long now) {
+        return breached ? stillSince : now;
+    }
+
     public FormationLook look() {
         return look;
     }
 
-    /** Hides all of it from the player of this client. It stays so while it closes. */
-    public void setHidden(boolean isHidden) {
-        hidden = isHidden;
+    /**
+     * Sets what the player of this client sees of it. It stays so while it closes.
+     *
+     * @param newSwordDistance see {@link FormationSight#swordDistance}
+     */
+    public void setSight(FormationSight newSight, float newSwordDistance) {
+        sight = newSight;
+        swordDistance = newSwordDistance;
     }
 
+    public FormationSight sight() {
+        return sight;
+    }
+
+    /** From how far the player sees its swords, in blocks. */
+    public float swordDistance() {
+        return swordDistance;
+    }
+
+    /** Whether the player may see all of it, and not only the dangers. */
+    public boolean isShown() {
+        return sight == FormationSight.ALL;
+    }
+
+    /** Whether something of it shows now, apart from the swords. */
     public boolean isVisible() {
-        return !hidden && !circle.isOff();
+        return sight != FormationSight.NOTHING && !isClosed();
+    }
+
+    /** Whether nothing is left of it. */
+    public boolean isClosed() {
+        return circle.isOff();
     }
 
     /** How far the great circle is open, from 0 to 1. */

@@ -9,12 +9,12 @@ import net.ctd.ctdmod.blockentity.component.Transition;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.FormationCenter;
-import net.ctd.ctdmod.formation.FormationFuel;
 import net.ctd.ctdmod.formation.FormationHost;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationParticles;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationSupport;
+import net.ctd.ctdmod.formation.journal.FormationJournal;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
@@ -32,7 +32,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,19 +45,13 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  */
 public class FormationCoreEntity extends BlockEntity implements FormationCenter, FormationHost, InsightProvider {
     private static final String TAG_INVENTORY = "Inventory";
-    private static final String TAG_BURN_TIME = "BurnTime";
-    private static final String TAG_BURN_GRADE = "BurnGrade";
 
     private static final int PARTICLE_INTERVAL = 10;
     private static final int TRANSITION_TICKS = 20;
-    private static final int TICKS_PER_MINUTE = 20 * 60;
 
     private final FormationRunner runner = new FormationRunner(this, this, FormationSupport.FLAGS);
     private final FormationCoreInventory inventory = new FormationCoreInventory(runner::sync);
-    /** Ticks left on the fuel item being used. Kept while the formation is off. */
-    private int burnTime;
-    /** Grade of that item. */
-    private ItemGrade burnGrade = ItemGrade.min();
+    private final FormationEnergy energy = new FormationEnergy(runner, inventory, FormationCoreInventory.FUEL);
     /** Client only: opening and closing of the ring. */
     private final Transition activation = new Transition(TRANSITION_TICKS);
     private final FormationAnimation formationAnimation = new FormationAnimation();
@@ -83,44 +76,44 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
 
     /** Puts the held plan or fuel in, and tells the player when it does not fit. */
     public void insert(ItemStack held, ServerPlayer player) {
-        boolean isPlan = FormationPlanItem.isPlan(held);
-        if (isPlan && !runner.checkOwner(player)) {
+        Optional<String> refusal;
+        if (!FormationPlanItem.isPlan(held)) {
+            refusal = energy.insert(held, player);
+        } else if (runner.checkOwner(player)) {
+            refusal = insertPlan(held, player);
+        } else {
             return;
         }
-        ItemStack remainder = inventory.insertItem(
-                isPlan ? FormationCoreInventory.PLAN : FormationCoreInventory.FUEL, held.copy(), false);
-        int inserted = held.getCount() - remainder.getCount();
+        if (refusal.isPresent()) {
+            FormationRunner.tell(player, Component.translatable(refusal.get()));
+        } else {
+            level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1f, 1f);
+        }
+    }
+
+    private Optional<String> insertPlan(ItemStack held, ServerPlayer player) {
+        int inserted = held.getCount()
+                - inventory.insertItem(FormationCoreInventory.PLAN, held.copy(), false).getCount();
         if (inserted == 0) {
-            FormationRunner.tell(player, Component.translatable(refusalKey(isPlan, held)));
-            return;
+            return Optional.of("message.ctdmod.formation.plan_present");
         }
         if (!player.hasInfiniteMaterials()) {
             held.shrink(inserted);
         }
-        level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1f, 1f);
+        return Optional.empty();
     }
 
-    private String refusalKey(boolean isPlan, ItemStack held) {
-        if (isPlan) {
-            return "message.ctdmod.formation.plan_present";
+    /** Gives the fuel back to the owner, or else the plan. Returns whether there was something to do. */
+    public boolean takeBack(ServerPlayer player) {
+        if (!runner.checkOwner(player) || energy.takeBack(player)) {
+            return true;
         }
-        return ItemStack.isSameItemSameComponents(inventory.fuel(), held)
-                ? "message.ctdmod.formation.fuel_full" : "message.ctdmod.formation.fuel_mixed";
-    }
-
-    /** Gives the fuel back to the owner, or else the plan. */
-    public void takeBack(ServerPlayer player) {
-        if (!runner.checkOwner(player)) {
-            return;
+        ItemStack plan = inventory.takeAll(FormationCoreInventory.PLAN);
+        if (!plan.isEmpty()) {
+            runner.deactivate();
         }
-        ItemStack taken = inventory.takeAll(FormationCoreInventory.FUEL);
-        if (taken.isEmpty()) {
-            taken = inventory.takeAll(FormationCoreInventory.PLAN);
-            if (!taken.isEmpty()) {
-                runner.deactivate();
-            }
-        }
-        ItemHandlerHelper.giveItemToPlayer(player, taken);
+        ItemHandlerHelper.giveItemToPlayer(player, plan);
+        return !plan.isEmpty();
     }
 
     // PLAN AND ENERGY
@@ -139,69 +132,47 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
 
     @Override
     public Optional<Component> energyProblem() {
-        return burnTime > 0 || FormationFuel.isFuel(inventory.fuel()) ? Optional.empty()
-                : Optional.of(Component.translatable("message.ctdmod.formation.no_fuel"));
+        return energy.problem();
     }
 
     @Override
     public void startEnergy() {
-        if (!isPermanent()) {
-            feed();
-        }
+        energy.feed();
     }
 
     @Override
     public boolean useEnergy(int ticks) {
-        if (isPermanent()) {
-            return true;
-        }
-        int minutes = minutesOf(burnTime);
-        burnTime -= ticks;
-        if (!feed()) {
-            return false;
-        }
-        if (minutesOf(burnTime) != minutes) {
-            runner.sync(); // The tooltip shows the minutes left
-        }
-        return true;
+        return energy.use(ticks);
     }
 
-    /** Whether the fuel is a catalyst: the formation then lasts for ever and uses nothing. */
     @Override
-    public boolean isPermanent() {
-        return FormationFuel.isPermanent(inventory.fuel(), runner.ownerLevel());
+    public boolean addQi(int ticks) {
+        return energy.addQi(ticks);
     }
 
-    /** Starts new fuel items if the last one is used up. Returns whether the formation has fuel. */
-    private boolean feed() {
-        while (burnTime <= 0 && FormationFuel.isFuel(inventory.fuel())) {
-            burnGrade = FormationFuel.gradeOf(inventory.fuel());
-            burnTime += inventory.consumeFuel();
-        }
-        burnTime = Math.max(burnTime, 0);
-        return burnTime > 0;
+    @Override
+    public boolean hasCrystals() {
+        return energy.hasCrystals();
+    }
+
+    @Override
+    public void takeCrystals(ServerPlayer player) {
+        energy.takeBack(player);
+    }
+
+    @Override
+    public int ticksLeft() {
+        return energy.ticksLeft();
     }
 
     @Override
     public Optional<ItemGrade> fuelGrade() {
-        return Optional.of(isPermanent() ? FormationFuel.gradeOf(inventory.fuel()) : burnGrade);
-    }
-
-    /** How long the formation can run with the fuel inside, rounded up. */
-    private int minutesLeft() {
-        ItemStack fuel = inventory.fuel();
-        int ticks = burnTime + fuel.getCount() * FormationFuel.durationOf(fuel);
-        return minutesOf((int) (ticks / runner.energyRate()));
-    }
-
-    private static int minutesOf(int ticks) {
-        return Mth.positiveCeilDiv(ticks, TICKS_PER_MINUTE);
+        return Optional.of(energy.grade());
     }
 
     @Override
     public Component duration() {
-        return isPermanent() ? Component.translatable("message.ctdmod.formation.duration.permanent")
-                : Component.translatable("message.ctdmod.formation.duration.minutes", minutesLeft());
+        return energy.duration();
     }
 
     // INSIGHT TOOLTIP (client)
@@ -213,13 +184,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
 
     @Override
     public void addEnergyInsight(InsightTooltip tooltip) {
-        tooltip.detail(isPermanent() ? Component.translatable(FormationInsight.KEY + "permanent")
-                : Component.translatable(FormationInsight.KEY + "time_left", minutesLeft()));
-        ItemStack fuel = inventory.fuel();
-        if (!fuel.isEmpty()) {
-            tooltip.detail(Component.translatable(FormationInsight.KEY + "fuel", fuel.getCount(),
-                    fuel.getHoverName(), FormationFuel.gradeOf(fuel).displayName()));
-        }
+        energy.addInsight(tooltip);
     }
 
     // ANIMATION (client)
@@ -270,7 +235,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
+        return FormationJournal.hideIn(saveCustomOnly(registries));
     }
 
     @Override
@@ -283,8 +248,7 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
         super.saveAdditional(tag, registries);
         runner.save(tag);
         tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
-        tag.putInt(TAG_BURN_TIME, burnTime);
-        tag.putInt(TAG_BURN_GRADE, burnGrade.level());
+        energy.save(tag);
     }
 
     @Override
@@ -292,7 +256,6 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
         super.loadAdditional(tag, registries);
         runner.load(tag);
         inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        burnTime = tag.getInt(TAG_BURN_TIME);
-        burnGrade = ItemGrade.fromLevel(tag.getInt(TAG_BURN_GRADE));
+        energy.load(tag);
     }
 }

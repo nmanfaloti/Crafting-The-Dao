@@ -8,6 +8,7 @@ import net.ctd.ctdmod.formation.rune.effect.StrikeEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,6 +20,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class FormationStrike {
     public static final ResourceKey<DamageType> SWORD = type("formation_sword");
+    public static final ResourceKey<DamageType> PUPPET = type("formation_puppet");
     public static final ResourceKey<DamageType> THUNDER = type("formation_thunder");
     public static final ResourceKey<DamageType> FIRE = type("formation_fire");
     /** A hit that comes again: its armour was already counted. */
@@ -49,10 +51,15 @@ public final class FormationStrike {
     /** Hits an enemy. The runes only act if it was hurt. */
     public static void hit(ActiveFormation formation, LivingEntity target, ResourceKey<DamageType> type,
             float normalDamage) {
+        hit(formation, target, target.damageSources().source(type), normalDamage);
+    }
+
+    /** The same, for a hit given by someone. */
+    public static void hit(ActiveFormation formation, LivingEntity target, DamageSource source, float normalDamage) {
         float wet = 1 + HurtWetEffect.bonusOn(formation, target);
         float before = target.getHealth() + target.getAbsorptionAmount();
         piercing = formation.runes().change(RuneValues.STRIKE_PIERCING, 0, formation.efficiency());
-        boolean isHurt = target.hurt(target.damageSources().source(type), damageOf(formation, normalDamage) * wet);
+        boolean isHurt = target.hurt(source, damageOf(formation, normalDamage) * wet);
         piercing = 0;
         if (!isHurt) {
             return;

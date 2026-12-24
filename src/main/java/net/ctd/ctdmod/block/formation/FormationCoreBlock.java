@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.block.CTDMultiBlockControllerBlock;
 import net.ctd.ctdmod.blockentity.formation.FormationCoreEntity;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.formation.FormationClick;
 import net.ctd.ctdmod.formation.FormationFuel;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -38,6 +40,12 @@ public class FormationCoreBlock extends CTDMultiBlockControllerBlock implements 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /** Creatures walk around it: the game would let them try to go through what is not a full block. */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return false;
     }
 
     // BLOCK ENTITY
@@ -99,31 +107,11 @@ public class FormationCoreBlock extends CTDMultiBlockControllerBlock implements 
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /**
-     * Right-click: use the running formation, or with an empty hand turn it on or off. Sneaking with an empty hand:
-     * take the contents back.
-     */
+    /** See {@link FormationClick}. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (!(level.getBlockEntity(pos) instanceof FormationCoreEntity core)) {
-            return InteractionResult.PASS;
-        }
-        boolean emptyHand = player.getMainHandItem().isEmpty();
-        boolean takesBack = emptyHand && player.isShiftKeyDown();
-        if (!takesBack && core.runner().useCenter(player)) {
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
-        if (!emptyHand) {
-            return InteractionResult.PASS;
-        }
-        if (player instanceof ServerPlayer serverPlayer) {
-            if (takesBack) {
-                core.takeBack(serverPlayer);
-            } else {
-                core.runner().toggle(serverPlayer);
-            }
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return level.getBlockEntity(pos) instanceof FormationCoreEntity core
+                ? FormationClick.use(core.runner(), player, core::takeBack) : InteractionResult.PASS;
     }
 }

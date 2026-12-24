@@ -22,10 +22,10 @@
     "energy_per_strike": 20
   },
   "max_radius": {
-    "novice": 3,
-    "intermediate": 5,
-    "advanced": 8,
-    "grandmaster": 12
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
   },
   "look": {
     "circle": "ctdmod:ten_thousand_swords",
@@ -104,6 +104,10 @@
       "ctdmod:shadow": [
         {
           "type": "ctdmod:hide_circle"
+        },
+        {
+          "type": "ctdmod:hide_swords",
+          "blocks": 8.0
         }
       ],
       "ctdmod:time": [

@@ -42,18 +42,9 @@ public class FormationCoreInventory extends ItemStackHandler {
         return getStackInSlot(PLAN);
     }
 
-    public ItemStack fuel() {
-        return getStackInSlot(FUEL);
-    }
-
     /** Takes a whole slot out. */
     public ItemStack takeAll(int slot) {
         return extractItem(slot, getStackInSlot(slot).getCount(), false);
-    }
-
-    /** Uses up one fuel item and returns how long it burns, in ticks, or 0 if there is none left. */
-    public int consumeFuel() {
-        return FormationFuel.durationOf(extractItem(FUEL, 1, false));
     }
 
     public void dropAll(Level level, BlockPos pos) {

@@ -5,7 +5,7 @@ Statut : validée le 24 décembre 2026. S'appuie sur [les quinze nouvelles forma
 
 ## 1. Objectif
 
-Un livre à ouvrir en jeu, qui explique les 19 formations et ce que fait chacune des 10 runes dans chacune d'elles.
+Un livre à ouvrir en jeu, qui explique les 20 formations et ce que fait chacune des 10 runes dans chacune d'elles.
 Aujourd'hui, un joueur doit tracer une rune puis la regarder avec le lorgnon pour connaître son effet.
 
 ## 2. Comportement
@@ -24,12 +24,13 @@ Aujourd'hui, un joueur doit tracer une rune puis la regarder avec le lorgnon pou
 - Un clic sur le nom d'une rune ou d'une formation ouvre sa page. Un bouton « Retour » revient à la page précédente.
 - Échap ou la touche d'inventaire ferme le livre.
 
-### Bien débuter (4 pages)
+### Bien débuter (5 pages)
 
 | Page | Contenu |
 |---|---|
 | Première formation | Les étapes avec des runes au pinceau ou son Qi, puis avec un cœur et des drapeaux |
-| Énergie et maîtrise | Cristaux, durée, formation permanente, les 4 niveaux, distance du propriétaire |
+| Énergie et maîtrise | Cristaux, durée, don de Qi, les 4 niveaux, distance du propriétaire |
+| Protection et affichage | Ce qui est protégé, le temps de casse par niveau, la touche pour masquer le dessin |
 | Tracer les 10 runes | Où et comment les tracer, combien à la fois, combien de rares |
 | Harmonie et conflit | Les deux cycles, le médiateur, la force des runes |
 
@@ -104,7 +105,7 @@ Dans cet ordre :
 ## 6. Critères d'acceptation
 
 1. La recette donne le livre, et un clic droit l'ouvre en solo comme sur un serveur.
-2. Le sommaire liste 4 pages d'aide, 19 formations et 10 runes, et chacune s'ouvre.
+2. Le sommaire liste 4 pages d'aide, 20 formations et 10 runes, et chacune s'ouvre.
 3. Les 170 effets de rune (17 formations × 10 runes) sont affichés, sans texte manquant, en français et en anglais.
 4. Les valeurs affichées aux 4 niveaux sont celles des fichiers de données.
 5. Une formation ajoutée par un datapack de test apparaît dans le livre.

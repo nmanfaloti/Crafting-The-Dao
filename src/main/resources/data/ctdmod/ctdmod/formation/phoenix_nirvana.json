@@ -8,13 +8,13 @@
       "grandmaster": 1.0
     },
     "invulnerable_seconds": 5,
-    "wait_minutes": 20
+    "qi_cost": 0.5
   },
   "max_radius": {
-    "novice": 2,
-    "intermediate": 2,
-    "advanced": 2,
-    "grandmaster": 2
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
   },
   "look": {
     "circle": "ctdmod:phoenix_nirvana",
@@ -40,7 +40,7 @@
       "ctdmod:rebirth_health": {
         "max": 1.0
       },
-      "ctdmod:rebirth_wait": {
+      "ctdmod:qi_cost": {
         "min": 0.5
       },
       "ctdmod:corner_chance": {
@@ -75,7 +75,7 @@
       "ctdmod:metal": [
         {
           "type": "ctdmod:change_value",
-          "value": "ctdmod:rebirth_wait",
+          "value": "ctdmod:qi_cost",
           "amount": -0.25
         }
       ],

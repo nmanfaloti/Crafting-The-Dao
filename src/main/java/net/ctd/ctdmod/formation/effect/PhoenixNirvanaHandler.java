@@ -1,11 +1,15 @@
 package net.ctd.ctdmod.formation.effect;
 
+import java.util.Optional;
+import java.util.UUID;
+
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.QiPrice;
 import net.ctd.ctdmod.formation.rune.effect.RebirthEffect;
 import net.ctd.ctdmod.formation.rune.effect.SavePetsEffect;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,8 +46,7 @@ public final class PhoenixNirvanaHandler {
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity dying = event.getEntity();
         if (dying.level().isClientSide() || !(dying instanceof Player) && !(dying instanceof OwnableEntity)
-                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || Rebirth.timeOf(dying) < rebirthOf(dying).readyTime()) {
+                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
         FormationManager.strongestAt(dying.level(), dying.position(), formation -> powerOn(formation, dying))
@@ -61,11 +64,21 @@ public final class PhoenixNirvanaHandler {
         return formation.formation().effect() instanceof PhoenixNirvanaEffect effect
                 && FormationFriends.isFriend(formation, dying)
                 && (dying instanceof Player || formation.runes().effects(SavePetsEffect.class).findAny().isPresent())
+                && priceOf(formation, effect, dying).filter(QiPrice::isPayable).isPresent()
                 ? effect.healthOf(formation) : 0;
+    }
+
+    /** The saved player pays, or the owner of the pet. Empty if this one is away. */
+    private static Optional<QiPrice> priceOf(ActiveFormation formation, PhoenixNirvanaEffect effect,
+            LivingEntity dying) {
+        UUID payer = dying instanceof OwnableEntity pet ? pet.getOwnerUUID() : dying.getUUID();
+        return Optional.ofNullable(payer).map(dying.getServer().getPlayerList()::getPlayer)
+                .map(player -> QiPrice.of(formation, player, effect.qiCost()));
     }
 
     private static void save(ActiveFormation formation, LivingEntity saved) {
         PhoenixNirvanaEffect effect = (PhoenixNirvanaEffect) formation.formation().effect();
+        priceOf(formation, effect, saved).ifPresent(QiPrice::pay);
         saved.setHealth(Math.max(1, saved.getMaxHealth() * effect.healthOf(formation)));
         saved.clearFire();
         saved.setData(CTDAttachments.REBIRTH, effect.rebirthAt(formation, Rebirth.timeOf(saved)));

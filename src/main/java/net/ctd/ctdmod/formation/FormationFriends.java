@@ -4,10 +4,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
-import net.ctd.ctdmod.core.definition.CTDDataComponents;
-import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.formation.guest.GuestLists;
+import net.ctd.ctdmod.formation.guest.Invitations;
 import net.ctd.ctdmod.formation.rune.effect.HideCircleEffect;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -19,7 +18,7 @@ import net.minecraft.world.scores.Team;
 
 /**
  * Tells the friends of a formation from its enemies, on the server. Friends are its owner, the players of their team,
- * those who carry their {@link GuestPass}, and the pets of all of them. Enemies are the monsters, and the other
+ * their guests (see {@link GuestLists}), and the pets of all of them. Enemies are the monsters, and the other
  * players where players may fight. Anything else is left alone.
  */
 public final class FormationFriends {
@@ -28,7 +27,8 @@ public final class FormationFriends {
 
     public static boolean isFriend(ActiveFormation formation, LivingEntity entity) {
         if (entity instanceof Player player) {
-            return formation.canBeUsedBy(player) || isTeammate(formation, player) || isGuest(formation, player);
+            return formation.canBeUsedBy(player) || isTeammate(formation, player)
+                    || Invitations.isGuestOf(player, formation.owner());
         }
         return isTeammate(formation, entity) || entity instanceof OwnableEntity pet && isPetOfFriend(formation, pet);
     }
@@ -75,10 +75,8 @@ public final class FormationFriends {
     }
 
     /** The living entities of a zone, which may be larger than the one of the formation. */
-    public static List<LivingEntity> livingIn(ActiveFormation formation, FormationShape zone,
-            Predicate<LivingEntity> filter) {
-        return formation.level().getEntitiesOfClass(LivingEntity.class, zone.bounds(),
-                entity -> zone.contains(entity.position()) && filter.test(entity));
+    public static List<LivingEntity> livingIn(ActiveFormation formation, Zone zone, Predicate<LivingEntity> filter) {
+        return zone.entities(formation.level(), LivingEntity.class, filter);
     }
 
     /** The friends among the players of the dimension. */
@@ -102,37 +100,5 @@ public final class FormationFriends {
         }
         Player player = formation.level().getPlayerByUUID(master);
         return player != null && isFriend(formation, player);
-    }
-
-    // GUESTS
-
-    /** Whether the player carries the pass of the owner, or did a moment ago. */
-    private static boolean isGuest(ActiveFormation formation, Player player) {
-        UUID owner = formation.owner();
-        long time = player.level().getGameTime();
-        if (carriesPass(player, owner)) {
-            player.getData(CTDAttachments.GUEST_MEMORY).see(owner, time);
-            return true;
-        }
-        if (!player.hasData(CTDAttachments.GUEST_MEMORY)) {
-            return false;
-        }
-        GuestMemory memory = player.getData(CTDAttachments.GUEST_MEMORY);
-        if (!memory.remembers(owner, time)) {
-            return false;
-        }
-        if (player instanceof ServerPlayer lost && formation.shape().contains(player.position())
-                && memory.startWarning(owner, time)) {
-            FormationRunner.tell(lost, Component.translatable("message.ctdmod.formation.jade_lost",
-                    formation.ownerName(), GuestMemory.graceSeconds()));
-        }
-        return true;
-    }
-
-    private static boolean carriesPass(Player player, UUID owner) {
-        return player.getInventory().contains(stack -> {
-            GuestPass pass = stack.get(CTDDataComponents.GUEST_PASS.get());
-            return pass != null && pass.owner().equals(owner);
-        });
     }
 }

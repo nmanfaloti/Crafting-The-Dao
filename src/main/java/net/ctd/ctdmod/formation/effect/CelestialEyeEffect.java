@@ -10,6 +10,7 @@ import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.FormationShape;
+import net.ctd.ctdmod.formation.Zone;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.RememberVisitsEffect;
 import net.ctd.ctdmod.formation.rune.effect.WatchMonstersEffect;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raider;
-import net.minecraft.world.phys.AABB;
 
 /**
  * Tells the owner who enters the zone and reveals those who are invisible, see {@link CelestialEye}.
@@ -53,12 +53,13 @@ public record CelestialEyeEffect(Map<FormationLevel, Integer> rememberedVisits) 
     private static FormationShape watchedZone(ActiveFormation formation) {
         FormationShape shape = formation.shape();
         return new FormationShape(shape.core(),
-                Math.round(shape.radius() * formation.runes().change(RuneValues.WATCH_RADIUS, 1, 1)));
+                Math.round(shape.radius() * formation.runes().change(RuneValues.WATCH_RADIUS, 1, 1)), shape.height(),
+                shape.form());
     }
 
     @Override
-    public AABB zoneOf(ActiveFormation formation) {
-        return watchedZone(formation).bounds();
+    public Zone zoneOf(ActiveFormation formation) {
+        return watchedZone(formation);
     }
 
     /** The players it does not know, even if it may not hurt them, and the dangerous monsters with some runes. */

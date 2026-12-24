@@ -62,7 +62,7 @@ public final class StorageNetwork {
 
     private static List<BlockEntity> containersIn(ServerLevel level, FormationShape shape) {
         BlockPos core = shape.core();
-        int radius = shape.radius();
+        int radius = shape.blockReach();
         List<BlockEntity> found = new ArrayList<>();
         for (int x = SectionPos.blockToSectionCoord(core.getX() - radius);
                 x <= SectionPos.blockToSectionCoord(core.getX() + radius); x++) {

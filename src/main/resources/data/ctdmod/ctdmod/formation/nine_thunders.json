@@ -4,29 +4,34 @@
     "powers": {
       "novice": {
         "damage": 4.0,
-        "recharge": 60
+        "recharge": 60,
+        "qi_cost": 0.1
       },
       "intermediate": {
         "damage": 6.0,
-        "recharge": 45
+        "recharge": 45,
+        "qi_cost": 0.08
       },
       "advanced": {
         "damage": 9.0,
-        "recharge": 30
+        "recharge": 30,
+        "qi_cost": 0.06
       },
       "grandmaster": {
         "damage": 14.0,
-        "recharge": 20
+        "recharge": 20,
+        "qi_cost": 0.04
       }
     },
     "strikes": 9,
-    "energy_per_strike": 200
+    "energy_per_strike": 200,
+    "qi_kept": 0.2
   },
   "max_radius": {
-    "novice": 3,
-    "intermediate": 5,
-    "advanced": 8,
-    "grandmaster": 12
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
   },
   "look": {
     "circle": "ctdmod:nine_thunders",
@@ -51,6 +56,9 @@
     "limits": {
       "ctdmod:recharge": {
         "min": 0.5
+      },
+      "ctdmod:qi_cost": {
+        "min": 0.5
       }
     },
     "effects": {
@@ -58,6 +66,11 @@
         {
           "type": "ctdmod:change_value",
           "value": "ctdmod:recharge",
+          "amount": -0.25
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_cost",
           "amount": -0.25
         }
       ],

@@ -40,7 +40,12 @@ public final class MultiblockInsight {
         Component vertical = offset.getY() < 0 ? Component.translatable(KEY + "below", -offset.getY())
                 : offset.getY() > 0 ? Component.translatable(KEY + "above", offset.getY())
                 : Component.translatable(KEY + "level");
-        return Component.translatable(KEY + "position", vertical, Component.translatable(KEY + direction(offset)));
+        return Component.translatable(KEY + "position", vertical, directionName(offset));
+    }
+
+    /** Name of the way to go, among the eight directions of the ground. */
+    public static Component directionName(BlockPos offset) {
+        return Component.translatable(KEY + direction(offset));
     }
 
     private static String direction(BlockPos offset) {

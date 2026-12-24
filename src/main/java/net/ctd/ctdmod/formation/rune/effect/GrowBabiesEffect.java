@@ -33,7 +33,7 @@ public record GrowBabiesEffect(float speed) implements RuneEffect {
     @Override
     public void tick(ActiveFormation formation, ServerLevel level, float strength) {
         float expected = TICKS_PER_SECOND * speed * strength * formation.efficiency();
-        for (Animal baby : level.getEntitiesOfClass(Animal.class, formation.shape().bounds(), Animal::isBaby)) {
+        for (Animal baby : formation.shape().entities(level, Animal.class, Animal::isBaby)) {
             if (FormationManager.isStrongestAt(formation, baby.position(), GrowBabiesEffect::powerOf)) {
                 int ticks = (int) expected + (level.getRandom().nextFloat() < expected % 1 ? 1 : 0);
                 baby.setAge(Math.min(0, baby.getAge() + ticks));

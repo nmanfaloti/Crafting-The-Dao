@@ -19,6 +19,7 @@ final class FakeTerrain {
     // Each kind of block is only kept once
     private final List<BlockState> kinds = new ArrayList<>();
     private final Reference2IntMap<BlockState> numbers = new Reference2IntOpenHashMap<>();
+    /** By place in the box around the zone. Those out of the zone are not used. */
     private final short[] blocks;
     private final byte[] sky;
 
@@ -29,14 +30,18 @@ final class FakeTerrain {
         NearbyGround nearby = new NearbyGround(level, zone);
         for (int x = zone.minX(); x <= zone.maxX(); x++) {
             for (int z = zone.minZ(); z <= zone.maxZ(); z++) {
-                fill(level, x, z, relief, nearby);
+                if (zone.containsColumn(x, z)) {
+                    fill(level, x, z, relief, nearby);
+                }
             }
         }
         plants.grow(level, this);
         if (level.dimensionType().hasSkyLight()) {
             for (int x = zone.minX(); x <= zone.maxX(); x++) {
                 for (int z = zone.minZ(); z <= zone.maxZ(); z++) {
-                    light(level, x, z, relief);
+                    if (zone.containsColumn(x, z)) {
+                        light(level, x, z, relief);
+                    }
                 }
             }
         }

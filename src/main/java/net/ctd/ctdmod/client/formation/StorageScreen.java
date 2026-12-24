@@ -67,6 +67,7 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
     private static final int CLEAR_Y = 115;
     private static final int CLEAR_WIDTH = 54;
     private static final int TURN_OFF_HEIGHT = 16;
+    private static final int BUTTON_GAP = 3;
 
     private Sort sort = Sort.QUANTITY;
     private EditBox search;
@@ -112,6 +113,9 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
         addInPanel(new UiButton(CLEAR_WIDTH, HEADER_HEIGHT, text("clear"),
                 () -> pressMenuButton(StorageMenu.BUTTON_CLEAR_TABLE)),
                 CRAFT_X + (CRAFT_WIDTH - CLEAR_WIDTH) / 2, CLEAR_Y).tooltip(text("clear.tip"));
+        addInPanel(new UiButton(CRAFT_WIDTH, TURN_OFF_HEIGHT, text("formation"),
+                () -> pressMenuButton(StorageMenu.BUTTON_FORMATION)), CRAFT_X,
+                HEIGHT - TURN_OFF_HEIGHT * 2 - BUTTON_GAP).tooltip(text("formation.tip"));
         UiButton turnOff = addInPanel(new UiButton(CRAFT_WIDTH, TURN_OFF_HEIGHT, text("turn_off"),
                 () -> pressMenuButton(StorageMenu.BUTTON_TURN_OFF)), CRAFT_X, HEIGHT - TURN_OFF_HEIGHT);
         turnOff.color(UiTheme.DANGER_TEXT).enabledWhen(menu::canTurnOff);

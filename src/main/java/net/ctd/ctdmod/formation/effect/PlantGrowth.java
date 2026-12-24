@@ -43,7 +43,7 @@ public final class PlantGrowth {
         int count = (int) expected + (random.nextFloat() < expected % 1 ? 1 : 0);
         for (int i = 0; i < count; i++) {
             BlockPos pos = shape.randomPosition(random);
-            if (!level.isLoaded(pos) || !level.shouldTickBlocksAt(pos)) {
+            if (!shape.contains(pos.getCenter()) || !level.isLoaded(pos) || !level.shouldTickBlocksAt(pos)) {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
