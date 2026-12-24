@@ -1,0 +1,36 @@
+{
+  "type": "ctdmod:forging",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "ctdmod:immortal_axe"
+      },
+      "count": 1,
+      "heat": 0.93
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:mithril"
+      },
+      "count": 6,
+      "heat": 0.8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:echo_shard"
+      },
+      "count": 4,
+      "heat": 0.6
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:dragon_breath"
+      },
+      "count": 4,
+      "heat": 0.42
+    }
+  ],
+  "result": {
+    "id": "ctdmod:primordial_axe"
+  }
+}

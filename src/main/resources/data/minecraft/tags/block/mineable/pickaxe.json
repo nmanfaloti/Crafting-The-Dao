@@ -15,6 +15,11 @@
     "ctdmod:bronze_cauldron_lid",
     "ctdmod:spirit_stones",
     "ctdmod:spirit_vein",
-    "ctdmod:flame_hearth"
+    "ctdmod:flame_hearth",
+    "ctdmod:spirit_anvil",
+    "ctdmod:forge_hearth",
+    "ctdmod:deep_iron_ore",
+    "ctdmod:storm_crystal_ore",
+    "ctdmod:mithril_ore"
   ]
 }

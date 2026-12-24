@@ -1,0 +1,181 @@
+# Concept : la Forge
+
+Statut : **choix principaux faits par Logan le 2026-12-24** (voir 11), style A (bronze et braises)
+choisi. Tous les chiffres sont des propositions. Une preuve de concept est codée (`forge/`, `client/forge/`) ; il manque la
+signature de sang, les minerais, les flammes de l'alchimie, la formation et la réparation du marteau.
+
+## 1. Objectif
+
+Forger des armes dont la qualité dépend de trois choses : l'adresse du joueur, l'endroit où il forge et sa cultivation.
+
+## 2. Déroulement (en place dans le mod)
+
+1. **Matériaux** : le joueur les pose un par un sur l'enclume spirituelle. Chaque arme a sa recette (`recipe/forging/`) :
+   le métal vient du rang, l'ébauche du type d'arme. Immortel et Primordial reforgent l'arme du rang précédent.
+2. **Élément** (au choix) : mousse (Bois), poudre de blaze (Feu), spéléothème (Terre), or (Métal), glace bleue (Eau).
+3. **Fonte** : verser chaque matériau quand la chaleur touche son repère. Le feu change avec le biome : soufflet, feu
+   sauvage qui monte seul, ou braise mourante.
+4. **Martelage** : un coup baisse le métal de 2 et monte ses voisins de 1. Il faut retrouver la silhouette avant que le
+   métal refroidisse ; il se réchauffe une seule fois.
+5. **Replier ou continuer** : replier rend l'arme plus forte, mais le tour suivant est plus rapide et sans aide.
+6. **Veines de Qi**, dès Céleste : suivre le cycle des cinq éléments sur l'arme en 3D ; cycle inversé en Primordial.
+7. **Trempe**, dès Terrestre : plonger et sortir la lame à la bonne couleur, sans trop de vapeur.
+
+Une qualité sous 60 % fait perdre un rang, sous 33 % deux rangs. L'explosion n'arrive que si l'élément est en conflit avec
+le biome, et ce conflit devient un bonus quand la cultivation du joueur suffit. La signature de sang reste à faire.
+
+## 3. Flamme et environnement
+
+### Flamme
+
+Elle limite la qualité, comme pour l'alchimie. Les flammes de l'alchimie seraient réutilisées.
+
+| Flamme | Raffinement maximum |
+|---|---|
+| Feu ordinaire ou lave | Cent |
+| Flamme de Qi (royaume 3 et plus) | Mille |
+| Flamme Céleste (plus tard) | Mille, avec un bonus propre à chaque flamme |
+
+### Lieu
+
+Il est lu une seule fois, au début de la forge.
+
+| Lieu | Énergie | Effet |
+|---|---|---|
+| Biome chaud (désert, badlands, Nether) | Feu | Zones verte et bleue +10 % |
+| Biome tempéré | Aucune | Rien |
+| Biome froid ou humide (neige, océan, marais) | Eau | Zones −10 %, sauf pour un matériau d'Eau : +10 % |
+
+**Le foyer de forge** est un complément facultatif, à côté de l'enclume : zones +10 %, partout. L'enclume seule suffit pour
+forger. Les bonus se cumulent, jusqu'à +30 %, marteau compris.
+
+### Nouveaux biomes (plus tard)
+
+| Biome | Élément | Intérêt |
+|---|---|---|
+| Vallée du Feu Terrestre | Feu | Meilleur lieu de forge, matériaux de Feu |
+| Lac du Froid Profond | Eau | Matériaux d'Eau, trempe renforcée |
+| Pic des Orages | Foudre | Cristal de Tempête |
+
+Le projet n'a pas d'outil pour ajouter des biomes à l'Overworld. Il faudrait une bibliothèque en plus, donc l'accord de
+l'équipe. Choix de Logan : commencer avec les biomes de Minecraft, choisis par une liste modifiable, puis ajouter les nouveaux.
+
+## 4. Conflit des éléments
+
+Certains matériaux ont un élément. Les autres n'en ont pas et ne créent jamais de conflit. Les oppositions sont celles
+des runes élémentaires des formations : **l'Eau s'oppose au Feu**, donc un matériau d'Eau dans un biome chaud, ou un
+matériau de Feu dans un biome froid ou humide, crée un conflit. Deux matériaux opposés sur la même enclume aussi.
+
+Le résultat dépend de l'écart entre le royaume du joueur et celui que demande le matériau :
+
+| Royaume du joueur | Ce qui se passe |
+|---|---|
+| Trop bas | Instabilité rapide : 2 coups rouges font tout exploser. Sinon, un grade de moins |
+| Égal, ou 1 au-dessus | Instabilité lente : 4 coups rouges font tout exploser. Sinon, un grade de moins |
+| 2 au-dessus ou plus | **Conflit maîtrisé** : pas d'explosion, et un grade de plus (Céleste au maximum) |
+
+- **Pas de hasard** : l'explosion vient des erreurs du joueur. Un parfait fait redescendre l'instabilité d'un coup.
+- **Explosion**, seul cas où l'on perd tout : matériaux perdus et dégâts autour, mais aucun bloc cassé.
+- **Animation** : l'enclume tremble, la lueur passe de l'orange au bleu et la vapeur monte, puis tout éclate.
+- **Prévenir le joueur** : le conflit est annoncé avant le premier coup, et le lorgnon l'affiche.
+
+## 5. Matériaux
+
+| Matériau | Lieu | Élément proposé | Apport |
+|---|---|---|---|
+| Fer des Profondeurs | Près de la bedrock | Terre | Recul |
+| Cristal de Tempête | Sommets | Foudre, sans opposé | Vitesse d'attaque |
+| Essence de Mithril Murim | À définir | Aucun | Demandé pour le grade Céleste |
+
+Il manque un matériau de Feu et un matériau d'Eau pour que les conflits existent. Pour commencer : poudre de Blaze (Feu)
+et glace bleue (Eau), déjà dans Minecraft.
+
+## 6. Marteaux
+
+Le marteau est un **bonus** : on peut forger sans lui. Il s'use et se répare. Il ne se fabrique pas à l'établi : **il naît
+dans une formation**.
+
+1. Le joueur construit une formation (cœur et 4 drapeaux) avec un plan de marteau.
+2. Il y dépose le minerai et une ébauche de marteau.
+3. La formation consomme ses cristaux et le marteau apparaît au centre.
+
+| Marteau | Minerai, déjà créé par les autres | Effet proposé |
+|---|---|---|
+| Marteau d'Esprit | Cristal d'Esprit | Zones +5 % |
+| Marteau du Vide | Pierre de Vide (branche `iba`) | Pardonne un coup rouge par palier |
+
+- Le grade du Cristal d'Esprit donnerait le grade du marteau.
+- Usure : un point par coup. Réparation avec le même minerai, moyen à définir.
+- Plus tard, un marteau pourrait se lier à son forgeron et progresser avec lui.
+- **Dépendance** : les formations sont sur la branche `iba`, pas encore dans `dev`. Il faut un accord avec leur auteur.
+
+## 7. Découpage
+
+| Partie | Contenu | Existe déjà |
+|---|---|---|
+| 1. Concept | Ce document | |
+| 2. Blocs | Enclume spirituelle, foyer facultatif | Structures multiblocs |
+| 3. Mini-jeu | Aiguille, zones, vitesse, raffinements | `MiniGame`, `UiTimingBar` |
+| 4. Environnement | Biome, éléments, conflits, instabilité | Royaumes (`CultivationTier`) |
+| 5. Processus | Purification, trempe, signature de sang | |
+| 6. Armes | Bonus des grades, Qi stocké, arme liée | `ItemGrade` |
+| 7. Minerais | Les trois matériaux et leur génération | |
+| 8. Marteaux | Marteaux de formation, usure, réparation | Formations (`iba`) |
+| 9. Biomes | Liste des biomes, puis nouveaux biomes | |
+| 10. Effets | Marteau, étincelles, explosion, sons | Scripts Blender, `client/fx` |
+
+## 8. Séparé et léger
+
+- Le code va dans des dossiers `forge`. Dans les fichiers communs, seulement les lignes d'enregistrement.
+- L'enclume ne calcule rien quand personne ne forge.
+- Le biome et les conflits sont calculés une fois, au début.
+- Effets spectaculaires mais courts, dessinés seulement de près et réglables, comme ceux de l'alchimie.
+
+## 9. Inspirations
+
+| Idée | Source |
+|---|---|
+| Raffinements Dix, Cent, Mille ; trop marteler gâche la pièce | [Desolate Devouring Art, ch. 10](https://www.wuxiaworld.com/novel/desolate-devouring-art/dda-chapter-10) |
+| Marteau lié par le sang, qui évolue avec son forgeron | [Soul Land 3, marteaux de Tang Wulin](https://soulland.fandom.com/wiki/Heavy_Silver_Hammers) |
+| Four nourri de cristaux de feu, matériaux ajoutés au bon moment | [Spirit Realm, ch. 68](https://www.wuxiaworld.com/novel/spirit-realm/sr-chapter-68) |
+| Flamme trop forte qui ruine aussi le métal | [Heaven Is Just Another Resource, ch. 8](https://fatgoosenovel.com/novel/heaven-is-just-another-resource/c-9Ne8bveGyGFwc5zXjv9q) |
+| Énergies de matériaux qui s'opposent : explosion, matériaux perdus | [Cultivation Begins with Marrying..., ch. 762](https://kaynscans.com/series/novel/cultivation-begins-with-marrying-into-an-immortal-family/chapter/762) |
+| Trésor lié, nourri dans le corps de son maître | [A Record of a Mortal's Journey](https://baike.baidu.com/en/item/A%20Record%20of%20a%20Mortal's%20Journey%20to%20Immortality/987259) |
+| Stabilité qui tombe à zéro : échec | [Ascend From Nine Mountains, artisanat](https://lyeeedar.github.io/AfnmExampleMod/crafting) |
+
+Lu en extraits ou en résumés, pas les œuvres entières. La page de Soul Land n'a été lue que par un résultat de recherche.
+L'effet du biome vient de l'idée de Logan : aucune source trouvée ne le décrit exactement ainsi.
+
+Gardé pour plus tard : graver des runes sur l'arme, esprit de l'arme, tribulation à la naissance d'une arme Divine.
+
+## 10. Armes : attaques de base et domaines
+
+- **Attaques de base** (`client/forge/weapon/Strike.java`) : seulement dessinées, à partir du coup de bras que chaque client connaît déjà. Dégâts, portée et vitesse restent ceux du jeu. Chaque arme a son enchaînement (deux à quatre gestes). L'éventail pousse une rafale, seulement visuelle. L'arc a son tir à part (`Shot.java`) : lumière en bandant, onde au tir, traînée derrière la flèche.
+- **Domaine** (`forge/weapon/Domains.java`, `DomainClient.java`, shader `forge_domain`) : ouvert à la fin du pouvoir Primordial, rayon 24 blocs, 15 secondes. Aucun bloc ne change : le shader repeint l'image du monde dans la sphère.
+- **Commun à tous** : barrière noire à l'ouverture, Force II et Vitesse II pour le porteur, ennemis ralentis et repoussés du bord, coup garanti toutes les 1,5 s (4 dégâts, 8 ennemis au plus). Décor dans `DomainScene.java`, effets des coups dans `DomainStrike.java`.
+- **Épée, Tombe des Dix Mille Épées** : une lame suit chaque coup (35 % des dégâts).
+- **Lance, Mer de Nuages du Dragon** : grands sauts, aucune chute, 2 blocs de portée en plus.
+- **Sabre, Forge du Premier Feu** : résistance au feu, les coups brûlent 5 s.
+- **Hache, Mont du Chaos** : Résistance II, aucun recul, 40 % des dégâts autour de la cible.
+- **Arc, Ciel Sans Distance** : les flèches sortent à 3 blocs de la cible visée, tir bandé deux fois plus vite.
+- **Gantelets, Paume du Premier Dieu** : +12 % par coup d'une série, 10 coups au plus.
+- **Dague, Ventre du Néant** : invisible jusqu'au coup, dégâts doublés dans le dos.
+- **Éventail, Monde à l'Envers** : flotte, renvoie les projectiles.
+- **Faux, Lac du Dernier Jour** : 15 % des dégâts rendus en vie, mort des cibles sous 15 % de vie (sauf boss).
+- **Sculptures** (`tools/models3d/forge_sculpt.py`) : crâne, faucheuse, dragon et météorite, lus par `Sculpture.java`.
+
+## 11. Décisions
+
+Choix de Logan, le 2026-12-24 :
+
+- **Raffinements** : un échec coûte de la qualité, jamais les matériaux.
+- **Marteau** : simple bonus, qui s'use et se répare.
+- **Biomes** : ceux de Minecraft d'abord.
+- **Objets forgés** : épées d'abord.
+- **Style** : cultivation, tout en restant dans Minecraft. Propositions faites dans Blender, validées sur images.
+- **Effets** : spectaculaires, inspirés de ceux des autres, sans faire lagger le jeu.
+
+Reste à décider :
+
+- La formation du marteau (dédiée ou existante), avec isapiev.
+- La façon de réparer le marteau.

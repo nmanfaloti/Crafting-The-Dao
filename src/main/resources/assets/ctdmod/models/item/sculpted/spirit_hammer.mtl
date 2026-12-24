@@ -1,0 +1,8 @@
+newmtl main
+Ka 0 0 0
+Kd 1 1 1
+map_Kd ctdmod:item/sculpted/spirit_hammer
+newmtl glow
+Ka 1 1 1
+Kd 1 1 1
+map_Kd ctdmod:item/sculpted/spirit_hammer

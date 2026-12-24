@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/forge_hearth"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/forge_hearth",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/forge_hearth",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/forge_hearth",
+      "y": 270
+    }
+  }
+}

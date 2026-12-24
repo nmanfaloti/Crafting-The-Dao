@@ -1,0 +1,21 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "minecraft:builtin/entity"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ctdmod:item/forge/icon",
+      "textures": {
+        "icon": "ctdmod:item/forge/heavenly_axe"
+      }
+    },
+    "fixed": {
+      "parent": "ctdmod:item/forge/icon",
+      "textures": {
+        "icon": "ctdmod:item/forge/heavenly_axe"
+      }
+    }
+  }
+}

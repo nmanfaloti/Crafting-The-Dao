@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ctdmod:block/mithril_ore"
+    }
+  }
+}

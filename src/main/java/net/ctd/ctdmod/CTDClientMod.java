@@ -56,6 +56,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
+        net.ctd.ctdmod.client.forge.ForgeClient.register(container.getEventBus());
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);

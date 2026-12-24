@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/spirit_anvil"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/spirit_anvil",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/spirit_anvil",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/spirit_anvil",
+      "y": 270
+    }
+  }
+}

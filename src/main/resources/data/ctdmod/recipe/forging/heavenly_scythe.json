@@ -1,0 +1,36 @@
+{
+  "type": "ctdmod:forging",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:bone"
+      },
+      "count": 2,
+      "heat": 0.3
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:deep_iron"
+      },
+      "count": 2,
+      "heat": 0.65
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:storm_crystal"
+      },
+      "count": 3,
+      "heat": 0.5
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:mithril"
+      },
+      "count": 1,
+      "heat": 0.85
+    }
+  ],
+  "result": {
+    "id": "ctdmod:heavenly_scythe"
+  }
+}

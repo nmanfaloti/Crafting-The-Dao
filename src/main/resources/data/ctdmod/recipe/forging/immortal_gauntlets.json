@@ -1,0 +1,36 @@
+{
+  "type": "ctdmod:forging",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "ctdmod:divine_gauntlets"
+      },
+      "count": 1,
+      "heat": 0.92
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:mithril"
+      },
+      "count": 4,
+      "heat": 0.85
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:spirit_crystal"
+      },
+      "count": 8,
+      "heat": 0.5
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:nether_star"
+      },
+      "count": 1,
+      "heat": 0.68
+    }
+  ],
+  "result": {
+    "id": "ctdmod:immortal_gauntlets"
+  }
+}

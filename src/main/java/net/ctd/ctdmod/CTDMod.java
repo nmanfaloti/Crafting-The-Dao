@@ -80,6 +80,7 @@ public class CTDMod {
         CTDAttachments.DR.register(modEventBus);
         CTDParticles.DR.register(modEventBus);
         CTDFeatures.DR.register(modEventBus);
+        net.ctd.ctdmod.forge.Forge.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

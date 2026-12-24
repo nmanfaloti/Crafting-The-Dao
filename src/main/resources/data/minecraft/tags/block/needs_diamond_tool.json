@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "ctdmod:deep_iron_ore",
+    "ctdmod:mithril_ore"
+  ]
+}

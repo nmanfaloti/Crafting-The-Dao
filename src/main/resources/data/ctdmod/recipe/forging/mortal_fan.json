@@ -1,0 +1,22 @@
+{
+  "type": "ctdmod:forging",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:feather"
+      },
+      "count": 4,
+      "heat": 0.2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 3,
+      "heat": 0.6
+    }
+  ],
+  "result": {
+    "id": "ctdmod:mortal_fan"
+  }
+}

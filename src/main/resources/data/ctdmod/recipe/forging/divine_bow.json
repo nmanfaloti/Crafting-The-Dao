@@ -1,0 +1,36 @@
+{
+  "type": "ctdmod:forging",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:string"
+      },
+      "count": 3,
+      "heat": 0.2
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:storm_crystal"
+      },
+      "count": 3,
+      "heat": 0.5
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:mithril"
+      },
+      "count": 3,
+      "heat": 0.85
+    },
+    {
+      "ingredient": {
+        "item": "ctdmod:spirit_crystal"
+      },
+      "count": 4,
+      "heat": 0.65
+    }
+  ],
+  "result": {
+    "id": "ctdmod:divine_bow"
+  }
+}
