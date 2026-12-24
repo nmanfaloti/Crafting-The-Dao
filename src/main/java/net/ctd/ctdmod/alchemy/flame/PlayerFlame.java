@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.alchemy.flame;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 import net.ctd.ctdmod.CTDMod;
@@ -10,6 +12,7 @@ import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.network.SyncFlamesPayload;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -41,6 +44,17 @@ public final class PlayerFlame {
     /** On the client, only the local player's are known. */
     public static PlayerFlames all(Player player) {
         return player.getData(CTDAttachments.FLAMES);
+    }
+
+    /** The tamed flames that exist, from the lowest rank to the highest; those of a same rank in the order they were tamed. */
+    public static List<Holder.Reference<AlchemyFlame>> byRank(PlayerFlames flames, Registry<AlchemyFlame> registry) {
+        return flames.tamed().stream().flatMap(id -> registry.getHolder(id).stream())
+                .sorted(Comparator.comparingInt(flame -> rank(flame.value()))).toList();
+    }
+
+    /** 0 for a flame without a grade, such as the Qi Flame. */
+    private static int rank(AlchemyFlame flame) {
+        return flame.carried().flatMap(AlchemyFlame.Carried::grade).map(ItemGrade::level).orElse(0);
     }
 
     /** The active flame, whether or not the player is able to use it. If it no longer exists, the Qi Flame. */

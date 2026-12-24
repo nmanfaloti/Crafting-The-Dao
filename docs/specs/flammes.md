@@ -57,7 +57,7 @@ Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant doubl
 ### Obtenir et choisir
 - Une graine de flamme s'absorbe d'un clic droit (royaume 3). On garde toutes ses flammes, même à la mort. Une seule est active.
 - En attendant les gardiens : inventaire créatif et `/ctd flame`.
-- **Monde intérieur** (touche G) : le monde disparaît derrière un vide étoilé posé sur un lac. Les flammes possédées brûlent en cercle autour du joueur. Il arrive face à la flamme active, tourne la tête pour en viser une, clic gauche pour la choisir. G, Échap ou un coup reçu : retour au monde.
+- **Monde intérieur** (touche G) : le monde disparaît derrière un vide étoilé posé sur un lac. Les flammes possédées brûlent en cercle autour du joueur, rangées par rang (Qi, Mortal, Earthly, Heavenly, Divine). Il arrive face à la flamme active, tourne la tête pour en viser une, clic gauche pour la choisir. G, Échap ou un coup reçu : retour au monde.
 - Un seul vide pour l'instant ; il y en aura un par palier de cultivation plus tard.
 
 ### Attaque

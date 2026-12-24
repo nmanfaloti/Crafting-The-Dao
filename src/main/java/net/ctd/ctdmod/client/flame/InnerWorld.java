@@ -136,10 +136,10 @@ public final class InnerWorld {
 
     // THE CIRCLE
 
-    /** The player's flames that exist, in order. */
+    /** The player's flames that exist, from the lowest rank to the highest. */
     private static List<Holder.Reference<AlchemyFlame>> flames(LocalPlayer player) {
         var registry = player.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME);
-        return PlayerFlame.all(player).tamed().stream().flatMap(id -> registry.getHolder(id).stream()).toList();
+        return PlayerFlame.byRank(PlayerFlame.all(player), registry);
     }
 
     private static ResourceLocation active(LocalPlayer player) {

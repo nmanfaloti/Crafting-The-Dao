@@ -167,6 +167,15 @@ public class HighFlameGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void flamesAreShownByRank(GameTestHelper h) {
+        PlayerFlames mixed = PlayerFlames.BEGINNER.with(PURE).with(COLD).with(VOID).with(YELLOW).with(DRAGONS).with(SEA);
+        var registry = h.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.core.definition.CTDRegistries.ALCHEMY_FLAME);
+        List<ResourceLocation> shown = PlayerFlame.byRank(mixed, registry).stream().map(flame -> flame.key().location()).toList();
+        check(h, shown.equals(List.of(PlayerFlame.QI.location(), YELLOW, SEA, COLD, DRAGONS, PURE, VOID)), "order " + shown);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void divinePillsAskForAHighFlame(GameTestHelper h) {
         near(h, RefiningProfile.DEFAULT.gradeFor(0.95f), 3, "heavenly");
         near(h, RefiningProfile.DEFAULT.gradeFor(1), 4, "divine");
