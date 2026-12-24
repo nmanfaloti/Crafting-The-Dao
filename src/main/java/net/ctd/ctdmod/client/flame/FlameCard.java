@@ -11,7 +11,6 @@ import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiRoots.Placement;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
-import net.ctd.ctdmod.client.ui.widget.UiGlyph;
 import net.ctd.ctdmod.client.ui.widget.UiKeyCap;
 import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiPanel;
@@ -27,7 +26,6 @@ import net.minecraft.network.chat.Style;
 final class FlameCard {
     private static final int WRAP_WIDTH = 220;
     private static final int POWER_WIDTH = 90;
-    private static final int GLYPH_SIDE = 12;
     /** From the bottom of the screen, with room for the edge of the veil. */
     private static final int MARGIN = 12;
 
@@ -45,8 +43,7 @@ final class FlameCard {
                 UiLabel.of(Component.translatable("inner_world.ctdmod.power")).color(UiTheme.TEXT_HINT),
                 new UiProgressBar(POWER_WIDTH, 8, () -> power).color(color).tip(UiSkin.Motif.FLAME)).align(Align.CENTER));
         card.add(active
-                ? UiContainer.row(5, new UiGlyph(UiSkin.Motif.FLAME, GLYPH_SIDE, color, () -> true),
-                        UiLabel.of(Component.translatable("inner_world.ctdmod.active")).color(UiTheme.TEXT_TITLE)).align(Align.CENTER)
+                ? UiLabel.of(Component.translatable("inner_world.ctdmod.active")).color(UiTheme.TEXT_TITLE)
                 : UiContainer.row(6, new UiKeyCap(() -> Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage(), () -> true, () -> false),
                         UiLabel.of(Component.translatable("inner_world.ctdmod.choose")).color(UiTheme.TEXT)).align(Align.CENTER));
         draw(graphics, card.align(Align.CENTER), opacity);
