@@ -22,6 +22,8 @@ final class WeaponMeshes {
     /** Higher than any model. */
     static final float WHOLE = 100;
     private static final ResourceLocation NOISE = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/tribulation/bruit.png");
+    /** What is drawn on the {@link DemonSword}. */
+    private static final ResourceLocation INK = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/forge/demon_sword_ink.png");
     /** Colour of the energy of each weapon: gems, power. */
     private static final int[][] TINTS = {
         {0xC8D0DC, 0x46E07A, 0x6CC4FF, 0xFFC34A, 0xC9C2FF, 0xFF3A2A}, {0xE0D8C8, 0x46E07A, 0x6CC4FF, 0xFFC34A, 0xC9C2FF, 0x9A4BFF}, {0xFF7A2A, 0xFF8A30, 0x4AA0FF, 0xFFA02E, 0xC9C2FF, 0xFF4A1E},
@@ -243,6 +245,7 @@ final class WeaponMeshes {
         shader.safeGetUniform("Naissance").set(born);
         shader.safeGetUniform("Element").set((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f);
         RenderSystem.setShaderTexture(0, NOISE);
+        RenderSystem.setShaderTexture(1, INK);
         buffer.bind();
         buffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shader);
         VertexBuffer.unbind();

@@ -32,7 +32,7 @@ class Merveille extends Relique {
     Merveille(int arme, int rang) {
         super(rang);
         if (arme == 0) {
-            switch (rang) { case 0 -> epeeMortelle(); case 1 -> epeeTerrestre(); case 2 -> epeeCeleste(); case 3 -> epeeDivine(); case 4 -> epeeImmortelle(); default -> epeePrimordiale(); }
+            switch (rang) { case 0 -> epeeMortelle(); case 1 -> epeeTerrestre(); case 2 -> epeeCeleste(); case 3 -> epeeDivine(); default -> epeeImmortelle(); }
         } else {
             switch (rang) { case 0 -> sabreMortel(); case 1 -> sabreTerrestre(); default -> sabreCeleste(); }
         }
@@ -520,24 +520,5 @@ class Merveille extends Relique {
         fusee(TOILE, OS, OS, -.54F, -.13F, .029F, 8);
         bouleM(JOYAU, 0, -.575F, 0, .036F, 1);
         soie(TOILE, .030F, 1.2F, v(.0, -.60, .0), v(.10, -.72, 0), v(.06, -.90, 0), v(.16, -1.10, 0));
-    }
-
-    private void epeePrimordiale() {
-        float f = 2.02F;
-        longueur = f;
-        largeur = .19F;
-        // lame noire fendue d'un seul éclair de feu, œil ouvert à la garde, deux cornes
-        for (int s = -1; s <= 1; s += 2) {
-            Vector3f[] dedans = trait(300, s * .020, .12, s * .012, .34, s * .034 + .020, .52, s * .012 - .024, .74, s * .030 + .022, .98, s * .012 - .018, 1.22, s * .020 + .012, 1.44, s * .004, 1.66);
-            Vector3f[] dehors = trait(300, s * .120, .12, s * .135, .46, s * .180, .96, s * .185, 1.30, s * .120, 1.60, s * .006, s > 0 ? f : 1.80);
-            plaque(NUIT_FER, s < 0 ? dehors : dedans, s < 0 ? dedans : dehors, .044F, s < 0 ? .050F : .008F, s < 0 ? .008F : .050F, 0);
-        }
-        barre(JOYAU, new Vector3f[] {v(0, .12, 0), v(0, .34, 0), v(.020, .52, 0), v(-.024, .74, 0), v(.022, .98, 0), v(-.018, 1.22, 0), v(.012, 1.44, 0), v(0, 1.68, 0)}, plein(8, .015F), 6);
-        plaque(NUIT_FER, souple(40, -.24, .09, -.15, -.05, 0, -.15, .15, -.05, .24, .09), souple(40, -.24, .11, -.14, .12, 0, .22, .14, .12, .24, .11), .066F, .022F, .022F, 0);
-        oeil(DORE, 0, .02F, .058F, .066F);
-        for (int s = -1; s <= 1; s += 2) corne(NUIT_FER, .062F, 9, v(s * .14, .03, 0), v(s * .36, -.02, 0), v(s * .52, .16, 0), v(s * .46, .46, 0));
-        fusee(SANGLE, DORE, DORE, -.60F, -.16F, .038F, 6);
-        for (int i = 0; i < 4; i++) { float c = Mth.cos(i * Mth.HALF_PI), t = Mth.sin(i * Mth.HALF_PI); corne(NUIT_FER, .024F, 6, v(0, -.60, 0), v(.07 * c, -.66, .07 * t), v(.055 * c, -.75, .055 * t), v(.012 * c, -.81, .012 * t)); }
-        bouleM(JOYAU, 0, -.70F, 0, .038F, 1);
     }
 }

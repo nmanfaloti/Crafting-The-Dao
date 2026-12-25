@@ -167,6 +167,47 @@ vec3 relique(int m, bool lame, float motifs, float longueur, inout vec3 n, vec3 
     return c * trait;
 }
 
+// ---- Heavenly Demon Sword: dark steel, panel of pale steel, and what tools/models3d/demon_sword_ink.py draws on them
+uniform sampler2D Sampler1;                              // r ink, g hollows, b carved face
+uniform mat4 Modele;
+
+vec4 ink(vec2 p) { return texture(Sampler1, vec2((p.x + 0.2) / 0.4, (2.05 - p.y) / 2.8)); }
+
+// m : 0 dark steel, 1 pale steel, 2 lacquer, 3 iron, 4 energy. uv : place on the sword, in blocks; for energy, across and along
+vec3 demonSword(int m, float back, float seed, vec3 n, vec3 v, vec3 soleil) {
+    vec3 red = vec3(0.70, 0.02, 0.05);
+    if (m == 4) {
+        float when = fract(Temps * 0.33 + seed * 5.7), torn = grain(vec2(uv.x * 0.10 + seed * 3.0, uv.y * 0.55 - Temps * 0.12)).r - 0.5;
+        float lives = 1.0 - abs(uv.y - (when * 1.9 - 0.45)) / 0.42 - abs(uv.x) * 0.30 + torn * 1.1;
+        if (lives < 0.10) discard;
+        float heart = smoothstep(0.30, 0.62, lives - abs(uv.x) * 0.25);
+        vec3 rim = mix(vec3(0.20, 0.05, 0.30), vec3(0.025, 0.0, 0.03), smoothstep(0.10, 0.24, lives));
+        return mix(rim, mix(vec3(0.30, 0.0, 0.03), red, heart), heart);
+    }
+    float jour = mix(0.35, 1.0, Clarte), pixel = max(length(dFdx(uv)), length(dFdy(uv)));
+    float near = smoothstep(0.016, 0.005, pixel);                          // too small to be read, the drawing fades instead of flickering
+    vec4 d = ink(uv);
+    float step1 = 0.0022;
+    vec2 slope = vec2(dot(ink(uv + vec2(step1, 0.0)).rb - ink(uv - vec2(step1, 0.0)).rb, vec2(1.0)), dot(ink(uv + vec2(0.0, step1)).rb - ink(uv - vec2(0.0, step1)).rb, vec2(1.0)));
+    if (back > 0.5) slope.x = -slope.x;
+    n = normalize(n + normalize(mat3(Modele) * vec3(slope, 0.0001)) * length(slope) * 0.45 * near);
+    float g = grain(uv * vec2(1.6, 0.5)).r, g2 = grain(uv * vec2(3.5, 1.2) + 0.3).b, brushed = grain(vec2(uv.x * 9.0, uv.y * 0.55)).b;
+    float lum = 0.45 + 0.55 * max(dot(n, soleil), 0.0), face = clamp(-dot(n, v), 0.0, 1.0);
+    vec3 r = reflect(v, n), c;
+    if (m == 1) {
+        c = vec3(0.60, 0.585, 0.60) * lum * jour * (0.84 + 0.32 * brushed) + reflet(r, 1.1) * 0.24;
+        c *= mix(0.80, 1.05, smoothstep(0.30, 0.60, g));
+    } else if (m == 2) {
+        c = vec3(0.105, 0.095, 0.098) * lum * jour * (0.80 + 0.4 * brushed) + vec3(dot(reflet(r, 0.8), vec3(0.33))) * 0.10;
+    } else {
+        c = (m == 3 ? vec3(0.27, 0.262, 0.272) : vec3(0.215, 0.208, 0.218)) * lum * jour * (0.94 + 0.10 * brushed) + vec3(dot(reflet(r, 0.8), vec3(0.33))) * vec3(0.17, 0.165, 0.175);
+        c *= mix(0.94, 1.03, smoothstep(0.30, 0.62, g2));
+    }
+    c += vec3(0.9) * pow(max(dot(r, soleil), 0.0), 38.0) * 0.45 * Clarte;
+    c = mix(c, vec3(0.035, 0.028, 0.035), max(d.r, max(d.g, d.b) * 0.88) * mix(0.45, 0.94, near));
+    return c + red * pow(1.0 - face, 3.0) * 0.22;                          // a trace of red all around it
+}
+
 uniform float Fonte;
 uniform float Naissance;
 in float haut;
@@ -179,7 +220,9 @@ void main() {
     float face = clamp(-dot(n, v), 0.0, 1.0);
     int genre = int(matiere.r * 255.0 / 16.0 + 0.5);
     vec3 soleil = normalize(vec3(-0.45, 0.80, 0.40));
-    fragColor = vec4(relique(int(matiere.b * 255.0 / 8.0 + 0.5), genre == 13, 255.0 - floor(matiere.a * 255.0 + 0.5), matiere.g * 2.0, n, v, face, soleil), 1.0);
+    int m = int(matiere.b * 255.0 / 8.0 + 0.5);
+    float motifs = 255.0 - floor(matiere.a * 255.0 + 0.5);
+    fragColor = vec4(genre == 15 ? demonSword(m, motifs, matiere.g, n, v, soleil) : relique(m, genre == 13, motifs, matiere.g * 2.0, n, v, face, soleil), 1.0);
     if (Fonte > 0.0) {                                                     // métal chauffé par la forge, rouge puis blanc
         float t = clamp(Fonte * (0.75 + 0.5 * texture(Sampler0, uv * vec2(0.3, 0.5) + Temps * 0.02).r), 0.0, 1.0);
         vec3 braise = mix(vec3(0.45, 0.03, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.0, 0.55, t));

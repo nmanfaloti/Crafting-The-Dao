@@ -53,7 +53,7 @@ public final class WeaponClient {
     private static final float WRIST = -20;
     /** Where the fist closes along each weapon, rank after rank: the middle of its handle. */
     private static final float[][] GRIPS = {
-        {-0.20f, -0.26f, -0.235f, -0.345f, -0.33f, -0.40f}, {-0.21f, -0.21f, -0.21f, -0.21f, -0.21f, -0.21f}, {-0.19f, -0.23f, -0.21f, -0.305f, -0.31f, -0.40f},
+        {-0.20f, -0.26f, -0.235f, -0.345f, -0.33f, -0.20f}, {-0.21f, -0.21f, -0.21f, -0.21f, -0.21f, -0.21f}, {-0.19f, -0.23f, -0.21f, -0.305f, -0.31f, -0.40f},
         {-0.44f, -0.41f, -0.42f, -0.41f, -0.40f, -0.48f}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0},
         {-0.14f, -0.175f, -0.145f, -0.16f, -0.165f, -0.175f}, {0.04f, 0.04f, 0.04f, 0.04f, -0.34f, -0.43f}, {-0.56f, -0.58f, -0.56f, -0.58f, -0.56f, -0.59f}};
     /** The higher ranks are drawn bigger: some of it is taken back so that they still fit a hand. */
