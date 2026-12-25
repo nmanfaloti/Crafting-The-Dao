@@ -8,6 +8,7 @@ import static net.ctd.ctdmod.forge.weapon.Power.zone;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.core.Holder;
@@ -40,33 +41,29 @@ public final class WeaponPowers {
     /** Ticks between the strike and the first hit, when the power says nothing. */
     private static final int USUAL_DELAY = 6;
 
-    /** By the code of the weapon. */
-    private static final Map<Integer, Power> POWERS = Map.of(
-            SpiritWeaponItem.code(WeaponKind.SWORD, WeaponRank.MORTAL), line(5, 1, 1.6f).leap(1.5f, 0.1f).piercing(),
-            SpiritWeaponItem.code(WeaponKind.SPEAR, WeaponRank.MORTAL), line(5, 1.2f, 1.6f).leap(1.1f, 0.05f).stun(15).piercing(),
-            SpiritWeaponItem.code(WeaponKind.GAUNTLETS, WeaponRank.MORTAL), line(4.5f, 1.3f, 1.8f).leap(0.9f, 0.15f).hits(3, 4),
-            SpiritWeaponItem.code(WeaponKind.SWORD, WeaponRank.PRIMORDIAL), zone(13, 9.5f, 5).hits(9, 4).delay(8).slow(60).qi(0.12f));
+    /** By the code of the weapon. None has one yet: they are kept for the divine weapons to come. */
+    private static final Map<Integer, Power> POWERS = Map.of();
 
     private static final List<Cast> RUNNING = new ArrayList<>();
 
     private WeaponPowers() {
     }
 
-    public static Power of(int code) {
-        return POWERS.get(code);
+    public static Optional<Power> of(int code) {
+        return Optional.ofNullable(POWERS.get(code));
     }
 
-    /** Starts the power of a weapon, unless one is already under way. */
-    public static boolean cast(ServerPlayer caster, SpiritWeaponItem weapon) {
+    /** Starts a power with a weapon, unless one is already under way. */
+    public static boolean cast(ServerPlayer caster, SpiritWeaponItem weapon, Power power) {
         if (caster.isSpectator() || running(caster) != null) {
             return false;
         }
-        if (!CombatQi.canPay(caster, of(weapon.code()).qi)) {
+        if (!CombatQi.canPay(caster, power.qi)) {
             caster.displayClientMessage(Component.translatable("message.ctdmod.combat.no_qi"), true);
             return false;
         }
-        CombatQi.spend(caster, of(weapon.code()).qi);
-        Cast cast = new Cast(caster, weapon);
+        CombatQi.spend(caster, power.qi);
+        Cast cast = new Cast(caster, weapon, power);
         RUNNING.add(cast);
         cast.tell(false);
         return true;
@@ -116,11 +113,11 @@ public final class WeaponPowers {
         private float yaw;
         private int age;
 
-        private Cast(ServerPlayer caster, SpiritWeaponItem weapon) {
+        private Cast(ServerPlayer caster, SpiritWeaponItem weapon, Power power) {
             this.caster = caster;
             this.level = caster.serverLevel();
             this.code = weapon.code();
-            this.power = of(code);
+            this.power = power;
             this.weaponDamage = SpiritWeaponItem.strike(weapon.kind(), weapon.rank());
             this.strike = weapon.rank().strikeTick();
             this.end = weapon.rank().powerTicks();

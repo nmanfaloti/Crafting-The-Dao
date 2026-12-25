@@ -2,6 +2,8 @@ package net.ctd.ctdmod.combat;
 
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.ctd.ctdmod.combat.action.DodgeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
 import net.ctd.ctdmod.network.CTDNetworking;
@@ -26,14 +28,17 @@ public final class Evasion {
     private Evasion() {
     }
 
-    /** They avoided a blow. Only counts at the very start of the dodge, and once. */
-    static void avoided(Fighter fighter) {
+    /** They avoided a blow. Only counts at the very start of the dodge, and once. @param attacker who gave it, if anyone is known to have */
+    static void avoided(Fighter fighter, @Nullable LivingEntity attacker) {
         if (!(fighter.action() instanceof DodgeAction dodge) || !dodge.perfects(fighter.late())) {
             return;
         }
         LivingEntity body = fighter.body();
         ServerLevel level = (ServerLevel) body.level();
         CombatSync.open(fighter, Opening.FLOW);
+        if (fighter.boon() != null) {
+            fighter.boon().avoided(fighter, attacker);
+        }
         List<Integer> slowed = body instanceof Player ? level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(AROUND), mob -> mob.isAlive() && slows(mob))
                 .stream().filter(mob -> mob instanceof CombatFoe).map(Mob::getId).toList() : List.of();
         CTDNetworking.sendNear(level, body.position(), SEEN, new PerfectDodgePayload(body.getId(), dodge.start(), slowed, SLOWED));

@@ -37,10 +37,10 @@ public class WeaponGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void everyWeaponHasItsPower(GameTestHelper h) {
+    public static void noWeaponHasAPowerYet(GameTestHelper h) {
         check(h, ForgeWeapons.ALL.stream().map(i -> i.getId().getPath()).toList()
                 .equals(java.util.List.of("mortal_sword", "mortal_spear", "mortal_gauntlets", "primordial_sword")), "the four weapons");
-        for (var item : ForgeWeapons.ALL) check(h, WeaponPowers.of(item.get().code()) != null, "power of " + item.getId());
+        for (var item : ForgeWeapons.ALL) check(h, WeaponPowers.of(item.get().code()).isEmpty(), "power of " + item.getId());
         h.succeed();
     }
 
@@ -60,9 +60,10 @@ public class WeaponGameTests {
         ServerPlayer p = fighter(h);
         SpiritWeaponItem sword = (SpiritWeaponItem) ForgeWeapons.ALL.stream().map(i -> i.get()).filter(i -> i.kind() == WeaponKind.SWORD && i.rank() == WeaponRank.MORTAL).findFirst().orElseThrow();
         p.setItemInHand(InteractionHand.MAIN_HAND, sword.getDefaultInstance());
+        Power power = Power.line(5, 1, 1.6f);
         Husk ahead = husk(h, p, 2.5), behind = husk(h, p, -2.5);
-        check(h, WeaponPowers.cast(p, sword), "cast");
-        check(h, !WeaponPowers.cast(p, sword), "not twice at once");
+        check(h, WeaponPowers.cast(p, sword, power), "cast");
+        check(h, !WeaponPowers.cast(p, sword, power), "not twice at once");
         h.runAfterDelay(WeaponRank.MORTAL.strikeTick() + 10, () -> {
             check(h, ahead.getHealth() < ahead.getMaxHealth(), "ahead is hurt");
             check(h, behind.getHealth() == behind.getMaxHealth(), "behind is not");

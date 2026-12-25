@@ -1,5 +1,12 @@
 package net.ctd.ctdmod.combat.foe;
 
+import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.combat.WeaponTemper;
+import net.ctd.ctdmod.combat.action.CombatAction;
+import net.ctd.ctdmod.combat.action.GuardAction;
+import net.ctd.ctdmod.combat.action.RouseAction;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.minecraft.core.Holder;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -56,6 +63,14 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private static final List<DeferredItem<SpiritWeaponItem>> WEAPONS = List.of(ForgeWeapons.MORTAL_SWORD, ForgeWeapons.MORTAL_SPEAR, ForgeWeapons.MORTAL_GAUNTLETS);
     /** Like the blow of a player, it does not depend on the difficulty. */
     private static final ResourceKey<DamageType> DUEL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "duel"));
+    private static final EntityDataAccessor<Integer> TEMPERAMENT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
+    private static final String TEMPERAMENT_TAG = "Temperament";
+    private static final String ROUSED_TAG = "Roused";
+    /** A master who has lost this share of their health holds nothing back any more. */
+    private static final float ROUSES = 0.5f;
+    /** What their flame gives, as a share, and how long it burns if the fight lasts, in ticks. */
+    private static final float FLAME = 0.5f;
+    private static final int BURNS = 1200;
     private static final double SEES = 20;
     private static final double SPEED = 0.3;
     /** The health and the speed of the hands of a player: the weapon does the rest. */
@@ -67,6 +82,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     @Nullable
     private DuelMind mind;
+    private boolean roused;
 
     public WanderingCultivator(EntityType<? extends WanderingCultivator> type, Level level) {
         super(type, level);
@@ -83,12 +99,26 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         super.defineSynchedData(builder);
         builder.define(SKILL, DuelSkill.DISCIPLE.ordinal());
         builder.define(STYLE, CombatStyles.SWORD);
+        builder.define(TEMPERAMENT, Temperament.EVEN.ordinal());
     }
 
     // ------------------------------------------------------------------ who they are
 
     public DuelSkill skill() {
         return DuelSkill.values()[entityData.get(SKILL)];
+    }
+
+    public Temperament temperament() {
+        return Temperament.values()[entityData.get(TEMPERAMENT)];
+    }
+
+    public void setTemperament(Temperament temperament) {
+        entityData.set(TEMPERAMENT, temperament.ordinal());
+    }
+
+    /** Whether they have already lit their weapon: that happens once. */
+    public boolean isRoused() {
+        return roused;
     }
 
     /** Makes them someone, with the weapon of this style. */
@@ -115,6 +145,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         String weapon = CombatStyles.of(WEAPONS.get(random.nextInt(WEAPONS.size())).toStack()).orElse(CombatStyles.SWORD);
         List<String> learned = skill.learned ? CombatStyles.learnable(registryAccess()).filter(style -> CombatStyles.weapon(style).equals(weapon)).toList() : List.of();
         become(skill, learned.isEmpty() ? weapon : learned.get(random.nextInt(learned.size())));
+        setTemperament(Temperament.MARKED.get(random.nextInt(Temperament.MARKED.size())));
         SpawnGroupData together = super.finalizeSpawn(level, difficulty, reason, group);
         setLeftHanded(false);                                                       // the movements are those of a right hand
         return together;
@@ -122,7 +153,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     @Override
     protected Component getTypeName() {
-        return Component.translatable(getType().getDescriptionId() + "." + skill().getSerializedName());
+        String key = getType().getDescriptionId() + ".";
+        Component name = Component.translatable(key + skill().getSerializedName());
+        return temperament() == Temperament.EVEN ? name : Component.translatable(key + "tempered", name, Component.translatable("temperament.ctdmod." + temperament().getSerializedName()));
     }
 
     @Override
@@ -130,6 +163,8 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         super.addAdditionalSaveData(tag);
         tag.putString("Skill", skill().getSerializedName());
         tag.putString("Style", entityData.get(STYLE));
+        tag.putString(TEMPERAMENT_TAG, temperament().getSerializedName());
+        tag.putBoolean(ROUSED_TAG, roused);
     }
 
     @Override
@@ -139,6 +174,11 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         if (skill != null) {
             entityData.set(SKILL, skill.ordinal());
         }
+        Temperament temperament = Temperament.CODEC.byName(tag.getString(TEMPERAMENT_TAG));
+        if (temperament != null) {
+            setTemperament(temperament);
+        }
+        roused = tag.getBoolean(ROUSED_TAG);
         if (tag.contains("Style")) {
             entityData.set(STYLE, tag.getString("Style"));
         }
@@ -183,12 +223,36 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
             getNavigation().stop();
             setDeltaMovement(getDeltaMovement().multiply(1.0 / Fighter.SLOWNESS, 1, 1.0 / Fighter.SLOWNESS));
         } else if (getTarget() != null && getTarget().isAlive()) {
-            mind.tick(getTarget(), skill());
+            rouse(fighter);
+            mind.tick(getTarget(), new DuelTraits(skill(), temperament(), roused));
         } else {
             mind.calm();
+            WeaponTemper.quench(fighter);
         }
         fighter.tick(true);
         CombatSync.send(fighter);
+    }
+
+    /** The second half of a fight against a master is another one. */
+    private void rouse(Fighter fighter) {
+        CombatAction now = fighter.action();
+        if (roused) {
+            if (!(now instanceof RouseAction) && WeaponTemper.on(this) == null) {
+                light(fighter);
+            }
+        } else if (skill() == DuelSkill.MASTER && getHealth() <= getMaxHealth() * ROUSES && fighter.isFree() && (now == null || now instanceof GuardAction || now instanceof StrikeAction)) {
+            roused = true;
+            fighter.begin(new RouseAction(() -> light(fighter)));
+        }
+    }
+
+    /** Always the same flame for the same one: those of heaven and earth. */
+    private void light(Fighter fighter) {
+        List<Holder.Reference<AlchemyFlame>> flames = registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).holders()
+                .filter(flame -> flame.value().carried().flatMap(AlchemyFlame.Carried::grade).isPresent()).toList();
+        if (!flames.isEmpty()) {
+            WeaponTemper.kindle(fighter, flames.get(Math.floorMod(getUUID().hashCode(), flames.size())), FLAME, BURNS);
+        }
     }
 
     @Override

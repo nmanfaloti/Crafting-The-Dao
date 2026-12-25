@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.command;
 
+import net.ctd.ctdmod.combat.foe.Temperament;
 import java.util.Arrays;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
@@ -33,7 +34,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. {@code /ctd dev foe <skill> <style>}: a cultivator to fight. */
+/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. {@code /ctd dev foe <skill> <style> [temperament]}: a cultivator to fight. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
@@ -52,12 +53,17 @@ public final class CombatDevCommands {
                         .then(Commands.literal("foe").then(Commands.argument(SKILL, StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(DuelSkill.values()).map(DuelSkill::getSerializedName), builder))
                                 .then(Commands.argument(STYLE, StringArgumentType.greedyString())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(styles(context), builder)).executes(CombatDevCommands::challenge))))));
+                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(opponents(context), builder)).executes(CombatDevCommands::challenge))))));
     }
 
     /** All the styles, the plain ones too. */
     private static Stream<String> styles(CommandContext<CommandSourceStack> context) {
         return context.getSource().registryAccess().registryOrThrow(CTDRegistries.COMBAT_STYLE).keySet().stream().map(ResourceLocation::getPath);
+    }
+
+    /** Each style, alone and with each temperament. */
+    private static Stream<String> opponents(CommandContext<CommandSourceStack> context) {
+        return styles(context).flatMap(style -> Stream.concat(Stream.of(style), Arrays.stream(Temperament.values()).map(one -> style + " " + one.getSerializedName())));
     }
 
     /** Learns a style and takes it. */
@@ -77,14 +83,17 @@ public final class CombatDevCommands {
     private static int challenge(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         DuelSkill skill = DuelSkill.CODEC.byName(StringArgumentType.getString(context, SKILL));
-        String style = StringArgumentType.getString(context, STYLE);
+        String[] asked = StringArgumentType.getString(context, STYLE).split(" ", 2);
+        String style = asked[0];
+        Temperament temperament = asked.length > 1 ? Temperament.CODEC.byName(asked[1]) : Temperament.EVEN;
         WanderingCultivator foe = CTDEntities.WANDERING_CULTIVATOR.get().create(player.serverLevel());
-        if (skill == null || foe == null || styles(context).noneMatch(style::equals)) {
+        if (skill == null || temperament == null || foe == null || styles(context).noneMatch(style::equals)) {
             return 0;
         }
         foe.moveTo(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(2 * DISTANCE)));
         foe.setYRot(player.getYRot() + 180);
         foe.become(skill, style);
+        foe.setTemperament(temperament);
         player.serverLevel().addFreshEntity(foe);
         return 1;
     }

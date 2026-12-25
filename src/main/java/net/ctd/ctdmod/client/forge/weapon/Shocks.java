@@ -31,6 +31,7 @@ public final class Shocks {
                 Vector3f way = heading.toVector3f().mul(Mth.cos(climb)).add(0, Mth.sin(climb), 0);
                 WorldEffects.add(new WaveShock(at, way, shock.size(), rgb));
             }
+            case DRAGON -> WorldEffects.add(new SkyDragon(body, shock.size(), BladeTrail.hasLight(body) ? rgb : SkyDragon.JADE));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

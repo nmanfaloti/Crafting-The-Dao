@@ -204,10 +204,12 @@ public class CombatGameTests {
             ticks(f, 6);
             check(h, husk.getHealth() == 100, "nothing lands while the button is down, blow " + (before + 1));
             check(h, f.press(CombatInput.HEAVY), "heavy");
-            check(h, "heavy".equals(movement(f)), "at once, after " + before);
+            StrikeProfile ending = f.rules().ending(before);
+            check(h, ending.movement().equals(movement(f)), "at once, after " + before);
             f.press(CombatInput.RELEASE);
             husk.invulnerableTime = 0;
-            ticks(f, f.rules().heavy().length() + 1);
+            ticks(f, ending.length() + 1);
+            husk.moveTo(p.getX(), p.getY(), p.getZ() + 2);
             check(h, husk.getHealth() < 100, "the heavy blow lands");
             check(h, f.action() == null, "over");
         }
@@ -524,16 +526,21 @@ public class CombatGameTests {
             List<StrikeProfile> all = new ArrayList<>(style.strikes());
             all.add(style.heavy());
             all.add(style.counter().orElseThrow());
-            style.technique().ifPresent(technique -> all.add(technique.blow()));
+            style.enders().forEach(ender -> all.add(ender.blow()));
+            all.addAll(style.aerial().orElseThrow().strikes());
+            all.add(style.aerial().orElseThrow().slam());
+            List<TechniqueProfile> techniques = java.util.stream.Stream.of(style.technique(), style.secret()).flatMap(java.util.Optional::stream)
+                    .flatMap(one -> one.boon().orElse(null) instanceof net.ctd.ctdmod.combat.boon.MountainProfile mountain ? java.util.stream.Stream.of(one, mountain.finale()) : java.util.stream.Stream.of(one)).toList();
+            techniques.forEach(technique -> all.add(technique.blow()));
             for (StrikeProfile blow : all) {
                 JsonObject json = movement(h, name, blow.movement());
                 String what = name + "/" + blow.movement();
                 check(h, Math.abs(json.get("cut_from").getAsFloat() * 20 - blow.from()) <= 1, what + " starts to cut");
                 check(h, Math.abs(json.get("cut_to").getAsFloat() * 20 - blow.to()) <= 1, what + " stops cutting");
-                check(h, style.technique().filter(technique -> technique.blow() == blow).isPresent()
+                check(h, techniques.stream().anyMatch(technique -> technique.blow() == blow)
                         || Math.abs(json.get("rest").getAsFloat() * 20 - blow.next()) <= 1, what + " leaves room for the next");
             }
-            style.technique().filter(technique -> !technique.tremors().isEmpty()).ifPresent(technique -> {
+            techniques.stream().filter(technique -> !technique.tremors().isEmpty()).forEach(technique -> {
                 List<JsonObject> quakes = new ArrayList<>();
                 movement(h, name, technique.blow().movement()).getAsJsonArray("shocks").forEach(shock -> {
                     if (shock.getAsJsonObject().get("kind").getAsString().equals("quake")) quakes.add(shock.getAsJsonObject());
@@ -551,7 +558,7 @@ public class CombatGameTests {
                 float ticks = (json.getAsJsonArray("hips").size() - 1) / json.get("rate").getAsFloat() * 20;
                 check(h, Math.abs(ticks - style.execution().length()) <= 1, side + " lasts as long as the scene: " + ticks);
             }
-            for (String common : List.of("stance", "guard", "guard_hit", "deflect_1", "deflect_2", "broken", "dodge_front", "dodge_back", "dodge_left", "dodge_right")) movement(h, name, common);
+            for (String common : List.of("stance", "guard", "guard_hit", "deflect_1", "deflect_2", "broken", "dodge_front", "dodge_back", "dodge_left", "dodge_right", "chase", "tossed", "clash", "rouse")) movement(h, name, common);
         });
         h.succeed();
     }

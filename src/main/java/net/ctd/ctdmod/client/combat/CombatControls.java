@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.combat;
 
+import net.ctd.ctdmod.combat.Opening;
+import java.util.function.Function;
 import java.util.Optional;
 
 import net.ctd.ctdmod.combat.CombatQi;
@@ -15,6 +17,7 @@ import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.network.CombatInputPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -48,6 +51,11 @@ public final class CombatControls {
     private static final KeyMapping TEMPER = new KeyMapping("key.ctdmod.temper", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
     /** Ticks the button is held before the blow becomes a heavy one. */
     private static final int HEAVY = 4;
+    /** Ticks the key of the technique is held before it is the secret one. */
+    private static final int SECRET = 6;
+    /** That key is up, or has already done its work until it is. */
+    private static final int UP = -1;
+    private static final int DONE = -2;
     /** Someone this near ahead, in blocks, is struck even if the player looks at the ground. */
     private static final double NEAR = 3.5;
     private static final double AHEAD = 0.5;
@@ -57,6 +65,8 @@ public final class CombatControls {
     private static int heldFor;
     private static boolean guarding;
     private static boolean pressed;
+    /** Ticks the key of the technique has been down for. */
+    private static int artFor = UP;
 
     private CombatControls() {
     }
@@ -152,6 +162,7 @@ public final class CombatControls {
         if (player == null || minecraft.isPaused()) {
             striking = false;
             guarding = false;
+            artFor = UP;
             return;
         }
         boolean playing = minecraft.screen == null;
@@ -170,8 +181,9 @@ public final class CombatControls {
             ask(player, way(player.input));
         }
         while (ART.consumeClick()) {
-            useArt(player);
+            artFor = artFor == UP ? 0 : artFor;
         }
+        holdArt(player, playing);
         while (TEMPER.consumeClick()) {
             PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.TEMPER));
         }
@@ -182,18 +194,42 @@ public final class CombatControls {
         }
     }
 
-    /** The technique of the style; the power of the weapon for someone who sneaks, or fights plainly. */
-    private static void useArt(LocalPlayer player) {
+    /** A press is the technique, a longer one the secret of those who have one. */
+    private static void holdArt(LocalPlayer player, boolean playing) {
+        if (artFor >= 0 && playing) {
+            boolean waits = ART.isDown() && !player.isShiftKeyDown() && technique(player, CombatStyle::secret).isPresent();
+            if (!waits || ++artFor >= SECRET) {
+                useArt(player, waits ? CombatInput.SECRET : CombatInput.TECHNIQUE, waits ? CombatStyle::secret : CombatStyle::technique);
+                artFor = DONE;
+            }
+        }
+        if (!ART.isDown() || !playing) {
+            artFor = UP;
+        }
+    }
+
+    private static Optional<TechniqueProfile> technique(LocalPlayer player, Function<CombatStyle, Optional<TechniqueProfile>> which) {
+        return CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(which);
+    }
+
+    /** The technique of the style; the power of a weapon that has one, for someone who sneaks or fights plainly. */
+    private static void useArt(LocalPlayer player, CombatInput input, Function<CombatStyle, Optional<TechniqueProfile>> which) {
         Fighter fighter = Fighter.of(player);
-        Optional<TechniqueProfile> technique = CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(CombatStyle::technique);
+        Optional<TechniqueProfile> technique = technique(player, which);
         if (technique.isEmpty() || player.isShiftKeyDown()) {
-            PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
-        } else if (fighter.tired() > 0) {
-            player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired() + 19) / 20), true);
+            if (player.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && WeaponPowers.of(weapon.code()).isPresent()) {
+                PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
+            } else if (!player.isShiftKeyDown() && CombatStyles.of(player).isPresent()) {
+                player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_technique"), true);
+            }
+        } else if (input == CombatInput.SECRET && fighter.boon() != null && fighter.boon().takes(fighter, input)) {
+            PacketDistributor.sendToServer(new CombatInputPayload(input));              // it ends what it began
+        } else if (fighter.tired(technique.get()) > 0) {
+            player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired(technique.get()) + 19) / 20), true);
         } else if (!CombatQi.canPay(player, technique.get().qi())) {
             player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_qi"), true);
         } else {
-            ask(player, CombatInput.TECHNIQUE);
+            ask(player, input);
         }
     }
 
@@ -220,7 +256,12 @@ public final class CombatControls {
     /** One walks slower while fighting. */
     @SubscribeEvent
     static void onMove(MovementInputUpdateEvent event) {
-        float pace = Fighter.of(event.getEntity()).pace();
+        Fighter fighter = Fighter.of(event.getEntity());
+        if (event.getInput().jumping && fighter.openings().has(Opening.CHASE) && event.getEntity() instanceof LocalPlayer player) {
+            event.getInput().jumping = false;
+            ask(player, CombatInput.CHASE);
+        }
+        float pace = fighter.pace();
         event.getInput().forwardImpulse *= pace;
         event.getInput().leftImpulse *= pace;
     }

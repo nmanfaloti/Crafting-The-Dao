@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.combat;
 
+import net.ctd.ctdmod.combat.boon.Boon;
+import net.ctd.ctdmod.network.BoonPayload;
 import net.ctd.ctdmod.network.WeaponTemperPayload;
 import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.network.CombatCuePayload;
@@ -30,6 +32,20 @@ public final class CombatSync {
         }
     }
 
+    /** What a technique left on someone began, grew or ended. */
+    public static void boon(Fighter fighter, Boon boon) {
+        if (!fighter.body().level().isClientSide) {
+            tell(fighter.body(), new BoonPayload(fighter.body().getId(), boon.key(), boon.left(), boon.charge()), true);
+        }
+    }
+
+    /** It was lost before its end. */
+    static void lose(Fighter fighter, Boon boon) {
+        if (!fighter.body().level().isClientSide) {
+            tell(fighter.body(), new BoonPayload(fighter.body().getId(), boon.key(), 0, 0), true);
+        }
+    }
+
     /** Someone has just earned this, and is told so. */
     static void open(Fighter fighter, Opening opening) {
         // what they do of it takes the time of both ways to come back
@@ -49,6 +65,10 @@ public final class CombatSync {
         WeaponTemperPayload temper = WeaponTemper.payload(body);
         if (temper != null) {
             PacketDistributor.sendToPlayer(watcher, temper);
+        }
+        Boon boon = fighter.boon();
+        if (boon != null && boon.left() > 0) {
+            PacketDistributor.sendToPlayer(watcher, new BoonPayload(body.getId(), boon.key(), boon.left(), boon.charge()));
         }
     }
 

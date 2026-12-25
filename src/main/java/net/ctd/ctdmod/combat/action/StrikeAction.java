@@ -67,7 +67,11 @@ public final class StrikeAction extends CombatAction {
 
     /** One that nothing gathers. */
     public static StrikeAction sudden(StrikeProfile profile) {
-        return new StrikeAction(profile, Signal.NONE, Hold.NONE, 1, 0);
+        return sudden(profile, Signal.NONE);
+    }
+
+    public static StrikeAction sudden(StrikeProfile profile, Signal signal) {
+        return new StrikeAction(profile, signal, Hold.NONE, 1, 0);
     }
 
     public StrikeProfile profile() {
@@ -83,9 +87,19 @@ public final class StrikeAction extends CombatAction {
         return profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
     }
 
+    /** Ticks it has waited so far, gathered. */
+    public int held() {
+        return held;
+    }
+
     /** Someone stopped it on their weapon. */
     public void meet(Entity guard) {
         met.add(guard);
+    }
+
+    /** Whether anyone was in its way, even if it did not go in. */
+    public boolean hasTouched() {
+        return !struck.isEmpty();
     }
 
     public boolean hasMet(Entity target) {
@@ -96,6 +110,9 @@ public final class StrikeAction extends CombatAction {
     public void begin(Fighter fighter) {
         flows = fighter.openings().take(Opening.FLOW);
         fighter.show(new CombatCue(fighter.style(), profile.movement(), CombatCue.STANCE, !released, signal), false);
+        if (profile.lift() >= 0) {
+            fighter.hover();
+        }
     }
 
     @Override
@@ -116,6 +133,9 @@ public final class StrikeAction extends CombatAction {
         }
         if (age == profile.from()) {
             fighter.stepAhead(profile.step());
+            if (profile.lift() < 0) {
+                fighter.plunge();
+            }
         }
         if (age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
             float into = age - profile.from();

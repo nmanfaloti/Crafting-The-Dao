@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -72,6 +73,9 @@ public final class Blows {
             AABB box = target.getBoundingBox();
             if (box.distanceToSqr(eyes) <= Mth.square(profile.reach()) && passes(body, target, target.position(), from, to, profile.wide()) && body.hasLineOfSight(target)) {
                 struck.add(target);
+                if (Clash.meets(fighter, blow, target)) {
+                    return;
+                }
                 land(fighter, blow, blow.profile().movement(), target);
             }
         }
@@ -86,7 +90,7 @@ public final class Blows {
             if (other != null && other.action() instanceof DodgeAction dodge && dodge.isFresh(other.late()) && mayHit(body, target)
                     && target.getBoundingBox().move(dodge.start().subtract(target.position())).distanceToSqr(eyes) <= Mth.square(profile.reach())
                     && passes(body, target, dodge.start(), from, to, profile.wide())) {
-                Evasion.avoided(other);
+                Evasion.avoided(other, body);
             }
         }
     }
@@ -118,16 +122,33 @@ public final class Blows {
             double along = way.dot(ahead);
             Fighter other = Fighter.of(target);
             return target != body && target.isAlive() && (target == aimed || mayHit(body, target)) && along > 0 && along - target.getBbWidth() / 2 <= room && way.subtract(ahead.scale(along)).length() <= target.getBbWidth() / 2 + wide
-                    && body.hasLineOfSight(target) && (other == null || !other.isUntouched() || avoids(other));
+                    && body.hasLineOfSight(target) && (other == null || !other.isUntouched() || avoids(other, body));
         });
         double first = all.stream().mapToDouble(body::distanceTo).min().orElse(0);
         return through ? all : all.stream().filter(target -> body.distanceTo(target) <= first + BEHIND).toList();
     }
 
     /** Someone out of reach for now: whether that is thanks to a dodge at the last moment. Never lets the blow go in. */
-    private static boolean avoids(Fighter other) {
-        Evasion.avoided(other);
+    private static boolean avoids(Fighter other, LivingEntity striker) {
+        Evasion.avoided(other, striker);
         return false;
+    }
+
+    /** The enemies of someone within this distance that no wall hides, the nearest first. */
+    public static List<LivingEntity> enemies(Fighter fighter, double around) {
+        LivingEntity body = fighter.body();
+        return body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(around),
+                other -> other != body && other.isAlive() && mayHit(body, other) && body.distanceTo(other) <= around && body.hasLineOfSight(other))
+                .stream().sorted(Comparator.comparingDouble(body::distanceToSqr)).toList();
+    }
+
+    /** Sends away the enemies of someone who stand around them. */
+    public static void repel(Fighter fighter, double around, double speed) {
+        LivingEntity body = fighter.body();
+        for (LivingEntity target : body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(around), other -> other != body && other.isAlive() && mayHit(body, other))) {
+            Vec3 way = target.position().subtract(body.position()).multiply(1, 0, 1).normalize();
+            Aftermath.fling(target, way.scale(speed).add(0, target.getDeltaMovement().y, 0));
+        }
     }
 
     /** The blade cuts someone it went through. */

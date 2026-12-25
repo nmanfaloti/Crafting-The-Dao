@@ -63,6 +63,9 @@ public final class TechniqueAction extends CombatAction {
         int from = profile.blow().from();
         int to = profile.blow().to();
         boolean decides = !fighter.body().level().isClientSide;
+        if (age == from) {
+            profile.boon().ifPresent(boon -> fighter.grant(boon.begin()));
+        }
         if (age == from && decides) {
             crossed = Blows.across(fighter, profile.distance(), profile.wide(), profile.through());
         }
@@ -86,13 +89,13 @@ public final class TechniqueAction extends CombatAction {
         }
         for (Tremor tremor : profile.tremors()) {
             if (age == tremor.at() && decides) {
-                Blows.shake(fighter, golden(profile.blow().withPosture(tremor.posture())), tremor, struck.isEmpty() ? shaken : struck.getLast());
+                Blows.shake(fighter, golden(profile.blow().with(tremor.posture(), tremor.force())), tremor, struck.isEmpty() ? shaken : struck.getLast());
             }
         }
     }
 
     private static StrikeAction golden(StrikeProfile blow) {
-        return new StrikeAction(blow, Signal.GOLD, StrikeAction.Hold.NONE, 1, 0);
+        return StrikeAction.sudden(blow, Signal.GOLD);
     }
 
     @Override

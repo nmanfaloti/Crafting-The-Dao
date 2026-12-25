@@ -21,7 +21,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combat_rig as rig  # noqa: E402
+import combat_air as air  # noqa: E402
 import combat_answers as answers  # noqa: E402
+import combat_enders as enders  # noqa: E402
+import combat_rouse as rouse  # noqa: E402
+import combat_secrets as secrets  # noqa: E402
 import combat_fist as fist  # noqa: E402
 import combat_spear as spear  # noqa: E402
 import combat_swallow as swallow  # noqa: E402
@@ -56,20 +60,20 @@ SWORD_STANCE = dict(
     foot_r=(3.4, -3.4, 0, -45), foot_l=(-2.4, 3.2, 0, 0))
 
 # where a movement may wait, as a number of moments: the blow gathered, before it falls
-HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS, **fist.HOLDS}
+HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS, **fist.HOLDS, **enders.HOLDS, **secrets.HOLDS}
 # blows that go straight in: no way to turn the edge to
-PIERCES = {*swallow.PIERCES, *spear.PIERCES, *fist.PIERCES, *answers.PIERCES}
+PIERCES = {*swallow.PIERCES, *spear.PIERCES, *fist.PIERCES, *answers.PIERCES, *enders.PIERCES, *air.PIERCES, *secrets.PIERCES}
 # when a foot falls so hard that the ground flies, in seconds
-STOMPS = {**spear.STOMPS, **fist.STOMPS, **answers.STOMPS}
+STOMPS = {**spear.STOMPS, **fist.STOMPS, **answers.STOMPS, **enders.STOMPS, **rouse.STOMPS, **secrets.STOMPS}
 # when the blow of a movement is, if it is not its first one
-CUTS = {**swallow.CUTS}
+CUTS = {**swallow.CUTS, **secrets.CUTS}
 # what a movement does around it, and its other blows: see Shock.java and Swing.java
-SHOCKS = {**swallow.SHOCKS, **spear.SHOCKS, **fist.SHOCKS}
-SWINGS = {**swallow.SWINGS, **spear.SWINGS, **fist.SWINGS}
+SHOCKS = {**swallow.SHOCKS, **spear.SHOCKS, **fist.SHOCKS, **enders.SHOCKS, **rouse.SHOCKS, **air.SHOCKS, **secrets.SHOCKS}
+SWINGS = {**swallow.SWINGS, **spear.SWINGS, **fist.SWINGS, **secrets.SWINGS}
 # the movements that are blows, by what is in their name
-BLOWS = ("strike", "heavy", "martial", "counter")
+BLOWS = ("strike", "heavy", "martial", "counter", "ender", "air", "secret", "finale")
 # the hands that strike with what they wear
-FISTS = {**fist.FISTS, **answers.FISTS}
+FISTS = {**fist.FISTS, **answers.FISTS, **enders.FISTS, **air.FISTS, **secrets.FISTS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
 GRIPS = {**swallow.GRIPS, **spear.GRIPS}
 
@@ -224,7 +228,8 @@ ANIMS = {
     ]),
 }
 ANIMS |= swallow.ANIMS | swallow.lent(ANIMS) | spear.ANIMS | spear.lent(ANIMS) | fist.ANIMS | fist.lent(ANIMS)
-ANIMS |= answers.ANIMS
+ANIMS |= answers.ANIMS | secrets.ANIMS | enders.told(SWORD_STANCE) | air.told(SWORD_STANCE) | rouse.told(SWORD_STANCE)
+ANIMS |= enders.lent(ANIMS) | air.lent(ANIMS) | rouse.lent(ANIMS)
 
 def style_of(name):
     return name.rsplit("/", 1)[0]

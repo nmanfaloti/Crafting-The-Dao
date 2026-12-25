@@ -18,9 +18,13 @@ import net.minecraft.util.ExtraCodecs;
  * @param step    how fast the striker goes ahead as they strike, in blocks per tick; back if negative
  * @param draw    the same while the blow gathers: a step back before a thrust
  * @param posture what it takes from the posture of who receives it
+ * @param push    how fast it sends away whoever does not guard, in blocks per tick
+ * @param lift    the same upwards; down if negative
+ * @param force   how many times the damage of the weapon it does
  */
-public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture) {
+public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture, float push, float lift, float force) {
     private static final float WIDE = 14;
+    private static final float FASTEST = 3;
     private static final Codec<Pair<Float, Float>> SWEEP = Codec.FLOAT.listOf(2, 2).xmap(ends -> Pair.of(ends.get(0), ends.get(1)),
             ends -> java.util.List.of(ends.getFirst(), ends.getSecond()));
 
@@ -35,7 +39,10 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("reach").forGetter(StrikeProfile::reach),
             Codec.FLOAT.optionalFieldOf("step", 0f).forGetter(StrikeProfile::step),
             Codec.FLOAT.optionalFieldOf("draw", 0f).forGetter(StrikeProfile::draw),
-            Codec.floatRange(0, 1000).fieldOf("posture").forGetter(StrikeProfile::posture)).apply(in, StrikeProfile::new));
+            Codec.floatRange(0, 1000).fieldOf("posture").forGetter(StrikeProfile::posture),
+            Codec.floatRange(0, FASTEST).optionalFieldOf("push", 0f).forGetter(StrikeProfile::push),
+            Codec.floatRange(-FASTEST, FASTEST).optionalFieldOf("lift", 0f).forGetter(StrikeProfile::lift),
+            ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("force", 1f).forGetter(StrikeProfile::force)).apply(in, StrikeProfile::new));
 
     /** Where the weapon is, in degrees to the right, this long after it started to cut. */
     public float sweepAt(float ticks) {
@@ -43,8 +50,8 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
         return sweep.getFirst() + (sweep.getSecond() - sweep.getFirst()) * part;
     }
 
-    /** The same, but for what it takes from a posture. */
-    public StrikeProfile withPosture(float other) {
-        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, other);
+    /** The same, but for what it takes from a posture and how much it hurts. */
+    public StrikeProfile with(float otherPosture, float otherForce) {
+        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, otherPosture, push, lift, otherForce);
     }
 }
