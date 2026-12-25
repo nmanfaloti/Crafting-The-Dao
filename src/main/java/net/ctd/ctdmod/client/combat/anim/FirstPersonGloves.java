@@ -20,7 +20,7 @@ final class FirstPersonGloves {
     /** Out of a fight: at the two corners of the screen. */
     private static final Hands RELAXED = new Hands(corner(1), corner(-1));
     private static final Hands READY = new Hands(raised(0.30f, -0.40f, -0.72f, 1), raised(-0.24f, -0.30f, -1.02f, -1));
-    /** The forearms upright at each side: the middle stays free to see the enemy. */
+    /** The forearms upright at each side, their backs to the enemy: the middle stays free to see them. */
     private static final Hands GUARD = new Hands(upright(1), upright(-1));
     /** An arm comes from its elbow, and this much of the way from under the screen. */
     private static final float UNSEEN = 0.45f;
@@ -45,7 +45,7 @@ final class FirstPersonGloves {
     }
 
     private static Grip upright(int side) {
-        return new Grip(new Vector3f(side * 0.24f, -0.12f, -0.80f), new Vector3f(-side, 0, 0.2f), new Vector3f(), new Vector3f(side * 0.34f, -0.72f, -0.66f), 0, 0);
+        return new Grip(new Vector3f(side * 0.24f, -0.12f, -0.80f), new Vector3f(side, 0, 0.5f), new Vector3f(), new Vector3f(side * 0.34f, -0.72f, -0.66f), 0, 0);
     }
 
     /** @param pose the movement under way, or nothing out of a fight, and {@code blow} how much of it is a blow */
