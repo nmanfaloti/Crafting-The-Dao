@@ -27,7 +27,6 @@ final class SwordCircle implements FormationCircle {
     private static final float BLADE_GAP = 0.6f;
 
     private static final float RING_WIDTH = 0.36f;
-    private static final float LIGHT_OFFSET = 0.6f;
     private static final int LIGHT_TURN = 500;
 
     // Rows of the picture of the lines
@@ -40,8 +39,8 @@ final class SwordCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, GOLD);
     }
 
     @Override
@@ -59,6 +58,6 @@ final class SwordCircle implements FormationCircle {
         float ring = CirclePainter.part(activation, 0.4f, 0.9f);
         painter.ring(LINES, SILVER, runes - RING_WIDTH, ring);
         painter.ring(LINES, GOLD, runes + RING_WIDTH, ring);
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 }

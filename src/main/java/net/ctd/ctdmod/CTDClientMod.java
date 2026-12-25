@@ -18,14 +18,19 @@ import net.ctd.ctdmod.client.flame.FlameKeys;
 import net.ctd.ctdmod.client.flame.FlameSeedRenderer;
 import net.ctd.ctdmod.client.flame.FlameSpiritRenderer;
 import net.ctd.ctdmod.client.flame.InnerWorld;
+import net.ctd.ctdmod.client.formation.DestinationScreen;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
+import net.ctd.ctdmod.client.render.formation.FormationBatches;
 import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
+import net.ctd.ctdmod.client.render.formation.HiddenPartsView;
+import net.ctd.ctdmod.client.render.formation.RuneSlotHighlight;
+import net.ctd.ctdmod.client.render.formation.phantom.PhantomPlacer;
 import net.ctd.ctdmod.client.render.formation.puppet.StonePuppetRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDEntities;
@@ -74,13 +79,18 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(CTDClientMod::registerMenuScreens);
         container.getEventBus().addListener(InsightOverlay::register);
+        container.getEventBus().addListener(PhantomPlacer::registerLayer);
+        container.getEventBus().addListener(RuneSlotHighlight::registerLayer);
         container.getEventBus().addListener(Meshes::register);
+        container.getEventBus().addListener(FormationBatches::register);
+        container.getEventBus().addListener(HiddenPartsView::onModelsBaked);
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         container.getEventBus().addListener(FlameSeedRenderer::register);
         container.getEventBus().addListener(FlameSeedRenderer::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener(HiddenPartsView::onHighlight);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(net.ctd.ctdmod.client.alchemy.VialScroll::onScroll);
@@ -105,6 +115,7 @@ public class CTDClientMod {
     private static void registerMenuScreens(RegisterMenuScreensEvent event) {
         event.register(CTDMenus.STORAGE.get(), StorageScreen::new);
         event.register(CTDMenus.FORMATION.get(), FormationScreen::new);
+        event.register(CTDMenus.DESTINATIONS.get(), DestinationScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

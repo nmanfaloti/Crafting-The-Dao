@@ -7,7 +7,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from circle_textures import FONT, INK, OUT, UNIT, Disc
+from circle_textures import FONT, INK, OUT, UNIT, Disc, lines
 
 VIOLET, SILVER, PALE = (164, 62, 255), (206, 208, 255), (236, 226, 255)
 DARK_WHIRL, BRIGHT_WHIRL = (18, 2, 38), (150, 60, 255)
@@ -135,4 +135,5 @@ if __name__ == '__main__':
     mansions()
     stars()
     whirl()
+    lines('teleportation_lines', ((VIOLET, 5, 1), (SILVER, 3, 1), (VIOLET, 3, .9), (PALE, 2, .5)), .3)
     stone()

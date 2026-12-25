@@ -60,5 +60,6 @@ public record ConcealmentEffect(Map<FormationLevel, Integer> heights, int return
     @Override
     public void addInsight(ActiveFormation formation, InsightTooltip tooltip) {
         tooltip.detail(Component.translatable(FormationInsight.KEY + "hidden_height", heightOf(formation)));
+        tooltip.detail(FormationEffect.line("concealment.return", FormationEffect.seconds(returnTicks)));
     }
 }

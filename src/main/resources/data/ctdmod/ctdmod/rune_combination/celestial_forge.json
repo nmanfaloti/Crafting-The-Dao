@@ -3,5 +3,12 @@
     "ctdmod:fire",
     "ctdmod:earth",
     "ctdmod:metal"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:repair_gear",
+      "points": 1,
+      "seconds": 10
+    }
   ]
 }

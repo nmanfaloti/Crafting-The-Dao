@@ -11,6 +11,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.ui.CTDContainerScreen;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiButton;
+import net.ctd.ctdmod.client.ui.widget.UiItem;
 import net.ctd.ctdmod.formation.storage.StorageAction;
 import net.ctd.ctdmod.formation.storage.StoredItem;
 import net.ctd.ctdmod.menu.StorageMenu;
@@ -20,6 +21,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Screen of a Storage formation: the items of its chests with a search and a sort, and a crafting table. */
@@ -45,7 +47,7 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
 
     // Main panel
     private static final int MAIN_WIDTH = 192;
-    private static final int HEIGHT = 227;
+    private static final int HEIGHT = 235;
     private static final int MARGIN = 8;
     private static final int HEADER_Y = 4;
     private static final int HEADER_HEIGHT = 13;
@@ -55,7 +57,8 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
     private static final int SORT_X = 135;
     private static final int SORT_WIDTH = 49;
     private static final int GRID_Y = 22;
-    private static final int COUNTS_Y = 134;
+    private static final int EXPORT_ICON_X = 173;
+    private static final int EXPORT_ICON_Y = 134;
 
     // Crafting panel
     private static final int CRAFT_X = 196;
@@ -66,7 +69,9 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
     private static final int RESULT_SIZE = 24;
     private static final int CLEAR_Y = 115;
     private static final int CLEAR_WIDTH = 54;
-    private static final int TURN_OFF_HEIGHT = 16;
+    private static final int COUNTS_Y = 135;
+    private static final int COUNTS_HEIGHT = 30;
+    private static final int BUTTON_HEIGHT = 16;
     private static final int BUTTON_GAP = 3;
 
     private Sort sort = Sort.QUANTITY;
@@ -113,13 +118,19 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
         addInPanel(new UiButton(CLEAR_WIDTH, HEADER_HEIGHT, text("clear"),
                 () -> pressMenuButton(StorageMenu.BUTTON_CLEAR_TABLE)),
                 CRAFT_X + (CRAFT_WIDTH - CLEAR_WIDTH) / 2, CLEAR_Y).tooltip(text("clear.tip"));
-        addInPanel(new UiButton(CRAFT_WIDTH, TURN_OFF_HEIGHT, text("formation"),
-                () -> pressMenuButton(StorageMenu.BUTTON_FORMATION)), CRAFT_X,
-                HEIGHT - TURN_OFF_HEIGHT * 2 - BUTTON_GAP).tooltip(text("formation.tip"));
-        UiButton turnOff = addInPanel(new UiButton(CRAFT_WIDTH, TURN_OFF_HEIGHT, text("turn_off"),
-                () -> pressMenuButton(StorageMenu.BUTTON_TURN_OFF)), CRAFT_X, HEIGHT - TURN_OFF_HEIGHT);
+        addInPanel(UiItem.of(new ItemStack(Items.HOPPER)), EXPORT_ICON_X, EXPORT_ICON_Y)
+                .tooltip(() -> List.of(text("exports"), text(menu.canExport() ? "exports.tip" : "exports.denied")));
+        addSideButton("sort_chests", StorageMenu.BUTTON_SORT, 2).tooltip(text("sort_chests.tip"));
+        addSideButton("formation", StorageMenu.BUTTON_FORMATION, 1).tooltip(text("formation.tip"));
+        UiButton turnOff = addSideButton("turn_off", StorageMenu.BUTTON_TURN_OFF, 0);
         turnOff.color(UiTheme.DANGER_TEXT).enabledWhen(menu::canTurnOff);
         turnOff.tooltip(() -> menu.canTurnOff() ? List.of() : List.of(text("turn_off.denied")));
+    }
+
+    /** @param row counted from the bottom */
+    private UiButton addSideButton(String key, int menuButton, int row) {
+        return addInPanel(new UiButton(CRAFT_WIDTH, BUTTON_HEIGHT, text(key), () -> pressMenuButton(menuButton)),
+                CRAFT_X, HEIGHT - BUTTON_HEIGHT - row * (BUTTON_HEIGHT + BUTTON_GAP));
     }
 
     private void pressMenuButton(int button) {
@@ -179,6 +190,7 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
         UiTheme.drawFrame(graphics, leftPos + SEARCH_X, topPos + HEADER_Y, SEARCH_WIDTH, HEADER_HEIGHT,
                 UiTheme.BORDER_FAINT, UiTheme.SLOT_BACKGROUND);
         UiTheme.drawPanel(graphics, leftPos + CRAFT_X, topPos, CRAFT_WIDTH, CRAFT_HEIGHT);
+        UiTheme.drawPanel(graphics, leftPos + CRAFT_X, topPos + COUNTS_Y, CRAFT_WIDTH, COUNTS_HEIGHT);
         int middle = leftPos + CRAFT_X + CRAFT_WIDTH / 2;
         drawArrow(graphics, middle, topPos + ARROW_Y);
         UiTheme.drawFrame(graphics, middle - RESULT_SIZE / 2, topPos + RESULT_Y, RESULT_SIZE, RESULT_SIZE,
@@ -200,11 +212,14 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
         graphics.drawString(font, crafting, CRAFT_X + (CRAFT_WIDTH - font.width(crafting)) / 2, titleLabelY,
                 UiTheme.TEXT_TITLE, false);
         if (menu.chestCount() >= 0) {
-            Component free = text("free", menu.freeSlots());
-            graphics.drawString(font, text("chests", menu.chestCount()), MARGIN, COUNTS_Y, UiTheme.TEXT_HINT, false);
-            graphics.drawString(font, free, MAIN_WIDTH - MARGIN - font.width(free), COUNTS_Y, UiTheme.TEXT_HINT,
-                    false);
+            int middle = CRAFT_X + CRAFT_WIDTH / 2;
+            drawCentered(graphics, text("chests", menu.chestCount()), middle, COUNTS_Y + 6);
+            drawCentered(graphics, text("free", menu.freeSlots()), middle, COUNTS_Y + 7 + UiTheme.LINE_HEIGHT);
         }
+    }
+
+    private void drawCentered(GuiGraphics graphics, Component line, int middle, int y) {
+        graphics.drawString(font, line, middle - font.width(line) / 2, y, UiTheme.TEXT_HINT, false);
     }
 
     // INPUT

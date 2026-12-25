@@ -120,6 +120,10 @@ public class CTDMod {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.ALCHEMY_CAULDRON.get(),
                 (cauldron, side) -> cauldron.getInventory().automation());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.FORMATION_CORE.get(),
+                (core, side) -> core.runner().items(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.FORMATION_CENTER_RUNE.get(),
+                (center, side) -> center.runner().items(side));
     }
 
     /**

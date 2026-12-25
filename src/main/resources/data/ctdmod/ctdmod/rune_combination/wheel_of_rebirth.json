@@ -2,5 +2,12 @@
   "runes": [
     "ctdmod:soul",
     "ctdmod:time"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:save_from_death",
+      "health": 0.3,
+      "minutes": 20
+    }
   ]
 }

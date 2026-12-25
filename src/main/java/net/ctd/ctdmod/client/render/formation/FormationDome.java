@@ -92,7 +92,7 @@ final class FormationDome {
     FormationDome(CirclePainter painter, FormationAnimation animation, Vector3f camera, int runeColor) {
         this.painter = painter;
         this.camera = camera;
-        DomeShape shape = DomeShape.of(animation.radius());
+        DomeShape shape = DomeShape.of(animation.zone());
         this.base = shape.reach();
         this.height = shape.height();
         this.step = camera.length() > FAR * base ? 2 : 1;

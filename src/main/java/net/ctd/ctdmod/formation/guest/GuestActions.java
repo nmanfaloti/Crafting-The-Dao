@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Lets a player choose their guests. Each action returns what to tell them. */
@@ -24,7 +25,7 @@ public final class GuestActions {
             return message("yourself");
         }
         GuestLists lists = GuestLists.of(owner.server);
-        Map<UUID, String> guests = lists.guestsOf(owner.getUUID());
+        Map<UUID, Guest> guests = lists.guestsOf(owner.getUUID());
         String guestName = guest.getGameProfile().getName();
         if (guests.containsKey(guest.getUUID())) {
             return message("already", guestName);
@@ -40,16 +41,32 @@ public final class GuestActions {
     /** Takes back the invitation of a player, even offline. */
     public static Component remove(ServerPlayer owner, UUID guest) {
         GuestLists lists = GuestLists.of(owner.server);
-        String name = lists.guestsOf(owner.getUUID()).get(guest);
-        if (name == null) {
+        Guest removed = lists.guestsOf(owner.getUUID()).get(guest);
+        if (removed == null) {
             return message("unknown");
         }
         lists.remove(owner.getUUID(), guest);
-        ServerPlayer online = owner.server.getPlayerList().getPlayer(guest);
+        refresh(owner.server, guest);
+        return message("removed", removed.name());
+    }
+
+    /** Gives a right to a guest, even offline, or takes it back. */
+    public static Component toggle(ServerPlayer owner, UUID guest, GuestRight right) {
+        GuestLists lists = GuestLists.of(owner.server);
+        Guest changed = lists.guestsOf(owner.getUUID()).get(guest);
+        if (changed == null) {
+            return message("unknown");
+        }
+        lists.toggle(owner.getUUID(), guest, right);
+        refresh(owner.server, guest);
+        return Component.empty();
+    }
+
+    private static void refresh(MinecraftServer server, UUID guest) {
+        ServerPlayer online = server.getPlayerList().getPlayer(guest);
         if (online != null) {
             InvitationHandler.refresh(online);
         }
-        return message("removed", name);
     }
 
     private static Component message(String key, Object... args) {

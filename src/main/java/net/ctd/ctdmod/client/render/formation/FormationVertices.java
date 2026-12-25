@@ -17,17 +17,22 @@ public final class FormationVertices {
     /** Size of a pixel of a block model, in blocks. */
     static final float PIXEL = 1 / 16f;
     private static final int DISC_SLICES = 32;
+    /** The way to the edge of a disc at each slice, from its middle. */
+    private static final float[] DISC_X = new float[DISC_SLICES + 1];
+    private static final float[] DISC_Z = new float[DISC_SLICES + 1];
+
+    static {
+        for (int i = 0; i <= DISC_SLICES; i++) {
+            DISC_X[i] = discX((float) i / DISC_SLICES);
+            DISC_Z[i] = discZ((float) i / DISC_SLICES);
+        }
+    }
 
     private FormationVertices() {}
 
     /** Both sides of a texture, without its transparent pixels. */
     static RenderType renderType(String texture) {
         return RenderType.entityCutoutNoCull(texture(texture));
-    }
-
-    /** The same, for what is see-through. */
-    static RenderType translucentType(String texture) {
-        return RenderType.entityTranslucent(texture(texture));
     }
 
     /** Full path of a texture of the mod. */
@@ -56,7 +61,7 @@ public final class FormationVertices {
      *
      * @param color what multiplies the texture, with its alpha
      */
-    static void addColored(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
+    public static void addColored(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             int color, int light) {
         Vector3f place = pose.pose().transformPosition(x, y, z, new Vector3f());
         Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
@@ -76,20 +81,26 @@ public final class FormationVertices {
             if (from >= shown) {
                 return;
             }
-            float to = Math.min(shown, (float) (i + 1) / DISC_SLICES);
-            addDiscPoint(buffer, pose, 0, 0, alpha, light);
-            addDiscPoint(buffer, pose, 0, 0, alpha, light);
-            addDiscPoint(buffer, pose, radius, from, alpha, light);
-            addDiscPoint(buffer, pose, radius, to, alpha, light);
+            boolean whole = shown >= (float) (i + 1) / DISC_SLICES;
+            addDiscPoint(buffer, pose, radius, 0, 0, alpha, light);
+            addDiscPoint(buffer, pose, radius, 0, 0, alpha, light);
+            addDiscPoint(buffer, pose, radius, DISC_X[i], DISC_Z[i], alpha, light);
+            addDiscPoint(buffer, pose, radius, whole ? DISC_X[i + 1] : discX(shown),
+                    whole ? DISC_Z[i + 1] : discZ(shown), alpha, light);
         }
     }
 
-    private static void addDiscPoint(VertexConsumer buffer, PoseStack.Pose pose, float radius, float turn,
+    private static float discX(float turn) {
+        return Mth.sin(turn * Mth.TWO_PI);
+    }
+
+    private static float discZ(float turn) {
+        return -Mth.cos(turn * Mth.TWO_PI);
+    }
+
+    /** @param x the way from the middle, where 1 is the edge. The same for {@code z} */
+    private static void addDiscPoint(VertexConsumer buffer, PoseStack.Pose pose, float radius, float x, float z,
             float alpha, int light) {
-        float x = Mth.sin(turn * Mth.TWO_PI);
-        float z = -Mth.cos(turn * Mth.TWO_PI);
-        boolean middle = radius == 0;
-        add(buffer, pose, x * radius, 0, z * radius, middle ? 0.5f : 0.5f + x / 2, middle ? 0.5f : 0.5f + z / 2, 1,
-                alpha, light);
+        add(buffer, pose, x * radius, 0, z * radius, 0.5f + x / 2, 0.5f + z / 2, 1, alpha, light);
     }
 }

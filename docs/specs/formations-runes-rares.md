@@ -60,6 +60,7 @@ Elles prennent les mêmes 4 emplacements que les éléments. Le nombre total ne 
 | Âme, Temps | Roue des Réincarnations |
 | Temps, Foudre | Éclair Figé |
 
+- Le pouvoir de chaque combinaison est dans les [douze améliorations](formations-douze-ameliorations.md), §5.
 - Les éléments ne cachent pas le nom d'une paire, et une rune rare ne cache plus celui d'un trio parfait.
 
 ### Mots utilisés dans les effets
@@ -248,7 +249,6 @@ Les limites déjà en place restent les mêmes et comptent aussi les runes rares
 
 ## 10. Hors périmètre
 
-- Les runes sur le Stockage et la Téléportation.
 - Tracer une rune rare avec son Qi.
 - Des recettes ou objets nouveaux : les ingrédients viennent du jeu de base.
 

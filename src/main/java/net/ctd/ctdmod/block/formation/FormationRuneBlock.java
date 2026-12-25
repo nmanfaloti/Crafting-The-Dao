@@ -38,17 +38,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class FormationRuneBlock extends CTDBaseBlock implements EntityBlock {
     /** Whether the rune belongs to a running formation. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** Whether it gives no light while lit, as it would show where it is. */
+    public static final BooleanProperty DIM = BooleanProperty.create("dim");
 
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
 
     public FormationRuneBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(DIM, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT);
+        builder.add(LIT, DIM);
     }
 
     @Override

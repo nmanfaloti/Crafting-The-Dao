@@ -58,7 +58,8 @@ public final class FormationStrike {
     public static void hit(ActiveFormation formation, LivingEntity target, DamageSource source, float normalDamage) {
         float wet = 1 + HurtWetEffect.bonusOn(formation, target);
         float before = target.getHealth() + target.getAbsorptionAmount();
-        piercing = formation.runes().change(RuneValues.STRIKE_PIERCING, 0, formation.efficiency());
+        float efficiency = formation.efficiency();
+        piercing = formation.runes().change(RuneValues.STRIKE_PIERCING, 0, efficiency);
         boolean isHurt = target.hurt(source, damageOf(formation, normalDamage) * wet);
         piercing = 0;
         if (!isHurt) {
@@ -66,7 +67,7 @@ public final class FormationStrike {
         }
         float dealt = Math.max(0, before - target.getHealth() - target.getAbsorptionAmount());
         formation.runes().effects(StrikeEffect.class).forEach(applied -> applied.effect()
-                .onStrike(formation, target, dealt, applied.strength() * formation.efficiency()));
+                .onStrike(formation, target, dealt, applied.strength() * efficiency));
         formation.onUsed();
     }
 

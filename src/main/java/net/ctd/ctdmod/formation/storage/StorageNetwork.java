@@ -1,31 +1,36 @@
 package net.ctd.ctdmod.formation.storage;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationShape;
+import net.ctd.ctdmod.formation.ZoneBlocks;
+import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.mixin.BaseContainerAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -40,13 +45,47 @@ public final class StorageNetwork {
     private StorageNetwork() {
     }
 
+    /** Where the chests of a formation are linked: its zone, and higher with some runes. Works on both sides. */
+    public static FormationShape zoneOf(ActiveFormation formation) {
+        return formation.shape().higher(formation.runes().addWhole(RuneValues.CHEST_HEIGHT, 1));
+    }
+
+    /** Whether some chests of a formation are what a menu shows. */
+    static boolean isShownBy(AbstractContainerMenu menu, ActiveFormation formation) {
+        Set<Container> open = containersOf(menu);
+        return containersIn((ServerLevel) formation.level(), zoneOf(formation)).stream()
+                .anyMatch(chest -> isAmong(open, chest));
+    }
+
+    private static Set<Container> containersOf(AbstractContainerMenu menu) {
+        return menu.slots.stream().map(slot -> slot.container).collect(Collectors.toSet());
+    }
+
+    /** Whether it is one of some containers, or a half of one. */
+    private static boolean isAmong(Set<Container> containers, BlockEntity chest) {
+        return containers.stream().anyMatch(container -> container == chest
+                || container instanceof CompoundContainer pair && chest instanceof Container half
+                        && pair.contains(half));
+    }
+
     /** The chests of the zone, nearest to the centre first. Only valid until a block changes. */
     public static List<IItemHandler> find(ServerLevel level, FormationShape shape) {
+        return find(level, shape, chest -> true);
+    }
+
+    /** The same, without the chests that a player has open. */
+    public static List<IItemHandler> findClosed(ServerLevel level, FormationShape shape) {
+        Set<Container> open = level.players().stream()
+                .flatMap(player -> containersOf(player.containerMenu).stream()).collect(Collectors.toSet());
+        return find(level, shape, chest -> !isAmong(open, chest));
+    }
+
+    private static List<IItemHandler> find(ServerLevel level, FormationShape shape, Predicate<BlockEntity> filter) {
         Set<BlockPos> linked = new HashSet<>();
         List<IItemHandler> chests = new ArrayList<>();
         for (BlockEntity chest : containersIn(level, shape)) {
             Optional<BlockPos> otherHalf = otherHalf(level, chest);
-            if (linked.contains(chest.getBlockPos()) || !isUsable(level, chest, otherHalf)) {
+            if (linked.contains(chest.getBlockPos()) || !isUsable(level, chest, otherHalf) || !filter.test(chest)) {
                 continue;
             }
             IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, chest.getBlockPos(),
@@ -61,25 +100,7 @@ public final class StorageNetwork {
     }
 
     private static List<BlockEntity> containersIn(ServerLevel level, FormationShape shape) {
-        BlockPos core = shape.core();
-        int radius = shape.blockReach();
-        List<BlockEntity> found = new ArrayList<>();
-        for (int x = SectionPos.blockToSectionCoord(core.getX() - radius);
-                x <= SectionPos.blockToSectionCoord(core.getX() + radius); x++) {
-            for (int z = SectionPos.blockToSectionCoord(core.getZ() - radius);
-                    z <= SectionPos.blockToSectionCoord(core.getZ() + radius); z++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk != null) {
-                    chunk.getBlockEntities().values().stream()
-                            .filter(entity -> entity.getBlockState().is(CONTAINERS)
-                                    && shape.contains(entity.getBlockPos().getCenter()))
-                            .forEach(found::add);
-                }
-            }
-        }
-        found.sort(Comparator.<BlockEntity>comparingDouble(entity -> entity.getBlockPos().distSqr(core))
-                .thenComparing(BlockEntity::getBlockPos));
-        return found;
+        return ZoneBlocks.find(level, shape, entity -> entity.getBlockState().is(CONTAINERS));
     }
 
     /** Whether the whole chest is loaded and can be opened. */

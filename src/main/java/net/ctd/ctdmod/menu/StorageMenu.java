@@ -8,18 +8,25 @@ import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationCenter;
+import net.ctd.ctdmod.formation.FormationFriends;
+import net.ctd.ctdmod.formation.guest.GuestRight;
+import net.ctd.ctdmod.formation.rune.effect.LogTakingsEffect;
 import net.ctd.ctdmod.formation.storage.StorageAction;
 import net.ctd.ctdmod.formation.storage.StorageContents;
+import net.ctd.ctdmod.formation.storage.StorageExports;
 import net.ctd.ctdmod.formation.storage.StorageNetwork;
+import net.ctd.ctdmod.formation.storage.StorageSorter;
 import net.ctd.ctdmod.formation.storage.StoredItem;
 import net.ctd.ctdmod.network.StorageContentsPayload;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +47,7 @@ public class StorageMenu extends CTDMenu {
     public static final int BUTTON_CLEAR_TABLE = 0;
     public static final int BUTTON_TURN_OFF = 1;
     public static final int BUTTON_FORMATION = 2;
+    public static final int BUTTON_SORT = 3;
 
     private static final int RESULT_SLOT = 0;
     private static final int RESULT_X = 228;
@@ -47,7 +55,8 @@ public class StorageMenu extends CTDMenu {
     private static final int TABLE_X = 210;
     private static final int TABLE_Y = 21;
     private static final int INVENTORY_X = 9;
-    private static final int INVENTORY_Y = 146;
+    private static final int INVENTORY_Y = 154;
+    private static final int EXPORTS_Y = 134;
 
     /** Ticks between two looks at what others change in the chests. */
     private static final int REFRESH_INTERVAL = 20;
@@ -57,6 +66,10 @@ public class StorageMenu extends CTDMenu {
     @Nullable
     private final ActiveFormation formation;
     private final boolean canTurnOff;
+    private final boolean isOwner;
+    /** Shows the models of the {@link StorageExports}. */
+    private final SimpleContainer exports = new SimpleContainer(StorageExports.SIZE);
+    private final int firstExport;
     private final StorageCrafting crafting = new StorageCrafting(this);
 
     // What the client knows of the chests
@@ -72,23 +85,29 @@ public class StorageMenu extends CTDMenu {
 
     /** On the client. */
     public StorageMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory, null, buf.readBoolean());
+        this(containerId, inventory, null, buf.readBoolean(), buf.readBoolean());
     }
 
     private StorageMenu(int containerId, Inventory inventory, @Nullable ActiveFormation formation,
-            boolean canTurnOff) {
+            boolean canTurnOff, boolean isOwner) {
         super(CTDMenus.STORAGE.get(), containerId, accessTo(formation, inventory.player.level()),
                 formation == null ? null
                         : inventory.player.level().getBlockState(formation.shape().core()).getBlock());
         this.player = inventory.player;
         this.formation = formation;
         this.canTurnOff = canTurnOff;
+        this.isOwner = isOwner;
         addBlockSlot(crafting.resultSlot(player, RESULT_X, RESULT_Y));
         for (int i = 0; i < StorageCrafting.SIZE; i++) {
             addBlockSlot(crafting.tableSlot(i, TABLE_X + i % StorageCrafting.WIDTH * SLOT_SIZE,
                     TABLE_Y + i / StorageCrafting.WIDTH * SLOT_SIZE));
         }
         addPlayerInventory(inventory, INVENTORY_X, INVENTORY_Y);
+        firstExport = slots.size();
+        for (int i = 0; i < StorageExports.SIZE; i++) {
+            addSlot(new ModelSlot(exports, i, INVENTORY_X + i * SLOT_SIZE, EXPORTS_Y));
+        }
+        showExports();
     }
 
     private static ContainerLevelAccess accessTo(@Nullable ActiveFormation formation, Level level) {
@@ -98,10 +117,11 @@ public class StorageMenu extends CTDMenu {
 
     /** Opens the menu of a running formation. */
     public static void open(ActiveFormation formation, ServerPlayer player) {
-        boolean canTurnOff = formation.canBeUsedBy(player);
+        boolean canTurnOff = FormationFriends.hasRight(formation, player, GuestRight.COMMAND);
+        boolean isOwner = formation.canBeUsedBy(player);
         player.openMenu(new SimpleMenuProvider(
-                (id, inventory, user) -> new StorageMenu(id, inventory, formation, canTurnOff),
-                formation.displayName()), buf -> buf.writeBoolean(canTurnOff));
+                (id, inventory, user) -> new StorageMenu(id, inventory, formation, canTurnOff, isOwner),
+                formation.displayName()), buf -> buf.writeBoolean(canTurnOff).writeBoolean(isOwner));
     }
 
     // CONTENTS
@@ -109,14 +129,19 @@ public class StorageMenu extends CTDMenu {
     /** The chests as they are now, or {@code null} on the client and once the formation is off. */
     @Nullable
     StorageContents contents() {
-        return formation != null && formation.isActive() && player.level() instanceof ServerLevel level
-                ? new StorageContents(StorageNetwork.find(level, formation.shape())) : null;
+        return formation != null && formation.isActive() && player.level() instanceof ServerLevel
+                ? StorageContents.of(formation) : null;
     }
 
     /** To call when the player used the chests: the owner learns from it, and the list is sent again. */
     void onUsed() {
         formation.onUsed();
         nextRefresh = 0;
+    }
+
+    /** To call when the player got something out of the chests. */
+    void onTaken(ItemStack stack) {
+        LogTakingsEffect.write(formation, player, stack);
     }
 
     /** Also sends the contents of the chests, at most once per tick: the game calls this for each stack it moves. */
@@ -127,6 +152,7 @@ public class StorageMenu extends CTDMenu {
         if (player instanceof ServerPlayer serverPlayer && time >= nextRefresh && time != lastRefresh) {
             lastRefresh = time;
             nextRefresh = time + REFRESH_INTERVAL;
+            showExports();
             sendContents(serverPlayer);
         }
     }
@@ -152,7 +178,8 @@ public class StorageMenu extends CTDMenu {
         int free = contents.freeSlots();
         if (!changes.isEmpty() || contents.chestCount() != chestCount || free != freeSlots) {
             update(changes, contents.chestCount(), free);
-            PacketDistributor.sendToPlayer(receiver, new StorageContentsPayload(containerId, changes, chestCount, free));
+            PacketDistributor.sendToPlayer(receiver,
+                    new StorageContentsPayload(containerId, changes, chestCount, free));
         }
     }
 
@@ -193,6 +220,53 @@ public class StorageMenu extends CTDMenu {
         return canTurnOff;
     }
 
+    // EXPORTS
+
+    /** A slot that shows an item without holding it: {@link #clicked} does the rest. */
+    private static final class ModelSlot extends Slot {
+        ModelSlot(Container models, int slot, int x, int y) {
+            super(models, slot, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+    }
+
+    /** Whether the player may choose what goes out. */
+    public boolean canExport() {
+        return isOwner;
+    }
+
+    /** Another player may have changed them. */
+    private void showExports() {
+        if (formation != null && formation.isActive()) {
+            List<ItemStack> models = StorageExports.of(formation);
+            for (int i = 0; i < models.size(); i++) {
+                exports.setItem(i, models.get(i));
+            }
+        }
+    }
+
+    /** A click on an export copies the item in hand there, or empties it. */
+    @Override
+    public void clicked(int slot, int button, ClickType type, Player user) {
+        if (slot < firstExport) {
+            super.clicked(slot, button, type, user);
+        } else if (type == ClickType.PICKUP && isOwner) {
+            exports.setItem(slot - firstExport, getCarried().copyWithCount(1));
+            if (formation != null && formation.isActive() && stillValid(user)) {
+                StorageExports.set(formation, slot - firstExport, getCarried());
+            }
+        }
+    }
+
     // ACTIONS (server)
 
     /** Does what the client asks. The item only tells which one to take: it is never given itself. */
@@ -219,6 +293,7 @@ public class StorageMenu extends CTDMenu {
         }
         int stack = Math.min(contents.count(item), item.getMaxStackSize());
         setCarried(contents.take(item, half ? (stack + 1) / 2 : stack));
+        onTaken(getCarried());
         return !getCarried().isEmpty();
     }
 
@@ -228,6 +303,7 @@ public class StorageMenu extends CTDMenu {
         }
         ItemStack stack = item.copyWithCount(item.getMaxStackSize());
         ItemStack taken = contents.take(item, stack.getCount() - giveTo(player, stack, true).getCount());
+        onTaken(taken);
         giveTo(player, taken, false);
         return !taken.isEmpty();
     }
@@ -255,6 +331,7 @@ public class StorageMenu extends CTDMenu {
         }
         switch (button) {
             case BUTTON_CLEAR_TABLE -> storeSlots(1, 1 + StorageCrafting.SIZE);
+            case BUTTON_SORT -> sort();
             case BUTTON_TURN_OFF -> formation.toggle(serverPlayer);
             case BUTTON_FORMATION -> FormationCenter.runnerAt(player.level(), formation.shape().core())
                     .ifPresent(runner -> FormationMenu.open(runner, serverPlayer));
@@ -263,6 +340,13 @@ public class StorageMenu extends CTDMenu {
             }
         }
         return true;
+    }
+
+    private void sort() {
+        if (formation.isActive() && StorageSorter.sort(
+                StorageNetwork.findClosed((ServerLevel) player.level(), StorageNetwork.zoneOf(formation)))) {
+            onUsed();
+        }
     }
 
     /** Shift-click: crafts a stack, or sends the items of the slot to the chests. */
@@ -310,7 +394,8 @@ public class StorageMenu extends CTDMenu {
 
     @Override
     public boolean stillValid(Player user) {
-        return super.stillValid(user) && (formation == null || formation.isActive());
+        return super.stillValid(user) && (formation == null || formation.isActive()
+                && FormationFriends.hasRight(formation, user, GuestRight.STORAGE));
     }
 
     @Override

@@ -14,18 +14,23 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class FormationMask {
     private static final String MESSAGE = "message.ctdmod.formation.mask.";
+    private static final DisplayChoice HIDDEN = new DisplayChoice(true, 0);
 
     private FormationMask() {
     }
 
     /** Whether a player masked a formation. It no longer counts once they are a stranger. Works on both sides. */
     public static boolean isMasked(ActiveFormation formation, Player player) {
-        return choiceOf(formation, player).masked() && FormationFriends.isFriend(formation, player);
+        return choiceOf(formation, player).masked()
+                && (formation.look().hidesCircle() || FormationFriends.isFriend(formation, player));
     }
 
     private static DisplayChoice choiceOf(ActiveFormation formation, Player player) {
         DisplayChoice forAll = forAll(player);
         DisplayChoice forThis = formation.displayChoiceOf(player);
+        if (formation.look().hidesCircle() && forThis.equals(DisplayChoice.NONE)) {
+            return HIDDEN; // Until they ask to see this one
+        }
         return forThis.time() >= forAll.time() ? forThis : forAll;
     }
 

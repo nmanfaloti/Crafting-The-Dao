@@ -2,8 +2,10 @@ package net.ctd.ctdmod.formation.trap;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -30,9 +32,15 @@ record Prisoner(UUID id, boolean player, boolean away, long time) {
                     Codec.LONG.fieldOf("time").forGetter(Prisoner::time)
             ).apply(instance, Prisoner::new)).listOf();
 
+    /** What was read, for as long as the data it comes from is there. It is never changed, only replaced. */
+    private static final Map<CompoundTag, List<Prisoner>> KNOWN = new MapMaker().weakKeys().makeMap();
+
     /** The prisoners of a formation. Also known on the client. */
     static List<Prisoner> listOf(ActiveFormation formation) {
-        CompoundTag data = formation.effectData();
+        return KNOWN.computeIfAbsent(formation.effectData(), Prisoner::read);
+    }
+
+    private static List<Prisoner> read(CompoundTag data) {
         return data.contains(TAG) ? LIST_CODEC.parse(NbtOps.INSTANCE, data.get(TAG)).result().orElse(List.of())
                 : List.of();
     }

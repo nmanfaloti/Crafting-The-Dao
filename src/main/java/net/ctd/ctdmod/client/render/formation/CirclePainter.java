@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.render.formation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.ctd.ctdmod.formation.ZoneForm;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,7 +17,8 @@ import net.minecraft.util.Mth;
  *
  * @param ready from 0 to 1, whether the effect of the formation has all it needs
  */
-record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, float partialTick, float ready) {
+record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, float partialTick, float ready,
+        float limit) {
     /** Height of the light rising around a circle. */
     static final float LIGHT_HEIGHT = 1.1f;
     /** Rows of a picture of lines. */
@@ -24,8 +26,34 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
 
     /** Width of the picture of a line, with its halo. */
     private static final float LINE_WIDTH = 0.7f;
+    /** The same for the edge of the zone, which is thinner than the circle. */
+    static final float LIMIT_WIDTH = 0.35f;
     private static final int LIGHT_SEGMENTS = 64;
     private static final int RING_SEGMENTS = 96;
+    /** The way from the centre to the ends of the segments of a ring, and to their middles. */
+    private static final float[] RING_X = new float[RING_SEGMENTS + 1];
+    private static final float[] RING_Z = new float[RING_SEGMENTS + 1];
+    private static final float[] RING_MIDDLE_X = new float[RING_SEGMENTS];
+    private static final float[] RING_MIDDLE_Z = new float[RING_SEGMENTS];
+
+    static {
+        for (int i = 0; i <= RING_SEGMENTS; i++) {
+            RING_X[i] = x(1, (float) i / RING_SEGMENTS);
+            RING_Z[i] = z(1, (float) i / RING_SEGMENTS);
+        }
+        for (int i = 0; i < RING_SEGMENTS; i++) {
+            RING_MIDDLE_X[i] = x(1, (i + 0.5f) / RING_SEGMENTS);
+            RING_MIDDLE_Z[i] = z(1, (i + 0.5f) / RING_SEGMENTS);
+        }
+    }
+
+    /**
+     * A kind of line.
+     *
+     * @param lines a picture with {@link #LINE_ROWS} of them
+     */
+    record Line(RenderType lines, int row) {
+    }
 
     /** One end of a line, which stops at some distance from it. */
     record End(float distance, float turn, float gap) {
@@ -63,16 +91,47 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
      * @param row   the kind of line
      */
     void line(RenderType lines, int row, End from, End to, float progress) {
-        // Half a pixel inside its row, to not catch the colour of the next one
-        strip(lines, from, to, progress, LINE_WIDTH, 0, 1, (row + 1 / 128f) / LINE_ROWS,
-                (row + 127 / 128f) / LINE_ROWS);
+        line(lines, row, from, to, progress, LINE_WIDTH);
+    }
+
+    private void line(RenderType lines, int row, End from, End to, float progress, float width) {
+        strip(lines, from, to, progress, width, 0, 1, lineTop(row), lineBottom(row));
+    }
+
+    // Half a pixel inside its row, to not catch the colour of the next one
+
+    private static float lineTop(int row) {
+        return (row + 1 / 128f) / LINE_ROWS;
+    }
+
+    private static float lineBottom(int row) {
+        return (row + 127 / 128f) / LINE_ROWS;
     }
 
     /** Draws a round line around the centre, growing clockwise from the east. */
     void ring(RenderType lines, int row, float distance, float progress) {
+        ring(lines, row, distance, progress, LINE_WIDTH);
+    }
+
+    private void ring(RenderType lines, int row, float distance, float progress, float width) {
+        if (progress <= 0 || distance <= 0) {
+            return;
+        }
+        VertexConsumer buffer = buffers.getBuffer(lines);
+        float v0 = lineTop(row);
+        float v1 = lineBottom(row);
         for (int i = 0; i < RING_SEGMENTS && i < progress * RING_SEGMENTS; i++) {
-            line(lines, row, new End(distance, (float) i / RING_SEGMENTS, 0),
-                    new End(distance, (float) (i + 1) / RING_SEGMENTS, 0), Math.min(1, progress * RING_SEGMENTS - i));
+            float grown = Math.min(1, progress * RING_SEGMENTS - i);
+            float startX = distance * RING_X[i];
+            float startZ = distance * RING_Z[i];
+            float endX = Mth.lerp(grown, startX, distance * RING_X[i + 1]);
+            float endZ = Mth.lerp(grown, startZ, distance * RING_Z[i + 1]);
+            float sideX = RING_MIDDLE_X[i] * width / 2;
+            float sideZ = RING_MIDDLE_Z[i] * width / 2;
+            point(buffer, startX + sideX, 0, startZ + sideZ, 0, v0, 1);
+            point(buffer, startX - sideX, 0, startZ - sideZ, 0, v1, 1);
+            point(buffer, endX - sideX, 0, endZ - sideZ, grown, v1, 1);
+            point(buffer, endX + sideX, 0, endZ + sideZ, grown, v0, 1);
         }
     }
 
@@ -136,25 +195,46 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         poseStack.popPose();
     }
 
-    /** Draws a wall of light rising around the circle. */
-    void light(RenderType type, float distance, int turnTicks, float progress) {
+    /** Draws the edge of the zone. */
+    void limitLine(Line line, ZoneForm form, float progress) {
+        switch (form) {
+            case ROUND -> ring(line.lines, line.row, limit, progress, LIMIT_WIDTH);
+            case SQUARE -> {
+                float corners = limit * Mth.SQRT_OF_TWO;
+                for (int side = 0; side < 4; side++) {
+                    line(line.lines, line.row, new End(corners, side / 4f + 0.125f, 0),
+                            new End(corners, side / 4f + 0.375f, 0), progress, LIMIT_WIDTH);
+                }
+            }
+        }
+    }
+
+    /** Draws a wall of light rising around a round zone. */
+    void light(RenderType type, int turnTicks, float progress) {
         if (progress <= 0) {
             return;
         }
         VertexConsumer buffer = buffers.getBuffer(type);
         float turn = turn(turnTicks);
+        float height = LIGHT_HEIGHT * progress;
+        float fromX = x(limit, turn);
+        float fromZ = z(limit, turn);
         for (int i = 0; i < LIGHT_SEGMENTS; i++) {
             float from = (float) i / LIGHT_SEGMENTS;
             float to = (float) (i + 1) / LIGHT_SEGMENTS;
-            lightPoint(buffer, distance, from, turn, 0, progress);
-            lightPoint(buffer, distance, to, turn, 0, progress);
-            lightPoint(buffer, distance, to, turn, LIGHT_HEIGHT * progress, progress);
-            lightPoint(buffer, distance, from, turn, LIGHT_HEIGHT * progress, progress);
+            float toX = x(limit, to + turn);
+            float toZ = z(limit, to + turn);
+            point(buffer, fromX, 0, fromZ, from, 1, progress);
+            point(buffer, toX, 0, toZ, to, 1, progress);
+            point(buffer, toX, height, toZ, to, 0, progress);
+            point(buffer, fromX, height, fromZ, from, 0, progress);
+            fromX = toX;
+            fromZ = toZ;
         }
     }
 
-    /** Draws walls of light rising around a square, moving along it. */
-    void squareLight(RenderType type, float distance, int turnTicks, float progress) {
+    /** Draws walls of light rising around a square zone, moving along it. */
+    void squareLight(RenderType type, int turnTicks, float progress) {
         if (progress <= 0) {
             return;
         }
@@ -162,20 +242,16 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         float height = LIGHT_HEIGHT * progress;
         for (int side = 0; side < 4; side++) {
             // From a corner of the square to the next one
-            float x = side == 0 || side == 3 ? -distance : distance;
-            float z = side < 2 ? -distance : distance;
-            float nextX = side < 2 ? distance : -distance;
-            float nextZ = side == 1 || side == 2 ? distance : -distance;
+            float x = side == 0 || side == 3 ? -limit : limit;
+            float z = side < 2 ? -limit : limit;
+            float nextX = side < 2 ? limit : -limit;
+            float nextZ = side == 1 || side == 2 ? limit : -limit;
             float u = turn(turnTicks) + side / 4f;
             point(buffer, x, 0, z, u, 1, progress);
             point(buffer, nextX, 0, nextZ, u + 0.25f, 1, progress);
             point(buffer, nextX, height, nextZ, u + 0.25f, 0, progress);
             point(buffer, x, height, z, u, 0, progress);
         }
-    }
-
-    private void lightPoint(VertexConsumer buffer, float distance, float around, float turn, float y, float alpha) {
-        point(buffer, x(distance, around + turn), y, z(distance, around + turn), around, y == 0 ? 1 : 0, alpha);
     }
 
     /** Adds a point of a shape of light. */

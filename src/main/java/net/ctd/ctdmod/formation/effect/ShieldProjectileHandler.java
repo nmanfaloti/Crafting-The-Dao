@@ -109,7 +109,7 @@ public final class ShieldProjectileHandler {
     }
 
     private static Optional<Contact> contactWith(ActiveFormation shield, Vec3 from, Vec3 to) {
-        DomeShape dome = DomeShape.of(shield.shape().radius());
+        DomeShape dome = DomeShape.of(shield.shape());
         Vec3 center = Vec3.atBottomCenterOf(shield.shape().core());
         return dome.entry(from.subtract(center), to.subtract(center))
                 .map(point -> new Contact(shield, point.add(center), dome.normal(point)));

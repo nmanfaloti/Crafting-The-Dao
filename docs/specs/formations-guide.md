@@ -46,7 +46,7 @@ Dans cet ordre :
 4. Sa taille maximale, son nombre de runes et ses effets chiffrés : ceux de tous les niveaux d'abord, puis
    niveau par niveau. Le niveau du joueur est mis en avant. Les niveaux sous la maîtrise minimale ne sont
    pas affichés.
-5. Les 10 runes, avec leur couleur et leur effet dans cette formation. Le Stockage et la Téléportation affichent
+5. Les 10 runes, avec leur couleur et leur effet dans cette formation. Une formation sans effets de runes affiche
    « N'accepte pas de rune ».
 
 ### Page d'une rune (10 pages)
@@ -61,7 +61,7 @@ Dans cet ordre :
 - Les effets des runes sont donnés pour une rune de force 1. Une phrase le rappelle.
 - Les valeurs viennent des données du jeu : si un datapack change une formation, le livre suit.
 - Une formation ou une rune ajoutée par un datapack apparaît seule, même sans texte de présentation.
-- Les 10 combinaisons nommées restent secrètes : le livre dit qu'elles existent, sans donner leur nom ni leurs runes.
+- Les 10 combinaisons nommées ont leur page. Celles que le joueur n'a pas trouvées restent secrètes : « ??? ».
 - Tout est lisible dès le début, même ce que la maîtrise du joueur ne permet pas encore.
 - Textes en français et en anglais.
 

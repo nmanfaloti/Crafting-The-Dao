@@ -28,7 +28,7 @@ public class VoidStoneItem extends CTDBaseItem implements AuraSource {
         super(properties);
     }
 
-    /** Only called on a centre that did not use the stone: any running formation can be engraved on it. */
+    /** Only called on a centre that did not use the stone: any formation with a plan can be engraved on it. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         FormationRunner runner = FormationCenter.runnerAt(context.getLevel(), context.getClickedPos()).orElse(null);
@@ -36,8 +36,8 @@ public class VoidStoneItem extends CTDBaseItem implements AuraSource {
             return InteractionResult.PASS;
         }
         if (context.getPlayer() instanceof ServerPlayer player) {
-            if (!runner.isActive()) {
-                FormationRunner.tell(player, Component.translatable("message.ctdmod.teleportation.not_running"));
+            if (runner.effect() == null) {
+                FormationRunner.tell(player, Component.translatable("message.ctdmod.formation.no_plan"));
             } else if (runner.checkOwner(player)) {
                 SpatialLinker.engrave(runner, player, context.getItemInHand());
             }

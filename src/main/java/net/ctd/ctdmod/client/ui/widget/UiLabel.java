@@ -5,6 +5,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
+import javax.annotation.Nullable;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiSkin;
@@ -42,6 +43,9 @@ public class UiLabel extends UiElement {
     private boolean shadow;
     private Look look = Look.TEXT;
     private List<FormattedCharSequence> lines = List.of();
+    /** The text cut into {@link #lines}. Most never change. */
+    @Nullable
+    private Component measured;
 
     public UiLabel(Supplier<Component> text) {
         this.text = text;
@@ -96,7 +100,12 @@ public class UiLabel extends UiElement {
 
     @Override
     public void measure(Font font) {
-        Component current = look.font.apply(text.get());
+        Component wanted = text.get();
+        if (wanted == measured) {
+            return;
+        }
+        measured = wanted;
+        Component current = look.font.apply(wanted);
         if (wrapWidth > 0) {
             lines = font.split(current, wrapWidth);
             width = wrapWidth;

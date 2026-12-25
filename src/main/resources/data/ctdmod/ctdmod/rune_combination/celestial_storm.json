@@ -2,5 +2,15 @@
   "runes": [
     "ctdmod:lightning",
     "ctdmod:wind"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:chain_lightning",
+      "damage": 6.0,
+      "seconds": 8,
+      "jumps": 3,
+      "blocks": 5.0,
+      "loss": 0.25
+    }
   ]
 }

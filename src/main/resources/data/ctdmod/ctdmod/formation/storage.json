@@ -12,5 +12,87 @@
   "look": {
     "circle": "ctdmod:storage",
     "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:energy_use",
+          "amount": -0.2
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:feed_furnaces"
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:chest_height",
+          "amount": 4.0
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:chest_break_time",
+          "amount": 2.0
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:center_hopper_speed",
+          "amount": 1.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_thieves",
+          "damage": 4.0,
+          "seconds": 60
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:gather_items"
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_circle"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:outlast",
+          "seconds": 60,
+          "every": 0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:log_takings",
+          "times": 10
+        }
+      ]
+    }
   }
 }

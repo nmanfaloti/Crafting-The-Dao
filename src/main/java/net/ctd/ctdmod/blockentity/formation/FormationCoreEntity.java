@@ -14,6 +14,7 @@ import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationParticles;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationSupport;
+import net.ctd.ctdmod.formation.HiddenParts;
 import net.ctd.ctdmod.formation.journal.FormationJournal;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
@@ -33,8 +34,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
@@ -49,12 +53,17 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     private static final int PARTICLE_INTERVAL = 10;
     private static final int TRANSITION_TICKS = 20;
 
+    /** Tells its model to draw nothing, see {@link HiddenParts}. */
+    public static final ModelProperty<Boolean> HIDDEN = new ModelProperty<>();
+
     private final FormationRunner runner = new FormationRunner(this, this, FormationSupport.FLAGS);
     private final FormationCoreInventory inventory = new FormationCoreInventory(runner::sync);
     private final FormationEnergy energy = new FormationEnergy(runner, inventory, FormationCoreInventory.FUEL);
     /** Client only: opening and closing of the ring. */
     private final Transition activation = new Transition(TRANSITION_TICKS);
     private final FormationAnimation formationAnimation = new FormationAnimation();
+    /** Client only: whether the player does not see it. */
+    private boolean hidden;
 
     public FormationCoreEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.FORMATION_CORE.get(), pos, state);
@@ -111,7 +120,11 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
         if (!hasPlan()) {
             return false;
         }
-        takePlan(player);
+        if (runner.canTakePlan()) {
+            takePlan(player);
+        } else {
+            FormationRunner.tell(player, Component.translatable("message.ctdmod.formation.breached"));
+        }
         return true;
     }
 
@@ -209,6 +222,22 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
         activation.tick(getBlockState().getValue(CTDMultiBlockControllerBlock.ACTIVE));
         runner.clientTick();
         formationAnimation.tick(runner);
+        followHiding();
+    }
+
+    /** Its model is a part of the world, which is only drawn again when asked. */
+    private void followHiding() {
+        boolean nowHidden = HiddenParts.isHiddenHere(level, worldPosition);
+        if (nowHidden != hidden) {
+            hidden = nowHidden;
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+        }
+    }
+
+    @Override
+    public ModelData getModelData() {
+        return hidden ? ModelData.of(HIDDEN, true) : ModelData.EMPTY;
     }
 
     /** The great circle and the dome. */

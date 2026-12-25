@@ -15,6 +15,9 @@ public final class FormationProgress {
 
     /** Gives XP, and tells the player when it raises their level. */
     public static void addXp(ServerPlayer player, int amount) {
+        if (amount == 0) {
+            return;
+        }
         FormationData before = player.getData(CTDAttachments.FORMATION);
         FormationData after = new FormationData(before.xp() + amount);
         player.setData(CTDAttachments.FORMATION, after);

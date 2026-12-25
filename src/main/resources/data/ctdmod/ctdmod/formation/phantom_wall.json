@@ -1,0 +1,115 @@
+{
+  "effect": {
+    "type": "ctdmod:phantom_wall",
+    "blocks": {
+      "novice": 16,
+      "intermediate": 48,
+      "advanced": 128,
+      "grandmaster": 256
+    },
+    "distances": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "placing_range": 8,
+    "notice_range": 8,
+    "notice_ticks": 1200
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "zone": "square",
+  "look": {
+    "circle": "ctdmod:phantom_wall",
+    "circle_with_flags": true,
+    "hides_parts": true,
+    "hides_circle": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:heal",
+          "health": 1.0,
+          "seconds": 5,
+          "friends": true
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:highlight_visitors",
+          "seconds": 10.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:phantom_blocks",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:stop_projectiles"
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:hide_friends",
+          "seconds": 5.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_visitors",
+          "damage": 4.0,
+          "seconds": 60
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:hasten_friends",
+          "share": 0.15
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish_inside"
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:outlast",
+          "seconds": 60,
+          "every": 0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:alert_visitors",
+          "blocks": 16.0
+        }
+      ]
+    }
+  }
+}

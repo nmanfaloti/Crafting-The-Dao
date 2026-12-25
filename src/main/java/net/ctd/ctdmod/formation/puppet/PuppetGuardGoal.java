@@ -3,6 +3,8 @@ package net.ctd.ctdmod.formation.puppet;
 import java.util.EnumSet;
 import java.util.Optional;
 
+import net.minecraft.core.BlockPos;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -15,6 +17,7 @@ final class PuppetGuardGoal extends Goal {
     private static final int TICKS_BETWEEN_HITS = 20;
     /** Ticks between two looks for a way to a target that moves. */
     private static final int PATH_INTERVAL = 10;
+    private static final int PATH_SPREAD = 3;
     /** Ticks between two looks at how far it went, and the least it must have done. */
     private static final int PROGRESS_INTERVAL = 20;
     private static final double PROGRESS = 0.5;
@@ -24,6 +27,15 @@ final class PuppetGuardGoal extends Goal {
     private static final int SHORTEST_REST = 60;
     private static final int MORE_REST = 100;
     private static final float TURN_SPEED = 30;
+    /** They leave this much room to who they follow, in blocks, on top of their height. */
+    private static final double FOLLOW_ROOM = 2;
+    private static final double FOLLOW_SPEED = 1.3;
+    /** How far from its place a puppet on guard may be, when it goes there and once it is there. */
+    private static final double AT_POST = 0.3;
+    private static final double OFF_POST = 0.9;
+    private static final double LAST_STEP = 1.5;
+    /** Ticks before it looks again for a place or a way that it did not find. */
+    private static final int RETRY_INTERVAL = 60;
 
     private final StonePuppet puppet;
     private int untilHit;
@@ -34,6 +46,12 @@ final class PuppetGuardGoal extends Goal {
     private int failures;
     /** Walks in a row that led nowhere, when it has no target. */
     private int failedWalks;
+    /** What it guards, and where it stands to do so. */
+    @Nullable
+    private BlockPos guarded;
+    private Optional<Vec3> stand = Optional.empty();
+    private boolean isStanding;
+    private int untilStand;
 
     PuppetGuardGoal(StonePuppet puppet) {
         this.puppet = puppet;
@@ -54,12 +72,17 @@ final class PuppetGuardGoal extends Goal {
     public void tick() {
         untilHit--;
         untilPath--;
+        untilStand--;
         LivingEntity target = puppet.getTarget();
         if (target != null) {
             rest = 0;
             fight(target);
+        } else if (puppet.army().leader().isPresent()) {
+            follow(puppet.army().leader().get());
         } else if (!puppet.army().isInZones(puppet)) {
             comeBack();
+        } else if (puppet.army().post().flatMap(this::standAround).isPresent()) {
+            guard(stand.get());
         } else {
             patrol();
         }
@@ -76,8 +99,7 @@ final class PuppetGuardGoal extends Goal {
             }
             return;
         }
-        if (untilPath <= 0) {
-            untilPath = PATH_INTERVAL;
+        if (isPathDue()) {
             puppet.getNavigation().moveTo(target, CHASE_SPEED);
         }
         if (isStuck()) {
@@ -86,13 +108,63 @@ final class PuppetGuardGoal extends Goal {
     }
 
     private void comeBack() {
-        if (untilPath <= 0) {
-            untilPath = PATH_INTERVAL;
+        if (isPathDue()) {
             Vec3 core = puppet.army().core().getCenter();
             puppet.getNavigation().moveTo(core.x, core.y, core.z, CHASE_SPEED);
         }
         if (isStuck()) {
             puppet.goHome();
+        }
+    }
+
+    private void follow(LivingEntity leader) {
+        puppet.getLookControl().setLookAt(leader, TURN_SPEED, TURN_SPEED);
+        if (puppet.closerThan(leader, puppet.size() + FOLLOW_ROOM)) {
+            puppet.getNavigation().stop();
+            failures = 0;
+            return;
+        }
+        if (isPathDue()) {
+            puppet.getNavigation().moveTo(leader, FOLLOW_SPEED);
+        }
+        if (isStuck()) { // They may be flying
+            untilPath = RETRY_INTERVAL;
+        }
+    }
+
+    /** Where to stand around what it guards, if there is room. */
+    private Optional<Vec3> standAround(BlockPos place) {
+        boolean isNew = !place.equals(guarded);
+        if (isNew || stand.isEmpty() && untilStand <= 0) {
+            guarded = place;
+            untilStand = RETRY_INTERVAL;
+            isStanding = false;
+            failures = 0;
+            stand = puppet.army().placeAround((ServerLevel) puppet.level(), place, puppet);
+        }
+        return stand;
+    }
+
+    private void guard(Vec3 place) {
+        isStanding = puppet.position().closerThan(place, isStanding ? OFF_POST : AT_POST);
+        if (isStanding) {
+            puppet.getNavigation().stop();
+            failures = 0;
+            failedWalks = 0;
+            Vec3 outside = puppet.position().add(place).subtract(guarded.getCenter()); // Its back to what it guards
+            puppet.getLookControl().setLookAt(outside.x, puppet.getEyeY(), outside.z);
+            return;
+        }
+        if (puppet.position().closerThan(place, LAST_STEP)) { // A path does not end exactly there
+            puppet.getNavigation().stop();
+            puppet.getMoveControl().setWantedPosition(place.x, place.y, place.z, PATROL_SPEED);
+        } else if (isPathDue()) {
+            puppet.getNavigation().moveTo(place.x, place.y, place.z, PATROL_SPEED);
+        }
+        if (isStuck()) { // Another one may have taken its place
+            stand = Optional.empty();
+            untilStand = 0;
+            failWalk();
         }
     }
 
@@ -130,6 +202,15 @@ final class PuppetGuardGoal extends Goal {
             failedWalks = 0;
             puppet.goHome();
         }
+    }
+
+    /** Whether to look for a way now. The puppets do not all do so in the same tick. */
+    private boolean isPathDue() {
+        if (untilPath > 0) {
+            return false;
+        }
+        untilPath = PATH_INTERVAL + puppet.getRandom().nextIntBetweenInclusive(-PATH_SPREAD, PATH_SPREAD);
+        return true;
     }
 
     /** Whether it has not moved for a while, though it should have. */

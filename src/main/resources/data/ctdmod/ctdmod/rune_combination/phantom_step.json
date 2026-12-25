@@ -2,5 +2,12 @@
   "runes": [
     "ctdmod:wind",
     "ctdmod:shadow"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:dodge",
+      "chance": 0.15,
+      "seconds": 2.0
+    }
   ]
 }

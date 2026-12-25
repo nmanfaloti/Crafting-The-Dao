@@ -39,6 +39,9 @@ public final class RuneInsight {
         boolean isPair = combination != null && combination.runes().size() == PAIR;
         tooltip.status(Component.translatable(KEY + (isPair ? "perfect_pair" : "combination"),
                 RuneCombination.displayName(key)));
+        if (combination != null) {
+            combination.describe().forEach(tooltip::detail);
+        }
     }
 
     private static void addPairs(String key, List<Pair> pairs, Level level, InsightTooltip tooltip) {
@@ -62,15 +65,20 @@ public final class RuneInsight {
             use.effects().forEach(effect -> tooltip.detail(effect.describe(use.strength())));
         } else {
             tooltip.status(name(rune, level));
-            tooltip.problem(Component.translatable(KEY + use.status().name().toLowerCase(Locale.ROOT)));
+            tooltip.problem(problemOf(use));
         }
+    }
+
+    /** Why a formation does not use a rune. */
+    public static Component problemOf(RuneUse use) {
+        return Component.translatable(KEY + use.status().name().toLowerCase(Locale.ROOT));
     }
 
     private static int percent(float strength) {
         return Math.round(strength * 100);
     }
 
-    private static Component name(ResourceKey<FormationRune> key, Level level) {
+    public static Component name(ResourceKey<FormationRune> key, Level level) {
         FormationRune rune = level.registryAccess().registryOrThrow(CTDRegistries.FORMATION_RUNE).get(key);
         return rune == null ? FormationRune.nameOf("formation_rune", key) : rune.displayName(key);
     }

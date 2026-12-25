@@ -13,6 +13,7 @@ import net.ctd.ctdmod.formation.effect.Lingering;
 import net.ctd.ctdmod.formation.effect.Rebirth;
 import net.ctd.ctdmod.formation.effect.Serenity;
 import net.ctd.ctdmod.formation.guest.Invitations;
+import net.ctd.ctdmod.formation.rune.Discoveries;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.minecraft.core.BlockPos;
@@ -81,6 +82,23 @@ public final class CTDAttachments {
         DR.register("rebirth", () ->
             AttachmentType.builder(() -> Rebirth.NONE)
                 .serialize(Rebirth.CODEC)
+                .copyOnDeath()
+                .build());
+
+    /** Moment à partir duquel une formation peut de nouveau sauver un joueur de la mort, gardé à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> SAVED_FROM_DEATH =
+        DR.register("saved_from_death", () ->
+            AttachmentType.builder(() -> 0L)
+                .serialize(Codec.LONG)
+                .copyOnDeath()
+                .build());
+
+    /** Combinaisons secrètes de runes trouvées par un joueur, gardées à la mort ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Discoveries>> DISCOVERIES =
+        DR.register("rune_discoveries", () ->
+            AttachmentType.builder(() -> Discoveries.NONE)
+                .serialize(Discoveries.CODEC)
+                .sync((holder, to) -> holder == to, Discoveries.STREAM_CODEC)
                 .copyOnDeath()
                 .build());
 

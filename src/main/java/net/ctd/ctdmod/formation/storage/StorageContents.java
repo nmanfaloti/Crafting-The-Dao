@@ -11,6 +11,10 @@ import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
+import net.ctd.ctdmod.formation.ActiveFormation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -21,12 +25,6 @@ import net.neoforged.neoforge.items.IItemHandler;
  * Make a new one for each action of a player: it does not see what others change in the chests.
  */
 public final class StorageContents {
-    private record Place(IItemHandler chest, int slot) {
-        ItemStack stack() {
-            return chest.getStackInSlot(slot);
-        }
-    }
-
     /**
      * Same items as {@link ItemStackLinkedSet#TYPE_AND_TAG}, but much faster for those without changed components: the
      * game would look at all the default components of the item each time.
@@ -46,14 +44,14 @@ public final class StorageContents {
 
     private final List<IItemHandler> chests;
     /** The places taken from so far, smallest stacks first. */
-    private final Map<ItemStack, Deque<Place>> sources = byItem();
+    private final Map<ItemStack, Deque<StoragePlace>> sources = byItem();
 
     /** @param chests nearest to the centre first */
     public StorageContents(List<IItemHandler> chests) {
         this.chests = chests;
     }
 
-    private static <V> Map<ItemStack, V> byItem() {
+    static <V> Map<ItemStack, V> byItem() {
         return new Object2ObjectOpenCustomHashMap<>(SAME_ITEM);
     }
 
@@ -63,6 +61,19 @@ public final class StorageContents {
     }
 
     // READING
+
+    /** Those of a running Storage, as they are now. */
+    public static StorageContents of(ActiveFormation formation) {
+        return new StorageContents(StorageNetwork.find((ServerLevel) formation.level(),
+                StorageNetwork.zoneOf(formation)));
+    }
+
+    /** Takes one item among some kinds: of the one there is the most of. Empty if there is none. */
+    public ItemStack takeMostCommon(TagKey<Item> kinds) {
+        return counts().object2IntEntrySet().stream().filter(entry -> entry.getKey().is(kinds))
+                .max(Comparator.comparingInt(Object2IntMap.Entry::getIntValue))
+                .map(entry -> take(entry.getKey(), 1)).orElse(ItemStack.EMPTY);
+    }
 
     public int chestCount() {
         return chests.size();
@@ -75,7 +86,7 @@ public final class StorageContents {
     /** How many of each item there are. */
     public Object2IntMap<ItemStack> counts() {
         Object2IntMap<ItemStack> counts = newCounts();
-        for (Place place : places()) {
+        for (StoragePlace place : places()) {
             ItemStack stack = place.stack();
             if (stack.isEmpty()) {
                 continue;
@@ -87,37 +98,22 @@ public final class StorageContents {
     }
 
     public int count(ItemStack item) {
-        return places().stream().map(Place::stack).filter(stack -> isSame(stack, item))
-                .mapToInt(ItemStack::getCount).sum();
+        return places().stream().filter(place -> place.holds(item)).mapToInt(place -> place.stack().getCount()).sum();
     }
 
-    private static boolean isSame(ItemStack stack, ItemStack item) {
-        return !stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, item);
-    }
-
-    private List<Place> places() {
-        return placesOf(chests);
-    }
-
-    private static List<Place> placesOf(List<IItemHandler> chests) {
-        List<Place> places = new ArrayList<>();
-        for (IItemHandler chest : chests) {
-            for (int slot = 0; slot < chest.getSlots(); slot++) {
-                places.add(new Place(chest, slot));
-            }
-        }
-        return places;
+    private List<StoragePlace> places() {
+        return chests.stream().flatMap(chest -> StoragePlace.of(chest).stream()).toList();
     }
 
     // TAKING
 
     /** Takes up to {@code amount} of the item, from the smallest stacks first to free their slots. */
     public ItemStack take(ItemStack item, int amount) {
-        Deque<Place> places = sources.computeIfAbsent(item.copyWithCount(1), this::sourcesOf);
+        Deque<StoragePlace> places = sources.computeIfAbsent(item.copyWithCount(1), this::sourcesOf);
         ItemStack taken = ItemStack.EMPTY;
         while (taken.getCount() < amount && !places.isEmpty()) {
-            Place place = places.peek();
-            ItemStack part = isSame(place.stack(), item)
+            StoragePlace place = places.peek();
+            ItemStack part = place.holds(item)
                     ? place.chest().extractItem(place.slot(), amount - taken.getCount(), false) : ItemStack.EMPTY;
             if (part.isEmpty()) {
                 places.remove();
@@ -130,8 +126,19 @@ public final class StorageContents {
         return taken;
     }
 
-    private Deque<Place> sourcesOf(ItemStack item) {
-        return new ArrayDeque<>(places().stream().filter(place -> isSame(place.stack(), item))
+    /** How many of the item {@link #take} would give, up to {@code amount}. */
+    int canTake(ItemStack item, int amount) {
+        int found = 0;
+        for (StoragePlace place : places()) {
+            if (found < amount && place.holds(item)) {
+                found += place.chest().extractItem(place.slot(), amount - found, true).getCount();
+            }
+        }
+        return found;
+    }
+
+    private Deque<StoragePlace> sourcesOf(ItemStack item) {
+        return new ArrayDeque<>(places().stream().filter(place -> place.holds(item))
                 .sorted(Comparator.comparingInt(place -> place.stack().getCount())).toList());
     }
 
@@ -142,26 +149,42 @@ public final class StorageContents {
      * slot. Returns what does not fit, and leaves the given stack as it is.
      */
     public ItemStack store(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        sources.clear();
-        List<Place> sameItem = places().stream().filter(place -> isSame(place.stack(), stack)).toList();
-        ItemStack rest = insert(sameItem, stack.copy());
-        if (!rest.isEmpty()) {
-            rest = insert(placesOf(sameItem.stream().map(Place::chest).distinct().toList()), rest);
-        }
-        return rest.isEmpty() ? rest : insert(places(), rest);
+        return store(stack, false);
     }
 
-    private static ItemStack insert(List<Place> places, ItemStack stack) {
-        ItemStack rest = stack;
-        for (Place place : places) {
-            if (rest.isEmpty()) {
-                break;
+    /** @param simulate to only learn what would not fit */
+    ItemStack store(ItemStack stack, boolean simulate) {
+        sources.clear();
+        List<IItemHandler> withSome = new ArrayList<>();
+        List<IItemHandler> without = new ArrayList<>();
+        ItemStack rest = stack.copy();
+        for (IItemHandler chest : chests) {
+            boolean hasSome = false;
+            for (int slot = 0; slot < chest.getSlots(); slot++) {
+                if (StoragePlace.holds(chest, slot, stack)) {
+                    hasSome = true;
+                    rest = chest.insertItem(slot, rest, simulate);
+                    if (rest.isEmpty()) {
+                        return rest; // Most of the time there is no need to look any further
+                    }
+                }
             }
-            rest = place.chest().insertItem(place.slot(), rest, false);
+            (hasSome ? withSome : without).add(chest);
         }
-        return rest;
+        return storeElsewhere(without, stack, storeElsewhere(withSome, stack, rest, simulate), simulate);
+    }
+
+    /** Puts the rest of a stack where the item is not yet. */
+    private static ItemStack storeElsewhere(List<IItemHandler> chests, ItemStack stack, ItemStack rest,
+            boolean simulate) {
+        ItemStack left = rest;
+        for (IItemHandler chest : chests) {
+            for (int slot = 0; slot < chest.getSlots() && !left.isEmpty(); slot++) {
+                if (!StoragePlace.holds(chest, slot, stack)) {
+                    left = chest.insertItem(slot, left, simulate);
+                }
+            }
+        }
+        return left;
     }
 }

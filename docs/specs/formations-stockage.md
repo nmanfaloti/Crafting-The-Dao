@@ -29,7 +29,8 @@ et permet de fabriquer avec.
 | Accroupi + clic droit main vide (cœur) | Comme avant | Comme avant |
 
 - Pour éteindre, le propriétaire utilise le bouton « Éteindre » de l'écran.
-- Tout le monde peut ouvrir l'écran, comme pour un coffre normal. Seul le propriétaire peut activer et éteindre.
+- Le propriétaire, son équipe et ses invités qui en ont le droit peuvent ouvrir l'écran. Activer et éteindre demande le
+  droit « Commander » (voir [les douze améliorations](formations-douze-ameliorations.md)).
 - Les autres formations gardent leur clic droit actuel.
 
 ### Écran
@@ -65,6 +66,15 @@ et permet de fabriquer avec.
 - Ce qui reste d'un ingrédient, comme un seau vide, reste dans la table, comme sur un établi.
 - Chaque joueur a sa propre table : deux joueurs ne se gênent pas.
 - À la fermeture de l'écran, la table se vide dans les coffres, sinon dans l'inventaire, sinon au sol.
+
+### Ranger et entonnoirs
+
+- Le bouton « Ranger » complète les piles, puis réunit les mêmes objets dans le même coffre. Un coffre ouvert par un
+  joueur est laissé tel quel.
+- Un entonnoir dirigé vers le centre range ses objets dans les coffres. Il ne recharge jamais la formation en cristaux.
+- Un entonnoir sous un cœur sort les objets de la ligne « À sortir » : 9 modèles choisis par le propriétaire. Ligne
+  vide : rien ne sort. Une rune centrale ne peut pas être tracée sur un entonnoir : la sortie demande donc un cœur.
+- Formation éteinte, percée ou coffres pleins : les entonnoirs attendent. Ils ne donnent pas d'XP.
 
 ### Où vont les objets
 
@@ -118,6 +128,8 @@ Recette : papier, coffre et cristal spirituel.
 | `FormationRunner` | Au clic droit, demande d'abord à l'effet s'il s'en occupe |
 | `formation/storage/StorageNetwork` (nouveau) | Trouve les coffres de la zone |
 | `formation/storage/StorageContents` (nouveau) | Compte, prend et range les objets dans ces coffres |
+| `formation/storage/StorageSorter` (nouveau) | Bouton « Ranger » |
+| `formation/storage/StorageHoppers`, `StorageExports` (nouveaux) | Accès des entonnoirs ; objets « À sortir », gardés avec la formation |
 | `menu/StorageMenu` (nouveau) | Partie serveur de l'écran ; étend `CTDMenu` |
 | `menu/StorageCrafting` (nouveau) | Table de craft : résultat, remplissage depuis les coffres, vidage |
 | `client/formation/StorageScreen` (nouveau) | Partie client : grille, recherche, tri, table de craft ; étend `CTDContainerScreen` |
@@ -128,6 +140,14 @@ Recette : papier, coffre et cristal spirituel.
 
 Le serveur décide de tout : le client demande une action, le serveur la vérifie et renvoie le résultat.
 
+Effets des runes : voir les [douze améliorations](formations-douze-ameliorations.md), §5. Précisions :
+
+- Feu : seulement le charbon, le charbon de bois, et les blocs de charbon ou d'algue séchée. La liste est l'étiquette
+  d'objets `storage_fuels`.
+- Âme : note les invités et les étrangers, pas le propriétaire, depuis l'écran du centre ou en ouvrant un coffre. Un
+  même joueur qui reprend le même objet dans la minute garde une seule ligne.
+- Vent : un objet qu'on vient de jeter n'est rangé qu'une fois ramassable.
+
 ## 4. Extensibilité
 
 - Un coffre d'un autre mod, ou les futures Boîtes en Bois de Santal : une ligne dans l'étiquette de blocs.
@@ -135,7 +155,7 @@ Le serveur décide de tout : le client demande une action, le serveur la vérifi
 
 ## 5. Hors périmètre
 
-- Un livre de recettes ou le remplissage de la table depuis JEI, trier automatiquement les coffres, et brancher des entonnoirs sur le centre.
+- Un livre de recettes ou le remplissage de la table depuis JEI, et trier les coffres sans qu'on le demande.
 - L'accès à distance.
 - Une protection contre le vol : une formation tracée près d'une maison relie aussi les coffres derrière ses murs.
 - L'obtention des cristaux.

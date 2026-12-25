@@ -17,10 +17,10 @@ import net.minecraft.world.phys.Vec3;
  * @param bottom the lowest hidden blocks
  * @param top    the highest hidden blocks
  */
-record HiddenZone(BlockPos core, int radius, ZoneForm form, int bottom, int top) implements Zone {
+record HiddenZone(BlockPos core, int radius, int margin, ZoneForm form, int bottom, int top) implements Zone {
     static HiddenZone of(FormationShape shape, int height, LevelHeightAccessor level) {
-        return new HiddenZone(shape.core(), shape.radius(), shape.form(), level.getMinBuildHeight(),
-                Math.min(shape.core().getY() + height, level.getMaxBuildHeight() - 1));
+        return new HiddenZone(shape.core(), shape.radius(), shape.margin(), shape.form(),
+                level.getMinBuildHeight(), Math.min(shape.core().getY() + height, level.getMaxBuildHeight() - 1));
     }
 
     int minX() {

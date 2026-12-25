@@ -54,7 +54,7 @@ public record CelestialEyeEffect(Map<FormationLevel, Integer> rememberedVisits) 
         FormationShape shape = formation.shape();
         return new FormationShape(shape.core(),
                 Math.round(shape.radius() * formation.runes().change(RuneValues.WATCH_RADIUS, 1, 1)), shape.height(),
-                shape.form());
+                shape.form(), shape.margin());
     }
 
     @Override
@@ -65,9 +65,18 @@ public record CelestialEyeEffect(Map<FormationLevel, Integer> rememberedVisits) 
     /** The players it does not know, even if it may not hurt them, and the dangerous monsters with some runes. */
     @Override
     public List<LivingEntity> targetsOf(ActiveFormation formation) {
+        return targetsAmong(formation, livingIn(formation));
+    }
+
+    /** All the living entities of the watched zone, friends or not. */
+    static List<LivingEntity> livingIn(ActiveFormation formation) {
+        return FormationFriends.livingIn(formation, watchedZone(formation), entity -> true);
+    }
+
+    static List<LivingEntity> targetsAmong(ActiveFormation formation, List<LivingEntity> living) {
         boolean monsters = formation.runes().effects(WatchMonstersEffect.class).findAny().isPresent();
-        return FormationFriends.livingIn(formation, watchedZone(formation),
-                entity -> FormationFriends.isIntruder(formation, entity) || monsters && isDangerous(entity));
+        return living.stream().filter(entity -> FormationFriends.isIntruder(formation, entity)
+                || monsters && isDangerous(entity)).toList();
     }
 
     private static boolean isDangerous(LivingEntity entity) {
@@ -75,9 +84,10 @@ public record CelestialEyeEffect(Map<FormationLevel, Integer> rememberedVisits) 
     }
 
     /** The invisible ones it reveals, intruders or enemies. */
-    static List<LivingEntity> hiddenIn(ActiveFormation formation) {
-        return FormationFriends.livingIn(formation, watchedZone(formation), entity -> entity.isInvisible()
-                && (FormationFriends.isIntruder(formation, entity) || FormationFriends.isEnemy(formation, entity)));
+    static List<LivingEntity> hiddenAmong(ActiveFormation formation, List<LivingEntity> living) {
+        return living.stream().filter(entity -> entity.isInvisible()
+                && (FormationFriends.isIntruder(formation, entity) || FormationFriends.isEnemy(formation, entity)))
+                .toList();
     }
 
     @Override

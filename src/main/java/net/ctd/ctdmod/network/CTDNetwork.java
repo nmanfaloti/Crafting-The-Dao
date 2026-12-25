@@ -40,10 +40,39 @@ public final class CTDNetwork {
         registrar.playToServer(FormationGuestPayload.TYPE, FormationGuestPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
+        registrar.playToServer(GuestRightPayload.TYPE, GuestRightPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(DestinationActionPayload.TYPE, DestinationActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(SectRequestPayload.TYPE, SectRequestPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(SectActionPayload.TYPE, SectActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(SectEditPayload.TYPE, SectEditPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(SectPayload.TYPE, SectPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.formation.sect.SectScreen.handle(payload)));
+
+        registrar.playToClient(SectDetailPayload.TYPE, SectDetailPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.formation.sect.SectScreen.handle(payload)));
+
         registrar.playToClient(FormationStatusPayload.TYPE, FormationStatusPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
         registrar.playToServer(FormationMaskPayload.TYPE, FormationMaskPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(PhantomBlockPayload.TYPE, PhantomBlockPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
         registrar.playToServer(FormationQiPayload.TYPE, FormationQiPayload.STREAM_CODEC,

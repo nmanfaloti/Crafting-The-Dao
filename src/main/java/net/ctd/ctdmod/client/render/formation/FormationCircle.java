@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.render.formation;
 
+import net.minecraft.util.Mth;
+
 /**
  * The great circle of a kind of formation, linking its runes. To add one: implement this, list it in
  * {@link FormationCircles} and name it in the {@code "look"} of the formation.
@@ -11,8 +13,13 @@ interface FormationCircle {
     /** Look of the central rune of these formations. */
     RunePicture centerRune();
 
-    /** How far the circle goes from the centre. */
-    float reach(int radius);
+    /** The line that shows the edge of the zone, some blocks out of the circle. */
+    CirclePainter.Line limitLine();
+
+    /** How far the circle itself goes from the centre at most. */
+    default float reach(int radius) {
+        return radius * Mth.SQRT_OF_TWO + 1;
+    }
 
     /**
      * How high it goes.

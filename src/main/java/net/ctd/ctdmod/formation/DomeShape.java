@@ -12,14 +12,14 @@ import net.minecraft.world.phys.Vec3;
  * @param height height of its top
  */
 public record DomeShape(float reach, float height) {
-    /** The dome stands this far outside the circle of the corners. */
+    /** The dome stands this far outside the circle of the corners, and of the margin around them. */
     private static final float OFFSET = 0.78f;
     /** Height of the dome, compared to its reach. */
     private static final float HEIGHT_RATIO = 0.8f;
 
-    /** The dome of a formation whose corners are at this distance along each axis. */
-    public static DomeShape of(int radius) {
-        float reach = radius * Mth.SQRT_OF_TWO + OFFSET;
+    /** The dome over a zone. */
+    public static DomeShape of(Zone zone) {
+        float reach = zone.radius() * Mth.SQRT_OF_TWO + zone.margin() + OFFSET;
         return new DomeShape(reach, reach * HEIGHT_RATIO);
     }
 

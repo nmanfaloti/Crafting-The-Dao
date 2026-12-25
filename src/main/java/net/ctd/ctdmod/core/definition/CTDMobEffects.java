@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -60,6 +61,10 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> HASTENED =
             percent("hastened", MobEffectCategory.BENEFICIAL, 0x5AB4FF, Attributes.MOVEMENT_SPEED, 1);
 
+    /** Takes less damage, see {@code HardenedHandler}. */
+    public static final DeferredHolder<MobEffect, MobEffect> HARDENED = DR.register("hardened",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xC9CED6) {
+            });
     /** Held by the roots of a flame: cannot move by itself. */
     public static final DeferredHolder<MobEffect, Grip> ROOTED = DR.register("rooted", () -> new Grip("rooted", 0x59D66A));
     /** Stunned by a flame: cannot do anything. */
@@ -84,11 +89,15 @@ public final class CTDMobEffects {
     public static void give(LivingEntity entity, Holder<MobEffect> effect, float share, int ticks) {
         int level = Math.min(Math.round(share * LEVELS), LEVELS);
         if (level > 0 && ticks > 0) {
+            MobEffectInstance current = entity.getEffect(effect);
+            boolean isKnown = current != null && current.getAmplifier() == level - 1;
             boolean hasIcon = !effect.is(WEIGHED_DOWN.getKey()); // Always comes with the first one
             MobEffectInstance given = new MobEffectInstance(effect, ticks, level - 1, true, false, hasIcon);
-            if (!entity.getType().is(IGNORES_SPEED)) {
+            if (isKnown && !(entity instanceof Player)) {
+                current.update(given); // Only lasts longer. The game would take it away and put it back
+            } else if (!entity.getType().is(IGNORES_SPEED)) {
                 entity.addEffect(given);
-            } else if (!entity.hasEffect(effect) || entity.getEffect(effect).getAmplifier() < level) {
+            } else if (current == null || current.getAmplifier() < level) {
                 entity.forceAddEffect(given, null); // Bosses refuse all the usual effects
             }
         }

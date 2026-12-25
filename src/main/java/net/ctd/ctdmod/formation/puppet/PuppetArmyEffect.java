@@ -24,6 +24,7 @@ import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
@@ -35,6 +36,7 @@ import net.minecraft.util.Mth;
  * @param powers        what the puppets are at each level
  * @param mostPerSect   how many the formations linked together may have
  * @param guardRange    how far the other zones they defend may be, in blocks between the centres
+ * @param followRange   how far from the centre they follow their owner, in blocks
  * @param chaseRange    how far out of the zones they follow an enemy, in blocks
  * @param repair        health they get back each second out of a fight
  * @param returnSeconds before a destroyed one is whole again
@@ -42,8 +44,9 @@ import net.minecraft.util.Mth;
  * @param sizes         heights the owner can choose, in blocks. The first one is the usual one
  * @param reach         how far from them they hit, in blocks for each block of their height
  */
-public record PuppetArmyEffect(Map<FormationLevel, Power> powers, int mostPerSect, int guardRange, int chaseRange,
-        float repair, int returnSeconds, float qiCost, List<Float> sizes, float reach) implements FormationEffect {
+public record PuppetArmyEffect(Map<FormationLevel, Power> powers, int mostPerSect, int guardRange, int followRange,
+        int chaseRange, float repair, int returnSeconds, float qiCost, List<Float> sizes, float reach)
+        implements FormationEffect {
     /** @param damage of each hit */
     public record Power(int puppets, float health, float damage) {
         static final Codec<Power> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -57,6 +60,7 @@ public record PuppetArmyEffect(Map<FormationLevel, Power> powers, int mostPerSec
             FormationLevel.perLevelCodec(Power.CODEC).fieldOf("powers").forGetter(PuppetArmyEffect::powers),
             ExtraCodecs.POSITIVE_INT.fieldOf("most_per_sect").forGetter(PuppetArmyEffect::mostPerSect),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("guard_range").forGetter(PuppetArmyEffect::guardRange),
+            ExtraCodecs.POSITIVE_INT.fieldOf("follow_range").forGetter(PuppetArmyEffect::followRange),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("chase_range").forGetter(PuppetArmyEffect::chaseRange),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("repair").forGetter(PuppetArmyEffect::repair),
             ExtraCodecs.POSITIVE_INT.fieldOf("return_seconds").forGetter(PuppetArmyEffect::returnSeconds),
@@ -81,6 +85,7 @@ public record PuppetArmyEffect(Map<FormationLevel, Power> powers, int mostPerSec
                 FormationEffect.line("puppet_army.return", returnSeconds, FormationEffect.percent(qiCost)),
                 FormationEffect.line("puppet_army.size", RuneEffect.number(sizes.getFirst()),
                         RuneEffect.number(sizes.getLast())),
+                FormationEffect.line("puppet_army.orders", followRange),
                 FormationEffect.line("puppet_army.sect", guardRange, mostPerSect));
     }
 
@@ -153,6 +158,38 @@ public record PuppetArmyEffect(Map<FormationLevel, Power> powers, int mostPerSec
     public void changeSetting(ActiveFormation formation) {
         int next = (sizes.indexOf(sizeOf(formation)) + 1) % sizes.size();
         PuppetData.of(formation).withSize(sizes.get(next)).saveTo(formation);
+    }
+
+    @Override
+    public Optional<CenterAction> order(ActiveFormation formation) {
+        PuppetData data = PuppetData.of(formation);
+        PuppetOrder order = data.order();
+        return Optional.of(new CenterAction(order.label(), order.description(order == PuppetOrder.GUARD
+                ? data.post().map(BlockPos::toShortString).orElse("") : followRange)));
+    }
+
+    /** The next order, then the first one again. One that cannot be given now is skipped. */
+    @Override
+    public Optional<Component> changeOrder(ActiveFormation formation, ServerPlayer owner) {
+        PuppetData data = PuppetData.of(formation);
+        PuppetOrder next = data.order().next();
+        if (next != PuppetOrder.GUARD) {
+            data.withOrder(next).saveTo(formation);
+            return Optional.empty();
+        }
+        Optional<BlockPos> place = placeToGuard(formation, owner);
+        place.map(data::guarding).orElseGet(() -> data.withOrder(next.next())).saveTo(formation);
+        return place.isPresent() ? Optional.empty()
+                : Optional.of(Component.translatable("message.ctdmod.formation.puppet_no_guard"));
+    }
+
+    /** The floor under the owner, if they are in a zone the puppets defend. */
+    private Optional<BlockPos> placeToGuard(ActiveFormation formation, ServerPlayer owner) {
+        if (owner.level() != formation.level()) {
+            return Optional.empty();
+        }
+        return PuppetZones.of(formation, guardRange).stream().filter(zone -> zone.contains(owner.position()))
+                .findFirst().map(zone -> PuppetPlaces.floorUnder(owner.serverLevel(), owner.blockPosition(), zone));
     }
 
     // WHAT PLAYERS ARE TOLD

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -18,8 +19,10 @@ import net.ctd.ctdmod.blockentity.formation.ElementalRuneEntity;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.FormationLook;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.FormationShape;
+import net.ctd.ctdmod.formation.FormationSupport;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -59,17 +62,20 @@ public final class ActiveRunes {
     // LOOKING AT THE SLOTS
 
     /** Looks at the slots again. The formation must run. */
-    public void refresh(Level world, FormationShape shape, RuneSupport newSupport, FormationLevel power) {
+    public void refresh(Level world, FormationShape shape, RuneSupport newSupport, FormationLevel power,
+            FormationLook look) {
         level = world;
         int newSlotCount = newSupport.slotsAt(power);
         int newRareSlotCount = newSupport.rareSlotsAt(power);
         List<BlockPos> places = shape.runeSlots();
         boolean changed = newSupport != support || newSlotCount != slotCount
                 || newRareSlotCount != rareSlotCount;
+        ElementalRuneEntity[] there = new ElementalRuneEntity[places.size()];
         for (int i = 0; i < places.size(); i++) {
             if (level.isLoaded(places.get(i))) {
-                ResourceKey<FormationRune> rune = runeAt(level, places.get(i));
-                changed |= !Objects.equals(found.set(i, rune), rune);
+                there[i] = level.getBlockEntity(places.get(i)) instanceof ElementalRuneEntity rune ? rune : null;
+                ResourceKey<FormationRune> key = there[i] == null ? null : there[i].rune();
+                changed |= !Objects.equals(found.set(i, key), key);
             }
         }
         if (changed) {
@@ -79,15 +85,10 @@ public final class ActiveRunes {
             combine();
         }
         for (int i = 0; i < places.size(); i++) {
-            if (found.get(i) != null && level.isLoaded(places.get(i))) {
-                show(level, places.get(i), useOf(i));
+            if (found.get(i) != null && there[i] != null) {
+                show(level, there[i], useOf(i), look);
             }
         }
-    }
-
-    @Nullable
-    private static ResourceKey<FormationRune> runeAt(Level level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof ElementalRuneEntity rune ? rune.rune() : null;
     }
 
     private void combine() {
@@ -104,11 +105,15 @@ public final class ActiveRunes {
             }
         }
         set = RuneSet.of(working, support);
-        effects = working.keySet().stream().flatMap(key -> support.effects().get(key).stream()
-                .map(effect -> new Applied<>(effect, set.strengths().get(key)))).toList();
-        combination = level.registryAccess().registryOrThrow(CTDRegistries.RUNE_COMBINATION).holders()
-                .filter(one -> isNamed(one.value(), working)).map(Holder.Reference::key)
-                .findFirst().orElse(null);
+        Optional<Holder.Reference<RuneCombination>> named = level.registryAccess()
+                .registryOrThrow(CTDRegistries.RUNE_COMBINATION).holders()
+                .filter(one -> isNamed(one.value(), working)).findFirst();
+        combination = named.map(Holder.Reference::key).orElse(null);
+        effects = Stream.concat(
+                working.keySet().stream().flatMap(key -> support.effects().get(key).stream()
+                        .map(effect -> new Applied<>(effect, set.strengths().get(key)))),
+                named.stream().flatMap(one -> one.value().effects().stream())
+                        .map(effect -> new Applied<>(effect, RuneCombination.STRENGTH))).toList();
     }
 
     private static Set<ResourceKey<FormationRune>> keysOf(Map<ResourceKey<FormationRune>, FormationRune> runes,
@@ -142,22 +147,23 @@ public final class ActiveRunes {
                 : new RuneUse(RuneUse.Status.ACTIVE, set.strengths().get(key), support.effects().get(key));
     }
 
-    private static void show(Level level, BlockPos pos, RuneUse use) {
+    private static void show(Level level, ElementalRuneEntity rune, RuneUse use, FormationLook look) {
+        boolean working = use.status() == RuneUse.Status.ACTIVE;
         if (level.isClientSide()) {
-            if (level.getBlockEntity(pos) instanceof ElementalRuneEntity rune) {
-                rune.onUsed(use);
-            }
-        } else if (use.status() == RuneUse.Status.ACTIVE) {
-            setLit(level, pos, true);
+            rune.onUsed(use);
+        } else if (rune.getBlockState().getValue(FormationRuneBlock.LIT) == working) {
+            return; // Nearly always
+        } else if (working) {
+            setLit(level, rune.getBlockPos(), true, look);
         } else {
-            putOut(level, pos);
+            putOut(level, rune.getBlockPos());
         }
     }
 
-    private static void setLit(Level level, BlockPos pos, boolean lit) {
+    private static void setLit(Level level, BlockPos pos, boolean lit, FormationLook look) {
         BlockState state = level.getBlockState(pos);
         if (level.getBlockEntity(pos) instanceof ElementalRuneEntity && state.getValue(FormationRuneBlock.LIT) != lit) {
-            level.setBlock(pos, state.setValue(FormationRuneBlock.LIT, lit), Block.UPDATE_CLIENTS);
+            level.setBlock(pos, FormationSupport.lit(state, lit, look), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -165,7 +171,7 @@ public final class ActiveRunes {
     private static void putOut(Level level, BlockPos pos) {
         if (FormationManager.onTheWay(level, pos.getCenter(), pos.getCenter()).stream()
                 .noneMatch(formation -> formation.runes().lights(formation.shape(), pos))) {
-            setLit(level, pos, false);
+            setLit(level, pos, false, FormationLook.DEFAULT);
         }
     }
 
@@ -234,6 +240,11 @@ public final class ActiveRunes {
         }
         return effects.stream().filter(applied -> kind.isInstance(applied.effect()))
                 .map(applied -> new Applied<>(kind.cast(applied.effect()), applied.strength()));
+    }
+
+    /** What the effects of a kind do in all, 0 if there is none. */
+    public <T extends RuneEffect> double total(Class<T> kind, ToDoubleFunction<T> amount) {
+        return effects(kind).mapToDouble(applied -> amount.applyAsDouble(applied.effect()) * applied.strength()).sum();
     }
 
     /** How fast the formation uses its energy, compared to one without runes. */

@@ -21,7 +21,9 @@ public enum FormationEventKind implements StringRepresentable {
     /** Detail: who looks for its eye, see {@link net.ctd.ctdmod.formation.breach.FormationBreach}. */
     PROBED(true),
     /** Detail: who did it. */
-    BREACHED(false);
+    BREACHED(false),
+    /** Detail: a {@link Taking}. */
+    TAKEN(false);
 
     public static final Codec<FormationEventKind> CODEC = StringRepresentable.fromEnum(FormationEventKind::values);
 
@@ -38,7 +40,8 @@ public enum FormationEventKind implements StringRepresentable {
 
     /** How a journal tells it. */
     Component describe(String detail) {
-        return Component.translatable("gui.ctdmod.formation.event." + getSerializedName(), detail);
+        return this == TAKEN ? Taking.parse(detail).describe()
+                : Component.translatable("gui.ctdmod.formation.event." + getSerializedName(), detail);
     }
 
     /** How its owner is told, wherever they are. */

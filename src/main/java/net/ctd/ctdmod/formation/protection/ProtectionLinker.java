@@ -40,6 +40,7 @@ final class ProtectionLinker {
 
     private static void toggleLink(FormationRunner protection, GreatProtectionEffect effect, ServerPlayer player,
             ItemStack stone, FormationRunner linked) {
+        ProtectionLinks.removeLost(protection, player.server.getLevel(protection.level().dimension()));
         List<BlockPos> links = ProtectionLinks.of(protection);
         boolean sameLevel = linked.level() == protection.level();
         if (linked.effect() instanceof ProtectorEffect) {

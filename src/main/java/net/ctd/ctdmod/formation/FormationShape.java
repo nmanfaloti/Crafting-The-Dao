@@ -16,8 +16,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param radius distance from the core to the corners along each axis, in blocks
  * @param height the zone goes up to this many blocks over the core
+ * @param margin the zone goes this many blocks beyond the corners
  */
-public record FormationShape(BlockPos core, int radius, int height, ZoneForm form) implements Zone {
+public record FormationShape(BlockPos core, int radius, int height, ZoneForm form, int margin) implements Zone {
     /** The zone starts this many blocks under the core. */
     private static final int BLOCKS_BELOW = 1;
     /** Height of the lowest zones, and of all those saved without their height. */
@@ -28,14 +29,14 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
 
     /** For when only the corners matter. */
     public FormationShape(BlockPos core, int radius) {
-        this(core, radius, LOWEST_HEIGHT, ZoneForm.SQUARE);
+        this(core, radius, LOWEST_HEIGHT, ZoneForm.SQUARE, 0);
     }
 
     /** The largest square of corners around the core, up to {@code maxRadius}. */
     public static Optional<FormationShape> find(Level level, BlockPos core, int maxRadius, int height,
-            ZoneForm form, FormationSupport support) {
+            ZoneForm form, int margin, FormationSupport support) {
         for (int radius = maxRadius; radius > 0; radius--) {
-            FormationShape shape = new FormationShape(core, radius, height, form);
+            FormationShape shape = new FormationShape(core, radius, height, form, margin);
             if (shape.corners().stream().allMatch(corner -> level.isLoaded(corner)
                     && support.isCorner(level.getBlockState(corner)))) {
                 return Optional.of(shape);
@@ -52,7 +53,7 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
         FormationShape best = this;
         long most = 0;
         for (int smaller = radius; smaller > 0; smaller--) {
-            FormationShape shape = new FormationShape(core, smaller, height, form);
+            FormationShape shape = new FormationShape(core, smaller, height, form, margin);
             long placed = shape.corners().stream().filter(corner -> level.isLoaded(corner)
                     && support.isUnusedCorner(level.getBlockState(corner))).count();
             if (placed > most) {
@@ -105,9 +106,14 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
                 .expandTowards(0, -BLOCKS_BELOW, 0);
     }
 
-    /** The same with another form. */
-    public FormationShape as(ZoneForm other) {
-        return new FormationShape(core, radius, height, other);
+    /** The same with another form and another margin. */
+    public FormationShape as(ZoneForm other, int otherMargin) {
+        return new FormationShape(core, radius, height, other, otherMargin);
+    }
+
+    /** The same, going some blocks higher. */
+    public FormationShape higher(int blocks) {
+        return blocks == 0 ? this : new FormationShape(core, radius, height + blocks, form, margin);
     }
 
     /** Whether both zones share a place. For zones of different forms, whether their boxes do. */
@@ -129,7 +135,7 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
                 && position.y < core.getY() + height + 1;
     }
 
-    /** How far a position is from the core: 0 in the centre, 1 at the edge. */
+    /** How far a position is from the core: 0 in the centre, 1 from the corners on. */
     public double distanceRatio(Vec3 position) {
         return Math.min(1, distanceFromCore(position.x, position.z) / form.reachOfCorners(radius));
     }

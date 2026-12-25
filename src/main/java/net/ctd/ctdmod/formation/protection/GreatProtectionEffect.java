@@ -77,7 +77,7 @@ public record GreatProtectionEffect(Map<FormationLevel, Integer> links, int rang
 
     @Override
     public FormationTicker start(ActiveFormation formation) {
-        return level -> ProtectionLinks.removeLost(formation, level);
+        return level -> ProtectionLinks.checkLost(formation, level);
     }
 
     /** With a Void Stone engraved on another formation: links it, or takes the link away. */
@@ -88,7 +88,7 @@ public record GreatProtectionEffect(Map<FormationLevel, Integer> links, int rang
             return false;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            FormationCenter.runnerAt(player.level(), formation.shape().core()).ifPresent(
+            FormationCenter.runnerAt(player.level(), formation.core()).ifPresent(
                     runner -> ProtectionLinker.use(runner, this, serverPlayer, held));
         }
         return true;

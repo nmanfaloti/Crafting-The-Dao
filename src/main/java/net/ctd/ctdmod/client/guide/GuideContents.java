@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.guide;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -36,9 +37,10 @@ record GuideContents(List<Chapter> chapters) {
                 .sorted(Comparator.comparing((Holder.Reference<FormationRune> rune) -> rune.value().rare())
                         .thenComparing(rune -> rune.value().order()))
                 .toList();
+        List<GuidePage> basics = new ArrayList<>(BasicsPages.of(formations, runes, BreachRules.of(registries)));
+        basics.add(new CombinationsPage(registries));
         return new GuideContents(List.of(
-                new Chapter("basics", BasicsPages.of(formations, runes,
-                        BreachRules.of(registries))),
+                new Chapter("basics", basics),
                 new Chapter("formations", formations.stream().<GuidePage>map(
                         formation -> new FormationPage(formation.key(), formation.value(), runes)).toList()),
                 new Chapter("runes", runes.stream().<GuidePage>map(

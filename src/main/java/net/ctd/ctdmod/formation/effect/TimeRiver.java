@@ -89,7 +89,7 @@ final class TimeRiver implements FormationTicker {
                 .sorted(Comparator.comparingDouble(block -> block.getBlockPos().distSqr(formation.shape().core())))
                 .limit(effect.machinesOf(formation))
                 .filter(this::isFastestFor)
-                .map(block -> known.getOrDefault(block, new Machine(block)))
+                .map(block -> known.containsKey(block) ? known.get(block) : new Machine(block))
                 .toList();
     }
 

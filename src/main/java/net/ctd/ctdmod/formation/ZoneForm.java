@@ -5,9 +5,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 
-/** What the zone of a formation looks like from above. It always covers the whole square of its corners. */
+/** What the zone of a formation looks like from above. It always covers the whole square of its corners, and
+ * may go further, see {@link Zone#margin}. */
 public enum ZoneForm implements StringRepresentable {
-    /** The circle through the corners. */
+    /** A circle around the corners. */
     ROUND("round", Mth.SQRT_OF_TWO) {
         @Override
         public double distance(double x, double z) {
@@ -35,7 +36,10 @@ public enum ZoneForm implements StringRepresentable {
     /** How far a place is from the centre, to compare with {@link #reach}: all the edge is at the same distance. */
     public abstract double distance(double x, double z);
 
-    /** From the centre to the edge, for corners at this distance along each axis. Their blocks are in the zone. */
+    /**
+     * From the centre to the edge of a zone without margin, for corners at this distance along each axis. Their blocks
+     * are in the zone.
+     */
     public double reach(int radius) {
         return (radius + 0.5) * scale;
     }

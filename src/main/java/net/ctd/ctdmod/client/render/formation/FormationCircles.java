@@ -30,7 +30,8 @@ final class FormationCircles {
             circle("immortal_extermination", new ExterminationCircle()),
             circle("great_protection", new ProtectionCircle()),
             circle("spirit_source", new SourceCircle()),
-            circle("puppet_army", new PuppetCircle()));
+            circle("puppet_army", new PuppetCircle()),
+            circle("phantom_wall", new PhantomWallCircle()));
 
     private FormationCircles() {}
 

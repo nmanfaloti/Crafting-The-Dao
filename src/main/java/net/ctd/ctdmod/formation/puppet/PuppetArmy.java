@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
+import javax.annotation.Nullable;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -18,6 +18,7 @@ import net.ctd.ctdmod.formation.effect.ProtectorEffect;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -41,7 +42,17 @@ final class PuppetArmy implements FormationTicker {
     private final Map<Integer, StonePuppet> puppets = new HashMap<>();
     /** The zones to defend, the one of the formation first. */
     private List<FormationShape> zones;
+    private PuppetOrder order = PuppetOrder.PATROL;
+    /** The place to guard, if they have to and may. */
+    private Optional<BlockPos> post = Optional.empty();
+    /** The owner, if the puppets follow them now. */
+    private Optional<ServerPlayer> leader = Optional.empty();
+    /** The last enemy who hit the leader. */
+    @Nullable
+    private LivingEntity aggressor;
     private boolean frozen;
+    /** Whether a puppet found no place to come out. They then look for one in turn, as it takes time. */
+    private boolean lacksRoom;
 
     PuppetArmy(ActiveFormation formation, PuppetArmyEffect effect) {
         this.formation = formation;
@@ -60,10 +71,12 @@ final class PuppetArmy implements FormationTicker {
         buryBroken(level);
         long time = level.getGameTime();
         if (time % CHECK_INTERVAL == 0) {
-            zones = guardedZones();
+            zones = PuppetZones.of(formation, effect.guardRange());
+            obey();
             refresh(level);
         }
         if (time % WATCH_INTERVAL == 0 && !puppets.isEmpty()) {
+            leader = findLeader();
             chooseTargets();
         }
     }
@@ -106,7 +119,8 @@ final class PuppetArmy implements FormationTicker {
         for (int i = 0; i < allowed; i++) {
             PuppetState state = data.puppet(i);
             if (!state.isBroken(level.getGameTime())) {
-                changed = changed.with(i, refresh(level, i, state, size));
+                PuppetState now = refresh(level, i, state, size);
+                changed = now.equals(state) ? changed : changed.with(i, now);
             }
         }
         puppets.entrySet().removeIf(entry -> {
@@ -130,8 +144,12 @@ final class PuppetArmy implements FormationTicker {
             puppet = null;
         }
         if (puppet == null) {
-            Optional<Vec3> place = PuppetPlaces.nearCore(level, core(), turnOf(index), size);
-            if (place.isEmpty()) {
+            if (lacksRoom && index != level.getGameTime() / CHECK_INTERVAL % effect.powerOf(formation).puppets()) {
+                return state.waitingForRoom();
+            }
+            Optional<Vec3> place = PuppetPlaces.around(level, core(), turnOf(index), size, null);
+            lacksRoom = place.isEmpty();
+            if (lacksRoom) {
                 return state.waitingForRoom();
             }
             puppet = new StonePuppet(level, this, index, place.get());
@@ -142,8 +160,10 @@ final class PuppetArmy implements FormationTicker {
             return state.standing(state.health(), false);
         }
         puppet.setPower(maxHealth(), speedFactor(), puppet.getHealth() / puppet.getMaxHealth());
-        float kept = puppet.isFighting() ? formation.runes().change(RuneValues.PUPPET_COMBAT_REPAIR, 0, 1) : 1;
-        puppet.heal(effect.repair() * kept * formation.runes().change(RuneValues.PUPPET_REPAIR, 1, 1));
+        if (puppet.getHealth() < puppet.getMaxHealth()) {
+            float kept = puppet.isFighting() ? formation.runes().change(RuneValues.PUPPET_COMBAT_REPAIR, 0, 1) : 1;
+            puppet.heal(effect.repair() * kept * formation.runes().change(RuneValues.PUPPET_REPAIR, 1, 1));
+        }
         boolean fits = puppet.setSize(size);
         return state.standing(puppet.getHealth() / puppet.getMaxHealth(), !fits);
     }
@@ -151,7 +171,8 @@ final class PuppetArmy implements FormationTicker {
     /** The armies linked together share a limit, the first linked ones first. */
     private int countAllowed() {
         int left = effect.mostPerSect();
-        for (FormationRunner other : protection().stream().flatMap(ProtectorEffect::helpedBy).toList()) {
+        for (FormationRunner other : PuppetZones.protectionOf(formation).stream()
+                .flatMap(ProtectorEffect::helpedBy).toList()) {
             if (other == formation) {
                 break;
             }
@@ -162,24 +183,46 @@ final class PuppetArmy implements FormationTicker {
         return Math.clamp(left, 0, effect.powerOf(formation).puppets());
     }
 
-    private Optional<FormationRunner> protection() {
-        return formation instanceof FormationRunner runner ? runner.protector().active() : Optional.empty();
+    // ORDERS
+
+    private void obey() {
+        PuppetData data = PuppetData.of(formation);
+        order = data.order();
+        post = data.post().filter(place -> order == PuppetOrder.GUARD
+                && zones.stream().anyMatch(zone -> zone.contains(place.getCenter())));
     }
 
-    private List<FormationShape> guardedZones() {
-        double range = (double) effect.guardRange() * effect.guardRange();
-        Stream<FormationShape> linked = protection().stream()
-                .flatMap(protection -> Stream.concat(Stream.of(protection), ProtectorEffect.helpedBy(protection)))
-                .filter(other -> other != formation).map(FormationRunner::shape)
-                .filter(zone -> zone.core().distSqr(core()) <= range);
-        return Stream.concat(Stream.of(formation.shape()), linked).toList();
+    private Optional<ServerPlayer> findLeader() {
+        return order != PuppetOrder.FOLLOW ? Optional.empty() : formation.onlineOwner()
+                .filter(owner -> owner.isAlive() && !owner.isSpectator() && isNearEnough(owner));
+    }
+
+    /** Whether they may follow someone there. */
+    private boolean isNearEnough(LivingEntity someone) {
+        return someone.level() == formation.level()
+                && someone.position().closerThan(core().getCenter(), effect.followRange());
     }
 
     // TARGETS
 
+    /** Out of the zones, they only attack who hits the one they follow. */
+    private void defendLeader(Set<LivingEntity> enemies) {
+        LivingEntity last = leader.map(LivingEntity::getLastHurtByMob).orElse(null);
+        if (last != null) {
+            aggressor = last;
+        }
+        if (aggressor != null && (leader.isEmpty() || !mayChase(aggressor))) {
+            aggressor = null;
+        }
+        if (aggressor != null) {
+            enemies.add(aggressor);
+        }
+    }
+
     private void chooseTargets() {
         Set<LivingEntity> enemies = new HashSet<>();
         zones.forEach(zone -> enemies.addAll(FormationFriends.livingIn(formation, zone, this::isEnemy)));
+        defendLeader(enemies);
         Map<LivingEntity, Integer> crowds = new HashMap<>();
         for (StonePuppet puppet : puppets.values()) {
             LivingEntity target = puppet.getTarget();
@@ -213,7 +256,8 @@ final class PuppetArmy implements FormationTicker {
 
     private boolean mayChase(LivingEntity target) {
         return target.level() == formation.level() && isEnemy(target)
-                && isNearZones(target.getBoundingBox(), effect.chaseRange());
+                && (isNearZones(target.getBoundingBox(), effect.chaseRange())
+                        || target == aggressor && isNearEnough(target));
     }
 
     boolean isEnemy(LivingEntity entity) {
@@ -235,9 +279,24 @@ final class PuppetArmy implements FormationTicker {
         return isNearZones(puppet.getBoundingBox(), 0);
     }
 
+    /** Who the puppets go with, if they have to. */
+    Optional<ServerPlayer> leader() {
+        return leader;
+    }
+
+    /** What the puppets stand around, if they have to. */
+    Optional<BlockPos> post() {
+        return post;
+    }
+
     /** Where a puppet comes out of the ground, all around the centre. */
     Optional<Vec3> placeNearCore(ServerLevel level, StonePuppet puppet) {
-        return PuppetPlaces.nearCore(level, core(), turnOf(puppet.index()), puppet.size());
+        return placeAround(level, core(), puppet);
+    }
+
+    /** Where a puppet can stand with the others around a place. */
+    Optional<Vec3> placeAround(ServerLevel level, BlockPos center, StonePuppet puppet) {
+        return PuppetPlaces.around(level, center, turnOf(puppet.index()), puppet.size(), puppet);
     }
 
     private float turnOf(int index) {

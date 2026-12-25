@@ -64,7 +64,7 @@ public class UiScrollPanel extends UiContainer {
             setPosition(x(), y());
         }
         context.graphics().enableScissor(x(), y(), x() + width, y() + height);
-        super.render(context);
+        super.render(context.between(y(), y() + height));
         context.graphics().disableScissor();
 
         if (maxScroll() > 0) {
@@ -83,6 +83,11 @@ public class UiScrollPanel extends UiContainer {
 
     private int thumbY() {
         return y() + (height - thumbHeight()) * scroll / maxScroll();
+    }
+
+    /** @param pixels down, or up if it is negative */
+    public void scrollBy(int pixels) {
+        scroll = Mth.clamp(scroll + pixels, 0, maxScroll());
     }
 
     private boolean isOverBar(double mouseX, double mouseY) {
@@ -109,7 +114,7 @@ public class UiScrollPanel extends UiContainer {
         if (!isMouseOver(mouseX, mouseY) || maxScroll() == 0) {
             return false;
         }
-        scroll = Mth.clamp(scroll - (int) Math.round(scrollY * SCROLL_STEP), 0, maxScroll());
+        scrollBy(-(int) Math.round(scrollY * SCROLL_STEP));
         return true;
     }
 
