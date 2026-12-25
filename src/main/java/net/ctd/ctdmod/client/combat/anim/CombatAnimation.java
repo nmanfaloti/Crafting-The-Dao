@@ -21,10 +21,12 @@ import net.minecraft.util.Mth;
  * @param left    the same for the other hand, when it wears the weapon too
  * @param fists   the hands that strike with what they wear: -1 for the right one, 1 for the left one
  * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
+ * @param spin    how far the whole body has turned to the left as one piece, in degrees, and {@code flip} how far it rolled ahead; empty if it does not
  * @param along   how far behind the middle of the weapon the right fist is, in pixels; empty if it is there
  * @param stomps  when a foot falls so hard that the ground flies
+ * @param impact  how far ahead of the feet that is, in blocks: a weapon hits the ground there
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] stomps, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] stomps, float impact, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -39,7 +41,8 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
                 GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), GsonHelper.getAsBoolean(json, "pierces", false),
                 json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null,
                 json.has("grip_left") ? grip(GsonHelper.getAsJsonObject(json, "grip_left")) : null, fists(GsonHelper.getAsString(json, "fists", "")), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
-                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                row(GsonHelper.getAsJsonArray(json, "spin", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "flip", new JsonArray())),
+                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), GsonHelper.getAsFloat(json, "impact", 0), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
     /** Told by letters: r, l or both. */
@@ -113,6 +116,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         out.shift().set(Mth.lerp(part, a[0], b[0]), Mth.lerp(part, a[1], b[1]), Mth.lerp(part, a[2], b[2]));
         out.seen(at(seen, before, after, part));
         out.along(at(along, before, after, part));
+        out.tumble(at(spin, before, after, part), at(flip, before, after, part));
     }
 
     private static float at(float[] values, int before, int after, float part) {

@@ -77,6 +77,8 @@ public final class FirstPersonFight {
     /** The movement as it is shown to the one who makes it. */
     public static BodyPose framed(BodyPose pose) {
         FRAMED.set(pose);
+        // the eyes stay on the enemy: a somersault is not seen from inside, and a spin takes the weapon around them
+        FRAMED.steady();
         FRAMED.facing(STEADY);
         FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
@@ -84,6 +86,7 @@ public final class FirstPersonFight {
         Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
+        FRAMED.spinAgain();
         return FRAMED;
     }
 

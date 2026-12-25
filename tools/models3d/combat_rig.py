@@ -196,6 +196,11 @@ def trunk(p):
     return euler(p["lean"] * 0.3, 0, hips), euler(p["lean"], p["side"], p["turn"])
 
 
+def whole(p):
+    """The turn of the whole body in one piece, around its hips: a spin to the left, and a somersault ahead."""
+    return qmul(about((0, 0, 1), p["spin"]), about((1, 0, 0), -p["flip"]))
+
+
 def solve(p):
     """The rotation of each bone in its parent, and the shift of the hips. The arms are already told by their joints."""
     hips, torso = trunk(p)
@@ -211,4 +216,5 @@ def solve(p):
         knee = (-math.sin(math.radians(yaw)), math.cos(math.radians(yaw)), 0.1)
         thigh, shin = limb(add(centre, turn(hips, (x, 0, 0))), foot, THIGH, SHIN, knee)
         out["thigh_" + side], out["shin_" + side] = qmul(conj(hips), thigh), qmul(conj(thigh), shin)
+    out["hips"] = qmul(whole(p), out["hips"])
     return out, p["move"]

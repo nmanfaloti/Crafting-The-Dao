@@ -10,7 +10,8 @@ leans ahead (`lean`), where the fists are IN FRONT OF THE CHEST, from the middle
 someone who watches. combat_rig.py finds how the joints of a person get there, and between two moments it is the joints that move:
 an arm cannot take a shape that nobody could. `exact` turns the handle in the fist until the
 edge is right where it is told. `seen` is for the one who makes the movement: how much higher they see their hands, when the
-body goes down so low that they would be under the screen. Frame: x right, y ahead, z up, pixels.
+body goes down so low that they would be under the screen. `spin` and `flip` turn the whole body as one piece, feet and weapon too: all the
+rest is told as if it did not turn. A movement ends them on a whole turn. Frame: x right, y ahead, z up, pixels.
 """
 import json
 import math
@@ -43,7 +44,7 @@ EASE = {
 LEAD, LAG = 1.25, 1.35
 # what a pose need not tell. along: how far behind the middle of the weapon the right fist is; apart: how far ahead of it, on the weapon,
 # the left one is when it holds it too, or behind it on the handle of a sword
-USUAL = dict(along=0.0, apart=-2.6)
+USUAL = dict(along=0.0, apart=-2.6, spin=0.0, flip=0.0)
 # how far from the fist a blade cuts
 CUTS_AT = 16.0
 
@@ -270,9 +271,10 @@ def moments(name):
         KNOWN[known] = bent({**USUAL, **ANIMS[style_of(name) + "/stance"][0]})
     stance = KNOWN[known]
     pose = stance if isinstance(first, dict) else (moments(first)[-1] if first.endswith("guard") else moments(first)[-2])[2]
+    pose = {**pose, "spin": 0.0, "flip": 0.0}                       # whole turns are over
     time, out = 0.0, [(0.0, "line", pose)]
     for seconds, ease, changes in steps:
-        pose = stance if changes is None else bent({**pose, **({"both": 0.0} if "both" not in changes and "hand_l" in changes else {}), **changes}, pose)
+        pose = {**stance, "spin": pose["spin"], "flip": pose["flip"]} if changes is None else bent({**pose, **({"both": 0.0} if "both" not in changes and "hand_l" in changes else {}), **changes}, pose)
         time += seconds
         out.append((time, ease, pose))
     KNOWN[name] = out
@@ -284,7 +286,7 @@ def between(a, b, ease, k):
     blow = ease in ("in", "line")
     arm, body, wrist = EASE[ease](k), EASE[ease](min(1, k * LEAD) if blow else k), EASE[ease](k ** LAG if blow else k)
     out = {}
-    for key in ("turn", "lean", "side", "nod", "both", "seen", "along", "apart"):
+    for key in ("turn", "lean", "side", "nod", "both", "seen", "along", "apart", "spin", "flip"):
         out[key] = a[key] + (b[key] - a[key]) * body
     out["move"] = rig.lerp(a["move"], b["move"], body)
     for key in ("foot_r", "foot_l"):                                # a foot that goes somewhere leaves the ground
@@ -348,7 +350,9 @@ def held_blade(p):
     blade = rig.turn(weapon, (0, 0, 1))
     shoulder = rig.add(p["move"], rig.turn(chest, (rig.SHOULDER_X, 0, rig.SHOULDER - rig.WAIST)))
     hand = rig.add(shoulder, rig.turn(chest, rig.reach(p["arm_r"], p["fore_r"])))
-    return blade, rig.turn(weapon, (0, 1, 0)), rig.add(hand, rig.mul(blade, CUTS_AT + p["along"]))
+    whole, centre = rig.whole(p), p["move"]
+    point = rig.add(centre, rig.turn(whole, rig.sub(rig.add(hand, rig.mul(blade, CUTS_AT + p["along"])), centre)))
+    return rig.turn(whole, blade), rig.turn(whole, rig.turn(weapon, (0, 1, 0))), point
 
 
 KNOWN_TURNS = {}
@@ -442,7 +446,9 @@ def export(name):
             **({"pierces": True} if name in PIERCES else {}),
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
+            **({"impact": spear.IMPACTS[name]} if name in spear.IMPACTS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
+            **({key: [round(p[key], 1) for p in softened(moments(name))] for key in ("spin", "flip") if any(p[key] for _, _, p in moments(name))}),
             "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],
             "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
     with open(path, "w", encoding="utf-8", newline="\n") as f:

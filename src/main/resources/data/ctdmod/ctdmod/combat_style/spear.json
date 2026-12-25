@@ -1,11 +1,11 @@
 {
   "strikes": [
-    { "movement": "strike_1", "from": 3, "to": 5, "next": 11, "length": 19, "sweep": [0, 0], "wide": 8, "reach": 3.8, "step": 0.22, "posture": 12 },
-    { "movement": "strike_2", "from": 3, "to": 5, "next": 11, "length": 18, "sweep": [0, 0], "wide": 8, "reach": 3.8, "step": 0.28, "posture": 12 },
-    { "movement": "strike_3", "from": 3, "to": 6, "next": 13, "length": 21, "sweep": [65, -75], "reach": 3.5, "step": 0.12, "posture": 14 },
-    { "movement": "strike_4", "from": 4, "to": 7, "next": 13, "length": 22, "sweep": [0, 0], "wide": 14, "reach": 3.6, "step": 0.30, "posture": 20 }
+    {"movement": "strike_1", "from": 3, "to": 6, "next": 12, "length": 20, "sweep": [85, -90], "reach": 3.6, "step": 0.28, "posture": 14},
+    {"movement": "strike_2", "from": 3, "to": 5, "next": 10, "length": 18, "sweep": [-75, 60], "reach": 3.6, "step": 0.18, "posture": 12},
+    {"movement": "strike_3", "from": 3, "to": 6, "next": 12, "length": 20, "sweep": [-180, 180], "reach": 3.7, "step": 0.22, "posture": 16},
+    {"movement": "strike_4", "from": 5, "to": 7, "next": 14, "length": 23, "sweep": [0, 0], "wide": 14, "reach": 3.8, "step": 0.38, "posture": 22}
   ],
-  "heavy": { "movement": "heavy", "from": 10, "to": 12, "next": 17, "length": 27, "sweep": [0, 0], "wide": 10, "reach": 4.2, "step": 0.45, "posture": 40 },
-  "guard": { "arc": 170, "damage": 0.3, "window": 5 },
-  "execution": { "movement": "execution", "victim": "executed", "strike": 6, "length": 34, "reach": 4.0, "distance": 2.3, "damage": 4 }
+  "heavy": {"movement": "heavy", "from": 10, "to": 12, "next": 18, "length": 27, "sweep": [0, 0], "wide": 10, "reach": 4.6, "step": 0.7, "posture": 40},
+  "guard": {"arc": 170, "damage": 0.3, "window": 5},
+  "execution": {"movement": "execution", "victim": "executed", "strike": 6, "length": 34, "reach": 4.0, "distance": 2.3, "damage": 4}
 }

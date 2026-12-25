@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -219,7 +220,7 @@ public final class CombatAnimator {
             age++;
             for (float stomp : now.stomps()) {
                 if (stomp * 20 > age - 1 && stomp * 20 <= age) {
-                    stomp();
+                    stomp(now.impact());
                 }
             }
         } else if (trail != null) {
@@ -252,16 +253,19 @@ public final class CombatAnimator {
     }
 
     /** The ground flies from under them. */
-    private void stomp() {
-        BlockState ground = body.level().getBlockState(body.getOnPos());
+    private void stomp(float ahead) {
+        float yaw = body.getYRot() * Mth.DEG_TO_RAD;
+        double x = body.getX() - Mth.sin(yaw) * ahead;
+        double z = body.getZ() + Mth.cos(yaw) * ahead;
+        BlockState ground = body.level().getBlockState(BlockPos.containing(x, body.getOnPos().getY(), z));
         if (!ground.isAir()) {
             RandomSource random = body.getRandom();
             for (int i = 0; i < DUST; i++) {
                 float angle = Mth.TWO_PI * i / DUST;
-                body.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), body.getX() + Mth.cos(angle) * DUST_FROM, body.getY() + 0.1, body.getZ() + Mth.sin(angle) * DUST_FROM,
+                body.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), x + Mth.cos(angle) * DUST_FROM, body.getY() + 0.1, z + Mth.sin(angle) * DUST_FROM,
                         Mth.cos(angle) * 0.2, 0.15 + 0.15 * random.nextFloat(), Mth.sin(angle) * 0.2);
             }
-            body.level().playLocalSound(body.getX(), body.getY(), body.getZ(), ground.getSoundType().getBreakSound(), body.getSoundSource(), 0.7f, 0.6f, false);
+            body.level().playLocalSound(x, body.getY(), z, ground.getSoundType().getBreakSound(), body.getSoundSource(), 0.7f, 0.6f, false);
         }
     }
 

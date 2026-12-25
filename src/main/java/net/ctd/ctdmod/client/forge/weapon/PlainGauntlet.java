@@ -13,13 +13,14 @@ final class PlainGauntlet extends PlainWeapon {
     /** The arm with its sleeve, seen from the model. */
     static final float ARM = 0.1172f, ARM_END = 0.1297f;
 
-    private static final float CUFF = -0.46f, WRIST = -0.135f, FIST = 0.134f;
+    /** It ends just before the elbow: longer, it would go through a bent arm. */
+    private static final float CUFF = -0.34f, WRIST = -0.135f, FIST = 0.134f;
     /** Half widths of the leather at the cuff and at the hand, and how round its corners are. */
     private static final float CUFF_WIDE = 0.146f, HAND_WIDE = 0.1295f, CORNER = 0.036f;
     private static final int CORNER_STEPS = 4;
 
     private static final float PLATE = 0.013f, PLATE_LIFT = 0.006f, ROLL = 0.0062f, KEEL_WIDE = 0.026f, LAP = 0.0065f;
-    private static final float[] STRAPS = {-0.385f, -0.225f};
+    private static final float[] STRAPS = {-0.292f, -0.196f};
     private static final float STRAP_TALL = 0.017f, STRAP_LIFT = 0.005f;
 
     private static final int FINGERS = 4;

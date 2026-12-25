@@ -22,7 +22,7 @@ public final class WeaponHold {
 
     private static final Edge PLAIN = new Edge(0.3f, 0.95f);
     private static final Edge FORGED = new Edge(0.3f, 1.45f);
-    private static final Edge SPEAR = new Edge(0.95f, 1.45f);
+    private static final Edge SPEAR = new Edge(0.55f, 1.45f);
 
     private WeaponHold() {
     }

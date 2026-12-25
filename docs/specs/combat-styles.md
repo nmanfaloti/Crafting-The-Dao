@@ -42,13 +42,13 @@ Vif et aérien, on entre et on sort. Épée à une main au-dessus de la tête, l
 | Technique : Traversée | Traverse la cible en coupant et finit derrière elle ; l'entaille apparaît juste après | 4 blocs |
 
 ### Lance, sans style
-Tenue à deux mains, pointe vers l'ennemi : estoc bas, estoc haut, coup de hampe large, coup de haut en bas. Garde avec la hampe en travers.
+Spectaculaire plutôt que réaliste (démonstration, manhwa) : grand balayage, retour du sol vers le ciel, tour complet sur soi-même, saut et hampe qui s'abat au sol. Lourd : bond, une seule main au bout de la hampe. Garde avec la hampe en travers.
 
 ### Dragon errant (lance)
-Six coups enchaînés, la lance va de loin à près sans s'arrêter. Coup lourd : recule en armant, puis se fend. Technique : ruée qui s'arrête sur la première cible, suivie d'un plongeon de la pointe.
+Six coups : montée sur une jambe, salto et hampe au sol, balayage à ras de terre, estoc d'une main en vol, tour complet en l'air, plongeon de très haut. Coup lourd : dos tourné, puis volte-face d'une main. Technique : ruée à plat qui s'arrête sur la première cible, salto et hampe qui s'abat.
 
 ### Gantelets, sans style
-Un gant à chaque main. Direct gauche au visage, droit au ventre, remontant gauche, grand pas et coude droit. Lourd : les deux poings depuis la hanche. Garde : les deux avant-bras debout devant le visage.
+Un gant à chaque main. Direct gauche au visage, droit au ventre, remontant gauche, saut et poing droit de tout le corps. Lourd : les deux poings depuis la hanche. Garde : les deux avant-bras debout devant le visage.
 
 ### Huit Extrêmes (gantelets)
 Très bas et très près ; la force vient du pied qui frappe le sol.
@@ -56,11 +56,11 @@ Très bas et très près ; la force vient du pied qui frappe le sol.
 | Coup | Geste | Déplacement |
 |---|---|---|
 | 1. Le ciel tombe | Le bras monte et s'abat avec le pied | en avant |
-| 2. Coude | Bond au ras du sol, coude gauche | loin en avant |
+| 2. Paume | Bond au ras du sol, la paume gauche monte sous le menton | loin en avant |
 | 3. Épaule | Collé à l'ennemi, sans élan | en avant |
 | 4. Les bras s'ouvrent | Un poing devant, l'autre derrière | presque sur place |
 | Lourd | Une jambe levée, le pied fend la terre et le poing suit | en avant |
-| Technique : Séisme | Suspendu sur une jambe, le pied s'abat, puis coude, épaule et bras ouverts | 2,5 blocs |
+| Technique : Séisme | Suspendu sur une jambe, le pied s'abat, puis paume, épaule et bras ouverts | 2,5 blocs |
 
 Les poings ne laissent que deux traits fins, et un choc blanc sur l'ennemi au lieu d'une entaille.
 

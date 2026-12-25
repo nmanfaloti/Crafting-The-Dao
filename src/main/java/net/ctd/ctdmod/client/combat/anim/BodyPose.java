@@ -42,6 +42,10 @@ public final class BodyPose {
     /** How much higher the hands are shown to the one who has this body, in pixels. */
     private float seen;
 
+    /** How far the whole body has turned to its left and rolled ahead, as one piece. The hips are already turned so. Degrees. */
+    private float spin;
+    private float flip;
+
     public BodyPose() {
         for (int i = 0; i < turns.length; i++) {
             turns[i] = new Quaternionf();
@@ -68,6 +72,23 @@ public final class BodyPose {
         along = pixels;
     }
 
+    void tumble(float toLeft, float ahead) {
+        spin = Mth.wrapDegrees(toLeft);
+        flip = Mth.wrapDegrees(ahead);
+    }
+
+    /** The body as if it did not turn as one piece. */
+    void steady() {
+        turn(Bone.HIPS).premul(new Quaternionf().rotationY(-spin * Mth.DEG_TO_RAD).rotateX(flip * Mth.DEG_TO_RAD).conjugate());
+    }
+
+    /** Only its spin again, around its own middle. */
+    void spinAgain() {
+        Quaternionf around = new Quaternionf().rotationY(-spin * Mth.DEG_TO_RAD);
+        turn(Bone.HIPS).premul(around);
+        around.transform(shift);
+    }
+
     public void set(BodyPose other) {
         for (Bone bone : Bone.ALL) {
             turn(bone).set(other.turn(bone));
@@ -75,6 +96,8 @@ public final class BodyPose {
         shift.set(other.shift);
         seen = other.seen;
         along = other.along;
+        spin = other.spin;
+        flip = other.flip;
     }
 
     /** Goes towards another pose, 0 to 1. */
@@ -92,6 +115,8 @@ public final class BodyPose {
         shift.lerp(to.shift, amount);
         seen = Mth.lerp(amount, seen, to.seen);
         along = Mth.lerp(amount, along, to.along);
+        spin = Mth.rotLerp(amount, spin, to.spin);
+        flip = Mth.rotLerp(amount, flip, to.flip);
     }
 
     private static Quaternionf turnOf(ModelPart part) {
@@ -120,6 +145,8 @@ public final class BodyPose {
         shift.zero();
         seen = 0;
         along = 0;
+        spin = 0;
+        flip = 0;
     }
 
     /** The chest turned less than it is, by this share: the eyes do not turn with it, and would lose sight of the hands. */
