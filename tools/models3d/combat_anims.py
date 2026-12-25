@@ -60,6 +60,11 @@ HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS, **fist.HOLDS}
 PIERCES = {*swallow.PIERCES, *spear.PIERCES, *fist.PIERCES}
 # when a foot falls so hard that the ground flies, in seconds
 STOMPS = {**spear.STOMPS, **fist.STOMPS}
+# when the blow of a movement is, if it is not its first one
+CUTS = {**swallow.CUTS}
+# what a movement does around it, and its other blows: see Shock.java and Swing.java
+SHOCKS = {**swallow.SHOCKS, **spear.SHOCKS, **fist.SHOCKS}
+SWINGS = {**swallow.SWINGS, **spear.SWINGS, **fist.SWINGS}
 # the hands that strike with what they wear
 FISTS = {**fist.FISTS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
@@ -429,6 +434,8 @@ def to_game(q):
 
 def cut(name):
     """When the blade cuts, for its trail: from the start of the blow to the end of what follows it."""
+    if name in CUTS:
+        return CUTS[name]
     steps = moments(name)
     blow = next((i for i, (_, ease, _) in enumerate(steps) if ease == "in"), None)
     if blow is None or not any(k in name for k in ("strike", "heavy", "martial")):
@@ -457,8 +464,8 @@ def export(name):
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
             **({"impact": spear.IMPACTS[name]} if name in spear.IMPACTS else {}),
-            **({"shocks": fist.SHOCKS[name]} if name in fist.SHOCKS else {}),
-            **({"swings": fist.SWINGS[name]} if name in fist.SWINGS else {}),
+            **({"shocks": SHOCKS[name]} if name in SHOCKS else {}),
+            **({"swings": SWINGS[name]} if name in SWINGS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
             **({key: [round(p[key], 1) for p in softened(moments(name))] for key in ("spin", "flip") if any(p[key] for _, _, p in moments(name))}),
             "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],

@@ -29,7 +29,7 @@ import net.minecraft.util.Mth;
  * @param stomps  when a foot falls so hard that the ground flies
  * @param impact  how far ahead of the feet that is, in blocks: a weapon hits the ground there
  * @param shocks  what else it does to the ground and to the air around
- * @param swings  the other blows of the fists, after the one from {@code cutFrom} to {@code cutTo}
+ * @param swings  the other blows, before or after the one from {@code cutFrom} to {@code cutTo}
  */
 public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] stomps, float impact, List<Shock> shocks, List<Swing> swings, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;

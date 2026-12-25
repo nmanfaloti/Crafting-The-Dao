@@ -15,7 +15,7 @@ import net.minecraft.util.ExtraCodecs;
  * @param wide     how far aside of the way it still cuts, in blocks
  * @param through whether it goes through whoever is ahead, or stops against the first one
  * @param delay    ticks after the rush before those it cut feel it
- * @param then     the blows that follow by themselves, their times told from the start of the technique
+ * @param then     the blows that come by themselves, before or after the rush, their times told from the start of the technique
  * @param rest     ticks before it can be done again
  * @param qi       what it costs to a cultivator, as a share of all the Qi they can hold
  */

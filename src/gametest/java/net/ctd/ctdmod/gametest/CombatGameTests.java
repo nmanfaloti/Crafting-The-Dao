@@ -594,14 +594,17 @@ public class CombatGameTests {
     public static void theTechniqueCutsThoseItCrossesAfterwards(GameTestHelper h) {
         ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
         StyleKnowledge.set(p, PlayerStyles.NONE.with(SWALLOW));
-        Husk near = mob(h, EntityType.HUSK, p, 0, 2), far = mob(h, EntityType.HUSK, p, 0.5, 4), aside = mob(h, EntityType.HUSK, p, 2.5, 2);
+        Husk near = mob(h, EntityType.HUSK, p, 0, 2), far = mob(h, EntityType.HUSK, p, 0.5, 4.4), aside = mob(h, EntityType.HUSK, p, 4, 2);
+        for (Husk husk : List.of(near, far)) sturdy(husk);
         Fighter f = Fighter.of(p);
         ticks(f, 1);
         TechniqueProfile technique = f.rules().technique().orElseThrow();
         check(h, f.press(CombatInput.TECHNIQUE), "the technique");
-        ticks(f, technique.strike() - 1);
-        check(h, near.getHealth() == near.getMaxHealth(), "not yet");
+        check(h, hits(f, near, technique.strike() - 1) == 3, "three cuts before it goes through");
+        check(h, far.getHealth() == far.getMaxHealth(), "not yet");
+        float before = near.getHealth();
         ticks(f, 1);
+        check(h, near.getHealth() < before, "the last one");
         check(h, near.getHealth() < near.getMaxHealth() && far.getHealth() < far.getMaxHealth(), "all those on the way");
         check(h, aside.getHealth() == aside.getMaxHealth(), "not those aside");
         ticks(f, technique.blow().length());
@@ -678,6 +681,23 @@ public class CombatGameTests {
         h.succeed();
     }
 
+    private static void sturdy(Husk husk) {
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        husk.setHealth(500);
+    }
+
+    /** How many times someone is hurt during these ticks. */
+    private static int hits(Fighter f, Husk husk, int ticks) {
+        int hits = 0;
+        for (int i = 0; i < ticks; i++) {
+            float health = husk.getHealth();
+            ticks(f, 1);
+            hits += husk.getHealth() < health ? 1 : 0;
+        }
+        return hits;
+    }
+
     /** A rush that does not go through stops against the first one, and the blows that follow by themselves hit them again. */
     @GameTest(template = "empty")
     public static void theDragonDivesOnWhomItPierced(GameTestHelper h) {
@@ -686,9 +706,7 @@ public class CombatGameTests {
         StyleKnowledge.set(p, PlayerStyles.NONE.with("spear/dragon"));
         Husk near = mob(h, EntityType.HUSK, p, 0, 2), far = mob(h, EntityType.HUSK, p, 0, 5);
         for (Husk husk : List.of(near, far)) {
-            husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
-            husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
-            husk.setHealth(500);
+            sturdy(husk);
         }
         Fighter f = Fighter.of(p);
         ticks(f, 1);
@@ -696,10 +714,9 @@ public class CombatGameTests {
         TechniqueProfile technique = f.rules().technique().orElseThrow();
         check(h, f.press(CombatInput.TECHNIQUE), "the technique");
         ticks(f, technique.strike());
-        float once = near.getHealth();
-        check(h, once < 500 && far.getHealth() == 500, "the first one, not one far behind");
-        ticks(f, technique.then().getFirst().to() - technique.strike());
-        check(h, near.getHealth() < once, "and the dive");
+        check(h, near.getHealth() < 500 && far.getHealth() == 500, "the first one, not one far behind");
+        int hits = hits(f, near, technique.then().getLast().to() - technique.strike());
+        check(h, hits == 3, "thrown up, swept, and the dive, was " + hits);
         h.succeed();
     }
 

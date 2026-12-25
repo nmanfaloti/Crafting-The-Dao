@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class TechniqueAction extends CombatAction {
     private final TechniqueProfile profile;
     private List<LivingEntity> crossed = List.of();
-    /** Whom each of the blows after the rush has touched. */
+    /** Whom each of the blows around the rush has touched. */
     private final List<Set<Entity>> struck;
 
     public TechniqueAction(TechniqueProfile profile) {

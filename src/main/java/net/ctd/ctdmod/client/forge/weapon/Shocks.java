@@ -31,6 +31,13 @@ public final class Shocks {
                 Vector3f way = heading.toVector3f().mul(Mth.cos(climb)).add(0, Mth.sin(climb), 0);
                 WorldEffects.add(new WaveShock(at, way, shock.size(), rgb));
             }
+            case CRESCENT -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f way = heading.toVector3f();
+                Vector3f aside = new Vector3f(way).cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new CrescentShock(at, way, aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD, rgb));
+            }
+            case SLASHES -> WorldEffects.add(new SlashesShock(at, shock.size(), rgb));
         }
     }
 }

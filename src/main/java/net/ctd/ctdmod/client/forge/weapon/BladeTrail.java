@@ -10,6 +10,7 @@ import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
 import net.ctd.ctdmod.client.combat.anim.FirstPersonFight;
+import net.ctd.ctdmod.client.combat.anim.Swing;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -62,7 +63,12 @@ public class BladeTrail implements WorldEffect {
         this(player, movement, movement.cutFrom(), movement.cutTo(), movement.pierces());
     }
 
-    protected BladeTrail(LivingEntity player, CombatAnimation movement, float from, float to, boolean pierces) {
+    /** One of the other blows of the same movement. */
+    public BladeTrail(LivingEntity player, CombatAnimation movement, Swing swing) {
+        this(player, movement, swing.from(), swing.to(), false);
+    }
+
+    private BladeTrail(LivingEntity player, CombatAnimation movement, float from, float to, boolean pierces) {
         this.player = player;
         this.movement = movement;
         cuts = from;

@@ -39,13 +39,13 @@ Vif et aérien, on entre et on sort. Épée à une main au-dessus de la tête, l
 | 4. Repli | Bond en arrière en coupant | en arrière |
 | 5. Plongeon | Saut, pointe, réception très basse | loin en avant |
 | Lourd | Saut, coupe de haut en bas, réception sur un genou | en avant |
-| Technique : Traversée | Traverse la cible en coupant et finit derrière elle ; l'entaille apparaît juste après | 4 blocs |
+| Technique : Traversée | Quatre coups : coupe à plat en entrant, coupe remontante qui l'emporte en l'air, tour complet lame tendue, puis il traverse la cible et finit derrière elle ; toutes les entailles s'ouvrent juste après | 4,5 blocs |
 
 ### Lance, sans style
 Spectaculaire plutôt que réaliste (démonstration, manhwa) : grand balayage, retour du sol vers le ciel, tour complet sur soi-même, saut et hampe qui s'abat au sol. Lourd : bond, une seule main au bout de la hampe. Garde avec la hampe en travers. À deux mains, la main gauche glisse sur la hampe mais ne la quitte jamais : c'est le bras droit qui ramène la lance si elle est trop loin.
 
 ### Dragon errant (lance)
-Six coups : montée sur une jambe, salto et hampe au sol, balayage à ras de terre, estoc d'une main en vol, tour complet en l'air, plongeon de très haut. Coup lourd : dos tourné, puis volte-face d'une main. Technique : ruée à plat qui s'arrête sur la première cible, salto et hampe qui s'abat.
+Six coups : montée sur une jambe, salto et hampe au sol, balayage à ras de terre, estoc d'une main en vol, tour complet en l'air, plongeon de très haut. Coup lourd : dos tourné, puis volte-face d'une main. Technique : quatre coups : ruée à plat qui s'arrête sur la première cible, montée du sol au ciel, tour complet en l'air, salto très haut et hampe qui s'abat ; le sol se fend loin devant.
 
 ### Gantelets, sans style
 Un gant à chaque main. Direct gauche au visage, droit au ventre, remontant gauche, saut et poing droit de tout le corps. Lourd : les deux poings depuis la hanche. Garde : les deux avant-bras debout devant le visage.
@@ -76,7 +76,7 @@ Séisme se voit de loin : le sol se fend et projette ses morceaux au premier et 
 | `combat/style/PlayerStyles` | Styles appris et choisis d'un joueur |
 | `combat/action/TechniqueAction` | La technique d'un style |
 
-Champs d'une technique : `through` (traverse ou s'arrête sur la première cible) et `then` (coups qui suivent d'eux-mêmes). `draw` : déplacement pendant l'élan d'un coup. Dans un mouvement, `fists` dit quelles mains frappent (`r`, `l`, `rl`).
+Champs d'une technique : `through` (traverse ou s'arrête sur la première cible) et `then` (coups qui partent d'eux-mêmes, avant ou après la ruée). Effets d'un mouvement (`shocks`) : `quake` (sol fendu), `wave` (onde d'air), `crescent` (grand arc), `slashes` (entailles qui se croisent). `draw` : déplacement pendant l'élan d'un coup. Dans un mouvement, `fists` dit quelles mains frappent (`r`, `l`, `rl`).
 
 Manuels : 8 % de chance dans les coffres de donjon, temple de la jungle, pyramide du désert, cité antique, bibliothèque de forteresse et récompense rare des salles d'épreuves.
 

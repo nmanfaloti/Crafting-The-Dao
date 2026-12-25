@@ -141,27 +141,42 @@ ANIMS |= {
         move(0.07, "line", spin=0, turn=54, lean=34, side=-4, move=(0, 8.6, -5.6), hand_r=(8.6, 6.8, 2.0), blade=(0, 1.0, 0.0), hand_l=(-10.6, -2.6, 3.4), foot_l=(-2.8, 13.6, 0, 0), foot_r=(3.6, -3.6, 0, -40)),
         move(0.10, "out", turn=58, lean=37, move=(0, 9.0, -6.2)),
         move(0.20, "smooth", lean=36), rest(0.46)]),
-    # V, the dragon goes through the clouds: flat behind its point, up in a somersault, and down with the whole shaft
+    # V, the dragon goes through the clouds: flat behind its point, the head thrown up to the sky, a whole turn up there with the spear
+    # stretched out, then higher still in a somersault, and down with the whole shaft: the ground cracks far ahead
     DRAGON + "/martial": (LOW, False, [
         move(0.20, "out", seen=7, turn=-86, lean=16, side=6, move=(0.8, -3.6, -6.4), hand_r=(6.2, 1.6, -6.0), blade=(-0.02, 1.0, 0.0), apart=11.0, foot_r=(3.4, -6.4, 0, -75), foot_l=(-2.0, 3.8, 0, 0)),
         move(0.08, "smooth", lean=18, move=(0.8, -3.8, -6.7)),
         move(0.07, "in", seen=5, turn=-10, lean=40, side=0, move=(0, 5.0, -3.4), hand_r=(6.4, 6.4, 0.4), blade=(0, 1.0, 0.0), hand_l=(-7.4, 3.0, -2.0), foot_l=(-2.2, 2.0, 2.4, 0), foot_r=(2.8, -5.0, 3.4, -20)),
         move(0.18, "line", turn=48, lean=56, move=(0, 6.4, -2.6), hand_r=(8.2, 6.8, 4.0), blade=(0, 1.0, 0.0), hand_l=(-10.4, -2.6, 3.0), foot_l=(-2.2, -3.6, 5.0, 0), foot_r=(2.6, -5.0, 4.0, 0)),
-        move(0.15, "out", turn=20, lean=30, move=(0, 5.2, -5.8), hand_r=(2.4, 5.0, -2.4), blade=(0, 0.98, 0.15), both=1.0, foot_r=(3.0, 9.0, 0, 0), foot_l=(-2.8, -3.6, 0, 30)),
-        move(0.16, "smooth", seen=-3, flip=130, turn=0, lean=12, move=(0, 5.0, 13.0), hand_r=(1.0, 4.0, 2.2), blade=(0.02, 0.0, 1.0), apart=4.0, foot_r=(2.4, 8.0, 18.0, 0), foot_l=(-2.4, 8.0, 18.0, 0)),
-        move(0.10, "smooth", flip=245, move=(0, 5.4, 13.4), blade=(0.02, -0.30, 0.95)),
-        move(0.07, "in", seen=3, flip=325, turn=-6, lean=20, move=(0, 6.0, 5.0), hand_r=(0.6, 5.0, -1.2), blade=(0.02, 0.75, 0.66), apart=5.0, foot_r=(3.4, 1.0, 5.0, -20), foot_l=(-2.6, 9.0, 6.0, 0)),
+        move(0.14, "smooth", seen=6, turn=-30, lean=26, move=(0, 4.0, -6.2), hand_r=(2.4, 3.4, -4.4), blade=(0.14, 0.90, -0.42), both=1.0, apart=5.0, foot_r=(3.0, 3.0, 0, -30), foot_l=(-2.6, 7.0, 0, 0)),
+        move(0.06, "in", seen=2, turn=-6, lean=6, move=(0, 5.4, -1.0), hand_r=(2.2, 4.8, -2.0), blade=(0.04, 0.98, 0.18), edge=(0, -0.18, 0.98), apart=4.5, foot_r=(3.0, 5.0, 3.0, -10)),
+        move(0.06, "line", seen=-4, turn=14, lean=-14, move=(0, 6.0, 7.0), hand_r=(1.8, 4.4, 2.6), blade=(-0.12, 0.28, 0.95), edge=(0, -0.95, 0.28), foot_r=(2.4, 9.0, 12.0, 0), foot_l=(-1.8, 2.0, 5.0, 20)),
+        move(0.12, "smooth", seen=-3, spin=50, turn=30, lean=12, side=0, move=(0, 6.0, 12.0), hand_r=(2.4, 4.6, -3.0), blade=(-0.35, 0.93, 0.05), edge=None, apart=4.0, foot_r=(2.6, 3.0, 15.0, 0), foot_l=(-2.2, 7.0, 17.0, 0)),
+        move(0.09, "in", spin=220, turn=34, move=(0, 6.0, 13.0), blade=(-0.25, 0.96, 0.05), foot_r=(2.6, 2.0, 16.0, 0), foot_l=(-2.2, 8.0, 18.0, 0)),
+        move(0.08, "line", spin=360, turn=44, lean=18, move=(0, 6.0, 12.0), blade=(-0.62, 0.78, 0.0), foot_r=(3.0, -1.0, 14.0, -10), foot_l=(-2.6, 9.0, 16.0, 10)),
+        move(0.15, "smooth", seen=-3, flip=130, turn=0, lean=12, move=(0, 5.0, 17.0), hand_r=(1.0, 4.0, 2.2), blade=(0.02, 0.0, 1.0), foot_r=(2.4, 8.0, 22.0, 0), foot_l=(-2.4, 8.0, 22.0, 0)),
+        move(0.10, "smooth", flip=245, move=(0, 5.4, 17.0), blade=(0.02, -0.30, 0.95)),
+        move(0.07, "in", seen=3, flip=325, turn=-6, lean=20, move=(0, 6.0, 6.0), hand_r=(0.6, 5.0, -1.2), blade=(0.02, 0.75, 0.66), apart=5.0, foot_r=(3.4, 1.0, 6.0, -20), foot_l=(-2.6, 9.0, 7.0, 0)),
         move(0.06, "line", seen=2, flip=360, turn=-8, lean=34, move=(0, 6.4, -6.2), hand_r=(-0.4, 2.8, -5.6), blade=(0.06, 0.97, -0.22), edge=(0, -0.22, -0.97), apart=6.0, foot_l=(-2.8, 11.0, 0, 0), foot_r=(3.4, -2.0, 0, -35)),
-        move(0.09, "out", lean=37, move=(0, 6.6, -6.8), edge=None),
-        move(0.27, "smooth", lean=36), rest(0.44)]),
+        move(0.10, "out", lean=37, move=(0, 6.6, -6.8), edge=None),
+        move(0.34, "smooth", lean=36), rest(0.46)]),
 }
 
 PIERCES = {PLAIN + "/heavy", DRAGON + "/heavy", DRAGON + "/martial", DRAGON + "/strike_4", DRAGON + "/strike_6"}
 HOLDS = {PLAIN + "/heavy": 2, DRAGON + "/heavy": 2}
 # seconds when a foot falls so hard that the ground flies
-STOMPS = {PLAIN + "/strike_4": [0.37], DRAGON + "/strike_2": [0.40], DRAGON + "/strike_6": [0.43], DRAGON + "/martial": [1.07]}
+STOMPS = {PLAIN + "/strike_4": [0.37], DRAGON + "/strike_2": [0.40], DRAGON + "/strike_6": [0.43]}
 # how far ahead the shaft hits the ground, in blocks: it flies there, not under the feet
-IMPACTS = {PLAIN + "/strike_4": 2.9, DRAGON + "/strike_2": 2.9, DRAGON + "/strike_6": 2.6, DRAGON + "/martial": 2.9}
+IMPACTS = {PLAIN + "/strike_4": 2.9, DRAGON + "/strike_2": 2.9, DRAGON + "/strike_6": 2.6}
+SWINGS = {DRAGON + "/martial": [{"from": 0.67, "to": 0.79}, {"from": 0.91, "to": 1.08}, {"from": 1.33, "to": 1.46}]}
+SHOCKS = {DRAGON + "/martial": [
+    {"at": 0.32, "kind": "wave", "size": 1.4, "ahead": 1.2, "up": 1.1},
+    {"at": 0.49, "kind": "wave", "size": 1.9, "ahead": 2.2, "up": 1.1},
+    {"at": 0.74, "kind": "crescent", "size": 3.4, "up": 1.2, "ahead": 0.2, "roll": 90},
+    {"at": 0.98, "kind": "crescent", "size": 3.6, "up": 1.9, "roll": 180, "arc": 350},
+    {"at": 1.45, "kind": "quake", "size": 3.2, "ahead": 2.6},
+    {"at": 1.54, "kind": "quake", "size": 2.2, "ahead": 5.2},
+    {"at": 1.63, "kind": "quake", "size": 1.5, "ahead": 7.2}]}
 # the shaft from the right corner to beside the aim, never on it: along the eyes it would be a mere dot. On guard, across the view.
 READY = dict(hand=[0.44, -0.52, -0.62], blade=[-0.30, 0.17, -0.94], edge=[1, 0, 0], elbow=[0.80, -0.75, 0.05], along=1.0, apart=0.50)
 ACROSS = dict(hand=[0.42, -0.62, -0.86], blade=[-0.84, 0.54, 0.0], edge=[0, 0, -1], elbow=[0.86, -0.80, -0.05], along=0.62, apart=0.66)

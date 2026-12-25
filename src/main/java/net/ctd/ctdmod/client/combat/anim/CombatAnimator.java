@@ -186,7 +186,7 @@ public final class CombatAnimator {
         CombatAnimation started = current();
         if (started != null && started.cutTo() > 0) {
             trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
-            started.swings().forEach(swing -> trails.add(new FistTrail(body, started, swing)));
+            started.swings().forEach(swing -> trails.add(swing.fists().length > 0 ? new FistTrail(body, started, swing) : new BladeTrail(body, started, swing)));
             trails.forEach(WorldEffects::add);
         }
     }

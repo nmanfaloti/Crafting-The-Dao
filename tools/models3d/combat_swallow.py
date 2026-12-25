@@ -54,20 +54,42 @@ ANIMS = {
         move(0.08, "in", seen=3, turn=-10, lean=18, move=(0, 4.4, 1.0), hand_r=(6.0, 8.4, 2.0), blade=(0, 0.97, -0.2), edge=(0, -0.2, -0.97), hand_l=(-10.8, 2.0, 3.0), foot_l=(-2.0, 8.0, 2.4, 0), foot_r=(2.6, -2.0, 2.4, -40)),
         move(0.05, "line", seen=8, turn=6, lean=34, move=(0, 5.6, -6.6), hand_r=(5.4, 7.8, -4.2), blade=(0, 0.95, -0.31), edge=(0, -0.31, -0.95), hand_l=(-11.8, -2.6, 4.6), foot_l=(-2.4, 9.6, 0, 0), foot_r=(2.8, -1.8, 0.2, -30)),
         move(0.08, "out", seen=8, lean=37, move=(0, 5.8, -7.4), hand_r=(5.4, 7.6, -4.2), blade=(0, 0.97, -0.24), edge=None), move(0.24, "smooth", seen=8, lean=36), rest(0.46)]),
-    # V: goes through the target, seen from behind at the end, the blade far ahead
+    # V: in with a flat cut, up in the air behind a rising one, a whole turn there with the blade stretched out; it lands, coils, and goes
+    # through the target. Seen from behind at the end, the blade far ahead: all the cuts of the way open only then
     STYLE + "/martial": (STANCE, False, [
-        move(0.22, "out", seen=3, turn=-82, lean=8, move=(0.8, -3.6, -6.4), hand_r=(9.4, 1.6, 3.6), blade=(-0.05, 0.99, 0.05), hand_l=(-10.6, 5.8, 0.6), foot_r=(3.0, -5.6, 0, -70), foot_l=(-1.4, 4.2, 0, 0)),
-        move(0.12, "smooth", seen=3, lean=10, move=(0.8, -3.8, -6.8)),
+        move(0.13, "smooth", seen=4, turn=-60, lean=18, side=8, move=(1.6, -1.0, -5.0), hand_r=(11.6, 2.4, -1.0), blade=(0.95, 0.24, 0.0), hand_l=(-8.6, 6.4, -1.0), foot_l=(-2.4, 5.0, 0, 0), foot_r=(3.4, -4.6, 0, -60)),
+        move(0.05, "in", seen=5, turn=-6, lean=24, side=0, move=(0.2, 3.0, -4.4), hand_r=(6.8, 8.0, 0.0), blade=(0.15, 0.98, 0.0), edge=(-1, 0.1, 0), hand_l=(-10.6, 1.0, 2.0), foot_l=(-2.0, 9.0, 0.6, 0)),
+        move(0.05, "line", seen=5, turn=44, lean=26, side=-6, move=(-0.4, 4.8, -5.0), hand_r=(1.6, 8.2, -0.4), blade=(-0.94, 0.34, 0.0), edge=(-0.34, -0.94, 0), hand_l=(-11.4, -2.6, 3.6), foot_l=(-2.4, 11.0, 0, 0), foot_r=(2.8, -2.6, 0, -40)),
+        move(0.09, "smooth", seen=7, turn=50, lean=28, side=-6, move=(-0.8, 4.6, -7.0), hand_r=(1.2, 7.2, -5.6), blade=(-0.80, 0.40, -0.44), edge=None, hand_l=(-6.0, 6.6, -3.0)),
+        move(0.05, "in", seen=3, turn=6, lean=8, side=0, move=(-0.4, 5.0, 2.0), hand_r=(5.4, 8.4, -1.0), blade=(-0.1, 0.99, 0.0), edge=(0.2, 0, 0.98), hand_l=(-9.0, 5.0, -4.0), foot_l=(-1.8, 6.0, 4.0, 10), foot_r=(2.4, 2.0, 5.0, -20)),
+        move(0.05, "line", seen=0, turn=-38, lean=-10, side=4, move=(-0.4, 5.0, 11.0), hand_r=(8.6, 4.6, 6.8), blade=(0.25, 0.36, 0.90), edge=(0.2, -0.9, 0.36), hand_l=(-10.8, 4.6, -4.6), foot_r=(2.2, 7.6, 17.0, -10), foot_l=(-1.6, 1.0, 9.0, 25)),
+        move(0.08, "smooth", seen=1, spin=50, turn=-40, lean=8, side=0, move=(0, 5.0, 13.6), hand_r=(9.8, 5.0, 2.6), blade=(0.60, 0.80, 0.05), edge=None, hand_l=(-10.8, 3.0, 2.0), foot_r=(2.4, 1.0, 17.0, -10), foot_l=(-1.8, 7.0, 18.0, 0)),
+        move(0.08, "in", spin=220, turn=-10, lean=14, move=(0, 5.0, 13.0), hand_r=(8.6, 7.2, 1.6), blade=(0.35, 0.94, 0.0), edge=(-0.94, 0.35, 0)),
+        move(0.07, "line", seen=3, spin=360, turn=40, lean=16, move=(0, 5.0, 8.0), hand_r=(2.2, 8.4, 0.6), blade=(-0.90, 0.43, 0.0), edge=(-0.43, -0.90, 0), hand_l=(-11.4, -2.6, 4.0), foot_r=(2.8, 0.0, 9.0, -10), foot_l=(-2.2, 7.0, 11.0, 0)),
+        move(0.13, "smooth", seen=3, turn=-78, lean=12, move=(0.8, -1.0, -6.4), hand_r=(9.4, 1.6, 3.6), blade=(-0.05, 0.99, 0.05), edge=None, hand_l=(-10.6, 5.8, 0.6), foot_r=(3.0, -4.6, 0, -70), foot_l=(-1.4, 5.6, 0, 0)),
+        move(0.12, "smooth", lean=14, move=(0.8, -1.4, -7.0)),
         move(0.06, "in", seen=6, turn=-30, lean=36, move=(0, 4.0, -4.6), hand_r=(8.0, 6.4, 1.4), blade=(0.10, 0.99, 0.0), edge=(-1, 0, 0), hand_l=(-11.4, 0.0, 2.0), foot_l=(-1.8, 9.4, 1.0, 0), foot_r=(2.4, -5.4, 1.6, -30)),
         move(0.10, "line", seen=8, turn=48, lean=34, move=(-0.4, 5.4, -5.4), hand_r=(2.2, 8.4, 0.0), blade=(-0.85, 0.52, 0.0), edge=(-0.5, -0.85, 0), hand_l=(-11.8, -3.0, 3.0), foot_r=(2.4, 10.4, 0, 0), foot_l=(-2.6, -4.6, 0.4, 40)),
         move(0.08, "out", seen=8, turn=70, lean=30, side=-8, move=(-0.4, 5.6, -6.2), hand_r=(0.6, 8.0, 1.0), blade=(-0.96, -0.25, 0.10), edge=None, hand_l=(-11.4, -4.0, 4.0)),
-        move(0.38, "smooth", seen=8, lean=28), rest(0.46)]),
+        move(0.42, "smooth", seen=8, lean=28), rest(0.46)]),
 }
 
 # straight ahead: the point goes in, nothing is slit
 PIERCES = {STYLE + "/strike_1", STYLE + "/strike_5"}
 GRIPS = {STYLE + "/stance": dict(hand=[0.66, 0.20, -1.12], blade=[-0.42, 0.02, -0.91], edge=[-0.2, -1, 0], elbow=[1.05, -0.55, -0.35])}
 HOLDS = {STYLE + "/heavy": 1}
+# the blow of the technique is the one that goes through; the others come before
+CUTS = {STYLE + "/martial": (0.90, 1.06)}
+SWINGS = {STYLE + "/martial": [{"from": 0.13, "to": 0.23}, {"from": 0.32, "to": 0.42}, {"from": 0.50, "to": 0.65}]}
+SHOCKS = {STYLE + "/martial": [
+    {"at": 0.19, "kind": "crescent", "size": 2.7, "up": 1.0, "roll": 155},
+    {"at": 0.37, "kind": "crescent", "size": 2.8, "up": 1.4, "roll": 80, "ahead": 0.3},
+    {"at": 0.54, "kind": "crescent", "size": 3.0, "up": 1.2, "roll": 200, "arc": 350},
+    {"at": 0.92, "kind": "wave", "size": 1.2, "ahead": 0.6, "up": 1.1},
+    {"at": 0.99, "kind": "crescent", "size": 3.0, "up": 1.0, "ahead": 0.6, "roll": 145},
+    {"at": 1.07, "kind": "crescent", "size": 3.0, "up": 1.0, "ahead": 0.6, "roll": 35},
+    {"at": 1.20, "kind": "slashes", "size": 3.2, "ahead": -2.4, "up": 1.2},
+    {"at": 1.26, "kind": "slashes", "size": 2.4, "ahead": 2.6, "up": 1.3}]}
 
 # made as in the plain fight, but from this stance and back to it
 BORROWED = ("guard", "deflect_1", "deflect_2", "guard_hit", "execution", "dodge_front", "dodge_back", "dodge_right", "dodge_left")

@@ -28,7 +28,7 @@ public final class FistTrail extends BladeTrail {
 
     /** One of the other blows of the same movement. */
     public FistTrail(LivingEntity player, CombatAnimation movement, Swing swing) {
-        super(player, movement, swing.from(), swing.to(), false);
+        super(player, movement, swing);
         fists = swing.fists();
         wide = WIDE * GREAT;
     }
