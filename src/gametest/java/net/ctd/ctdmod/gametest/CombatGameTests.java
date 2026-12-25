@@ -56,6 +56,13 @@ public class CombatGameTests {
 
     static void ticks(Fighter f, int n) { for (int i = 0; i < n; i++) f.tick(true); }
 
+    /** A short press of the left button. */
+    static boolean click(Fighter f) {
+        boolean done = f.press(CombatInput.STRIKE);
+        f.press(CombatInput.RELEASE);
+        return done;
+    }
+
     static String movement(Fighter f) {
         String last = "";
         for (Fighter.Shown s = f.nextShown(); s != null; s = f.nextShown()) if (!s.cue().movement().isEmpty()) last = s.cue().movement();
@@ -71,7 +78,7 @@ public class CombatGameTests {
         husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
         Fighter f = Fighter.of(p);
         StrikeProfile first = f.rules().strikes().get(0);
-        check(h, f.press(CombatInput.STRIKE), "strike");
+        check(h, click(f), "strike");
         ticks(f, first.from() - 1);
         check(h, husk.getHealth() == husk.getMaxHealth(), "not before the blade");
         ticks(f, first.length());
@@ -89,13 +96,13 @@ public class CombatGameTests {
         husk.setHealth(100);
         Fighter f = Fighter.of(p);
         List<String> seen = new ArrayList<>();
-        f.press(CombatInput.STRIKE);
+        click(f);
         for (int i = 0; i < 48; i++) {                       // clicks as fast as a hand can
             String m = movement(f);
             if (!m.isEmpty()) seen.add(m);
             f.tick(true);
             husk.invulnerableTime = Math.max(0, husk.invulnerableTime - 1);
-            f.press(CombatInput.STRIKE);
+            click(f);
         }
         check(h, seen.equals(List.of("strike_1", "strike_2", "strike_3", "strike_4")), "one blow after the other: " + seen);
         check(h, Math.abs(100 - husk.getHealth() - 24) < 0.01, "four whole blows, not " + (100 - husk.getHealth()));
@@ -105,8 +112,8 @@ public class CombatGameTests {
     @GameTest(template = "empty")
     public static void nervousClickIsNotASecondBlow(GameTestHelper h) {
         Fighter f = Fighter.of(player(h));
-        f.press(CombatInput.STRIKE);
-        check(h, !f.press(CombatInput.STRIKE), "ignored at once");
+        click(f);
+        check(h, !click(f), "ignored at once");
         ticks(f, 22);
         check(h, f.action() == null, "only one blow");
         h.succeed();
@@ -144,7 +151,7 @@ public class CombatGameTests {
         var cow = mob(h, EntityType.COW, p, 1.8, 1.4);
         Husk ahead = mob(h, EntityType.HUSK, p, -1.4, 1.8), behind = mob(h, EntityType.HUSK, p, 0, -2);
         Fighter f = Fighter.of(p);
-        f.press(CombatInput.STRIKE);
+        click(f);
         ticks(f, 10);
         check(h, ahead.getHealth() < ahead.getMaxHealth(), "ahead");
         check(h, behind.getHealth() == behind.getMaxHealth(), "behind");
@@ -165,6 +172,33 @@ public class CombatGameTests {
         f.press(CombatInput.RELEASE);
         ticks(f, 3);
         check(h, f.action().age() >= f.rules().heavy().from(), "falls");
+        h.succeed();
+    }
+
+    /** At any place of the combo, and even if the message of the button comes late, no light blow lands before the heavy one. */
+    @GameTest(template = "empty")
+    public static void heavyBlowComesWithoutALightOne(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+        Fighter f = Fighter.of(p);
+        for (int before = 0; before < f.rules().strikes().size(); before++) {
+            for (int i = 0; i < before; i++) {
+                check(h, click(f), "blow " + i);
+                ticks(f, f.rules().strikes().get(i).next());
+            }
+            husk.setHealth(100);
+            f.press(CombatInput.STRIKE);
+            ticks(f, 6);
+            check(h, husk.getHealth() == 100, "nothing lands while the button is down, blow " + (before + 1));
+            check(h, f.press(CombatInput.HEAVY), "heavy");
+            check(h, "heavy".equals(movement(f)), "at once, after " + before);
+            f.press(CombatInput.RELEASE);
+            husk.invulnerableTime = 0;
+            ticks(f, f.rules().heavy().length() + 1);
+            check(h, husk.getHealth() < 100, "the heavy blow lands");
+            check(h, f.action() == null, "over");
+        }
         h.succeed();
     }
 
@@ -242,7 +276,7 @@ public class CombatGameTests {
         Fighter f = Fighter.of(player(h));
         check(h, !f.losePosture(60), "holds");
         check(h, f.losePosture(60) && f.isBroken(), "breaks");
-        check(h, !f.losePosture(60) && !f.press(CombatInput.STRIKE) && !f.press(CombatInput.GUARD), "nothing more meanwhile");
+        check(h, !f.losePosture(60) && !click(f) && !f.press(CombatInput.GUARD), "nothing more meanwhile");
         ticks(f, 31);
         check(h, !f.isBroken() && f.posture().value() == Posture.MAX, "stands again");
         check(h, !f.losePosture(200), "spared for a moment");
@@ -273,7 +307,7 @@ public class CombatGameTests {
         board.addPlayerToTeam(p.getScoreboardName(), team);
         board.addPlayerToTeam(q.getScoreboardName(), team);
         Fighter f = Fighter.of(p);
-        f.press(CombatInput.STRIKE);
+        click(f);
         ticks(f, 10);
         boolean spared = q.getHealth() == q.getMaxHealth() && Fighter.of(q).posture().value() == Posture.MAX;
         board.removePlayerTeam(team);
@@ -304,11 +338,11 @@ public class CombatGameTests {
         ticks(f, 3);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
         ticks(f, 1);
-        check(h, f.action() == null && !f.isFree() && !f.press(CombatInput.STRIKE), "nothing left");
+        check(h, f.action() == null && !f.isFree() && !click(f), "nothing left");
         f.press(CombatInput.UNGUARD);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         ticks(f, 1);
-        check(h, f.action() == null && f.press(CombatInput.STRIKE), "fights again");
+        check(h, f.action() == null && click(f), "fights again");
         h.succeed();
     }
 

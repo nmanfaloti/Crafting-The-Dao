@@ -16,6 +16,8 @@ public final class StrikeAction extends CombatAction {
     private static final float PACE = 0.5f;
     /** The server hears of a click a little sooner or later than its own clock tells. */
     private static final int LENIENT = 3;
+    /** Ticks a light blow waits, gathered, while the button is still down: it may become a heavy one. More than the button takes to tell, late messages included. */
+    private static final int UNDECIDED = 5;
 
     /** Whether a gathered blow still waits. */
     public interface Hold {
@@ -43,7 +45,7 @@ public final class StrikeAction extends CombatAction {
     }
 
     public static StrikeAction light(StrikeProfile profile) {
-        return new StrikeAction(profile, Signal.NONE, Hold.NONE, 1, 0);
+        return new StrikeAction(profile, Signal.NONE, (fighter, held) -> fighter.holdsAttack() && held < UNDECIDED, 1, 0);
     }
 
     public StrikeProfile profile() {
@@ -94,7 +96,7 @@ public final class StrikeAction extends CombatAction {
         return switch (wanted) {
             case STRIKE -> age >= profile.next();
             // still gathering, a light blow becomes a heavy one
-            case HEAVY -> age >= profile.next() || hold == Hold.NONE && age < profile.from();
+            case HEAVY -> age >= profile.next() || chargeBonus == 0 && age < profile.from();
             default -> age > profile.to();
         };
     }

@@ -52,6 +52,7 @@ public final class BladeTrail implements WorldEffect {
     private final BodyPose pose = new BodyPose();
     private int age;
     private boolean heard;
+    private boolean givenUp;
 
     public BladeTrail(LivingEntity player, CombatAnimation movement) {
         this.player = player;
@@ -67,10 +68,15 @@ public final class BladeTrail implements WorldEffect {
         age--;
     }
 
+    /** Another movement takes its place: a blade that has not cut yet leaves nothing. */
+    public void replace() {
+        givenUp = age / 20f < movement.cutFrom();
+    }
+
     @Override
     public void tick() {
         age++;
-        if (!heard && age / 20f >= movement.cutFrom()) {
+        if (!heard && !givenUp && age / 20f >= movement.cutFrom()) {
             heard = true;
             WorldEffects.sound(center(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.45f + 0.08f * rank, 1.35f - 0.05f * rank);
         }
@@ -78,7 +84,7 @@ public final class BladeTrail implements WorldEffect {
 
     @Override
     public boolean isOver() {
-        return age / 20f > end + FADE || player.isRemoved();
+        return givenUp || age / 20f > end + FADE || player.isRemoved();
     }
 
     /** From the frame of the model of the player to the world, around the camera. */
@@ -100,7 +106,7 @@ public final class BladeTrail implements WorldEffect {
     public void render(FxBrush fx, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         float time = (age + partialTick) / 20;
-        if (time <= movement.cutFrom()) {
+        if (givenUp || time <= movement.cutFrom()) {
             return;
         }
         boolean own = CombatAnimator.isOnlyHands(player);

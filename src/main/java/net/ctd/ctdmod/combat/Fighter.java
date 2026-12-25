@@ -169,6 +169,9 @@ public final class Fighter {
         if (!free) {
             return false;
         }
+        if (input == CombatInput.STRIKE && (action == null || action.yields(input) || action.remembers(input, !body.level().isClientSide))) {
+            holdsAttack = true;
+        }
         if (action == null || action.yields(input)) {
             wanted = null;
             return start(input);

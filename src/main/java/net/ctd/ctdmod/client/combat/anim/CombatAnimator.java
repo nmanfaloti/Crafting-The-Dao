@@ -157,6 +157,10 @@ public final class CombatAnimator {
         name = movement;
         age = 0;
         alert = ALERT;
+        if (trail != null) {
+            trail.replace();
+            trail = null;
+        }
         CombatAnimation started = current();
         if (started != null && started.cutTo() > 0) {
             trail = new BladeTrail(body, started);
