@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.ctd.ctdmod.combat.style.Tremor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +42,8 @@ public final class Blows {
     private static final int SPARKS = 30;
     /** How far behind the one it stops against a rush still goes in, in blocks. */
     private static final double BEHIND = 1.5;
+    /** How far above or below the feet of who breaks it the ground still is, in blocks. */
+    private static final double GROUND = 1.5;
 
     private Blows() {
     }
@@ -69,6 +72,21 @@ public final class Blows {
         }
     }
 
+    /** The ground breaks before someone: whoever stands on it is touched, unless a wall is between them. @param struck those already touched: once is enough */
+    public static void shake(Fighter fighter, StrikeAction blow, Tremor tremor, Set<Entity> struck) {
+        LivingEntity body = fighter.body();
+        Vec3 middle = body.position().add(fighter.heading(0).scale(tremor.ahead()));
+        AABB around = AABB.ofSize(middle, 2 * tremor.size(), 2 * GROUND, 2 * tremor.size());
+        for (LivingEntity target : body.level().getEntitiesOfClass(LivingEntity.class, around, other -> other != body && other.isAlive() && !struck.contains(other)
+                && Math.abs(other.getY() - middle.y) <= GROUND && mayHit(body, other) && !body.isPassengerOfSameVehicle(other))) {
+            double far = target.position().subtract(middle).horizontalDistance() - target.getBbWidth() / 2;
+            if (far <= tremor.size() && body.hasLineOfSight(target)) {
+                struck.add(target);
+                land(fighter, blow, blow.profile().movement(), target);
+            }
+        }
+    }
+
     /** Those who stand on a straight way ahead, before any wall. @param through whether it goes on past the first one, or only just behind */
     public static List<LivingEntity> across(Fighter fighter, float distance, float wide, boolean through) {
         LivingEntity body = fighter.body();
@@ -91,7 +109,13 @@ public final class Blows {
     /** The blade cuts someone it went through. */
     public static void cut(Fighter fighter, StrikeAction blow, LivingEntity target) {
         if (target.isAlive() && target.level() == fighter.body().level()) {
+            if (fighter.body() instanceof CombatFoe) {
+                target.hurtTime = 0;
+            }
             land(fighter, blow, blow.profile().movement(), target);
+            if (fighter.body() instanceof CombatFoe) {
+                mark(fighter.body(), fighter, blow, blow.profile().movement(), target);
+            }
         }
     }
 
@@ -133,6 +157,13 @@ public final class Blows {
         }
     }
 
+    /** Shows to all around what the weapon did to someone, if it hurt them. */
+    private static void mark(LivingEntity striker, Fighter fighter, StrikeAction blow, String movement, LivingEntity target) {
+        if (target.hurtTime > 0 || !target.isAlive()) {
+            CTDNetworking.sendNear((ServerLevel) striker.level(), target.position(), SEEN, new SlashMarkPayload(target.getId(), striker.getId(), fighter.style() + "/" + movement, blow.profile().posture() >= GREAT));
+        }
+    }
+
     /** A creature that fights hurts someone: they may guard, deflect or dodge it as any blow. */
     public static void wound(Fighter striker, StrikeAction blow, LivingEntity target, DamageSource source, float damage) {
         target.invulnerableTime = 0;
@@ -169,9 +200,7 @@ public final class Blows {
         try {
             target.hurtTime = 0;
             player.attack(target);
-            if (target.hurtTime > 0 || !target.isAlive()) {
-                CTDNetworking.sendNear(player.serverLevel(), target.position(), SEEN, new SlashMarkPayload(target.getId(), player.getId(), fighter.style() + "/" + movement, blow.profile().posture() >= GREAT));
-            }
+            mark(player, fighter, blow, movement, target);
         } finally {
             fighter.setLanding(null);
         }

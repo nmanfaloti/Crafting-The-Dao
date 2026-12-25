@@ -21,6 +21,11 @@
       {"movement": "strike_5", "from": 19, "to": 21, "next": 38, "length": 48, "sweep": [-180, 180], "reach": 3.7, "posture": 8},
       {"movement": "strike_2", "from": 27, "to": 29, "next": 38, "length": 48, "sweep": [0, 0], "wide": 45, "reach": 4.0, "step": 0.2, "posture": 24}
     ],
+    "tremors": [
+      {"at": 29, "ahead": 2.6, "size": 3.2, "posture": 12},
+      {"at": 31, "ahead": 5.2, "size": 2.2, "posture": 12},
+      {"at": 33, "ahead": 7.2, "size": 1.5, "posture": 12}
+    ],
     "rest": 140,
     "qi": 0.03
   }

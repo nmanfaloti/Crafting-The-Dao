@@ -87,9 +87,9 @@ SHOCKS = {STYLE + "/martial": [
     {"at": 0.54, "kind": "crescent", "size": 3.0, "up": 1.2, "roll": 200, "arc": 350},
     {"at": 0.92, "kind": "wave", "size": 1.2, "ahead": 0.6, "up": 1.1},
     {"at": 0.99, "kind": "crescent", "size": 3.0, "up": 1.0, "ahead": 0.6, "roll": 145},
-    {"at": 1.07, "kind": "crescent", "size": 3.0, "up": 1.0, "ahead": 0.6, "roll": 35},
-    {"at": 1.20, "kind": "slashes", "size": 3.2, "ahead": -2.4, "up": 1.2},
-    {"at": 1.26, "kind": "slashes", "size": 2.4, "ahead": 2.6, "up": 1.3}]}
+    {"at": 1.07, "kind": "crescent", "size": 3.0, "up": 1.0, "ahead": 0.6, "roll": 35}]}
+# the cuts that open on whoever it goes through, and nowhere else
+SLASHES = {STYLE + "/martial": 3.2}
 
 # made as in the plain fight, but from this stance and back to it
 BORROWED = ("guard", "deflect_1", "deflect_2", "guard_hit", "execution", "dodge_front", "dodge_back", "dodge_right", "dodge_left")

@@ -24,9 +24,7 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** The air is pushed away, straight ahead. */
         WAVE("wave"),
         /** A cut far wider than the blade. */
-        CRESCENT("crescent"),
-        /** Many cuts at once, that show after the blow. */
-        SLASHES("slashes");
+        CRESCENT("crescent");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

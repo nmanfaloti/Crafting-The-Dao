@@ -11,6 +11,7 @@ import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
+import net.ctd.ctdmod.combat.style.Tremor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -21,6 +22,8 @@ public final class TechniqueAction extends CombatAction {
     private List<LivingEntity> crossed = List.of();
     /** Whom each of the blows around the rush has touched. */
     private final List<Set<Entity>> struck;
+    /** Whom the ground has touched, when no blow follows the rush. */
+    private final Set<Entity> shaken = new HashSet<>();
 
     public TechniqueAction(TechniqueProfile profile) {
         this(profile, 0);
@@ -79,6 +82,11 @@ public final class TechniqueAction extends CombatAction {
             }
             if (age >= blow.from() && age <= blow.to() && decides) {
                 Blows.sweep(fighter, golden(blow), blow.sweepAt(age - blow.from()), blow.sweepAt(age - blow.from() + 1), struck.get(i));
+            }
+        }
+        for (Tremor tremor : profile.tremors()) {
+            if (age == tremor.at() && decides) {
+                Blows.shake(fighter, golden(profile.blow().withPosture(tremor.posture())), tremor, struck.isEmpty() ? shaken : struck.getLast());
             }
         }
     }

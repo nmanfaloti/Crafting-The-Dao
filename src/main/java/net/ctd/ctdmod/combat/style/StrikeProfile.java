@@ -42,4 +42,9 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
         float part = Math.clamp(ticks / (to - from + 1), 0, 1);
         return sweep.getFirst() + (sweep.getSecond() - sweep.getFirst()) * part;
     }
+
+    /** The same, but for what it takes from a posture. */
+    public StrikeProfile withPosture(float other) {
+        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, other);
+    }
 }

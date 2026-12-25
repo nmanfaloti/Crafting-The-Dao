@@ -29,9 +29,10 @@ import net.minecraft.util.Mth;
  * @param stomps  when a foot falls so hard that the ground flies
  * @param impact  how far ahead of the feet that is, in blocks: a weapon hits the ground there
  * @param shocks  what else it does to the ground and to the air around
+ * @param slashes how far go the many cuts that open on whoever it cuts, in blocks; 0 for a mere gash
  * @param swings  the other blows, before or after the one from {@code cutFrom} to {@code cutTo}
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] stomps, float impact, List<Shock> shocks, List<Swing> swings, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] stomps, float impact, List<Shock> shocks, float slashes, List<Swing> swings, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -47,7 +48,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
                 json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null,
                 json.has("grip_left") ? grip(GsonHelper.getAsJsonObject(json, "grip_left")) : null, fists(GsonHelper.getAsString(json, "fists", "")), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
                 row(GsonHelper.getAsJsonArray(json, "spin", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "flip", new JsonArray())),
-                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), GsonHelper.getAsFloat(json, "impact", 0), all(json, "shocks", Shock::read), all(json, "swings", Swing::read), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), GsonHelper.getAsFloat(json, "impact", 0), all(json, "shocks", Shock::read), GsonHelper.getAsFloat(json, "slashes", 0), all(json, "swings", Swing::read), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
     /** Told by letters: r, l or both. */

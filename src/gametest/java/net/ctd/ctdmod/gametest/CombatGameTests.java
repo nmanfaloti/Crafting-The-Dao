@@ -532,6 +532,19 @@ public class CombatGameTests {
                 check(h, style.technique().filter(technique -> technique.blow() == blow).isPresent()
                         || Math.abs(json.get("rest").getAsFloat() * 20 - blow.next()) <= 1, what + " leaves room for the next");
             }
+            style.technique().filter(technique -> !technique.tremors().isEmpty()).ifPresent(technique -> {
+                List<JsonObject> quakes = new ArrayList<>();
+                movement(h, name, technique.blow().movement()).getAsJsonArray("shocks").forEach(shock -> {
+                    if (shock.getAsJsonObject().get("kind").getAsString().equals("quake")) quakes.add(shock.getAsJsonObject());
+                });
+                check(h, quakes.size() == technique.tremors().size(), name + " hurts where the ground is seen to break");
+                for (int i = 0; i < quakes.size(); i++) {
+                    Tremor tremor = technique.tremors().get(i);
+                    JsonObject quake = quakes.get(i);
+                    check(h, Math.abs(quake.get("at").getAsFloat() * 20 - tremor.at()) <= 1 && quake.get("ahead").getAsFloat() == tremor.ahead()
+                            && quake.get("size").getAsFloat() == tremor.size(), name + " tremor " + i);
+                }
+            });
             for (String side : List.of(style.execution().movement(), style.execution().victim())) {
                 JsonObject json = movement(h, name, side);
                 float ticks = (json.getAsJsonArray("hips").size() - 1) / json.get("rate").getAsFloat() * 20;
@@ -716,6 +729,43 @@ public class CombatGameTests {
         check(h, near.getHealth() < 500 && far.getHealth() == 500, "the first one, not one far behind");
         int hits = hits(f, near, technique.then().getLast().to() - technique.strike());
         check(h, hits == 3, "thrown up, swept, and the dive, was " + hits);
+        h.succeed();
+    }
+
+    /** @param aside to the left of where they look */
+    private static <T extends Mob> T ahead(GameTestHelper h, EntityType<T> type, ServerPlayer p, double far, double aside) {
+        Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
+        return mob(h, type, p, way.x * far + way.z * aside, way.z * far - way.x * aside);
+    }
+
+    /** The ground that breaks behind the one it struck hurts those who stand on it, when it reaches them, once each. */
+    @GameTest(template = "empty")
+    public static void theGroundOfTheDragonHurts(GameTestHelper h) {
+        ServerPlayer p = player(h, 1, 1, -45, GameType.SURVIVAL);      // from corner to corner: straight on, the test is too short
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:mortal_spear"))));
+        StyleKnowledge.set(p, PlayerStyles.NONE.with("spear/dragon"));
+        Husk near = ahead(h, EntityType.HUSK, p, 2, 0), middle = ahead(h, EntityType.HUSK, p, 6.6, 0), last = ahead(h, EntityType.HUSK, p, 8.4, 0),
+                beyond = ahead(h, EntityType.HUSK, p, 10, 0), aside = ahead(h, EntityType.HUSK, p, 5.2, 3.5), above = ahead(h, EntityType.HUSK, p, 5.5, 0.8);
+        above.moveTo(above.getX(), above.getY() + 2.5, above.getZ());
+        for (Husk husk : List.of(near, middle, last, beyond, aside, above)) sturdy(husk);
+        var cow = ahead(h, EntityType.COW, p, 5.5, -1);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        List<Tremor> tremors = f.rules().technique().orElseThrow().tremors();
+        check(h, f.press(CombatInput.TECHNIQUE), "the technique");
+        ticks(f, tremors.get(0).at() - 3);
+        float before = near.getHealth();
+        int nearHits = hits(f, near, 3);
+        check(h, nearHits == 1 && near.getHealth() < before, "the dive or the ground, not both: " + nearHits);
+        check(h, middle.getHealth() == 500, "it has not reached the second one");
+        ticks(f, tremors.get(1).at() - tremors.get(0).at());
+        float once = middle.getHealth();
+        check(h, once < 500 && last.getHealth() == 500, "the second one, not yet the third");
+        check(h, hits(f, near, tremors.get(2).at() - tremors.get(1).at()) == 0, "the first one no more");
+        check(h, last.getHealth() < 500 && middle.getHealth() == once, "the third one; the second one only once");
+        ticks(f, 20);
+        check(h, beyond.getHealth() == 500 && aside.getHealth() == 500 && above.getHealth() == 500, "nobody who is not on it");
+        check(h, cow.getHealth() == cow.getMaxHealth(), "nor the cattle");
         h.succeed();
     }
 

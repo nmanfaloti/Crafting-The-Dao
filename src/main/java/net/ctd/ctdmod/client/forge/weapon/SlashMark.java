@@ -13,6 +13,7 @@ import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -24,6 +25,8 @@ public final class SlashMark implements WorldEffect {
     private static final int RED = 0xE01822;
     /** Ticks. */
     private static final int LENGTH = 7;
+    /** Where the cuts are, as a share of the height of the body. */
+    private static final float MIDDLE = 0.62f;
     private static final float HALF = 0.95f;
     private static final float WIDE = 0.075f;
     private static final float GREAT = 1.45f;
@@ -48,7 +51,7 @@ public final class SlashMark implements WorldEffect {
 
     private SlashMark(Entity target, @Nullable Vector3f cut, boolean fist, boolean strong) {
         this.fist = fist;
-        at = target.position().add(0, target.getBbHeight() * 0.62, 0);
+        at = target.position().add(0, target.getBbHeight() * MIDDLE, 0);
         this.strong = strong;
         this.cut = cut;
         seed = RandomSource.create().nextInt();
@@ -58,6 +61,10 @@ public final class SlashMark implements WorldEffect {
     public static void show(@Nullable Entity target, @Nullable Entity striker, String movement, boolean strong) {
         CombatAnimation animation = CombatAnimations.get(movement);
         if (target == null || striker == null || animation == null) {
+            return;
+        }
+        if (animation.slashes() > 0 && striker instanceof LivingEntity body) {
+            WorldEffects.add(new SlashesShock(target.position().add(0, target.getBbHeight() * MIDDLE, 0), animation.slashes(), BladeTrail.light(body)));
             return;
         }
         Vector2f way = animation.cutWay();
