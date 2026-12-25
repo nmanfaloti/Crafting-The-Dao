@@ -4,6 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
+import net.ctd.ctdmod.client.combat.CombatControls;
+import net.ctd.ctdmod.client.combat.PostureHud;
+import net.ctd.ctdmod.client.combat.TrainingDummyRenderer;
 import net.ctd.ctdmod.client.formation.FormationKeys;
 import net.ctd.ctdmod.client.formation.FormationScreen;
 import net.ctd.ctdmod.client.formation.StorageScreen;
@@ -92,6 +95,7 @@ public class CTDClientMod {
         event.register(MEDITATE_KEY);
         MiniGameKeys.register(event);
         FlameKeys.register(event);
+        CombatControls.register(event);
         FormationKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
@@ -120,6 +124,7 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
+        event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
     }
@@ -142,6 +147,7 @@ public class CTDClientMod {
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
+        PostureHud.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }
 }

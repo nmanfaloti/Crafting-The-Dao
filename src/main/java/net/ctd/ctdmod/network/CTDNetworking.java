@@ -109,6 +109,9 @@ public final class CTDNetworking {
             FlameAttackPayload.STREAM_CODEC,
             FlameAttackPayload.Handler::handle
         );
+        registrar.playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, CombatInputPayload.Handler::handle);
+        registrar.playToClient(CombatCuePayload.TYPE, CombatCuePayload.STREAM_CODEC, CombatCuePayload.Handler::handle);
+        registrar.playToClient(PosturePayload.TYPE, PosturePayload.STREAM_CODEC, PosturePayload.Handler::handle);
         registrar.playToServer(
             ChooseFlamePayload.TYPE,
             ChooseFlamePayload.STREAM_CODEC,

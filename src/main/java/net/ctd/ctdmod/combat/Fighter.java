@@ -1,0 +1,397 @@
+package net.ctd.ctdmod.combat;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+import org.jetbrains.annotations.Nullable;
+
+import net.ctd.ctdmod.combat.action.BrokenAction;
+import net.ctd.ctdmod.combat.action.CombatAction;
+import net.ctd.ctdmod.combat.action.DodgeAction;
+import net.ctd.ctdmod.combat.action.GuardAction;
+import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.style.CombatStyle;
+import net.ctd.ctdmod.combat.style.CombatStyles;
+import net.ctd.ctdmod.data.CTDAttachments;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Someone who fights: what they are doing, what they asked for, and how firmly they stand. A player has one on the server, that decides
+ * of everything, and one on their own client, that goes through the same movements without waiting. The other clients only know its posture.
+ */
+public final class Fighter {
+    /** Ticks a heavy blow gathers for, at most, and what it then takes more from a posture. */
+    private static final int CHARGE = 20;
+    private static final float CHARGE_BONUS = 0.5f;
+    private static final int BROKEN_PLAYER = 30;
+    private static final int BROKEN_FOE = 60;
+    /** Ticks after being broken during which a player cannot be again. */
+    private static final int SPARED = 60;
+    /** The worst of the connection that is forgiven, in ticks. */
+    private static final int LATEST = 3;
+    private static final float GUARD_EASE = 0.5f;
+    /** Slowness as strong as this holds in place. */
+    private static final int ROOTED = 6;
+    /** Someone who dodges leaves the ground just enough not to trip. */
+    private static final double HOP = 0.08;
+    /** How much a posture changes before the others are told. */
+    private static final float TOLD_STEP = 1.5f;
+    /** A blow never brings one nearer than this to someone, in blocks between the two middles. */
+    private static final double CLOSE = 1.9;
+    /** How far ahead one looks for them. */
+    private static final double AHEAD = 4;
+    /** What the ground takes from a slide each tick: with it, a speed tells a distance. */
+    private static final double GRIP = 0.45;
+
+    /** Something to show. @param forced whether the player themself does not know it yet */
+    public record Shown(CombatCue cue, boolean forced) {
+    }
+
+    private final LivingEntity body;
+    private final Posture posture = new Posture();
+    private final DeflectWindow window = new DeflectWindow();
+    private final DodgeSteps dodges = new DodgeSteps();
+    private final Deque<Shown> shown = new ArrayDeque<>();
+    private String style = CombatStyles.SWORD;
+    @Nullable
+    private Item weapon;
+    @Nullable
+    private CombatAction action;
+    @Nullable
+    private CombatInput wanted;
+    @Nullable
+    private StrikeAction landing;
+    private boolean free;
+    private boolean holdsAttack;
+    private boolean holdsGuard;
+    private int combo;
+    private int spared;
+    private float told = Posture.MAX;
+
+    public Fighter(LivingEntity body) {
+        this.body = body;
+    }
+
+    /** The fighter someone is, or nothing for the creatures of the game, that have no posture. */
+    @Nullable
+    public static Fighter of(@Nullable Entity entity) {
+        return entity instanceof Player || entity instanceof CombatFoe ? entity.getData(CTDAttachments.FIGHTER) : null;
+    }
+
+    // ------------------------------------------------------------------ who they are
+
+    public LivingEntity body() {
+        return body;
+    }
+
+    public String style() {
+        return style;
+    }
+
+    @Nullable
+    public CombatStyle rules() {
+        return CombatStyles.get(body.registryAccess(), style);
+    }
+
+    public Posture posture() {
+        return posture;
+    }
+
+    @Nullable
+    public CombatAction action() {
+        return action;
+    }
+
+    public boolean isBroken() {
+        return action instanceof BrokenAction;
+    }
+
+    public boolean holdsGuard() {
+        return holdsGuard;
+    }
+
+    public boolean holdsAttack() {
+        return holdsAttack;
+    }
+
+    /** Whether they can fight, as of the last tick. */
+    public boolean isFree() {
+        return free;
+    }
+
+    public float pace() {
+        return action == null ? 1 : action.pace();
+    }
+
+    /** On their feet, a weapon with a style in the right hand, and busy with nothing else. */
+    public static boolean canFight(LivingEntity body) {
+        if (!body.isAlive() || body.isPassenger() || body.isFallFlying() || body.isVisuallySwimming() || body.isSleeping() || body.isUsingItem()
+                || body.isSpectator() || body.getMainArm() != HumanoidArm.RIGHT) {
+            return false;
+        }
+        MobEffectInstance slowness = body.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        return (slowness == null || slowness.getAmplifier() < ROOTED) && CombatStyles.of(body.getMainHandItem()).isPresent();
+    }
+
+    // ------------------------------------------------------------------ what they ask for
+
+    /** Tells whether it is done, or will be as soon as it can. */
+    public boolean press(CombatInput input) {
+        switch (input) {
+            case RELEASE -> holdsAttack = false;
+            case UNGUARD -> {
+                holdsGuard = false;
+                wanted = wanted == CombatInput.GUARD ? null : wanted;
+            }
+            case HEAVY -> holdsAttack = true;
+            case GUARD -> {
+                holdsGuard = true;
+                if (rules() != null) {
+                    window.open(rules().guard().window(), late());
+                }
+            }
+            default -> {
+            }
+        }
+        if (input == CombatInput.RELEASE || input == CombatInput.UNGUARD) {
+            return true;
+        }
+        if (!free) {
+            return false;
+        }
+        if (action == null || action.yields(input)) {
+            wanted = null;
+            return start(input);
+        }
+        if (!action.remembers(input, !body.level().isClientSide)) {
+            return false;
+        }
+        wanted = input;
+        return true;
+    }
+
+    private int late() {
+        return body instanceof ServerPlayer player && player.connection != null ? Math.min(LATEST, player.connection.latency() / 50) : 0;
+    }
+
+    private boolean start(CombatInput input) {
+        CombatStyle rules = rules();
+        if (rules == null) {
+            return false;
+        }
+        switch (input) {
+            case STRIKE -> {
+                combo = action instanceof StrikeAction ? combo % rules.strikes().size() + 1 : 1;
+                begin(StrikeAction.light(rules.strikes().get(combo - 1)));
+            }
+            case HEAVY -> {
+                combo = 0;
+                begin(new StrikeAction(rules.heavy(), Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < CHARGE, CHARGE, CHARGE_BONUS));
+            }
+            case GUARD -> {
+                if (!(action instanceof GuardAction)) {
+                    begin(new GuardAction());
+                }
+            }
+            case DODGE_FRONT, DODGE_BACK, DODGE_LEFT, DODGE_RIGHT -> {
+                if (!body.onGround() || !dodges.take()) {
+                    return false;
+                }
+                begin(DodgeAction.to(input));
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Does this now, whatever they were doing. */
+    public void begin(CombatAction next) {
+        action = next;
+        weapon = body.getMainHandItem().getItem();
+        next.begin(this);
+    }
+
+    // ------------------------------------------------------------------ time
+
+    /** @param idle whether nothing that a fighter does not know of, such as a power, holds them */
+    public void tick(boolean idle) {
+        window.tick();
+        dodges.tick();
+        spared = Math.max(0, spared - 1);
+        free = idle && canFight(body);
+        if (!free || action != null && weapon != body.getMainHandItem().getItem()) {
+            stop();
+        }
+        if (free) {
+            CombatStyles.of(body.getMainHandItem()).ifPresent(name -> style = name);
+            act();
+        }
+        if (!isBroken()) {
+            float health = body.getHealth() / body.getMaxHealth();
+            posture.tick((0.5f + 0.5f * health) * (action instanceof GuardAction ? GUARD_EASE : 1));
+        }
+    }
+
+    private void act() {
+        if (action != null) {
+            action.tick(this);
+            if (action.isOver(this)) {
+                finish();
+            }
+        }
+        CombatInput next = wanted == null && holdsGuard && action == null ? CombatInput.GUARD : wanted;
+        if (next != null && (action == null || action.yields(next))) {
+            wanted = null;
+            start(next);
+        }
+    }
+
+    private void finish() {
+        boolean broken = isBroken();
+        if (action.staysPosed()) {
+            show(CombatCue.rest(style), false);
+        }
+        action = null;
+        if (broken) {
+            posture.set(Posture.MAX);
+            spared = body instanceof Player ? SPARED : 0;
+        }
+    }
+
+    /** Gives up what they were doing. */
+    private void stop() {
+        wanted = null;
+        if (action != null) {
+            boolean broken = isBroken();
+            action = null;
+            show(CombatCue.rest(style), false);
+            if (broken) {
+                posture.set(Posture.MAX);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ what happens to them
+
+    public boolean isDeflecting() {
+        return action instanceof GuardAction && window.isOpen();
+    }
+
+    public boolean isUntouched() {
+        return action instanceof DodgeAction dodge && dodge.isUntouched();
+    }
+
+    /** They received a blow on their guard. */
+    void received(boolean deflected) {
+        if (deflected) {
+            window.succeed();
+        }
+        if (action instanceof GuardAction guard) {
+            guard.receive(this, deflected);
+        }
+    }
+
+    /** Tells whether it broke them. */
+    public boolean losePosture(float amount) {
+        if (spared > 0 || isBroken() || !posture.lose(amount)) {
+            return false;
+        }
+        breakFor(body instanceof Player ? BROKEN_PLAYER : BROKEN_FOE);
+        return true;
+    }
+
+    public void breakFor(int ticks) {
+        wanted = null;
+        posture.set(0);
+        begin(new BrokenAction(ticks));
+    }
+
+    /** The blow they are giving at this very moment. */
+    @Nullable
+    public StrikeAction landing() {
+        return landing;
+    }
+
+    void setLanding(@Nullable StrikeAction blow) {
+        landing = blow;
+    }
+
+    // ------------------------------------------------------------------ how they move and look
+
+    public void show(CombatCue cue, boolean forced) {
+        shown.add(new Shown(cue, forced));
+    }
+
+    /** The next thing to show, or nothing. */
+    @Nullable
+    public Shown nextShown() {
+        return shown.poll();
+    }
+
+    /** Ticks left before someone broken stands again. */
+    int brokenTicks() {
+        return action instanceof BrokenAction broken ? broken.left() : 0;
+    }
+
+    /** Whether their posture changed enough since the last time for the others to be told. */
+    boolean hasNewPosture() {
+        float now = posture.value();
+        if (now == told || Math.abs(now - told) < TOLD_STEP && now != Posture.MAX && now != 0) {
+            return false;
+        }
+        told = now;
+        return true;
+    }
+
+    /** Players move on their own client, the others on the server. */
+    private boolean movesHere() {
+        return body instanceof Player player ? player.isLocalPlayer() : !body.level().isClientSide;
+    }
+
+    /** Slides towards where one looks, and stops at a good distance of whoever is there. */
+    public void stepAhead(float speed) {
+        if (movesHere() && body.onGround()) {
+            double step = Math.min(speed, (roomAhead() - CLOSE) * GRIP);
+            if (step > 0) {
+                body.setDeltaMovement(body.getDeltaMovement().add(heading(0).scale(step)));
+            }
+        }
+    }
+
+    private double roomAhead() {
+        Vec3 ahead = heading(0);
+        double room = Double.MAX_VALUE;
+        for (Entity other : body.level().getEntities(body, body.getBoundingBox().inflate(AHEAD, 0, AHEAD), one -> one instanceof LivingEntity && one.isPickable())) {
+            Vec3 way = other.position().subtract(body.position()).multiply(1, 0, 1);
+            double along = way.dot(ahead);
+            if (along > 0 && way.subtract(ahead.scale(along)).length() < other.getBbWidth() / 2 + body.getBbWidth()) {
+                room = Math.min(room, along);
+            }
+        }
+        return room;
+    }
+
+    /** @param angle to the right of where they look, in degrees */
+    public void leap(float angle, float speed) {
+        if (movesHere()) {
+            body.setDeltaMovement(heading(angle).scale(speed).add(0, HOP, 0));
+        }
+    }
+
+    private Vec3 heading(float angle) {
+        float yaw = (body.getYRot() + angle) * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+    }
+}

@@ -38,7 +38,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 | Clic molette | Verrouiller la cible et passer à l'épaule ; encore une fois pour quitter |
 
 - Sans arme de combat en main, rien ne change.
-- Viser un bloc avec le clic gauche le casse comme d'habitude. Le clic droit sur un bloc ou une créature qui réagit (coffre, porte, villageois) garde son action.
+- Viser un bloc avec le clic gauche le casse comme d'habitude. Si un adversaire est juste devant, on le frappe plutôt que le bloc. Le clic droit sur un bloc ou une créature qui réagit (coffre, porte, villageois) garde son action.
 - Un bouclier dans l'autre main n'est pas levé : l'arme garde à sa place.
 - La touche R des attaques de flamme ne change pas.
 
@@ -81,7 +81,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Un effet selon la flamme, dans son JSON : brûler le Qi, baisser la défense, ralentir… Sans réglage, seulement la pression.
 
 ### Adversaires
-- **Mannequin** : un bloc. Clic droit pour choisir son rythme et son type de coups (rouge, doré, mélange). Il ne fait pas de dégâts, n'a pas de vie et affiche la posture et les dégâts reçus.
+- **Mannequin** : un bloc. Clic droit sans arme en main pour choisir son type de coups (aucun, normaux, rouges, dorés, mélangés), accroupi pour son rythme. Il ne fait pas de dégâts, n'a pas de vie et affiche la posture et les dégâts reçus.
 - **Cultivateur errant** : un humain à l'épée, à la lance ou aux gantelets. Mêmes règles et mêmes animations que le joueur : il enchaîne, garde, dévie, esquive, et garde ses distances. Trois niveaux d'adresse. Œuf d'apparition seulement pour l'instant.
 
 ### Cas limites

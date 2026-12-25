@@ -1,0 +1,325 @@
+package net.ctd.ctdmod.gametest;
+
+import java.io.InputStreamReader;
+import java.util.*;
+
+import com.google.gson.*;
+
+import net.ctd.ctdmod.combat.*;
+import net.ctd.ctdmod.combat.action.*;
+import net.ctd.ctdmod.combat.foe.*;
+import net.ctd.ctdmod.combat.style.*;
+import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.gametest.*;
+
+/** The rules of the fight: blows, guard, deflection, dodge and posture. */
+@GameTestHolder("ctdmod")
+@PrefixGameTestTemplate(false)
+public class CombatGameTests {
+    static void check(GameTestHelper h, boolean ok, String what) { if (!ok) h.fail(what); }
+
+    static ServerPlayer player(GameTestHelper h, double x, double z, float yaw, GameType mode) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(mode);
+        Vec3 v = h.absoluteVec(new Vec3(x, 2, z));
+        p.moveTo(v.x, v.y, v.z, yaw, 0);
+        p.setYHeadRot(yaw);
+        p.setOnGround(true);
+        // what the sword gives, that only a player who is ticked receives
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(6);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        Fighter.of(p).tick(true);
+        return p;
+    }
+
+    static ServerPlayer player(GameTestHelper h) { return player(h, 4.5, 4.5, 0, GameType.SURVIVAL); }
+
+    static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, Entity from, double x, double z) {
+        T mob = type.create(h.getLevel());
+        mob.moveTo(from.getX() + x, from.getY(), from.getZ() + z, 180, 0);
+        mob.setNoAi(true);
+        h.getLevel().addFreshEntity(mob);
+        return mob;
+    }
+
+    static void ticks(Fighter f, int n) { for (int i = 0; i < n; i++) f.tick(true); }
+
+    static String movement(Fighter f) {
+        String last = "";
+        for (Fighter.Shown s = f.nextShown(); s != null; s = f.nextShown()) if (!s.cue().movement().isEmpty()) last = s.cue().movement();
+        return last;
+    }
+
+    static StrikeAction blow(Fighter f, Signal signal) { return new StrikeAction(f.rules().strikes().get(0), signal, StrikeAction.Hold.NONE, 1, 0); }
+
+    @GameTest(template = "empty")
+    public static void bladeHurtsWhenItPassesAndOnce(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
+        Fighter f = Fighter.of(p);
+        StrikeProfile first = f.rules().strikes().get(0);
+        check(h, f.press(CombatInput.STRIKE), "strike");
+        ticks(f, first.from() - 1);
+        check(h, husk.getHealth() == husk.getMaxHealth(), "not before the blade");
+        ticks(f, first.length());
+        float lost = husk.getMaxHealth() - husk.getHealth();
+        check(h, Math.abs(lost - 6) < 0.01, "the damage of an iron sword, once, was " + lost);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everyBlowOfTheComboHurts(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+        husk.setHealth(100);
+        Fighter f = Fighter.of(p);
+        List<String> seen = new ArrayList<>();
+        f.press(CombatInput.STRIKE);
+        for (int i = 0; i < 48; i++) {                       // clicks as fast as a hand can
+            String m = movement(f);
+            if (!m.isEmpty()) seen.add(m);
+            f.tick(true);
+            husk.invulnerableTime = Math.max(0, husk.invulnerableTime - 1);
+            f.press(CombatInput.STRIKE);
+        }
+        check(h, seen.equals(List.of("strike_1", "strike_2", "strike_3", "strike_4")), "one blow after the other: " + seen);
+        check(h, Math.abs(100 - husk.getHealth() - 24) < 0.01, "four whole blows, not " + (100 - husk.getHealth()));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nervousClickIsNotASecondBlow(GameTestHelper h) {
+        Fighter f = Fighter.of(player(h));
+        f.press(CombatInput.STRIKE);
+        check(h, !f.press(CombatInput.STRIKE), "ignored at once");
+        ticks(f, 22);
+        check(h, f.action() == null, "only one blow");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sweepSparesCattleAndBack(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var cow = mob(h, EntityType.COW, p, 1.8, 1.4);
+        Husk ahead = mob(h, EntityType.HUSK, p, -1.4, 1.8), behind = mob(h, EntityType.HUSK, p, 0, -2);
+        Fighter f = Fighter.of(p);
+        f.press(CombatInput.STRIKE);
+        ticks(f, 10);
+        check(h, ahead.getHealth() < ahead.getMaxHealth(), "ahead");
+        check(h, behind.getHealth() == behind.getMaxHealth(), "behind");
+        check(h, cow.getHealth() == cow.getMaxHealth(), "cow");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void heldButtonGathersAHeavyBlow(GameTestHelper h) {
+        Fighter f = Fighter.of(player(h));
+        f.press(CombatInput.STRIKE);
+        ticks(f, 3);
+        check(h, f.press(CombatInput.HEAVY), "heavy");
+        ticks(f, 15);
+        check(h, "heavy".equals(movement(f)) && f.action().age() < f.rules().heavy().from(), "waits");
+        float charged = ((StrikeAction) f.action()).posture();
+        check(h, charged > f.rules().heavy().posture(), "gathers");
+        f.press(CombatInput.RELEASE);
+        ticks(f, 3);
+        check(h, f.action().age() >= f.rules().heavy().from(), "falls");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void guardCoversTheFrontOnly(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        Husk ahead = mob(h, EntityType.HUSK, p, 0, 2), behind = mob(h, EntityType.HUSK, p, 0, -2);
+        f.press(CombatInput.GUARD);
+        ticks(f, 10);
+        Incoming front = Incoming.of(p.damageSources().mobAttack(ahead), 6), back = Incoming.of(p.damageSources().mobAttack(behind), 6);
+        check(h, Defence.receive(f, front) == Defence.Outcome.GUARDED, "front");
+        check(h, f.posture().value() < Posture.MAX, "costs posture");
+        check(h, Defence.receive(f, back) == Defence.Outcome.RECEIVED, "back");
+        check(h, Defence.receive(f, Incoming.of(p.damageSources().lava(), 4)) == Defence.Outcome.RECEIVED, "lava");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void deflectionHasAWindow(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
+        Incoming blow = Incoming.of(p.damageSources().mobAttack(husk), 6);
+        f.press(CombatInput.GUARD);
+        ticks(f, 2);
+        check(h, Defence.receive(f, blow) == Defence.Outcome.DEFLECTED, "in time");
+        check(h, husk.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the monster staggers");
+        check(h, f.posture().value() == Posture.MAX, "no posture lost");
+        ticks(f, 10);
+        check(h, Defence.receive(f, blow) == Defence.Outcome.GUARDED, "too late");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void hammeringTheGuardClosesTheWindow(GameTestHelper h) {
+        Fighter f = Fighter.of(player(h));
+        for (int i = 0; i < 4; i++) {
+            f.press(CombatInput.GUARD);
+            ticks(f, 1);
+            if (i < 3) { f.press(CombatInput.UNGUARD); ticks(f, 2); }
+        }
+        check(h, !f.isDeflecting(), "closed");
+        f.press(CombatInput.UNGUARD);
+        ticks(f, 16);
+        f.press(CombatInput.GUARD);
+        ticks(f, 1);
+        check(h, f.isDeflecting(), "open again after a pause");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void goldHasToBeDodged(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
+        Fighter f = Fighter.of(p);
+        Incoming gold = Incoming.of(q, blow(Fighter.of(q), Signal.GOLD));
+        f.press(CombatInput.GUARD);
+        ticks(f, 1);
+        check(h, Defence.receive(f, gold) == Defence.Outcome.RECEIVED, "neither guard nor deflection");
+        check(h, f.press(CombatInput.DODGE_BACK), "dodge");
+        ticks(f, 3);
+        check(h, Defence.receive(f, gold) == Defence.Outcome.DODGED, "dodged");
+        check(h, Defence.receive(f, Incoming.of(p.damageSources().fall(), 5)) == Defence.Outcome.RECEIVED, "a fall is not");
+        ticks(f, 9);
+        check(h, f.press(CombatInput.DODGE_LEFT), "twice");
+        ticks(f, 12);
+        check(h, !f.press(CombatInput.DODGE_LEFT), "then a pause");
+        ticks(f, 30);
+        check(h, f.press(CombatInput.DODGE_LEFT), "and again");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void postureBreaksOnceAndComesBack(GameTestHelper h) {
+        Fighter f = Fighter.of(player(h));
+        check(h, !f.losePosture(60), "holds");
+        check(h, f.losePosture(60) && f.isBroken(), "breaks");
+        check(h, !f.losePosture(60) && !f.press(CombatInput.STRIKE) && !f.press(CombatInput.GUARD), "nothing more meanwhile");
+        ticks(f, 31);
+        check(h, !f.isBroken() && f.posture().value() == Posture.MAX, "stands again");
+        check(h, !f.losePosture(200), "spared for a moment");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void deflectedFighterLosesPosture(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
+        Fighter f = Fighter.of(p), g = Fighter.of(q);
+        for (int i = 0; i < 6 && !g.isBroken(); i++) {
+            f.press(CombatInput.GUARD);
+            ticks(f, 1);
+            check(h, Defence.receive(f, Incoming.of(q, blow(g, Signal.NONE))) == Defence.Outcome.DEFLECTED, "deflected " + i);
+            f.press(CombatInput.UNGUARD);
+            ticks(f, 16);
+        }
+        check(h, g.isBroken(), "broken by deflections");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void teamIsSpared(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.3, 180, GameType.SURVIVAL);
+        var board = h.getLevel().getScoreboard();
+        var team = board.addPlayerTeam("ctd_combat_test");
+        team.setAllowFriendlyFire(false);
+        board.addPlayerToTeam(p.getScoreboardName(), team);
+        board.addPlayerToTeam(q.getScoreboardName(), team);
+        Fighter f = Fighter.of(p);
+        f.press(CombatInput.STRIKE);
+        ticks(f, 10);
+        boolean spared = q.getHealth() == q.getMaxHealth() && Fighter.of(q).posture().value() == Posture.MAX;
+        board.removePlayerTeam(team);
+        check(h, spared, "a friend is neither hurt nor shaken");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void deflectedArrowGoesBack(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        Husk archer = mob(h, EntityType.HUSK, p, 0, 3);
+        Arrow arrow = new Arrow(h.getLevel(), archer, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+        arrow.setPos(p.getX(), p.getEyeY() - 0.2, p.getZ() + 1);
+        arrow.setDeltaMovement(0, 0, -1.5);
+        f.press(CombatInput.GUARD);
+        ticks(f, 1);
+        check(h, EventHooks.onProjectileImpact(arrow, new EntityHitResult(p)), "does not hit");
+        check(h, arrow.getDeltaMovement().z > 1.4 && arrow.getOwner() == p, "goes back: " + arrow.getDeltaMovement());
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void anotherItemEndsEverything(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        f.press(CombatInput.GUARD);
+        ticks(f, 3);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        ticks(f, 1);
+        check(h, f.action() == null && !f.isFree() && !f.press(CombatInput.STRIKE), "nothing left");
+        f.press(CombatInput.UNGUARD);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        ticks(f, 1);
+        check(h, f.action() == null && f.press(CombatInput.STRIKE), "fights again");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void dummyStrikesWithoutHurting(GameTestHelper h) {
+        BlockPos at = new BlockPos(4, 2, 6);
+        h.setBlock(at, CTDBlocks.TRAINING_DUMMY.block());
+        ServerPlayer p = player(h);
+        TrainingDummyBlockEntity base = (TrainingDummyBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
+        base.set(DummyBlows.PLAIN, DummyRhythm.FAST);
+        h.runAfterDelay(90, () -> {
+            check(h, base.dummy() != null && base.dummy().isAlive(), "stands");
+            check(h, Fighter.of(p).posture().value() < Posture.MAX, "touches");
+            check(h, p.getHealth() == p.getMaxHealth(), "does not hurt");
+            base.dummy().hurt(p.damageSources().playerAttack(p), 7);
+            check(h, base.dummy().lastDamage() > 0 && base.dummy().getHealth() == base.dummy().getMaxHealth(), "shows and forgets");
+            TrainingDummy dummy = base.dummy();
+            h.destroyBlock(at);
+            check(h, dummy.isRemoved(), "goes with its block");
+            h.succeed();
+        });
+    }
+
+    /** The rules and the movements are two files: they must tell the same times. */
+    @GameTest(template = "empty")
+    public static void blowsFollowTheirMovements(GameTestHelper h) {
+        CombatStyle sword = CombatStyles.get(h.getLevel().registryAccess(), CombatStyles.SWORD);
+        List<StrikeProfile> all = new ArrayList<>(sword.strikes());
+        all.add(sword.heavy());
+        for (StrikeProfile blow : all) {
+            var in = CombatGameTests.class.getResourceAsStream("/assets/ctdmod/combat_anim/sword/" + blow.movement() + ".json");
+            check(h, in != null, "movement " + blow.movement());
+            JsonObject json = JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
+            check(h, Math.abs(json.get("cut_from").getAsFloat() * 20 - blow.from()) <= 1, blow.movement() + " starts to cut");
+            check(h, Math.abs(json.get("cut_to").getAsFloat() * 20 - blow.to()) <= 1, blow.movement() + " stops cutting");
+            check(h, Math.abs(json.get("rest").getAsFloat() * 20 - blow.next()) <= 1, blow.movement() + " leaves room for the next");
+        }
+        h.succeed();
+    }
+}

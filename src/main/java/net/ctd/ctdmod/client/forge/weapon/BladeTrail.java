@@ -18,7 +18,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** The light a blade leaves where it cuts, along the very path of the hand, and its sound. */
@@ -36,7 +36,7 @@ public final class BladeTrail implements WorldEffect {
     private static final float CROUCH = 0.125f;
     private static final float FURTHER = 1.7f;
 
-    private final Player player;
+    private final LivingEntity player;
     private final CombatAnimation movement;
     private final int rgb;
     private final int rank;
@@ -44,12 +44,17 @@ public final class BladeTrail implements WorldEffect {
     private int age;
     private boolean heard;
 
-    public BladeTrail(Player player, CombatAnimation movement) {
+    public BladeTrail(LivingEntity player, CombatAnimation movement) {
         this.player = player;
         this.movement = movement;
         SpiritWeaponItem weapon = player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
         rgb = weapon == null ? STEEL : weapon.rank().color();
         rank = weapon == null ? 0 : weapon.rank().ordinal();
+    }
+
+    /** The blow is held: its time stops for a tick. */
+    public void waitHere() {
+        age--;
     }
 
     @Override
@@ -67,7 +72,7 @@ public final class BladeTrail implements WorldEffect {
     }
 
     /** From the frame of the model of the player to the world, around the camera. */
-    private Matrix4f body(Vec3 camera, float partialTick) {
+    static Matrix4f body(LivingEntity player, Vec3 camera, float partialTick) {
         Vec3 feet = player.getPosition(partialTick).subtract(camera);
         float scale = MODEL_SCALE * player.getScale();
         return new Matrix4f().translate((float) feet.x, (float) feet.y - (player.isCrouching() ? CROUCH * player.getScale() : 0), (float) feet.z)
@@ -95,7 +100,7 @@ public final class BladeTrail implements WorldEffect {
         boolean slim = player instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM;
         float walk = player.walkAnimation.speed(partialTick);
         float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;
-        Matrix4f body = own ? beforeEyes() : body(fx.camera(), partialTick);
+        Matrix4f body = own ? beforeEyes() : body(player, fx.camera(), partialTick);
         Vector3f[] inner = new Vector3f[STEPS + 1];
         Vector3f[] outer = new Vector3f[STEPS + 1];
         for (int i = 0; i <= STEPS; i++) {

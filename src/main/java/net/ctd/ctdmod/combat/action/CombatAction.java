@@ -1,0 +1,38 @@
+package net.ctd.ctdmod.combat.action;
+
+import net.ctd.ctdmod.combat.CombatInput;
+import net.ctd.ctdmod.combat.Fighter;
+
+/** What a fighter is doing. The same runs on the server, that decides, and for the player themself, who must not wait for it. */
+public abstract class CombatAction {
+    /** Ticks since it started. */
+    protected int age;
+
+    public final int age() {
+        return age;
+    }
+
+    public abstract void begin(Fighter fighter);
+
+    public void tick(Fighter fighter) {
+        age++;
+    }
+
+    public abstract boolean isOver(Fighter fighter);
+
+    /** Whether something else may take its place now. */
+    public abstract boolean yields(CombatInput wanted);
+
+    /** Whether it is remembered, to come as soon as this yields. */
+    public boolean remembers(CombatInput wanted, boolean server) {
+        return true;
+    }
+
+    /** How fast one walks meanwhile, 1 as usual. */
+    public abstract float pace();
+
+    /** Whether the body keeps a pose that nothing but a cue ends. */
+    public boolean staysPosed() {
+        return false;
+    }
+}

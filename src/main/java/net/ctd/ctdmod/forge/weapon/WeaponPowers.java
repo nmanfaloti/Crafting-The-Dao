@@ -134,6 +134,10 @@ public final class WeaponPowers {
                 && !(target instanceof Player other && !caster.canHarmPlayer(other));
     }
 
+    public static boolean casts(Entity caster) {
+        return !RUNNING.isEmpty() && running(caster) != null;
+    }
+
     private static Cast running(Entity caster) {
         for (Cast cast : RUNNING) {
             if (cast.caster == caster) {

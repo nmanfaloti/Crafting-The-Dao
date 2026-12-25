@@ -1,30 +1,31 @@
 package net.ctd.ctdmod.combat.style;
 
-import java.util.List;
 import java.util.Optional;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.ctd.ctdmod.CTDMod;
-import net.minecraft.core.registries.Registries;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** Which style an item fights in: the one whose tag, {@code ctdmod:combat_style/<style>}, holds it. */
 public final class CombatStyles {
     public static final String SWORD = "sword";
-
-    private static final List<TagKey<Item>> TAGS = List.of(tag(SWORD));
     private static final String FOLDER = "combat_style/";
 
     private CombatStyles() {
     }
 
-    private static TagKey<Item> tag(String style) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, FOLDER + style));
+    public static Optional<String> of(ItemStack stack) {
+        return stack.getTags().map(TagKey::location).filter(tag -> tag.getNamespace().equals(CTDMod.MODID) && tag.getPath().startsWith(FOLDER))
+                .map(tag -> tag.getPath().substring(FOLDER.length())).findFirst();
     }
 
-    public static Optional<String> of(ItemStack stack) {
-        return TAGS.stream().filter(stack::is).findFirst().map(tag -> tag.location().getPath().substring(FOLDER.length()));
+    @Nullable
+    public static CombatStyle get(RegistryAccess registries, String name) {
+        return registries.registryOrThrow(CTDRegistries.COMBAT_STYLE).get(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name));
     }
 }

@@ -11,8 +11,9 @@ import net.minecraft.util.Mth;
  *
  * @param cutFrom when the weapon starts to cut, and {@code cutTo} when it stops; both 0 if it does not
  * @param rest    when the body starts to go back to rest: another movement may follow from there
+ * @param hold    where the movement may wait, the blow gathered
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, float[][] hips, float[][][] bones) {
     static CombatAnimation read(JsonObject json) {
         JsonObject bones = GsonHelper.getAsJsonObject(json, "bones");
         float[][][] turns = new float[Bone.ALL.length][][];
@@ -20,7 +21,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
             turns[bone.ordinal()] = rows(GsonHelper.getAsJsonArray(bones, bone.key()));
         }
         return new CombatAnimation(GsonHelper.getAsFloat(json, "rate"), GsonHelper.getAsBoolean(json, "loop"), GsonHelper.getAsFloat(json, "cut_from"),
-                GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
     private static float[][] rows(JsonArray array) {

@@ -7,16 +7,18 @@ import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.BladeTrail;
+import net.ctd.ctdmod.client.forge.weapon.SignalGlint;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.MeditationClient;
+import net.ctd.ctdmod.combat.CombatCue;
+import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
@@ -24,11 +26,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Which movement each player is making, and how their body goes from one to the next. */
+/**
+ * Which movement each fighter is making, and how their body goes from one to the next. The movements are told by {@link CombatCue}s: from the
+ * server for the others, from {@link net.ctd.ctdmod.client.combat.CombatControls} for the player themself.
+ */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class CombatAnimator {
-    private static final String STANCE = "stance";
-    private static final String STRIKE = "strike_";
     /** Ticks a player stays en garde after a blow. */
     private static final int ALERT = 100;
     /** Ticks to be en garde, or not any more. */
@@ -36,8 +39,6 @@ public final class CombatAnimator {
     private static final float LEAVE = 10;
     /** Seconds to go from any pose to the first one of a movement. */
     private static final float BLEND = 0.1f;
-    /** A second blow asked for before this share of the first one is the same press of the button. */
-    private static final float DELIBERATE = 0.3f;
     /** The body turns to where the player looks, this much of the way at each tick. */
     private static final float FACE = 0.6f;
     private static final float WALK = 1.6f;
@@ -52,11 +53,13 @@ public final class CombatAnimator {
 
     private static final Map<Integer, CombatAnimator> ALL = new HashMap<>();
 
-    private final Player player;
+    private final LivingEntity body;
     private String style = CombatStyles.SWORD;
-    private String name = STANCE;
-    private int combo;
-    private boolean again;
+    private String name = CombatCue.STANCE;
+    /** What comes after the movement under way. */
+    private String after = CombatCue.STANCE;
+    /** Whether the movement waits where the blow is gathered. */
+    private boolean held;
     /** Ticks since the movement started. */
     private int age;
     private int alert;
@@ -74,9 +77,11 @@ public final class CombatAnimator {
     private final BodyPose shown = new BodyPose();
     private final BodyPose usual = new BodyPose();
     private boolean visible;
+    @Nullable
+    private BladeTrail trail;
 
-    private CombatAnimator(Player player) {
-        this.player = player;
+    private CombatAnimator(LivingEntity body) {
+        this.body = body;
     }
 
     // ------------------------------------------------------------------ what they do
@@ -92,29 +97,24 @@ public final class CombatAnimator {
             return;
         }
         ALL.values().removeIf(CombatAnimator::isDone);
-        for (Player player : minecraft.level.players()) {
-            if (hasSwung(player, minecraft)) {
-                CombatStyles.of(player.getMainHandItem()).ifPresent(style -> of(player).strike(style));
-            }
-        }
     }
 
-    private static CombatAnimator of(Player player) {
-        CombatAnimator animator = ALL.get(player.getId());
-        if (animator == null || animator.player != player) {
-            animator = new CombatAnimator(player);
-            ALL.put(player.getId(), animator);
+    private static CombatAnimator of(LivingEntity body) {
+        CombatAnimator animator = ALL.get(body.getId());
+        if (animator == null || animator.body != body) {
+            animator = new CombatAnimator(body);
+            ALL.put(body.getId(), animator);
         }
         return animator;
     }
 
     /** Whether the blows of someone are drawn here. */
     public static boolean draws(Player player) {
-        return CombatStyles.of(player.getMainHandItem()).isPresent() && of(player).canFight();
+        return CombatStyles.of(player.getMainHandItem()).isPresent() && canFight(player);
     }
 
     /** Whether all that is seen of someone is their hands: see {@link FirstPersonFight}. */
-    public static boolean isOnlyHands(Player player) {
+    public static boolean isOnlyHands(LivingEntity player) {
         Minecraft minecraft = Minecraft.getInstance();
         return player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
     }
@@ -124,55 +124,33 @@ public final class CombatAnimator {
         return Mth.clamp(speed * WALK, 0, 1);
     }
 
-    private static boolean hasSwung(Player player, Minecraft minecraft) {
-        return player.swinging && player.swingTime == 0 && player.swingingArm == InteractionHand.MAIN_HAND
-                && !(player == minecraft.player && minecraft.gameMode.isDestroying());
-    }
-
-    /** Makes someone do a movement now, whatever they were doing. */
-    public static void play(Player player, String movement) {
-        int slash = movement.indexOf('/');
-        CombatAnimator animator = of(player);
-        animator.style = movement.substring(0, slash);
-        animator.start(movement.substring(slash + 1));
-    }
-
-    private void strike(String with) {
-        if (!canFight()) {
-            return;
+    /** Makes someone show this now. */
+    public static void play(LivingEntity body, CombatCue cue) {
+        CombatAnimator animator = of(body);
+        String before = animator.after;
+        animator.style = cue.style();
+        animator.after = cue.after();
+        animator.held = cue.held();
+        if (!cue.movement().isEmpty()) {
+            animator.start(cue.movement());
+            if (cue.signal() != Signal.NONE) {
+                WorldEffects.add(new SignalGlint(body, cue.signal()));
+            }
+        } else if (animator.name.equals(before)) {
+            animator.start(cue.after());
         }
-        CombatAnimation now = isStriking() ? current() : null;
-        if (now == null || !with.equals(style) || age / 20f >= now.length()) {
-            style = with;
-            combo = 1;
-            start(STRIKE + combo);
-        } else if (age / 20f >= now.rest()) {
-            next();
-        } else if (age / 20f > DELIBERATE * now.rest()) {
-            again = true;
-        }
-        alert = ALERT;
-    }
-
-    private void next() {
-        combo = CombatAnimations.get(style + "/" + STRIKE + (combo + 1)) == null ? 1 : combo + 1;
-        start(STRIKE + combo);
     }
 
     private void start(String movement) {
         from.set(weight > 0 ? moving : usual);
         name = movement;
         age = 0;
-        again = false;
         alert = ALERT;
         CombatAnimation started = current();
         if (started != null && started.cutTo() > 0) {
-            WorldEffects.add(new BladeTrail(player, started));
+            trail = new BladeTrail(body, started);
+            WorldEffects.add(trail);
         }
-    }
-
-    private boolean isStriking() {
-        return name.startsWith(STRIKE);
     }
 
     @Nullable
@@ -180,48 +158,62 @@ public final class CombatAnimator {
         return CombatAnimations.get(style + "/" + name);
     }
 
-    /** On their feet, the weapon in the right hand, and busy with nothing else. */
-    private boolean canFight() {
-        return player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isFallFlying() && !player.isVisuallySwimming()
-                && !player.isSleeping() && player.getMainArm() == HumanoidArm.RIGHT && !player.isUsingItem() && MeditationClient.assise(player) == 0
-                && !WeaponClient.casts(player);
+    private boolean isPose() {
+        return name.equals(after);
+    }
+
+    /** Whether a player is in a state to fight, as far as this client knows. */
+    public static boolean canFight(Player player) {
+        return Fighter.canFight(player) && MeditationClient.assise(player) == 0 && !WeaponClient.casts(player);
     }
 
     private boolean isDone() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (player.isRemoved() || player.level() != minecraft.level) {
+        if (body.isRemoved() || body.level() != minecraft.level) {
             return true;
         }
-        age++;
-        alert--;
         CombatAnimation now = current();
         if (now == null) {
             return true;
         }
-        if (again && age / 20f >= now.rest()) {
-            next();
-        } else if (!now.loop() && age / 20f >= now.length()) {
-            start(STANCE);
+        if (!held || (age + 1) / 20f <= now.hold()) {
+            age++;
+        } else if (trail != null) {
+            trail.waitHere();
         }
-        boolean fights = canFight() && alert > 0 && CombatStyles.of(player.getMainHandItem()).filter(style::equals).isPresent();
+        alert = isPose() && !name.equals(CombatCue.STANCE) ? ALERT : alert - 1;
+        // to a guard one goes back at once, not through the stance
+        float end = after.equals(CombatCue.STANCE) ? now.length() : now.rest();
+        if (!isPose() && !now.loop() && age / 20f >= end) {
+            start(after);
+        }
+        boolean fights = alert > 0 && fights();
         followSteps();
         lowBefore = low;
-        low = Mth.clamp(low + (player.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
+        low = Mth.clamp(low + (body.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
         before = weight;
         weight = Mth.clamp(weight + (fights ? 1 / ENTER : -1 / LEAVE), 0, 1);
         if (weight > 0) {
-            player.yBodyRot = Mth.rotLerp(FACE * weight, player.yBodyRot, player.yHeadRot);
+            body.yBodyRot = Mth.rotLerp(FACE * weight, body.yBodyRot, body.yHeadRot);
         }
         return !fights && weight == 0 && before == 0;
     }
 
+    /** Someone who digs or uses their hand has the usual gestures back. */
+    private boolean fights() {
+        if (!(body instanceof Player player)) {
+            return body.isAlive();
+        }
+        return canFight(player) && !(isPose() && player.swinging) && CombatStyles.of(player.getMainHandItem()).filter(style::equals).isPresent();
+    }
+
     private void followSteps() {
         wayBefore = way;
-        double x = player.getX() - player.xo;
-        double z = player.getZ() - player.zo;
+        double x = body.getX() - body.xo;
+        double z = body.getZ() - body.zo;
         float target = 0;
         if (x * x + z * z > STILL * STILL) {
-            target = Mth.wrapDegrees((float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90 - player.getYRot());
+            target = Mth.wrapDegrees((float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90 - body.getYRot());
             if (Math.abs(target) > BACKWARDS) {
                 target = Mth.wrapDegrees(target + 180);
             }
@@ -240,18 +232,21 @@ public final class CombatAnimator {
     @Nullable
     public static BodyPose shown(Entity entity) {
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
-        return animator == null || animator.player != entity || !animator.visible ? null : animator.shown;
+        return animator == null || animator.body != entity || !animator.visible ? null : animator.shown;
     }
 
     /** Called after the usual pose of a player. Angles in degrees. Tells whether the model was moved. */
     public static boolean pose(LivingEntity entity, PlayerModel<?> model, float walk, float yaw, float pitch) {
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
-        return animator != null && animator.player == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
+        return animator != null && animator.body == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
     }
 
     /** Brings the movement to this instant, before any walk or look. */
     private void sample(CombatAnimation now, float partialTick) {
         float time = (age + partialTick) / 20;
+        if (held) {
+            time = Math.min(time, Math.max(now.hold(), age / 20f));
+        }
         now.sample(time, moving);
         if (time < BLEND) {
             BodyPose target = new BodyPose();
@@ -264,14 +259,14 @@ public final class CombatAnimator {
     /** How much someone is in the fight, 0 to 1. */
     static float amount(Player player, float partialTick) {
         CombatAnimator animator = ALL.get(player.getId());
-        return animator == null || animator.player != player ? 0 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.before, animator.weight));
+        return animator == null || animator.body != player ? 0 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.before, animator.weight));
     }
 
     /** The movement of someone at this instant, before any walk or look. */
     @Nullable
     static BodyPose sampled(Player player, float partialTick) {
         CombatAnimator animator = ALL.get(player.getId());
-        CombatAnimation now = animator == null || animator.player != player ? null : animator.current();
+        CombatAnimation now = animator == null || animator.body != player ? null : animator.current();
         if (now == null) {
             return null;
         }
@@ -284,8 +279,8 @@ public final class CombatAnimator {
         float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
         CombatAnimation now = current();
         float amount = Mth.lerp(partialTick, before, weight);
-        usual.read(model, CombatBodyLayer.lean(player, player.getMainHandItem()));
-        visible = now != null && amount > 0 && !isOnlyHands(player);
+        usual.read(model, CombatBodyLayer.lean(body, body.getMainHandItem()));
+        visible = now != null && amount > 0 && !isOnlyHands(body);
         if (!visible) {
             return false;
         }

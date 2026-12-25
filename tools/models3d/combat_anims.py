@@ -51,6 +51,9 @@ def rest(seconds):
     return seconds, "smooth", None
 
 
+# where a movement may wait, as a number of moments: the blow gathered, before it falls
+HOLDS = {"sword/heavy": 2}
+
 COMBOS = {"sword/combo": ["sword/strike_1", "sword/strike_2", "sword/strike_3", "sword/strike_4"]}
 
 # name: (first pose, or the movement it follows; loops; moments). The length of a moment is the time it takes to reach it.
@@ -69,6 +72,7 @@ ANIMS = {
         move(0.07, "line", turn=28, lean=13, move=(-0.9, 2.1, -2.2), hand_r=(0.4, 7.6, -5.6), blade=(-0.62, 0.62, -0.48), edge=(-0.65, -0.1, -0.75), hand_l=(-6.8, 2.6, -6.5),
              foot_r=(3.2, -3.2, 0, -12)),
         move(0.18, "out", turn=37, lean=15, move=(-1.1, 2.4, -2.5), hand_r=(-0.6, 7.2, -6.4), blade=(-0.85, 0.25, -0.46), edge=None, hand_l=(-7.0, 1.8, -7.0)),
+        move(0.10, "smooth", turn=35, lean=14, move=(-1.0, 2.2, -2.6), hand_r=(-0.4, 7.2, -6.2)),
         rest(0.38),
     ]),
     # The body uncoils: back up on the other side, and the weight goes back over the right foot.
@@ -79,6 +83,7 @@ ANIMS = {
         move(0.07, "line", turn=-24, lean=3, move=(0.9, -0.6, -1.3), hand_r=(6.4, 7.0, 1.4), blade=(0.55, 0.55, 0.62), edge=(0.6, -0.1, 0.75), hand_l=(-4.5, 5.6, -4.0),
              foot_r=(3.8, -4.4, 0, -55)),
         move(0.18, "out", turn=-36, lean=0, move=(1.2, -1.3, -1.2), hand_r=(7.4, 5.6, 3.0), blade=(0.62, 0.1, 0.78), edge=None, hand_l=(-4.0, 6.0, -3.5), foot_l=(-2.4, 4.4, 0, -8)),
+        move(0.09, "smooth", turn=-35, lean=1, move=(1.1, -1.2, -1.4), hand_r=(7.4, 5.6, 2.6)),
         rest(0.38),
     ]),
     # The whole body turns with the blade, flat, and takes the right leg along: it passes in front.
@@ -90,6 +95,7 @@ ANIMS = {
              foot_l=(-2.4, 3.0, 0, 40), foot_r=(2.6, 4.6, 1.0, 5)),
         move(0.20, "out", turn=50, lean=9, move=(-0.4, 3.0, -2.4), hand_r=(-0.4, 7.9, -2.4), blade=(-0.99, 0.05, 0.02), edge=None, hand_l=(-7.2, 1.4, -6.4),
              foot_l=(-2.6, 0.6, 0, 45), foot_r=(2.2, 6.4, 0, 8)),
+        move(0.08, "smooth", turn=48, lean=9, move=(-0.4, 2.9, -2.6), hand_r=(-0.2, 7.9, -2.6)),
         rest(0.44),
     ]),
     # Gathers over the back leg, the blade by the hip, then all of it goes into a long lunge of the right leg.
@@ -100,7 +106,7 @@ ANIMS = {
              foot_l=(-2.8, -3.6, 0, 35), foot_r=(2.2, 3.4, 0.8, 0)),
         move(0.08, "in", turn=2, lean=10, move=(-0.2, 2.6, -2.4), hand_r=(4.6, 8.0, -2.0), blade=(0, 1, 0.03), hand_l=(-5.6, 5.0, -4.0), foot_r=(2.0, 8.4, 0.6, 0)),
         move(0.10, "out", turn=32, lean=13, move=(0, 4.0, -3.6), hand_r=(3.4, 10.0, -0.6), hand_l=(-7.4, 0.6, -5.0), foot_r=(2.0, 9.6, 0, 0)),
-        move(0.14, "line", move=(0, 4.1, -3.8)),
+        move(0.24, "line", move=(0, 4.1, -3.8)),
         rest(0.50),
     ]),
     # both hands, from above the head: made to break a guard
@@ -119,10 +125,58 @@ ANIMS = {
     ]),
     # beats the blow away to the left, sharp, then holds an instant
     "sword/deflect_1": ("sword/guard", False, [
-        move(0.05, "line", turn=-34, lean=1, move=(0.2, -0.4, -1.3), hand_r=(5.4, 6.2, -3.4), blade=(-0.05, 0.4, 0.92), hand_l=(-3.4, 6.4, -2.5)),
-        move(0.07, "in", turn=10, lean=6, move=(-0.2, 0.8, -1.5), hand_r=(1.6, 8.4, -2.0), blade=(-0.55, 0.5, 0.67), hand_l=(-6.0, 4.6, -4.8)),
-        move(0.14, "out", turn=18, hand_r=(0.8, 8.2, -2.2), blade=(-0.72, 0.4, 0.57)),
+        move(0.05, "in", turn=2, lean=6, move=(-0.2, 0.6, -1.5), hand_r=(2.4, 8.2, -2.6), blade=(-0.35, 0.55, 0.76), hand_l=(-5.0, 5.4, -4.0)),
+        move(0.05, "line", turn=14, lean=7, move=(-0.4, 0.9, -1.6), hand_r=(1.2, 8.4, -2.0), blade=(-0.68, 0.45, 0.6), hand_l=(-6.0, 4.6, -4.8)),
+        move(0.14, "out", turn=18, hand_r=(0.8, 8.2, -2.2), blade=(-0.76, 0.38, 0.55)),
         rest(0.26),
+    ]),
+    # the same to the right, for the blow that comes after
+    "sword/deflect_2": ("sword/guard", False, [
+        move(0.05, "in", turn=-28, lean=3, move=(0.3, 0.2, -1.4), hand_r=(4.6, 7.6, -2.8), blade=(0.0, 0.5, 0.88), hand_l=(-3.6, 6.4, -3.0)),
+        move(0.05, "line", turn=-40, lean=2, move=(0.7, 0.2, -1.5), hand_r=(6.4, 6.8, -1.6), blade=(0.42, 0.42, 0.8), hand_l=(-3.6, 6.2, -3.4)),
+        move(0.14, "out", turn=-44, hand_r=(6.9, 6.4, -1.5), blade=(0.52, 0.34, 0.78)),
+        rest(0.26),
+    ]),
+    # the blow is stopped, but it pushes the blade and the body back
+    "sword/guard_hit": ("sword/guard", False, [
+        move(0.05, "in", turn=-24, lean=-4, move=(0.3, -1.9, -1.9), hand_r=(3.6, 4.6, -4.4), blade=(-0.5, 0.05, 0.86), hand_l=(-2.6, 5.4, -0.6), foot_r=(3.4, -4.4, 0, -45)),
+        move(0.09, "out", lean=-5, move=(0.3, -2.1, -2.0)),
+        move(0.18, "smooth", turn=-18, lean=3, move=(0, -0.7, -1.6), hand_r=(3.4, 6.6, -5.0), blade=(-0.55, 0.25, 0.8), hand_l=(-2.6, 7.2, -0.5), foot_r=(3.4, -3.4, 0, -45)),
+        move(0.10, "smooth", move=(0, -0.7, -1.6)),
+    ]),
+    # no strength left: bent over, the blade hanging, the breath short
+    "sword/broken": (SWORD_STANCE, False, [
+        move(0.14, "out", turn=-10, lean=-10, nod=8, move=(0.4, -2.0, -1.6), hand_r=(7.4, 3.0, -7.0), blade=(0.45, 0.5, -0.74), hand_l=(-6.6, 3.2, -7.0), foot_r=(3.6, -4.8, 0, -45)),
+        move(0.26, "smooth", turn=-16, lean=26, nod=-18, move=(0, -0.6, -4.0), hand_r=(5.4, 4.4, -8.0), blade=(0.12, 0.62, -0.78), hand_l=(-4.4, 5.2, -7.6)),
+        move(0.40, "smooth", lean=22, move=(0, -0.6, -3.6)),
+        move(0.40, "smooth", lean=26, move=(0, -0.6, -4.0)),
+        move(0.40, "smooth", lean=22, move=(0, -0.6, -3.6)),
+        move(0.40, "smooth", lean=26, move=(0, -0.6, -4.0)),
+        move(0.40, "smooth", lean=22, move=(0, -0.6, -3.6)),
+        move(0.40, "smooth", lean=26, move=(0, -0.6, -4.0)),
+        move(0.40, "smooth", lean=22, move=(0, -0.6, -3.6)),
+        move(0.40, "smooth", lean=26, move=(0, -0.6, -4.0)),
+    ]),
+    # a long low step, the blade kept between the enemy and the body: the leg on the side of the move opens, the other one pushes
+    "sword/dodge_front": (SWORD_STANCE, False, [
+        move(0.10, "out", turn=-30, lean=24, move=(0, 2.0, -3.6), hand_r=(4.6, 5.4, -5.6), blade=(-0.4, 0.55, 0.73), foot_l=(-2.4, 6.4, 0, 0), foot_r=(3.0, -5.2, 0.6, -30)),
+        move(0.16, "smooth", lean=20, move=(0, 1.6, -3.0), foot_r=(3.0, -3.4, 0, -40), foot_l=(-2.4, 4.6, 0, 0)),
+        rest(0.24),
+    ]),
+    "sword/dodge_back": (SWORD_STANCE, False, [
+        move(0.10, "out", turn=-30, lean=14, move=(0.2, -2.2, -3.4), hand_r=(4.2, 6.8, -4.6), blade=(-0.35, 0.65, 0.67), foot_r=(3.4, -6.8, 0, -45), foot_l=(-2.2, 4.2, 0.6, 0)),
+        move(0.16, "smooth", lean=11, move=(0.1, -1.4, -2.6), foot_l=(-2.4, 2.6, 0, 0), foot_r=(3.4, -4.6, 0, -45)),
+        rest(0.24),
+    ]),
+    "sword/dodge_right": (SWORD_STANCE, False, [
+        move(0.10, "out", turn=-34, lean=12, side=16, move=(2.4, -0.4, -3.4), hand_r=(4.8, 5.8, -5.0), blade=(-0.45, 0.5, 0.74), foot_r=(7.4, -2.6, 0, -50), foot_l=(-2.8, 2.8, 0.6, -10)),
+        move(0.16, "smooth", side=9, move=(1.3, -0.4, -2.6), foot_r=(5.0, -3.0, 0, -45), foot_l=(-2.4, 3.0, 0, 0)),
+        rest(0.24),
+    ]),
+    "sword/dodge_left": (SWORD_STANCE, False, [
+        move(0.10, "out", turn=-10, lean=12, side=-16, move=(-2.4, 0.4, -3.4), hand_r=(3.6, 6.4, -5.0), blade=(-0.3, 0.6, 0.74), foot_l=(-7.0, 3.0, 0, 15), foot_r=(3.4, -2.4, 0.6, -30)),
+        move(0.16, "smooth", turn=-18, side=-9, move=(-1.3, 0.2, -2.6), foot_l=(-4.6, 3.2, 0, 5), foot_r=(3.4, -3.2, 0, -40)),
+        rest(0.24),
     ]),
 }
 
@@ -280,6 +334,7 @@ def export():
                 row.append(to_game(q))
             bones[bone] = row
         data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
+                "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
                 "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(data, f, separators=(",", ":"))

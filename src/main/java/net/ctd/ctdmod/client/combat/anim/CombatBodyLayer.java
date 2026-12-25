@@ -57,16 +57,12 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     private static JambesPliees boots;
 
     private final boolean slim;
-    private final BrasPlies arms;
-    private final BrasPlies sleeves;
-    private final JambesPliees legs = JambesPliees.peau();
-    private final JambesPliees pants = JambesPliees.pantalon();
+    private final BentLimbs limbs;
 
     private CombatBodyLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
         super(parent);
         this.slim = slim;
-        arms = BrasPlies.peau(slim);
-        sleeves = BrasPlies.manches(slim);
+        limbs = new BentLimbs(slim);
     }
 
     @SubscribeEvent
@@ -120,20 +116,8 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
-        bend(legs, model, pose).renderToBuffer(stack, out, light, overlay, -1);
-        bend(arms, model, pose).renderToBuffer(stack, out, light, overlay, -1);
-        sleeves.montrer(player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
-        bend(sleeves, model, pose).renderToBuffer(stack, out, light, overlay, -1);
-        pants.montrer(player.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG), player.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG));
-        bend(pants, model, pose).renderToBuffer(stack, out, light, overlay, -1);
-    }
-
-    private static BrasPlies bend(BrasPlies arms, HumanoidModel<?> model, BodyPose pose) {
-        return arms.plier(model, pose.turn(Bone.FORE_R), pose.turn(Bone.FORE_L));
-    }
-
-    private static JambesPliees bend(JambesPliees legs, HumanoidModel<?> model, BodyPose pose) {
-        return legs.plier(model, pose.turn(Bone.SHIN_R), pose.turn(Bone.SHIN_L));
+        limbs.skin(model, pose, stack, out, light, overlay);
+        limbs.clothes(model, pose, stack, out, light, overlay, player::isModelPartShown);
     }
 
     /** The same piece of armour, with elbows and knees. */
@@ -144,9 +128,9 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
             boots = JambesPliees.armure(BOOTS);
         }
         return switch (slot) {
-            case CHEST -> bend(chestplate.couvrir(model), model, pose);
-            case LEGS -> bend(leggings.couvrir(model), model, pose);
-            case FEET -> bend(boots.couvrir(model), model, pose);
+            case CHEST -> BentLimbs.bend(chestplate.couvrir(model), model, pose);
+            case LEGS -> BentLimbs.bend(leggings.couvrir(model), model, pose);
+            case FEET -> BentLimbs.bend(boots.couvrir(model), model, pose);
             default -> model;
         };
     }
@@ -199,7 +183,7 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         reset(model);
     }
 
-    static float lean(LivingEntity entity, ItemStack held) {
+    public static float lean(LivingEntity entity, ItemStack held) {
         if (held.getItem() instanceof SpiritWeaponItem) {
             return -WeaponClient.wrist();
         }

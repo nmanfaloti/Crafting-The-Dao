@@ -7,6 +7,7 @@ import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
+import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.forge.Forge;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.minecraft.ChatFormatting;
@@ -38,6 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** A forged weapon of one kind and one rank. Right-click casts its power; a bow is drawn that way, and casts while sneaking. */
 public class SpiritWeaponItem extends Item {
+    /** The key that casts the power of a weapon that follows a combat style. */
+    public static final String ART_KEY = "key.ctdmod.martial_art";
     private static final int DRAW_TICKS = 72000;
     private static final float ARROW_SPEED = 3;
     /** Metal gives no effect, but strength. */
@@ -113,10 +116,22 @@ public class SpiritWeaponItem extends Item {
             }
             return InteractionResultHolder.consume(stack);
         }
-        if (player instanceof ServerPlayer caster && WeaponPowers.cast(caster, this)) {
-            player.getCooldowns().addCooldown(this, player.hasInfiniteMaterials() ? rank.powerTicks() : rank.cooldownSeconds() * 20);
+        if (CombatStyles.of(stack).isPresent()) {                                   // the right button guards
+            return InteractionResultHolder.pass(stack);
+        }
+        if (player instanceof ServerPlayer caster) {
+            castPower(caster);
         }
         return InteractionResultHolder.consume(stack);
+    }
+
+    /** Casts the power of this weapon, unless it is not ready. */
+    public void castPower(ServerPlayer caster) {
+        if (kind == WeaponKind.BOW) {
+            castFromBow(caster);
+        } else if (!caster.getCooldowns().isOnCooldown(this) && WeaponPowers.cast(caster, this)) {
+            caster.getCooldowns().addCooldown(this, caster.hasInfiniteMaterials() ? rank.powerTicks() : rank.cooldownSeconds() * 20);
+        }
     }
 
     /** The usual cooldown would also forbid to shoot, so a bow counts by itself. */
@@ -174,7 +189,9 @@ public class SpiritWeaponItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         String power = "power.ctdmod." + kind.id() + "." + rank.id();
-        tooltip.add(Component.translatable(kind == WeaponKind.BOW ? "weapon.ctdmod.power_bow" : "weapon.ctdmod.power", Component.translatable(power).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        Component name = Component.translatable(power).withStyle(ChatFormatting.WHITE);
+        tooltip.add((CombatStyles.of(stack).isPresent() ? Component.translatable("weapon.ctdmod.power_art", Component.keybind(ART_KEY), name)
+                : Component.translatable(kind == WeaponKind.BOW ? "weapon.ctdmod.power_bow" : "weapon.ctdmod.power", name)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(power + ".desc").withStyle(ChatFormatting.DARK_GRAY));
         ForgeElement element = stack.get(Forge.ELEMENT.get());
         if (element != null) {

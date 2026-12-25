@@ -1,0 +1,112 @@
+package net.ctd.ctdmod.combat.action;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import net.ctd.ctdmod.combat.Blows;
+import net.ctd.ctdmod.combat.CombatCue;
+import net.ctd.ctdmod.combat.CombatInput;
+import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.Signal;
+import net.ctd.ctdmod.combat.style.StrikeProfile;
+import net.minecraft.world.entity.Entity;
+
+/** A blow, light or heavy. Once started it goes to its end: only what follows it can be cut. */
+public final class StrikeAction extends CombatAction {
+    private static final float PACE = 0.5f;
+    /** The server hears of a click a little sooner or later than its own clock tells. */
+    private static final int LENIENT = 3;
+
+    /** Whether a gathered blow still waits. */
+    public interface Hold {
+        Hold NONE = (fighter, held) -> false;
+
+        boolean goesOn(Fighter fighter, int held);
+    }
+
+    private final StrikeProfile profile;
+    private final Signal signal;
+    private final Hold hold;
+    private final float chargeBonus;
+    private final int fullCharge;
+    private final Set<Entity> struck = new HashSet<>();
+    private int held;
+    private boolean released;
+
+    public StrikeAction(StrikeProfile profile, Signal signal, Hold hold, int fullCharge, float chargeBonus) {
+        this.profile = profile;
+        this.signal = signal;
+        this.hold = hold;
+        this.fullCharge = fullCharge;
+        this.chargeBonus = chargeBonus;
+        this.released = hold == Hold.NONE;
+    }
+
+    public static StrikeAction light(StrikeProfile profile) {
+        return new StrikeAction(profile, Signal.NONE, Hold.NONE, 1, 0);
+    }
+
+    public StrikeProfile profile() {
+        return profile;
+    }
+
+    public Signal signal() {
+        return signal;
+    }
+
+    /** What it takes from a posture: the longer it was gathered, the more. */
+    public float posture() {
+        return profile.posture() * (1 + chargeBonus * Math.min(1, (float) held / fullCharge));
+    }
+
+    @Override
+    public void begin(Fighter fighter) {
+        fighter.show(new CombatCue(fighter.style(), profile.movement(), CombatCue.STANCE, !released, signal), false);
+    }
+
+    @Override
+    public void tick(Fighter fighter) {
+        if (!released && age + 1 >= profile.from()) {
+            if (hold.goesOn(fighter, held)) {
+                held++;
+                return;
+            }
+            released = true;
+            fighter.show(CombatCue.release(fighter.style()), false);
+        }
+        super.tick(fighter);
+        if (age == profile.from()) {
+            fighter.stepAhead(profile.step());
+        }
+        if (age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
+            float into = age - profile.from();
+            Blows.sweep(fighter, this, profile.sweepAt(into), profile.sweepAt(into + 1), struck);
+        }
+    }
+
+    @Override
+    public boolean isOver(Fighter fighter) {
+        return age >= profile.length();
+    }
+
+    @Override
+    public boolean yields(CombatInput wanted) {
+        return switch (wanted) {
+            case STRIKE -> age >= profile.next();
+            // still gathering, a light blow becomes a heavy one
+            case HEAVY -> age >= profile.next() || hold == Hold.NONE && age < profile.from();
+            default -> age > profile.to();
+        };
+    }
+
+    /** Clicks before the blow falls are the same click, by a nervous finger. */
+    @Override
+    public boolean remembers(CombatInput wanted, boolean server) {
+        return wanted != CombatInput.STRIKE || age + (server ? LENIENT : 0) >= profile.from();
+    }
+
+    @Override
+    public float pace() {
+        return PACE;
+    }
+}
