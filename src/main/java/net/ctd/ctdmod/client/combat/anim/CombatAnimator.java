@@ -87,8 +87,9 @@ public final class CombatAnimator {
     /** How long it has been waiting, 0 to 1: the body tightens. */
     private float strain;
     private float strainBefore;
-    /** Ticks since the movement started. */
-    private int age;
+    /** Ticks of the movement that have gone by. */
+    private float age;
+    private final Pace pace = new Pace();
     /** Seconds of the movement that are skipped: someone whose guard was hit does not raise it again from the stance. */
     private float skipped;
     private int alert;
@@ -182,10 +183,26 @@ public final class CombatAnimator {
         }
     }
 
+    /** Someone stops for this many ticks, then catches up. */
+    public static void stop(@Nullable Entity entity, int ticks) {
+        CombatAnimator animator = entity == null ? null : ALL.get(entity.getId());
+        if (animator != null && animator.body == entity) {
+            animator.pace.stop(ticks);
+        }
+    }
+
+    /** Time goes slower for someone, for this many ticks. */
+    public static void slow(@Nullable Entity entity, int ticks) {
+        if (entity instanceof LivingEntity body) {
+            of(body).pace.slow(ticks);
+        }
+    }
+
     private void start(String movement) {
         from.set(weight > 0 ? moving : usual);
         name = movement;
         age = 0;
+        pace.renew();
         skipped = 0;
         waiting = false;
         alert = ALERT;
@@ -222,23 +239,28 @@ public final class CombatAnimator {
         if (now == null) {
             return true;
         }
-        waiting = held && (age + 1) / 20f > now.hold();
+        float step = pace.step();
+        pace.tick();
+        waiting = held && (age + step) / 20f > now.hold();
         strainBefore = strain;
         strain = Mth.clamp(strain + (waiting ? 1 / TIGHTEN : -1 / LOOSEN), 0, 1);
         if (!waiting) {
-            age++;
+            age += step;
+            if (step != 1) {
+                trails.forEach(trail -> trail.hold(1 - step));
+            }
             for (float stomp : now.stomps()) {
-                if (isNow(stomp)) {
+                if (isNow(stomp, step)) {
                     stomp(now.impact());
                 }
             }
             for (Shock shock : now.shocks()) {
-                if (isNow(shock.at())) {
+                if (isNow(shock.at(), step)) {
                     Shocks.show(body, shock);
                 }
             }
         } else {
-            trails.forEach(BladeTrail::waitHere);
+            trails.forEach(trail -> trail.hold(1));
         }
         alert = isPose() && !name.equals(CombatCue.STANCE) || WeaponTemper.on(body) != null ? ALERT : alert - 1;
         // to a guard one goes back at once, not through the stance
@@ -267,8 +289,8 @@ public final class CombatAnimator {
     }
 
     /** Whether this instant of the movement, in seconds, falls in this tick. */
-    private boolean isNow(float time) {
-        return time * 20 > age - 1 && time * 20 <= age;
+    private boolean isNow(float time, float step) {
+        return time * 20 > age - step && time * 20 <= age;
     }
 
     /** The ground flies from under them. */
@@ -332,7 +354,7 @@ public final class CombatAnimator {
 
     /** Brings the movement to this instant, before any walk or look. */
     private void sample(CombatAnimation now, float partialTick) {
-        float time = waiting ? now.hold() : (age + partialTick) / 20;
+        float time = waiting ? now.hold() : (age + partialTick * pace.step()) / 20;
         if (held) {
             time = Math.min(time, Math.max(now.hold(), age / 20f));
         }

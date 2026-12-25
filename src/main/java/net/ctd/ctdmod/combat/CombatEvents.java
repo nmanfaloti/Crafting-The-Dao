@@ -75,6 +75,10 @@ public final class CombatEvents {
             event.setCanceled(true);
         } else if (outcome == Outcome.GUARDED) {
             event.setAmount(event.getAmount() * target.rules().guard().damage());
+            Fighter striker = Fighter.of(blow.attacker());
+            if (striker != null && striker.landing() != null) {
+                striker.landing().meet(event.getEntity());
+            }
         }
     }
 
@@ -115,6 +119,7 @@ public final class CombatEvents {
             }, target.body(), target.body(), true);
             event.setCanceled(true);
         } else if (target.isUntouched()) {
+            Evasion.avoided(target);
             event.setCanceled(true);
         }
     }

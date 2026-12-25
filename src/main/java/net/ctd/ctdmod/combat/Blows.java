@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import net.ctd.ctdmod.alchemy.flame.FlameTargets;
+import net.ctd.ctdmod.combat.action.DodgeAction;
+import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
 import net.ctd.ctdmod.combat.style.ExecutionProfile;
@@ -40,6 +42,8 @@ public final class Blows {
     /** How far the mark of a blade is seen from, in blocks. */
     private static final double SEEN = 48;
     private static final int SPARKS = 30;
+    /** How far a dodge may have taken someone, in blocks. */
+    private static final double LEAP = 4;
     /** How far behind the one it stops against a rush still goes in, in blocks. */
     private static final double BEHIND = 1.5;
     /** How far above or below the feet of who breaks it the ground still is, in blocks. */
@@ -57,6 +61,7 @@ public final class Blows {
         LivingEntity body = fighter.body();
         StrikeProfile profile = blow.profile();
         Vec3 eyes = body.getEyePosition();
+        missed(fighter, profile, from, to);
         LivingEntity aimed = aimed(body, profile.reach());
         List<LivingEntity> near = body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(profile.reach()),
                 target -> target != body && target.isAlive() && !struck.contains(target) && (target == aimed || mayHit(body, target)));
@@ -65,9 +70,23 @@ public final class Blows {
                 continue;
             }
             AABB box = target.getBoundingBox();
-            if (box.distanceToSqr(eyes) <= Mth.square(profile.reach()) && passes(body, target, from, to, profile.wide()) && body.hasLineOfSight(target)) {
+            if (box.distanceToSqr(eyes) <= Mth.square(profile.reach()) && passes(body, target, target.position(), from, to, profile.wide()) && body.hasLineOfSight(target)) {
                 struck.add(target);
                 land(fighter, blow, blow.profile().movement(), target);
+            }
+        }
+    }
+
+    /** Those who have only just left the place the weapon passes through. */
+    private static void missed(Fighter fighter, StrikeProfile profile, float from, float to) {
+        LivingEntity body = fighter.body();
+        Vec3 eyes = body.getEyePosition();
+        for (LivingEntity target : body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(profile.reach() + LEAP), other -> other != body && other.isAlive())) {
+            Fighter other = Fighter.of(target);
+            if (other != null && other.action() instanceof DodgeAction dodge && dodge.isFresh(other.late()) && mayHit(body, target)
+                    && target.getBoundingBox().move(dodge.start().subtract(target.position())).distanceToSqr(eyes) <= Mth.square(profile.reach())
+                    && passes(body, target, dodge.start(), from, to, profile.wide())) {
+                Evasion.avoided(other);
             }
         }
     }
@@ -98,12 +117,17 @@ public final class Blows {
             Vec3 way = target.position().subtract(body.position()).multiply(1, 0, 1);
             double along = way.dot(ahead);
             Fighter other = Fighter.of(target);
-            return target != body && target.isAlive() && (target == aimed || mayHit(body, target)) && (other == null || !other.isUntouched())
-                    && along > 0 && along - target.getBbWidth() / 2 <= room && way.subtract(ahead.scale(along)).length() <= target.getBbWidth() / 2 + wide
-                    && body.hasLineOfSight(target);
+            return target != body && target.isAlive() && (target == aimed || mayHit(body, target)) && along > 0 && along - target.getBbWidth() / 2 <= room && way.subtract(ahead.scale(along)).length() <= target.getBbWidth() / 2 + wide
+                    && body.hasLineOfSight(target) && (other == null || !other.isUntouched() || avoids(other));
         });
         double first = all.stream().mapToDouble(body::distanceTo).min().orElse(0);
         return through ? all : all.stream().filter(target -> body.distanceTo(target) <= first + BEHIND).toList();
+    }
+
+    /** Someone out of reach for now: whether that is thanks to a dodge at the last moment. Never lets the blow go in. */
+    private static boolean avoids(Fighter other) {
+        Evasion.avoided(other);
+        return false;
     }
 
     /** The blade cuts someone it went through. */
@@ -134,9 +158,9 @@ public final class Blows {
                 : body instanceof Player player && (FlameTargets.isFoe(player, target) || target instanceof CombatFoe && !player.isAlliedTo(target));
     }
 
-    private static boolean passes(LivingEntity body, LivingEntity target, float from, float to, float wide) {
-        double x = target.getX() - body.getX();
-        double z = target.getZ() - body.getZ();
+    private static boolean passes(LivingEntity body, LivingEntity target, Vec3 at, float from, float to, float wide) {
+        double x = at.x - body.getX();
+        double z = at.z - body.getZ();
         double far = Math.sqrt(x * x + z * z);
         float half = (float) Math.atan2(target.getBbWidth() / 2, Math.max(far, 0.1)) * Mth.RAD_TO_DEG + wide;
         float bearing = Mth.wrapDegrees((float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90 - body.getYRot());
@@ -164,12 +188,20 @@ public final class Blows {
         }
     }
 
+    private static void follow(Fighter striker, StrikeAction blow, LivingEntity target) {
+        if ((target.hurtTime > 0 || !target.isAlive()) && !blow.hasMet(target) && !(striker.action() instanceof ExecutionAction)) {
+            Aftermath.of(striker, blow, target);
+        }
+    }
+
     /** A creature that fights hurts someone: they may guard, deflect or dodge it as any blow. */
     public static void wound(Fighter striker, StrikeAction blow, LivingEntity target, DamageSource source, float damage) {
         target.invulnerableTime = 0;
+        target.hurtTime = 0;
         striker.setLanding(blow);
         try {
             target.hurt(source, damage);
+            follow(striker, blow, target);
         } finally {
             striker.setLanding(null);
         }
@@ -184,6 +216,7 @@ public final class Blows {
         victim.invulnerableTime = 0;
         land(fighter, new StrikeAction(fighter.rules().heavy(), Signal.GOLD, StrikeAction.Hold.NONE, 1, 0), profile.movement(), victim);
         Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.65, 0);
+        Impact.EXECUTION.tell(body, victim);
         ServerLevel level = (ServerLevel) body.level();
         level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_HIT, body.getSoundSource(), 1, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, body.getSoundSource(), 1, 0.7f);
@@ -201,6 +234,7 @@ public final class Blows {
             target.hurtTime = 0;
             player.attack(target);
             mark(player, fighter, blow, movement, target);
+            follow(fighter, blow, target);
         } finally {
             fighter.setLanding(null);
         }

@@ -963,6 +963,8 @@
   "combat.ctdmod.style_wheel.take": "Relâchez : %s",
   "ctdmod.configuration.deflectedColor": "Couleur de l'éclat d'une parade réussie",
   "ctdmod.configuration.deflectedColor.tooltip": "Au format #RRGGBB. La forme ne change pas : une étoile",
+  "ctdmod.configuration.impacts": "Poids des grands coups",
+  "ctdmod.configuration.impacts.tooltip": "Les coups lourds, contres, ruptures et exécutions arrêtent les corps un instant et font trembler la vue",
   "ctdmod.configuration.deflectFlash": "Éclat des parades réussies",
   "ctdmod.configuration.deflectFlash.tooltip": "Si désactivé, une parade réussie ne fait que des étincelles et un son",
   "combat_style.ctdmod.gauntlets": "Sans style",

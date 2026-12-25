@@ -40,6 +40,7 @@ final class DuelMind {
     private static final int RED = 9;
     private static final int GOLD = 13;
     private static final int PLAIN = 2;
+    private static final int COUNTER = 5;
     /** Ticks before the blow falls at which it raises its weapon to deflect; earlier, it only guards. */
     private static final int LATE = 2;
     private static final int EARLY = 6;
@@ -190,7 +191,10 @@ final class DuelMind {
             rest = 0;
             fighter.press(CombatInput.UNGUARD);
             if (body.distanceTo(target) < reach(rules, 0)) {
-                combo(skill, rules, Signal.NONE, 0);
+                blows = skill.combo(body.getRandom()) - 1;
+                next = 0;
+                // announced: whoever was just deflected could not see it come otherwise
+                strike(rules.counter().orElse(rules.strikes().getFirst()), Signal.RED, COUNTER);
                 rest = skill.rest;
             }
         }

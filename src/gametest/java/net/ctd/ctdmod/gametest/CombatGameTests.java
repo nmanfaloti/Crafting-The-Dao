@@ -523,6 +523,7 @@ public class CombatGameTests {
             CombatStyle style = entry.getValue();
             List<StrikeProfile> all = new ArrayList<>(style.strikes());
             all.add(style.heavy());
+            all.add(style.counter().orElseThrow());
             style.technique().ifPresent(technique -> all.add(technique.blow()));
             for (StrikeProfile blow : all) {
                 JsonObject json = movement(h, name, blow.movement());

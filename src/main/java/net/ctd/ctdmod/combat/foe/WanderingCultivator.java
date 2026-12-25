@@ -179,6 +179,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
         if (isNoAi()) {
             mind.calm();
+        } else if (fighter.isLeftBehind()) {
+            getNavigation().stop();
+            setDeltaMovement(getDeltaMovement().multiply(1.0 / Fighter.SLOWNESS, 1, 1.0 / Fighter.SLOWNESS));
         } else if (getTarget() != null && getTarget().isAlive()) {
             mind.tick(getTarget(), skill());
         } else {

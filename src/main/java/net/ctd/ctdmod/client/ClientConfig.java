@@ -20,6 +20,11 @@ public final class ClientConfig {
             .translation("ctdmod.configuration.deflectFlash")
             .define("deflectFlash", true);
 
+    public static final ModConfigSpec.BooleanValue IMPACTS = BUILDER
+            .comment("Whether great blows stop both bodies for an instant and shake the view")
+            .translation("ctdmod.configuration.impacts")
+            .define("impacts", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ClientConfig() {

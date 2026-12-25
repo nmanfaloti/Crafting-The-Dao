@@ -3,6 +3,7 @@ package net.ctd.ctdmod.combat;
 import net.ctd.ctdmod.network.WeaponTemperPayload;
 import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.network.CombatCuePayload;
+import net.ctd.ctdmod.network.OpeningPayload;
 import net.ctd.ctdmod.network.PosturePayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,15 @@ public final class CombatSync {
         }
         if (fighter.hasNewPosture()) {
             tell(body, new PosturePayload(body.getId(), fighter.posture().value(), fighter.brokenTicks()), true);
+        }
+    }
+
+    /** Someone has just earned this, and is told so. */
+    static void open(Fighter fighter, Opening opening) {
+        // what they do of it takes the time of both ways to come back
+        fighter.openings().grant(opening, 2 * fighter.late());
+        if (fighter.body() instanceof ServerPlayer player && player.connection != null && player.connection.hasChannel(OpeningPayload.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new OpeningPayload(opening));
         }
     }
 
