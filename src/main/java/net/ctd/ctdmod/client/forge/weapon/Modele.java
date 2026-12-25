@@ -140,6 +140,26 @@ class Modele {
         }
     }
 
+    /** Demi-largeur et demi-épaisseur de l'objet, de la hauteur donnée jusqu'en haut : le feu qui l'entoure s'y moule. */
+    FlameSheath.Silhouette silhouette(float bas, int rangs) {
+        float haut = bas;
+        for (Q q : quads) for (int i = 0; i < 32; i += 8) haut = Math.max(haut, q.s[i + 1]);
+        float[] large = new float[rangs + 1], epais = new float[rangs + 1];
+        for (Q q : quads) for (int i = 0; i < 4; i++) {
+            int a = 8 * i, b = 8 * ((i + 1) % 4);
+            float ya = (q.s[a + 1] - bas) / (haut - bas) * rangs, yb = (q.s[b + 1] - bas) / (haut - bas) * rangs;
+            int pas = Math.max(1, Mth.ceil(Math.abs(yb - ya) * 2));                 // une longue arête compte à chaque rang qu'elle traverse
+            for (int k = 0; k <= pas; k++) {
+                float t = (float) k / pas;
+                int rang = Math.round(Mth.lerp(t, ya, yb));
+                if (rang < 0 || rang > rangs) continue;
+                large[rang] = Math.max(large[rang], Math.abs(Mth.lerp(t, q.s[a], q.s[b])));
+                epais[rang] = Math.max(epais[rang], Math.abs(Mth.lerp(t, q.s[a + 2], q.s[b + 2])));
+            }
+        }
+        return new FlameSheath.Silhouette(bas, haut, large, epais);
+    }
+
     /** Nul s'il n'y a rien à tracer. */
     Maille maille() {
         if (quads.isEmpty()) return null;
