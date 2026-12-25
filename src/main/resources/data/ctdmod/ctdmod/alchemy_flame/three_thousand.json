@@ -29,6 +29,21 @@
         "lift": 0.25,
         "burning": 4
       }
+    },
+    "temper": {
+      "pressure": 0.45,
+      "effects": [
+        {
+          "id": "minecraft:glowing",
+          "amplifier": 0,
+          "duration": 100
+        },
+        {
+          "id": "minecraft:weakness",
+          "amplifier": 0,
+          "duration": 60
+        }
+      ]
     }
   }
 }

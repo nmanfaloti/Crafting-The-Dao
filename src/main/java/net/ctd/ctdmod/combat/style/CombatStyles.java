@@ -1,5 +1,10 @@
 package net.ctd.ctdmod.combat.style;
 
+import net.minecraft.world.item.Item;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.Iterator;
+import net.ctd.ctdmod.combat.foe.CombatFoe;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -25,19 +30,35 @@ public final class CombatStyles {
     public static final String SWORD = "sword";
     private static final String FOLDER = "combat_style/";
 
+    /** Asked many times a tick, for everyone who fights: what a name means is only worked out once. */
+    private static final Map<TagKey<Item>, Optional<String>> WEAPONS = new ConcurrentHashMap<>();
+    private static final Map<String, ResourceKey<CombatStyle>> KEYS = new ConcurrentHashMap<>();
+
     private CombatStyles() {
     }
 
     /** Which weapon an item is, for a fight. */
     public static Optional<String> of(ItemStack stack) {
-        return stack.getTags().map(TagKey::location).filter(tag -> tag.getNamespace().equals(CTDMod.MODID) && tag.getPath().startsWith(FOLDER))
-                .map(tag -> tag.getPath().substring(FOLDER.length())).findFirst();
+        Iterator<TagKey<Item>> tags = stack.getTags().iterator();
+        while (tags.hasNext()) {
+            Optional<String> weapon = WEAPONS.computeIfAbsent(tags.next(), CombatStyles::named);
+            if (weapon.isPresent()) {
+                return weapon;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The weapon a tag stands for. */
+    private static Optional<String> named(TagKey<Item> tag) {
+        String path = tag.location().getPath();
+        return tag.location().getNamespace().equals(CTDMod.MODID) && path.startsWith(FOLDER) ? Optional.of(path.substring(FOLDER.length())) : Optional.empty();
     }
 
     /** The style someone fights in with what they hold: the one they chose, or the plain one. */
     public static Optional<String> of(LivingEntity body) {
         return of(body.getMainHandItem()).map(weapon -> {
-            String chosen = body instanceof Player ? body.getData(CTDAttachments.COMBAT_STYLES).of(weapon) : weapon;
+            String chosen = body instanceof Player ? body.getData(CTDAttachments.COMBAT_STYLES).of(weapon) : body instanceof CombatFoe foe ? foe.style(weapon) : weapon;
             return get(body.registryAccess(), chosen) == null ? weapon : chosen;
         });
     }
@@ -58,7 +79,7 @@ public final class CombatStyles {
     }
 
     public static ResourceKey<CombatStyle> key(String style) {
-        return ResourceKey.create(CTDRegistries.COMBAT_STYLE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, style));
+        return KEYS.computeIfAbsent(style, name -> ResourceKey.create(CTDRegistries.COMBAT_STYLE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name)));
     }
 
     @Nullable

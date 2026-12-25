@@ -20,6 +20,16 @@
         "damage": 5,
         "burning": 4
       }
+    },
+    "temper": {
+      "pressure": 0.35,
+      "effects": [
+        {
+          "id": "minecraft:slowness",
+          "amplifier": 0,
+          "duration": 40
+        }
+      ]
     }
   }
 }

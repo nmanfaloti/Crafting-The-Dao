@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat;
 
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.Defence.Outcome;
 import net.ctd.ctdmod.combat.action.ExecutionAction;
@@ -7,6 +8,7 @@ import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,7 +29,9 @@ public final class CombatEvents {
 
     public static void onInput(ServerPlayer player, CombatInput input) {
         Fighter fighter = Fighter.of(player);
-        if (input != CombatInput.ART) {
+        if (input == CombatInput.TEMPER) {
+            WeaponTemper.light(player);
+        } else if (input != CombatInput.ART) {
             fighter.press(input);
         } else if (player.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && !fighter.isBroken()
                 && (fighter.action() == null || fighter.action().yields(input))) {
@@ -41,6 +45,14 @@ public final class CombatEvents {
             Fighter fighter = Fighter.of(player);
             fighter.tick(!MeditationServerHandler.estEnMeditation(player) && !WeaponPowers.casts(player));
             CombatSync.send(fighter);
+        }
+    }
+
+    @SubscribeEvent
+    static void onSeen(PlayerEvent.StartTracking event) {
+        Fighter fighter = Fighter.of(event.getTarget());
+        if (fighter != null && event.getEntity() instanceof ServerPlayer watcher) {
+            CombatSync.meet(watcher, fighter);
         }
     }
 
@@ -71,6 +83,15 @@ public final class CombatEvents {
     static void onWound(LivingDamageEvent.Pre event) {
         if (event.getEntity() instanceof ServerPlayer victim && Executions.under(Fighter.of(event.getSource().getEntity()), victim) != null) {
             event.setNewDamage(Executions.spare(victim, event.getNewDamage()));
+        }
+    }
+
+    /** The flame of a weapon goes with the wounds it makes. */
+    @SubscribeEvent
+    static void onWounded(LivingDamageEvent.Post event) {
+        if (event.getNewDamage() > 0 && event.getSource().getEntity() instanceof LivingEntity striker && !striker.level().isClientSide
+                && Fighter.of(striker) != null && Fighter.of(striker).landing() != null) {
+            WeaponTemper.touch(striker, event.getEntity());
         }
     }
 

@@ -4,6 +4,9 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -65,8 +68,22 @@ public final class FirstPersonFight {
     private static final float AWAY = 1.3f;
 
     private static final BodyPose FRAMED = new BodyPose();
+    /** What the hands held in the last picture. */
+    private static final List<Seen> SEEN = new ArrayList<>();
+
+    /** A hand before the eyes of the player, and where what it holds goes from it. @param worn whether it is a glove */
+    public record Seen(Vector3f hand, Vector3f way, boolean worn) {
+    }
 
     private FirstPersonFight() {
+    }
+
+    public static List<Seen> seen() {
+        return SEEN;
+    }
+
+    static void see(Vector3f hand, Vector3f way, boolean worn) {
+        SEEN.add(new Seen(new Vector3f(hand), new Vector3f(way).normalize(), worn));
     }
 
     /** From the model of the player to what they see. */
@@ -106,6 +123,9 @@ public final class FirstPersonFight {
     static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
         ItemStack held = event.getItemStack();
+        if (event.getHand() == InteractionHand.MAIN_HAND) {
+            SEEN.clear();
+        }
         if (event.getHand() != InteractionHand.MAIN_HAND || player == null || CombatStyles.of(held).isEmpty()) {
             return;
         }
@@ -154,6 +174,7 @@ public final class FirstPersonFight {
             blade.lerp(view().mul(pose.weapon(slim)).transformDirection(new Vector3f(0, 1, 0)).normalize(), blow);
             elbow.lerp(view().transformPosition(pose.elbowAt(RIGHT, slim)).lerp(SHOULDER, UNSEEN), blow);
         }
+        see(hand, blade, false);
         PoseStack stack = event.getPoseStack();
         stack.pushPose();
         if (gripped) {

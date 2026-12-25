@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import net.ctd.ctdmod.combat.WeaponTemper;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -88,13 +89,13 @@ public class BladeTrail implements WorldEffect {
     /** The colour of the light the weapon of someone leaves. */
     static int light(LivingEntity player) {
         SpiritWeaponItem weapon = weapon(player);
-        return weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color();
+        return TemperFire.color(player, weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color());
     }
 
-    /** Whether that weapon has a light of its own: that of a Mortal is plain metal. */
+    /** Whether that weapon has a light of its own: that of a Mortal is plain metal, unless a flame burns on it. */
     static boolean hasLight(LivingEntity player) {
         SpiritWeaponItem weapon = weapon(player);
-        return weapon != null && weapon.rank() != WeaponRank.MORTAL;
+        return weapon != null && weapon.rank() != WeaponRank.MORTAL || WeaponTemper.on(player) != null;
     }
 
     /** The blow is held: its time stops for a tick. */

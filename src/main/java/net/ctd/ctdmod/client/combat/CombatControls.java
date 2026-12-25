@@ -1,5 +1,10 @@
 package net.ctd.ctdmod.client.combat;
 
+import java.util.Optional;
+
+import net.ctd.ctdmod.combat.CombatQi;
+import net.ctd.ctdmod.combat.Posture;
+import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.CTDMod;
@@ -40,6 +45,7 @@ public final class CombatControls {
     private static final String CATEGORY = "key.categories.ctdmod";
     private static final KeyMapping DODGE = new KeyMapping("key.ctdmod.dodge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, CATEGORY);
     private static final KeyMapping ART = new KeyMapping(SpiritWeaponItem.ART_KEY, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORY);
+    private static final KeyMapping TEMPER = new KeyMapping("key.ctdmod.temper", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
     /** Ticks the button is held before the blow becomes a heavy one. */
     private static final int HEAVY = 4;
     /** Someone this near ahead, in blocks, is struck even if the player looks at the ground. */
@@ -58,6 +64,7 @@ public final class CombatControls {
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(DODGE);
         event.register(ART);
+        event.register(TEMPER);
     }
 
     // ------------------------------------------------------------------ the left button
@@ -165,6 +172,9 @@ public final class CombatControls {
         while (ART.consumeClick()) {
             useArt(player);
         }
+        while (TEMPER.consumeClick()) {
+            PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.TEMPER));
+        }
         Fighter fighter = Fighter.of(player);
         fighter.tick(CombatAnimator.canFight(player));
         for (Shown shown = fighter.nextShown(); shown != null; shown = fighter.nextShown()) {
@@ -175,14 +185,22 @@ public final class CombatControls {
     /** The technique of the style; the power of the weapon for someone who sneaks, or fights plainly. */
     private static void useArt(LocalPlayer player) {
         Fighter fighter = Fighter.of(player);
-        boolean hasTechnique = CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(CombatStyle::technique).isPresent();
-        if (!hasTechnique || player.isShiftKeyDown()) {
+        Optional<TechniqueProfile> technique = CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(CombatStyle::technique);
+        if (technique.isEmpty() || player.isShiftKeyDown()) {
             PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
         } else if (fighter.tired() > 0) {
             player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired() + 19) / 20), true);
+        } else if (!CombatQi.canPay(player, technique.get().qi())) {
+            player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_qi"), true);
         } else {
             ask(player, CombatInput.TECHNIQUE);
         }
+    }
+
+    /** Whether they fight, or have just done: their posture is worn, or they are in the middle of a movement. */
+    static boolean isFighting(Player player) {
+        Fighter fighter = Fighter.of(player);
+        return CombatAnimator.isAlert(player) || fighter.action() != null || fighter.posture().value() < Posture.MAX;
     }
 
     /** Where the walking keys go; back without any. */

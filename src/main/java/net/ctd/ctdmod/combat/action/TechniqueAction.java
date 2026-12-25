@@ -17,22 +17,45 @@ import net.minecraft.world.entity.LivingEntity;
 /** Rushes through whoever stands ahead. They are cut an instant after: it can only be dodged. */
 public final class TechniqueAction extends CombatAction {
     private final TechniqueProfile profile;
+    private int wait;
     private List<LivingEntity> crossed = List.of();
     /** Whom each of the blows around the rush has touched. */
     private final List<Set<Entity>> struck;
 
     public TechniqueAction(TechniqueProfile profile) {
+        this(profile, 0);
+    }
+
+    /** @param wait ticks it is held for, gathered and announced, for the opponent to see it come */
+    public TechniqueAction(TechniqueProfile profile, int wait) {
         this.profile = profile;
+        this.wait = wait;
         struck = profile.then().stream().<Set<Entity>>map(blow -> new HashSet<>()).toList();
+    }
+
+    /** When it first touches, in ticks. */
+    public int first() {
+        return profile.then().stream().mapToInt(StrikeProfile::from).reduce(profile.blow().from(), Math::min);
+    }
+
+    /** How far it is dangerous, in blocks. */
+    public float reach() {
+        return profile.distance() + profile.blow().reach() / 2;
     }
 
     @Override
     public void begin(Fighter fighter) {
-        fighter.show(CombatCue.once(fighter.style(), profile.blow().movement()), false);
+        fighter.show(new CombatCue(fighter.style(), profile.blow().movement(), CombatCue.STANCE, wait > 0, wait > 0 ? Signal.GOLD : Signal.NONE), false);
     }
 
     @Override
     public void tick(Fighter fighter) {
+        if (wait > 0 && age + 1 >= first()) {
+            if (--wait == 0) {
+                fighter.show(CombatCue.release(fighter.style()), false);
+            }
+            return;
+        }
         super.tick(fighter);
         int from = profile.blow().from();
         int to = profile.blow().to();

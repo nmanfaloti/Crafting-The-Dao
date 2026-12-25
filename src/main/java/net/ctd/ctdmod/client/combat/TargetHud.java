@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.combat;
 
+import java.util.Map;
+import java.util.HashMap;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -39,6 +41,8 @@ public final class TargetHud {
     /** From the world, around the camera, to the screen: as the last frame was drawn. */
     private static final Matrix4f SCREEN = new Matrix4f();
     private static Vec3 camera = Vec3.ZERO;
+    private static final Map<Integer, Boolean> SEEN_NOW = new HashMap<>();
+    private static int seenAt;
 
     private TargetHud() {
     }
@@ -61,7 +65,7 @@ public final class TargetHud {
             }
             Fighter fighter = Fighter.of(body);
             boolean worn = fighter != null && (body == locked || fighter.posture().value() < Posture.MAX);
-            if (!worn && body != locked || !player.hasLineOfSight(body)) {
+            if (!worn && body != locked || !isSeen(player, body)) {
                 continue;
             }
             Vec3 feet = body.getPosition(partialTick);
@@ -79,6 +83,15 @@ public final class TargetHud {
                 diamond(graphics, Math.round(chest.x), Math.round(chest.y), (executable ? OPEN_SIZE : LOCK_SIZE) + grown, executable ? OPEN : LOCKED);
             }
         }
+    }
+
+    /** Walls are only looked for once a tick, not at each frame. */
+    private static boolean isSeen(LocalPlayer player, LivingEntity body) {
+        if (seenAt != player.tickCount) {
+            seenAt = player.tickCount;
+            SEEN_NOW.clear();
+        }
+        return SEEN_NOW.computeIfAbsent(body.getId(), id -> player.hasLineOfSight(body));
     }
 
     /** Where a place of the world is on the screen, or nothing if it is behind. */

@@ -34,6 +34,9 @@
       "chain": {
         "damage": 6
       }
+    },
+    "temper": {
+      "pressure": 0.6
     }
   }
 }

@@ -11,7 +11,7 @@ Des façons de se battre plus dynamiques, à apprendre. Le combat de `combat.md`
 |---|---|
 | Premier style | Hirondelle (épée) |
 | Apprentissage | Un manuel à lire (clic droit maintenu), consommé, appris pour toujours. Chaque style demande un royaume minimum |
-| Obtenir un manuel | Coffres de structures (rare) ; plus tard, lâché par les cultivateurs errants |
+| Obtenir un manuel | Coffres de structures (rare)  ; parfois lâché par un cultivateur errant qui suit le style |
 | Technique | Touche V. Accroupi + V : pouvoir de l'arme. Coûte un repos et un peu de Qi ; un Mortel peut la faire sans Qi |
 | Changement | X maintenue (modifiable ; G est déjà le monde intérieur) ouvre une roue des styles appris pour l'arme en main, même en combat, entre deux coups |
 | Parade réussie | Un éclat bien à elle, là où les lames se touchent |

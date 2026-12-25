@@ -32,6 +32,10 @@
         "knockback": 2.2,
         "lift": 0.6
       }
+    },
+    "temper": {
+      "pressure": 0.5,
+      "qi_burn": 0.05
     }
   }
 }

@@ -13,6 +13,7 @@ import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.alchemy.flame.FlameInfluence;
 import net.ctd.ctdmod.alchemy.flame.FlameMastery;
 import net.ctd.ctdmod.alchemy.flame.FlamePassive;
+import net.ctd.ctdmod.alchemy.flame.FlameTemper;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.core.BlockPos;
@@ -72,9 +73,10 @@ public record AlchemyFlame(HolderSet<Block> blocks, int maxRank, FlameInfluence 
      * @param form           the shape that shows in it
      * @param accent         colour of that shape
      * @param passives       what it does for its owner all the time
+     * @param temper         what it adds to a weapon it burns on
      */
     public record Carried(Optional<ItemGrade> grade, int minRealm, int fullRealm, float meditationCost, FlameForm form, int accent,
-            List<FlamePassive> passives, Optional<FlameAttack> attack) {
+            List<FlamePassive> passives, Optional<FlameAttack> attack, FlameTemper temper) {
         private static final Codec<Carried> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ItemGrade.CODEC.optionalFieldOf("grade").forGetter(Carried::grade),
                 ExtraCodecs.POSITIVE_INT.fieldOf("min_realm").forGetter(Carried::minRealm),
@@ -83,7 +85,8 @@ public record AlchemyFlame(HolderSet<Block> blocks, int maxRank, FlameInfluence 
                 FlameForm.CODEC.optionalFieldOf("form", FlameForm.PLAIN).forGetter(Carried::form),
                 COLOR.optionalFieldOf("accent", FIRE).forGetter(Carried::accent),
                 FlamePassive.CODEC.listOf().optionalFieldOf("passives", List.of()).forGetter(Carried::passives),
-                FlameAttack.CODEC.optionalFieldOf("attack").forGetter(Carried::attack)
+                FlameAttack.CODEC.optionalFieldOf("attack").forGetter(Carried::attack),
+                FlameTemper.CODEC.optionalFieldOf("temper", FlameTemper.PLAIN).forGetter(Carried::temper)
         ).apply(instance, Carried::new));
     }
 

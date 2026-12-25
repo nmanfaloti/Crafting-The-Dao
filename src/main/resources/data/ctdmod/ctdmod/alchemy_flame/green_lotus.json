@@ -33,6 +33,10 @@
         "lift": 0.45,
         "burning": 4
       }
+    },
+    "temper": {
+      "pressure": 0.35,
+      "posture": 2
     }
   }
 }

@@ -180,10 +180,9 @@ public class CombatGameTests {
         check(h, f.press(CombatInput.HEAVY), "heavy");
         ticks(f, 15);
         check(h, "heavy".equals(movement(f)) && f.action().age() < f.rules().heavy().from(), "waits");
-        float charged = ((StrikeAction) f.action()).posture();
-        check(h, charged > f.rules().heavy().posture(), "gathers");
         f.press(CombatInput.RELEASE);
         ticks(f, 3);
+        check(h, ((StrikeAction) f.action()).posture() > f.rules().heavy().posture(), "gathers");
         check(h, f.action().age() >= f.rules().heavy().from(), "falls");
         h.succeed();
     }
@@ -747,6 +746,251 @@ public class CombatGameTests {
             }
         }
         check(h, hits == 4, "four blows, was " + hits);
+        h.succeed();
+    }
+
+    static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<net.ctd.ctdmod.data.CultivationData>> CULTIVATION = net.ctd.ctdmod.data.CTDAttachments.CULTIVATION;
+
+    static void qi(ServerPlayer p, float qi, int level) { p.setData(CULTIVATION, new net.ctd.ctdmod.data.CultivationData(qi, 1000, level)); }
+    static float qi(ServerPlayer p) { return p.getData(CULTIVATION).qi(); }
+
+    /** The most a heavy blow, held to its end, takes from a posture. */
+    static float charged(Fighter f) {
+        f.press(CombatInput.HEAVY);
+        StrikeAction blow = (StrikeAction) f.action();
+        ticks(f, 40);
+        f.press(CombatInput.RELEASE);
+        ticks(f, 40);
+        return blow.posture();
+    }
+
+    @GameTest(template = "empty")
+    public static void aChargedBlowDrawsOnQi(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        float plain = f.rules().heavy().posture();
+        check(h, charged(f) > plain, "a Mortal gathers for free");
+        qi(p, 500, 60);
+        float full = charged(f);
+        check(h, full > plain && qi(p) < 500, "it costs Qi");
+        qi(p, 0, 60);
+        check(h, charged(f) == plain, "nothing to gather with");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aDeflectionGivesQiButNoLevel(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
+        Fighter f = Fighter.of(p);
+        qi(p, 500, 60);
+        f.press(CombatInput.GUARD);
+        ticks(f, 1);
+        check(h, Defence.receive(f, Incoming.of(q, blow(Fighter.of(q), Signal.NONE))) == Defence.Outcome.DEFLECTED, "deflected");
+        check(h, qi(p) > 500, "some Qi comes back");
+        qi(p, 999, 60);
+        f.press(CombatInput.UNGUARD);
+        ticks(f, 60);
+        f.press(CombatInput.GUARD);
+        ticks(f, 1);
+        Defence.receive(f, Incoming.of(q, blow(Fighter.of(q), Signal.NONE)));
+        check(h, p.getData(CULTIVATION).level() == 60 && qi(p) == 999, "nobody rises in realm that way");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void whoOverheatsHardlyStands(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
+        Fighter f = Fighter.of(p);
+        Incoming blow = Incoming.of(q, blow(Fighter.of(q), Signal.NONE));
+        Defence.receive(f, blow);
+        float mortal = Posture.MAX - f.posture().value();
+        f.posture().set(Posture.MAX);
+        qi(p, 500, 60);
+        Defence.receive(f, blow);
+        check(h, Posture.MAX - f.posture().value() == mortal && !CombatQi.isOverheated(p), "enough Qi");
+        f.posture().set(Posture.MAX);
+        qi(p, 50, 60);
+        Defence.receive(f, blow);
+        check(h, CombatQi.isOverheated(p) && Posture.MAX - f.posture().value() > mortal * 1.4f, "too little");
+        p.setGameMode(GameType.CREATIVE);
+        check(h, !CombatQi.isOverheated(p), "not in creative");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void aTemperedWeaponWeighsMore(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        CombatEvents.onInput(p, CombatInput.TEMPER);
+        check(h, WeaponTemper.on(p) == null, "a Mortal has no flame");
+        var flames = h.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.alchemy.flame.PlayerFlame.QI.registryKey());
+        qi(p, 800, 60);
+        var chill = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ctdmod", "bone_chill");
+        check(h, flames.containsKey(chill), "the flame");
+        net.ctd.ctdmod.alchemy.flame.PlayerFlame.set(p, net.ctd.ctdmod.alchemy.flame.PlayerFlame.all(p).with(chill));
+        float before = Incoming.of(p, blow(f, Signal.NONE)).posture();
+        CombatEvents.onInput(p, CombatInput.TEMPER);
+        check(h, WeaponTemper.on(p) != null && qi(p) < 800, "it burns, for some Qi");
+        check(h, Incoming.of(p, blow(f, Signal.NONE)).posture() > before, "it weighs more");
+        float left = qi(p);
+        CombatEvents.onInput(p, CombatInput.TEMPER);
+        check(h, qi(p) == left, "not twice");
+        Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
+        click(f);
+        ticks(f, 12);
+        check(h, husk.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "the cold goes with the wound");
+        ItemStack sword = p.getMainHandItem();
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        check(h, WeaponTemper.on(p) == null, "only that weapon");
+        p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        h.runAfterDelay(WeaponTemper.TICKS + 1, () -> {
+            check(h, WeaponTemper.on(p) == null, "it goes out");
+            h.succeed();
+        });
+    }
+
+    static WanderingCultivator cultivator(GameTestHelper h, double x, double z, DuelSkill skill, String style) {
+        for (int i = 0; i < 9; i++) for (int j = 0; j < 9; j++) h.setBlock(new BlockPos(i, 1, j), net.minecraft.world.level.block.Blocks.STONE);
+        WanderingCultivator foe = net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
+        Vec3 at = h.absoluteVec(new Vec3(x, 2, z));
+        foe.moveTo(at.x, at.y, at.z, 180, 0);
+        foe.become(skill, style);
+        h.getLevel().addFreshEntity(foe);
+        return foe;
+    }
+
+    @GameTest(template = "empty")
+    public static void aCultivatorIsWhoTheySay(GameTestHelper h) {
+        for (String style : List.of("sword", "sword/swallow", "spear/dragon", "gauntlets/extremes")) {
+            WanderingCultivator foe = cultivator(h, 4.5, 4.5, DuelSkill.MASTER, style);
+            foe.setNoAi(true);
+            Fighter.of(foe).tick(true);
+            check(h, Fighter.of(foe).style().equals(style), style + " is not " + Fighter.of(foe).style());
+            var tag = new net.minecraft.nbt.CompoundTag();
+            foe.addAdditionalSaveData(tag);
+            WanderingCultivator again = net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
+            again.readAdditionalSaveData(tag);
+            check(h, again.skill() == DuelSkill.MASTER && again.style(CombatStyles.weapon(style)).equals(style), "kept with the world");
+            check(h, again.getMainHandItem().is(foe.getMainHandItem().getItem()) && foe.getMaxHealth() == again.getMaxHealth(), "and their weapon");
+            foe.discard();
+        }
+        for (int i = 0; i < 30; i++) {
+            WanderingCultivator foe = net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
+            foe.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(h.absolutePos(BlockPos.ZERO)), MobSpawnType.SPAWN_EGG, null);
+            String weapon = CombatStyles.of(foe.getMainHandItem()).orElseThrow();
+            check(h, foe.style(weapon).equals(weapon) == (foe.skill() == DuelSkill.DISCIPLE), foe.skill() + " fights in " + foe.style(weapon));
+        }
+        h.succeed();
+    }
+
+    /** They come, strike as a player would and are told apart from the beasts: whoever stands still is hurt. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aCultivatorComesAndStrikes(GameTestHelper h) {
+        ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
+        unprotected(p);
+        WanderingCultivator foe = cultivator(h, 4.5, 7.5, DuelSkill.EXPERT, "sword");
+        Set<String> blows = new HashSet<>();
+        h.onEachTick(() -> {
+            if (foe.isAlive()) foe.setTarget(p);
+            p.invulnerableTime = 0;
+            if (Fighter.of(foe).action() instanceof StrikeAction strike) blows.add(strike.profile().movement());
+        });
+        h.succeedWhen(() -> {
+            check(h, p.getHealth() < p.getMaxHealth(), "hurt");
+            check(h, blows.contains("strike_1"), "with their blows: " + blows);
+            foe.discard();
+        });
+    }
+
+    /** A master who sees blow after blow come deflects some, guards some, and avoids others. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void aMasterMeetsBlows(GameTestHelper h) {
+        ServerPlayer p = player(h, 4.5, 3.5, 0, GameType.SURVIVAL);
+        WanderingCultivator foe = cultivator(h, 4.5, 6, DuelSkill.MASTER, "sword/swallow");
+        Fighter f = Fighter.of(p);
+        Set<String> met = new HashSet<>();
+        h.onEachTick(() -> {
+            if (!foe.isAlive()) return;
+            foe.setTarget(p);
+            foe.setHealth(foe.getMaxHealth());
+            p.setHealth(p.getMaxHealth());
+            f.posture().set(Posture.MAX);
+            Fighter.of(foe).posture().set(Posture.MAX);
+            Vec3 way = foe.position().subtract(p.position());
+            p.setYRot((float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90);
+            f.tick(true);
+            if (f.action() == null) click(f);
+            Fighter him = Fighter.of(foe);
+            if (him.action() instanceof GuardAction) met.add(him.isDeflecting() ? "deflects" : "guards");
+            if (him.action() instanceof DodgeAction) met.add("dodges");
+            if (him.action() instanceof StrikeAction strike) met.add("strikes");
+        });
+        h.succeedWhen(() -> {
+            check(h, met.containsAll(List.of("deflects", "guards", "dodges", "strikes")), "only " + met);
+            foe.discard();
+        });
+    }
+
+    /** Their technique is announced longer than that of a player, and golden. */
+    @GameTest(template = "empty")
+    public static void anAnnouncedTechniqueWaits(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        net.ctd.ctdmod.combat.style.StyleKnowledge.set(p, StyleKnowledge.of(p).with("sword/swallow"));
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        while (f.nextShown() != null) { }
+        f.beginTechnique(f.rules().technique().orElseThrow(), 13);
+        Fighter.Shown first = f.nextShown();
+        check(h, first.cue().signal() == Signal.GOLD, "golden");
+        TechniqueAction action = (TechniqueAction) f.action();
+        ticks(f, 13);
+        check(h, action.age() < action.first(), "it still waits");
+        ticks(f, action.first());
+        check(h, action.age() >= action.first(), "it goes");
+        h.succeed();
+    }
+
+    /** The whole of a duel between two players: blows, a deflection, a broken posture and its execution. */
+    @GameTest(template = "empty")
+    public static void twoPlayersDuel(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
+        unprotected(p);
+        unprotected(q);
+        Fighter f = Fighter.of(p), g = Fighter.of(q);
+        click(f);
+        ticks(f, 6);
+        check(h, q.getHealth() < q.getMaxHealth() && g.posture().value() < Posture.MAX, "touched, and shaken");
+        ticks(f, 30);
+        float health = q.getHealth();
+        click(f);
+        ticks(f, f.rules().strikes().get(0).from() - 1);
+        g.press(CombatInput.GUARD);
+        ticks(g, 1);
+        float stood = f.posture().value();
+        q.invulnerableTime = 0;
+        ticks(f, 3);
+        check(h, q.getHealth() == health && f.posture().value() < stood, "deflected: the one who strikes is shaken");
+        g.press(CombatInput.UNGUARD);
+        ticks(f, 30);
+        ticks(g, 10);
+        g.posture().set(1);
+        q.invulnerableTime = 0;
+        click(f);
+        ticks(f, 6);
+        check(h, g.isBroken(), "broken");
+        ticks(f, 20);
+        click(f);
+        check(h, f.action() instanceof ExecutionAction, "executed");
+        ticks(f, 40);
+        check(h, q.isAlive(), "and alive");
+        h.getLevel().getServer().setPvpAllowed(false);
+        ticks(g, 40);
+        health = q.getHealth();
+        q.invulnerableTime = 0;
+        click(f);
+        ticks(f, 20);
+        h.getLevel().getServer().setPvpAllowed(true);
+        check(h, q.getHealth() == health, "not where players may not fight");
         h.succeed();
     }
 }

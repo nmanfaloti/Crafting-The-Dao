@@ -162,7 +162,7 @@ public final class BodyPose {
     }
 
     /** Where an elbow or a fist is, in blocks, in the frame of the model. @param side -1 for the right arm, 1 for the left one */
-    Vector3f elbowAt(int side, boolean slim) {
+    public Vector3f elbowAt(int side, boolean slim) {
         return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).getTranslation(new Vector3f());
     }
 

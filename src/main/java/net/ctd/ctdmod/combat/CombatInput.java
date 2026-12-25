@@ -15,5 +15,7 @@ public enum CombatInput {
     /** The power of the weapon. */
     ART,
     /** The technique of the style they fight in. */
-    TECHNIQUE
+    TECHNIQUE,
+    /** Their flame on their weapon. */
+    TEMPER
 }

@@ -22,7 +22,7 @@ public record Incoming(@Nullable LivingEntity attacker, @Nullable Vec3 from, Sig
     private static final float MOST = 40;
 
     public static Incoming of(LivingEntity attacker, StrikeAction blow) {
-        return new Incoming(attacker, attacker.position(), blow.signal(), blow.posture(), true, false);
+        return new Incoming(attacker, attacker.position(), blow.signal(), blow.posture() * WeaponTemper.pressure(attacker), true, false);
     }
 
     public static Incoming of(DamageSource source, float damage) {

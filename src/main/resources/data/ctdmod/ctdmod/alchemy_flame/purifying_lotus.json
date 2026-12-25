@@ -35,6 +35,16 @@
         "lift": 0.7,
         "burning": 6
       }
+    },
+    "temper": {
+      "pressure": 0.5,
+      "effects": [
+        {
+          "id": "ctdmod:exposed",
+          "amplifier": 29,
+          "duration": 80
+        }
+      ]
     }
   }
 }

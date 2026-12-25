@@ -24,6 +24,8 @@ public final class Power {
     /** Speed given to the caster, ahead and up. */
     float leap;
     float rise;
+    /** What it costs, as a share of all the Qi of its caster. */
+    float qi = 0.05f;
 
     private Power(Shape shape, float a, float b, float damage) {
         this.shape = shape;
@@ -63,6 +65,11 @@ public final class Power {
 
     Power piercing() {
         piercing = true;
+        return this;
+    }
+
+    Power qi(float share) {
+        qi = share;
         return this;
     }
 

@@ -22,6 +22,8 @@ public final class Defence {
     /** What a deflection takes from the attacker, and gives back to who deflects. */
     private static final float DEFLECTION = 22;
     private static final float REGAINED = 10;
+    /** Same for their Qi, as a share of all they can hold. */
+    private static final float QI = 0.02f;
     /** A red blow costs that much more to a guard, and to who gave it once deflected. */
     private static final float RED = 1.6f;
     /** Ticks a monster of the game staggers for. */
@@ -71,6 +73,7 @@ public final class Defence {
             case DEFLECTED -> {
                 target.received(true);
                 target.posture().regain(REGAINED);
+                CombatQi.regain(target.body(), QI);
                 feel(target.body(), SoundEvents.ANVIL_LAND, 0.3f, 1.9f, 16);
                 CTDNetworking.sendNear((ServerLevel) target.body().level(), target.body().position(), SEEN, new DeflectFlashPayload(meeting(target.body())));
                 if (!blow.shot()) {

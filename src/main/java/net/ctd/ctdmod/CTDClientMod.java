@@ -132,6 +132,8 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
+        event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), context -> new net.ctd.ctdmod.client.combat.FighterRenderer<>(context, cultivator ->
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/entity/combat/cultivator_" + cultivator.skill().getSerializedName() + ".png")));
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
     }
@@ -155,6 +157,7 @@ public class CTDClientMod {
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
         TargetHud.render(event.getGuiGraphics(), width, height, mc.player);
+        net.ctd.ctdmod.client.combat.OverheatHud.render(event.getGuiGraphics(), width, height, mc.player);
         PostureHud.render(event.getGuiGraphics(), width, height, mc.player);
         StyleWheel.render(event.getGuiGraphics(), width, height, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);

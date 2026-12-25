@@ -117,7 +117,9 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
             float partialTick, float age, float headYaw, float headPitch) {
         BodyPose pose = CombatAnimator.shown(player);
         PlayerModel<AbstractClientPlayer> model = getParentModel();
-        otherGlove(stack, buffers, light, player, model, pose);
+        if (MeditationClient.assise(player) <= 0.5f) {
+            otherGlove(stack, buffers, light, player, model, pose, slim);
+        }
         if (pose == null || player.isInvisible()) {
             return;
         }
@@ -128,9 +130,9 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     }
 
     /** Gauntlets are one item, but a pair: the left hand wears the same as the right one. */
-    private void otherGlove(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, @Nullable BodyPose pose) {
+    public static void otherGlove(PoseStack stack, MultiBufferSource buffers, int light, LivingEntity player, PlayerModel<?> model, @Nullable BodyPose pose, boolean slim) {
         ItemStack gloves = player.getMainHandItem();
-        if (!WeaponHold.isWorn(gloves) || player.getMainArm() != HumanoidArm.RIGHT || MeditationClient.assise(player) > 0.5f) {
+        if (!WeaponHold.isWorn(gloves) || player.getMainArm() != HumanoidArm.RIGHT) {
             return;
         }
         stack.pushPose();

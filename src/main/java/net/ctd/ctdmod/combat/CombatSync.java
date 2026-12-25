@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat;
 
+import net.ctd.ctdmod.network.WeaponTemperPayload;
 import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.network.CombatCuePayload;
 import net.ctd.ctdmod.network.PosturePayload;
@@ -25,6 +26,19 @@ public final class CombatSync {
         }
         if (fighter.hasNewPosture()) {
             tell(body, new PosturePayload(body.getId(), fighter.posture().value(), fighter.brokenTicks()), true);
+        }
+    }
+
+    /** Tells someone who has just come near what the others already know of a fighter. */
+    static void meet(ServerPlayer watcher, Fighter fighter) {
+        LivingEntity body = fighter.body();
+        if (watcher.connection == null || !watcher.connection.hasChannel(PosturePayload.TYPE)) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(watcher, new PosturePayload(body.getId(), fighter.posture().value(), fighter.brokenTicks()));
+        WeaponTemperPayload temper = WeaponTemper.payload(body);
+        if (temper != null) {
+            PacketDistributor.sendToPlayer(watcher, temper);
         }
     }
 

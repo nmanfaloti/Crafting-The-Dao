@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.forge.weapon;
 
+import net.ctd.ctdmod.combat.CombatQi;
+import net.minecraft.network.chat.Component;
 import static net.ctd.ctdmod.forge.weapon.Power.line;
 import static net.ctd.ctdmod.forge.weapon.Power.zone;
 
@@ -43,7 +45,7 @@ public final class WeaponPowers {
             SpiritWeaponItem.code(WeaponKind.SWORD, WeaponRank.MORTAL), line(5, 1, 1.6f).leap(1.5f, 0.1f).piercing(),
             SpiritWeaponItem.code(WeaponKind.SPEAR, WeaponRank.MORTAL), line(5, 1.2f, 1.6f).leap(1.1f, 0.05f).stun(15).piercing(),
             SpiritWeaponItem.code(WeaponKind.GAUNTLETS, WeaponRank.MORTAL), line(4.5f, 1.3f, 1.8f).leap(0.9f, 0.15f).hits(3, 4),
-            SpiritWeaponItem.code(WeaponKind.SWORD, WeaponRank.PRIMORDIAL), zone(13, 9.5f, 5).hits(9, 4).delay(8).slow(60));
+            SpiritWeaponItem.code(WeaponKind.SWORD, WeaponRank.PRIMORDIAL), zone(13, 9.5f, 5).hits(9, 4).delay(8).slow(60).qi(0.12f));
 
     private static final List<Cast> RUNNING = new ArrayList<>();
 
@@ -59,6 +61,11 @@ public final class WeaponPowers {
         if (caster.isSpectator() || running(caster) != null) {
             return false;
         }
+        if (!CombatQi.canPay(caster, of(weapon.code()).qi)) {
+            caster.displayClientMessage(Component.translatable("message.ctdmod.combat.no_qi"), true);
+            return false;
+        }
+        CombatQi.spend(caster, of(weapon.code()).qi);
         Cast cast = new Cast(caster, weapon);
         RUNNING.add(cast);
         cast.tell(false);

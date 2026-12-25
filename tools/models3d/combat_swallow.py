@@ -77,7 +77,7 @@ ANIMS = {
 # straight ahead: the point goes in, nothing is slit
 PIERCES = {STYLE + "/strike_1", STYLE + "/strike_5"}
 GRIPS = {STYLE + "/stance": dict(hand=[0.66, 0.20, -1.12], blade=[-0.42, 0.02, -0.91], edge=[-0.2, -1, 0], elbow=[1.05, -0.55, -0.35])}
-HOLDS = {STYLE + "/heavy": 1}
+HOLDS = {STYLE + "/heavy": 1, STYLE + "/martial": 0}
 # the blow of the technique is the one that goes through; the others come before
 CUTS = {STYLE + "/martial": (0.90, 1.06)}
 SWINGS = {STYLE + "/martial": [{"from": 0.13, "to": 0.23}, {"from": 0.32, "to": 0.42}, {"from": 0.50, "to": 0.65}]}

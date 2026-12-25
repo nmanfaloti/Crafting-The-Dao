@@ -11,7 +11,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -64,6 +63,7 @@ final class FirstPersonGloves {
                 elbow.lerp(FirstPersonFight.view().transformPosition(seen.elbowAt(side, slim)).lerp(new Vector3f(-side * SHOULDER.x, SHOULDER.y, SHOULDER.z), UNSEEN), blow);
                 thumb.lerp(new Vector3f(-side * THUMB.x, THUMB.y, THUMB.z), blow);
             }
+            FirstPersonFight.see(hand, new Vector3f(hand).sub(elbow), true);
             if (!player.isInvisible()) {
                 CombatBodyLayer.drawArm(stack, buffers, light, player, side, elbow, hand, thumb);
             }

@@ -37,6 +37,8 @@ public final class Fighter {
     /** Ticks a heavy blow gathers for, at most, and what it then takes more from a posture. */
     private static final int CHARGE = 20;
     private static final float CHARGE_BONUS = 0.5f;
+    /** Qi it takes to gather it whole, as a share of all they can hold. */
+    private static final float CHARGE_QI = 0.04f;
     private static final int BROKEN_PLAYER = 30;
     private static final int BROKEN_FOE = 60;
     /** Ticks after being broken during which a player cannot be again. */
@@ -44,6 +46,9 @@ public final class Fighter {
     /** The worst of the connection that is forgiven, in ticks. */
     private static final int LATEST = 3;
     private static final float GUARD_EASE = 0.5f;
+    /** Someone who overheats loses more of their posture, and finds back less. */
+    private static final float OVERHEATED_LOSS = 1.5f;
+    private static final float OVERHEATED_EASE = 0.5f;
     /** Slowness as strong as this holds in place. */
     private static final int ROOTED = 6;
     /** Someone who dodges leaves the ground just enough not to trip. */
@@ -86,6 +91,8 @@ public final class Fighter {
     private int tired;
     private int spared;
     private float told = Posture.MAX;
+    @Nullable
+    private WeaponTemper temper;
 
     public Fighter(LivingEntity body) {
         this.body = body;
@@ -141,6 +148,16 @@ public final class Fighter {
     /** Whether they can fight, as of the last tick. */
     public boolean isFree() {
         return free;
+    }
+
+    /** The flame they last put on a weapon; see {@link WeaponTemper#on}. */
+    @Nullable
+    public WeaponTemper temper() {
+        return temper;
+    }
+
+    public void setTemper(WeaponTemper temper) {
+        this.temper = temper;
     }
 
     public float pace() {
@@ -232,7 +249,7 @@ public final class Fighter {
             }
             case HEAVY -> {
                 combo = 0;
-                begin(new StrikeAction(rules.heavy(), Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < CHARGE, CHARGE, CHARGE_BONUS));
+                begin(new StrikeAction(rules.heavy(), Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < CHARGE, CHARGE, CHARGE_BONUS, CHARGE_QI));
             }
             case GUARD -> {
                 if (!(action instanceof GuardAction)) {
@@ -256,13 +273,19 @@ public final class Fighter {
     }
 
     private boolean startTechnique(@Nullable TechniqueProfile technique) {
-        if (technique == null || !body.onGround() || tired > (body.level().isClientSide ? 0 : LATEST) || !TechniqueCost.canPay(body, technique)) {
+        if (technique == null || !body.onGround() || tired > (body.level().isClientSide ? 0 : LATEST) || !CombatQi.canPay(body, technique.qi())) {
             return false;
         }
-        combo = 0;
-        tired = TechniqueCost.pay(body, technique);
-        begin(new TechniqueAction(technique));
+        CombatQi.spend(body, technique.qi());
+        beginTechnique(technique, 0);
         return true;
+    }
+
+    /** @param announced ticks it is held for, for the opponent to see it come */
+    public void beginTechnique(TechniqueProfile technique, int announced) {
+        combo = 0;
+        tired = body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest();
+        begin(new TechniqueAction(technique, announced));
     }
 
     /** Ticks before their technique is ready again, 0 when it is. */
@@ -297,7 +320,7 @@ public final class Fighter {
         }
         if (!isBroken()) {
             float health = body.getHealth() / body.getMaxHealth();
-            posture.tick((0.5f + 0.5f * health) * (action instanceof GuardAction ? GUARD_EASE : 1));
+            posture.tick((0.5f + 0.5f * health) * (action instanceof GuardAction ? GUARD_EASE : 1) * (CombatQi.isOverheated(body) ? OVERHEATED_EASE : 1));
         }
     }
 
@@ -362,7 +385,7 @@ public final class Fighter {
 
     /** Tells whether it broke them. */
     public boolean losePosture(float amount) {
-        if (spared > 0 || isBroken() || !posture.lose(amount)) {
+        if (spared > 0 || isBroken() || !posture.lose(amount * (CombatQi.isOverheated(body) ? OVERHEATED_LOSS : 1))) {
             return false;
         }
         breakFor(body instanceof Player ? BROKEN_PLAYER : BROKEN_FOE);

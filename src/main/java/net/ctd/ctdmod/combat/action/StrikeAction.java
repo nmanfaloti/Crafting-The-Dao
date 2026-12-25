@@ -6,6 +6,7 @@ import java.util.Set;
 import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.CombatCue;
 import net.ctd.ctdmod.combat.CombatInput;
+import net.ctd.ctdmod.combat.CombatQi;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
@@ -31,16 +32,25 @@ public final class StrikeAction extends CombatAction {
     private final Hold hold;
     private final float chargeBonus;
     private final int fullCharge;
+    private final float chargeQi;
     private final Set<Entity> struck = new HashSet<>();
     private int held;
+    /** How much of the gathering counts, 0 to 1: as much as there was Qi for it. */
+    private float charge;
     private boolean released;
 
     public StrikeAction(StrikeProfile profile, Signal signal, Hold hold, int fullCharge, float chargeBonus) {
+        this(profile, signal, hold, fullCharge, chargeBonus, 0);
+    }
+
+    /** @param chargeQi what it costs to gather it whole, as a share of all the Qi of who strikes */
+    public StrikeAction(StrikeProfile profile, Signal signal, Hold hold, int fullCharge, float chargeBonus, float chargeQi) {
         this.profile = profile;
         this.signal = signal;
         this.hold = hold;
         this.fullCharge = fullCharge;
         this.chargeBonus = chargeBonus;
+        this.chargeQi = chargeQi;
         this.released = hold == Hold.NONE;
     }
 
@@ -58,7 +68,7 @@ public final class StrikeAction extends CombatAction {
 
     /** What it takes from a posture: the longer it was gathered, the more. */
     public float posture() {
-        return profile.posture() * (1 + chargeBonus * Math.min(1, (float) held / fullCharge));
+        return profile.posture() * (1 + chargeBonus * charge);
     }
 
     @Override
@@ -74,6 +84,8 @@ public final class StrikeAction extends CombatAction {
                 return;
             }
             released = true;
+            charge = Math.min(1, (float) held / fullCharge);
+            charge *= CombatQi.spend(fighter.body(), chargeQi * charge);
             fighter.show(CombatCue.release(fighter.style()), false);
         }
         super.tick(fighter);

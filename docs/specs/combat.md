@@ -81,18 +81,45 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Affichage : la posture du joueur au-dessus de la barre d'objets, seulement en combat ; celle de la cible au-dessus d'elle.
 
 ### Qi
-- Coûtent du Qi : coup lourd chargé, art martial, trempe.
-- Une déviation en rend un peu.
-- **Surchauffe** sous 10 % : la posture se vide plus vite et remonte moins, le bord de l'écran tremble. Elle cesse au-dessus de 10 %.
+- Coûts, en part du Qi maximum : coup lourd chargé à fond 4 %, technique 3 %, pouvoir d'arme 5 % (épée démoniaque 12 %), trempe 8 %. Un coup lourd se charge selon le Qi qu'il reste.
+- Une déviation en rend 2 %. Elle ne fait jamais monter de niveau.
+- **Surchauffe** sous 10 % : la posture se vide 1,5 fois plus vite et remonte 2 fois moins vite, le bord de l'écran tremble. Elle cesse au-dessus de 10 %.
 - Un Mortel sans Qi garde, dévie, esquive et enchaîne sans pénalité : la surchauffe commence au premier royaume qui a du Qi.
 
 ### Trempe
-- L'arme s'embrase de la flamme équipée pendant quelques secondes : plus de pression sur la posture.
-- Un effet selon la flamme, dans son JSON : brûler le Qi, baisser la défense, ralentir… Sans réglage, seulement la pression.
+- L'arme s'embrase de la flamme équipée pendant 10 secondes : plus de pression sur la posture. Seule cette arme brûle ; rangée puis reprise, elle brûle encore.
+- Un effet selon la flamme, dans son JSON : brûler le Qi, baisser la défense, ralentir… Sans réglage, seulement la pression (30 %). La force suit la maîtrise de la flamme.
+
+| Flamme | Pression | Effet du coup |
+|---|---|---|
+| Dix Mille Bêtes | 30 % | Faiblesse |
+| Poison Spectral | 30 % | Faiblesse forte |
+| Cœur de la Mer | 35 % | Lenteur |
+| Cœur du Lotus Vert | 35 % | Rend de la posture |
+| Cœur Déchu | 35 % | Brûle le Qi |
+| Froid des Os | 40 % | Lenteur forte |
+| Esprit de Vie | 40 % | Rend beaucoup de posture |
+| Jaune Mystérieuse | 45 % | — |
+| Trois Mille | 45 % | Révèle et affaiblit |
+| Lotus Purificateur | 50 % | Défense fendue : armure réduite |
+| Dévoreuse du Néant | 50 % | Brûle plus de Qi |
+| Neuf Dragons | 60 % | — |
 
 ### Adversaires
 - **Mannequin** : un bloc. Il ne frappe que s'il reçoit un signal de redstone. Clic droit sans arme en main, ou accroupi avec une arme, pour ouvrir son menu : type de coups (normaux, rouges, dorés, mélangés) et rythme. Chaque coup reçu retire un demi-cœur, même en Paisible, sans jamais tuer ; gardé il en retire moins, dévié ou esquivé rien. Il n'a pas de vie et affiche la posture et les dégâts reçus.
-- **Cultivateur errant** : un humain à l'épée, à la lance ou aux gantelets. Mêmes règles et mêmes animations que le joueur : il enchaîne, garde, dévie, esquive, et garde ses distances. Trois niveaux d'adresse. Œuf d'apparition seulement pour l'instant.
+- **Cultivateur errant** : un humain à l'épée, à la lance ou aux gantelets. Mêmes règles et mêmes animations que le joueur : il enchaîne, garde, dévie, esquive, et garde ses distances. Œuf d'apparition seulement pour l'instant. Il attaque les joueurs qu'il voit et ne disparaît pas.
+  - Trois niveaux, un nom et une tenue chacun. L'œuf tire au sort niveau et arme.
+
+  | Niveau | Vie | Enchaîne | Souffle entre deux attaques | Dévie / garde / esquive | Style |
+  |---|---|---|---|---|---|
+  | Disciple | 20 | 2 coups | long | 10 / 35 / 10 % | sans style |
+  | Expert | 30 | 4 coups | moyen | 30 / 35 / 20 % | le style appris de son arme |
+  | Maître | 40 | 6 coups | court | 50 / 25 / 20 % | le style appris de son arme |
+
+  - Éclat rouge : le premier coup d'un enchaînement, retenu un instant. Éclat doré : coup lourd ou technique, retenus plus longtemps ; ils ne se parent pas.
+  - Une fois le coup parti il ne tourne presque plus : l'esquive de côté marche.
+  - Face à une technique il ne peut qu'esquiver. Il exécute un joueur brisé, sans le tuer.
+  - Tué par un joueur, il lâche parfois son arme (5 %) et le manuel de son style (25 %, Expert et Maître).
 
 ### Cas limites
 - Étourdi, retenu, en méditation, à cheval, en nage ou en vol d'élytres : pas de nouveau combat, coups habituels.
@@ -117,8 +144,8 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 | `combat/Posture` | La jauge seule : perdre, remonter, se briser |
 | `combat/DefenceRules` | Garde, déviation ou rien, pour un coup donné |
 | `combat/CombatQi` | Coûts, gain de déviation, surchauffe |
-| `combat/WeaponTemper` | La trempe |
-| `combat/foe/*` | Mannequin, Cultivateur errant et ses décisions |
+| `combat/WeaponTemper`, `alchemy/flame/FlameTemper` | La trempe ; ce qu'une flamme donne à l'arme |
+| `combat/foe/*` | Mannequin, Cultivateur errant : `DuelSkill` (niveaux), `DuelMind` (décisions) |
 | `network/…` | Touches vers le serveur, actions et posture vers les clients |
 | `client/combat/anim/*` | Lecture, mélange et pose des animations |
 | `client/combat/*` | Touches, caméra et verrouillage, jauges, éclats, traînées |
@@ -142,6 +169,6 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 5. Cultivateur errant ; duels entre joueurs ; optimisation.
 
 ## Critères de validation
-- Tests automatiques : fenêtre de déviation, garde de dos, posture brisée une seule fois, exécution non mortelle entre joueurs, équipe épargnée, coups dorés, Qi rendu et surchauffe, états effacés à la mort et à la déconnexion, dégâts d'une arme inchangés.
+- Tests automatiques : Cultivateur qui approche, frappe, garde, dévie et esquive, duel entre deux joueurs, fenêtre de déviation, garde de dos, posture brisée une seule fois, exécution non mortelle entre joueurs, équipe épargnée, coups dorés, Qi rendu et surchauffe, états effacés à la mort et à la déconnexion, dégâts d'une arme inchangés.
 - En jeu : `/ctd dev combat` donne les quatre armes et pose un mannequin.
 - Vu par un second joueur : mêmes gestes, sans décalage gênant.

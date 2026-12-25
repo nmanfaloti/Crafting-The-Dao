@@ -18,6 +18,7 @@ import net.ctd.ctdmod.client.vfx.MeditationClient;
 import net.ctd.ctdmod.combat.CombatCue;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Signal;
+import net.ctd.ctdmod.combat.WeaponTemper;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -102,6 +103,7 @@ public final class CombatAnimator {
     private final BodyPose from = new BodyPose();
     /** The movement alone, without the walk nor the look: what the next one starts from. */
     private final BodyPose moving = new BodyPose();
+    private final BodyPose towards = new BodyPose();
     private final BodyPose shown = new BodyPose();
     private final BodyPose usual = new BodyPose();
     /** From a blow, 0, to someone who only holds their weapon, 1. */
@@ -144,6 +146,12 @@ public final class CombatAnimator {
     /** Whether the blows of someone are drawn here. */
     public static boolean draws(Player player) {
         return CombatStyles.of(player.getMainHandItem()).isPresent() && canFight(player);
+    }
+
+    /** Whether someone fought not long ago. */
+    public static boolean isAlert(LivingEntity body) {
+        CombatAnimator animator = ALL.get(body.getId());
+        return animator != null && animator.body == body && animator.alert > 0;
     }
 
     /** Whether all that is seen of someone is their hands: see {@link FirstPersonFight}. */
@@ -232,7 +240,7 @@ public final class CombatAnimator {
         } else {
             trails.forEach(BladeTrail::waitHere);
         }
-        alert = isPose() && !name.equals(CombatCue.STANCE) ? ALERT : alert - 1;
+        alert = isPose() && !name.equals(CombatCue.STANCE) || WeaponTemper.on(body) != null ? ALERT : alert - 1;
         // to a guard one goes back at once, not through the stance
         float end = after.equals(CombatCue.STANCE) ? now.length() : now.rest();
         if (!isPose() && !now.loop() && age / 20f >= end) {
@@ -331,10 +339,9 @@ public final class CombatAnimator {
         now.sample(time + skipped, moving);
         moving.strain((float) Mth.smoothstep(Mth.lerp(partialTick, strainBefore, strain)));
         if (time < BLEND) {
-            BodyPose target = new BodyPose();
-            target.set(moving);
+            towards.set(moving);
             moving.set(from);
-            moving.mix(target, (float) Mth.smoothstep(time / BLEND));
+            moving.mix(towards, (float) Mth.smoothstep(time / BLEND));
         }
     }
 
