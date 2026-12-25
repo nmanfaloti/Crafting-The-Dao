@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat;
 
+import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
@@ -56,9 +57,29 @@ public record WeaponTemper(Holder.Reference<AlchemyFlame> flame, float power, It
         }
         float power = FlameMastery.of(player, flame.get().value());
         CombatQi.spend(player, QI);
-        fighter.setTemper(new WeaponTemper(flame.get(), power, player.getMainHandItem().getItem(), player.level().getGameTime() + TICKS));
-        CTDNetworking.sendNear(player.serverLevel(), player.position(), SEEN, payload(player));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.FIRECHARGE_USE, player.getSoundSource(), 0.7f, 0.8f);
+        kindle(fighter, flame.get(), power, TICKS);
+    }
+
+    /** This flame takes on the weapon of someone, whatever it costs. */
+    public static void kindle(Fighter fighter, Holder.Reference<AlchemyFlame> flame, float power, int ticks) {
+        LivingEntity body = fighter.body();
+        burn(fighter, new WeaponTemper(flame, power, body.getMainHandItem().getItem(), body.level().getGameTime() + ticks));
+        body.level().playSound(null, body.blockPosition(), SoundEvents.FIRECHARGE_USE, body.getSoundSource(), 0.7f, 0.8f);
+    }
+
+    /** The flame on the weapon of someone goes out before its time. */
+    public static void quench(Fighter fighter) {
+        WeaponTemper temper = on(fighter.body());
+        if (temper != null) {
+            burn(fighter, new WeaponTemper(temper.flame, temper.power, temper.weapon, fighter.body().level().getGameTime()));
+        }
+    }
+
+    private static void burn(Fighter fighter, WeaponTemper temper) {
+        LivingEntity body = fighter.body();
+        fighter.setTemper(temper);
+        CTDNetworking.sendNear((ServerLevel) body.level(), body.position(), SEEN,
+                new WeaponTemperPayload(body.getId(), temper.flame.key().location(), temper.power, (int) (temper.until - body.level().getGameTime())));
     }
 
     /** What the clients are told of the flame on what someone holds, or nothing if there is none. */

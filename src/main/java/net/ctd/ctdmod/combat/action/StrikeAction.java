@@ -93,6 +93,11 @@ public final class StrikeAction extends CombatAction {
         met.add(guard);
     }
 
+    /** Whether anyone was in its way, even if it did not go in. */
+    public boolean hasTouched() {
+        return !struck.isEmpty();
+    }
+
     public boolean hasMet(Entity target) {
         return met.contains(target);
     }

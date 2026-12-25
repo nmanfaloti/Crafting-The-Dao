@@ -557,7 +557,7 @@ public class CombatGameTests {
                 float ticks = (json.getAsJsonArray("hips").size() - 1) / json.get("rate").getAsFloat() * 20;
                 check(h, Math.abs(ticks - style.execution().length()) <= 1, side + " lasts as long as the scene: " + ticks);
             }
-            for (String common : List.of("stance", "guard", "guard_hit", "deflect_1", "deflect_2", "broken", "dodge_front", "dodge_back", "dodge_left", "dodge_right", "chase", "tossed", "clash")) movement(h, name, common);
+            for (String common : List.of("stance", "guard", "guard_hit", "deflect_1", "deflect_2", "broken", "dodge_front", "dodge_back", "dodge_left", "dodge_right", "chase", "tossed", "clash", "rouse")) movement(h, name, common);
         });
         h.succeed();
     }
