@@ -60,9 +60,11 @@ Très bas et très près ; la force vient du pied qui frappe le sol.
 | 3. Épaule | Collé à l'ennemi, sans élan | en avant |
 | 4. Les bras s'ouvrent | Un poing devant, l'autre derrière | presque sur place |
 | Lourd | Une jambe levée, le pied fend la terre et le poing suit | en avant |
-| Technique : Séisme | Suspendu sur une jambe, le pied s'abat, puis paume, épaule et bras ouverts | 2,5 blocs |
+| Technique : Séisme | Un grand bond et tout le corps s'abat, poing et pied ; la paume monte du sol au ciel ; l'épaule percute ; un tour en l'air et les deux bras s'ouvrent d'un coup | 2,5 blocs |
 
 Les poings ne laissent que deux traits fins, et un choc blanc sur l'ennemi au lieu d'une entaille.
+
+Séisme se voit de loin : le sol se fend et projette ses morceaux au premier et au dernier coup, une onde d'air part devant la paume, l'épaule et les bras. Aucun bloc ne change. Les fentes sont sèches avec une arme sans lumière, sinon elles brillent de la couleur du rang. Ces effets sont écrits dans le mouvement (`shocks`, `swings`), donc réutilisables par les autres styles.
 
 ## Découpage
 

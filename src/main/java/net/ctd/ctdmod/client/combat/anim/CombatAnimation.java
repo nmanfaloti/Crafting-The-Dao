@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.client.combat.anim;
 
+import java.util.List;
+import java.util.function.Function;
+
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -25,8 +28,10 @@ import net.minecraft.util.Mth;
  * @param along   how far behind the middle of the weapon the right fist is, in pixels; empty if it is there
  * @param stomps  when a foot falls so hard that the ground flies
  * @param impact  how far ahead of the feet that is, in blocks: a weapon hits the ground there
+ * @param shocks  what else it does to the ground and to the air around
+ * @param swings  the other blows of the fists, after the one from {@code cutFrom} to {@code cutTo}
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] stomps, float impact, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] stomps, float impact, List<Shock> shocks, List<Swing> swings, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -42,12 +47,16 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
                 json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null,
                 json.has("grip_left") ? grip(GsonHelper.getAsJsonObject(json, "grip_left")) : null, fists(GsonHelper.getAsString(json, "fists", "")), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
                 row(GsonHelper.getAsJsonArray(json, "spin", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "flip", new JsonArray())),
-                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), GsonHelper.getAsFloat(json, "impact", 0), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), GsonHelper.getAsFloat(json, "impact", 0), all(json, "shocks", Shock::read), all(json, "swings", Swing::read), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
     /** Told by letters: r, l or both. */
-    private static int[] fists(String letters) {
+    static int[] fists(String letters) {
         return letters.chars().map(letter -> letter == 'r' ? FirstPersonFight.RIGHT : FirstPersonFight.LEFT).toArray();
+    }
+
+    private static <T> List<T> all(JsonObject json, String name, Function<JsonObject, T> read) {
+        return GsonHelper.getAsJsonArray(json, name, new JsonArray()).asList().stream().map(one -> read.apply(one.getAsJsonObject())).toList();
     }
 
     private static Grip grip(JsonObject json) {

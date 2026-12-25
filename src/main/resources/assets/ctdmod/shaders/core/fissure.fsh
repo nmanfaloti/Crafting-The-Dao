@@ -71,10 +71,11 @@ vec3 magma(vec2 p) {
     float t = GameTime * 1200.0;
     vec2 q = p + (vec2(soft(p * 1.6 + t * 0.12), soft(p * 1.6 + 9.0 - t * 0.10)) - 0.5) * 0.9;
     float n = soft(q * 2.4 + vec2(t * 0.16, 0.0)) * 0.55 + stone(q * 0.8 + vec2(0.0, t * 0.02)) * 0.55;
+    float burns = smoothstep(0.0, 0.4, max(tint.r, max(tint.g, tint.b)));               // black: dry ground
     vec3 crust = tint.rgb * tint.rgb * vec3(0.40, 0.16, 0.14);
     vec3 c = mix(crust, tint.rgb * vec3(1.15, 0.62, 0.45), smoothstep(0.36, 0.52, n));
     c = mix(c, min(tint.rgb * 1.25 + vec3(0.05, 0.16, 0.05), vec3(1.0)), smoothstep(0.50, 0.62, n));
-    return mix(c, vec3(1.0, 0.95, 0.70), smoothstep(0.62, 0.76, n));
+    return mix(c, vec3(1.0, 0.95, 0.70), smoothstep(0.62, 0.76, n)) * burns;
 }
 
 void main() {

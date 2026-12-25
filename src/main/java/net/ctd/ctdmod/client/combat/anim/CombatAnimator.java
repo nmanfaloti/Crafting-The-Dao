@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.client.combat.anim;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
@@ -8,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.BladeTrail;
 import net.ctd.ctdmod.client.forge.weapon.FistTrail;
+import net.ctd.ctdmod.client.forge.weapon.Shocks;
 import net.ctd.ctdmod.client.forge.weapon.SignalGlint;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -108,8 +111,7 @@ public final class CombatAnimator {
     private float guard;
     private float guardBefore;
     private boolean visible;
-    @Nullable
-    private BladeTrail trail;
+    private final List<BladeTrail> trails = new ArrayList<>();
 
     private CombatAnimator(LivingEntity body) {
         this.body = body;
@@ -179,14 +181,13 @@ public final class CombatAnimator {
         skipped = 0;
         waiting = false;
         alert = ALERT;
-        if (trail != null) {
-            trail.replace();
-            trail = null;
-        }
+        trails.forEach(BladeTrail::replace);
+        trails.clear();
         CombatAnimation started = current();
         if (started != null && started.cutTo() > 0) {
-            trail = started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started);
-            WorldEffects.add(trail);
+            trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
+            started.swings().forEach(swing -> trails.add(new FistTrail(body, started, swing)));
+            trails.forEach(WorldEffects::add);
         }
     }
 
@@ -219,12 +220,17 @@ public final class CombatAnimator {
         if (!waiting) {
             age++;
             for (float stomp : now.stomps()) {
-                if (stomp * 20 > age - 1 && stomp * 20 <= age) {
+                if (isNow(stomp)) {
                     stomp(now.impact());
                 }
             }
-        } else if (trail != null) {
-            trail.waitHere();
+            for (Shock shock : now.shocks()) {
+                if (isNow(shock.at())) {
+                    Shocks.show(body, shock);
+                }
+            }
+        } else {
+            trails.forEach(BladeTrail::waitHere);
         }
         alert = isPose() && !name.equals(CombatCue.STANCE) ? ALERT : alert - 1;
         // to a guard one goes back at once, not through the stance
@@ -250,6 +256,11 @@ public final class CombatAnimator {
             body.yBodyRot = Mth.rotLerp(FACE * weight, body.yBodyRot, body.yHeadRot);
         }
         return !fights && weight == 0 && before == 0;
+    }
+
+    /** Whether this instant of the movement, in seconds, falls in this tick. */
+    private boolean isNow(float time) {
+        return time * 20 > age - 1 && time * 20 <= age;
     }
 
     /** The ground flies from under them. */

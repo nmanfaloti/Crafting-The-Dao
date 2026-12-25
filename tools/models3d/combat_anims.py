@@ -457,6 +457,8 @@ def export(name):
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
             **({"impact": spear.IMPACTS[name]} if name in spear.IMPACTS else {}),
+            **({"shocks": fist.SHOCKS[name]} if name in fist.SHOCKS else {}),
+            **({"swings": fist.SWINGS[name]} if name in fist.SWINGS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
             **({key: [round(p[key], 1) for p in softened(moments(name))] for key in ("spin", "flip") if any(p[key] for _, _, p in moments(name))}),
             "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],

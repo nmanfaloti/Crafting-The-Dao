@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -14,6 +15,7 @@ import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
+import net.ctd.ctdmod.forge.weapon.WeaponRank;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -41,6 +43,8 @@ public class BladeTrail implements WorldEffect {
 
     private final LivingEntity player;
     private final CombatAnimation movement;
+    /** When it starts to cut, in seconds. */
+    private final float cuts;
     /** A point that goes in leaves a line, not the arc of the arm that brings it. */
     private final float start;
     private final float end;
@@ -55,14 +59,36 @@ public class BladeTrail implements WorldEffect {
     private boolean givenUp;
 
     public BladeTrail(LivingEntity player, CombatAnimation movement) {
+        this(player, movement, movement.cutFrom(), movement.cutTo(), movement.pierces());
+    }
+
+    protected BladeTrail(LivingEntity player, CombatAnimation movement, float from, float to, boolean pierces) {
         this.player = player;
         this.movement = movement;
-        start = movement.pierces() ? (movement.cutFrom() + movement.cutTo()) / 2 : movement.cutFrom();
-        end = movement.cutTo() + FOLLOW;
-        SpiritWeaponItem weapon = player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
-        rgb = weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color();
+        cuts = from;
+        start = pierces ? (from + to) / 2 : from;
+        end = to + FOLLOW;
+        SpiritWeaponItem weapon = weapon(player);
+        rgb = light(player);
         rank = weapon == null ? 0 : weapon.rank().ordinal();
         edge = WeaponHold.edge(player.getMainHandItem());
+    }
+
+    @Nullable
+    private static SpiritWeaponItem weapon(LivingEntity player) {
+        return player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
+    }
+
+    /** The colour of the light the weapon of someone leaves. */
+    static int light(LivingEntity player) {
+        SpiritWeaponItem weapon = weapon(player);
+        return weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color();
+    }
+
+    /** Whether that weapon has a light of its own: that of a Mortal is plain metal. */
+    static boolean hasLight(LivingEntity player) {
+        SpiritWeaponItem weapon = weapon(player);
+        return weapon != null && weapon.rank() != WeaponRank.MORTAL;
     }
 
     /** The blow is held: its time stops for a tick. */
@@ -73,14 +99,14 @@ public class BladeTrail implements WorldEffect {
 
     /** Another movement takes its place: a blade that has not cut yet leaves nothing. */
     public void replace() {
-        givenUp = age / 20f < movement.cutFrom();
+        givenUp = age / 20f < cuts;
     }
 
     @Override
     public void tick() {
         age++;
         still = Math.max(0, still - 1);
-        if (!heard && !givenUp && age / 20f >= movement.cutFrom()) {
+        if (!heard && !givenUp && age / 20f >= cuts) {
             heard = true;
             WorldEffects.sound(center(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.45f + 0.08f * rank, 1.35f - 0.05f * rank);
         }
