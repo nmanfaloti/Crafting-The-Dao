@@ -640,4 +640,41 @@ public class CombatGameTests {
         check(h, husk.getDeltaMovement().z < -0.3, "back, was " + husk.getDeltaMovement());
         h.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void aManualTeachesOnceToThoseWhoCanReadIt(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var cultivation = net.ctd.ctdmod.data.CTDAttachments.CULTIVATION;
+        ItemStack manual = StyleManualItem.of(SWALLOW);
+        p.setItemInHand(InteractionHand.MAIN_HAND, manual);
+        check(h, !manual.use(p.level(), p, InteractionHand.MAIN_HAND).getResult().consumesAction() && !p.isUsingItem(), "a mortal cannot read it");
+        manual.finishUsingItem(p.level(), p);
+        check(h, manual.getCount() == 1 && !StyleKnowledge.of(p).knows(SWALLOW), "nor learn from it");
+        p.setData(cultivation, new net.ctd.ctdmod.data.CultivationData(0, 1000, 60));
+        check(h, manual.use(p.level(), p, InteractionHand.MAIN_HAND).getResult().consumesAction() && p.isUsingItem(), "a cultivator reads it");
+        manual.finishUsingItem(p.level(), p);
+        check(h, manual.isEmpty() && StyleKnowledge.of(p).knows(SWALLOW) && StyleKnowledge.of(p).of("sword").equals(SWALLOW), "learned, taken, and used up");
+        check(h, StyleManualItem.refusal(p, StyleManualItem.of(SWALLOW)).isPresent(), "once is enough");
+        check(h, StyleManualItem.refusal(player(h), StyleManualItem.of("sword/gone")).isPresent(), "a style that no longer exists");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void manualsAreFoundInChests(GameTestHelper h) {
+        var level = h.getLevel();
+        var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        int found = 0;
+        for (int i = 0; i < 600; i++) for (ItemStack stack : table.getRandomItems(params, i)) {
+            if (stack.getItem() instanceof StyleManualItem) {
+                check(h, CombatStyles.get(level.registryAccess(), StyleManualItem.style(stack)) != null, "of a style that exists");
+                found++;
+            }
+        }
+        check(h, found > 15 && found < 100, "rare but there: " + found + " in 600 chests");
+        h.succeed();
+    }
 }

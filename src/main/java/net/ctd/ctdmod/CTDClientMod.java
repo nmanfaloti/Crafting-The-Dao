@@ -7,6 +7,8 @@ import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.combat.CombatControls;
 import net.ctd.ctdmod.client.combat.LockOn;
 import net.ctd.ctdmod.client.combat.PostureHud;
+import net.ctd.ctdmod.client.combat.StyleManualTab;
+import net.ctd.ctdmod.client.combat.StyleWheel;
 import net.ctd.ctdmod.client.combat.TargetHud;
 import net.ctd.ctdmod.client.combat.TrainingDummyRenderer;
 import net.ctd.ctdmod.client.formation.FormationKeys;
@@ -85,6 +87,7 @@ public class CTDClientMod {
         net.ctd.ctdmod.client.forge.weapon.WeaponClient.register(container.getEventBus());
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
+        container.getEventBus().addListener(StyleManualTab::onBuildTab);
         container.getEventBus().addListener(FlameSeedRenderer::register);
         container.getEventBus().addListener(FlameSeedRenderer::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
@@ -99,6 +102,7 @@ public class CTDClientMod {
         FlameKeys.register(event);
         CombatControls.register(event);
         LockOn.register(event);
+        StyleWheel.register(event);
         FormationKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
@@ -152,6 +156,7 @@ public class CTDClientMod {
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
         TargetHud.render(event.getGuiGraphics(), width, height, mc.player);
         PostureHud.render(event.getGuiGraphics(), width, height, mc.player);
+        StyleWheel.render(event.getGuiGraphics(), width, height, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }
 }

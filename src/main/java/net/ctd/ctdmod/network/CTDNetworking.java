@@ -115,6 +115,8 @@ public final class CTDNetworking {
         registrar.playToClient(SlashMarkPayload.TYPE, SlashMarkPayload.STREAM_CODEC, SlashMarkPayload.Handler::handle);
         registrar.playToClient(SwordOnBackPayload.TYPE, SwordOnBackPayload.STREAM_CODEC, SwordOnBackPayload.Handler::handle);
         registrar.playToClient(SyncCombatStylesPayload.TYPE, SyncCombatStylesPayload.STREAM_CODEC, SyncCombatStylesPayload.Handler::handle);
+        registrar.playToClient(DeflectFlashPayload.TYPE, DeflectFlashPayload.STREAM_CODEC, DeflectFlashPayload.Handler::handle);
+        registrar.playToServer(ChooseStylePayload.TYPE, ChooseStylePayload.STREAM_CODEC, ChooseStylePayload.Handler::handle);
         registrar.playToClient(PosturePayload.TYPE, PosturePayload.STREAM_CODEC, PosturePayload.Handler::handle);
         registrar.playToServer(
             ChooseFlamePayload.TYPE,

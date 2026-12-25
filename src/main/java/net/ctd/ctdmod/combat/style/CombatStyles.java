@@ -10,6 +10,7 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,8 +57,12 @@ public final class CombatStyles {
         return Component.translatable("combat_style." + CTDMod.MODID + "." + style.replace('/', '.'));
     }
 
+    public static ResourceKey<CombatStyle> key(String style) {
+        return ResourceKey.create(CTDRegistries.COMBAT_STYLE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, style));
+    }
+
     @Nullable
     public static CombatStyle get(RegistryAccess registries, String name) {
-        return registries.registryOrThrow(CTDRegistries.COMBAT_STYLE).get(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name));
+        return registries.registryOrThrow(CTDRegistries.COMBAT_STYLE).get(key(name));
     }
 }

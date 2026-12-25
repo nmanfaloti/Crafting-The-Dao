@@ -88,6 +88,7 @@ public class CTDMod {
         CTDEntities.register(modEventBus);
         CTDMobEffects.register(modEventBus);
         RandomRecipeFunction.register(modEventBus);
+        net.ctd.ctdmod.combat.style.RandomStyleFunction.register(modEventBus);
         AlchemistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);

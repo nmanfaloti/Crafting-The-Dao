@@ -1,0 +1,20 @@
+{
+  "mesh": "ctdmod:item/style_manual",
+  "glow": 0.6,
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.5,
+      "front": -0.24,
+      "color": "#2E7F8F",
+      "strength": 0.55
+    },
+    {
+      "effect": "sparks",
+      "size": 0.42,
+      "front": 0.3,
+      "color": "#CFFFF2",
+      "strength": 0.7
+    }
+  ]
+}

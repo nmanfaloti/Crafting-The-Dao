@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.ctd.ctdmod.client.render.formation.FormationVertices;
+import net.ctd.ctdmod.client.ui.RoundPainter;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiSkin;
@@ -84,7 +85,7 @@ final class UiSeal extends UiElement {
         float flash = now.lastMove() == Move.NONE ? 0
                 : Mth.clamp(1 - (time - now.moveTick()) / FLASH_TICKS, 0, 1);
         float shake = now.lastMove().isMistake() ? flash * SHAKE * Mth.sin(time * 3) : 0;
-        SealPainter painter = new SealPainter(context.graphics(), x() + width / 2f + shake, y() + height / 2f);
+        RoundPainter painter = new RoundPainter(context.graphics(), x() + width / 2f + shake, y() + height / 2f);
         float radius = width / 2f;
 
         painter.disc(radius, NIGHT, UiSkin.fade(NIGHT, 0.9f));
@@ -111,7 +112,7 @@ final class UiSeal extends UiElement {
         return light * light * light;
     }
 
-    private static void drawTime(SealPainter painter, float radius, SealView now, float time) {
+    private static void drawTime(RoundPainter painter, float radius, SealView now, float time) {
         float left = Mth.clamp(1 - time / now.totalTicks(), 0, 1);
         int color = left > HURRY ? UiTheme.PROGRESS : UiSkin.fade(UiTheme.DANGER_TEXT, 0.5f + 0.5f * pulse(time / 10));
         float at = radius * TIME_RADIUS - TIME_WIDTH * 2;
@@ -131,7 +132,7 @@ final class UiSeal extends UiElement {
         return radius * EDGE_RADIUS - step(radius, now) * crossed;
     }
 
-    private void drawRing(SealPainter painter, float radius, int index, float time, float flash) {
+    private void drawRing(RoundPainter painter, float radius, int index, float time, float flash) {
         SealView now = view.get();
         SealView.Ring ring = now.rings().get(index);
         float angle = smoothing.between(previous.get().rings().get(index).angle(), ring.angle());
@@ -158,7 +159,7 @@ final class UiSeal extends UiElement {
 
     // SPARK
 
-    private void drawSpark(SealPainter painter, float radius, SealView now, SealView before) {
+    private void drawSpark(RoundPainter painter, float radius, SealView now, SealView before) {
         float angle = smoothing.between(before.spark(), now.spark());
         float at = track(radius, now, smoothing.between(before.crossed(), now.crossed()));
         float way = Math.signum(now.spark() - before.spark());
@@ -169,14 +170,14 @@ final class UiSeal extends UiElement {
             painter.arc(at, size * (1 - (float) i / TRAIL_PIECES) / 2, Math.min(from, to), Math.max(from, to),
                     UiSkin.fade(SPARK_LIGHT, 1 - (float) i / TRAIL_PIECES));
         }
-        SealPainter spark = new SealPainter(painter.graphics(), painter.x(at, angle), painter.y(at, angle));
+        RoundPainter spark = new RoundPainter(painter.graphics(), painter.x(at, angle), painter.y(at, angle));
         spark.disc(size * 4, UiSkin.fade(SPARK_LIGHT, 0.8f), UiSkin.fade(SPARK_LIGHT, 0));
         spark.disc(size, SPARK, SPARK);
     }
 
     // MIDDLE
 
-    private void drawMiddle(SealPainter painter, float radius, float time, float flash) {
+    private void drawMiddle(RoundPainter painter, float radius, float time, float flash) {
         SealView now = view.get();
         float pulse = pulse(beat(time));
         float heart = radius * HEART_RADIUS * (0.8f + 0.35f * pulse);
@@ -193,7 +194,7 @@ final class UiSeal extends UiElement {
     }
 
     /** The elements turn in front of the spark. The one it would choose is larger. */
-    private void drawWheel(SealPainter painter, float radius, boolean choosing, float flash) {
+    private void drawWheel(RoundPainter painter, float radius, boolean choosing, float flash) {
         SealView now = view.get();
         float wheel = smoothing.between(previous.get().wheel(), now.wheel());
         float spark = smoothing.between(previous.get().spark(), now.spark());
@@ -206,7 +207,7 @@ final class UiSeal extends UiElement {
         }
     }
 
-    private void drawElement(SealPainter painter, int element, float distance, float turn, float size, float alpha) {
+    private void drawElement(RoundPainter painter, int element, float distance, float turn, float size, float alpha) {
         GuiGraphics graphics = painter.graphics();
         UiSkin.avecOpacite(graphics, alpha, () -> {
             RenderSystem.enableBlend();

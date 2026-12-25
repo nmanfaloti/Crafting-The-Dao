@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.combat;
 
 import net.ctd.ctdmod.combat.action.GuardAction;
+import net.ctd.ctdmod.network.CTDNetworking;
+import net.ctd.ctdmod.network.DeflectFlashPayload;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -26,6 +28,8 @@ public final class Defence {
     private static final int STAGGER = 14;
     private static final int STILL = 6;
     private static final double RECOIL = 0.45;
+    /** How far a deflection is seen from, in blocks. */
+    private static final double SEEN = 32;
 
     private Defence() {
     }
@@ -68,6 +72,7 @@ public final class Defence {
                 target.received(true);
                 target.posture().regain(REGAINED);
                 feel(target.body(), SoundEvents.ANVIL_LAND, 0.3f, 1.9f, 16);
+                CTDNetworking.sendNear((ServerLevel) target.body().level(), target.body().position(), SEEN, new DeflectFlashPayload(meeting(target.body())));
                 if (!blow.shot()) {
                     unsettle(blow.attacker(), target.body(), DEFLECTION * red);
                 }
@@ -94,10 +99,15 @@ public final class Defence {
         }
     }
 
+    /** Where a blow meets the weapon of someone on guard. */
+    private static Vec3 meeting(LivingEntity body) {
+        return body.getEyePosition().add(Vec3.directionFromRotation(0, body.getYRot()).scale(1)).subtract(0, 0.1, 0);
+    }
+
     /** Heard and seen by all, where the weapons meet. */
     private static void feel(LivingEntity body, SoundEvent sound, float volume, float pitch, int sparks) {
         ServerLevel level = (ServerLevel) body.level();
-        Vec3 at = body.getEyePosition().add(Vec3.directionFromRotation(0, body.getYRot()).scale(0.7)).subtract(0, 0.35, 0);
+        Vec3 at = meeting(body);
         level.playSound(null, at.x, at.y, at.z, sound, body.getSoundSource(), volume, pitch);
         level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, sparks, 0.1, 0.1, 0.1, 0.35);
     }

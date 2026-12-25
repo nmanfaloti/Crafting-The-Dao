@@ -10,6 +10,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.PlayerStyles;
 import net.ctd.ctdmod.combat.style.StyleKnowledge;
+import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
@@ -30,7 +31,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the first three kinds of weapons, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. */
+/** {@code /ctd dev combat}: the first three kinds of weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
@@ -72,6 +73,7 @@ public final class CombatDevCommands {
             ForgeWeapons.ALL.stream().map(item -> (SpiritWeaponItem) item.get()).filter(item -> item.kind() == kind && item.rank() == RANK)
                     .findFirst().ifPresent(item -> player.getInventory().add(item.getDefaultInstance()));
         }
+        CombatStyles.learnable(player.registryAccess()).forEach(style -> player.getInventory().add(StyleManualItem.of(style)));
         BlockPos pos = player.blockPosition().relative(player.getDirection(), DISTANCE);
         if (!player.level().getBlockState(pos).canBeReplaced()) {
             return 0;

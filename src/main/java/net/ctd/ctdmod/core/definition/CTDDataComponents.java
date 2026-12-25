@@ -70,6 +70,13 @@ public class CTDDataComponents {
             .networkSynchronized(RecipeManual.STREAM_CODEC)
             .build());
 
+    /** The style of fight a manual teaches. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> STYLE_MANUAL =
+        DR.register("style_manual", () -> DataComponentType.<String>builder()
+            .persistent(Codec.STRING)
+            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+            .build());
+
     /** The flame in a flame seed. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> FLAME =
         DR.register("flame", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()
