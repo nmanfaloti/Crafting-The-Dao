@@ -4,7 +4,7 @@ package net.ctd.ctdmod.forge.weapon;
 public enum WeaponKind {
     SWORD("sword", 1f, 1.6f),
     SPEAR("spear", 1.05f, 1.3f),
-    GAUNTLETS("gauntlets", 0.8f, 2.4f);
+    GAUNTLETS("gauntlets", 1.3f, 2.4f);
 
     private final String id;
     private final float strength;

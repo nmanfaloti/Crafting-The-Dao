@@ -77,6 +77,7 @@ public final class WeaponClient {
             throw new java.io.UncheckedIOException(e);
         }
         LightBrush.registerShader(event);
+        FlameSheath.registerShader(event);
         DomainClient.registerShader(event);
     }
 
@@ -148,6 +149,7 @@ public final class WeaponClient {
 
     /** Called after the usual pose of a player. */
     public static void pose(LivingEntity entity, PlayerModel<?> model) {
+        TemperFire.holder(entity);
         PowerFx power = POWERS.isEmpty() ? null : POWERS.get(entity.getId());
         float[] pose = power == null ? null : power.pose();
         wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.SWORD ? carried(model) : WRIST;
@@ -258,6 +260,11 @@ public final class WeaponClient {
                 pose.translate(0, -look.grip(), 0);
             }
             WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright);
+            if (worn) {
+                TemperFire.held(weapon.code(), pose.last().pose());
+            } else if (context.firstPerson()) {                             // drawn by the game itself, which tells nobody when it is done
+                TemperFire.burnAtOnce(weapon.code(), pose.last().pose());
+            }
             pose.popPose();
         }
 

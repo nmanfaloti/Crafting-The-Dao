@@ -11,6 +11,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.ctd.ctdmod.CTDMod;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.combat.WeaponTemper;
+import net.ctd.ctdmod.client.forge.weapon.TemperFire;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
 import net.ctd.ctdmod.combat.SwordOnBack;
@@ -125,6 +129,7 @@ public final class FirstPersonFight {
         ItemStack held = event.getItemStack();
         if (event.getHand() == InteractionHand.MAIN_HAND) {
             SEEN.clear();
+            TemperFire.beforeHands(player);
         }
         if (event.getHand() != InteractionHand.MAIN_HAND || player == null || CombatStyles.of(held).isEmpty()) {
             return;
@@ -141,6 +146,7 @@ public final class FirstPersonFight {
             FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
                     pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
             stack.popPose();
+            burn(event, player);
             return;
         }
         // the axes keep their usual place out of a fight
@@ -199,10 +205,22 @@ public final class FirstPersonFight {
                 CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade);
             }
         }
+        if (!(held.getItem() instanceof SpiritWeaponItem)) {
+            TemperFire.held(new Matrix4f(stack.last().pose()).translate(hand).rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), blade)));
+        }
         stack.mulPose(place);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
                 stack, event.getMultiBufferSource(), event.getPackedLight());
         stack.popPose();
+        burn(event, player);
+    }
+
+    /** The flame on what has just been drawn; all of it must be there already, or it would be drawn over the flame. */
+    private static void burn(RenderHandEvent event, LocalPlayer player) {
+        if (WeaponTemper.on(player) != null && event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource buffers) {
+            buffers.endBatch();
+        }
+        TemperFire.burnInHands(player, event.getPartialTick());
     }
 
     /** How far a point is from the weapon, up to this far from the hand. */

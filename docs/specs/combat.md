@@ -47,7 +47,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Les coups touchent ce que l'arme balaie, au moment où elle passe : un arc pour l'épée, une ligne pour la lance, tout près pour les gantelets.
 - Le joueur avance un peu à chaque coup et marche plus lentement pendant.
 - Une garde ou une esquive coupe la fin d'un coup, jamais son début : on s'engage.
-- **Les dégâts ne changent pas** : un coup vaut les dégâts de l'arme. L'équilibrage viendra après les bonus de royaume.
+- **Les dégâts ne changent pas** : un coup vaut les dégâts de l'arme. Les gantelets frappent 30 % plus fort que l'épée du même rang, contre leur courte portée (Mortel : 9, contre 7 pour l'épée et la lance). Le reste de l'équilibrage viendra après les bonus de royaume.
 
 - Le quatrième coup de l'épée balaie toute la largeur devant soi, de gauche à droite.
 - Style des coups : le corps s'arme loin, frappe en un éclair, puis tient un instant une pose basse et large. La lame laisse une nappe de la couleur de l'arme ; une seule entaille blanche marque la cible, dans le sens du coup donné, plus grande pour les grands coups ; un coup qui transperce laisse un éclat.
