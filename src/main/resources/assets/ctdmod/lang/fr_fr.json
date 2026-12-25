@@ -982,6 +982,7 @@
   "domain.ctdmod.sword.desc": "Une lame du ciel suit chacun de tes coups",
   "weapon.ctdmod.power_art": "%1$s : %2$s",
   "block.ctdmod.training_dummy": "Mannequin d'entraînement",
+  "entity.ctdmod.wandering_cultivator.bag": "Sac à PV",
   "entity.ctdmod.wandering_cultivator": "Cultivateur errant",
   "entity.ctdmod.wandering_cultivator.disciple": "Disciple errant",
   "entity.ctdmod.wandering_cultivator.expert": "Expert errant",

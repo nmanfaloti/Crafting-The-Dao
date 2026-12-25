@@ -324,6 +324,17 @@ public class CombatDepthGameTests {
         });
     }
 
+    @GameTest(template = "empty")
+    public static void aBagOnlyTakesBlows(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.getLevel().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "ctd dev bag 300");
+        java.util.List<WanderingCultivator> all = h.getLevel().getEntitiesOfClass(WanderingCultivator.class, p.getBoundingBox().inflate(4));
+        check(h, all.size() == 1 && all.getFirst().isNoAi() && all.getFirst().getHealth() == 300, "there it hangs");
+        all.getFirst().hurt(h.getLevel().damageSources().playerAttack(p), 10);
+        check(h, all.getFirst().getHealth() == 290, "it takes them");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ how a string ends
 
     /** So many light blows, then the button held. */

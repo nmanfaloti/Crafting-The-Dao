@@ -984,6 +984,7 @@
   "domain.ctdmod.sword.desc": "A blade falls from the sky after each of your blows",
   "weapon.ctdmod.power_art": "%1$s: %2$s",
   "block.ctdmod.training_dummy": "Training Dummy",
+  "entity.ctdmod.wandering_cultivator.bag": "Punching Bag",
   "entity.ctdmod.wandering_cultivator": "Wandering Cultivator",
   "entity.ctdmod.wandering_cultivator.disciple": "Wandering Disciple",
   "entity.ctdmod.wandering_cultivator.expert": "Wandering Expert",

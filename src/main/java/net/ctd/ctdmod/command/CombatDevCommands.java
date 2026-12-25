@@ -8,6 +8,7 @@ import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.minecraft.world.phys.Vec3;
 import java.util.stream.Stream;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -24,8 +25,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,12 +37,16 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. {@code /ctd dev foe <skill> <style> [temperament]}: a cultivator to fight. */
+/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. {@code /ctd dev foe <skill> <style> [temperament]}: a cultivator to fight. {@code /ctd dev bag [health]}: one that only takes blows. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
     private static final String STYLE = "style";
     private static final String SKILL = "skill";
+    private static final String HEALTH = "health";
+    private static final int BAG = 1000;
+    /** The game lets nobody have more. */
+    private static final int MOST = 1024;
 
     private CombatDevCommands() {
     }
@@ -50,6 +57,8 @@ public final class CombatDevCommands {
                 .then(Commands.literal("dev").then(Commands.literal("combat").executes(CombatDevCommands::prepare))
                         .then(Commands.literal("style").then(Commands.argument(STYLE, StringArgumentType.greedyString())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(styles(context), builder)).executes(CombatDevCommands::learn)))
+                        .then(Commands.literal("bag").executes(context -> hang(context, BAG))
+                                .then(Commands.argument(HEALTH, IntegerArgumentType.integer(1, MOST)).executes(context -> hang(context, IntegerArgumentType.getInteger(context, HEALTH)))))
                         .then(Commands.literal("foe").then(Commands.argument(SKILL, StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(DuelSkill.values()).map(DuelSkill::getSerializedName), builder))
                                 .then(Commands.argument(STYLE, StringArgumentType.greedyString())
@@ -95,6 +104,25 @@ public final class CombatDevCommands {
         foe.become(skill, style);
         foe.setTemperament(temperament);
         player.serverLevel().addFreshEntity(foe);
+        return 1;
+    }
+
+    /** Sets before the player someone who neither moves nor strikes. */
+    private static int hang(CommandContext<CommandSourceStack> context, int health) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        WanderingCultivator bag = CTDEntities.WANDERING_CULTIVATOR.get().create(player.serverLevel());
+        if (bag == null) {
+            return 0;
+        }
+        bag.moveTo(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(DISTANCE)));
+        bag.setYRot(player.getYRot() + 180);
+        bag.setYHeadRot(bag.getYRot());
+        bag.setNoAi(true);
+        bag.setPersistenceRequired();
+        bag.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+        bag.setHealth(health);
+        bag.setCustomName(Component.translatable("entity.ctdmod.wandering_cultivator.bag"));
+        player.serverLevel().addFreshEntity(bag);
         return 1;
     }
 
