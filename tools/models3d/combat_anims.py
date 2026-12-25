@@ -126,9 +126,9 @@ ANIMS = {
         move(0.17, "smooth", lean=36, move=(0, 4.3, -5.5)),
         rest(0.46),
     ]),
-    # the blade before the body as a bar, its flat to the blows, the left palm against it far from the handle: two supports for the shock
+    # the blade before the body as a bar, its flat to the blows, the left palm behind it far from the handle: two supports for the shock
     "sword/guard": (SWORD_STANCE, False, [
-        move(0.12, "out", turn=-10, lean=4, move=(0, -0.6, -1.6), hand_r=(4.6, 6.6, -5.4), blade=(-0.72, 0.04, 0.69), edge=(-0.69, 0, -0.72), exact=True, hand_l=(-3.2, 6.2, 1.0)),
+        move(0.12, "out", turn=-10, lean=4, move=(0, -0.6, -1.6), hand_r=(4.6, 8.0, -4.2), blade=(-0.72, 0.04, 0.69), edge=(-0.69, 0, -0.72), exact=True, hand_l=(-2.2, 4.2, 3.2)),
         move(0.40, "smooth", move=(0, -0.7, -1.8)),
     ]),
     # beats the blow away to the left, sharp, then holds an instant
@@ -147,9 +147,9 @@ ANIMS = {
     ]),
     # the blow is stopped on the blade, almost flat across and higher, the left palm pushing back; the shock bends the arms and slides the body
     "sword/guard_hit": ("sword/guard", False, [
-        move(0.05, "in", turn=-8, lean=-3, move=(0.1, -2.1, -2.6), hand_r=(5.4, 4.6, -1.6), blade=(-0.93, 0.0, 0.36), edge=(-0.36, 0, -0.93), exact=True, hand_l=(-4.2, 4.0, 2.4), foot_r=(3.4, -4.6, 0, -45)),
-        move(0.09, "out", lean=-5, move=(0.1, -2.4, -2.9), hand_r=(5.5, 4.2, -1.5), hand_l=(-4.3, 3.6, 2.5)),
-        move(0.18, "smooth", turn=-10, lean=4, move=(0, -0.7, -1.8), hand_r=(4.6, 6.6, -5.4), blade=(-0.72, 0.04, 0.69), edge=(-0.69, 0, -0.72), exact=True, hand_l=(-3.2, 6.2, 1.0), foot_r=(3.4, -3.4, 0, -45)),
+        move(0.05, "in", turn=-8, lean=-3, move=(0.1, -2.1, -2.6), hand_r=(5.4, 8.8, -0.4), blade=(-0.93, 0.0, 0.36), edge=(-0.36, 0, -0.93), exact=True, hand_l=(-3.2, 4.2, 4.6), foot_r=(3.4, -4.6, 0, -45)),
+        move(0.09, "out", lean=-5, move=(0.1, -2.4, -2.9), hand_r=(5.5, 8.0, -0.3), hand_l=(-3.3, 4.2, 4.7)),
+        move(0.18, "smooth", turn=-10, lean=4, move=(0, -0.7, -1.8), hand_r=(4.6, 8.0, -4.2), blade=(-0.72, 0.04, 0.69), edge=(-0.69, 0, -0.72), exact=True, hand_l=(-2.2, 4.2, 3.2), foot_r=(3.4, -3.4, 0, -45)),
         move(0.10, "smooth", move=(0, -0.7, -1.8)),
     ]),
     # no strength left: bent over, the blade hanging, the breath short
