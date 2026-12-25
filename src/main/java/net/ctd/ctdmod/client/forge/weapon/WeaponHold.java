@@ -27,6 +27,11 @@ public final class WeaponHold {
     private WeaponHold() {
     }
 
+    /** Whether it is worn on both hands, and not held. */
+    public static boolean isWorn(ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.GAUNTLETS;
+    }
+
     public static Edge edge(ItemStack stack) {
         return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : weapon.kind() == WeaponKind.SPEAR ? SPEAR : FORGED;
     }

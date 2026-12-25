@@ -18,11 +18,13 @@ import net.minecraft.util.Mth;
  * @param hold    where the movement may wait, the blow gathered
  * @param pierces whether the weapon goes in by its point
  * @param grip    for a stance: how the one who takes it sees their weapon, or nothing for the usual way
+ * @param left    the same for the other hand, when it wears the weapon too
+ * @param fists   the hands that strike with what they wear: -1 for the right one, 1 for the left one
  * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
  * @param along   how far behind the middle of the weapon the right fist is, in pixels; empty if it is there
  * @param stomps  when a foot falls so hard that the ground flies
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, float[] seen, float[] along, float[] stomps, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] stomps, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -35,8 +37,14 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         }
         return new CombatAnimation(GsonHelper.getAsFloat(json, "rate"), GsonHelper.getAsBoolean(json, "loop"), GsonHelper.getAsFloat(json, "cut_from"),
                 GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), GsonHelper.getAsBoolean(json, "pierces", false),
-                json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null, row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
+                json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null,
+                json.has("grip_left") ? grip(GsonHelper.getAsJsonObject(json, "grip_left")) : null, fists(GsonHelper.getAsString(json, "fists", "")), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
                 row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+    }
+
+    /** Told by letters: r, l or both. */
+    private static int[] fists(String letters) {
+        return letters.chars().map(letter -> letter == 'r' ? FirstPersonFight.RIGHT : FirstPersonFight.LEFT).toArray();
     }
 
     private static Grip grip(JsonObject json) {

@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.combat.anim;
 import java.util.EnumMap;
 import java.util.Map;
 
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -13,8 +14,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
+import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
 import net.ctd.ctdmod.client.vfx.BrasPlies;
 import net.ctd.ctdmod.client.vfx.JambesPliees;
+import net.ctd.ctdmod.client.vfx.MeditationClient;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -113,14 +116,33 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
             float partialTick, float age, float headYaw, float headPitch) {
         BodyPose pose = CombatAnimator.shown(player);
+        PlayerModel<AbstractClientPlayer> model = getParentModel();
+        otherGlove(stack, buffers, light, player, model, pose);
         if (pose == null || player.isInvisible()) {
             return;
         }
-        PlayerModel<AbstractClientPlayer> model = getParentModel();
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
         limbs.skin(model, pose, stack, out, light, overlay);
         limbs.clothes(model, pose, stack, out, light, overlay, player::isModelPartShown);
+    }
+
+    /** Gauntlets are one item, but a pair: the left hand wears the same as the right one. */
+    private void otherGlove(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model, @Nullable BodyPose pose) {
+        ItemStack gloves = player.getMainHandItem();
+        if (!WeaponHold.isWorn(gloves) || player.getMainArm() != HumanoidArm.RIGHT || MeditationClient.assise(player) > 0.5f) {
+            return;
+        }
+        stack.pushPose();
+        if (pose != null) {
+            stack.mulPose(pose.hand(FirstPersonFight.LEFT, slim));
+        } else {
+            model.translateToHand(HumanoidArm.LEFT, stack);
+            stack.translate(1 / 16f, TO_FIST / 16, 0);
+            stack.mulPose(BodyPose.wornAtFist());
+        }
+        FirstPersonGloves.draw(stack, buffers, light, player, gloves, FirstPersonFight.LEFT);
+        stack.popPose();
     }
 
     /** The same piece of armour, with elbows and knees. */
@@ -141,8 +163,12 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     /** Goes from the body to where the game is about to draw what a hand holds. */
     public static void hold(PoseStack stack, LivingEntity entity, BodyPose pose, HumanoidArm arm, ItemStack held) {
         boolean slimArms = entity instanceof AbstractClientPlayer player && player.getSkin().model() == PlayerSkin.Model.SLIM;
+        if (WeaponHold.isWorn(held) && arm == HumanoidArm.RIGHT) {
+            stack.mulPose(pose.hand(FirstPersonFight.RIGHT, slimArms));
+            return;
+        }
         if (arm == HumanoidArm.LEFT) {
-            stack.mulPose(pose.leftHand(slimArms));
+            stack.mulPose(pose.hand(FirstPersonFight.LEFT, slimArms));
             return;
         }
         stack.mulPose(rightHand(entity, pose, held, slimArms));
@@ -172,20 +198,9 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         }
         PlayerModel<AbstractClientPlayer> model = layer.getParentModel();
         reset(model);
-        Vector3f way = new Vector3f(hand).sub(shoulder);
-        float stretch = Math.max(1, way.length() * 16 / TO_FIST);
-        way.normalize();
         stack.pushPose();
-        stack.translate(hand.x, hand.y, hand.z);
-        // the fist of the model holds things ahead of it, at -z
-        Vector3f back = new Vector3f(way).mul(blade.dot(way)).sub(blade);
-        if (back.lengthSquared() < ALONG * ALONG * blade.lengthSquared()) {
-            stack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way));
-        } else {
-            back.normalize();
-            stack.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(way).cross(back), way, back)));
-        }
-        stack.scale(1, stretch, 1);
+        toHand(stack, shoulder, hand, blade);
+        stack.scale(1, Math.max(1, hand.distance(shoulder) * 16 / TO_FIST), 1);
         stack.translate(-side * (layer.slim ? 0.5f : 1) / 16, -TO_FIST / 16, 0);
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
         ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
@@ -198,6 +213,20 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         }
         stack.popPose();
         reset(model);
+    }
+
+    /** To the middle of a fist at the end of a straight arm, that goes along y; it holds things ahead, at -z. */
+    static void toHand(PoseStack stack, Vector3f shoulder, Vector3f hand, Vector3f blade) {
+        Vector3f way = new Vector3f(hand).sub(shoulder).normalize();
+        stack.translate(hand.x, hand.y, hand.z);
+        // the fist of the model holds things ahead of it, at -z
+        Vector3f back = new Vector3f(way).mul(blade.dot(way)).sub(blade);
+        if (back.lengthSquared() < ALONG * ALONG * blade.lengthSquared()) {
+            stack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way));
+        } else {
+            back.normalize();
+            stack.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(way).cross(back), way, back)));
+        }
     }
 
     public static float lean(LivingEntity entity, ItemStack held) {

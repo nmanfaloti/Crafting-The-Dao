@@ -61,6 +61,8 @@ public final class WeaponClient {
         {-0.14f, -0.175f, -0.145f, -0.16f, -0.165f, -0.175f}, {0.04f, 0.04f, 0.04f, 0.04f, -0.34f, -0.43f}, {-0.56f, -0.58f, -0.56f, -0.58f, -0.56f, -0.59f}};
     /** The higher ranks are drawn bigger: some of it is taken back so that they still fit a hand. */
     private static final float SHRINK = 0.04f;
+    /** The gauntlets of this rank are modelled as those of a right hand; the others as those of a left one. */
+    private static final int RIGHT_HANDED = 0;
     private static final Map<Integer, PowerFx> POWERS = new HashMap<>();
     /** Wrist of the last player posed: what they hold is drawn right after. */
     private static float wrist = WRIST;
@@ -295,6 +297,11 @@ public final class WeaponClient {
             pose.pushPose();
             pose.translate(0.5f, 0.5f, 0.5f);
             place(weapon.kind(), context, pose);
+            boolean right = context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+            boolean worn = right || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+            if (weapon.kind() == WeaponKind.GAUNTLETS && worn && right != (weapon.rank().ordinal() == RIGHT_HANDED)) {
+                pose.scale(-1, 1, 1);
+            }
             float size = 1 - SHRINK * weapon.rank().ordinal();
             pose.scale(size, size, size);
             if (context != ItemDisplayContext.GROUND) {
@@ -314,6 +321,7 @@ public final class WeaponClient {
                     if (kind == WeaponKind.GAUNTLETS) {                            // worn: along the arm, fingers down
                         pose.translate(0, 0, 0.06f);
                         pose.mulPose(Axis.XP.rotationDegrees(-90));
+                        pose.mulPose(Axis.YP.rotationDegrees(side * 90));           // the thumb ahead, the back of the hand outside
                         pose.scale(1.2f, 1.2f, 1.2f);
                         return;
                     }

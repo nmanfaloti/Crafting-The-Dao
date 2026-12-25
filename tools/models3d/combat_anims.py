@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combat_rig as rig  # noqa: E402
+import combat_fist as fist  # noqa: E402
 import combat_spear as spear  # noqa: E402
 import combat_swallow as swallow  # noqa: E402
 from combat_moments import move, rest  # noqa: E402
@@ -53,11 +54,13 @@ SWORD_STANCE = dict(
     foot_r=(3.4, -3.4, 0, -45), foot_l=(-2.4, 3.2, 0, 0))
 
 # where a movement may wait, as a number of moments: the blow gathered, before it falls
-HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS}
+HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS, **fist.HOLDS}
 # blows that go straight in: no way to turn the edge to
-PIERCES = {*swallow.PIERCES, *spear.PIERCES}
+PIERCES = {*swallow.PIERCES, *spear.PIERCES, *fist.PIERCES}
 # when a foot falls so hard that the ground flies, in seconds
-STOMPS = {**spear.STOMPS}
+STOMPS = {**spear.STOMPS, **fist.STOMPS}
+# the hands that strike with what they wear
+FISTS = {**fist.FISTS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
 GRIPS = {**swallow.GRIPS, **spear.GRIPS}
 
@@ -211,7 +214,7 @@ ANIMS = {
         rest(0.24),
     ]),
 }
-ANIMS |= swallow.ANIMS | swallow.lent(ANIMS) | spear.ANIMS | spear.lent(ANIMS)
+ANIMS |= swallow.ANIMS | swallow.lent(ANIMS) | spear.ANIMS | spear.lent(ANIMS) | fist.ANIMS | fist.lent(ANIMS)
 
 
 def style_of(name):
@@ -243,7 +246,7 @@ def left_hand(x, y, z):
 def bent(p, before=None):
     """The same moment with the joints of its arms."""
     out = dict(p)
-    out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]), in_chest(p, p["edge"]) if p["edge"] else None, before and before["angles_r"])
+    out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]) if p["blade"] else None, in_chest(p, p["edge"]) if p["edge"] else None, before and before["angles_r"])
     out["angles_l"] = rig.fit(left_hand(*p["hand_l"]), start=before and before["angles_l"])
     out["arm_r"], out["fore_r"], out["weapon"] = rig.joints(out["angles_r"])
     out["arm_l"], out["fore_l"], _ = rig.joints(out["angles_l"])
@@ -437,6 +440,7 @@ def export(name):
             "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
             **({"grip": GRIPS[name]} if name in GRIPS else {}),
             **({"pierces": True} if name in PIERCES else {}),
+            **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
             "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],

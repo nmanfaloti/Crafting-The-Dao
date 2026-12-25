@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What a blade leaves on whoever it cuts, for an instant: a white gash that opens the way the blade went, bigger if the blow is a great one, and red
- * splinters thrown the same way. A blade that pierces leaves a burst.
+ * splinters thrown the same way. A blade that pierces leaves a burst, a fist a white shock.
  */
 public final class SlashMark implements WorldEffect {
     private static final int WHITE = 0xFFFFFF;
@@ -35,16 +35,19 @@ public final class SlashMark implements WorldEffect {
     /** Seen from its end, a gash is not shorter than this share of itself. */
     private static final float SHORTEST = 0.35f;
     private static final float PIERCED = 0.55f;
+    private static final float SHOCK = 0.24f;
 
     private final Vec3 at;
     private final boolean strong;
     /** In the world, or nothing if the blade pierced. */
     @Nullable
     private final Vector3f cut;
+    private final boolean fist;
     private final int seed;
     private int age;
 
-    private SlashMark(Entity target, @Nullable Vector3f cut, boolean strong) {
+    private SlashMark(Entity target, @Nullable Vector3f cut, boolean fist, boolean strong) {
+        this.fist = fist;
         at = target.position().add(0, target.getBbHeight() * 0.62, 0);
         this.strong = strong;
         this.cut = cut;
@@ -59,7 +62,7 @@ public final class SlashMark implements WorldEffect {
         }
         Vector2f way = animation.cutWay();
         float yaw = striker.getYHeadRot() * Mth.DEG_TO_RAD;
-        WorldEffects.add(new SlashMark(target, way == null ? null : new Vector3f(-Mth.cos(yaw) * way.x, way.y, -Mth.sin(yaw) * way.x), strong));
+        WorldEffects.add(new SlashMark(target, way == null ? null : new Vector3f(-Mth.cos(yaw) * way.x, way.y, -Mth.sin(yaw) * way.x), animation.fists().length > 0, strong));
     }
 
     @Override
@@ -88,7 +91,10 @@ public final class SlashMark implements WorldEffect {
         float strength = 1 - time * time;
         LightBrush light = new LightBrush(new Matrix4f());
         RandomSource random = RandomSource.create(seed);
-        if (cut == null) {
+        if (fist) {
+            light.facing(LightBrush.Light.SHOCK, middle, SHOCK * size * (0.35f + 0.65f * open), 0, WHITE, 0.5f * strength, 5);
+            light.facing(LightBrush.Light.STAR, middle, 0.5f * PIERCED * size * (1 - time), 0, WHITE, strength, 5);
+        } else if (cut == null) {
             light.facing(LightBrush.Light.STAR, middle, PIERCED * size * (0.6f + 0.4f * open), 0, WHITE, strength, 5);
             for (int i = 0; i < SPLINTERS; i++) {
                 splinter(light, middle, around(right, up, Mth.TWO_PI * (i + random.nextFloat()) / SPLINTERS), size, open, time, random, i);

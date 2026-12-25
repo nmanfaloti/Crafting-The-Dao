@@ -45,8 +45,8 @@ public final class FirstPersonFight {
     private static final float HIGHEST = 0.02f;
     private static final float FREE = -0.32f;
     private static final float PIXELS = 16;
-    private static final int RIGHT = -1;
-    private static final int LEFT = 1;
+    static final int RIGHT = -1;
+    static final int LEFT = 1;
     /** Where the left palm pushes against the blade on guard, from the right fist, and how far behind the blade it is. Blocks. */
     private static final float SUPPORT = 0.46f;
     private static final float PALM = 0.07f;
@@ -109,6 +109,17 @@ public final class FirstPersonFight {
         float partialTick = event.getPartialTick();
         float amount = CombatAnimator.amount(player, partialTick);
         BodyPose pose = amount > 0 ? CombatAnimator.sampled(player, partialTick) : null;
+        if (WeaponHold.isWorn(held) && player.getMainArm() == HumanoidArm.RIGHT) {
+            event.setCanceled(true);
+            PoseStack stack = event.getPoseStack();
+            stack.pushPose();
+            WeaponClient.raise(stack, player, partialTick);
+            work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
+            FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
+                    pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
+            stack.popPose();
+            return;
+        }
         // the axes keep their usual place out of a fight
         boolean gripped = held.is(SwordOnBack.SWORDS) && player.getMainArm() == HumanoidArm.RIGHT;
         if (pose == null) {

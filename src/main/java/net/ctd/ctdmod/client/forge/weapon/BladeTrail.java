@@ -23,7 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** The light a blade leaves where it cuts, along the very path of the hand, and its sound. */
-public final class BladeTrail implements WorldEffect {
+public class BladeTrail implements WorldEffect {
     private static final int STEPS = 18;
     /** Seconds the light takes to die. */
     private static final float FADE = 0.28f;
@@ -121,21 +121,42 @@ public final class BladeTrail implements WorldEffect {
         float walk = player.walkAnimation.speed(partialTick);
         float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;
         Matrix4f body = own ? beforeEyes() : body(player, fx.camera(), partialTick);
-        Vector3f[] inner = new Vector3f[STEPS + 1];
-        Vector3f[] outer = new Vector3f[STEPS + 1];
-        for (int i = 0; i <= STEPS; i++) {
-            float along = (float) i / STEPS;
-            movement.sample(Mth.lerp(along, tail, head), pose);
-            Matrix4f blade = new Matrix4f(body).mul((own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching())).held(slim));
-            outer[i] = blade.transformPosition(new Vector3f(0, edge.to(), 0));
-            inner[i] = blade.transformPosition(new Vector3f(0, edge.from(), 0)).lerp(outer[i], 0.45f * (1 - along));
-        }
+        Sampler sampler = place -> {
+            Vector3f[] points = new Vector3f[STEPS + 1];
+            for (int i = 0; i <= STEPS; i++) {
+                movement.sample(Mth.lerp((float) i / STEPS, tail, head), pose);
+                points[i] = place.at(body, own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching()));
+            }
+            return points;
+        };
         LightBrush light = new LightBrush(own ? new Matrix4f().rotate(minecraft.gameRenderer.getMainCamera().rotation()) : new Matrix4f());
+        draw(light, sampler, slim, rgb, shown);
+        light.paint();
+    }
+
+    protected CombatAnimation movement() {
+        return movement;
+    }
+
+    /** Where a point of the body, or of what it holds, was at each instant of the trail. */
+    protected interface Sampler {
+        interface Place {
+            Vector3f at(Matrix4f body, BodyPose pose);
+        }
+
+        Vector3f[] points(Place place);
+    }
+
+    void draw(LightBrush light, Sampler sampler, boolean slim, int rgb, float shown) {
+        Vector3f[] outer = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(0, edge.to(), 0)));
+        Vector3f[] inner = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(0, edge.from(), 0)));
+        for (int i = 0; i <= STEPS; i++) {
+            inner[i].lerp(outer[i], 0.45f * (1 - (float) i / STEPS));
+        }
         light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown, 0);
         // the same, turned to the viewer: seen by its edge, the trail would be but a line
         float lit = (0.22f + 0.05f * rank) * shown * shown;
         light.ribbon(LightBrush.Light.SLASH, outer, k -> (0.05f + 0.015f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, 3);
-        light.paint();
     }
 
     @Override

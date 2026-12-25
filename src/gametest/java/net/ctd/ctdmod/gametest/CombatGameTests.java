@@ -702,4 +702,36 @@ public class CombatGameTests {
         check(h, near.getHealth() < once, "and the dive");
         h.succeed();
     }
+
+    /** Every gauntlet fights with the fists, and the quake strikes four times whoever stays near. */
+    @GameTest(template = "empty")
+    public static void theQuakeStrikesFourTimes(GameTestHelper h) {
+        for (String rank : List.of("mortal", "earthly", "heavenly", "divine", "immortal", "primordial")) {
+            ItemStack gloves = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:" + rank + "_gauntlets")));
+            check(h, CombatStyles.of(gloves).equals(java.util.Optional.of("gauntlets")), rank + " gauntlets");
+        }
+        ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:mortal_gauntlets"))));
+        StyleKnowledge.set(p, PlayerStyles.NONE.with("gauntlets/extremes"));
+        Husk near = mob(h, EntityType.HUSK, p, 0, 1.6);
+        near.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+        near.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        near.setHealth(500);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        check(h, f.style().equals("gauntlets/extremes"), "the eight extremes");
+        TechniqueProfile technique = f.rules().technique().orElseThrow();
+        check(h, f.press(CombatInput.TECHNIQUE), "the technique");
+        int hits = 0;
+        float health = near.getHealth();
+        for (int i = 0; i <= technique.then().getLast().to(); i++) {
+            ticks(f, 1);
+            if (near.getHealth() < health) {
+                hits++;
+                health = near.getHealth();
+            }
+        }
+        check(h, hits == 4, "four blows, was " + hits);
+        h.succeed();
+    }
 }

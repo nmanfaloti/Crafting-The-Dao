@@ -41,6 +41,29 @@ Vif et aérien, on entre et on sort. Épée à une main au-dessus de la tête, l
 | Lourd | Saut, coupe de haut en bas, réception sur un genou | en avant |
 | Technique : Traversée | Traverse la cible en coupant et finit derrière elle ; l'entaille apparaît juste après | 4 blocs |
 
+### Lance, sans style
+Tenue à deux mains, pointe vers l'ennemi : estoc bas, estoc haut, coup de hampe large, coup de haut en bas. Garde avec la hampe en travers.
+
+### Dragon errant (lance)
+Six coups enchaînés, la lance va de loin à près sans s'arrêter. Coup lourd : recule en armant, puis se fend. Technique : ruée qui s'arrête sur la première cible, suivie d'un plongeon de la pointe.
+
+### Gantelets, sans style
+Un gant à chaque main. Direct gauche au visage, droit au ventre, remontant gauche, grand pas et coude droit. Lourd : les deux poings depuis la hanche. Garde : les deux avant-bras debout devant le visage.
+
+### Huit Extrêmes (gantelets)
+Très bas et très près ; la force vient du pied qui frappe le sol.
+
+| Coup | Geste | Déplacement |
+|---|---|---|
+| 1. Le ciel tombe | Le bras monte et s'abat avec le pied | en avant |
+| 2. Coude | Bond au ras du sol, coude gauche | loin en avant |
+| 3. Épaule | Collé à l'ennemi, sans élan | en avant |
+| 4. Les bras s'ouvrent | Un poing devant, l'autre derrière | presque sur place |
+| Lourd | Une jambe levée, le pied fend la terre et le poing suit | en avant |
+| Technique : Séisme | Suspendu sur une jambe, le pied s'abat, puis coude, épaule et bras ouverts | 2,5 blocs |
+
+Les poings ne laissent que deux traits fins, et un choc blanc sur l'ennemi au lieu d'une entaille.
+
 ## Découpage
 
 | Élément | Rôle |
@@ -50,6 +73,10 @@ Vif et aérien, on entre et on sort. Épée à une main au-dessus de la tête, l
 | `combat/style/CombatStyles` | Style de base d'un objet, styles d'une arme |
 | `combat/style/PlayerStyles` | Styles appris et choisis d'un joueur |
 | `combat/action/TechniqueAction` | La technique d'un style |
+
+Champs d'une technique : `through` (traverse ou s'arrête sur la première cible) et `then` (coups qui suivent d'eux-mêmes). `draw` : déplacement pendant l'élan d'un coup. Dans un mouvement, `fists` dit quelles mains frappent (`r`, `l`, `rl`).
+
+Manuels : 8 % de chance dans les coffres de donjon, temple de la jungle, pyramide du désert, cité antique, bibliothèque de forteresse et récompense rare des salles d'épreuves.
 
 ## Extensibilité
 Un autre style : un JSON, ses mouvements, sa traduction. Pas de code.

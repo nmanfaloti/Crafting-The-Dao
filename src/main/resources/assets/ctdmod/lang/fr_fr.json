@@ -963,6 +963,8 @@
   "ctdmod.configuration.deflectedColor.tooltip": "Au format #RRGGBB. La forme ne change pas : une étoile",
   "ctdmod.configuration.deflectFlash": "Éclat des parades réussies",
   "ctdmod.configuration.deflectFlash.tooltip": "Si désactivé, une parade réussie ne fait que des étincelles et un son",
+  "combat_style.ctdmod.gauntlets": "Sans style",
+  "combat_style.ctdmod.gauntlets.extremes": "Huit Extrêmes",
   "combat_style.ctdmod.spear": "Sans style",
   "combat_style.ctdmod.spear.dragon": "Dragon errant",
   "combat_style.ctdmod.sword": "Sans style",

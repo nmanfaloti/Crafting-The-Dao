@@ -139,7 +139,7 @@ public final class BodyPose {
         return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).getTranslation(new Vector3f());
     }
 
-    Vector3f fistAt(int side, boolean slim) {
+    public Vector3f fistAt(int side, boolean slim) {
         return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).rotate(turn(side < 0 ? Bone.FORE_R : Bone.FORE_L)).translate(0, FOREARM, 0)
                 .getTranslation(new Vector3f());
     }
@@ -239,9 +239,13 @@ public final class BodyPose {
         return new Matrix4f().scale(1 / 16f).translate(shoulder).rotate(chest).rotate(arm).translate(side * (slim ? 0.5f : 1), ELBOW, 0);
     }
 
-    /** Where the game draws what the left hand holds. */
-    Matrix4f leftHand(boolean slim) {
-        return elbow(1, turn(Bone.ARM_L), slim).rotate(turn(Bone.FORE_L)).translate(0, -ELBOW, 0).scale(16)
-                .rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(0, 0.125f, -0.625f);
+    /** Where the game draws what a hand holds, or wears. @param side -1 for the right one, 1 for the left one */
+    Matrix4f hand(int side, boolean slim) {
+        return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).rotate(turn(side < 0 ? Bone.FORE_R : Bone.FORE_L)).translate(0, FOREARM, 0).scale(16).mul(wornAtFist());
+    }
+
+    /** The same from the middle of a fist at the end of an arm along y. */
+    static Matrix4f wornAtFist() {
+        return new Matrix4f().rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(0, 0.125f, -0.0625f);
     }
 }

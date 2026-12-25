@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.BladeTrail;
+import net.ctd.ctdmod.client.forge.weapon.FistTrail;
 import net.ctd.ctdmod.client.forge.weapon.SignalGlint;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -183,7 +184,7 @@ public final class CombatAnimator {
         }
         CombatAnimation started = current();
         if (started != null && started.cutTo() > 0) {
-            trail = new BladeTrail(body, started);
+            trail = started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started);
             WorldEffects.add(trail);
         }
     }
@@ -351,9 +352,15 @@ public final class CombatAnimator {
     }
 
     private static Grip grip(Player player, String pose, Grip usual) {
-        CombatAnimator animator = ALL.get(player.getId());
-        CombatAnimation told = animator == null || animator.body != player ? null : CombatAnimations.get(animator.style + "/" + pose);
+        CombatAnimation told = movement(player, pose);
         return told == null || told.grip() == null ? usual : told.grip();
+    }
+
+    /** A movement as someone makes it in their style, or nothing if they do not fight. */
+    @Nullable
+    static CombatAnimation movement(Player player, String name) {
+        CombatAnimator animator = ALL.get(player.getId());
+        return animator == null || animator.body != player ? null : CombatAnimations.get(animator.style + "/" + name);
     }
 
     /** The movement of someone at this instant, before any walk or look. */
