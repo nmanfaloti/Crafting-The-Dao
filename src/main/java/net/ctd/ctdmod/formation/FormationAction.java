@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 public enum FormationAction {
     TOGGLE(true, FormationRunner::toggle),
     TAKE_CRYSTALS(true, FormationRunner::takeCrystals),
+    TAKE_PLAN(true, FormationRunner::takePlan),
     /** Ends a breach, see {@link FormationRunner#breach}. */
     REPAIR(true, FormationRunner::repair),
     /** What its effect offers, see {@link CenterAction}. */

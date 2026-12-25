@@ -108,12 +108,11 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
         if (!runner.checkOwner(player) || energy.takeBack(player)) {
             return true;
         }
-        ItemStack plan = inventory.takeAll(FormationCoreInventory.PLAN);
-        if (!plan.isEmpty()) {
-            runner.deactivate();
+        if (!hasPlan()) {
+            return false;
         }
-        ItemHandlerHelper.giveItemToPlayer(player, plan);
-        return !plan.isEmpty();
+        takePlan(player);
+        return true;
     }
 
     // PLAN AND ENERGY
@@ -128,6 +127,23 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     public Component noPlanMessage() {
         return Component.translatable(inventory.plan().isEmpty()
                 ? "message.ctdmod.formation.no_plan" : "message.ctdmod.formation.unknown_plan");
+    }
+
+    @Override
+    public boolean keepsPlan() {
+        return true;
+    }
+
+    @Override
+    public boolean hasPlan() {
+        return !inventory.plan().isEmpty();
+    }
+
+    @Override
+    public void takePlan(ServerPlayer player) {
+        ItemStack plan = inventory.takeAll(FormationCoreInventory.PLAN);
+        runner.deactivate();
+        ItemHandlerHelper.giveItemToPlayer(player, plan);
     }
 
     @Override

@@ -26,6 +26,7 @@ Clic droit, main vide, sur le cœur ou la rune centrale. Il **remplace** l'allum
 |---|---|---|
 | Allumer / Éteindre | Propriétaire | Comme le clic d'aujourd'hui |
 | Reprendre les cristaux | Propriétaire | Comme le clic accroupi, le plan reste dans le cœur |
+| Reprendre le plan | Propriétaire | Éteint la formation ; les cristaux restent dans le cœur. Absent d'une rune centrale, grisé pendant une percée |
 | Voir l'emplacement | Propriétaire | Ferme l'écran et montre l'aperçu, s'il manque des coins |
 | Masquer / Afficher | Propriétaire, équipe, invités | Comme la touche J |
 | Rappeler une épée | Propriétaire | Extermination seulement, avec son coût en Qi |

@@ -283,6 +283,22 @@ public final class FormationRunner implements ActiveFormation {
         host.takeCrystals(player);
     }
 
+    /** Whether its plan is an item that is put inside. Also works on the client. */
+    public boolean keepsPlan() {
+        return host.keepsPlan();
+    }
+
+    /** Whether there is a plan to take back now: a breach has to end first. Also works on the client. */
+    public boolean canTakePlan() {
+        return host.hasPlan() && !isBreached();
+    }
+
+    void takePlan(ServerPlayer player) {
+        if (canTakePlan()) {
+            host.takePlan(player);
+        }
+    }
+
     /** Whether the formation runs and its effect has all it needs. Also works on the client. */
     public boolean isReady() {
         FormationEffect running = isActive() ? effect() : null;

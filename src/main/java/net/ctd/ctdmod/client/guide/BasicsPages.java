@@ -61,7 +61,7 @@ final class BasicsPages {
         return page("first_formation",
                 section("first_formation.brush", 5),
                 section("first_formation.qi", 2, QiRuneCost.MIN_LEVEL.displayName(), QiRuneCost.QI_PER_RUNE),
-                section("first_formation.flags", 4, FormationSupport.FLAGS.minLevel().displayName()));
+                section("first_formation.flags", 5, FormationSupport.FLAGS.minLevel().displayName()));
     }
 
     private static GuidePage energy() {

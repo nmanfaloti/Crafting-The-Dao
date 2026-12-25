@@ -148,10 +148,14 @@ public class FormationScreen extends CTDScreen implements MenuAccess<FormationMe
 
     private UiElement buildButtons(int width) {
         int buttonWidth = (width - LINE_GAP) / 2;
-        UiButton toggle = button(buttonWidth, () -> text(isActive() ? "turn_off" : "turn_on"), FormationAction.TOGGLE);
+        boolean keepsPlan = is(FormationRunner::keepsPlan);
+        int topWidth = keepsPlan ? (width - LINE_GAP * 2) / 3 : buttonWidth;
+        UiButton toggle = button(topWidth, () -> text(isActive() ? "turn_off" : "turn_on"), FormationAction.TOGGLE);
         toggle.enabledWhen(() -> !isBreached());
-        UiButton crystals = button(buttonWidth, () -> text("crystals"), FormationAction.TAKE_CRYSTALS);
+        UiButton crystals = button(topWidth, () -> text("crystals"), FormationAction.TAKE_CRYSTALS);
         crystals.enabledWhen(() -> is(FormationRunner::hasCrystals)).tooltip(text("crystals.tip"));
+        UiButton plan = button(topWidth, () -> text("plan"), FormationAction.TAKE_PLAN);
+        plan.enabledWhen(() -> is(FormationRunner::canTakePlan)).tooltip(text("plan.tip"));
         UiButton mask = button(buttonWidth, () -> text(isMasked() ? "show" : "mask"), FormationAction.MASK);
         mask.tooltip(text("mask.tip"));
         UiButton alerts = button(buttonWidth, () -> text(menu.status().alerts() ? "alerts.on" : "alerts.off"),
@@ -172,7 +176,11 @@ public class FormationScreen extends CTDScreen implements MenuAccess<FormationMe
         UiButton repair = button(width, () -> text("repair"), FormationAction.REPAIR);
         repair.tooltip(text("repair.tip", Math.round(BreachRules.of(minecraft.level).repairQi() * 100)));
         repair.visibleWhen(this::canRepair);
-        return UiContainer.column(LINE_GAP, UiContainer.row(LINE_GAP, toggle, crystals),
+        UiContainer top = UiContainer.row(LINE_GAP, toggle, crystals);
+        if (keepsPlan) {
+            top.add(plan);
+        }
+        return UiContainer.column(LINE_GAP, top,
                 UiContainer.row(LINE_GAP, mask, alerts), preview, setting, effect, repair);
     }
 
