@@ -19,6 +19,7 @@ import net.ctd.ctdmod.client.vfx.Relief;
 import net.ctd.ctdmod.client.vfx.Spirit.Matter;
 import net.ctd.ctdmod.client.vfx.Spirit.Shape;
 import net.ctd.ctdmod.client.vfx.Spirit;
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,9 +56,7 @@ public final class TreePainter implements FieldPainter<LifeTree> {
         for (int i = 0; i < ROOTS; i++) {
             root(relief, i, radius, Ease.ramp(age, 2, attack.grow() * 1.2f), scale, left, scene);
         }
-        if (grown >= 0.9f) {
-            coils(radius, left, scene);
-        }
+        coils(radius, left, scene);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-scene.field().getYRot()));
         pose.scale(scale * (0.7f + 0.3f * grown), scale, scale * (0.7f + 0.3f * grown));
@@ -102,9 +101,8 @@ public final class TreePainter implements FieldPainter<LifeTree> {
     /** Vines climb round those the roots hold. */
     private static void coils(float radius, float left, Scene scene) {
         FlameField field = scene.field();
-        Entity owner = field.getOwner();
         for (LivingEntity held : field.level().getEntitiesOfClass(LivingEntity.class, field.getBoundingBox().inflate(radius, radius / 2, radius),
-                other -> other.isAlive() && other != owner && (owner == null || !owner.isAlliedTo(other)) && other.distanceToSqr(field) < radius * radius)) {
+                other -> other.isAlive() && (CTDMobEffects.ROOTED.get().holds(other) || other.getType().is(CTDMobEffects.IGNORES_SPEED) && other.distanceToSqr(field) < radius * radius))) {
             Vector3f at = held.getPosition(scene.partialTick()).subtract(field.position()).toVector3f();
             float wide = held.getBbWidth() * 0.68f + 0.12f;
             for (int vine = 0; vine < 2; vine++) {

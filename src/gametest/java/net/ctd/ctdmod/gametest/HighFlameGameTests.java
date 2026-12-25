@@ -4,6 +4,7 @@ import static net.ctd.ctdmod.gametest.FlameGameTests.*;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+
 import net.ctd.ctdmod.alchemy.*;
 import net.ctd.ctdmod.alchemy.flame.*;
 import net.ctd.ctdmod.data.*;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.*;
@@ -36,7 +38,10 @@ public class HighFlameGameTests {
         return k;
     }
 
-    /** Puts the player there, looking along z, and takes away the barriers the game puts round a test: they stop the flames. */
+    /**
+     * Puts the player there, looking along z, and takes away the barriers the game puts round a test, that stop the flames,
+     * and the monsters left by the tests around, that would draw them.
+     */
     static ServerPlayer stand(GameTestHelper h, ServerPlayer p, double z) {
         Vec3 v = h.absoluteVec(new Vec3(4.5, 2, z));
         p.moveTo(v.x, v.y, v.z, 0, 0);
@@ -45,6 +50,7 @@ public class HighFlameGameTests {
                 h.getLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
             }
         });
+        h.getLevel().getEntitiesOfClass(Monster.class, new AABB(p.blockPosition()).inflate(40)).forEach(Monster::discard);
         return p;
     }
 
@@ -73,6 +79,47 @@ public class HighFlameGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "flameFrostStun")
+    public static void iceStunsUntilItBursts(GameTestHelper h) {
+        ServerPlayer p = stand(h, player(h, REALM_8, COLD), 2.5);
+        Husk foe = tough(h, 6, 4);
+        foe.setNoAi(false);
+        cast(h, p, 32);
+        h.runAfterDelay(62, () -> {
+            check(h, Grip.isStunned(foe), "stunned");
+            Husk other = husk(h, 1, 2, 1);
+            check(h, !other.hurt(h.getLevel().damageSources().mobAttack(foe), 4) && other.hurt(h.getLevel().damageSources().mobAttack(p), 4),
+                    "strikes nobody");
+        });
+        h.runAfterDelay(80, () -> check(h, !Grip.isHeld(foe), "free once the crystals burst"));
+        h.runAfterDelay(125, h::succeed);
+    }
+
+    /** All in one tick. */
+    @GameTest(template = "empty")
+    public static void stunnedPlayersCannotActNorBeStunnedAgain(GameTestHelper h) {
+        ServerPlayer p = player(h, 9, YELLOW);                                  // from Mahayana on, no harmful effect works
+        FlameHit stunning = new FlameHit(0.1f, 0, 0, 0, 10, List.of());
+        FlameField field = new FlameField(net.ctd.ctdmod.core.definition.CTDEntities.FLAME_FIELD.get(), h.getLevel());
+        Husk foe = tough(h, 6, 4);
+        check(h, stunning.strike(field, foe, p.position()) && Grip.isStunned(foe), "stunned");
+        foe.removeEffect(net.ctd.ctdmod.core.definition.CTDMobEffects.STUNNED);
+        foe.invulnerableTime = 0;
+        check(h, stunning.strike(field, foe, p.position()) && !Grip.isStunned(foe), "not twice in a row");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
+        p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        check(h, p.isUsingItem(), "raises a shield");
+        p.addEffect(new MobEffectInstance(net.ctd.ctdmod.core.definition.CTDMobEffects.STUNNED, 10));
+        check(h, Grip.isStunned(p) && !p.isUsingItem(), "lowers it");
+        p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        check(h, !p.isUsingItem(), "uses nothing");
+        float qi = p.getData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION).qi();
+        FlameCaster.onKey(p, true);
+        FlameCaster.onKey(p, false);
+        check(h, qi == p.getData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION).qi(), "casts nothing");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 260, batch = "flameDragons")
     public static void dragonsStrikeOneByOne(GameTestHelper h) {
         attack(h, DRAGONS, REALM_8, 2.5, 165, (p, lost) -> check(h, lost[0] >= 60 && lost[1] >= 60, "dragons " + lost[0] + " " + lost[1]));
@@ -83,12 +130,46 @@ public class HighFlameGameTests {
         attack(h, STARS, REALM_8, 2.5, 140, (p, lost) -> check(h, lost[0] > 0 && lost[1] > 0 && lost[0] + lost[1] >= 28, "stars " + lost[0] + " " + lost[1]));
     }
 
+    /** Three, as one star in three falls at random: the others must still take turns on all of them. */
+    @GameTest(template = "empty", timeoutTicks = 260, batch = "flameStarsThree")
+    public static void starsSpareNoneOfThree(GameTestHelper h) {
+        ServerPlayer p = stand(h, player(h, REALM_8, STARS), 2.5);
+        List<Husk> foes = List.of(tough(h, 4.5, 1), tough(h, 1, 7.5), tough(h, 8, 7.5));
+        cast(h, p, 32);
+        h.runAfterDelay(34 + 140, () -> {
+            check(h, foes.stream().allMatch(foe -> foe.getHealth() < 500), "all struck " + foes.stream().map(Husk::getHealth).toList());
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 360, batch = "flameTree")
     public static void treeBurnsAndHeals(GameTestHelper h) {
         attack(h, LIFE, REALM_11, 7.5, 230, (p, lost) -> {
             check(h, lost[0] >= 56 && lost[0] == lost[1], "roots " + lost[0] + " " + lost[1]);
             check(h, p.getHealth() > 15, "healed " + p.getHealth());
         });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 360, batch = "flameRoots")
+    public static void rootsHoldButBlowsStillThrow(GameTestHelper h) {
+        ServerPlayer p = stand(h, player(h, REALM_11, LIFE), 7.5);
+        Husk foe = tough(h, 6, 4);
+        foe.setNoAi(false);                                                     // without it, it would never move at all
+        cast(h, p, 32);
+        Vec3[] at = new Vec3[1];
+        h.runAfterDelay(80, () -> {
+            check(h, Grip.isHeld(foe), "held");
+            near(h, foe.getAttributeValue(Attributes.MOVEMENT_SPEED), 0, "speed");
+            near(h, foe.getAttributeValue(Attributes.JUMP_STRENGTH), 0, "jump");
+            at[0] = foe.position();
+        });
+        h.runAfterDelay(125, () -> {                                            // the roots have struck twice meanwhile
+            check(h, foe.position().distanceTo(at[0]) < 0.05, "did not move " + foe.position().distanceTo(at[0]));
+            foe.knockback(1, 1, 0);
+        });
+        h.runAfterDelay(140, () -> check(h, foe.position().distanceTo(at[0]) > 0.5, "thrown " + foe.position().distanceTo(at[0])));
+        // no exact moment: the tree does not age while the chunks around are still loading
+        h.runAfterDelay(275, () -> h.succeedWhen(() -> check(h, !Grip.isHeld(foe), "free")));
     }
 
     @GameTest(template = "empty", timeoutTicks = 260, batch = "flameJudgement")
@@ -163,6 +244,15 @@ public class HighFlameGameTests {
             check(h, radius > before, "a higher rank strikes wider: " + id);
             before = radius;
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void flamesAreShownByRank(GameTestHelper h) {
+        PlayerFlames mixed = PlayerFlames.BEGINNER.with(PURE).with(COLD).with(VOID).with(YELLOW).with(DRAGONS).with(SEA);
+        var registry = h.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.core.definition.CTDRegistries.ALCHEMY_FLAME);
+        List<ResourceLocation> shown = PlayerFlame.byRank(mixed, registry).stream().map(flame -> flame.key().location()).toList();
+        check(h, shown.equals(List.of(PlayerFlame.QI.location(), YELLOW, SEA, COLD, DRAGONS, PURE, VOID)), "order " + shown);
         h.succeed();
     }
 

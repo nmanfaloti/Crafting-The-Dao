@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The flame in a {@link FlameHearthBlock}, and whose it is. It costs nothing while it waits, and burns the Qi of its
- * owner while the cauldron above refines (not during the Fusion, when the fire rests). Without its owner nearby it sleeps:
+ * owner while the cauldron above refines or is repaired (not during the Fusion, when the fire rests). Without its owner nearby it sleeps:
  * it stays there to be seen, but refines nothing. It dies only when a refining takes the last Qi of its owner.
  */
 public class FlameHearthEntity extends BlockEntity implements InsightProvider {
@@ -133,8 +133,7 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
             update(true);
         }
         if (level.getBlockEntity(worldPosition.above()) instanceof AlchemyCauldronEntity cauldron
-                && cauldron.isRefining() && !cauldron.isFusing() && cauldron.getCurrentRecipe() != null
-                && !PlayerFlame.burn(player, flame().get().value(), cauldron.getCurrentRecipe().value().rank(), INTERVAL)) {
+                && cauldron.fireRank() > 0 && !PlayerFlame.burn(player, flame().get().value(), cauldron.fireRank(), INTERVAL)) {
             extinguish();
             tell(player, Component.translatable("message.ctdmod.flame.no_qi"));
         }

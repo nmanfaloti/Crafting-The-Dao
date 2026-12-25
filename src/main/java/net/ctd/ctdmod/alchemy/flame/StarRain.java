@@ -53,6 +53,11 @@ public record StarRain(float meditationCost, float radius, int gather, int durat
         return Mth.clamp(Math.min(age / gather, (duration - age) / CLOSE), 0, 1);
     }
 
+    /** Where this enemy will be when the star lands, if they are a player who keeps running the same way. */
+    private static Vec3 ahead(LivingEntity foe) {
+        return foe instanceof ServerPlayer ? foe.position().add(foe.getKnownMovement().multiply(FALL, 0, FALL)) : foe.position();
+    }
+
     @Override
     public void burn(FlameField field, ServerLevel level, ServerPlayer owner) {
         int age = field.tickCount;
@@ -64,7 +69,8 @@ public record StarRain(float meditationCost, float radius, int gather, int durat
         if (sent >= 0 && sent % interval == 0 && age < duration - FALL - CLOSE) {
             List<LivingEntity> foes = FlameTargets.around(field, owner, field.position(), reach);
             int star = sent / interval;
-            Vec3 target = foes.isEmpty() || star % STRAY == 0 ? field.somewhere(reach) : foes.get(star % foes.size()).position();
+            int aimed = star - star / STRAY - 1;                                // counts these alone, or some enemies would never get their turn
+            Vec3 target = foes.isEmpty() || star % STRAY == 0 ? field.somewhere(reach) : ahead(foes.get(aimed % foes.size()));
             field.send(level, FlameField.ground(level, target, field), FALL);
         }
         for (Vec3 place : field.landed()) {

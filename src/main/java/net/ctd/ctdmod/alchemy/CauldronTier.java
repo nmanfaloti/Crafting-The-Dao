@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.ctd.ctdmod.alchemy.repair.RepairProfile;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.multiblock.MultiblockShapes;
@@ -30,12 +31,13 @@ import net.minecraft.world.phys.Vec3;
  * @param greenZoneBonus how much wider the green zone of the refining mini-game is (0.1 = +10 %)
  * @param durability     explosions it can take with {@code ctdmod:wear}; 0 when it does not wear
  * @param onExplosion    what it suffers when a refining explodes
+ * @param repair         how it is repaired, if it can be
  * @param structure      the multiblock it must be built into, if any
  * @param formedModel    the models drawn over the formed structure, if any (client)
  * @param collision      what the formed cauldron collides with
  */
 public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int durability,
-        ExplosionReaction onExplosion, Optional<ResourceKey<MultiblockPattern>> structure,
+        ExplosionReaction onExplosion, Optional<RepairProfile> repair, Optional<ResourceKey<MultiblockPattern>> structure,
         Optional<FormedModel> formedModel, Collision collision) {
 
     /**
@@ -95,6 +97,7 @@ public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int du
             Codec.floatRange(0f, 1f).optionalFieldOf("green_zone_bonus", 0f).forGetter(CauldronTier::greenZoneBonus),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("durability", 0).forGetter(CauldronTier::durability),
             ExplosionReaction.CODEC.fieldOf("on_explosion").forGetter(CauldronTier::onExplosion),
+            RepairProfile.CODEC.optionalFieldOf("repair").forGetter(CauldronTier::repair),
             ResourceKey.codec(CTDRegistries.MULTIBLOCK_PATTERN).optionalFieldOf("structure").forGetter(CauldronTier::structure),
             FormedModel.CODEC.optionalFieldOf("formed_model").forGetter(CauldronTier::formedModel),
             Collision.CODEC.optionalFieldOf("collision", Collision.NONE).forGetter(CauldronTier::collision)
@@ -102,7 +105,7 @@ public record CauldronTier(Block core, int maxRank, float greenZoneBonus, int du
 
     /** Used for a cauldron block that no tier names: a plain rank-1 cauldron that shatters. */
     public static CauldronTier fallback(Block core) {
-        return new CauldronTier(core, 1, 0f, 0, ExplosionReactions.SHATTER.get(), Optional.empty(), Optional.empty(),
+        return new CauldronTier(core, 1, 0f, 0, ExplosionReactions.SHATTER.get(), Optional.empty(), Optional.empty(), Optional.empty(),
                 Collision.NONE);
     }
 

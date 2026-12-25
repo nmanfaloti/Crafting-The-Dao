@@ -100,7 +100,7 @@ public record FallingLotus(float meditationCost, float radius, int descend, int 
             field.sound(SoundEvents.TRIDENT_THUNDER.value(), 1.5f, 0.7f);
         }
         if (age >= descend && age < descend + ray && (age - descend) % interval == 0) {
-            FlameTargets.aroundTall(field, owner, centre, reach, reach * HIGH).forEach(foe -> field.strike(foe, hit, centre));
+            FlameTargets.aroundTall(field, owner, centre, reach, reach * HIGH).forEach(foe -> field.strikeInPlace(foe, hit, centre));
         } else if (age == burstAt()) {
             FlameTargets.aroundTall(field, owner, centre, reach, reach * HIGH).forEach(foe -> field.strike(foe, burst, centre));
             FlameScars.crater(level, centre, reach * 0.22f);

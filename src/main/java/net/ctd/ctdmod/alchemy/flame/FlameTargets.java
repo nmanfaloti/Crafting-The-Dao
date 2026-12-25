@@ -26,17 +26,25 @@ public final class FlameTargets {
     private FlameTargets() {
     }
 
-    /** Monsters, and whoever is fighting the owner. */
+    /**
+     * Monsters, the other players, and whoever is fighting the owner. Between players the game decides, as for any blow:
+     * those of a same team are spared if it forbids friendly fire ({@code /team modify <team> friendlyFire false}).
+     */
     public static boolean isFoe(Player owner, LivingEntity target) {
-        if (target == owner || !target.isAlive() || target.isSpectator() || owner.isAlliedTo(target)
-                || target instanceof Player other && !owner.canHarmPlayer(other)) {
-            return false;
-        }
-        return target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == owner || owner.getLastHurtByMob() == target
+        return canHarm(owner, target) && isHostile(owner, target);
+    }
+
+    private static boolean canHarm(Player owner, LivingEntity target) {
+        return target != owner && target.isAlive() && !target.isSpectator()
+                && (target instanceof Player other ? owner.canHarmPlayer(other) : !owner.isAlliedTo(target));
+    }
+
+    private static boolean isHostile(Player owner, LivingEntity target) {
+        return target instanceof Player || target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == owner || owner.getLastHurtByMob() == target
                 || owner.getLastHurtMob() == target && owner.tickCount - owner.getLastHurtMobTimestamp() < GRUDGE;
     }
 
-    /** The enemies within this distance that no wall hides, the nearest first. */
+    /** The enemies within this distance that no wall hides, the nearest first. Whoever this attack has struck stays one until it ends. */
     public static List<LivingEntity> around(FlameEntity source, Player owner, Vec3 centre, double radius) {
         return aroundTall(source, owner, centre, radius, EYES);
     }
@@ -45,7 +53,7 @@ public final class FlameTargets {
     public static List<LivingEntity> aroundTall(FlameEntity source, Player owner, Vec3 centre, double radius, double top) {
         double height = Math.max(HEIGHT, radius * TALL);
         List<LivingEntity> foes = source.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, height * 2, radius * 2),
-                target -> isFoe(owner, target) && target.position().subtract(centre).horizontalDistance() <= radius
+                target -> canHarm(owner, target) && (isHostile(owner, target) || source.hasStruck(target)) && target.position().subtract(centre).horizontalDistance() <= radius
                         && (sees(source, centre.add(0, EYES, 0), target) || top > EYES && sees(source, centre.add(0, top, 0), target)));
         foes.sort(Comparator.comparingDouble(target -> target.distanceToSqr(centre)));
         return foes;

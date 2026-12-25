@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 import net.minecraft.world.level.storage.loot.*;
@@ -25,6 +26,8 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("ctdmod")
 @PrefixGameTestTemplate(false)
 public class AlchemistGameTests {
+    private static final int MORNING = 1000;
+
     static void check(GameTestHelper h, boolean ok, String what) { if (!ok) h.fail(what); }
 
     @GameTest(template = "empty")
@@ -87,6 +90,9 @@ public class AlchemistGameTests {
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void villagerBecomesAlchemist(GameTestHelper h) {
         ServerLevel level = h.getLevel();
+        level.setDayTime(MORNING);                                              // at night they go to bed instead
+        // the ground reaches the floor of the house, as in a village: else whoever walks out falls and cannot come back
+        BlockPos.betweenClosed(0, 0, 0, 8, 1, 8).forEach(ground -> h.setBlock(ground, Blocks.DIRT));
         BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
         level.getStructureManager().get(VillageHouses.house("plains")).orElseThrow().placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, 2);
         Villager v = EntityType.VILLAGER.create(level);

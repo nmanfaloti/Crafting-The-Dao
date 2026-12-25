@@ -3,6 +3,10 @@
   "max_rank": 2,
   "durability": 5,
   "on_explosion": "ctdmod:wear",
+  "repair": {
+    "material": { "item": "minecraft:copper_ingot" },
+    "color": 16761404
+  },
   "structure": "ctdmod:bronze_cauldron",
   "formed_model": {
     "body": "ctdmod:cauldron/bronze",
