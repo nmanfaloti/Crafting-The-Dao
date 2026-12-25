@@ -50,10 +50,10 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 
 - Le quatrième coup de l'épée balaie toute la largeur devant soi, de gauche à droite.
 - Style des coups : le corps s'arme loin, frappe en un éclair, puis tient un instant une pose basse et large. La lame laisse une nappe de la couleur de l'arme ; une entaille blanche marque la cible, une croix pour les grands coups.
-- La main gauche a toujours un rôle : sur le manche pour les trois premiers coups et le coup lourd, tendue à l'opposé de la lame quand le buste s'ouvre au 4e. En 1re personne les mains suivent la lame, même hors de l'écran. Pendant la coupe, le tranchant va toujours dans le sens du mouvement : une lame tranche, elle ne tape pas à plat. La lame prolonge le bras à la fin d'un coup.
+- La main gauche a toujours un rôle : sur le manche pour les trois premiers coups et le coup lourd, tendue à l'opposé de la lame quand le buste s'ouvre au 4e. En 1re personne les mains suivent la lame, même hors de l'écran ; un coup à plat porté très bas (4e) est montré un peu plus haut, pour rester visible. Pendant la coupe, le tranchant va toujours dans le sens du mouvement : une lame tranche, elle ne tape pas à plat. La lame prolonge le bras à la fin d'un coup.
 
 ### Tenir l'épée
-- **En main** : tranchant vers l'avant, pointe en haut et devant, en 1re comme en 3e personne. En combat, la pointe vise l'ennemi ; en garde, la lame barre l'écran en diagonale. Le bras se voit toujours en 1re personne.
+- **En main** : tranchant vers l'avant, pointe en haut et devant, en 1re comme en 3e personne. En combat, la pointe vise l'ennemi ; en garde, la lame barre l'écran, parallèle au corps, la main gauche appuyée haut contre le plat. Un coup bloqué la pousse presque à l'horizontale et fait reculer le corps. Le bras se voit toujours en 1re personne.
 - **Dans le dos** : une épée de l'inventaire qui n'est pas en main se porte dans le dos, manche au-dessus de l'épaule droite. Une seule : la première de la barre, puis du sac. La prendre en main la sort du dos.
 - Vaut pour toutes les épées (tag `ctdmod:swords`) ; les autres armes auront leur propre prise.
 

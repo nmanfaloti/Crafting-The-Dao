@@ -7,7 +7,9 @@ The movements of the fight, told moment by moment, and their export for the game
 A moment only tells what changes from the one before. The body leads: a moment says how far the chest turns to the left (`turn`) and
 leans ahead (`lean`), where the fists are IN FRONT OF THE CHEST, from the middle of the shoulders, and where the blade points for
 someone who watches. combat_rig.py finds how the joints of a person get there, and between two moments it is the joints that move:
-an arm cannot take a shape that nobody could. Frame: x right, y ahead, z up, pixels.
+an arm cannot take a shape that nobody could. `exact` turns the handle in the fist until the
+edge is right where it is told. `seen` is for the one who makes the movement: how much higher they see their hands, when the
+body goes down so low that they would be under the screen. Frame: x right, y ahead, z up, pixels.
 """
 import json
 import math
@@ -40,7 +42,7 @@ CUTS_AT = 16.0
 # en garde with a sword: left foot ahead, the blade towards the enemy, the left hand on guard before the chest
 SWORD_STANCE = dict(
     turn=-24, lean=5, side=0, nod=0, move=(0, 0, -1.0),
-    hand_r=(4.0, 6.0, -5.5), blade=(-0.15, 0.85, 0.5), edge=None, hand_l=(-3.6, 5.6, -4.5), both=0.0,
+    hand_r=(4.0, 6.0, -5.5), blade=(-0.15, 0.85, 0.5), edge=None, hand_l=(-3.6, 5.6, -4.5), both=0.0, seen=0.0, exact=False,
     foot_r=(3.4, -3.4, 0, -45), foot_l=(-2.4, 3.2, 0, 0))
 
 
@@ -105,7 +107,7 @@ ANIMS = {
     "sword/strike_4": ("sword/strike_3", False, [
         move(0.18, "smooth", turn=62, lean=32, side=-6, move=(-1.2, 1.6, -5.4), hand_r=(-0.8, 6.0, -5.2), blade=(-0.90, -0.40, -0.10), both=1.0,
              foot_l=(-3.2, -2.6, 0, 45), foot_r=(2.8, 5.0, 0, 5)),
-        move(0.11, "smooth", turn=68, lean=34, move=(-1.4, 1.2, -5.8), hand_r=(-1.2, 5.6, -5.2), both=1.0),
+        move(0.11, "smooth", turn=68, lean=34, move=(-1.4, 1.2, -5.8), hand_r=(-1.2, 5.6, -5.2), both=1.0, seen=7.5),
         move(0.08, "in", turn=8, lean=22, side=2, move=(0.2, 4.6, -4.6), hand_r=(3.2, 8.8, -2.4), blade=(-0.10, 0.99, 0.06), edge=(0.95, 0.1, 0.25), both=0.2,
              hand_l=(-5.6, 5.8, -4.0), foot_r=(3.0, 9.0, 1.2, 0)),
         move(0.08, "line", turn=-42, lean=24, side=14, move=(1.0, 6.0, -5.6), hand_r=(10.6, 6.4, -0.8), blade=(0.90, 0.40, 0.14), edge=(0.4, -0.9, 0), hand_l=(-10.8, 4.6, -5.4),
@@ -124,31 +126,31 @@ ANIMS = {
         move(0.17, "smooth", lean=36, move=(0, 4.3, -5.5)),
         rest(0.46),
     ]),
-    # the blade across the chest, the left hand behind it
+    # the blade before the body as a bar, its flat to the blows, the left palm against it far from the handle: two supports for the shock
     "sword/guard": (SWORD_STANCE, False, [
-        move(0.12, "out", turn=-18, lean=3, move=(0, -0.6, -1.4), hand_r=(3.4, 6.6, -5.0), blade=(-0.55, 0.25, 0.8), hand_l=(-2.6, 7.2, -0.5)),
-        move(0.40, "smooth", move=(0, -0.7, -1.6)),
+        move(0.12, "out", turn=-10, lean=4, move=(0, -0.6, -1.6), hand_r=(4.6, 6.6, -5.4), blade=(-0.72, 0.04, 0.69), edge=(-0.69, 0, -0.72), exact=True, hand_l=(-3.2, 6.2, 1.0)),
+        move(0.40, "smooth", move=(0, -0.7, -1.8)),
     ]),
     # beats the blow away to the left, sharp, then holds an instant
     "sword/deflect_1": ("sword/guard", False, [
-        move(0.05, "in", turn=2, lean=6, move=(-0.2, 0.6, -1.5), hand_r=(2.4, 8.2, -2.6), blade=(-0.35, 0.55, 0.76), hand_l=(-5.0, 5.4, -4.0)),
+        move(0.05, "in", turn=2, lean=6, move=(-0.2, 0.6, -1.5), hand_r=(2.4, 8.2, -2.6), blade=(-0.35, 0.55, 0.76), edge=None, exact=False, hand_l=(-5.0, 5.4, -4.0)),
         move(0.05, "line", turn=14, lean=7, move=(-0.4, 0.9, -1.6), hand_r=(1.2, 8.4, -2.0), blade=(-0.68, 0.45, 0.6), hand_l=(-6.0, 4.6, -4.8)),
         move(0.14, "out", turn=18, hand_r=(0.8, 8.2, -2.2), blade=(-0.76, 0.38, 0.55)),
         rest(0.26),
     ]),
     # the same to the right, for the blow that comes after
     "sword/deflect_2": ("sword/guard", False, [
-        move(0.05, "in", turn=-28, lean=3, move=(0.3, 0.2, -1.4), hand_r=(4.6, 7.6, -2.8), blade=(0.0, 0.5, 0.88), hand_l=(-3.6, 6.4, -3.0)),
+        move(0.05, "in", turn=-28, lean=3, move=(0.3, 0.2, -1.4), hand_r=(4.6, 7.6, -2.8), blade=(0.0, 0.5, 0.88), edge=None, exact=False, hand_l=(-3.6, 6.4, -3.0)),
         move(0.05, "line", turn=-40, lean=2, move=(0.7, 0.2, -1.5), hand_r=(6.4, 6.8, -1.6), blade=(0.42, 0.42, 0.8), hand_l=(-3.6, 6.2, -3.4)),
         move(0.14, "out", turn=-44, hand_r=(6.9, 6.4, -1.5), blade=(0.52, 0.34, 0.78)),
         rest(0.26),
     ]),
-    # the blow is stopped, but it pushes the blade and the body back
+    # the blow is stopped on the blade, almost flat across and higher, the left palm pushing back; the shock bends the arms and slides the body
     "sword/guard_hit": ("sword/guard", False, [
-        move(0.05, "in", turn=-24, lean=-4, move=(0.3, -1.9, -1.9), hand_r=(3.6, 4.6, -4.4), blade=(-0.5, 0.05, 0.86), hand_l=(-2.6, 5.4, -0.6), foot_r=(3.4, -4.4, 0, -45)),
-        move(0.09, "out", lean=-5, move=(0.3, -2.1, -2.0)),
-        move(0.18, "smooth", turn=-18, lean=3, move=(0, -0.7, -1.6), hand_r=(3.4, 6.6, -5.0), blade=(-0.55, 0.25, 0.8), hand_l=(-2.6, 7.2, -0.5), foot_r=(3.4, -3.4, 0, -45)),
-        move(0.10, "smooth", move=(0, -0.7, -1.6)),
+        move(0.05, "in", turn=-8, lean=-3, move=(0.1, -2.1, -2.6), hand_r=(5.4, 4.6, -1.6), blade=(-0.93, 0.0, 0.36), edge=(-0.36, 0, -0.93), exact=True, hand_l=(-4.2, 4.0, 2.4), foot_r=(3.4, -4.6, 0, -45)),
+        move(0.09, "out", lean=-5, move=(0.1, -2.4, -2.9), hand_r=(5.5, 4.2, -1.5), hand_l=(-4.3, 3.6, 2.5)),
+        move(0.18, "smooth", turn=-10, lean=4, move=(0, -0.7, -1.8), hand_r=(4.6, 6.6, -5.4), blade=(-0.72, 0.04, 0.69), edge=(-0.69, 0, -0.72), exact=True, hand_l=(-3.2, 6.2, 1.0), foot_r=(3.4, -3.4, 0, -45)),
+        move(0.10, "smooth", move=(0, -0.7, -1.8)),
     ]),
     # no strength left: bent over, the blade hanging, the breath short
     "sword/broken": (SWORD_STANCE, False, [
@@ -216,6 +218,10 @@ def bent(p, before=None):
     out["angles_l"] = rig.fit(left_hand(*p["hand_l"]), start=before and before["angles_l"])
     out["arm_r"], out["fore_r"], out["weapon"] = rig.joints(out["angles_r"])
     out["arm_l"], out["fore_l"], _ = rig.joints(out["angles_l"])
+    if p["exact"]:
+        blade, edge, _ = held_blade(out)
+        way = rig.square(p["edge"], blade)
+        out["weapon"] = rig.qmul(out["weapon"], rig.about((0, 0, 1), math.degrees(math.atan2(rig.dot(rig.cross(edge, way), blade), rig.dot(edge, way)))))
     return out
 
 
@@ -244,7 +250,7 @@ def between(a, b, ease, k):
     blow = ease in ("in", "line")
     arm, body, wrist = EASE[ease](k), EASE[ease](min(1, k * LEAD) if blow else k), EASE[ease](k ** LAG if blow else k)
     out = {}
-    for key in ("turn", "lean", "side", "nod", "both"):
+    for key in ("turn", "lean", "side", "nod", "both", "seen"):
         out[key] = a[key] + (b[key] - a[key]) * body
     out["move"] = rig.lerp(a["move"], b["move"], body)
     for key in ("foot_r", "foot_l"):                                # a foot that goes somewhere leaves the ground
@@ -396,6 +402,7 @@ def export():
             bones[bone] = row
         data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
                 "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
+                "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],
                 "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(data, f, separators=(",", ":"))

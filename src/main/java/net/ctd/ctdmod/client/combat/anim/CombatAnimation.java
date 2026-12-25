@@ -12,8 +12,9 @@ import net.minecraft.util.Mth;
  * @param cutFrom when the weapon starts to cut, and {@code cutTo} when it stops; both 0 if it does not
  * @param rest    when the body starts to go back to rest: another movement may follow from there
  * @param hold    where the movement may wait, the blow gathered
+ * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, float[] seen, float[][] hips, float[][][] bones) {
     static CombatAnimation read(JsonObject json) {
         JsonObject bones = GsonHelper.getAsJsonObject(json, "bones");
         float[][][] turns = new float[Bone.ALL.length][][];
@@ -21,19 +22,23 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
             turns[bone.ordinal()] = rows(GsonHelper.getAsJsonArray(bones, bone.key()));
         }
         return new CombatAnimation(GsonHelper.getAsFloat(json, "rate"), GsonHelper.getAsBoolean(json, "loop"), GsonHelper.getAsFloat(json, "cut_from"),
-                GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
     private static float[][] rows(JsonArray array) {
         float[][] rows = new float[array.size()][];
         for (int i = 0; i < rows.length; i++) {
-            JsonArray row = array.get(i).getAsJsonArray();
-            rows[i] = new float[row.size()];
-            for (int j = 0; j < rows[i].length; j++) {
-                rows[i][j] = row.get(j).getAsFloat();
-            }
+            rows[i] = row(array.get(i).getAsJsonArray());
         }
         return rows;
+    }
+
+    private static float[] row(JsonArray array) {
+        float[] row = new float[array.size()];
+        for (int i = 0; i < row.length; i++) {
+            row[i] = array.get(i).getAsFloat();
+        }
+        return row;
     }
 
     public float length() {
@@ -57,5 +62,6 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         float[] a = hips[before];
         float[] b = hips[after];
         out.shift().set(Mth.lerp(part, a[0], b[0]), Mth.lerp(part, a[1], b[1]), Mth.lerp(part, a[2], b[2]));
+        out.seen(seen.length == 0 ? 0 : Mth.lerp(part, seen[before], seen[after]));
     }
 }

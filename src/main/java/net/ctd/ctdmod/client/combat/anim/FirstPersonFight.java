@@ -47,12 +47,20 @@ public final class FirstPersonFight {
     private static final float PIXELS = 16;
     private static final int RIGHT = -1;
     private static final int LEFT = 1;
-    /** Two fists nearer than this hold the same handle, in blocks. */
-    private static final float TOGETHER = 0.28f;
+    /** Where the left palm pushes against the blade on guard, from the right fist, and how far behind the blade it is. Blocks. */
+    private static final float SUPPORT = 0.46f;
+    private static final float PALM = 0.07f;
+    /** The part of a weapon where a second hand may be, from the first one. */
+    private static final float HANDLE_END = -0.25f;
+    private static final float BLADE_END = 0.8f;
+    /** A second hand nearer than this to the weapon holds it, in blocks. */
+    private static final float TOGETHER = 0.16f;
     /** An arm comes from its elbow, and this much of the way from under the screen: it must not cross the eyes. */
     private static final float UNSEEN = 0.55f;
     /** How far under the screen the arms come from. */
     private static final float BELOW = 0.7f;
+    /** Same for a left arm that is not on the weapon, wherever it goes. */
+    private static final float AWAY = 1.3f;
 
     private static final BodyPose FRAMED = new BodyPose();
 
@@ -68,6 +76,7 @@ public final class FirstPersonFight {
     public static BodyPose framed(BodyPose pose) {
         FRAMED.set(pose);
         FRAMED.facing(STEADY);
+        FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
         Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
         Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
@@ -137,13 +146,18 @@ public final class FirstPersonFight {
         }
         if (!player.isInvisible()) {
             CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
-            if (blow > 0) {
-                Vector3f other = view().transformPosition(pose.fistAt(LEFT, slim));
-                // it is only seen while it holds the handle: open wide, it would float at the side of the screen
-                float holds = 1 - (float) Mth.smoothstep(Mth.clamp((other.distance(hand) - TOGETHER) / TOGETHER, 0, 1));
-                float under = BELOW * (1 - blow * holds);
-                other.sub(0, under, 0);
-                Vector3f from = view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z), UNSEEN).sub(0, under, 0);
+            float guard = gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
+            if (blow > 0 || guard > 0) {
+                Vector3f from = new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z);
+                Vector3f other = new Vector3f(blade).normalize(SUPPORT).add(hand).add(0, -BELOW * (1 - guard), PALM);
+                if (blow > 0) {
+                    Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
+                    // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
+                    float holds = 1 - (float) Mth.smoothstep(Mth.clamp((fromWeapon(fist, hand, blade) - TOGETHER) / TOGETHER, 0, 1));
+                    float under = AWAY * (1 - holds);
+                    from.lerp(view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(from, UNSEEN).sub(0, under, 0), blow);
+                    other.lerp(fist.sub(0, under, 0), blow);
+                }
                 CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade);
             }
         }
@@ -151,6 +165,13 @@ public final class FirstPersonFight {
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
                 stack, event.getMultiBufferSource(), event.getPackedLight());
         stack.popPose();
+    }
+
+    /** How far a point is from the weapon, handle and blade. */
+    private static float fromWeapon(Vector3f point, Vector3f hand, Vector3f blade) {
+        Vector3f way = new Vector3f(blade).normalize();
+        float along = Mth.clamp(new Vector3f(point).sub(hand).dot(way), HANDLE_END, BLADE_END);
+        return way.mul(along).add(hand).distance(point);
     }
 
     /** The usual gestures of a hand, as the game makes them: it comes up with a new item, and swings to dig. */

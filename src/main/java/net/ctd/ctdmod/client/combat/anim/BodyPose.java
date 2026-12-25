@@ -37,6 +37,8 @@ public final class BodyPose {
 
     private final Quaternionf[] turns = new Quaternionf[Bone.ALL.length];
     private final Vector3f shift = new Vector3f();
+    /** How much higher the hands are shown to the one who has this body, in pixels. */
+    private float seen;
 
     public BodyPose() {
         for (int i = 0; i < turns.length; i++) {
@@ -52,11 +54,20 @@ public final class BodyPose {
         return shift;
     }
 
+    float seen() {
+        return seen;
+    }
+
+    void seen(float higher) {
+        seen = higher;
+    }
+
     public void set(BodyPose other) {
         for (Bone bone : Bone.ALL) {
             turn(bone).set(other.turn(bone));
         }
         shift.set(other.shift);
+        seen = other.seen;
     }
 
     /** Goes towards another pose, 0 to 1. */
@@ -72,6 +83,7 @@ public final class BodyPose {
             turn(bone).slerp(target, amount);
         }
         shift.lerp(to.shift, amount);
+        seen = Mth.lerp(amount, seen, to.seen);
     }
 
     private static Quaternionf turnOf(ModelPart part) {
@@ -98,6 +110,7 @@ public final class BodyPose {
         }
         turn(Bone.WEAPON).rotationX(-Mth.HALF_PI).rotateY(Mth.PI).rotateX(lean * Mth.DEG_TO_RAD).rotateZ(-Mth.PI);
         shift.zero();
+        seen = 0;
     }
 
     /** The chest turned less than it is, by this share: the eyes do not turn with it, and would lose sight of the hands. */

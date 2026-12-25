@@ -75,6 +75,8 @@ public final class CombatAnimator {
     private float strainBefore;
     /** Ticks since the movement started. */
     private int age;
+    /** Seconds of the movement that are skipped: someone whose guard was hit does not raise it again from the stance. */
+    private float skipped;
     private int alert;
     /** Where they walk, in radians to the right of where they look; someone who goes back has the legs of someone who goes ahead. */
     private float way;
@@ -92,7 +94,7 @@ public final class CombatAnimator {
     /** From a blow, 0, to someone who only holds their weapon, 1. */
     private float poise = 1;
     private float poiseBefore = 1;
-    /** From the stance, 0, to the guard, 1. */
+    /** From the stance, 0, to the guard, 1; it stays up while a blow falls on it. */
     private float guard;
     private float guardBefore;
     private boolean visible;
@@ -164,6 +166,7 @@ public final class CombatAnimator {
         from.set(weight > 0 ? moving : usual);
         name = movement;
         age = 0;
+        skipped = 0;
         waiting = false;
         alert = ALERT;
         if (trail != null) {
@@ -213,6 +216,8 @@ public final class CombatAnimator {
         float end = after.equals(CombatCue.STANCE) ? now.length() : now.rest();
         if (!isPose() && !now.loop() && age / 20f >= end) {
             start(after);
+            CombatAnimation pose = after.equals(CombatCue.STANCE) ? null : current();
+            skipped = pose == null || pose.loop() ? 0 : pose.rest();
         }
         boolean fights = alert > 0 && fights();
         followSteps();
@@ -221,7 +226,7 @@ public final class CombatAnimator {
         boolean guards = isPose() && name.equals(CombatCue.GUARD);
         boolean settles = guards || after.equals(CombatCue.STANCE) && (isPose() || !held && age / 20f >= now.rest());
         poise = Mth.clamp(poise + (settles ? 1 / (guards ? RAISE : SETTLE) : -1 / LET_GO), 0, 1);
-        guard = Mth.clamp(guard + (guards ? 1 : -1) / RAISE, 0, 1);
+        guard = Mth.clamp(guard + (after.equals(CombatCue.GUARD) ? 1 : -1) / RAISE, 0, 1);
         lowBefore = low;
         low = Mth.clamp(low + (body.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
         before = weight;
@@ -280,7 +285,7 @@ public final class CombatAnimator {
         if (held) {
             time = Math.min(time, Math.max(now.hold(), age / 20f));
         }
-        now.sample(time, moving);
+        now.sample(time + skipped, moving);
         moving.strain((float) Mth.smoothstep(Mth.lerp(partialTick, strainBefore, strain)));
         if (time < BLEND) {
             BodyPose target = new BodyPose();

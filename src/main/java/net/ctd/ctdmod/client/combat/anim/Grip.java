@@ -18,8 +18,8 @@ record Grip(Vector3f hand, Vector3f blade, Vector3f edge, Vector3f elbow) {
     static final Grip RELAXED = new Grip(new Vector3f(0.54f, -0.46f, -0.82f), new Vector3f(-0.10f, 0.80f, -0.58f), new Vector3f(-0.18f, 0, -1), new Vector3f(0.86f, -0.66f, -0.05f));
     /** En garde: nearer to the middle, the point towards the enemy. */
     static final Grip READY = new Grip(new Vector3f(0.42f, -0.44f, -0.82f), new Vector3f(-0.12f, 0.70f, -0.70f), new Vector3f(-0.22f, 0, -1), new Vector3f(0.80f, -0.70f, -0.05f));
-    /** On guard: the blade across the view, its edge to the blows. */
-    static final Grip GUARD = new Grip(new Vector3f(0.44f, -0.40f, -0.78f), new Vector3f(-0.56f, 0.80f, -0.22f), new Vector3f(-0.55f, -0.10f, -1), new Vector3f(0.88f, -0.74f, -0.05f));
+    /** On guard: the blade across the view as a bar, its flat to the blows; the other palm pushes against it. */
+    static final Grip GUARD = new Grip(new Vector3f(0.42f, -0.50f, -0.82f), new Vector3f(-0.88f, 0.47f, 0), new Vector3f(-0.47f, -0.88f, 0), new Vector3f(0.88f, -0.74f, -0.05f));
     private static final float SIZE = 0.78f;
 
     Grip towards(Grip other, float amount) {
