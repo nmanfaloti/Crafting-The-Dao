@@ -67,7 +67,7 @@ Tirés au sort, écrits dans le nom.
 | Patient | attend en garde, dévie et riposte, punit un coup dans le vide |
 | Fourbe | feint : arme un coup **sans éclat**, l'arrête et en donne un autre |
 
-- Un éclat ne ment jamais : une feinte n'en a pas.
+- Un éclat ne ment jamais : une feinte n'en a pas, même pas le blanc des coups normaux.
 - Le caractère module le niveau, il ne le remplace pas. Les Cultivateurs d'avant et ceux de la commande sans précision n'en ont aucun.
 
 ### 9. Groupe

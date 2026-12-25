@@ -465,12 +465,48 @@ public class CombatDepthGameTests {
         boolean[] struck = new boolean[1];
         h.onEachTick(() -> {
             if (him.action() instanceof FeintAction) since[0] = 0;
-            else if (since[0] >= 0 && !struck[0]) { since[0]++; struck[0] = him.action() instanceof StrikeAction s && s.signal() == Signal.NONE; }
+            else if (since[0] >= 0 && !struck[0]) { since[0]++; struck[0] = him.action() instanceof StrikeAction s && s.signal() == Signal.PLAIN; }
         });
         h.succeedWhen(() -> {
             check(h, struck[0], "no feint yet");
             check(h, since[0] <= 40, "the real one is late: " + since[0]);
             foe.discard();
+        });
+    }
+
+    /** The first blow of an attack can be seen long enough to be deflected, whatever the weapon; the less they know, the longer. */
+    @GameTest(template = "empty", timeoutTicks = 3000)
+    public static void aPlainBlowIsSeenComing(GameTestHelper h) {
+        java.util.List<DuelSkill> skills = java.util.List.of(DuelSkill.DISCIPLE, DuelSkill.EXPERT, DuelSkill.MASTER);
+        int[] least = {12, 10, 8};
+        java.util.List<WanderingCultivator> foes = new java.util.ArrayList<>();
+        int[] seen = new int[3];
+        boolean[] fell = new boolean[3];
+        CombatAction[] last = new CombatAction[3];
+        boolean[] first = new boolean[3];
+        for (int i = 0; i < 3; i++) foes.add(cultivator(h, 1.5 + 3 * i, 7, skills.get(i), "gauntlets"));
+        target(h, foes);
+        h.onEachTick(() -> {
+            for (int i = 0; i < 3; i++) {
+                CombatAction now = Fighter.of(foes.get(i)).action();
+                if (now != last[i]) {
+                    first[i] = now instanceof StrikeAction strike && strike.signal() == Signal.PLAIN && !(last[i] instanceof StrikeAction);
+                    seen[i] = 0;
+                }
+                last[i] = now;
+                if (first[i] && now instanceof StrikeAction strike) {
+                    if (strike.age() < strike.profile().from()) seen[i]++;
+                    else {
+                        check(h, seen[i] >= least[i] - 1, skills.get(i) + " strikes after " + seen[i]);
+                        fell[i] = true;
+                        first[i] = false;
+                    }
+                }
+            }
+        });
+        h.succeedWhen(() -> {
+            check(h, fell[0] && fell[1] && fell[2], "not all have struck");
+            foes.forEach(WanderingCultivator::discard);
         });
     }
 

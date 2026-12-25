@@ -175,7 +175,8 @@ public final class CombatAnimator {
         animator.held = cue.held();
         if (!cue.movement().isEmpty()) {
             animator.start(cue.movement());
-            if (cue.signal() != Signal.NONE) {
+            // nobody needs to be told of their own blows
+            if (cue.signal() != Signal.NONE && body != Minecraft.getInstance().player) {
                 WorldEffects.add(new SignalGlint(body, cue.signal()));
             }
         } else if (animator.name.equals(before)) {

@@ -41,10 +41,11 @@ final class DuelMind {
     /** How fast it turns to its opponent, in degrees per tick; hardly once a blow is started, so that it can be avoided. */
     private static final float FOLLOWS = 25;
     private static final float COMMITTED = 3;
-    /** Ticks a blow is held for, when it is announced, by its signal, and when it is not. */
+    /** Ticks a blow is held for, by its signal; a plain one, for as long as their skill tells. */
     private static final int RED = 9;
     private static final int GOLD = 13;
-    private static final int PLAIN = 2;
+    /** Ticks before a plain blow falls at which it no longer turns to its opponent. */
+    private static final int COMMITS = 4;
     private static final int COUNTER = 5;
     /** Ticks before the blow falls at which it raises its weapon to deflect; earlier, it only guards. */
     private static final int LATE = 2;
@@ -67,6 +68,8 @@ final class DuelMind {
     private int side = 1;
     private int turn;
     private int guard;
+    /** Ticks a gathered blow still turns to its opponent. */
+    private int aims;
     /** The action of the opponent it has made up its mind about. */
     @Nullable
     private CombatAction seen;
@@ -117,7 +120,7 @@ final class DuelMind {
             turns.pass(body);
         }
         boolean mine = turns.ask(body, target, rest <= 0);
-        turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction ? COMMITTED : FOLLOWS);
+        turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 && strike.held() >= aims || fighter.action() instanceof TechniqueAction ? COMMITTED : FOLLOWS);
         riposte(target, traits, rules);
         defend(target, traits);
         await(target, traits, mine);
@@ -195,11 +198,11 @@ final class DuelMind {
         if (follows) {
             blows--;
             if (distance < reach(rules, next) + THREAT) {
-                strike(rules.strikes().get(next++ % rules.strikes().size()), Signal.NONE, 0);
+                strike(rules.strikes().get(next++ % rules.strikes().size()), Signal.PLAIN, 0);
             }
         } else if (feinted) {
             feinted = false;
-            combo(traits, rules, Signal.NONE, PLAIN);
+            combo(traits, rules, Signal.PLAIN);
         } else if (random.nextFloat() < traits.temperament().feints) {
             feinted = true;
             fighter.begin(new FeintAction(rules.heavy()));
@@ -214,7 +217,7 @@ final class DuelMind {
                 next = 0;
                 strike(rules.heavy(), signal, GOLD);
             } else {
-                combo(traits, rules, signal, signal == Signal.RED ? RED : PLAIN);
+                combo(traits, rules, signal);
             }
         }
         rest = traits.rest() + random.nextInt(traits.rest());
@@ -226,10 +229,13 @@ final class DuelMind {
         return rules.secret().filter(secret -> traits.roused() && fighter.tired(secret) <= 0).or(rules::technique).orElse(null);
     }
 
-    private void combo(DuelTraits traits, CombatStyle rules, Signal signal, int wait) {
+    private void combo(DuelTraits traits, CombatStyle rules, Signal signal) {
         blows = traits.combo(body.getRandom()) - 1;
         next = 1;
-        strike(rules.strikes().getFirst(), signal, wait);
+        StrikeProfile first = rules.strikes().getFirst();
+        int seen = Math.max(0, traits.skill().warns - first.from());
+        strike(first, signal, signal == Signal.RED ? Math.max(RED, seen) : seen);
+        aims = signal == Signal.PLAIN ? Math.max(0, seen + first.from() - COMMITS) : 0;
     }
 
     /** A blow has just been turned away: whoever gave it is open to another. */
@@ -257,6 +263,7 @@ final class DuelMind {
     }
 
     private void strike(StrikeProfile blow, Signal signal, int wait) {
+        aims = 0;
         fighter.begin(new StrikeAction(blow, signal, (who, held) -> held < wait, 1, 0));
     }
 

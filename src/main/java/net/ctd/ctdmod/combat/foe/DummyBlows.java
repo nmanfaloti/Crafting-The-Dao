@@ -8,12 +8,14 @@ import net.minecraft.util.RandomSource;
 public enum DummyBlows {
     PLAIN, RED, GOLD, MIXED;
 
+    private static final Signal[] ALL = {Signal.PLAIN, Signal.RED, Signal.GOLD};
+
     public Signal signal(RandomSource random) {
         return switch (this) {
             case RED -> Signal.RED;
             case GOLD -> Signal.GOLD;
-            case MIXED -> Signal.values()[random.nextInt(Signal.values().length)];
-            default -> Signal.NONE;
+            case MIXED -> ALL[random.nextInt(ALL.length)];
+            default -> Signal.PLAIN;
         };
     }
 

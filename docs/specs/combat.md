@@ -69,7 +69,9 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 ### Signaux des ennemis du mod
 - **Éclat rouge** sur l'arme et note claire : se dévie, et c'est même la meilleure réponse.
 - **Éclat doré** et note grave : ni garde ni déviation, il faut esquiver.
-- Sans éclat : coup normal, se garde ou se dévie.
+- **Petit éclat blanc** et léger son sec : coup normal, se garde ou se dévie. Les coups légers des autres joueurs l'ont aussi ; personne ne voit le sien.
+- Le premier coup normal d'une attaque se voit venir : l'ennemi garde l'arme levée, puis frappe aussi vite qu'avant. De l'éclat au coup : Disciple 0,6 s, Expert 0,5 s, Maître 0,4 s.
+- Sans éclat : une feinte, ou le contre et le coup lourd d'un joueur.
 - Couleurs réglables pour les daltoniens ; la forme de l'éclat diffère aussi (croix rouge, anneau doré).
 
 ### Posture

@@ -62,7 +62,7 @@ public final class StrikeAction extends CombatAction {
     }
 
     public static StrikeAction light(StrikeProfile profile) {
-        return new StrikeAction(profile, Signal.NONE, (fighter, held) -> fighter.holdsAttack() && held < UNDECIDED, 1, 0);
+        return new StrikeAction(profile, Signal.PLAIN, (fighter, held) -> fighter.holdsAttack() && held < UNDECIDED, 1, 0);
     }
 
     /** One that nothing gathers. */

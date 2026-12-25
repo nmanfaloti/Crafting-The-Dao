@@ -138,7 +138,7 @@ public final class TrainingDummy extends Mob implements CombatFoe {
             return;
         }
         StrikeProfile blow = signal == Signal.GOLD ? rules.heavy() : rules.strikes().get(next++ % rules.strikes().size());
-        int wait = signal == Signal.NONE ? PLAIN : ANNOUNCED;
+        int wait = signal == Signal.PLAIN ? PLAIN : ANNOUNCED;
         fighter.begin(new StrikeAction(blow, signal, (who, held) -> held < wait, 1, 0));
     }
 
