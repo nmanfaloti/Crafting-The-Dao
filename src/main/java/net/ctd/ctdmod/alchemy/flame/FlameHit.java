@@ -9,6 +9,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,9 +22,10 @@ import net.minecraft.world.phys.Vec3;
  * @param knockback how strongly it pushes the target away
  * @param lift      speed at which it throws the target up, in blocks per tick
  * @param burning   seconds the target stays on fire
+ * @param stun      ticks the target cannot do anything, unless it has just been stunned
  * @param effects   given to the target
  */
-public record FlameHit(float damage, float knockback, float lift, float burning, List<MobEffectInstance> effects) {
+public record FlameHit(float damage, float knockback, float lift, float burning, int stun, List<MobEffectInstance> effects) {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame"));
     private static final Codec<Float> POSITIVE_OR_ZERO = Codec.floatRange(0, Float.MAX_VALUE);
@@ -33,6 +35,7 @@ public record FlameHit(float damage, float knockback, float lift, float burning,
             POSITIVE_OR_ZERO.optionalFieldOf("knockback", 0f).forGetter(FlameHit::knockback),
             POSITIVE_OR_ZERO.optionalFieldOf("lift", 0f).forGetter(FlameHit::lift),
             POSITIVE_OR_ZERO.optionalFieldOf("burning", 0f).forGetter(FlameHit::burning),
+            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("stun", 0).forGetter(FlameHit::stun),
             MobEffectInstance.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(FlameHit::effects)
     ).apply(instance, FlameHit::new));
 
@@ -60,6 +63,7 @@ public record FlameHit(float damage, float knockback, float lift, float burning,
         if (burning > 0) {
             target.igniteForSeconds(burning * power);
         }
+        Grip.stun(target, Math.round(stun * power));
         for (MobEffectInstance effect : effects) {
             target.addEffect(new MobEffectInstance(effect.getEffect(), Math.max(1, Math.round(effect.getDuration() * power)),
                     effect.getAmplifier()), source.getOwner());

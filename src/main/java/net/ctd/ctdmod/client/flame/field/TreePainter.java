@@ -12,7 +12,6 @@ import com.mojang.math.Axis;
 
 import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.alchemy.flame.LifeTree;
-import net.ctd.ctdmod.alchemy.flame.Rooted;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.client.vfx.Aura;
 import net.ctd.ctdmod.client.vfx.Blast;
@@ -103,7 +102,7 @@ public final class TreePainter implements FieldPainter<LifeTree> {
     private static void coils(float radius, float left, Scene scene) {
         FlameField field = scene.field();
         for (LivingEntity held : field.level().getEntitiesOfClass(LivingEntity.class, field.getBoundingBox().inflate(radius, radius / 2, radius),
-                other -> other.isAlive() && (Rooted.isHeld(other) || other.getType().is(CTDMobEffects.IGNORES_SPEED) && other.distanceToSqr(field) < radius * radius))) {
+                other -> other.isAlive() && (CTDMobEffects.ROOTED.get().holds(other) || other.getType().is(CTDMobEffects.IGNORES_SPEED) && other.distanceToSqr(field) < radius * radius))) {
             Vector3f at = held.getPosition(scene.partialTick()).subtract(field.position()).toVector3f();
             float wide = held.getBbWidth() * 0.68f + 0.12f;
             for (int vine = 0; vine < 2; vine++) {

@@ -114,6 +114,11 @@ public final class CTDNetworking {
             ChooseFlamePayload.STREAM_CODEC,
             ChooseFlamePayload.Handler::handle
         );
+        registrar.playToClient(
+            PushPayload.TYPE,
+            PushPayload.STREAM_CODEC,
+            PushPayload.Handler::handle
+        );
         registrar.playToServer(
             InnerWorldPayload.TYPE,
             InnerWorldPayload.STREAM_CODEC,

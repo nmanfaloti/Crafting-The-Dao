@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.ctd.ctdmod.network.PushPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -37,6 +38,14 @@ public record BlackHole(float meditationCost, float radius, int grow, int pullin
     private static final float BITE = 0.3f;
     /** Speed at which it draws the enemies in, in blocks per tick. */
     private static final double PULL = 0.45;
+    /**
+     * The same for players, who struggle: what it adds to their motion at each tick, at its rim and at its heart. One who
+     * runs gets 0.13 from the ground.
+     */
+    private static final double RIM = 0.05;
+    private static final double HEART = 0.24;
+    /** Share of the way a player goes at each tick once in the hole: they stay there. */
+    private static final double SWALLOW = 0.3;
     private static final int MOST_DEBRIS = 40;
 
     static final MapCodec<BlackHole> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -99,9 +108,13 @@ public record BlackHole(float meditationCost, float radius, int grow, int pullin
             for (LivingEntity foe : FlameTargets.around(field, owner, centre, reach)) {
                 Vec3 way = centre.subtract(foe.getBoundingBox().getCenter());
                 double near = way.length() / reach;
-                field.pull(foe, way.normalize().scale(PULL * field.power() * Math.min(1, way.length()) * (1.2 - near)));
+                if (foe instanceof ServerPlayer player) {
+                    draw(field, player, way, near);
+                } else {
+                    field.pull(foe, way.normalize().scale(PULL * field.power() * Math.min(1, way.length()) * (1.2 - near)));
+                }
                 if (near < BITE && field.spared(foe, interval)) {
-                    field.strike(foe, hit, centre);
+                    field.strikeInPlace(foe, hit, centre);
                 }
             }
             tear(field, level, centre, reach);
@@ -111,6 +124,17 @@ public record BlackHole(float meditationCost, float radius, int grow, int pullin
             FlameScars.crater(level, FlameField.ground(level, centre, field), reach * 0.2f);
             field.sound(SoundEvents.WARDEN_SONIC_BOOM, 4, 0.5f);
             field.sound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.4f);
+        }
+    }
+
+    /** At the rim a player escapes if they run; the nearer the harder, and no one leaves the hole. */
+    private static void draw(FlameField field, ServerPlayer player, Vec3 way, double near) {
+        if (near < CORE) {
+            field.pull(player, way.scale(SWALLOW));
+            PushPayload.allowFloating(player);
+        } else {
+            double left = 1 - Math.min(1, near);
+            PushPayload.send(player, way.normalize().scale((RIM + (HEART - RIM) * left * left) * field.power() * FlameEntity.yielding(player)));
         }
     }
 

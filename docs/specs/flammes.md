@@ -89,7 +89,7 @@ Attaques du rang Earthly (QCM du 2026-12-24) :
 - **Serpent invisible** : un grand serpent d'air brûlant suit le joueur et traverse les ennemis l'un après l'autre. On ne le voit que par l'air qu'il déforme, un liseré et ses yeux.
 
 Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
-- **Éclosion de glace** : le givre gagne le sol et immobilise les ennemis, l'eau gèle, puis des cristaux de feu blanc jaillissent et se brisent. Le milieu reste dégagé pour que le joueur voie.
+- **Éclosion de glace** : le givre gagne le sol et paralyse les ennemis jusqu'à l'explosion : ils ne peuvent plus rien faire, sauf regarder autour d'eux. L'eau gèle, puis des cristaux de feu blanc jaillissent et se brisent. Le milieu reste dégagé pour que le joueur voie.
 - **Neuf dragons du ciel** : des nuages noirs s'amassent, neuf dragons de foudre plongent un par un sur les ennemis. L'éclair saute aux voisins (3 ❤, à 6 blocs).
 - **Pluie d'étoiles** : un ciel étoilé s'ouvre au-dessus de la zone, des étoiles de feu violet en tombent et creusent de petits cratères.
 - **Arbre de vie** : un arbre géant pousse 5 blocs derrière le joueur. Ses racines tiennent et brûlent les ennemis : ils ne peuvent plus marcher ni sauter d'eux-mêmes tant que l'arbre est là, mais les coups, les explosions et tout ce qui propulse les déplacent toujours. Les racines ne s'enroulent qu'autour de ceux qu'elles tiennent ; à chaque battement il rend 1 ❤ au joueur et à ses alliés et fait pousser les plantes.
@@ -105,6 +105,14 @@ Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
 - **Cibles** : les monstres, tous les autres joueurs, et tout ce qui se bat avec le joueur (il vient de le frapper, ou l'inverse). Animaux, villageois et familiers sont épargnés. Un mur protège.
 - **Entre joueurs**, la règle est celle de Minecraft : les membres d'une même équipe (`/team`) sont épargnés si elle interdit le tir allié (`/team modify <équipe> friendlyFire false`). Il est permis par défaut. Si le PvP du serveur est coupé, aucun joueur n'est touché.
 - Force = puissance libérée × charge. Le coût en Qi suit la force ; s'il manque du Qi, la force baisse d'autant.
+- **Contre les joueurs** (QCM du 2026-12-25), en plus des dégâts, inchangés jusqu'aux bonus de royaume :
+  - Paralysé : ni bouger, ni sauter, ni frapper, ni utiliser un objet ou sa flamme. Ce qui propulse déplace toujours. Après une paralysie par un coup, 1,5 s sans pouvoir être paralysé de nouveau.
+  - Trou noir : il tire de plus en plus fort. Au bord on s'échappe en courant, dans le trou on reste collé jusqu'à l'explosion.
+  - Neuf Dragons : un dragon paralyse 0,5 s. Trois Mille : les étoiles visent là où le joueur sera s'il continue tout droit.
+  - Lotus Vert : ses pétales ralentissent en s'ouvrant, puis ramènent au centre avant l'explosion. Lotus Démoniaque : son rayon ralentit fort et ne repousse plus.
+  - Cœur Déchu projette en l'air, Dix Mille Bêtes ralentit à chaque morsure, Poison Spectral trouble la vue, Jaune Mystérieuse projette plus haut, Qi repousse plus fort. Cœur de la Mer jette le joueur sur la crête, dans le sens de la vague.
+  - À partir de Mahayana, un joueur ignore tout effet nuisible (pouvoir du royaume), donc aussi la paralysie, les racines et les ralentissements. Il reste aspiré, emporté et projeté.
+  - Ces effets touchent aussi les monstres, sauf la nausée et la visée des étoiles.
 - Seules les flammes Heavenly et Divine abîment le décor (règle `mobGriefing`).
 - Impossible en méditation, pendant un mini-jeu ou en spectateur.
 

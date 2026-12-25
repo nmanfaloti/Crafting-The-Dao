@@ -64,12 +64,12 @@ public record LifeTree(float meditationCost, float radius, int grow, int duratio
             field.sound(SoundEvents.ROOTED_DIRT_BREAK, 2, 0.5f);
             field.sound(SoundEvents.BEACON_ACTIVATE, 1.5f, 0.6f);
         }
-        if (age < grow || age > duration - Rooted.HOLD) {
+        if (age < grow || age > duration - Grip.HOLD) {
             return;
         }
         boolean beat = age % interval == 0 && age <= duration - FADE;
         for (LivingEntity foe : FlameTargets.aroundTall(field, owner, field.position(), reach, reach * CROWN)) {
-            seize(field, foe);
+            field.hold(foe, CTDMobEffects.ROOTED);
             if (beat) {
                 field.strikeInPlace(foe, hit, field.position());
             }
@@ -80,15 +80,6 @@ public record LifeTree(float meditationCost, float radius, int grow, int duratio
                 friend.heal(heal * field.power());
             }
             FlameScars.grow(level, field.position(), reach, PLANTS);
-        }
-    }
-
-    /** It cannot move by itself any more, but what throws it still does. */
-    private static void seize(FlameField field, LivingEntity foe) {
-        if (foe.getType().is(CTDMobEffects.IGNORES_SPEED)) {
-            field.drag(foe, Vec3.ZERO);
-        } else {
-            Rooted.hold(foe);
         }
     }
 }
