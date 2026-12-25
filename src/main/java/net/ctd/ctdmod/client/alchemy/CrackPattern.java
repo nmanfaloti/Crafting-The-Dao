@@ -52,22 +52,29 @@ public record CrackPattern(List<List<Pixel>> cracks) {
     /** The shape of a cauldron that is a single block. */
     private static final List<AABB> PLAIN = List.of(new AABB(1 / 16.0, 0, 1 / 16.0, 15 / 16.0, 14 / 16.0, 15 / 16.0));
 
-    private static final ConcurrentMap<CauldronTier, CrackPattern[]> KNOWN = new MapMaker().weakKeys().makeMap();
+    /** The body of a tier, cut once, and the patterns drawn on it so far. */
+    private record Known(Shape shape, CrackPattern[] sides) {
+        static Known of(CauldronTier tier) {
+            return new Known(new Shape(tier.collision().body().isEmpty() ? PLAIN : tier.collision().body()), new CrackPattern[SIDES]);
+        }
+    }
+
+    private static final ConcurrentMap<CauldronTier, Known> KNOWN = new MapMaker().weakKeys().makeMap();
 
     /** @param towards angle of the player around the cauldron, in radians */
     public static CrackPattern of(CauldronTier tier, float towards) {
-        CrackPattern[] sides = KNOWN.computeIfAbsent(tier, t -> new CrackPattern[SIDES]);
+        Known known = KNOWN.computeIfAbsent(tier, Known::of);
+        CrackPattern[] sides = known.sides;
         int side = Math.floorMod(Math.round(towards / Mth.TWO_PI * SIDES), SIDES);
         if (sides[side] == null) {
-            sides[side] = draw(tier, Mth.TWO_PI * side / SIDES);
+            sides[side] = draw(known.shape, tier.durability(), Mth.TWO_PI * side / SIDES);
         }
         return sides[side];
     }
 
-    private static CrackPattern draw(CauldronTier tier, float towards) {
-        Shape shape = new Shape(tier.collision().body().isEmpty() ? PLAIN : tier.collision().body());
+    private static CrackPattern draw(Shape shape, int count, float towards) {
         List<List<Pixel>> cracks = new ArrayList<>();
-        for (int i = 0; i < tier.durability(); i++) {
+        for (int i = 0; i < count; i++) {
             cracks.add(crack(shape, i, towards));
         }
         return new CrackPattern(cracks);
