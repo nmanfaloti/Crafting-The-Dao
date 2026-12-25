@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combat_rig as rig  # noqa: E402
+import combat_answers as answers  # noqa: E402
 import combat_fist as fist  # noqa: E402
 import combat_spear as spear  # noqa: E402
 import combat_swallow as swallow  # noqa: E402
@@ -57,16 +58,18 @@ SWORD_STANCE = dict(
 # where a movement may wait, as a number of moments: the blow gathered, before it falls
 HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS, **fist.HOLDS}
 # blows that go straight in: no way to turn the edge to
-PIERCES = {*swallow.PIERCES, *spear.PIERCES, *fist.PIERCES}
+PIERCES = {*swallow.PIERCES, *spear.PIERCES, *fist.PIERCES, *answers.PIERCES}
 # when a foot falls so hard that the ground flies, in seconds
-STOMPS = {**spear.STOMPS, **fist.STOMPS}
+STOMPS = {**spear.STOMPS, **fist.STOMPS, **answers.STOMPS}
 # when the blow of a movement is, if it is not its first one
 CUTS = {**swallow.CUTS}
 # what a movement does around it, and its other blows: see Shock.java and Swing.java
 SHOCKS = {**swallow.SHOCKS, **spear.SHOCKS, **fist.SHOCKS}
 SWINGS = {**swallow.SWINGS, **spear.SWINGS, **fist.SWINGS}
+# the movements that are blows, by what is in their name
+BLOWS = ("strike", "heavy", "martial", "counter")
 # the hands that strike with what they wear
-FISTS = {**fist.FISTS}
+FISTS = {**fist.FISTS, **answers.FISTS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
 GRIPS = {**swallow.GRIPS, **spear.GRIPS}
 
@@ -221,11 +224,10 @@ ANIMS = {
     ]),
 }
 ANIMS |= swallow.ANIMS | swallow.lent(ANIMS) | spear.ANIMS | spear.lent(ANIMS) | fist.ANIMS | fist.lent(ANIMS)
-
+ANIMS |= answers.ANIMS
 
 def style_of(name):
     return name.rsplit("/", 1)[0]
-
 
 def chained(names):
     """Blows that follow each other as in the game: each one starts before the one before goes back to rest."""
@@ -235,19 +237,15 @@ def chained(names):
         out += frames(name)[:round(end * RATE) + 1]
     return out
 
-
 def in_chest(pose, way):
     return rig.unit(rig.turn(rig.conj(rig.trunk(pose)[1]), way))
-
 
 def right_hand(p):
     return rig.sub(p["hand_r"], (rig.SHOULDER_X, 0, 0))
 
-
 def left_hand(x, y, z):
     """The left arm is a right one in a mirror."""
     return -x - rig.SHOULDER_X, y, z
-
 
 def bent(p, before=None):
     """The same moment with the joints of its arms."""
@@ -262,9 +260,7 @@ def bent(p, before=None):
         out["weapon"] = rig.qmul(out["weapon"], rig.about((0, 0, 1), math.degrees(math.atan2(rig.dot(rig.cross(edge, way), blade), rig.dot(edge, way)))))
     return out
 
-
 KNOWN = {}
-
 
 def moments(name):
     """The whole pose at each moment, with its time and how it is reached."""
@@ -285,7 +281,6 @@ def moments(name):
     KNOWN[name] = out
     return out
 
-
 def between(a, b, ease, k):
     """From a moment to the next: the joints turn, each in its time."""
     blow = ease in ("in", "line")
@@ -304,13 +299,11 @@ def between(a, b, ease, k):
     out["angles_l"] = tuple(x + (y - x) * arm for x, y in zip(a["angles_l"], b["angles_l"]))
     return out
 
-
 def pose_at(keys, time):
     for (t0, _, a), (t1, ease, b) in zip(keys, keys[1:]):
         if time <= t1 + 1e-6:
             return between(a, b, ease, min(1, (time - t0) / (t1 - t0)))
     return between(keys[-1][2], keys[-1][2], "line", 1)
-
 
 def on_handle(p, before):
     """The left hand joins the right one on the handle, as far as `both` tells."""
@@ -322,14 +315,12 @@ def on_handle(p, before):
         p = shaft_in(p, hand, blade, rig.reach(arm, fore))
     return {**p, "arm_l": rig.slerp(p["arm_l"], arm, p["both"]), "fore_l": rig.slerp(p["fore_l"], fore, p["both"])}, angles
 
-
 def shaft_in(p, hand, blade, left):
     """A long shaft slides in the left hand but never leaves it: where this one cannot go, the right one brings the shaft. It keeps its way."""
     gap = rig.square(rig.sub((-left[0] - rig.SHOULDER_X, left[1], left[2]), hand), blade)
     arm, fore = rig.brought(p["arm_r"], p["fore_r"], rig.mul(gap, p["both"]))
     held = rig.qmul(rig.qmul(p["arm_r"], p["fore_r"]), p["weapon"])
     return {**p, "arm_r": arm, "fore_r": fore, "weapon": rig.qmul(rig.conj(rig.qmul(arm, fore)), held)}
-
 
 def blended(poses, weights):
     """The mean of some poses."""
@@ -343,7 +334,6 @@ def blended(poses, weights):
             out[key] = sum(w * p[key] for p, w in zip(poses, weights)) / total
     return out
 
-
 def softened(keys):
     """The poses of all the frames, without the jolts that a body has no strength for: speeds never change at once."""
     count = round(keys[-1][0] * RATE) * FINE
@@ -355,7 +345,6 @@ def softened(keys):
         around = range(i - near, i + near + 1)
         out.append(blended([fine[n] for n in around], [math.exp(-0.5 * ((n - i) / RATE / FINE / SOFT) ** 2) for n in around]))
     return out
-
 
 def held_blade(p):
     """The blade and its edge for someone who watches, and a point of the blade that cuts."""
@@ -369,9 +358,7 @@ def held_blade(p):
     point = rig.add(centre, rig.turn(whole, rig.sub(rig.add(hand, rig.mul(blade, CUTS_AT + p["along"])), centre)))
     return rig.turn(whole, blade), rig.turn(whole, rig.turn(weapon, (0, 1, 0))), point
 
-
 KNOWN_TURNS = {}
-
 
 def edge_turns(name, poses):
     """
@@ -414,7 +401,6 @@ def edge_turns(name, poses):
     KNOWN_TURNS[name] = out
     return out
 
-
 def frames(name):
     """Each frame: the rotation of each bone in its parent, and the shift of the hips."""
     out, held = [], None
@@ -426,11 +412,9 @@ def frames(name):
         out.append(rig.solve(pose))
     return out
 
-
 def to_game(q):
     """In a model of the game x goes to the left, y down and z back."""
     return [round(q[1] * -1, 4), round(q[3] * -1, 4), round(q[2] * -1, 4), round(q[0], 4)]
-
 
 def cut(name):
     """When the blade cuts, for its trail: from the start of the blow to the end of what follows it."""
@@ -438,10 +422,9 @@ def cut(name):
         return CUTS[name]
     steps = moments(name)
     blow = next((i for i, (_, ease, _) in enumerate(steps) if ease == "in"), None)
-    if blow is None or not any(k in name for k in ("strike", "heavy", "martial")):
+    if blow is None or not any(k in name for k in BLOWS):
         return 0, 0
     return steps[blow - 1][0], steps[blow + 1][0]
-
 
 def export(name):
     path = os.path.join(OUT, name + ".json")
@@ -474,7 +457,6 @@ def export(name):
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, separators=(",", ":"))
     return f"{name} {len(poses)} frames"
-
 
 if __name__ == "__main__":
     asked = [name for name in ANIMS if not sys.argv[1:] or any(name.startswith(part) for part in sys.argv[1:])]

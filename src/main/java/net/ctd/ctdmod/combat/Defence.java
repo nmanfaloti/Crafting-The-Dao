@@ -73,6 +73,7 @@ public final class Defence {
             case DEFLECTED -> {
                 target.received(true);
                 target.posture().regain(REGAINED);
+                CombatSync.open(target, Opening.COUNTER);
                 CombatQi.regain(target.body(), QI);
                 feel(target.body(), SoundEvents.ANVIL_LAND, 0.3f, 1.9f, 16);
                 CTDNetworking.sendNear((ServerLevel) target.body().level(), target.body().position(), SEEN, new DeflectFlashPayload(meeting(target.body())));
@@ -80,10 +81,10 @@ public final class Defence {
                     unsettle(blow.attacker(), target.body(), DEFLECTION * red);
                 }
             }
-            default -> {
-            }
+            case DODGED -> Evasion.avoided(target);
         }
         if (broken) {
+            Impact.BREAK.tell(blow.attacker(), target.body());
             feel(target.body(), SoundEvents.SHIELD_BREAK, 1, 0.7f, 24);
         }
         return outcome;
@@ -94,6 +95,7 @@ public final class Defence {
         Fighter fighter = Fighter.of(attacker);
         if (fighter != null) {
             if (fighter.losePosture(cost)) {
+                Impact.BREAK.tell(from, attacker);
                 feel(attacker, SoundEvents.SHIELD_BREAK, 1, 0.7f, 24);
             }
         } else if (attacker != null) {

@@ -54,10 +54,11 @@ public class BladeTrail implements WorldEffect {
     private final int rank;
     private final WeaponHold.Edge edge;
     private final BodyPose pose = new BodyPose();
-    private int age;
+    private float age;
     private boolean heard;
-    /** Whether its time is stopped: what waits does not go on between two ticks either. */
+    /** Ticks for which its time goes at this pace: what waits does not go on between two ticks either. */
     private int still;
+    private float pace;
     private boolean givenUp;
 
     public BladeTrail(LivingEntity player, CombatAnimation movement) {
@@ -98,9 +99,10 @@ public class BladeTrail implements WorldEffect {
         return weapon != null && weapon.rank() != WeaponRank.MORTAL || WeaponTemper.on(player) != null;
     }
 
-    /** The blow is held: its time stops for a tick. */
-    public void waitHere() {
-        age--;
+    /** The movement holds this part of a tick back. */
+    public void hold(float part) {
+        age -= part;
+        pace = 1 - part;
         still = 2;
     }
 
@@ -142,7 +144,7 @@ public class BladeTrail implements WorldEffect {
     @Override
     public void render(FxBrush fx, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        float time = (age + (still > 0 ? 0 : partialTick)) / 20;
+        float time = (age + partialTick * (still > 0 ? pace : 1)) / 20;
         if (givenUp || time <= start) {
             return;
         }

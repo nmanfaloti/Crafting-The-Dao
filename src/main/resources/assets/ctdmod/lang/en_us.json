@@ -965,6 +965,8 @@
   "combat.ctdmod.style_wheel.take": "Let go: %s",
   "ctdmod.configuration.deflectedColor": "Colour of the star of a deflection",
   "ctdmod.configuration.deflectedColor.tooltip": "As #RRGGBB. The shape does not change: a star",
+  "ctdmod.configuration.impacts": "Weight of great blows",
+  "ctdmod.configuration.impacts.tooltip": "Heavy blows, counters, breaks and executions stop both bodies for an instant and shake the view",
   "ctdmod.configuration.deflectFlash": "Star of the deflections",
   "ctdmod.configuration.deflectFlash.tooltip": "If off, a deflection only makes sparks and a sound",
   "combat_style.ctdmod.gauntlets": "Plain fists",

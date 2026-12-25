@@ -65,6 +65,9 @@ public final class Fighter {
     private static final float TURNS = 0.5f;
     private static final double FASTEST = 0.4;
 
+    /** Someone slowed lives one tick out of this many. */
+    public static final int SLOWNESS = 3;
+
     /** Something to show. @param forced whether the player themself does not know it yet */
     public record Shown(CombatCue cue, boolean forced) {
     }
@@ -73,6 +76,7 @@ public final class Fighter {
     private final Posture posture = new Posture();
     private final DeflectWindow window = new DeflectWindow();
     private final DodgeSteps dodges = new DodgeSteps();
+    private final Openings openings = new Openings();
     private final Deque<Shown> shown = new ArrayDeque<>();
     private String style = CombatStyles.SWORD;
     @Nullable
@@ -90,6 +94,8 @@ public final class Fighter {
     /** Ticks before their technique is ready again. */
     private int tired;
     private int spared;
+    /** Ticks during which time goes slower for them. */
+    private int slowed;
     private float told = Posture.MAX;
     @Nullable
     private WeaponTemper temper;
@@ -121,6 +127,10 @@ public final class Fighter {
 
     public Posture posture() {
         return posture;
+    }
+
+    public Openings openings() {
+        return openings;
     }
 
     @Nullable
@@ -214,7 +224,8 @@ public final class Fighter {
         return true;
     }
 
-    private int late() {
+    /** Ticks their connection takes, that they cannot help. */
+    int late() {
         return body instanceof ServerPlayer player && player.connection != null ? Math.min(LATEST, player.connection.latency() / 50) : 0;
     }
 
@@ -242,6 +253,11 @@ public final class Fighter {
                 if (victim != null) {
                     combo = 0;
                     begin(new ExecutionAction(rules.execution(), victim.body()));
+                    return true;
+                }
+                if (rules.counter().isPresent() && openings.take(Opening.COUNTER)) {
+                    combo = 0;
+                    begin(StrikeAction.sudden(rules.counter().get()));
                     return true;
                 }
                 combo = action instanceof StrikeAction ? combo % rules.strikes().size() + 1 : 1;
@@ -304,6 +320,10 @@ public final class Fighter {
 
     /** @param idle whether nothing that a fighter does not know of, such as a power, holds them */
     public void tick(boolean idle) {
+        if (slowed > 0 && --slowed % SLOWNESS != 0) {
+            return;
+        }
+        openings.tick();
         window.tick();
         dodges.tick();
         spared = Math.max(0, spared - 1);
@@ -364,6 +384,16 @@ public final class Fighter {
     }
 
     // ------------------------------------------------------------------ what happens to them
+
+    /** Time goes slower for them, for this many ticks. */
+    void slow(int ticks) {
+        slowed = ticks;
+    }
+
+    /** Whether this tick goes by without them. */
+    public boolean isLeftBehind() {
+        return slowed > 0 && (slowed - 1) % SLOWNESS != 0;
+    }
 
     public boolean isDeflecting() {
         return action instanceof GuardAction && window.isOpen();

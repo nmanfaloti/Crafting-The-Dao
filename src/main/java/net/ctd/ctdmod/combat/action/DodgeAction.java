@@ -3,6 +3,7 @@ package net.ctd.ctdmod.combat.action;
 import net.ctd.ctdmod.combat.CombatCue;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
+import net.minecraft.world.phys.Vec3;
 
 /** A long low step that nothing touches at first. */
 public final class DodgeAction extends CombatAction {
@@ -10,11 +11,15 @@ public final class DodgeAction extends CombatAction {
     /** Ticks during which nothing touches who dodges. */
     private static final int UNTOUCHED = 7;
     private static final int CUT = 7;
+    /** Ticks at its very start that make it a perfect one. */
+    private static final int PERFECT = 4;
     private static final float SPEED = 0.95f;
     private static final float PACE = 0.3f;
 
     private final String movement;
     private final float angle;
+    private Vec3 start = Vec3.ZERO;
+    private boolean perfect;
 
     private DodgeAction(String movement, float angle) {
         this.movement = movement;
@@ -32,8 +37,26 @@ public final class DodgeAction extends CombatAction {
 
     @Override
     public void begin(Fighter fighter) {
+        start = fighter.body().position();
         fighter.show(CombatCue.once(fighter.style(), movement), false);
         fighter.leap(angle, SPEED);
+    }
+
+    /** Where they were. */
+    public Vec3 start() {
+        return start;
+    }
+
+    /** Whether a blow that comes now would be avoided at the last moment. */
+    public boolean isFresh(int late) {
+        return !perfect && age <= PERFECT + late;
+    }
+
+    /** The same, and it only happens once. */
+    public boolean perfects(int late) {
+        boolean now = isFresh(late);
+        perfect |= now;
+        return now;
     }
 
     @Override

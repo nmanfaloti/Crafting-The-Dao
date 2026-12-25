@@ -8,6 +8,7 @@ import net.ctd.ctdmod.combat.CombatCue;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.CombatQi;
 import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.Opening;
 import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +20,9 @@ public final class StrikeAction extends CombatAction {
     private static final int LENIENT = 3;
     /** Ticks a light blow waits, gathered, while the button is still down: it may become a heavy one. More than the button takes to tell, late messages included. */
     private static final int UNDECIDED = 5;
+
+    /** What a blow given after a perfect dodge takes more from a posture. */
+    private static final float FLOW = 0.5f;
 
     /** Whether a gathered blow still waits. */
     public interface Hold {
@@ -38,6 +42,9 @@ public final class StrikeAction extends CombatAction {
     /** How much of the gathering counts, 0 to 1: as much as there was Qi for it. */
     private float charge;
     private boolean released;
+    private boolean flows;
+    /** Whose guard it met. */
+    private final Set<Entity> met = new HashSet<>();
 
     public StrikeAction(StrikeProfile profile, Signal signal, Hold hold, int fullCharge, float chargeBonus) {
         this(profile, signal, hold, fullCharge, chargeBonus, 0);
@@ -58,6 +65,11 @@ public final class StrikeAction extends CombatAction {
         return new StrikeAction(profile, Signal.NONE, (fighter, held) -> fighter.holdsAttack() && held < UNDECIDED, 1, 0);
     }
 
+    /** One that nothing gathers. */
+    public static StrikeAction sudden(StrikeProfile profile) {
+        return new StrikeAction(profile, Signal.NONE, Hold.NONE, 1, 0);
+    }
+
     public StrikeProfile profile() {
         return profile;
     }
@@ -68,11 +80,21 @@ public final class StrikeAction extends CombatAction {
 
     /** What it takes from a posture: the longer it was gathered, the more. */
     public float posture() {
-        return profile.posture() * (1 + chargeBonus * charge);
+        return profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
+    }
+
+    /** Someone stopped it on their weapon. */
+    public void meet(Entity guard) {
+        met.add(guard);
+    }
+
+    public boolean hasMet(Entity target) {
+        return met.contains(target);
     }
 
     @Override
     public void begin(Fighter fighter) {
+        flows = fighter.openings().take(Opening.FLOW);
         fighter.show(new CombatCue(fighter.style(), profile.movement(), CombatCue.STANCE, !released, signal), false);
     }
 
