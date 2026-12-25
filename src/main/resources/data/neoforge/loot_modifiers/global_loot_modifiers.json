@@ -3,6 +3,7 @@
   "entries": [
     "ctdmod:elder_guardian",
     "ctdmod:warden",
-    "ctdmod:wither"
+    "ctdmod:wither",
+    "ctdmod:style_manual"
   ]
 }

@@ -27,6 +27,7 @@ import net.ctd.ctdmod.block.formation.FormationCoreBlock;
 import net.ctd.ctdmod.block.formation.FormationFlagBlock;
 import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.combat.foe.TrainingDummyBlock;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.multiblock.MultiblockFillerBlock;
 import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
@@ -97,6 +98,14 @@ public class CTDBlocks {
             props -> new FlameHearthBlock(props.noOcclusion().mapColor(MapColor.STONE)
                     .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.COPPER)),
             CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** A body of straw to learn to fight. */
+    public static final BlockDefinition<TrainingDummyBlock> TRAINING_DUMMY = block(
+            "Training Dummy",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "training_dummy"),
+            props -> new TrainingDummyBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD)
+                    .pushReaction(PushReaction.BLOCK))
     );
 
     /** Fills the empty places of formed structures; placed by the structures only, so it has no item. */

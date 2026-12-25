@@ -4,10 +4,10 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": ["AbstractFurnaceAccessor", "BaseContainerAccessor", "BlockBreakingMixin", "BrewingStandAccessor", "ChunkMapAccessor",
     "CropBlockMixin", "EntityCollisionMixin", "FloatingAccessor", "FlowingFluidMixin", "FurnaceExperienceMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor",
-    "MapItemMixin", "MobEffectInstanceAccessor", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor",
+    "LivingEntityAccessor", "MapItemMixin", "MobEffectInstanceAccessor", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
     "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],
-  "client": ["EntityMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
+  "client": ["CameraMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
     "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

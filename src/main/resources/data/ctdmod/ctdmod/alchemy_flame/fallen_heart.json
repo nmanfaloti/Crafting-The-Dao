@@ -30,6 +30,10 @@
         "burning": 3,
         "lift": 0.5
       }
+    },
+    "temper": {
+      "pressure": 0.35,
+      "qi_burn": 0.03
     }
   }
 }

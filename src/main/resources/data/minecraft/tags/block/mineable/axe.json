@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ctdmod:formation_flag"
+    "ctdmod:formation_flag",
+    "ctdmod:training_dummy"
   ]
 }

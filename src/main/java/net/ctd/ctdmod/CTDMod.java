@@ -72,6 +72,7 @@ public class CTDMod {
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
+        net.ctd.ctdmod.forge.Forge.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
         CTDBlockEntities.register(modEventBus);
@@ -87,6 +88,7 @@ public class CTDMod {
         CTDEntities.register(modEventBus);
         CTDMobEffects.register(modEventBus);
         RandomRecipeFunction.register(modEventBus);
+        net.ctd.ctdmod.combat.style.RandomStyleFunction.register(modEventBus);
         AlchemistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);

@@ -16,6 +16,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
+import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
@@ -97,6 +98,19 @@ public class CTDItems {
             "formation_treatise",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_treatise"),
             properties -> new FormationTreatiseItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<net.neoforged.neoforge.common.DeferredSpawnEggItem> WANDERING_CULTIVATOR_EGG = item(
+            "wandering_cultivator_spawn_egg",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "wandering_cultivator_spawn_egg"),
+            properties -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(CTDEntities.WANDERING_CULTIVATOR, 0x2F5D62, 0xE8D9A8, properties)
+    );
+
+    /** Manual of a style of fight. */
+    public static final ItemDefinition<StyleManualItem> STYLE_MANUAL = item(
+            "style_manual",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "style_manual"),
+            StyleManualItem::new
     );
 
     // -------------------------------------------------------------------------

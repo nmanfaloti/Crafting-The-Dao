@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.mixin;
 
+import net.ctd.ctdmod.client.combat.anim.BodyPose;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
+import net.ctd.ctdmod.client.combat.anim.CombatBodyLayer;
 import net.ctd.ctdmod.client.vfx.BrasPlies;
 import net.ctd.ctdmod.client.vfx.JambesPliees;
 import net.ctd.ctdmod.client.vfx.MeditationClient;
@@ -15,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Plie le plastron aux coudes, les jambières et les bottes aux genoux, pour un joueur en méditation ; un modèle fourni par un autre mod reste tel quel. */
+/** Plie le plastron aux coudes, les jambières et les bottes aux genoux, pour un joueur en méditation ou en combat ; un modèle fourni par un autre mod reste tel quel. */
 @Mixin(HumanoidArmorLayer.class)
 abstract class HumanoidArmorLayerMixin {
 
@@ -29,6 +32,11 @@ abstract class HumanoidArmorLayerMixin {
     @Inject(method = "getArmorModelHook", at = @At("RETURN"), cancellable = true)
     private void ctdmod$plier(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> modele, CallbackInfoReturnable<Model> cir) {
         if (slot == EquipmentSlot.HEAD || cir.getReturnValue() != modele) {
+            return;
+        }
+        BodyPose combat = CombatAnimator.shown(entity);
+        if (combat != null) {
+            cir.setReturnValue(CombatBodyLayer.armour(slot, modele, combat));
             return;
         }
         float assise = MeditationClient.assise(entity);

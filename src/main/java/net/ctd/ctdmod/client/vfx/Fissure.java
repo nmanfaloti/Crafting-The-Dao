@@ -101,6 +101,7 @@ public final class Fissure {
      * @param pose  at the centre
      * @param solid for the clods
      * @param late  for the cracks, drawn over the solid world
+     * @param rgb   the light of the magma: black for cracks without any
      * @param open  0 (whole ground) to 1
      */
     public void render(PoseStack pose, MultiBufferSource solid, MultiBufferSource late, Level level, int rgb, float open) {
@@ -154,7 +155,8 @@ public final class Fissure {
         }
     }
 
-    private static void clod(PoseStack pose, MultiBufferSource solid, Level level, BlockPos pos, BlockState state) {
+    /** A piece of the ground, a whole block for the pose. */
+    public static void clod(PoseStack pose, MultiBufferSource solid, Level level, BlockPos pos, BlockState state) {
         Minecraft minecraft = Minecraft.getInstance();
         int tint = minecraft.getBlockColors().getColor(state, level, pos, 0);
         minecraft.getBlockRenderer().getModelRenderer().renderModel(pose.last(), solid.getBuffer(Sheets.cutoutBlockSheet()), state,

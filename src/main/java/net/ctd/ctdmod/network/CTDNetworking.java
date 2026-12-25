@@ -109,6 +109,19 @@ public final class CTDNetworking {
             FlameAttackPayload.STREAM_CODEC,
             FlameAttackPayload.Handler::handle
         );
+        registrar.playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, CombatInputPayload.Handler::handle);
+        registrar.playToServer(DummySettingsPayload.TYPE, DummySettingsPayload.STREAM_CODEC, DummySettingsPayload.Handler::handle);
+        registrar.playToClient(CombatCuePayload.TYPE, CombatCuePayload.STREAM_CODEC, CombatCuePayload.Handler::handle);
+        registrar.playToClient(SlashMarkPayload.TYPE, SlashMarkPayload.STREAM_CODEC, SlashMarkPayload.Handler::handle);
+        registrar.playToClient(SwordOnBackPayload.TYPE, SwordOnBackPayload.STREAM_CODEC, SwordOnBackPayload.Handler::handle);
+        registrar.playToClient(SyncCombatStylesPayload.TYPE, SyncCombatStylesPayload.STREAM_CODEC, SyncCombatStylesPayload.Handler::handle);
+        registrar.playToClient(DeflectFlashPayload.TYPE, DeflectFlashPayload.STREAM_CODEC, DeflectFlashPayload.Handler::handle);
+        registrar.playToClient(OpeningPayload.TYPE, OpeningPayload.STREAM_CODEC, OpeningPayload.Handler::handle);
+        registrar.playToClient(ImpactPayload.TYPE, ImpactPayload.STREAM_CODEC, ImpactPayload.Handler::handle);
+        registrar.playToClient(PerfectDodgePayload.TYPE, PerfectDodgePayload.STREAM_CODEC, PerfectDodgePayload.Handler::handle);
+        registrar.playToServer(ChooseStylePayload.TYPE, ChooseStylePayload.STREAM_CODEC, ChooseStylePayload.Handler::handle);
+        registrar.playToClient(WeaponTemperPayload.TYPE, WeaponTemperPayload.STREAM_CODEC, WeaponTemperPayload.Handler::handle);
+        registrar.playToClient(PosturePayload.TYPE, PosturePayload.STREAM_CODEC, PosturePayload.Handler::handle);
         registrar.playToServer(
             ChooseFlamePayload.TYPE,
             ChooseFlamePayload.STREAM_CODEC,

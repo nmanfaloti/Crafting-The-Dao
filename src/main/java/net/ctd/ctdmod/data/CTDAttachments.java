@@ -36,6 +36,11 @@ public final class CTDAttachments {
     public static final DeferredRegister<AttachmentType<?>> DR =
         DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, CTDMod.MODID);
 
+    /** What someone is doing in a fight, and their posture. Forgotten with them. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.combat.Fighter>> FIGHTER =
+        DR.register("fighter", () -> AttachmentType.builder(holder ->
+                new net.ctd.ctdmod.combat.Fighter((net.minecraft.world.entity.LivingEntity) holder)).build());
+
     /**
      * Données de cultivation d'un joueur (Qi, Qi max, niveau).
      * <p>
@@ -182,6 +187,15 @@ public final class CTDAttachments {
         DR.register("flames", () ->
             AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.flame.PlayerFlames.BEGINNER)
                 .serialize(net.ctd.ctdmod.alchemy.flame.PlayerFlames.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Styles of fight a player has learned, and those they use; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.combat.style.PlayerStyles>> COMBAT_STYLES =
+        DR.register("combat_styles", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.combat.style.PlayerStyles.NONE)
+                .serialize(net.ctd.ctdmod.combat.style.PlayerStyles.CODEC)
                 .copyOnDeath()
                 .build()
         );

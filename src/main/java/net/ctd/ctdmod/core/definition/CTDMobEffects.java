@@ -62,6 +62,8 @@ public final class CTDMobEffects {
 
     /** Held by the roots of a flame: cannot move by itself. */
     public static final DeferredHolder<MobEffect, Grip> ROOTED = DR.register("rooted", () -> new Grip("rooted", 0x59D66A));
+    /** Armour that a flame opens. */
+    public static final DeferredHolder<MobEffect, MobEffect> EXPOSED = percent("exposed", MobEffectCategory.HARMFUL, 0xFFD9E4, Attributes.ARMOR, -1);
     /** Stunned by a flame: cannot do anything. */
     public static final DeferredHolder<MobEffect, Grip> STUNNED = DR.register("stunned", () -> new Grip("stunned", 0x9FE4FF));
 

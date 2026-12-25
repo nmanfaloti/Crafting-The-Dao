@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.vfx;
 
+import org.joml.Quaternionf;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumSet;
@@ -37,11 +38,11 @@ public final class BrasPlies extends Model {
     }
 
     /** @param fin bras de trois pixels de large, au lieu de quatre */
-    static BrasPlies peau(boolean fin) {
+    public static BrasPlies peau(boolean fin) {
         return creer(40, 16, 32, 48, false, fin ? 3 : 4, 0, 64);
     }
 
-    static BrasPlies manches(boolean fin) {
+    public static BrasPlies manches(boolean fin) {
         return creer(40, 32, 48, 48, false, fin ? 3 : 4, .25F, 64);
     }
 
@@ -88,7 +89,22 @@ public final class BrasPlies extends Model {
         return placer(armure, assise);
     }
 
-    void montrer(boolean montrerDroit, boolean montrerGauche) {
+    /** Reprend la place des membres du modèle, et plie chacun à sa façon. */
+    public BrasPlies plier(HumanoidModel<?> modele, Quaternionf pliDroit, Quaternionf pliGauche) {
+        droit.copyFrom(modele.rightArm);
+        gauche.copyFrom(modele.leftArm);
+        Joints.turn(droit.getChild("avant_bras"), pliDroit);
+        Joints.turn(gauche.getChild("avant_bras"), pliGauche);
+        return this;
+    }
+
+    /** Pour un plastron, avec son torse. */
+    public BrasPlies couvrir(HumanoidModel<?> armure) {
+        torse = armure.body.visible ? armure.body : null;
+        return this;
+    }
+
+    public void montrer(boolean montrerDroit, boolean montrerGauche) {
         droit.visible = montrerDroit;
         gauche.visible = montrerGauche;
     }

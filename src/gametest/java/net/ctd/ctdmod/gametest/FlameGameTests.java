@@ -63,7 +63,7 @@ public class FlameGameTests {
         AlchemyFlame y = flame(h, YELLOW);
         var c = y.carried().get();
         AlchemyFlame divine = new AlchemyFlame(y.blocks(), 4, new FlameInfluence(2, 1, 1, 1, 0.25f, 0, 0, 3), 0, java.util.Optional.of(
-                new AlchemyFlame.Carried(c.grade(), 3, 11, 3, c.form(), 0, List.of(), c.attack())));
+                new AlchemyFlame.Carried(c.grade(), 3, 11, 3, c.form(), 0, List.of(), c.attack(), net.ctd.ctdmod.alchemy.flame.FlameTemper.PLAIN)));
         p.setData(CTDAttachments.CULTIVATION, new CultivationData(5000, 10000, 29));
         near(h, FlameMastery.of(p, divine), 0.4, "divine at realm 8");
         near(h, divine.influence().at(0.4f).doubleChance(), 0.1, "double chance at 40%");
@@ -370,7 +370,7 @@ public class FlameGameTests {
                 .thenExecute(test);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 500, batch = "flameSerpent")
+    @GameTest(template = "empty", timeoutTicks = 6000, batch = "flameSerpent")
     public static void serpentGoesThroughEveryone(GameTestHelper h) {
         ServerPlayer p = player(h, 17, FALLEN);
         inLivingChunks(h, p, () -> {

@@ -41,6 +41,15 @@
           }
         ]
       }
+    },
+    "temper": {
+      "effects": [
+        {
+          "id": "minecraft:weakness",
+          "amplifier": 1,
+          "duration": 60
+        }
+      ]
     }
   }
 }

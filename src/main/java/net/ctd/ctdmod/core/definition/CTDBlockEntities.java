@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
+import net.ctd.ctdmod.combat.foe.TrainingDummyBlockEntity;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
@@ -49,6 +50,9 @@ public class CTDBlockEntities {
 
     public static final DeferredBlockEntityType<FlameHearthEntity> FLAME_HEARTH =
         create("flame_hearth", FlameHearthEntity.class, CTDBlocks.FLAME_HEARTH);
+
+    public static final DeferredBlockEntityType<TrainingDummyBlockEntity> TRAINING_DUMMY =
+        create("training_dummy", TrainingDummyBlockEntity.class, CTDBlocks.TRAINING_DUMMY);
 
     /** Every multiblock part shares this block entity. */
     public static final DeferredBlockEntityType<MultiblockPartEntity> MULTIBLOCK_PART =

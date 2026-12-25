@@ -3,6 +3,8 @@ package net.ctd.ctdmod.core.definition;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
+import net.ctd.ctdmod.combat.foe.TrainingDummy;
+import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.formation.extermination.GateSword;
 import net.ctd.ctdmod.formation.puppet.StonePuppet;
 import net.minecraft.core.registries.Registries;
@@ -38,6 +40,16 @@ public final class CTDEntities {
                     .sized(StonePuppet.WIDTH, StonePuppet.HEIGHT).clientTrackingRange(10).noSave().noSummon()
                     .build(CTDMod.MODID + ":stone_puppet"));
 
+    /** Stands on its block, which makes it again when needed. */
+    public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY =
+            DR.register("training_dummy", () -> EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8).noSave().noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":training_dummy"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WanderingCultivator>> WANDERING_CULTIVATOR =
+            DR.register("wandering_cultivator", () -> EntityType.Builder.<WanderingCultivator>of(WanderingCultivator::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8).updateInterval(1).build(CTDMod.MODID + ":wandering_cultivator"));
+
     private CTDEntities() {
     }
 
@@ -45,5 +57,9 @@ public final class CTDEntities {
         DR.register(modEventBus);
         modEventBus.addListener((EntityAttributeCreationEvent event) ->
                 event.put(STONE_PUPPET.get(), StonePuppet.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) ->
+                event.put(TRAINING_DUMMY.get(), TrainingDummy.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) ->
+                event.put(WANDERING_CULTIVATOR.get(), WanderingCultivator.createAttributes().build()));
     }
 }
