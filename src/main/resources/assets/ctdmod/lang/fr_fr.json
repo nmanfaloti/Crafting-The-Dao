@@ -95,7 +95,7 @@
   "gui.ctdmod.formation.alerts.tip": "Vous prévient si elle manque d'énergie ou est attaquée",
   "gui.ctdmod.formation.preview": "Voir l'emplacement",
   "gui.ctdmod.formation.preview.hide": "Cacher l'emplacement",
-  "gui.ctdmod.formation.preview.tip": "Montre où poser les 4 coins, à la taille maximale",
+  "gui.ctdmod.formation.preview.tip": "Montre où poser les 4 coins, à la taille maximale. Dès qu'un coin est posé, montre la place des autres à la même distance",
   "gui.ctdmod.formation.guests": "Invités (%s)",
   "gui.ctdmod.formation.guests.tip": "Amis de toutes vos formations",
   "gui.ctdmod.formation.guests.name": "Nom...",

@@ -9,8 +9,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Finds where a traveller can stand when leaving a rift: never in a block, in lava or over a hole. */
 final class RiftArrival {
-    /** The block of the centre takes this much room on each side of the rift. */
-    private static final double CENTER_ROOM = 0.55;
+    /** Space between the rift and who just left it. */
+    private static final double GAP = 0.05;
     private static final double[] EXTRA_DISTANCES = {0, 1};
 
     private RiftArrival() {
@@ -24,7 +24,7 @@ final class RiftArrival {
      */
     static Optional<Vec3> find(ServerLevel level, RiftPlane rift, EntityDimensions size, int side, double aside,
             double up) {
-        double distance = CENTER_ROOM + size.width() / 2;
+        double distance = GAP + size.width() / 2;
         double[] places = {aside, 0, 1, -1};
         double[] heights = {Math.max(up, 0), 0, 1, -1, 2};
         for (int way : new int[] {side, -side}) {

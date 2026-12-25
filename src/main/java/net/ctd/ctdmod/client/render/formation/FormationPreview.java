@@ -28,7 +28,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /**
  * Shows how large a formation could be when its corners are missing: a button of its screen draws them
- * see-through, with the edges of the zone. Client only, one formation at a time.
+ * see-through, with the edges of the zone. Once a corner is placed, shows the others at the same distance. Client
+ * only, one formation at a time.
  */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class FormationPreview {
@@ -77,7 +78,7 @@ public final class FormationPreview {
         return zone.bounds().distanceToSqr(position) <= MAX_DISTANCE * MAX_DISTANCE;
     }
 
-    /** The largest zone, until the formation has its corners or is broken. */
+    /** The zone to build, until the formation has its corners or is broken. */
     private static Optional<FormationShape> shape(Level level) {
         return FormationCenter.runnerAt(level, target).flatMap(FormationRunner::missingShape);
     }

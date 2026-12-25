@@ -101,7 +101,7 @@
   "gui.ctdmod.formation.alerts.tip": "Tells you when it lacks energy or is attacked",
   "gui.ctdmod.formation.preview": "Show where to put the corners",
   "gui.ctdmod.formation.preview.hide": "Hide the places",
-  "gui.ctdmod.formation.preview.tip": "Shows where to put the 4 corners, at the largest size",
+  "gui.ctdmod.formation.preview.tip": "Shows where to put the 4 corners, at the largest size. Once a corner is placed, shows the others at the same distance",
   "gui.ctdmod.formation.guests": "Guests (%s)",
   "gui.ctdmod.formation.guests.tip": "Friends of all your formations",
   "gui.ctdmod.formation.guests.name": "Name...",
