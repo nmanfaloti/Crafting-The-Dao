@@ -223,13 +223,13 @@ void main() {
         if (d > 0.02) discard;
         vec2 e = vec2(0.012, 0.0);
         vec3 n = normalize(vec3(drop(q + e.xyy) - drop(q - e.xyy), drop(q + e.yxy) - drop(q - e.yxy), drop(q + e.yyx) - drop(q - e.yyx)));
-        vec2 on = q.xy * 0.20 + n.xy * 0.05;
+        vec2 on = q.xy * 0.13 + n.xy * 0.04;
         float flow = grain(on + vec2(Temps * 0.020, -Temps * 0.014)).r * 0.6 + grain(on * 2.3 - Temps * 0.03).g * 0.4;
-        float heat = clamp(smoothstep(0.30, 0.66, flow) * 0.75 + 0.35 * n.z + 0.10 * sin(Temps * 1.7), 0.0, 1.0);
+        float heat = clamp(smoothstep(0.30, 0.72, flow) * 0.70 + 0.22 * n.z + 0.05 * sin(Temps * 1.7), 0.0, 1.0);
         vec3 color = mix(vec3(0.42, 0.05, 0.015), vec3(1.0, 0.36, 0.05), smoothstep(0.05, 0.5, heat));
-        color = mix(color, vec3(1.0, 0.88, 0.52), smoothstep(0.5, 1.0, heat));
+        color = mix(color, vec3(1.0, 0.88, 0.52), smoothstep(0.55, 1.05, heat) * 0.85);
         float shine = pow(max(dot(n, normalize(vec3(-0.45, 0.75, 0.7))), 0.0), 38.0) + 0.35 * pow(max(dot(n, normalize(vec3(0.7, -0.2, 0.6))), 0.0), 18.0);
-        color += vec3(1.0, 0.95, 0.85) * shine * 0.9 + tint.rgb * pow(1.0 - max(n.z, 0.0), 2.2) * 1.1;     // lit at its rim by its flame
+        color += vec3(1.0, 0.95, 0.85) * shine * 0.9 + tint.rgb * pow(1.0 - max(n.z, 0.0), 2.5) * 0.6;     // lit at its rim by its flame
         fragColor = vec4(color * a, a);
     }
 }

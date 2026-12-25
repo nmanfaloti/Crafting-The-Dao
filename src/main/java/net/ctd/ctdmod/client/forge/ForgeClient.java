@@ -30,10 +30,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /** What the client registers for the forge, and its effects. */
 public final class ForgeClient {
     private static final float LOOK_MILLIS = 500;
-    /** Degrees between the work and the middle of the screen. */
-    private static final float LOOK_UNDER = 20;
     private static float zoom = 1;
-    private static float under = LOOK_UNDER;
+    private static float under = 20;
 
     private static float look;
     private static long lookedAt;
@@ -70,7 +68,7 @@ public final class ForgeClient {
         look = Mth.clamp(look + (isForging() ? step : -step), 0, 1);
         Vec3 eye = event.getCamera().getPosition();
         zoom = Mth.lerp(step, zoom, ForgeScene.zoom(eye));
-        under = Mth.lerp(step, under, ForgeScene.reveals(eye) ? 4 : LOOK_UNDER * zoom);
+        under = Mth.lerp(step, under, ForgeScene.under(eye));
         if (look == 0) {
             work = null;
             return;

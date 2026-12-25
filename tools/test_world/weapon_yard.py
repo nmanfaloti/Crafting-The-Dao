@@ -60,7 +60,7 @@ def workshop_chests():
     boxes = [(kind, name, [(9 * r + i, item, count, "") for r, rank in enumerate(COLOURS) for i, (item, count) in enumerate(recipe(rank, kind))])
              for kind, name in KINDS.items()]
     tools = [(i, "minecraft:" + item, 64, "") for i, item in enumerate(ELEMENTS.values())]
-    tools += [(9 + i, "ctdmod:" + item, 1, "") for i, item in enumerate(("spirit_hammer", "discerning_lorgnette", "spirit_anvil", "forge_hearth"))]
+    tools += [(9 + i, "ctdmod:" + item, 1, "") for i, item in enumerate(("spirit_hammer", "discerning_lorgnette", "forge_hearth", "spirit_anvil", "quenching_trough", "flame_hearth"))]
     boxes.append(("elements", "Éléments et outils", tools))
     for middle in WORKSHOPS:
         for n, (_, name, content) in enumerate(boxes):
@@ -143,6 +143,9 @@ def shooting_range():
 def main(world):
     pack = Path(world) / "datapacks/ctd_yard"
     place, chests = workshop_chests()
+    for hearth, trough in ((-24, -20), (-2, 3), (20, 24)):                     # a fire under each hearth, and its trough past the anvil
+        place += [f"execute if block {hearth} {Y} 0 ctdmod:forge_hearth run setblock {hearth} {FLOOR} 0 minecraft:campfire",
+                  f"execute if block {trough} {Y} 0 minecraft:air run setblock {trough} {Y} 0 ctdmod:quenching_trough[facing=south]"]
     show, barrels = gallery()
     clear = "kill @e[tag=ctd_target]"
     functions = {

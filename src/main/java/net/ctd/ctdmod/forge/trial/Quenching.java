@@ -40,7 +40,9 @@ public final class Quenching implements Trial {
     private static final float[] THREE = {0.70f, 0.44f, 0.17f};
     /** Ticks out of the water before the colour counts. */
     private static final int SETTLE = 16;
-    private static final int TIME_PER_STEP = 320;
+    private static final int TIME_PER_STEP = 160;
+    /** Ticks to bring the blade from white to its first colour: the longest way, whatever the rank. */
+    private static final int FIRST_WAY = 320;
     /** How much the side out of the water cools, compared to the other. */
     private static final float SHELTERED = 0.3f;
     private static final float CRACK = 0.15f;
@@ -70,7 +72,7 @@ public final class Quenching implements Trial {
         this.cold = (conditions.climate() == Climate.COLD_OR_WET ? 1.35f : conditions.climate() == Climate.HOT ? 0.8f : 1) * (0.011f + 0.0008f * rank);
         this.steaming = 0.034f * conditions.flame().gifts().steam();
         this.rebound = conditions.climate() == Climate.HOT ? 0.0022f : 0.0012f;
-        this.time = TIME_PER_STEP * targets.length;
+        this.time = FIRST_WAY + TIME_PER_STEP * targets.length;
     }
 
     @Override

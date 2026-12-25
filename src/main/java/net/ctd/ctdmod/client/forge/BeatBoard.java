@@ -107,7 +107,7 @@ final class BeatBoard extends UiElement {
             lead(context.mouseX(), context.mouseY(), Math.min(100, now - lastFrame));
         }
         lastFrame = now;
-        graphics.fillGradient(x(), y(), x() + width, y() + Heating.HEIGHT, 0x80100A08, 0xA0301008);
+        graphics.fillGradient(x(), y(), x() + width, y() + Heating.HEIGHT, 0x38100A08, 0x78301008);
         List<Circle> circles = fire.circles().stream().sorted((a, b) -> Integer.compare(b.left(), a.left())).toList();
         Circle next = null;
         for (Circle circle : circles) {                          // the way to the one before

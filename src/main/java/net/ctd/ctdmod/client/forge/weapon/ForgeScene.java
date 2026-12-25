@@ -68,7 +68,7 @@ public final class ForgeScene implements WorldEffect {
     private static final int FADE = 12;
     private static final int OPENING = 14;
     private static final float DROP_HEIGHT = 0.62f;
-    private static final float POUR_HEIGHT = 0.95f;
+    private static final float POUR_HEIGHT = 0.52f;
     /** Burns when neither the place nor the smith has a better one. */
     private static final ResourceLocation ORDINARY = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ordinary");
     private static final int EMBERS = 12;
@@ -157,7 +157,7 @@ public final class ForgeScene implements WorldEffect {
     @Nullable
     public static Vec3 nearest(Vec3 to) {
         ForgeScene scene = closest(to);
-        return scene == null ? null : scene.origin.add(0, scene.stage == Stage.POURING ? 0.35 : scene.lies() ? 0.15 : scene.stage == Stage.OVER ? 1.15 : 0.75, 0);
+        return scene == null ? null : scene.origin.add(0, scene.stage == Stage.POURING || scene.stage == Stage.QUENCHING ? 0.35 : scene.lies() ? 0.15 : scene.stage == Stage.OVER ? 1.15 : 0.75, 0);
     }
 
     @Nullable
@@ -176,10 +176,10 @@ public final class ForgeScene implements WorldEffect {
         return scene == null ? 1 : scene.lies() && scene.stage != Stage.POURING ? 0.55f : 0.85f;   // the flame pours from above
     }
 
-    /** Whether the finished weapon is shown: nothing hides it any more. */
-    public static boolean reveals(Vec3 eye) {
+    /** Degrees between the work and the middle of the screen: nothing hides the finished weapon, and the water must be seen. */
+    public static float under(Vec3 eye) {
         ForgeScene scene = closest(eye);
-        return scene != null && scene.stage == Stage.OVER;
+        return scene == null ? 20 : scene.stage == Stage.OVER ? 4 : scene.stage == Stage.QUENCHING ? 17 : 20 * zoom(eye);
     }
 
     /** From the middle of the anvil to a place of the piece (0 the handle, 1 the tip), in the same direction as on the board. */
@@ -318,7 +318,7 @@ public final class ForgeScene implements WorldEffect {
             return;
         }
         float t = scene.since + partialTick;
-        Vector3f foot = new Vector3f(0, scene.top - (scene.stage == Stage.MELTING ? 0.15f : -0.35f), 0);   // from the coals, or above the board, which hides the anvil
+        Vector3f foot = new Vector3f(0, scene.top - (scene.stage == Stage.MELTING ? 0.15f : 0), 0);
         float size;
         if (scene.stage == Stage.MELTING) {
             float beat = Math.max(0, 1 - (scene.age + partialTick - scene.struck) / 8);
@@ -326,7 +326,7 @@ public final class ForgeScene implements WorldEffect {
         } else {
             float fill = scene.poured(t);
             size = (0.44f - 0.24f * fill) * Mth.clamp((1 - fill) * 12, 0, 1);
-            foot.add(across(fill) * Math.min(1, t / 14), POUR_HEIGHT - 0.5f * size, 0);
+            foot.add(across(fill) * Math.min(1, t / 14), POUR_HEIGHT - 0.2f * size, 0);
         }
         foot.rotateY(-scene.yaw * Mth.DEG_TO_RAD);
         AlchemyFlame flame = anvil.flame().map(burning -> burning.flame().value())

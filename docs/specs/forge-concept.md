@@ -1,8 +1,8 @@
 # Concept : la Forge
 
 Statut : **choix principaux faits par Logan le 2026-12-24** (voir 11), style A (bronze et braises)
-choisi. Tous les chiffres sont des propositions. Une preuve de concept est codée (`forge/`, `client/forge/`) ; il manque la
-signature de sang, les minerais, les flammes de l'alchimie, la formation et la réparation du marteau.
+choisi. Le parcours complet est codé (`forge/`, `client/forge/`) ; tous les chiffres restent à équilibrer. Il manque la
+signature de sang, et la formation et la réparation du marteau.
 
 ## 1. Objectif
 
@@ -10,13 +10,16 @@ Forger des armes dont la qualité dépend de trois choses : l'adresse du joueur,
 
 ## 2. Déroulement (en place dans le mod)
 
-1. **Matériaux** : le joueur les pose un par un sur l'enclume spirituelle. Chaque arme a sa recette (`recipe/forging/`) :
+Trois postes : **foyer de forge**, puis **enclume spirituelle**, puis **bac de trempe**. Entre deux postes, le joueur porte
+le métal avec son Qi, sans le toucher : liquide au sortir du foyer, lame encore rouge au sortir de l'enclume.
+
+1. **Matériaux** : le joueur les pose un par un dans le foyer. Chaque arme a sa recette (`recipe/forging/`) :
    le métal vient du rang, l'ébauche du type d'arme. Immortel et Primordial reforgent l'arme du rang précédent.
 2. **Élément** (au choix) : mousse (Bois), poudre de blaze (Feu), spéléothème (Terre), or (Métal), glace bleue (Eau).
-3. **Fonte** : verser chaque matériau quand la chaleur touche son repère. Le feu change avec le biome : soufflet, feu
-   sauvage qui monte seul, ou braise mourante.
-   Pendant la fonte, les scories s'amassent : trop, et plus rien ne fond. **Maj** les écume, mais refroidit le feu.
-4. **Coulée** : le métal remplit le moule. Maintenir pour verser plus fort et suivre le tracé, large ou fin comme l'arme ;
+3. **Fonte**, au foyer (`Heating.java`) : il faut un feu dessous, ou la flamme du forgeron. Des cercles se referment en
+   rythme, on les touche quand ils se ferment. Le dernier de chaque métal se tient : on suit la goutte. Croix rouge : une
+   scorie, à laisser passer. Le climat change le rythme. Le foyer rend le **métal en fusion**, qui a déjà sa qualité.
+4. **Coulée**, à l'enclume : le métal remplit le moule. Maintenir pour verser plus fort et suivre le tracé ;
    trop de métal déborde. **Maj** tapote le moule quand le métal passe sur une bulle d'air.
 5. **Martelage** : des cercles se referment sur la lame, on frappe quand ils se ferment. Un coup baisse le métal de 2 et
    monte ses voisins de 1 : il faut retrouver la silhouette avant que le métal refroidisse. Cercle rouge : un piège.
@@ -24,7 +27,7 @@ Forger des armes dont la qualité dépend de trois choses : l'adresse du joueur,
 6. **Replier ou continuer** : replier rend l'arme plus forte, mais le tour suivant est plus rapide et sans pièges signalés.
 7. **Veines de Qi**, dès Céleste : suivre le cycle des cinq éléments sur l'arme en 3D ; cycle inversé en Primordial.
    Le Qi s'échappe : trop lent, le dernier point s'éteint. **Maj** change le sens de rotation.
-8. **Trempe**, dès Terrestre : tranchant et dos refroidissent chacun de leur côté et doivent finir ensemble à la bonne couleur,
+8. **Trempe**, au bac, pour tous les rangs : tranchant et dos refroidissent chacun de leur côté et doivent finir ensemble à la bonne couleur,
    sans trop de vapeur. **Maj** retourne la lame : le côté dans l'eau refroidit bien plus vite.
 9. **Révélation** : l'arme s'élève selon son rang et sa qualité, une bannière s'affiche, puis sa fiche.
 
@@ -37,24 +40,58 @@ Forger des armes dont la qualité dépend de trois choses : l'adresse du joueur,
 | Trempe | Vitesse d'attaque | -10 % à +15 % |
 | Veines de Qi | Recharge du pouvoir | 15 % plus longue à 30 % plus courte |
 
-Qualités : Grossière, Commune (60 %), Fine (70 %), Supérieure (80 %), Parfaite (90 %). Chaque statistique a une note, de D à S.
+Qualités : Grossière, Commune (60 %), Fine (70 %), Supérieure (80 %), Parfaite (90 %). Chaque statistique a une note, de D à S, puis SS grâce au niveau.
 **Inscriptions** (`Inscription.java`) : 1 en Mortel et Terrestre, 2 en Céleste et Divin, 3 en Immortel et Primordial, aucune
 si l'arme est grossière. Tirées au hasard, plus souvent celles de l'élément de l'arme et du biome.
 
 Une qualité sous 60 % fait perdre un rang, sous 33 % deux rangs. L'explosion n'arrive que si l'élément est en conflit avec
 le biome, et ce conflit devient un bonus quand la cultivation du joueur suffit. La signature de sang reste à faire.
 
+### Statistiques modifiables
+
+- En place : attaque, garde, vitesse, recharge du pouvoir, effet d'élément, et 10 inscriptions (vol de vie, vigueur, braises,
+  fureur, rempart, écrasement, tranchant, perce-armure, courant, flux).
+- Possibles plus tard : portée, dégâts critiques, durée et taille du pouvoir ou du domaine, coût en Qi, solidité.
+
+### Niveau de forgeron (`ForgeSkill.java`)
+
+20 niveaux, +2 % par niveau sur les meilleures statistiques possibles, soit +38 % au plus. L'expérience dépend du rang et de
+la qualité de l'arme. Pour essayer : `/ctd smith level <n>`.
+
+### Pentagramme (`ForgeElement.java`)
+
+Feu > Eau > Terre > Bois > Métal > Feu, au choix de Logan. +25 % de dégâts contre l'élément battu, −15 % contre celui qui
+bat le sien. Une cible a l'élément de l'arme qu'elle tient ; sinon, Feu si elle ne brûle pas, Eau si elle est aquatique.
+Pour inverser le sens : `WAY = 2` au lieu de 3.
+
+### Apparence
+
+Un shader par qualité et un par élément sur l'arme finie (`Finish.java`) ; métal liquide en main (`MoltenMetal.java`,
+lumière `LIQUID` de `forge_light`).
+
 ## 3. Flamme et environnement
 
 ### Flamme
 
-Elle limite la qualité, comme pour l'alchimie. Les flammes de l'alchimie seraient réutilisées.
+La vraie flamme sous le foyer, ou celle du forgeron, brûle à la place de la boule. Ses dons sont dans
+`data_maps/ctdmod/alchemy_flame/forging.json` et grandissent avec sa puissance. Forger ne coûte pas encore de Qi.
 
-| Flamme | Raffinement maximum |
-|---|---|
-| Feu ordinaire ou lave | Cent |
-| Flamme de Qi (royaume 3 et plus) | Mille |
-| Flamme Céleste (plus tard) | Mille, avec un bonus propre à chaque flamme |
+| Flamme | Zones | Don |
+|---|---|---|
+| Ordinaire | +8 % | Aucun |
+| Qi | +10 % | Aucun |
+| Jaune Mystérieux | +10 % | Garde +1 |
+| Dix Mille Bêtes | +10 % | Dégâts +6 % |
+| Poison Spectral | +10 % | Inscription perce-armure |
+| Lotus Vert | +12 % | Fonte deux fois plus courte |
+| Cœur de la Mer | +12 % | Une chance sur deux de garder les matériaux |
+| Cœur Déchu | +12 % | Recharge −8 % |
+| Froid des Os | +14 % | Deux fois moins de vapeur, inscription flux |
+| Neuf Dragons | +14 % | Vitesse +8 %, inscription tranchant |
+| Trois Mille | +14 % | Une inscription de plus |
+| Esprit de Vie | +18 % | Garde +2, inscription vol de vie |
+| Lotus Purificateur | +18 % | Aucune scorie, dégâts +8 % |
+| Dévoreur du Vide | +18 % | Dégâts +12 %, inscription fureur |
 
 ### Lieu
 
@@ -66,8 +103,7 @@ Il est lu une seule fois, au début de la forge.
 | Biome tempéré | Aucune | Rien |
 | Biome froid ou humide (neige, océan, marais) | Eau | Zones −10 %, sauf pour un matériau d'Eau : +10 % |
 
-**Le foyer de forge** est un complément facultatif, à côté de l'enclume : zones +10 %, partout. L'enclume seule suffit pour
-forger. Les bonus se cumulent, jusqu'à +30 %, marteau compris.
+Les bonus du lieu, de la flamme et du marteau se cumulent, jusqu'à +30 %.
 
 ### Nouveaux biomes (plus tard)
 
@@ -134,7 +170,7 @@ dans une formation**.
 | Partie | Contenu | Existe déjà |
 |---|---|---|
 | 1. Concept | Ce document | |
-| 2. Blocs | Enclume spirituelle, foyer facultatif | Structures multiblocs |
+| 2. Blocs | Foyer, enclume spirituelle, bac de trempe | Fait |
 | 3. Mini-jeu | Aiguille, zones, vitesse, raffinements | `MiniGame`, `UiTimingBar` |
 | 4. Environnement | Biome, éléments, conflits, instabilité | Royaumes (`CultivationTier`) |
 | 5. Processus | Purification, trempe, signature de sang | |

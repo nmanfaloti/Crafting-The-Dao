@@ -177,9 +177,10 @@ public class ForgingScreen extends MiniGameScreen<State> {
                 second("shaping").visibleWhen(this::explains));
     }
 
-    /** On a small screen the board would hide the blade: its text goes away after the first blow. */
+    /** On a small screen the board would hide the blade: its text goes away after the first gesture. */
     private boolean explains() {
-        return height >= ROOMY || state().view() instanceof Shaping.View piece && piece.blows() == 0;
+        return height >= ROOMY || state().view() instanceof Shaping.View piece && piece.blows() == 0
+                || state().view() instanceof Quenching.View bath && bath.step() == 0 && !bath.under() && bath.steam() == 0;
     }
 
     /** Whether the face that is up takes no more blows. */
@@ -212,8 +213,8 @@ public class ForgingScreen extends MiniGameScreen<State> {
                     Quenching.View view = (Quenching.View) state().view();
                     return Component.translatable(KEY + ".quenching.step", Math.min(view.step() + 1, view.steps()), view.steps());
                 }),
-                hint(() -> Component.translatable(KEY + ".quenching.how", MiniGameKeys.primaryKeyName())),
-                second("quenching"));
+                hint(() -> Component.translatable(KEY + ".quenching.how", MiniGameKeys.primaryKeyName())).visibleWhen(this::explains),
+                second("quenching").visibleWhen(this::explains));
     }
 
     private UiElement choice() {
