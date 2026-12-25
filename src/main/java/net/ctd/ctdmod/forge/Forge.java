@@ -9,12 +9,14 @@ import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.ItemDefinition;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
+import net.ctd.ctdmod.forge.weapon.Workmanship;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -76,6 +79,10 @@ public final class Forge {
     public static final Supplier<DataComponentType<Float>> BONUS = COMPONENTS.registerComponentType("forge_bonus",
             builder -> builder.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
 
+    /** What the smith made of it; weapons of the creative tab have none. */
+    public static final Supplier<DataComponentType<Workmanship>> WORK = COMPONENTS.registerComponentType("forge_work",
+            builder -> builder.persistent(Workmanship.CODEC).networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Workmanship.CODEC)));
+
     public static final Supplier<RecipeType<ForgingRecipe>> FORGING_RECIPE = RECIPE_TYPES.register("forging",
             () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forging")));
     public static final Supplier<RecipeSerializer<ForgingRecipe>> FORGING_SERIALIZER = RECIPE_SERIALIZERS.register("forging", ForgingRecipe.Serializer::new);
@@ -105,6 +112,7 @@ public final class Forge {
         RECIPE_TYPES.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(Forge::onHurt);
+        NeoForge.EVENT_BUS.addListener(Forge::onIncomingHurt);
         modEventBus.addListener(Forge::registerPayloads);
     }
 
@@ -127,6 +135,21 @@ public final class Forge {
         ForgeElement element = weapon == null ? null : weapon.get(ELEMENT.get());
         if (element != null && !event.getEntity().level().isClientSide) {
             element.strike(event.getEntity());
+        }
+        Workmanship work = weapon == null ? null : weapon.get(WORK.get());
+        if (work != null && event.getSource().getEntity() instanceof LivingEntity owner && owner != event.getEntity()) {
+            float drained = work.drained(event.getNewDamage());
+            if (drained > 0) {
+                owner.heal(drained);
+            }
+        }
+    }
+
+    private static void onIncomingHurt(LivingIncomingDamageEvent event) {
+        ItemStack weapon = event.getSource().getWeaponItem();
+        Workmanship work = weapon == null ? null : weapon.get(WORK.get());
+        if (work != null && !event.getEntity().level().isClientSide) {
+            event.setAmount(work.strengthen(event.getAmount(), event.getEntity(), event.getSource().getEntity() instanceof LivingEntity owner ? owner : null));
         }
     }
 

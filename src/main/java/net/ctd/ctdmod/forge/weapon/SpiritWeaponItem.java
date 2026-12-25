@@ -7,12 +7,15 @@ import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
+import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.forge.Forge;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +46,7 @@ public class SpiritWeaponItem extends Item {
     private static final float ARROW_SPEED = 3;
     /** Metal gives no effect, but strength. */
     private static final float METAL_BONUS = 0.1f;
+    private static final ResourceLocation FORGED = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forged");
     /** When the power of the bow of each player is ready again. */
     private static final Map<Player, Long> BOW_READY = new WeakHashMap<>();
 
@@ -49,36 +54,52 @@ public class SpiritWeaponItem extends Item {
     private final WeaponRank rank;
 
     public SpiritWeaponItem(WeaponKind kind, WeaponRank rank, Properties properties) {
-        super(properties.stacksTo(1).attributes(attributes(kind, rank, 0)));
+        super(properties.stacksTo(1).attributes(attributes(kind, rank, 0, null)));
         this.kind = kind;
         this.rank = rank;
     }
 
-    private static ItemAttributeModifiers attributes(WeaponKind kind, WeaponRank rank, float bonus) {
-        return ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, strike(kind, rank) * (1 + bonus) - 1,
-                        AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, kind.speed() - 4,
-                        AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .build();
+    private static ItemAttributeModifiers attributes(WeaponKind kind, WeaponRank rank, float bonus, @Nullable Workmanship work) {
+        ItemAttributeModifiers.Builder all = ItemAttributeModifiers.builder();
+        add(all, Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE_ID, strike(kind, rank) * (1 + bonus) - 1, AttributeModifier.Operation.ADD_VALUE);
+        add(all, Attributes.ATTACK_SPEED, BASE_ATTACK_SPEED_ID, kind.speed() * (1 + (work == null ? 0 : work.speed())) - 4, AttributeModifier.Operation.ADD_VALUE);
+        if (work == null) {
+            return all.build();
+        }
+        add(all, Attributes.ARMOR, FORGED, work.guard() + work.value(Inscription.BULWARK), AttributeModifier.Operation.ADD_VALUE);
+        add(all, Attributes.MAX_HEALTH, FORGED, work.value(Inscription.VIGOUR), AttributeModifier.Operation.ADD_VALUE);
+        add(all, Attributes.ATTACK_KNOCKBACK, FORGED, work.value(Inscription.CRUSHING), AttributeModifier.Operation.ADD_VALUE);
+        add(all, Attributes.MOVEMENT_SPEED, FORGED, work.value(Inscription.SWIFTNESS), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        return all.build().withTooltip(false);                   // the sheet of the weapon says it all
     }
 
-    /**
-     * This weapon as it leaves the anvil.
-     *
-     * @param bonus what it hits harder than another of its rank (0.1 = 10 %)
-     */
-    public ItemStack forged(@Nullable ForgeElement element, float bonus) {
+    private static void add(ItemAttributeModifiers.Builder all, Holder<Attribute> attribute, ResourceLocation id, float amount, AttributeModifier.Operation how) {
+        if (amount != 0) {
+            all.add(attribute, new AttributeModifier(id, amount, how), EquipmentSlotGroup.MAINHAND);
+        }
+    }
+
+    /** This weapon as it leaves the anvil. {@code work}: what the smith made of it, or null for an ordinary one. */
+    public ItemStack forged(@Nullable ForgeElement element, @Nullable Workmanship work) {
         ItemStack stack = new ItemStack(this);
-        float whole = bonus + (element == ForgeElement.METAL ? METAL_BONUS : 0);
-        if (whole > 0) {
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(kind, rank, whole));
-            stack.set(Forge.BONUS.get(), whole);
+        float bonus = (work == null ? 0 : work.damage()) + (element == ForgeElement.METAL ? METAL_BONUS : 0);
+        if (work != null || bonus != 0) {
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(kind, rank, bonus, work));
+            stack.set(Forge.BONUS.get(), bonus);
+        }
+        if (work != null) {
+            stack.set(Forge.WORK.get(), work);
         }
         if (element != null) {
             stack.set(Forge.ELEMENT.get(), element);
         }
         return stack;
+    }
+
+    /** Ticks before the power of this weapon is back. */
+    private int recharge(ItemStack stack) {
+        Workmanship work = stack.get(Forge.WORK.get());
+        return Math.round(rank.cooldownSeconds() * 20 * (work == null ? 1 : work.recharging()));
     }
 
     /** Damage of one strike. */
@@ -109,24 +130,24 @@ public class SpiritWeaponItem extends Item {
             if (!player.isShiftKeyDown()) {
                 player.startUsingItem(hand);
             } else if (player instanceof ServerPlayer caster) {
-                castFromBow(caster);
+                castFromBow(caster, stack);
             }
             return InteractionResultHolder.consume(stack);
         }
         if (player instanceof ServerPlayer caster && WeaponPowers.cast(caster, this)) {
-            player.getCooldowns().addCooldown(this, player.hasInfiniteMaterials() ? rank.powerTicks() : rank.cooldownSeconds() * 20);
+            player.getCooldowns().addCooldown(this, player.hasInfiniteMaterials() ? rank.powerTicks() : recharge(stack));
         }
         return InteractionResultHolder.consume(stack);
     }
 
     /** The usual cooldown would also forbid to shoot, so a bow counts by itself. */
-    private void castFromBow(ServerPlayer caster) {
+    private void castFromBow(ServerPlayer caster, ItemStack stack) {
         long now = caster.level().getGameTime();
         long wait = caster.hasInfiniteMaterials() ? 0 : BOW_READY.getOrDefault(caster, 0L) - now;
         if (wait > 0) {
             caster.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (wait + 19) / 20), true);
         } else if (WeaponPowers.cast(caster, this)) {
-            BOW_READY.put(caster, now + rank.cooldownSeconds() * 20L);
+            BOW_READY.put(caster, now + recharge(stack));
         }
     }
 
@@ -180,7 +201,18 @@ public class SpiritWeaponItem extends Item {
         if (element != null) {
             tooltip.add(Component.translatable("forge.ctdmod.weapon.element", element.displayName(), element.effect()));
         }
-        if (stack.has(Forge.BONUS.get())) {
+        Workmanship work = stack.get(Forge.WORK.get());
+        if (work != null) {
+            tooltip.add(Component.empty());
+            tooltip.add(Component.translatable("forge.ctdmod.weapon.quality", work.grade().displayName(), Math.round(work.quality() * 100)).withStyle(ChatFormatting.GRAY));
+            for (Workmanship.Line line : work.lines(kind, rank, stack.getOrDefault(Forge.BONUS.get(), 0f))) {
+                tooltip.add(Component.empty().withStyle(ChatFormatting.GRAY).append(line.label()).append(" ")
+                        .append(Component.literal(line.value()).withStyle(ChatFormatting.WHITE)).append(" ")
+                        .append(Component.literal(line.letter()).withStyle(ChatFormatting.GOLD)));
+            }
+            work.engravings().forEach(engraving -> tooltip.add(engraving.inscription().describe(engraving.value())));
+            tooltip.add(Component.translatable("forge.ctdmod.weapon.smith", work.smith()).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        } else if (stack.has(Forge.BONUS.get())) {
             tooltip.add(Component.translatable("forge.ctdmod.weapon.bonus", Math.round(stack.get(Forge.BONUS.get()) * 100)).withStyle(ChatFormatting.GRAY));
         }
     }

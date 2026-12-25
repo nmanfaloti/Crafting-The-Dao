@@ -25,4 +25,9 @@ public interface Trial {
     float score();
 
     View view();
+
+    /** Where the last gesture was on the piece, from the handle (0) to the tip (1). */
+    default float along() {
+        return 0.5f;
+    }
 }

@@ -39,6 +39,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -76,6 +77,9 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     // For the renderer, on the client.
     private long struckAt = Long.MIN_VALUE / 2;
     private float danger;
+    /** Where the hammer struck on the piece, and the time before, 0 to 1. */
+    private float struckAlong = 0.5f;
+    private float struckFrom = 0.5f;
     @Nullable
     private Stage stage;
     /** Code of the weapon being forged. */
@@ -194,9 +198,13 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     }
 
     private void onEvent(ServerPlayer player, ForgingGame.Event event) {
-        int color = event == ForgingGame.Event.DONE ? game.rank().color() : game.element().color();
+        boolean born = event == ForgingGame.Event.DONE;
+        if (born) {
+            game.show(forged(game, Optional.of(player)));
+        }
+        int color = born ? game.rank().color() : game.element().color();
         CTDNetworking.sendNear((ServerLevel) level, worldPosition.getCenter(), ForgeFxPayload.RADIUS,
-                new ForgeFxPayload(worldPosition, event, game.stage(), color, game.danger()));
+                new ForgeFxPayload(worldPosition, event, game.stage(), color, born ? game.quality() : game.danger(), game.along()));
         ItemStack hammer = player.getMainHandItem();
         if (game.stage() == Stage.SHAPING && event.compareTo(ForgingGame.Event.MISS) <= 0 && hammer.is(Forge.SPIRIT_HAMMER.get())) {
             hammer.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
@@ -265,7 +273,7 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
             if (reason == MiniGameEndReason.ABORTED) {
                 played.giveUp();
             }
-            ItemStack made = forged(played, smith);
+            ItemStack made = played.made().isEmpty() ? forged(played, smith) : played.made();
             clear();
             smith.ifPresent(player -> tell(player, Component.translatable("message.ctdmod.forge.done", made.getHoverName())));
             Block.popResource(level, worldPosition.above(), made);
@@ -276,7 +284,8 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     private ItemStack forged(ForgingGame played, Optional<ServerPlayer> smith) {
         WeaponRank rank = played.rank();
         Optional<ForgeElement> element = element().filter(e -> smith.isPresent() && canQuench(smith.get(), rank));
-        return ForgeWeapons.of(played.weapon().kind(), rank).forged(element.orElse(null), played.bonus());
+        return ForgeWeapons.of(played.weapon().kind(), rank).forged(element.orElse(null),
+                played.work(element.orElse(null), smith.map(player -> player.getGameProfile().getName()).orElse("")));
     }
 
     /** The quench costs Qi and gives the weapon its element. */
@@ -308,14 +317,21 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     // CLIENT
 
     /** A strike seen by the client: the renderer swings the hammer. */
-    public void onStruck(float danger) {
+    public void onStruck(float danger, float along) {
         struckAt = level.getGameTime();
+        struckFrom = struckAlong;
+        struckAlong = along;
         this.danger = danger;
     }
 
     /** Ticks since the last strike. */
     public float sinceStruck(float partialTick) {
         return level.getGameTime() - struckAt + partialTick;
+    }
+
+    /** Where the hammer is over the piece, {@code moved} from 0 at its previous place to 1. */
+    public float struckAlong(float moved) {
+        return Mth.lerp(moved, struckFrom, struckAlong);
     }
 
     public float danger() {
@@ -396,7 +412,8 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
         CompoundTag tag = saveWithoutMetadata(registries);
         if (game != null) {
             tag.putByte(STAGE_TAG, (byte) game.stage().ordinal());
-            tag.putByte(WEAPON_TAG, (byte) game.weapon().code());
+            int code = game.weapon().code();                      // the one that is born may be of a lower rank
+            tag.putByte(WEAPON_TAG, (byte) (game.stage() == Stage.OVER ? code / 6 * 6 + game.rank().ordinal() : code));
         }
         return tag;
     }

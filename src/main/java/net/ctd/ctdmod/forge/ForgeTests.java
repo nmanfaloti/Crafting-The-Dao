@@ -9,6 +9,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.forge.ForgeConditions.Climate;
 import net.ctd.ctdmod.forge.ForgingGame.State;
 import net.ctd.ctdmod.forge.trial.Melting;
+import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
 import net.ctd.ctdmod.forge.trial.Veins;
@@ -17,6 +18,8 @@ import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
 import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.forge.weapon.WeaponRank;
+import net.ctd.ctdmod.forge.weapon.Workmanship;
+import net.ctd.ctdmod.forge.weapon.Inscription;
 import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.minigame.MiniGameStatus;
 import net.minecraft.gametest.framework.GameTest;
@@ -102,12 +105,45 @@ public final class ForgeTests {
         ServerPlayer smith = test.makeMockServerPlayerInLevel();
         smith.moveTo(test.absoluteVec(new Vec3(1.5, 2, 0.5)).add(0, 80, 0));
         Zombie target = husk(test, smith, 2);
-        smith.setItemInHand(InteractionHand.MAIN_HAND, ForgeWeapons.of(WeaponKind.SWORD, WeaponRank.MORTAL).forged(ForgeElement.WATER, 0));
+        smith.setItemInHand(InteractionHand.MAIN_HAND, ForgeWeapons.of(WeaponKind.SWORD, WeaponRank.MORTAL).forged(ForgeElement.WATER, null));
         target.hurt(test.getLevel().damageSources().playerAttack(smith), 1);
         boolean slowed = target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
         target.discard();
         smith.getServer().getPlayerList().remove(smith);
         test.assertTrue(slowed, "Water slows");
+        test.succeed();
+    }
+
+    /** Good hands make a better weapon than bad ones, engraved according to its rank, and it survives a save. */
+    @GameTest(template = EMPTY)
+    public static void workGivesTheNumbers(GameTestHelper test) {
+        for (ForgingRecipe recipe : ForgingRecipe.all(test.getLevel())) {
+            WeaponRank rank = recipe.weapon().rank();
+            ForgeConditions place = conditions(null, Climate.TEMPERATE, ForgeConditions.realmFor(rank), rank);
+            Workmanship good = forge(recipe, place, true).work(ForgeElement.FIRE, "a");
+            Workmanship bad = forge(recipe, place, false).work(null, "b");
+            test.assertTrue(good.damage() > 0.1f && good.guard() > 2, "good work on " + recipe.weapon().getDescriptionId() + " " + good);
+            test.assertTrue(bad.damage() <= -0.19f && bad.engravings().isEmpty(), "bad work " + bad);
+            test.assertValueEqual(good.engravings().stream().map(Workmanship.Engraving::inscription).distinct().count(), 1L + rank.ordinal() / 2, "inscriptions of " + rank);
+            ItemStack made = recipe.weapon().forged(ForgeElement.METAL, good);
+            ItemStack read = ItemStack.parseOptional(test.getLevel().registryAccess(), (net.minecraft.nbt.CompoundTag) made.save(test.getLevel().registryAccess()));
+            test.assertTrue(ItemStack.isSameItemSameComponents(made, read), "saved " + made);
+        }
+        Workmanship keen = new Workmanship(1, 0, 0, 0, 0, List.of(new Workmanship.Engraving(Inscription.EMBERS, 0.25f), new Workmanship.Engraving(Inscription.LIFESTEAL, 0.5f)), "");
+        ServerPlayer smith = test.makeMockServerPlayerInLevel();
+        smith.moveTo(test.absoluteVec(new Vec3(1.5, 2, 0.5)).add(0, 120, 0));
+        smith.setHealth(10);
+        smith.setItemInHand(InteractionHand.MAIN_HAND, ForgeWeapons.of(WeaponKind.SWORD, WeaponRank.MORTAL).forged(null, keen));
+        Zombie target = husk(test, smith, 2);
+        target.igniteForSeconds(5);
+        float before = target.getHealth();
+        target.hurt(test.getLevel().damageSources().playerAttack(smith), 8);
+        float harm = before - target.getHealth();
+        float healed = smith.getHealth() - 10;
+        target.discard();
+        smith.getServer().getPlayerList().remove(smith);
+        test.assertTrue(harm > 8, "embers burn more: " + harm);
+        test.assertTrue(Math.abs(healed - harm / 2) < 0.01f, "half of " + harm + " is given back: " + healed);
         test.succeed();
     }
 
@@ -328,10 +364,15 @@ public final class ForgeTests {
     private static ForgingGame forge(ForgingRecipe recipe, ForgeConditions conditions, boolean careful) {
         ForgingGame game = start(recipe, conditions);
         boolean held = false;
+        ForgingGame.Stage stage = null;
         for (int tick = 0; tick < 20000 && game.tick() == MiniGameStatus.RUNNING; tick++) {
             State state = game.state();
             if (!careful) {
                 continue;
+            }
+            if (state.stage() != stage) {                     // each trial starts with the button up
+                stage = state.stage();
+                held = false;
             }
             boolean hold = false;
             boolean press = false;
@@ -348,11 +389,20 @@ public final class ForgeTests {
                 }
                 hold = conditions.climate() == Climate.HOT ? off > 0 : off < 0;
                 press = conditions.climate() == Climate.COLD_OR_WET && off < 0 && tick % 8 == 0;
+                if (fire.active() < 0 && fire.slag() > 0.3f) {
+                    game.onInput(SMITH, MiniGameInput.press(MiniGameInput.SECONDARY));
+                }
             } else if (state.view() instanceof Shaping.View piece) {
-                int places = piece.target().length;
-                float at = piece.needle() * places;
-                int under = Math.min(places - 1, (int) at);
-                press = piece.ready() && piece.heights()[under] > piece.target()[under] && Math.abs(at - under - 0.5f) < piece.perfect() / 2;
+                if (piece.ready() && piece.there() > 0 && (piece.here() == 0 || piece.bend() == (piece.back() ? -Shaping.MOST_BEND : Shaping.MOST_BEND))) {
+                    game.onInput(SMITH, MiniGameInput.press(MiniGameInput.SECONDARY));
+                }
+                piece.rings().stream().filter(ring -> piece.ready() && ring.left() == 0 && piece.asks(ring.place())).findFirst()
+                        .ifPresent(ring -> game.onInput(SMITH, MiniGameInput.choose(ring.place())));
+            } else if (state.view() instanceof Pouring.View metal) {
+                if (metal.bubbles().length > 0 && Math.abs(metal.bubbles()[0] - metal.fill()) < 0.01f) {
+                    game.onInput(SMITH, MiniGameInput.press(MiniGameInput.SECONDARY));
+                }
+                hold = metal.flow() < Pouring.wanted(metal.kind(), metal.fill() + 0.05f);
             } else if (state.view() instanceof Veins.View veins) {
                 ForgeElement next = veins.done() == 0 ? veins.last() : veins.defeating() ? veins.last().defeats() : veins.last().feeds();
                 for (int i = 0; i < veins.nodes().size(); i++) {
@@ -363,12 +413,16 @@ public final class ForgeTests {
                     }
                 }
             } else if (state.view() instanceof Quenching.View bath) {
-                hold = held ? bath.temperature() > bath.target() - bath.half() / 4 && bath.steam() < 0.85f : bath.temperature() > bath.target() + bath.half() && bath.steam() == 0;
+                float hottest = Math.max(bath.edge(), bath.back());
+                hold = held ? hottest > bath.target() - bath.half() / 4 && bath.steam() < 0.85f : hottest > bath.target() + bath.half() && bath.steam() == 0;
+                if (bath.turned() ? bath.edge() > bath.back() + 0.01f : bath.back() > bath.edge() + 0.01f) {
+                    game.onInput(SMITH, MiniGameInput.press(MiniGameInput.SECONDARY));
+                }
             }
             if (press) {
                 game.onInput(SMITH, MiniGameInput.press(MiniGameInput.PRIMARY));
                 game.onInput(SMITH, MiniGameInput.release(MiniGameInput.PRIMARY));
-            } else if (hold != held && conditions.climate() != Climate.COLD_OR_WET || state.view() instanceof Quenching.View && hold != held) {
+            } else if (hold != held && (conditions.climate() != Climate.COLD_OR_WET || !(state.view() instanceof Melting.View))) {
                 game.onInput(SMITH, hold ? MiniGameInput.press(MiniGameInput.PRIMARY) : MiniGameInput.release(MiniGameInput.PRIMARY));
             }
             held = hold;

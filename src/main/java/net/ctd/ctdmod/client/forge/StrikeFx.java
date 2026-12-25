@@ -3,11 +3,13 @@ package net.ctd.ctdmod.client.forge;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.ctd.ctdmod.client.forge.weapon.ForgeScene;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.forge.ForgeFxPayload;
+import net.ctd.ctdmod.forge.ForgingGame;
 import net.ctd.ctdmod.forge.ForgingGame.Event;
 import net.ctd.ctdmod.forge.ForgingGame.Stage;
 import net.minecraft.sounds.SoundEvents;
@@ -33,12 +35,12 @@ final class StrikeFx implements WorldEffect {
     StrikeFx(ForgeFxPayload what) {
         this.what = what;
         this.fall = what.stage() == Stage.SHAPING ? SpiritAnvilRenderer.FALL : 1;
-        this.metal = Vec3.atBottomCenterOf(what.pos()).add(0, what.stage() == Stage.SHAPING ? 0.9 : 1.5, 0);
+        this.metal = Vec3.atBottomCenterOf(what.pos()).add(0, what.stage() == Stage.SHAPING ? 0.95 : what.stage() == Stage.POURING ? 1 : 1.5, 0).add(ForgeScene.along(what));
         this.color = what.event() == Event.PERFECT ? SPIRIT : what.event() == Event.DONE ? what.color()
                 : SpiritAnvilRenderer.mix(what.danger(), SpiritAnvilRenderer.HOT, SpiritAnvilRenderer.MAD);
         this.sparks = sparks(switch (what.event()) {
-            case PERFECT -> 22;
-            case GOOD -> 13;
+            case PERFECT -> 34;
+            case GOOD -> 14;
             default -> 5;
         }, 0.17, 0.24);
     }
@@ -81,12 +83,19 @@ final class StrikeFx implements WorldEffect {
         if (what.event() == Event.DONE) {
             if (age == 1) {
                 WorldEffects.sound(metal, SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.2f);
+                WorldEffects.sound(metal, SoundEvents.WARDEN_SONIC_CHARGE, 1, 1.5f);
+            } else if (age == ForgeScene.REVEAL) {
+                if (what.danger() >= ForgingGame.MASTERPIECE) {
+                    WorldEffects.sound(metal, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
+                }
+                WorldEffects.sound(metal, SoundEvents.GLASS_BREAK, 1, 0.6f);
                 WorldEffects.sound(metal, SoundEvents.BEACON_ACTIVATE, 1, 1.4f);
                 WorldEffects.sound(metal, SoundEvents.TRIDENT_RETURN, 1, 0.8f);
             }
         } else if (age == fall && what.stage() != Stage.SHAPING) {
             WorldEffects.sound(metal, what.event() == Event.MISS ? SoundEvents.FIRE_EXTINGUISH : switch (what.stage()) {
                 case MELTING -> SoundEvents.LAVA_POP;
+                case POURING -> SoundEvents.BUCKET_EMPTY_LAVA;
                 case VEINS -> SoundEvents.AMETHYST_BLOCK_RESONATE;
                 default -> SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE;
             }, 1.4f, what.event() == Event.PERFECT ? 1.3f : 0.9f);
@@ -102,7 +111,7 @@ final class StrikeFx implements WorldEffect {
 
     @Override
     public boolean isOver() {
-        return age >= (what.event() == Event.DONE ? BIRTH_LENGTH : LENGTH);
+        return age >= (what.event() == Event.DONE ? ForgeScene.REVEAL + BIRTH_LENGTH : LENGTH);
     }
 
     @Override
@@ -124,7 +133,9 @@ final class StrikeFx implements WorldEffect {
     public void render(FxBrush brush, float partialTick) {
         float time = age + partialTick;
         if (what.event() == Event.DONE) {
-            birth(brush, time);
+            if (time > ForgeScene.REVEAL) {
+                birth(brush, time - ForgeScene.REVEAL);
+            }
             return;
         }
         time -= fall;

@@ -7,28 +7,33 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.forge.trial.Melting;
+import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
 import net.ctd.ctdmod.forge.trial.Trial;
 import net.ctd.ctdmod.forge.trial.Veins;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponRank;
+import net.ctd.ctdmod.forge.weapon.Workmanship;
+import net.ctd.ctdmod.forge.weapon.Workmanship.Stat;
 import net.ctd.ctdmod.minigame.MiniGame;
 import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.minigame.MiniGameStatus;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * Forging a weapon, one {@link Trial} after the other: the metals are melted, the piece is shaped, its veins of Qi are
+ * Forging a weapon, one {@link Trial} after the other: the metals are melted and poured, the piece is shaped, its veins of Qi are
  * opened from Heavenly on, and it is quenched from Earthly on. A smith who shaped it well may fold the metal and shape it
  * again, harder, for a stronger weapon. Mistakes cost ranks; when the elements fight they also add up until everything explodes.
  */
 public final class ForgingGame implements MiniGame<ForgingGame.State> {
     public enum Stage {
-        MELTING, SHAPING, CHOICE, VEINS, QUENCHING, EXPLODING, OVER
+        MELTING, POURING, SHAPING, CHOICE, VEINS, QUENCHING, EXPLODING, OVER
     }
 
     /** What the world sees of the game. The first three are the ones of {@link Trial.Event}. */
@@ -41,8 +46,10 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
      *
      * @param view of the current trial, null between them
      * @param rank the weapon would have if nothing more went wrong
+     * @param quality of the weapon as it is now, 0 to 1
+     * @param made    the finished weapon, empty before
      */
-    public record State(Stage stage, @Nullable Trial.View view, int weapon, int rank, int folds, int reds, int maxReds, boolean mastered) {
+    public record State(Stage stage, @Nullable Trial.View view, int weapon, int rank, int folds, int reds, int maxReds, boolean mastered, float quality, ItemStack made) {
         public static final StreamCodec<RegistryFriendlyByteBuf, State> STREAM_CODEC = StreamCodec.of((buf, s) -> {
             buf.writeEnum(s.stage);
             if (s.view != null) {
@@ -54,16 +61,20 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
             buf.writeByte(s.reds);
             buf.writeByte(s.maxReds);
             buf.writeBoolean(s.mastered);
+            buf.writeFloat(s.quality);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, s.made);
         }, buf -> {
             Stage stage = buf.readEnum(Stage.class);
             Trial.View view = switch (stage) {
                 case MELTING -> Melting.View.read(buf);
+                case POURING -> Pouring.View.read(buf);
                 case SHAPING -> Shaping.View.read(buf);
                 case VEINS -> Veins.View.read(buf);
                 case QUENCHING -> Quenching.View.read(buf);
                 default -> null;
             };
-            return new State(stage, view, buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean());
+            return new State(stage, view, buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readFloat(),
+                    ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
         });
     }
 
@@ -76,14 +87,16 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
     /** Ticks to read what comes before each trial, before a choice counts, and at the end. */
     private static final int LEAD_IN = 24;
     private static final int CHOICE_LEAD_IN = 12;
-    private static final int RESULT_TIME = 50;
+    private static final int RESULT_TIME = 260;
 
     private static final float WELL_SHAPED = 0.6f;
     private static final float SPOILT_FOLD = 0.75f;
     /** Quality under which one rank is lost, then two. */
     private static final float ONE_RANK_LOST = 0.6f;
     private static final float TWO_RANKS_LOST = 0.33f;
-    private static final float MASTERPIECE = 0.9f;
+    public static final float MASTERPIECE = 0.9f;
+    private static final float FOLDED = 0.05f;
+    private static final float MASTERED = 0.1f;
     private static final float CONFLICT = 0.08f;
 
     private final SpiritWeaponItem weapon;
@@ -92,7 +105,7 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
     private final RandomSource random;
     private final Consumer<Event> events;
     /** Of each trial by the order of its stage; 1 until it is played, 0 when the smith leaves it. */
-    private final float[] scores = {1, 1, 0, 1, 1};
+    private final float[] scores = {1, 1, 1, 0, 1, 1};
 
     private Stage stage = Stage.MELTING;
     private Trial trial;
@@ -101,6 +114,7 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
     private boolean folding;
     private int reds;
     private boolean started;
+    private ItemStack made = ItemStack.EMPTY;
 
     /** @param element of the material the smith chose, or null */
     public ForgingGame(SpiritWeaponItem weapon, List<Melting.Metal> metals, @Nullable ForgeElement element, ForgeConditions conditions,
@@ -175,7 +189,8 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
             scores[stage.ordinal()] = score;
         }
         switch (stage) {
-            case MELTING -> begin(Stage.SHAPING);
+            case MELTING -> begin(Stage.POURING);
+            case POURING -> begin(Stage.SHAPING);
             case SHAPING -> begin(score >= WELL_SHAPED && folds < conditions.folds() ? Stage.CHOICE : afterShaping());
             case VEINS -> begin(Stage.QUENCHING);
             default -> begin(Stage.OVER);
@@ -190,6 +205,7 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
         stage = next;
         wait = next == Stage.OVER ? RESULT_TIME : next == Stage.CHOICE ? CHOICE_LEAD_IN : LEAD_IN;
         trial = switch (next) {
+            case POURING -> new Pouring(weapon.kind(), target(), conditions, random, this::onTrial);
             case SHAPING -> new Shaping(weapon.kind(), target(), folding ? folds + 1 : 0, conditions, random, this::onTrial);
             case VEINS -> new Veins(element, target(), conditions, random, this::onTrial);
             case QUENCHING -> new Quenching(target(), conditions, this::onTrial);
@@ -228,9 +244,9 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
         return element;
     }
 
-    private float quality() {
-        float quality = 0.3f * scores[Stage.MELTING.ordinal()] + 0.4f * scores[Stage.SHAPING.ordinal()];
-        float whole = 0.7f;
+    public float quality() {
+        float quality = 0.2f * scores[Stage.MELTING.ordinal()] + 0.15f * scores[Stage.POURING.ordinal()] + 0.4f * scores[Stage.SHAPING.ordinal()];
+        float whole = 0.75f;
         if (target() >= Veins.FIRST_RANK) {
             quality += 0.2f * scores[Stage.VEINS.ordinal()];
             whole += 0.2f;
@@ -239,7 +255,7 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
             quality += 0.2f * scores[Stage.QUENCHING.ordinal()];
             whole += 0.2f;
         }
-        return quality / whole + (conditions.mastered() ? CONFLICT : conditions.maxReds() > 0 ? -CONFLICT : 0);
+        return Mth.clamp(quality / whole + (conditions.mastered() ? CONFLICT : conditions.maxReds() > 0 ? -CONFLICT : 0), 0, 1);
     }
 
     /** Rank of the weapon as it is now. */
@@ -248,9 +264,29 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
         return WeaponRank.values()[Math.max(0, target() - (quality >= ONE_RANK_LOST ? 0 : quality >= TWO_RANKS_LOST ? 1 : 2))];
     }
 
-    /** What the weapon hits harder than another of its rank (0.1 = 10 %). */
-    public float bonus() {
-        return 0.05f * folds + (conditions.mastered() ? 0.1f : 0) + (quality() >= MASTERPIECE ? 0.05f : 0);
+    /** What each trial gave the weapon. {@code quenchedIn}: the element it took, or null. */
+    public Workmanship work(@Nullable ForgeElement quenchedIn, String smith) {
+        float quality = quality();
+        return new Workmanship(quality,
+                Stat.DAMAGE.of(scores[Stage.SHAPING.ordinal()]) + FOLDED * folds + (conditions.mastered() ? MASTERED : 0),
+                Stat.GUARD.of((scores[Stage.MELTING.ordinal()] + scores[Stage.POURING.ordinal()]) / 2),
+                Stat.SPEED.of(target() >= Quenching.FIRST_RANK ? scores[Stage.QUENCHING.ordinal()] : -1),
+                Stat.RECHARGE.of(target() >= Veins.FIRST_RANK ? scores[Stage.VEINS.ordinal()] : -1),
+                Workmanship.engrave(rank(), quality, quenchedIn, conditions.climate(), random), smith);
+    }
+
+    /** Shows the smith the weapon they made, before the end. */
+    void show(ItemStack weapon) {
+        made = weapon;
+    }
+
+    ItemStack made() {
+        return made;
+    }
+
+    /** Where the last gesture was on the piece, from the handle (0) to the tip (1). */
+    public float along() {
+        return trial == null ? 0.5f : trial.along();
     }
 
     /** How close the explosion is, 0 to 1. */
@@ -260,6 +296,6 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
 
     @Override
     public State state() {
-        return new State(stage, trial == null ? null : trial.view(), weapon.code(), rank().ordinal(), folds, reds, conditions.maxReds(), conditions.mastered());
+        return new State(stage, trial == null ? null : trial.view(), weapon.code(), rank().ordinal(), folds, reds, conditions.maxReds(), conditions.mastered(), quality(), made);
     }
 }

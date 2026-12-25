@@ -15,11 +15,31 @@ Forger des armes dont la qualité dépend de trois choses : l'adresse du joueur,
 2. **Élément** (au choix) : mousse (Bois), poudre de blaze (Feu), spéléothème (Terre), or (Métal), glace bleue (Eau).
 3. **Fonte** : verser chaque matériau quand la chaleur touche son repère. Le feu change avec le biome : soufflet, feu
    sauvage qui monte seul, ou braise mourante.
-4. **Martelage** : un coup baisse le métal de 2 et monte ses voisins de 1. Il faut retrouver la silhouette avant que le
-   métal refroidisse ; il se réchauffe une seule fois.
-5. **Replier ou continuer** : replier rend l'arme plus forte, mais le tour suivant est plus rapide et sans aide.
-6. **Veines de Qi**, dès Céleste : suivre le cycle des cinq éléments sur l'arme en 3D ; cycle inversé en Primordial.
-7. **Trempe**, dès Terrestre : plonger et sortir la lame à la bonne couleur, sans trop de vapeur.
+   Pendant la fonte, les scories s'amassent : trop, et plus rien ne fond. **Maj** les écume, mais refroidit le feu.
+4. **Coulée** : le métal remplit le moule. Maintenir pour verser plus fort et suivre le tracé, large ou fin comme l'arme ;
+   trop de métal déborde. **Maj** tapote le moule quand le métal passe sur une bulle d'air.
+5. **Martelage** : des cercles se referment sur la lame, on frappe quand ils se ferment. Un coup baisse le métal de 2 et
+   monte ses voisins de 1 : il faut retrouver la silhouette avant que le métal refroidisse. Cercle rouge : un piège.
+   La lame a **deux faces**, **Maj** la retourne. Chaque coup la voile : après 3 coups de trop du même côté, elle n'en prend plus.
+6. **Replier ou continuer** : replier rend l'arme plus forte, mais le tour suivant est plus rapide et sans pièges signalés.
+7. **Veines de Qi**, dès Céleste : suivre le cycle des cinq éléments sur l'arme en 3D ; cycle inversé en Primordial.
+   Le Qi s'échappe : trop lent, le dernier point s'éteint. **Maj** change le sens de rotation.
+8. **Trempe**, dès Terrestre : tranchant et dos refroidissent chacun de leur côté et doivent finir ensemble à la bonne couleur,
+   sans trop de vapeur. **Maj** retourne la lame : le côté dans l'eau refroidit bien plus vite.
+9. **Révélation** : l'arme s'élève selon son rang et sa qualité, une bannière s'affiche, puis sa fiche.
+
+### Ce que chaque étape donne à l'arme (`Workmanship.java`)
+
+| Étape | Statistique | De raté à parfait |
+|---|---|---|
+| Fonte et coulée | Garde (armure en main) | 0 à +4 |
+| Martelage | Attaque et pouvoir | -20 % à +40 %, puis +5 % par repli et +10 % si le conflit est maîtrisé |
+| Trempe | Vitesse d'attaque | -10 % à +15 % |
+| Veines de Qi | Recharge du pouvoir | 15 % plus longue à 30 % plus courte |
+
+Qualités : Grossière, Commune (60 %), Fine (70 %), Supérieure (80 %), Parfaite (90 %). Chaque statistique a une note, de D à S.
+**Inscriptions** (`Inscription.java`) : 1 en Mortel et Terrestre, 2 en Céleste et Divin, 3 en Immortel et Primordial, aucune
+si l'arme est grossière. Tirées au hasard, plus souvent celles de l'élément de l'arme et du biome.
 
 Une qualité sous 60 % fait perdre un rang, sous 33 % deux rangs. L'explosion n'arrive que si l'élément est en conflit avec
 le biome, et ce conflit devient un bonus quand la cultivation du joueur suffit. La signature de sang reste à faire.

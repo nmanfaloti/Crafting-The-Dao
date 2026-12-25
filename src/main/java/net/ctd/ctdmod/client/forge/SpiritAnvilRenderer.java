@@ -58,6 +58,7 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
             materials(anvil, stage != null, time, pose, buffers, light);
         }
         if (stage == Stage.SHAPING) {
+            pose.translate(ForgeScene.across(anvil.struckAlong(Mth.clamp(since, 0, 1))), 0, 0);
             pose.translate(Mth.cos(ASIDE), HAND, Mth.sin(ASIDE));
             pose.mulPose(Axis.YP.rotation(Mth.PI - ASIDE));
             pose.mulPose(Axis.ZP.rotationDegrees(90 + lift(since, time)));

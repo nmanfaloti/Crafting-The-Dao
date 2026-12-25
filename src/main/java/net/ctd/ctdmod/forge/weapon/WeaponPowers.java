@@ -183,7 +183,8 @@ public final class WeaponPowers {
             this.level = caster.serverLevel();
             this.code = weapon.code();
             this.power = of(code);
-            this.weaponDamage = SpiritWeaponItem.strike(weapon.kind(), weapon.rank());
+            this.weaponDamage = SpiritWeaponItem.strike(weapon.kind(), weapon.rank())
+                    * (1 + caster.getMainHandItem().getOrDefault(net.ctd.ctdmod.forge.Forge.BONUS.get(), 0f));
             this.strike = weapon.rank().strikeTick();
             this.end = weapon.rank().powerTicks();
             here();

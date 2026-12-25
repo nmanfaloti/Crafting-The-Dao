@@ -197,5 +197,8 @@ void main() {
         if (seed > 2.5) l += 0.7 * exp(-abs(r - 0.34) * 110.0) + 0.5 * exp(-abs(r - 0.30) * 110.0) + 0.5 * exp(-abs(sin(turn * 6.0)) * r * 26.0) * step(0.34, r) * step(r, 0.5);
         l += 0.16 * smoothstep(1.0, 0.2, r);
         fragColor = vec4(hot(l * (0.75 + 0.4 * grain(p * 0.3 + Temps * 0.02).r)) * smoothstep(1.0, 0.985, r) * a, 0.0);
+    } else if (effect == 22) {                                              // RING: a plain circle to aim at, its color always readable
+        float line = smoothstep(0.10, 0.06, abs(r - 0.88)), rim = smoothstep(0.17, 0.10, abs(r - 0.88));
+        fragColor = vec4(mix(vec3(0.05), tint.rgb, line) * rim, rim) * a;
     }
 }

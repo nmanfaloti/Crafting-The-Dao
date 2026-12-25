@@ -11,12 +11,16 @@ import net.minecraft.util.Mth;
 /**
  * The blade is held under water while the button is, and must come out at the right colour, two or three times. Steam
  * gathers meanwhile: too much at once cracks the blade, so it takes several dips, and the core always warms the edge again.
+ * The edge and the back cool each on their own: the one turned to the water much faster. Both must be right together.
  */
 public final class Quenching implements Trial {
-    public record View(float temperature, float steam, float target, float half, int step, int steps, boolean under, float left) implements Trial.View {
+    /** @param edge and @param back temperature of each side, @param turned whether the back is the one in the water */
+    public record View(float edge, float back, boolean turned, float steam, float target, float half, int step, int steps, boolean under, float left) implements Trial.View {
         @Override
         public void write(RegistryFriendlyByteBuf buf) {
-            buf.writeFloat(temperature);
+            buf.writeFloat(edge);
+            buf.writeFloat(back);
+            buf.writeBoolean(turned);
             buf.writeFloat(steam);
             buf.writeFloat(target);
             buf.writeFloat(half);
@@ -27,7 +31,7 @@ public final class Quenching implements Trial {
         }
 
         public static View read(RegistryFriendlyByteBuf buf) {
-            return new View(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readFloat());
+            return new View(buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readFloat());
         }
     }
 
@@ -37,7 +41,9 @@ public final class Quenching implements Trial {
     private static final float[] THREE = {0.70f, 0.44f, 0.17f};
     /** Ticks out of the water before the colour counts. */
     private static final int SETTLE = 16;
-    private static final int TIME_PER_STEP = 220;
+    private static final int TIME_PER_STEP = 320;
+    /** How much the side out of the water cools, compared to the other. */
+    private static final float SHELTERED = 0.3f;
     private static final float CRACK = 0.15f;
 
     private final float[] targets;
@@ -46,7 +52,9 @@ public final class Quenching implements Trial {
     private final float rebound;
     private final int time;
     private final Consumer<Event> events;
-    private float temperature = 1;
+    /** Of the edge, then of the back. */
+    private final float[] sides = {1, 1};
+    private int turned;
     private float steam;
     private boolean under;
     private int out;
@@ -69,7 +77,8 @@ public final class Quenching implements Trial {
         age++;
         if (under) {
             out = 0;
-            temperature = Math.max(0, temperature - cold);
+            sides[turned] = Math.max(0, sides[turned] - cold);
+            sides[1 - turned] = Math.max(0, sides[1 - turned] - SHELTERED * cold);
             steam += 0.030f;
             if (steam >= 1) {
                 cracks++;
@@ -80,11 +89,19 @@ public final class Quenching implements Trial {
             return;
         }
         steam = Math.max(0, steam - 0.022f);
-        temperature = Math.min(1, temperature + (out < SETTLE ? rebound : 0));
-        float off = temperature - targets[step];
-        if (++out >= SETTLE && off <= half) {
-            sum += Mth.clamp(1.25f - Math.abs(off) / (2 * half), 0, 1);
-            events.accept(off < -half ? Event.MISS : Math.abs(off) <= half / 2 ? Event.PERFECT : Event.GOOD);
+        float worst = 0;
+        boolean ready = ++out >= SETTLE;
+        boolean tooCold = false;
+        for (int i = 0; i < 2; i++) {
+            sides[i] = Math.min(1, sides[i] + (out <= SETTLE ? rebound : 0));
+            float off = sides[i] - targets[step];
+            ready &= off <= half;
+            tooCold |= off < -half;
+            worst = Math.max(worst, Math.abs(off));
+        }
+        if (ready) {
+            sum += Mth.clamp(1.25f - worst / (2 * half), 0, 1);
+            events.accept(tooCold ? Event.MISS : worst <= half / 2 ? Event.PERFECT : Event.GOOD);
             step++;
             out = 0;
         }
@@ -96,6 +113,8 @@ public final class Quenching implements Trial {
             under = true;
         } else if (input.isRelease(MiniGameInput.PRIMARY)) {
             under = false;
+        } else if (input.isPress(MiniGameInput.SECONDARY)) {
+            turned = 1 - turned;
         }
     }
 
@@ -111,6 +130,6 @@ public final class Quenching implements Trial {
 
     @Override
     public View view() {
-        return new View(temperature, steam, targets[Math.min(step, targets.length - 1)], half, step, targets.length, under, 1 - (float) age / time);
+        return new View(sides[0], sides[1], turned == 1, steam, targets[Math.min(step, targets.length - 1)], half, step, targets.length, under, 1 - (float) age / time);
     }
 }

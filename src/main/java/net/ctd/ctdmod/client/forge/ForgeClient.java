@@ -32,6 +32,8 @@ public final class ForgeClient {
     private static final float LOOK_MILLIS = 500;
     /** Degrees between the work and the middle of the screen. */
     private static final float LOOK_UNDER = 20;
+    private static float zoom = 1;
+    private static float under = LOOK_UNDER;
 
     private static float look;
     private static long lookedAt;
@@ -47,8 +49,10 @@ public final class ForgeClient {
                 event.registerBlockEntityRenderer(Forge.SPIRIT_ANVIL_ENTITY.get(), SpiritAnvilRenderer::new));
         modEventBus.addListener((FMLClientSetupEvent event) ->
                 event.enqueueWork(() -> MiniGameScreens.register(Forge.FORGING, ForgingScreen::new)));
+        modEventBus.addListener(SoulsHud::register);
         NeoForge.EVENT_BUS.addListener(ForgeClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(ForgeClient::onCamera);
+        NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFov event) -> event.setFOV(event.getFOV() * Mth.lerp(look * look * (3 - 2 * look), 1, zoom)));
         NeoForge.EVENT_BUS.addListener((RenderHandEvent event) -> event.setCanceled(event.isCanceled() || isForging()));
     }
 
@@ -63,6 +67,8 @@ public final class ForgeClient {
         lookedAt = now;
         look = Mth.clamp(look + (isForging() ? step : -step), 0, 1);
         Vec3 eye = event.getCamera().getPosition();
+        zoom = Mth.lerp(step, zoom, ForgeScene.zoom(eye));
+        under = Mth.lerp(step, under, ForgeScene.reveals(eye) ? 4 : LOOK_UNDER * zoom);
         if (look == 0) {
             work = null;
             return;
@@ -75,7 +81,7 @@ public final class ForgeClient {
             Vec3 way = work.subtract(eye);
             float ease = look * look * (3 - 2 * look);
             event.setYaw(Mth.rotLerp(ease, event.getYaw(), (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90));
-            event.setPitch(Mth.lerp(ease, event.getPitch(), (float) (-Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG) + LOOK_UNDER));
+            event.setPitch(Mth.lerp(ease, event.getPitch(), (float) (-Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG) + under));
         }
     }
 
@@ -98,9 +104,15 @@ public final class ForgeClient {
     public static void onFx(ForgeFxPayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
         ForgeScene.onFx(payload);
+        if (isForging() && payload.event() == ForgingGame.Event.DONE) {
+            boolean best = payload.danger() >= ForgingGame.MASTERPIECE;
+            SoulsHud.announce(Component.translatable("banner.ctdmod.forge." + (best ? "masterpiece" : "done")), best ? 0xFFD070 : 0xD9C9A0, ForgeScene.REVEAL * 50);
+        } else if (isForging() && payload.event() == ForgingGame.Event.FUSE) {
+            SoulsHud.announce(Component.translatable("banner.ctdmod.forge.broken"), 0xB01A14, 900);
+        }
         if (minecraft.level != null && minecraft.level.getBlockEntity(payload.pos()) instanceof SpiritAnvilEntity anvil
                 && payload.stage() == ForgingGame.Stage.SHAPING && payload.event() != ForgingGame.Event.DONE) {
-            anvil.onStruck(payload.danger());
+            anvil.onStruck(payload.danger(), payload.along());
         }
         WorldEffects.add(payload.event() == ForgingGame.Event.FUSE ? new ForgeExplosionFx(payload) : new StrikeFx(payload));
     }

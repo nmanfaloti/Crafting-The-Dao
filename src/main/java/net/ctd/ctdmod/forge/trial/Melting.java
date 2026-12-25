@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>hot: the heat runs wild by itself and surges, holding tames it;</li>
  * <li>cold or wet: an ember that dies, each press blows on it, but blowing too fast smothers it.</li>
  * </ul>
+ * Slag gathers on the metal meanwhile. Too much of it stops the melting; skimming it off cools the fire.
  */
 public final class Melting implements Trial {
     /** @param heat temperature at which it melts, 0 to 1 */
@@ -30,7 +31,7 @@ public final class Melting implements Trial {
     public record Slot(ItemStack stack, float heat, float quality) {
     }
 
-    public record View(Climate climate, float temperature, float half, int active, float progress, float left, List<Slot> slots) implements Trial.View {
+    public record View(Climate climate, float temperature, float half, int active, float progress, float left, float slag, List<Slot> slots) implements Trial.View {
         @Override
         public void write(RegistryFriendlyByteBuf buf) {
             buf.writeEnum(climate);
@@ -39,6 +40,7 @@ public final class Melting implements Trial {
             buf.writeByte(active);
             buf.writeFloat(progress);
             buf.writeFloat(left);
+            buf.writeFloat(slag);
             buf.writeByte(slots.size());
             for (Slot slot : slots) {
                 ItemStack.STREAM_CODEC.encode(buf, slot.stack);
@@ -54,11 +56,12 @@ public final class Melting implements Trial {
             int active = buf.readByte();
             float progress = buf.readFloat();
             float left = buf.readFloat();
+            float slag = buf.readFloat();
             List<Slot> slots = new ArrayList<>();
             for (int i = buf.readByte(); i > 0; i--) {
                 slots.add(new Slot(ItemStack.STREAM_CODEC.decode(buf), buf.readFloat(), buf.readFloat()));
             }
-            return new View(climate, temperature, half, active, progress, left, slots);
+            return new View(climate, temperature, half, active, progress, left, slag, slots);
         }
     }
 
@@ -71,6 +74,10 @@ public final class Melting implements Trial {
     private static final int BURN_TIME = 20;
     private static final int PUFF_TIME = 7;
     private static final float CLUMSY = 0.08f;
+    /** From this much slag on, nothing melts any more. */
+    public static final float THICK = 0.7f;
+    private static final float SKIMMING_COOLS = 0.05f;
+    private static final int SKIM_TIME = 10;
 
     private final List<Metal> metals;
     private final ForgeConditions conditions;
@@ -93,6 +100,9 @@ public final class Melting implements Trial {
     private int spent;
     private int burnt;
     private int clumsy;
+    private final float dirt;
+    private float slag;
+    private int skimming;
 
     public Melting(List<Metal> metals, int rank, ForgeConditions conditions, RandomSource random, Consumer<Event> events) {
         this.metals = metals;
@@ -101,6 +111,7 @@ public final class Melting implements Trial {
         this.events = events;
         this.half = Math.max(0.035f, conditions.widen(0.085f - 0.006f * rank));
         this.pace = conditions.calm() * (1 + 0.05f * rank);
+        this.dirt = 1f / (85 - 6 * rank);
         this.time = BASE_TIME + TIME_PER_METAL * metals.size();
         this.quality = new float[metals.size()];
         java.util.Arrays.fill(quality, NONE);
@@ -110,12 +121,18 @@ public final class Melting implements Trial {
     public void tick() {
         age++;
         temperature = Mth.clamp(temperature + pace * fire(), 0, 1);
+        skimming = Math.max(0, skimming - 1);
         if (active == NONE) {
             return;
         }
         spent++;
+        slag += dirt;
+        if (slag >= 1) {
+            slag = 0.5f;
+            events.accept(Event.MISS);
+        }
         float off = temperature - metals.get(active).heat;
-        if (Math.abs(off) <= half) {
+        if (Math.abs(off) <= half && slag < THICK) {
             melted++;
         } else if (off > 0 && ++burnt % BURN_TIME == 0) {
             events.accept(Event.MISS);
@@ -159,6 +176,10 @@ public final class Melting implements Trial {
             puff = PUFF_TIME;
         } else if (input.isRelease(MiniGameInput.PRIMARY)) {
             held = false;
+        } else if (input.isPress(MiniGameInput.SECONDARY) && skimming == 0) {
+            slag = 0;
+            skimming = SKIM_TIME;
+            temperature -= SKIMMING_COOLS;
         } else if (input.isPress(MiniGameInput.CHOICE)) {
             pour((int) input.value());
         }
@@ -203,6 +224,6 @@ public final class Melting implements Trial {
         for (int i = 0; i < quality.length; i++) {
             slots.add(new Slot(metals.get(i).stack, metals.get(i).heat, quality[i]));
         }
-        return new View(conditions.climate(), temperature, half, active, (float) melted / MELT_TIME, 1 - (float) age / time, slots);
+        return new View(conditions.climate(), temperature, half, active, (float) melted / MELT_TIME, 1 - (float) age / time, slag, slots);
     }
 }

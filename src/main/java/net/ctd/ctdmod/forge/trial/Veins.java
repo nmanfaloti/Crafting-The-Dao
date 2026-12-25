@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
  * The weapon turns in the air, with points of Qi around it. The smith lights them following the cycle in which each
  * element feeds the next, starting with the one of the weapon; a point can only be touched while it faces them. For the
  * last rank the second half follows the other cycle, in which each element defeats another.
+ * The Qi leaks: when the next point takes too long, the last one goes out. The smith can send the weapon turning the other way.
  */
 public final class Veins implements Trial {
     /** @param angle around the weapon, @param height along it, 0 to 1 */
@@ -25,7 +26,7 @@ public final class Veins implements Trial {
      * @param last     the element to go on from, or the one to start with when nothing is lit
      * @param defeating whether the next one is defeated by the last, rather than fed by it
      */
-    public record View(float turn, List<Node> nodes, ForgeElement last, boolean defeating, int done, float left) implements Trial.View {
+    public record View(float turn, List<Node> nodes, ForgeElement last, boolean defeating, int done, float left, float qi) implements Trial.View {
         @Override
         public void write(RegistryFriendlyByteBuf buf) {
             buf.writeFloat(turn);
@@ -40,6 +41,7 @@ public final class Veins implements Trial {
             buf.writeBoolean(defeating);
             buf.writeByte(done);
             buf.writeFloat(left);
+            buf.writeFloat(qi);
         }
 
         public static View read(RegistryFriendlyByteBuf buf) {
@@ -48,7 +50,7 @@ public final class Veins implements Trial {
             for (int i = buf.readByte(); i > 0; i--) {
                 nodes.add(new Node(buf.readFloat(), buf.readFloat(), buf.readEnum(ForgeElement.class), buf.readBoolean()));
             }
-            return new View(turn, nodes, buf.readEnum(ForgeElement.class), buf.readBoolean(), buf.readByte(), buf.readFloat());
+            return new View(turn, nodes, buf.readEnum(ForgeElement.class), buf.readBoolean(), buf.readByte(), buf.readFloat(), buf.readFloat());
         }
     }
 
@@ -59,6 +61,8 @@ public final class Veins implements Trial {
     private static final int TURN_BACK_EVERY = 70;
     private static final float MISTAKE = 0.12f;
     private static final int QUICK = 45;
+    /** Ticks before a point goes out; the weapon turns once in 140 at most. */
+    private static final int HOLD = 130;
 
     private final Node[] nodes;
     private final ForgeElement[] order;
@@ -70,6 +74,9 @@ public final class Veins implements Trial {
     private int age;
     private int lastLit;
     private int done;
+    private final int[] path;
+    private final int hold;
+    private int alight;
     private int mistakes;
 
     public Veins(ForgeElement start, int rank, ForgeConditions conditions, RandomSource random, Consumer<Event> events) {
@@ -79,6 +86,8 @@ public final class Veins implements Trial {
         this.time = Math.round(conditions.widen(count * TIME_PER_POINT));
         this.speed = 0.045f + 0.008f * (rank - FIRST_RANK);
         this.order = new ForgeElement[count];
+        this.path = new int[count];
+        this.hold = Math.round(conditions.widen(HOLD - 6 * (rank - FIRST_RANK)));
         order[0] = start;
         for (int i = 1; i < count; i++) {
             order[i] = defeating(i) ? order[i - 1].defeats() : order[i - 1].feeds();
@@ -109,10 +118,20 @@ public final class Veins implements Trial {
             speed = -speed;
         }
         turn += speed;
+        if (done > 0 && age - alight > hold) {
+            Node last = nodes[path[--done]];
+            nodes[path[done]] = new Node(last.angle, last.height, last.element, false);
+            alight = age;
+            events.accept(Event.MISS);
+        }
     }
 
     @Override
     public void onInput(MiniGameInput input) {
+        if (input.isPress(MiniGameInput.SECONDARY)) {
+            speed = -speed;
+            return;
+        }
         int index = (int) input.value();
         // a little behind is still accepted: the screen shows the past
         if (!input.isPress(MiniGameInput.CHOICE) || isOver() || index < 0 || index >= nodes.length || nodes[index].lit || facing(nodes[index].angle, turn) < -0.15f) {
@@ -128,7 +147,8 @@ public final class Veins implements Trial {
             return;
         }
         nodes[index] = new Node(node.angle, node.height, node.element, true);
-        done++;
+        path[done++] = index;
+        alight = age;
         events.accept(age - lastLit <= QUICK ? Event.PERFECT : Event.GOOD);
         lastLit = age;
     }
@@ -146,6 +166,6 @@ public final class Veins implements Trial {
     @Override
     public View view() {
         return new View(turn, List.of(nodes), done == 0 ? order[0] : order[done - 1], done > 0 && defeating(Math.min(done, nodes.length - 1)), done,
-                1 - (float) age / time);
+                1 - (float) age / time, done == 0 ? 1 : 1 - (float) (age - alight) / hold);
     }
 }

@@ -12,6 +12,8 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import javax.annotation.Nullable;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -50,6 +52,8 @@ final class WeaponMeshes {
     static ShaderInstance spiritShader;
     static ShaderInstance sculptShader;
     static ShaderInstance serpentShader;
+
+    private static final Matrix4f EVEN = new Matrix4f(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
 
     private WeaponMeshes() {
     }
@@ -213,6 +217,12 @@ final class WeaponMeshes {
      * @param grown how much of it exists yet, from the handle up, 0 to 1
      */
     static void drawForged(int code, Matrix4f pose, float light, float heat, float grown) {
+        drawForged(code, pose, light, heat, grown, null, 0);
+    }
+
+    /** @param widths of the piece against its final shape, at nine places from the handle to the tip in the first cells; null once it is right,
+     * @param bend how far its middle is from the line of its ends, for a length of 1 */
+    static void drawForged(int code, Matrix4f pose, float light, float heat, float grown, @Nullable Matrix4f widths, float bend) {
         VertexBuffer buffer = ready(code);
         if (buffer == null || grown <= 0) {
             return;
@@ -220,7 +230,24 @@ final class WeaponMeshes {
         Entry entry = MODELS[code];
         float size = 1 / (entry.high - entry.low);
         Matrix4f fitted = new Matrix4f(pose).scale(size).translate(0, -(entry.low + entry.high) / 2, 0);
+        if (shader != null && widths != null) {
+            shader.safeGetUniform("Forme").set(widths);
+            shader.safeGetUniform("Voile").set(bend);
+            shader.safeGetUniform("Bornes").set(entry.low, entry.high);
+        }
         draw(buffer, fitted, code, light, 0, heat, grown >= 1 ? WHOLE : Mth.lerp(grown, entry.low, entry.high));
+        if (shader != null && widths != null) {
+            shader.safeGetUniform("Forme").set(EVEN);
+            shader.safeGetUniform("Voile").set(0f);
+        }
+    }
+
+    /** The mould: the weapon to come, as a shape of light. */
+    static void drawMould(int code, Matrix4f pose, int rgb, float strength) {
+        if (ready(code) != null) {
+            Entry entry = MODELS[code];
+            spirit(code, new Matrix4f(pose).scale(1 / (entry.high - entry.low)).translate(0, -(entry.low + entry.high) / 2, 0), rgb, strength);
+        }
     }
 
     /** Nothing is drawn nearer to the eye than {@code clear}, nor higher in the model than {@code born}. */
