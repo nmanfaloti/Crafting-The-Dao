@@ -77,6 +77,9 @@ public final class StrikeAction extends CombatAction {
             fighter.show(CombatCue.release(fighter.style()), false);
         }
         super.tick(fighter);
+        if (age == 1 && profile.draw() != 0) {
+            fighter.stepAhead(profile.draw());
+        }
         if (age == profile.from()) {
             fighter.stepAhead(profile.step());
         }

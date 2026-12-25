@@ -39,6 +39,8 @@ public final class Blows {
     /** How far the mark of a blade is seen from, in blocks. */
     private static final double SEEN = 48;
     private static final int SPARKS = 30;
+    /** How far behind the one it stops against a rush still goes in, in blocks. */
+    private static final double BEHIND = 1.5;
 
     private Blows() {
     }
@@ -67,14 +69,14 @@ public final class Blows {
         }
     }
 
-    /** Those who stand on a straight way ahead, before any wall. */
-    public static List<LivingEntity> across(Fighter fighter, float distance, float wide) {
+    /** Those who stand on a straight way ahead, before any wall. @param through whether it goes on past the first one, or only just behind */
+    public static List<LivingEntity> across(Fighter fighter, float distance, float wide, boolean through) {
         LivingEntity body = fighter.body();
         Vec3 ahead = fighter.heading(0);
         Vec3 eyes = body.getEyePosition();
         double room = body.level().clip(new ClipContext(eyes, eyes.add(ahead.scale(distance)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getLocation().distanceTo(eyes);
         LivingEntity aimed = aimed(body, distance);
-        return body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(distance, 0, distance), target -> {
+        List<LivingEntity> all = body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(distance, 0, distance), target -> {
             Vec3 way = target.position().subtract(body.position()).multiply(1, 0, 1);
             double along = way.dot(ahead);
             Fighter other = Fighter.of(target);
@@ -82,6 +84,8 @@ public final class Blows {
                     && along > 0 && along - target.getBbWidth() / 2 <= room && way.subtract(ahead.scale(along)).length() <= target.getBbWidth() / 2 + wide
                     && body.hasLineOfSight(target);
         });
+        double first = all.stream().mapToDouble(body::distanceTo).min().orElse(0);
+        return through ? all : all.stream().filter(target -> body.distanceTo(target) <= first + BEHIND).toList();
     }
 
     /** The blade cuts someone it went through. */

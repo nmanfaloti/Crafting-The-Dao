@@ -120,7 +120,7 @@ public final class FirstPersonFight {
         event.setCanceled(true);
         boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
         Matrix4f fromFist = CombatBodyLayer.fromFist(player, held);
-        Grip grip = CombatAnimator.ready(player).towards(Grip.GUARD, CombatAnimator.guard(player, partialTick));
+        Grip grip = CombatAnimator.ready(player).towards(CombatAnimator.guarding(player), CombatAnimator.guard(player, partialTick));
         if (gripped) {
             grip = Grip.RELAXED.towards(grip, amount);
         }
@@ -148,14 +148,15 @@ public final class FirstPersonFight {
         }
         if (!player.isInvisible()) {
             CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
-            float guard = gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
+            // a long weapon keeps both hands; a sword only takes the other one on guard
+            float guard = grip.apart() > 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
             if (blow > 0 || guard > 0) {
                 Vector3f from = new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z);
-                Vector3f other = new Vector3f(blade).normalize(SUPPORT).add(hand).add(0, -BELOW * (1 - guard), PALM);
+                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() > 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() > 0 ? 0 : PALM);
                 if (blow > 0) {
                     Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
                     // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
-                    float holds = 1 - (float) Mth.smoothstep(Mth.clamp((fromWeapon(fist, hand, blade, CombatAnimator.ready(player) == Grip.READY ? BLADE_END : HANDLE_ONLY) - TOGETHER) / TOGETHER, 0, 1));
+                    float holds = 1 - (float) Mth.smoothstep(Mth.clamp((fromWeapon(fist, hand, blade, CombatAnimator.ready(player) == Grip.READY || grip.apart() > 0 ? BLADE_END : HANDLE_ONLY) - TOGETHER) / TOGETHER, 0, 1));
                     float under = AWAY * (1 - holds);
                     from.lerp(view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(from, UNSEEN).sub(0, under, 0), blow);
                     other.lerp(fist.sub(0, under, 0), blow);

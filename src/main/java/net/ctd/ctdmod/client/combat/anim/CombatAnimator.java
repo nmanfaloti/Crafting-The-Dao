@@ -17,10 +17,14 @@ import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -58,6 +62,10 @@ public final class CombatAnimator {
     private static final float BACKWARDS = 105;
     /** The legs take a new direction, this much of the way at each tick. */
     private static final float TURN_STEPS = 0.4f;
+
+    /** What a foot that falls throws up, and how far from the body, in blocks. */
+    private static final int DUST = 14;
+    private static final float DUST_FROM = 0.5f;
 
     private static final Map<Integer, CombatAnimator> ALL = new HashMap<>();
 
@@ -208,6 +216,11 @@ public final class CombatAnimator {
         strain = Mth.clamp(strain + (waiting ? 1 / TIGHTEN : -1 / LOOSEN), 0, 1);
         if (!waiting) {
             age++;
+            for (float stomp : now.stomps()) {
+                if (stomp * 20 > age - 1 && stomp * 20 <= age) {
+                    stomp();
+                }
+            }
         } else if (trail != null) {
             trail.waitHere();
         }
@@ -235,6 +248,20 @@ public final class CombatAnimator {
             body.yBodyRot = Mth.rotLerp(FACE * weight, body.yBodyRot, body.yHeadRot);
         }
         return !fights && weight == 0 && before == 0;
+    }
+
+    /** The ground flies from under them. */
+    private void stomp() {
+        BlockState ground = body.level().getBlockState(body.getOnPos());
+        if (!ground.isAir()) {
+            RandomSource random = body.getRandom();
+            for (int i = 0; i < DUST; i++) {
+                float angle = Mth.TWO_PI * i / DUST;
+                body.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), body.getX() + Mth.cos(angle) * DUST_FROM, body.getY() + 0.1, body.getZ() + Mth.sin(angle) * DUST_FROM,
+                        Mth.cos(angle) * 0.2, 0.15 + 0.15 * random.nextFloat(), Mth.sin(angle) * 0.2);
+            }
+            body.level().playLocalSound(body.getX(), body.getY(), body.getZ(), ground.getSoundType().getBreakSound(), body.getSoundSource(), 0.7f, 0.6f, false);
+        }
     }
 
     /** Someone who digs or uses their hand has the usual gestures back. */
@@ -315,9 +342,18 @@ public final class CombatAnimator {
 
     /** How someone en garde sees their weapon. */
     static Grip ready(Player player) {
+        return grip(player, CombatCue.STANCE, Grip.READY);
+    }
+
+    /** The same on guard. */
+    static Grip guarding(Player player) {
+        return grip(player, CombatCue.GUARD, Grip.GUARD);
+    }
+
+    private static Grip grip(Player player, String pose, Grip usual) {
         CombatAnimator animator = ALL.get(player.getId());
-        CombatAnimation stance = animator == null || animator.body != player ? null : CombatAnimations.get(animator.style + "/" + CombatCue.STANCE);
-        return stance == null || stance.grip() == null ? Grip.READY : stance.grip();
+        CombatAnimation told = animator == null || animator.body != player ? null : CombatAnimations.get(animator.style + "/" + pose);
+        return told == null || told.grip() == null ? usual : told.grip();
     }
 
     /** The movement of someone at this instant, before any walk or look. */

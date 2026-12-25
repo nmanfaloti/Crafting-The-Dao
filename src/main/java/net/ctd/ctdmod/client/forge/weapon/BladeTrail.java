@@ -25,11 +25,6 @@ import net.minecraft.world.phys.Vec3;
 /** The light a blade leaves where it cuts, along the very path of the hand, and its sound. */
 public final class BladeTrail implements WorldEffect {
     private static final int STEPS = 18;
-    /** From the hand to where the cut starts, and to the tip of the blade, in blocks. */
-    private static final float FROM = 0.3f;
-    private static final float TO = 0.95f;
-    /** The swords of the forge are longer. */
-    private static final float TO_FORGED = 1.45f;
     /** Seconds the light takes to die. */
     private static final float FADE = 0.28f;
     /** Seconds the blade still draws once it hurts no more: it goes on to where it stops. */
@@ -51,6 +46,7 @@ public final class BladeTrail implements WorldEffect {
     private final float end;
     private final int rgb;
     private final int rank;
+    private final WeaponHold.Edge edge;
     private final BodyPose pose = new BodyPose();
     private int age;
     private boolean heard;
@@ -66,6 +62,7 @@ public final class BladeTrail implements WorldEffect {
         SpiritWeaponItem weapon = player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
         rgb = weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color();
         rank = weapon == null ? 0 : weapon.rank().ordinal();
+        edge = WeaponHold.edge(player.getMainHandItem());
     }
 
     /** The blow is held: its time stops for a tick. */
@@ -129,9 +126,9 @@ public final class BladeTrail implements WorldEffect {
         for (int i = 0; i <= STEPS; i++) {
             float along = (float) i / STEPS;
             movement.sample(Mth.lerp(along, tail, head), pose);
-            Matrix4f blade = new Matrix4f(body).mul((own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching())).weapon(slim));
-            outer[i] = blade.transformPosition(new Vector3f(0, rank > 0 ? TO_FORGED : TO, 0));
-            inner[i] = blade.transformPosition(new Vector3f(0, FROM, 0)).lerp(outer[i], 0.45f * (1 - along));
+            Matrix4f blade = new Matrix4f(body).mul((own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching())).held(slim));
+            outer[i] = blade.transformPosition(new Vector3f(0, edge.to(), 0));
+            inner[i] = blade.transformPosition(new Vector3f(0, edge.from(), 0)).lerp(outer[i], 0.45f * (1 - along));
         }
         LightBrush light = new LightBrush(own ? new Matrix4f().rotate(minecraft.gameRenderer.getMainCamera().rotation()) : new Matrix4f());
         light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown, 0);

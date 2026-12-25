@@ -37,6 +37,8 @@ public final class BodyPose {
 
     private final Quaternionf[] turns = new Quaternionf[Bone.ALL.length];
     private final Vector3f shift = new Vector3f();
+    /** How far behind the middle of the weapon the right fist holds it, in pixels: a spear is held near its end. */
+    private float along;
     /** How much higher the hands are shown to the one who has this body, in pixels. */
     private float seen;
 
@@ -62,12 +64,17 @@ public final class BodyPose {
         seen = higher;
     }
 
+    void along(float pixels) {
+        along = pixels;
+    }
+
     public void set(BodyPose other) {
         for (Bone bone : Bone.ALL) {
             turn(bone).set(other.turn(bone));
         }
         shift.set(other.shift);
         seen = other.seen;
+        along = other.along;
     }
 
     /** Goes towards another pose, 0 to 1. */
@@ -84,6 +91,7 @@ public final class BodyPose {
         }
         shift.lerp(to.shift, amount);
         seen = Mth.lerp(amount, seen, to.seen);
+        along = Mth.lerp(amount, along, to.along);
     }
 
     private static Quaternionf turnOf(ModelPart part) {
@@ -111,6 +119,7 @@ public final class BodyPose {
         turn(Bone.WEAPON).rotationX(-Mth.HALF_PI).rotateY(Mth.PI).rotateX(lean * Mth.DEG_TO_RAD).rotateZ(-Mth.PI);
         shift.zero();
         seen = 0;
+        along = 0;
     }
 
     /** The chest turned less than it is, by this share: the eyes do not turn with it, and would lose sight of the hands. */
@@ -211,12 +220,17 @@ public final class BodyPose {
     }
 
     /**
-     * Where the weapon is held, in blocks, in the frame of the model: the blade goes along y, its edges along x.
+     * The fist that holds the weapon, in blocks, in the frame of the model: the blade goes along y, its edges along x.
      *
      * @param slim arms of three pixels
      */
     public Matrix4f weapon(boolean slim) {
         return elbow(-1, turn(Bone.ARM_R), slim).rotate(turn(Bone.FORE_R)).translate(0, FOREARM, 0).rotate(turn(Bone.WEAPON)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
+    }
+
+    /** The same frame, from the middle of the weapon: it slides in the fist. */
+    public Matrix4f held(boolean slim) {
+        return weapon(slim).translate(0, along / 16, 0);
     }
 
     private Matrix4f elbow(int side, Quaternionf arm, boolean slim) {

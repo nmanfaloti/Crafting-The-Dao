@@ -469,10 +469,11 @@ public final class Fighter {
         }
     }
 
-    /** Goes straight ahead, whoever is there; only walls stop them. */
-    public void rush(float speed) {
+    /** Goes straight ahead; only walls stop them, or whoever is there if they do not go through. */
+    public void rush(float speed, boolean through) {
         if (movesHere()) {
-            body.setDeltaMovement(heading(0).scale(speed).add(0, Math.min(0, body.getDeltaMovement().y), 0));
+            double step = through ? speed : Mth.clamp(roomAhead() - CLOSE, 0, speed);
+            body.setDeltaMovement(heading(0).scale(step).add(0, Math.min(0, body.getDeltaMovement().y), 0));
         }
     }
 

@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.forge.weapon.WeaponKind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -15,7 +16,19 @@ import net.minecraft.world.item.ItemStack;
 public final class WeaponHold {
     private static final float SIZE = 1.2f;
 
+    /** The part of a weapon that cuts, from the middle of its handle, in blocks. The swords of the forge are longer; a spear only has its head. */
+    public record Edge(float from, float to) {
+    }
+
+    private static final Edge PLAIN = new Edge(0.3f, 0.95f);
+    private static final Edge FORGED = new Edge(0.3f, 1.45f);
+    private static final Edge SPEAR = new Edge(0.95f, 1.45f);
+
     private WeaponHold() {
+    }
+
+    public static Edge edge(ItemStack stack) {
+        return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : weapon.kind() == WeaponKind.SPEAR ? SPEAR : FORGED;
     }
 
     /** From where the hand is before the eyes of the player to the item, for a forged weapon as for those of the game. */

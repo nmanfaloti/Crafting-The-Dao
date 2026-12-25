@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combat_rig as rig  # noqa: E402
+import combat_spear as spear  # noqa: E402
 import combat_swallow as swallow  # noqa: E402
 from combat_moments import move, rest  # noqa: E402
 
@@ -39,8 +40,9 @@ EASE = {
 }
 # in a blow the hips go first, then the arm; the wrist lets the blade go last
 LEAD, LAG = 1.25, 1.35
-# two hands on a handle: how far the left fist is from the right one
-HOLD = 2.6
+# what a pose need not tell. along: how far behind the middle of the weapon the right fist is; apart: how far ahead of it, on the weapon,
+# the left one is when it holds it too, or behind it on the handle of a sword
+USUAL = dict(along=0.0, apart=-2.6)
 # how far from the fist a blade cuts
 CUTS_AT = 16.0
 
@@ -51,11 +53,13 @@ SWORD_STANCE = dict(
     foot_r=(3.4, -3.4, 0, -45), foot_l=(-2.4, 3.2, 0, 0))
 
 # where a movement may wait, as a number of moments: the blow gathered, before it falls
-HOLDS = {"sword/heavy": 2, **swallow.HOLDS}
+HOLDS = {"sword/heavy": 2, **swallow.HOLDS, **spear.HOLDS}
 # blows that go straight in: no way to turn the edge to
-PIERCES = {*swallow.PIERCES}
+PIERCES = {*swallow.PIERCES, *spear.PIERCES}
+# when a foot falls so hard that the ground flies, in seconds
+STOMPS = {**spear.STOMPS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
-GRIPS = {**swallow.GRIPS}
+GRIPS = {**swallow.GRIPS, **spear.GRIPS}
 
 COMBOS = {"sword/combo": ["sword/strike_1", "sword/strike_2", "sword/strike_3", "sword/strike_4"]}
 
@@ -207,7 +211,7 @@ ANIMS = {
         rest(0.24),
     ]),
 }
-ANIMS |= swallow.ANIMS | swallow.borrow(ANIMS, "sword")
+ANIMS |= swallow.ANIMS | swallow.lent(ANIMS) | spear.ANIMS | spear.lent(ANIMS)
 
 
 def style_of(name):
@@ -260,7 +264,7 @@ def moments(name):
     first, _, steps = ANIMS[name]
     known = "stance of " + style_of(name)
     if known not in KNOWN:
-        KNOWN[known] = bent(ANIMS[style_of(name) + "/stance"][0])
+        KNOWN[known] = bent({**USUAL, **ANIMS[style_of(name) + "/stance"][0]})
     stance = KNOWN[known]
     pose = stance if isinstance(first, dict) else (moments(first)[-1] if first.endswith("guard") else moments(first)[-2])[2]
     time, out = 0.0, [(0.0, "line", pose)]
@@ -277,7 +281,7 @@ def between(a, b, ease, k):
     blow = ease in ("in", "line")
     arm, body, wrist = EASE[ease](k), EASE[ease](min(1, k * LEAD) if blow else k), EASE[ease](k ** LAG if blow else k)
     out = {}
-    for key in ("turn", "lean", "side", "nod", "both", "seen"):
+    for key in ("turn", "lean", "side", "nod", "both", "seen", "along", "apart"):
         out[key] = a[key] + (b[key] - a[key]) * body
     out["move"] = rig.lerp(a["move"], b["move"], body)
     for key in ("foot_r", "foot_l"):                                # a foot that goes somewhere leaves the ground
@@ -302,7 +306,7 @@ def on_handle(p, before):
     """The left hand joins the right one on the handle, as far as `both` tells."""
     hand = rig.add(rig.reach(p["arm_r"], p["fore_r"]), (rig.SHOULDER_X, 0, 0))
     blade = rig.turn(rig.qmul(rig.qmul(p["arm_r"], p["fore_r"]), p["weapon"]), (0, 0, 1))
-    angles = rig.fit(left_hand(*rig.sub(hand, rig.mul(blade, HOLD))), start=before, fine=before is not None)
+    angles = rig.fit(left_hand(*rig.add(hand, rig.mul(blade, p["apart"]))), start=before, fine=before is not None)
     arm, fore, _ = rig.joints(angles)
     return {**p, "arm_l": rig.slerp(p["arm_l"], arm, p["both"]), "fore_l": rig.slerp(p["fore_l"], fore, p["both"])}, angles
 
@@ -341,7 +345,7 @@ def held_blade(p):
     blade = rig.turn(weapon, (0, 0, 1))
     shoulder = rig.add(p["move"], rig.turn(chest, (rig.SHOULDER_X, 0, rig.SHOULDER - rig.WAIST)))
     hand = rig.add(shoulder, rig.turn(chest, rig.reach(p["arm_r"], p["fore_r"])))
-    return blade, rig.turn(weapon, (0, 1, 0)), rig.add(hand, rig.mul(blade, CUTS_AT))
+    return blade, rig.turn(weapon, (0, 1, 0)), rig.add(hand, rig.mul(blade, CUTS_AT + p["along"]))
 
 
 KNOWN_TURNS = {}
@@ -433,6 +437,8 @@ def export(name):
             "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
             **({"grip": GRIPS[name]} if name in GRIPS else {}),
             **({"pierces": True} if name in PIERCES else {}),
+            **({"stomps": STOMPS[name]} if name in STOMPS else {}),
+            **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
             "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],
             "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
     with open(path, "w", encoding="utf-8", newline="\n") as f:

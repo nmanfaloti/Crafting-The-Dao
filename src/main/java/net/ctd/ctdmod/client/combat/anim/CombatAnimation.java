@@ -19,8 +19,10 @@ import net.minecraft.util.Mth;
  * @param pierces whether the weapon goes in by its point
  * @param grip    for a stance: how the one who takes it sees their weapon, or nothing for the usual way
  * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
+ * @param along   how far behind the middle of the weapon the right fist is, in pixels; empty if it is there
+ * @param stomps  when a foot falls so hard that the ground flies
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, float[] seen, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, float[] seen, float[] along, float[] stomps, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -33,11 +35,12 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         }
         return new CombatAnimation(GsonHelper.getAsFloat(json, "rate"), GsonHelper.getAsBoolean(json, "loop"), GsonHelper.getAsFloat(json, "cut_from"),
                 GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), GsonHelper.getAsBoolean(json, "pierces", false),
-                json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null, row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null, row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
+                row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
     private static Grip grip(JsonObject json) {
-        return new Grip(vector(json, "hand"), vector(json, "blade"), vector(json, "edge"), vector(json, "elbow"));
+        return new Grip(vector(json, "hand"), vector(json, "blade"), vector(json, "edge"), vector(json, "elbow"), GsonHelper.getAsFloat(json, "along", 0), GsonHelper.getAsFloat(json, "apart", 0));
     }
 
     private static Vector3f vector(JsonObject json, String name) {
@@ -79,7 +82,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         int front = 1;
         for (int i = 0; i <= STEPS; i++) {
             sample(Mth.lerp((float) i / STEPS, cutFrom, cutTo), pose);
-            tips[i] = pose.weapon(false).transformPosition(new Vector3f(0, TIP, 0));
+            tips[i] = pose.held(false).transformPosition(new Vector3f(0, TIP, 0));
             // the enemy is ahead, at -z: they are cut when the tip is the furthest there
             front = i > 0 && i < STEPS && tips[i].z < tips[front].z ? i : front;
         }
@@ -100,6 +103,11 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         float[] a = hips[before];
         float[] b = hips[after];
         out.shift().set(Mth.lerp(part, a[0], b[0]), Mth.lerp(part, a[1], b[1]), Mth.lerp(part, a[2], b[2]));
-        out.seen(seen.length == 0 ? 0 : Mth.lerp(part, seen[before], seen[after]));
+        out.seen(at(seen, before, after, part));
+        out.along(at(along, before, after, part));
+    }
+
+    private static float at(float[] values, int before, int after, float part) {
+        return values.length == 0 ? 0 : Mth.lerp(part, values[before], values[after]);
     }
 }

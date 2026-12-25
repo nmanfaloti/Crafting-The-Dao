@@ -677,4 +677,29 @@ public class CombatGameTests {
         check(h, found > 15 && found < 100, "rare but there: " + found + " in 600 chests");
         h.succeed();
     }
+
+    /** A rush that does not go through stops against the first one, and the blows that follow by themselves hit them again. */
+    @GameTest(template = "empty")
+    public static void theDragonDivesOnWhomItPierced(GameTestHelper h) {
+        ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:mortal_spear"))));
+        StyleKnowledge.set(p, PlayerStyles.NONE.with("spear/dragon"));
+        Husk near = mob(h, EntityType.HUSK, p, 0, 2), far = mob(h, EntityType.HUSK, p, 0, 5);
+        for (Husk husk : List.of(near, far)) {
+            husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+            husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+            husk.setHealth(500);
+        }
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        check(h, f.style().equals("spear/dragon"), "the dragon");
+        TechniqueProfile technique = f.rules().technique().orElseThrow();
+        check(h, f.press(CombatInput.TECHNIQUE), "the technique");
+        ticks(f, technique.strike());
+        float once = near.getHealth();
+        check(h, once < 500 && far.getHealth() == 500, "the first one, not one far behind");
+        ticks(f, technique.then().getFirst().to() - technique.strike());
+        check(h, near.getHealth() < once, "and the dive");
+        h.succeed();
+    }
 }

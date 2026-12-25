@@ -2,7 +2,7 @@
 The swallow, a style of the sword: one hand, light and high, in and out. The blade waits flat above the head and the left hand aims
 at the enemy; every blow ends where the next one gathers. Told as in combat_anims.py.
 """
-from combat_moments import move, rest
+from combat_moments import borrow, move, rest
 
 STYLE = "sword/swallow"
 
@@ -73,12 +73,6 @@ HOLDS = {STYLE + "/heavy": 1}
 BORROWED = ("guard", "deflect_1", "deflect_2", "guard_hit", "execution", "dodge_front", "dodge_back", "dodge_right", "dodge_left")
 
 
-def borrow(anims, base):
-    """The movements of the plain fight of a weapon that this style keeps. A dodge leaves the blade above the head."""
-    out = {}
-    for name in BORROWED:
-        first, loops, steps = anims[base + "/" + name]
-        if name.startswith("dodge"):
-            steps = [(seconds, ease, changes and {k: v for k, v in changes.items() if k not in ("hand_r", "blade")}) for seconds, ease, changes in steps]
-        out[STYLE + "/" + name] = (first.replace(base, STYLE) if isinstance(first, str) else STANCE, loops, steps)
-    return out
+def lent(anims):
+    """The movements of the plain fight that this style keeps. A dodge leaves the blade above the head."""
+    return borrow(anims, "sword", STYLE, STANCE, BORROWED)
