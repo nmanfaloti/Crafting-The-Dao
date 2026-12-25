@@ -33,6 +33,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -45,6 +47,7 @@ public final class Forge {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CTDMod.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, CTDMod.MODID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, CTDMod.MODID);
     private static final DeferredRegister<MiniGameType<?>> GAMES =
             DeferredRegister.create(CTDRegistries.MINIGAME_TYPE_KEY, CTDMod.MODID);
 
@@ -56,7 +59,9 @@ public final class Forge {
     public static final TagKey<Biome> COLD_OR_WET = biomes("forge/cold_or_wet");
 
     public static final DeferredBlock<SpiritAnvilBlock> SPIRIT_ANVIL = BLOCKS.registerBlock("spirit_anvil", SpiritAnvilBlock::new, metal(4));
-    public static final DeferredBlock<ForgeHearthBlock> FORGE_HEARTH = BLOCKS.registerBlock("forge_hearth", ForgeHearthBlock::new, metal(13));
+    public static final DeferredBlock<ForgeHearthBlock> FORGE_HEARTH = BLOCKS.registerBlock("forge_hearth", ForgeHearthBlock::new, metal(9));
+    public static final DeferredBlock<QuenchingTroughBlock> QUENCHING_TROUGH = BLOCKS.registerBlock("quenching_trough", QuenchingTroughBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion());
 
     // shortcut: only in the creative tab, until the formations can make it from Spirit Crystals
     public static final DeferredItem<Item> SPIRIT_HAMMER = ITEMS.registerSimpleItem("spirit_hammer", new Item.Properties().durability(250));
@@ -70,7 +75,18 @@ public final class Forge {
     public static final DeferredItem<Item> MITHRIL = ITEMS.registerSimpleItem("mithril");
 
     public static final Supplier<BlockEntityType<SpiritAnvilEntity>> SPIRIT_ANVIL_ENTITY = BLOCK_ENTITIES.register("spirit_anvil",
-            () -> BlockEntityType.Builder.of(SpiritAnvilEntity::new, SPIRIT_ANVIL.get()).build(null));
+            () -> BlockEntityType.Builder.of(SpiritAnvilEntity::new, SPIRIT_ANVIL.get(), QUENCHING_TROUGH.get()).build(null));
+    public static final Supplier<BlockEntityType<ForgeHearthEntity>> FORGE_HEARTH_ENTITY = BLOCK_ENTITIES.register("forge_hearth",
+            () -> BlockEntityType.Builder.of(ForgeHearthEntity::new, FORGE_HEARTH.get()).build(null));
+
+    /** What comes out of the hearth, not made any other way. */
+    public static final DeferredItem<MoltenMetalItem> MOLTEN_METAL = ITEMS.registerItem("molten_metal", MoltenMetalItem::new);
+    public static final Supplier<DataComponentType<Billet>> BILLET = COMPONENTS.registerComponentType("forge_billet",
+            builder -> builder.persistent(Billet.CODEC).networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Billet.CODEC)));
+
+    /** Forging level; kept on death. */
+    public static final Supplier<AttachmentType<ForgeSkill>> SKILL = ATTACHMENTS.register("forge_skill",
+            () -> AttachmentType.builder(() -> ForgeSkill.BEGINNER).serialize(ForgeSkill.CODEC).copyOnDeath().build());
 
     public static final Supplier<DataComponentType<ForgeElement>> ELEMENT = COMPONENTS.registerComponentType("forge_element",
             builder -> builder.persistent(ForgeElement.CODEC).networkSynchronized(NeoForgeStreamCodecs.enumCodec(ForgeElement.class)));
@@ -96,6 +112,7 @@ public final class Forge {
     public static void register(IEventBus modEventBus) {
         MainCreativeTab.add(new ItemDefinition<>("Spirit Anvil", ITEMS.registerSimpleBlockItem(SPIRIT_ANVIL)));
         MainCreativeTab.add(new ItemDefinition<>("Forge Hearth", ITEMS.registerSimpleBlockItem(FORGE_HEARTH)));
+        MainCreativeTab.add(new ItemDefinition<>("Quenching Trough", ITEMS.registerSimpleBlockItem(QUENCHING_TROUGH)));
         MainCreativeTab.add(new ItemDefinition<>("Spirit Hammer", SPIRIT_HAMMER));
         MainCreativeTab.add(new ItemDefinition<>("Deep Iron", DEEP_IRON));
         MainCreativeTab.add(new ItemDefinition<>("Storm Crystal", STORM_CRYSTAL));
@@ -109,6 +126,8 @@ public final class Forge {
         BLOCK_ENTITIES.register(modEventBus);
         COMPONENTS.register(modEventBus);
         GAMES.register(modEventBus);
+        ATTACHMENTS.register(modEventBus);
+        ForgeSkill.register(NeoForge.EVENT_BUS);
         RECIPE_TYPES.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(Forge::onHurt);
@@ -118,7 +137,8 @@ public final class Forge {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar(CTDMod.MODID).playToClient(ForgeFxPayload.TYPE, ForgeFxPayload.STREAM_CODEC, ForgeFxPayload::handle);
+        event.registrar(CTDMod.MODID).playToClient(ForgeFxPayload.TYPE, ForgeFxPayload.STREAM_CODEC, ForgeFxPayload::handle)
+                .playToClient(ForgeSkill.Sync.TYPE, ForgeSkill.Sync.STREAM_CODEC, ForgeSkill.Sync::handle);
     }
 
     private static BlockBehaviour.Properties metal(int light) {
@@ -148,6 +168,10 @@ public final class Forge {
 
     private static void onIncomingHurt(LivingIncomingDamageEvent event) {
         ItemStack weapon = event.getSource().getWeaponItem();
+        ForgeElement element = weapon == null ? null : weapon.get(ELEMENT.get());
+        if (element != null && !event.getEntity().level().isClientSide) {
+            event.setAmount(event.getAmount() * element.against(event.getEntity()));
+        }
         Workmanship work = weapon == null ? null : weapon.get(WORK.get());
         if (work != null && !event.getEntity().level().isClientSide) {
             event.setAmount(work.strengthen(event.getAmount(), event.getEntity(), event.getSource().getEntity() instanceof LivingEntity owner ? owner : null));

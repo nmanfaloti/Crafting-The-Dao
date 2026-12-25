@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -49,9 +50,36 @@ public enum ForgeElement implements StringRepresentable {
         return values()[(ordinal() + 1) % values().length];
     }
 
-    /** Wood splits Earth, which stops Water, which puts out Fire, which melts Metal, which cuts Wood. */
+    /** 3: Fire dries Water, which washes Earth away, which smothers Wood, which wears Metal out, which splits Fire. 2: the usual cycle, the other way round. */
+    private static final int WAY = 3;
+    /** What a blow gains against the element it defeats, and loses against the one that defeats it. */
+    private static final float ADVANTAGE = 0.25f;
+    private static final float WEAKNESS = -0.15f;
+
+    /** The points of the pentagram. */
     public ForgeElement defeats() {
-        return values()[(ordinal() + 2) % values().length];
+        return values()[(ordinal() + WAY) % values().length];
+    }
+
+    /** The one that defeats it. */
+    public ForgeElement fears() {
+        return values()[(ordinal() + values().length - WAY) % values().length];
+    }
+
+    /** The element of someone: the one of the weapon in their hand, or of what they are made of. */
+    static Optional<ForgeElement> of(LivingEntity entity) {
+        return Optional.ofNullable(entity.getMainHandItem().get(Forge.ELEMENT.get()))
+                .or(() -> entity.fireImmune() ? Optional.of(FIRE) : entity.getType().is(EntityTypeTags.AQUATIC) ? Optional.of(WATER) : Optional.empty());
+    }
+
+    /** What a blow of this element is multiplied by against someone. */
+    float against(LivingEntity target) {
+        return 1 + of(target).map(other -> other == defeats() ? ADVANTAGE : other == fears() ? WEAKNESS : 0).orElse(0f);
+    }
+
+    /** What it defeats and what defeats it, in words. */
+    public Component rivals() {
+        return Component.translatable("forge.ctdmod.element.rivals", defeats().displayName(), fears().displayName());
     }
 
     /** The material that gives it, to show it. */

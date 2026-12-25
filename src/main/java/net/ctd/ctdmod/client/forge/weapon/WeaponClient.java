@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.fx.WorldEffects;
+import net.ctd.ctdmod.forge.Forge;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.forge.weapon.PowerPayload;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
@@ -73,6 +74,7 @@ public final class WeaponClient {
         modEventBus.addListener(WeaponClient::registerShader);
         modEventBus.addListener((RegisterClientExtensionsEvent event) ->
                 event.registerItem(new Held(), ForgeWeapons.ALL.stream().map(item -> (Item) item.get()).toArray(Item[]::new)));
+        modEventBus.addListener((RegisterClientExtensionsEvent event) -> event.registerItem(new MoltenMetal(), Forge.MOLTEN_METAL.get()));
         NeoForge.EVENT_BUS.addListener(WeaponClient::onTick);
         NeoForge.EVENT_BUS.addListener(WeaponClient::onFov);
     }
@@ -169,6 +171,10 @@ public final class WeaponClient {
         wrist = WRIST;
         bowPull = pull(entity, 0);
         bowTurn = bowPull < 0 ? 90 : 0;
+        if (MoltenMetal.pose(entity, model)) {
+            copyClothes(model);
+            return;
+        }
         if (pose == null) {
             Strike strike = power == null && entity.getMainArm() == HumanoidArm.RIGHT ? Strike.of(entity) : null;
             if (bowPull < 0 && Shot.pose(entity, model)) {

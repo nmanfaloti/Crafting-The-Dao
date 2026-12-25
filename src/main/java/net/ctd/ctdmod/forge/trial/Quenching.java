@@ -35,8 +35,7 @@ public final class Quenching implements Trial {
         }
     }
 
-    /** First rank that is quenched. */
-    public static final int FIRST_RANK = 1;
+    private static final float[] ONE = {0.32f};
     private static final float[] TWO = {0.58f, 0.22f};
     private static final float[] THREE = {0.70f, 0.44f, 0.17f};
     /** Ticks out of the water before the colour counts. */
@@ -66,10 +65,10 @@ public final class Quenching implements Trial {
 
     public Quenching(int rank, ForgeConditions conditions, Consumer<Event> events) {
         this.events = events;
-        this.targets = rank >= 3 ? THREE : TWO;
-        this.half = conditions.widen(0.055f - 0.004f * rank);
+        this.targets = rank >= 3 ? THREE : rank >= 1 ? TWO : ONE;
+        this.half = conditions.widen(0.042f - 0.003f * rank);
         this.cold = (conditions.climate() == Climate.COLD_OR_WET ? 1.35f : conditions.climate() == Climate.HOT ? 0.8f : 1) * (0.011f + 0.0008f * rank);
-        this.steaming = 0.030f * conditions.flame().gifts().steam();
+        this.steaming = 0.034f * conditions.flame().gifts().steam();
         this.rebound = conditions.climate() == Climate.HOT ? 0.0022f : 0.0012f;
         this.time = TIME_PER_STEP * targets.length;
     }

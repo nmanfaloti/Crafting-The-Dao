@@ -55,11 +55,11 @@ public final class Pouring implements Trial {
     private static final float RATE = 0.0050f;
     /** Part of the mould filled before the stream is judged: it has to start. */
     private static final float START = 0.05f;
-    private static final int SPILL_TIME = 25;
+    private static final int SPILL_TIME = 16;
     /** The smith is told how it goes that many times. */
     private static final int PARTS = 3;
     /** How far from a bubble the mould may be tapped, in parts of the mould. */
-    public static final float TAP = 0.04f;
+    public static final float TAP = 0.028f;
     private static final float TRAPPED = 0.08f;
 
     private final WeaponKind kind;
@@ -83,7 +83,7 @@ public final class Pouring implements Trial {
 
     public Pouring(WeaponKind kind, int rank, ForgeConditions conditions, RandomSource random, Consumer<Event> events) {
         this.kind = kind;
-        this.half = conditions.widen(0.15f - 0.010f * rank);
+        this.half = conditions.widen(0.115f - 0.008f * rank);
         // hot metal runs faster
         this.pace = (conditions.climate() == Climate.HOT ? 1.2f : conditions.climate() == Climate.COLD_OR_WET ? 0.85f : 1) * (1 + 0.04f * rank);
         this.events = events;

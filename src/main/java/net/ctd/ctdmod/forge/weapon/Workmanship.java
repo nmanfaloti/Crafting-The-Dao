@@ -60,15 +60,15 @@ public record Workmanship(float quality, float damage, float guard, float speed,
             this.best = best;
         }
 
-        /** @param score of its trial, 0 to 1, or less when it was not played */
-        public float of(float score) {
-            return score < 0 ? 0 : Mth.lerp(score, worst, best);
+        /** @param score of its trial, 0 to 1, or less when it was not played, @param mastery how much further than usual the best goes */
+        public float of(float score, float mastery) {
+            return score < 0 ? 0 : Mth.lerp(score, worst, best * (1 + mastery));
         }
 
-        /** S for the best, down to D. */
+        /** S for the best, down to D; SS for what only a trained smith can reach. */
         public String letter(float value) {
             float score = Mth.inverseLerp(value, worst, best);
-            return score >= 0.9f ? "S" : score >= 0.78f ? "A" : score >= 0.64f ? "B" : score >= 0.45f ? "C" : "D";
+            return score > 1.02f ? "SS" : score >= 0.9f ? "S" : score >= 0.78f ? "A" : score >= 0.64f ? "B" : score >= 0.45f ? "C" : "D";
         }
     }
 

@@ -92,8 +92,8 @@ public final class Shaping implements Trial {
     private static final int LINGER = 6;
     /** The circles are drawn up to 2 ticks late. */
     private static final int DRAWN_LATE = 2;
-    private static final float PERFECT = 1.6f;
-    private static final float GOOD = 4.5f;
+    private static final float PERFECT = 1.2f;
+    private static final float GOOD = 3.2f;
     private static final float LURES = 0.35f;
     private static final float FEW_LURES = 0.12f;
 
@@ -268,7 +268,7 @@ public final class Shaping implements Trial {
     @Override
     public float score() {
         float shape = Math.max(0, 1 - (float) difference() / disorder);
-        return Mth.clamp(0.7f * shape + 0.3f * precision / Math.max(1, blows) - (reheats == 0 ? 0.05f : 0), 0, 1);
+        return Mth.clamp(0.55f * shape + 0.45f * precision / Math.max(1, blows) - (reheats == 0 ? 0.05f : 0), 0, 1);
     }
 
     @Override

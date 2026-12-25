@@ -1,12 +1,13 @@
 package net.ctd.ctdmod.forge;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
-import net.ctd.ctdmod.forge.trial.Melting;
+import net.ctd.ctdmod.forge.trial.Heating;
 import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
@@ -27,8 +28,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Forging a weapon, one {@link Trial} after the other: the metals are melted and poured, the piece is shaped, its veins of Qi are
- * opened from Heavenly on, and it is quenched from Earthly on. A smith who shaped it well may fold the metal and shape it
+ * One stay of a {@link Billet} at a station, one {@link Trial} after the other: at the hearth the metals melt; on the anvil the
+ * metal is poured, shaped, and its veins of Qi are opened from Heavenly on; in the water it is quenched and born. A smith who shaped it well may fold the metal and shape it
  * again, harder, for a stronger weapon. Mistakes cost ranks; when the elements fight they also add up until everything explodes.
  */
 public final class ForgingGame implements MiniGame<ForgingGame.State> {
@@ -66,7 +67,7 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
         }, buf -> {
             Stage stage = buf.readEnum(Stage.class);
             Trial.View view = switch (stage) {
-                case MELTING -> Melting.View.read(buf);
+                case MELTING -> Heating.View.read(buf);
                 case POURING -> Pouring.View.read(buf);
                 case SHAPING -> Shaping.View.read(buf);
                 case VEINS -> Veins.View.read(buf);
@@ -100,31 +101,43 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
     private static final float CONFLICT = 0.08f;
 
     private final SpiritWeaponItem weapon;
+    private final Billet billet;
     private final ForgeElement element;
     private final ForgeConditions conditions;
     private final RandomSource random;
     private final Consumer<Event> events;
     /** Of each trial by the order of its stage; 1 until it is played, 0 when the smith leaves it. */
-    private final float[] scores = {1, 1, 1, 0, 1, 1};
+    private final float[] scores;
 
-    private Stage stage = Stage.MELTING;
+    private Stage stage;
     private Trial trial;
     private int wait = LEAD_IN;
     private int folds;
     private boolean folding;
     private int reds;
     private boolean started;
+    private boolean finished;
     private ItemStack made = ItemStack.EMPTY;
 
-    /** @param element of the material the smith chose, or null */
-    public ForgingGame(SpiritWeaponItem weapon, List<Melting.Metal> metals, @Nullable ForgeElement element, ForgeConditions conditions,
-            RandomSource random, Consumer<Event> events) {
-        this.weapon = weapon;
-        this.element = element == null ? ForgeElement.METAL : element;
+    /**
+     * @param first  what is played first: the melting at the hearth, the pouring on the anvil, or the quench
+     * @param metals to melt, from the first to the last; only for the hearth
+     */
+    public ForgingGame(Billet billet, Stage first, List<ItemStack> metals, ForgeConditions conditions, RandomSource random, Consumer<Event> events) {
+        this.billet = billet;
+        this.weapon = billet.result();
+        this.element = billet.element().orElse(ForgeElement.METAL);
         this.conditions = conditions;
         this.random = random;
         this.events = events;
-        this.trial = new Melting(metals, target(), conditions, random, this::onTrial);
+        this.scores = new float[billet.scores().size()];
+        for (int i = 0; i < scores.length; i++) {
+            scores[i] = billet.scores().get(i);
+        }
+        this.folds = billet.folds();
+        this.reds = billet.reds();
+        this.stage = first;
+        this.trial = trial(first, metals);
     }
 
     private int target() {
@@ -148,6 +161,9 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
             trial.tick();
             if (stage != Stage.EXPLODING && trial.isOver()) {
                 endTrial();
+                if (finished) {
+                    return MiniGameStatus.COMPLETED;
+                }
             }
         }
         return MiniGameStatus.RUNNING;
@@ -159,7 +175,11 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
             trial.onInput(input);
         } else if (stage == Stage.CHOICE && wait == 0 && input.isPress(MiniGameInput.CHOICE)) {
             folding = input.value() == FOLD;
-            begin(folding ? Stage.SHAPING : afterShaping());
+            if (folding) {
+                begin(Stage.SHAPING);
+            } else {
+                openVeins();
+            }
         }
     }
 
@@ -189,36 +209,63 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
             scores[stage.ordinal()] = score;
         }
         switch (stage) {
-            case MELTING -> begin(Stage.POURING);
+            case MELTING -> finished = true;
             case POURING -> begin(Stage.SHAPING);
-            case SHAPING -> begin(score >= WELL_SHAPED && folds < conditions.folds() ? Stage.CHOICE : afterShaping());
-            case VEINS -> begin(Stage.QUENCHING);
+            case SHAPING -> {
+                if (score >= WELL_SHAPED && folds < conditions.folds()) {
+                    begin(Stage.CHOICE);
+                } else {
+                    openVeins();
+                }
+            }
+            case VEINS -> finished = true;
             default -> begin(Stage.OVER);
         }
     }
 
-    private Stage afterShaping() {
-        return target() >= Veins.FIRST_RANK ? Stage.VEINS : target() >= Quenching.FIRST_RANK ? Stage.QUENCHING : Stage.OVER;
+    /** The last thing done on the anvil, for the ranks that have veins. */
+    private void openVeins() {
+        if (target() >= Veins.FIRST_RANK) {
+            begin(Stage.VEINS);
+        } else {
+            finished = true;
+        }
     }
 
     private void begin(Stage next) {
         stage = next;
         wait = next == Stage.OVER ? RESULT_TIME : next == Stage.CHOICE ? CHOICE_LEAD_IN : LEAD_IN;
-        trial = switch (next) {
+        trial = trial(next, List.of());
+        if (next == Stage.OVER) {
+            events.accept(Event.DONE);
+        }
+    }
+
+    @Nullable
+    private Trial trial(Stage of, List<ItemStack> metals) {
+        return switch (of) {
+            case MELTING -> new Heating(metals, target(), conditions, random, this::onTrial);
             case POURING -> new Pouring(weapon.kind(), target(), conditions, random, this::onTrial);
             case SHAPING -> new Shaping(weapon.kind(), target(), folding ? folds + 1 : 0, conditions, random, this::onTrial);
             case VEINS -> new Veins(element, target(), conditions, random, this::onTrial);
             case QUENCHING -> new Quenching(target(), conditions, this::onTrial);
             default -> null;
         };
-        if (next == Stage.OVER) {
-            events.accept(Event.DONE);
-        }
     }
 
-    /** The smith left: what was not finished counts as ruined, or leaving would undo mistakes. */
+    /** The metal as it leaves the station. */
+    public Billet billet() {
+        List<Float> all = new ArrayList<>();
+        for (float score : scores) {
+            all.add(Mth.clamp(score, 0, 1));
+        }
+        return new Billet(billet.weapon(), billet.element(), all, folds, reds, billet.flame(), billet.power(), stage != Stage.MELTING);
+    }
+
+    /** The smith left: what was not finished at this station counts as ruined, or leaving would undo mistakes. */
     public void giveUp() {
-        for (int i = stage.ordinal(); i < scores.length; i++) {
+        int last = (stage == Stage.MELTING ? Stage.MELTING : stage == Stage.QUENCHING ? Stage.QUENCHING : Stage.VEINS).ordinal();
+        for (int i = stage.ordinal(); i <= last; i++) {
             scores[i] = 0;
         }
     }
@@ -246,13 +293,10 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
 
     public float quality() {
         float quality = 0.2f * scores[Stage.MELTING.ordinal()] + 0.15f * scores[Stage.POURING.ordinal()] + 0.4f * scores[Stage.SHAPING.ordinal()];
-        float whole = 0.75f;
+        quality += 0.2f * scores[Stage.QUENCHING.ordinal()];
+        float whole = 0.95f;
         if (target() >= Veins.FIRST_RANK) {
             quality += 0.2f * scores[Stage.VEINS.ordinal()];
-            whole += 0.2f;
-        }
-        if (target() >= Quenching.FIRST_RANK) {
-            quality += 0.2f * scores[Stage.QUENCHING.ordinal()];
             whole += 0.2f;
         }
         return Mth.clamp(quality / whole + (conditions.mastered() ? CONFLICT : conditions.maxReds() > 0 ? -CONFLICT : 0), 0, 1);
@@ -269,15 +313,15 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
         return WeaponRank.values()[Math.max(0, target() - (quality >= ONE_RANK_LOST ? 0 : quality >= TWO_RANKS_LOST ? 1 : 2))];
     }
 
-    /** What each trial gave the weapon. {@code quenchedIn}: the element it took, or null. */
-    public Workmanship work(@Nullable ForgeElement quenchedIn, String smith) {
+    /** What each trial gave the weapon. {@code quenchedIn}: the element it took, or null; {@code mastery}: how much further than usual the best goes. */
+    public Workmanship work(@Nullable ForgeElement quenchedIn, String smith, float mastery) {
         float quality = quality();
         ForgeFlame.Gifts gifts = conditions.flame().gifts();
         return new Workmanship(quality,
-                Stat.DAMAGE.of(scores[Stage.SHAPING.ordinal()]) + FOLDED * folds + (conditions.mastered() ? MASTERED : 0) + gifts.damage(),
-                Stat.GUARD.of((scores[Stage.MELTING.ordinal()] + scores[Stage.POURING.ordinal()]) / 2) + gifts.guard(),
-                Stat.SPEED.of(target() >= Quenching.FIRST_RANK ? scores[Stage.QUENCHING.ordinal()] : -1) + gifts.speed(),
-                Stat.RECHARGE.of(target() >= Veins.FIRST_RANK ? scores[Stage.VEINS.ordinal()] : -1) + gifts.recharge(),
+                Stat.DAMAGE.of(scores[Stage.SHAPING.ordinal()], mastery) + FOLDED * folds + (conditions.mastered() ? MASTERED : 0) + gifts.damage(),
+                Stat.GUARD.of((scores[Stage.MELTING.ordinal()] + scores[Stage.POURING.ordinal()]) / 2, mastery) + gifts.guard(),
+                Stat.SPEED.of(scores[Stage.QUENCHING.ordinal()], mastery) + gifts.speed(),
+                Stat.RECHARGE.of(target() >= Veins.FIRST_RANK ? scores[Stage.VEINS.ordinal()] : -1, mastery) + gifts.recharge(),
                 Workmanship.engrave(rank(), quality, quenchedIn, conditions.climate(), gifts, random), smith, conditions.flame().id());
     }
 

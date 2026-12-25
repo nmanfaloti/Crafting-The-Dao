@@ -9,8 +9,9 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.ForgeScene;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.forge.ForgingGame.Stage;
-import net.ctd.ctdmod.forge.SpiritAnvilBlock;
-import net.ctd.ctdmod.forge.SpiritAnvilEntity;
+import net.ctd.ctdmod.forge.Forge;
+import net.ctd.ctdmod.forge.ForgeStationBlock;
+import net.ctd.ctdmod.forge.ForgeStationEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,10 +25,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The materials lying on the anvil or floating around the fire, and the hammer that the Qi of the smith holds while the
- * piece is shaped. {@link ForgeScene} draws the light and the weapon.
+ * For the three stations: what lies on the anvil or turns over the fire and the water, and the hammer that the Qi of the smith
+ * holds while the piece is shaped. {@link ForgeScene} draws the light and the weapon.
  */
-public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntity> {
+public class SpiritAnvilRenderer implements BlockEntityRenderer<ForgeStationEntity> {
     static final ResourceLocation HAMMER = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge/hammer");
     /** Ticks between the strike and the moment the hammer hits the metal. */
     static final int FALL = 3;
@@ -44,7 +45,7 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
     }
 
     @Override
-    public void render(SpiritAnvilEntity anvil, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public void render(ForgeStationEntity anvil, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Stage stage = anvil.stage();
         if (stage != null) {
             ForgeScene.watch(anvil);
@@ -54,9 +55,9 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         ForgeScene.burn(anvil, partialTick, pose);
-        pose.mulPose(Axis.YP.rotationDegrees(-anvil.getBlockState().getValue(SpiritAnvilBlock.FACING).toYRot()));
+        pose.mulPose(Axis.YP.rotationDegrees(-anvil.getBlockState().getValue(ForgeStationBlock.FACING).toYRot()));
         if (stage == null || stage == Stage.MELTING) {
-            materials(anvil, stage != null, time, pose, buffers, light);
+            materials(anvil, stage != null || !anvil.getBlockState().is(Forge.SPIRIT_ANVIL.get()), time, pose, buffers, light);
         }
         if (stage == Stage.SHAPING) {
             pose.translate(ForgeScene.across(anvil.struckAlong(Mth.clamp(since, 0, 1))), 0, 0);
@@ -69,14 +70,15 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
         pose.popPose();
     }
 
-    /** Lying side by side on the anvil, or turning around the fire until they are melted. */
-    private static void materials(SpiritAnvilEntity anvil, boolean melting, float time, PoseStack pose, MultiBufferSource buffers, int light) {
+    /** Lying side by side on the anvil, or turning over the rest until they are melted. */
+    private static void materials(ForgeStationEntity anvil, boolean floating, float time, PoseStack pose, MultiBufferSource buffers, int light) {
         List<ItemStack> stacks = anvil.contents();
-        for (int i = melting ? ForgeScene.melted(anvil) : 0; i < stacks.size(); i++) {
+        for (int i = anvil.stage() == Stage.MELTING ? ForgeScene.melted(anvil) : 0; i < stacks.size(); i++) {
             pose.pushPose();
-            if (melting) {
+            if (floating) {
+                float far = anvil.stage() == Stage.MELTING ? 0.8f : stacks.size() > 1 ? 0.3f : 0;
                 float angle = time * 0.06f + i * Mth.TWO_PI / stacks.size();
-                pose.translate(0.8f * Mth.cos(angle), ForgeScene.TOP + 0.62f + 0.1f * Mth.sin(time * 0.1f + i * 2), 0.8f * Mth.sin(angle));
+                pose.translate(far * Mth.cos(angle), ForgeScene.top(anvil) + (far > 0.5f ? 0.55f : 0.3f) + 0.06f * Mth.sin(time * 0.1f + i * 2), far * Mth.sin(angle));
                 pose.mulPose(Axis.YP.rotation(time * 0.08f + i));
             } else {
                 pose.translate((i - (stacks.size() - 1) / 2f) * 0.8f / Math.max(3, stacks.size()), ForgeScene.TOP + 0.02f + 0.004f * i, 0);
@@ -85,7 +87,7 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
             }
             pose.scale(0.36f, 0.36f, 0.36f);
             Minecraft.getInstance().getItemRenderer().renderStatic(stacks.get(i), ItemDisplayContext.FIXED,
-                    melting ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), i);
+                    floating ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), i);
             pose.popPose();
         }
     }
@@ -111,7 +113,7 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
 
     /** The hammer and the materials go out of the block. */
     @Override
-    public AABB getRenderBoundingBox(SpiritAnvilEntity anvil) {
+    public AABB getRenderBoundingBox(ForgeStationEntity anvil) {
         return new AABB(anvil.getBlockPos()).inflate(1.5);
     }
 }

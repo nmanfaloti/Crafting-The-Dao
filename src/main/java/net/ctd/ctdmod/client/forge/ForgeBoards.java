@@ -9,7 +9,6 @@ import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.FloatSupplier;
-import net.ctd.ctdmod.forge.trial.Melting;
 import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
@@ -36,97 +35,17 @@ final class ForgeBoards {
     }
 
     /** What is left of the time, as a thin line. */
-    private static void time(GuiGraphics graphics, int x, int y, int width, float left) {
+    static void time(GuiGraphics graphics, int x, int y, int width, float left) {
         graphics.fill(x, y, x + width, y + 2, UiTheme.FRAME);
         graphics.fill(x, y, x + Math.round(width * Mth.clamp(left, 0, 1)), y + 2, left < 0.25f ? UiTheme.DANGER : UiTheme.BORDER);
     }
 
     /** Something that must not fill up: {@code limit} is where it starts to harm. */
-    private static void gauge(GuiGraphics graphics, int x, int y, int width, float full, float limit, int color) {
+    static void gauge(GuiGraphics graphics, int x, int y, int width, float full, float limit, int color) {
         graphics.fill(x, y, x + width, y + 5, UiTheme.FRAME);
         graphics.fill(x, y, x + Math.round(width * Mth.clamp(full, 0, 1)), y + 5, full >= limit ? UiTheme.DANGER : color);
         int mark = x + Math.round(width * limit);
         graphics.fill(mark, y, mark + 1, y + 5, UiTheme.HIGHLIGHT);
-    }
-
-    /** The fire as a bar, each material above the heat at which it melts. */
-    static final class Fire extends UiElement {
-        private static final int BAR = 26;
-        private static final int BAR_HEIGHT = 16;
-        private static final int ITEM = 16;
-
-        private final Supplier<Melting.View> view;
-        private final FloatSupplier needle;
-        private final IntConsumer pour;
-
-        Fire(Supplier<Melting.View> view, FloatSupplier needle, IntConsumer pour) {
-            this.view = view;
-            this.needle = needle;
-            this.pour = pour;
-            size(WIDTH, BAR + BAR_HEIGHT + 15);
-        }
-
-        private int at(float heat) {
-            return x() + Math.round(Mth.clamp(heat, 0, 1) * width);
-        }
-
-        @Override
-        public void render(UiContext context) {
-            GuiGraphics graphics = context.graphics();
-            Melting.View fire = view.get();
-            int top = y() + BAR;
-            for (int i = 0; i < width; i += 2) {
-                graphics.fill(x() + i, top, x() + i + 2, top + BAR_HEIGHT, darken(heat((float) i / width)));
-            }
-            for (int i = 0; i < fire.slots().size(); i++) {
-                Melting.Slot slot = fire.slots().get(i);
-                int middle = at(slot.heat());
-                boolean active = i == fire.active();
-                boolean melted = slot.quality() >= 0;
-                if (!melted && (active || fire.active() < 0)) {
-                    graphics.fill(at(slot.heat() - fire.half()), top, at(slot.heat() + fire.half()), top + BAR_HEIGHT, active ? UiTheme.GOOD : 0x883FBF5A);
-                }
-                int left = middle - ITEM / 2;
-                boolean hovered = !melted && fire.active() < 0 && over(slot, context.mouseX(), context.mouseY());
-                UiTheme.drawFrame(graphics, left - 1, y(), ITEM + 2, ITEM + 2, active ? UiTheme.GOOD : hovered ? UiTheme.HIGHLIGHT : UiTheme.SLOT_BORDER, UiTheme.SLOT_BACKGROUND);
-                graphics.renderItem(slot.stack(), left, y() + 1);
-                if (!melted) {
-                    graphics.renderItemDecorations(context.font(), slot.stack(), left, y() + 1);
-                }
-                if (active) {
-                    graphics.fill(left, y() + ITEM + 3, left + Math.round(ITEM * fire.progress()), y() + ITEM + 6, UiTheme.GOOD);
-                } else if (melted) {
-                    graphics.pose().pushPose();
-                    graphics.pose().translate(0, 0, 200);
-                    graphics.fill(left, y() + 1, left + ITEM, y() + 1 + ITEM, 0xB0140F0A);
-                    String percent = Integer.toString(Math.round(slot.quality() * 100));
-                    graphics.drawString(context.font(), percent, middle - context.font().width(percent) / 2, y() + 5, slot.quality() > 0.8f ? UiTheme.GOOD_TEXT : UiTheme.TEXT);
-                    graphics.pose().popPose();
-                } else {
-                    graphics.fill(middle, y() + ITEM + 3, middle + 1, top, UiTheme.BORDER);
-                }
-            }
-            int now = at(needle.get());
-            graphics.fill(now - 1, top - 3, now + 1, top + BAR_HEIGHT + 3, UiTheme.HIGHLIGHT);
-            gauge(graphics, x(), top + BAR_HEIGHT + 5, width, fire.slag(), Melting.THICK, 0xFF8A7A66);
-            time(graphics, x(), y() + height - 2, width, fire.left());
-        }
-
-        private boolean over(Melting.Slot slot, double mouseX, double mouseY) {
-            return Math.abs(mouseX - at(slot.heat())) <= ITEM / 2 && mouseY >= y() && mouseY < y() + ITEM + 2;
-        }
-
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            List<Melting.Slot> slots = view.get().slots();
-            for (int i = 0; i < slots.size(); i++) {
-                if (slots.get(i).quality() < 0 && over(slots.get(i), mouseX, mouseY)) {
-                    pour.accept(i);
-                    return true;
-                }
-            }
-            return false;
-        }
     }
 
     /** The stream against the one the mould asks for: a path to follow, thick or thin like the weapon. */
@@ -276,7 +195,7 @@ final class ForgeBoards {
         }
 
         private boolean over(Veins.Node node, double mouseX, double mouseY) {
-            return !node.lit() && Veins.facing(node.angle(), turn.get()) >= 0
+            return !node.lit() && Veins.facing(node.angle(), turn.get()) >= Veins.FACING
                     && Mth.square(mouseX - nodeX(node)) + Mth.square(mouseY - nodeY(node)) <= DOT * DOT * 1.4;
         }
 
@@ -304,13 +223,14 @@ final class ForgeBoards {
                 int size = Math.round(DOT * (0.72f + 0.28f * facing));
                 int at = nodeX(node);
                 int up = nodeY(node);
+                boolean ready = facing >= Veins.FACING;                  // brighter when it may be touched, ringed when right in front
                 int color = 0xFF000000 | node.element().color();
                 if (node.lit()) {                              // its Qi flows to the weapon
                     int from = Math.min(at, Math.round(middle()));
                     graphics.fill(from, up, Math.max(at, Math.round(middle())), up + 1, color & 0x80FFFFFF);
                 }
                 boolean hovered = over(node, context.mouseX(), context.mouseY());
-                disc(graphics, at, up, size + 1, hovered ? UiTheme.HIGHLIGHT : front ? color : darken(color));
+                disc(graphics, at, up, size + 1, hovered ? UiTheme.HIGHLIGHT : facing >= Veins.STRAIGHT ? 0xFFFFFFFF : ready ? color : darken(color));
                 disc(graphics, at, up, size - 1, node.lit() ? color : front ? UiTheme.SLOT_BACKGROUND : 0xFF100C08);
                 if (front || node.lit()) {
                     graphics.pose().pushPose();

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/quenching_trough"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/quenching_trough",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/quenching_trough",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/quenching_trough",
+      "y": 270
+    }
+  }
+}

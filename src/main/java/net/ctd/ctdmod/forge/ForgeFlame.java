@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 /**
- * The flame that melts the metal over the anvil: the one under it, as for the cauldrons, or else the one the smith carries.
+ * The flame that melts the metal in the hearth: the one under it, as for the cauldrons, or else the one the smith carries.
  *
  * @param id   of a flame that players carry, which the weapon will remember; empty for an ordinary fire
  * @param calm how fast the temperature moves (1 = as usual)
@@ -107,9 +107,9 @@ public record ForgeFlame(Optional<ResourceLocation> id, float calm, Gifts gifts)
     }
 
     // shortcut: the flame of the smith costs no Qi here, only the quench does; use PlayerFlame.burn if forging must cost more
-    public static Optional<Burning> burning(Level level, BlockPos anvil, Player smith) {
-        float power = level.getBlockEntity(anvil.below()) instanceof FlameHearthEntity hearth ? hearth.power() : 1;
-        return AlchemyFlame.under(level, anvil).map(flame -> new Burning(flame, power))
+    public static Optional<Burning> burning(Level level, BlockPos hearth, Player smith) {
+        float power = level.getBlockEntity(hearth.below()) instanceof FlameHearthEntity brazier ? brazier.power() : 1;
+        return AlchemyFlame.under(level, hearth).map(flame -> new Burning(flame, power))
                 .or(() -> PlayerFlame.of(smith).filter(flame -> PlayerFlame.refusal(smith, flame.value()).isEmpty())
                         .map(flame -> new Burning(flame, FlameMastery.of(smith, flame.value()))));
     }

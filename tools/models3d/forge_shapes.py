@@ -1,5 +1,5 @@
 """
-The forge (anvil, hearth, hammer, sword), drawn in Minecraft pixels in dark bronze and embers. Plain Python, needs
+The forge (anvil, hearth, water trough, hammer), drawn in Minecraft pixels in dark bronze and embers. Plain Python, needs
 numpy and Pillow; run it to write the models and textures of the mod:
 
     python tools/models3d/forge_shapes.py
@@ -19,6 +19,7 @@ from pixel_pots import CLOUD, MEANDER, PALETTES, blotch, colour, mirrored
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/main/resources/assets/ctdmod/")
 PALETTES.update({
     "ember": ("#2a1512", "#4a1d12", "#8a3214", "#d0601e", "#ffa23c", "#ffd873"),
+    "water": ("#0c2f4a", "#14506f", "#1f7391", "#3b9cb3", "#74c8d2", "#d3f3f2"),
     "wood": ("#1f0f0c", "#351a14", "#4e271c", "#6a3726", "#875036"),
 })
 CLOUDS = mirrored(CLOUD)
@@ -80,6 +81,7 @@ def anvil():
 
 
 def hearth(frame=0):
+    """Its flame is the one of the smith, drawn by the game."""
     h = {}
     band = lambda u, z: MEANDER[4 - z][int(u * 48) % 8] == "#"
     coals = lambda x, y, z: EMBERS(x, y, z - 3 * frame)
@@ -106,13 +108,36 @@ def hearth(frame=0):
     for s in (0, 1):                                                # upright handles, as on a ritual tripod
         i = -8 if s else 6
         box(h, (i, i + 1), (-3, 2), (18, 23), lambda x, y, z: None if -2 < y < 1 and z < 22 else LINE(x, y, z))
-    for x in range(-5, 5):                                          # the flame
-        for y in range(-5, 5):
-            d = math.hypot(x + 0.5, y + 0.5)
-            for k in range(int(round(13 * (1 - (d / 5) ** 1.4) * (0.75 + 0.5 * abs(blotch(x, y, 2, 1.3, 2)))))):
-                hot = 5.2 - 3.2 * k / 13 - 1.3 * d / 5 + 0.8 * blotch(x, y, k - 3 * frame, 2, 7)
-                h[(x, y, 14 + k)] = (colour("ember", hot), 5)
     return h
+
+
+def trough(frame=0):
+    """A basin of grey stone hooped with bronze, full of water that moves."""
+    t = {}
+    band = lambda u, z: MEANDER[4 - z][u % 8] == "#"
+    stone = tone("iron", 3.4, 1.1, 1.8)
+    for z in range(0, 13):
+        r = 7 if z < 2 else 8 if z > 9 or 3 < z < 9 else 7.6
+        for x in range(-8, 8):
+            for y in range(-8, 8):
+                far = max(abs(x + 0.5), abs(y + 0.5))
+                corner = abs(x + 0.5) + abs(y + 0.5) > r + 5.5
+                if far > r or corner or (z > 1 and far < 6 and abs(x + 0.5) + abs(y + 0.5) < 10.5):
+                    continue
+                along = x if abs(y + 0.5) > abs(x + 0.5) else y
+                face = far > r - 1
+                t[(x, y, z)] = (GOLD if z == 12 and face else tone("bronze", 4.2) if z == 11 or z in (3, 9) and face else
+                                LINE if 4 <= z <= 8 and face and band(along + 8, z - 4) else DEEP if 4 <= z <= 8 and face else stone)(x, y, z)
+    for x in range(-6, 6):
+        for y in range(-6, 6):
+            if abs(x + 0.5) + abs(y + 0.5) < 10.5:
+                turn = 2 * math.pi * frame / FRAMES
+                wave = math.sin(0.9 * x + 0.5 * y + turn) + math.sin(0.7 * y - 0.6 * x - turn + 1)
+                t[(x, y, 10)] = (colour("water", 2.4 + 0.9 * wave + (1.6 if wave > 1.55 else 0)), 3)
+    for s in (0, 1):                                                # rings to carry it
+        i = -9 if s else 8
+        box(t, (i, i), (-2, 1), (5, 8), lambda x, y, z: None if -2 < y < 1 and 5 < z < 8 else GOLD(x, y, z))
+    return t
 
 
 def hammer():
@@ -185,5 +210,6 @@ def mesh(name, v):
 if __name__ == "__main__":
     write("spirit_anvil", "block", [anvil()])
     write("forge_hearth", "block", [hearth(f) for f in range(FRAMES)])
+    write("quenching_trough", "block", [trough(f) for f in range(FRAMES)])
     write("spirit_hammer", "item", [{(x, y, 19 - z): c for (x, y, z), c in hammer().items()}], 1 / 20)    # held head up
     mesh("hammer", hammer())

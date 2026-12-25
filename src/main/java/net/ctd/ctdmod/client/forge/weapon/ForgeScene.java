@@ -1,7 +1,7 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
 import net.minecraft.resources.ResourceLocation;
-import net.ctd.ctdmod.forge.trial.Melting;
+import net.ctd.ctdmod.forge.trial.Heating;
 import net.ctd.ctdmod.forge.ForgeFlame;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.client.vfx.LateBuffers;
@@ -33,8 +33,9 @@ import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.forge.ForgeFxPayload;
 import net.ctd.ctdmod.forge.ForgingGame;
 import net.ctd.ctdmod.forge.ForgingGame.Stage;
-import net.ctd.ctdmod.forge.SpiritAnvilBlock;
-import net.ctd.ctdmod.forge.SpiritAnvilEntity;
+import net.ctd.ctdmod.forge.Forge;
+import net.ctd.ctdmod.forge.ForgeStationBlock;
+import net.ctd.ctdmod.forge.ForgeStationEntity;
 import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
@@ -43,19 +44,25 @@ import net.ctd.ctdmod.forge.trial.Veins;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the world sees while a weapon is forged: a circle of light opens under the anvil, the metals melt into one drop
- * that is poured in a mould of Qi, the piece glows under the hammer, then stands up among the five elements, is quenched, and is born. Everything is drawn
- * from the state of the anvil; it lives as long as someone forges there.
+ * What the world sees while a weapon is forged: a circle of light opens under the hearth, where the metals melt into one drop;
+ * on the anvil it is poured in a mould of Qi, the piece glows under the hammer, then stands up among the five elements; it is plunged in the water, and is born. Everything is drawn
+ * from the state of the station; it lives as long as someone forges there.
  */
 public final class ForgeScene implements WorldEffect {
     private static final Map<BlockPos, ForgeScene> RUNNING = new HashMap<>();
-    /** Top of the anvil, and the ground, seen from it. */
+    /** Top of the anvil, of the hearth, and of the water. */
     public static final float TOP = 13 / 16f;
-    private static final float GROUND = 0.03f - TOP;
+    private static final float HEARTH = 1.1f;
+    private static final float WATER = 11 / 16f;
+    /** How deep the blade goes in the water, and how high it waits over it. */
+    private static final float DIP = 0.62f;
+    private static final float OVER_WATER = 0.98f;
+    private static final float DIP_MILLIS = 260;
     private static final float SEAL = 2.3f;
     private static final int EMBER = 0xFF7A1E;
     private static final int FADE = 12;
@@ -77,7 +84,10 @@ public final class ForgeScene implements WorldEffect {
     /** The circles are drawn nearer to the eye, so that neither the anvil nor the hammer hides them. */
     private static final float NEARER = 0.5f;
 
-    private final SpiritAnvilEntity anvil;
+    private final ForgeStationEntity anvil;
+    private final float top;
+    /** The ground, seen from the top. */
+    private final float ground;
     private final Vec3 origin;
     private final float yaw;
     private Stage stage;
@@ -98,20 +108,30 @@ public final class ForgeScene implements WorldEffect {
     /** How far the piece is turned over, 0 to 1, and when it was drawn last. */
     private float over;
     private long drawn;
+    /** How deep the blade is in the water, 0 to 1. */
+    private float dipped;
+    private long dippedAt;
     /** Where the smith sees each place of the piece on their screen, 0 to 1. */
     private static Vector3f[] seen = {};
 
-    private ForgeScene(SpiritAnvilEntity anvil) {
+    private ForgeScene(ForgeStationEntity anvil) {
         this.anvil = anvil;
-        this.origin = Vec3.atBottomCenterOf(anvil.getBlockPos()).add(0, TOP, 0);
-        this.yaw = anvil.getBlockState().getValue(SpiritAnvilBlock.FACING).toYRot();
+        this.top = top(anvil);
+        this.ground = 0.03f - top;
+        this.origin = Vec3.atBottomCenterOf(anvil.getBlockPos()).add(0, top, 0);
+        this.yaw = anvil.getBlockState().getValue(ForgeStationBlock.FACING).toYRot();
         this.stage = anvil.stage();
         this.weapon = anvil.weapon();
         this.fire = anvil.flame().map(burning -> burning.flame().value().color()).orElse(EMBER);
     }
 
-    /** Called while an anvil where someone forges is seen. */
-    public static void watch(SpiritAnvilEntity anvil) {
+    /** Height of what is worked on at a station. */
+    public static float top(ForgeStationEntity station) {
+        return station.getBlockState().is(Forge.FORGE_HEARTH.get()) ? HEARTH : station.getBlockState().is(Forge.QUENCHING_TROUGH.get()) ? WATER : TOP;
+    }
+
+    /** Called while a station where someone forges is seen. */
+    public static void watch(ForgeStationEntity anvil) {
         if (!RUNNING.containsKey(anvil.getBlockPos())) {
             ForgeScene scene = new ForgeScene(anvil);
             RUNNING.put(anvil.getBlockPos(), scene);
@@ -193,10 +213,16 @@ public final class ForgeScene implements WorldEffect {
         return scene == null ? Optional.empty() : scene.anvil.flame().map(burning -> AlchemyFlame.displayName(burning.flame()));
     }
 
+    /** The element of the nearest work, or nothing. */
+    public static Optional<ForgeElement> element(Vec3 eye) {
+        ForgeScene scene = closest(eye);
+        return scene == null ? Optional.empty() : scene.anvil.element();
+    }
+
     /** How many metals are melted already. */
-    public static int melted(SpiritAnvilEntity anvil) {
+    public static int melted(ForgeStationEntity anvil) {
         ForgeScene scene = RUNNING.get(anvil.getBlockPos());
-        return scene == null || scene.stage != Stage.MELTING ? 0 : scene.done;
+        return scene == null || scene.stage != Stage.MELTING ? 0 : (int) (scene.melted() * anvil.contents().size() + 0.01f);
     }
 
     @Override
@@ -257,18 +283,26 @@ public final class ForgeScene implements WorldEffect {
     /** Opens under the anvil, brighter at each blow, with embers rising from its rim. */
     private void seal(LightBrush b, float time, float shown, float pulse) {
         float open = 1 - (1 - shown) * (1 - shown);
-        b.ground(Light.SEAL, 0, GROUND, 0, SEAL * (0.5f + 0.5f * open), color, shown * (0.55f + 0.45f * pulse), 0);
+        b.ground(Light.SEAL, 0, ground, 0, SEAL * (0.5f + 0.5f * open), color, shown * (0.55f + 0.45f * pulse), 0);
         for (int i = 0; i < EMBERS; i++) {
             float way = Mth.frac(time / 60 + i * 0.382f);
             float angle = i * 2.4f + way * 0.8f;
-            Vector3f at = LightBrush.v(Mth.cos(angle) * SEAL * 0.95f, GROUND + 1.9f * way, Mth.sin(angle) * SEAL * 0.95f);
+            Vector3f at = LightBrush.v(Mth.cos(angle) * SEAL * 0.95f, ground + 1.9f * way, Mth.sin(angle) * SEAL * 0.95f);
             b.facing(Light.SPARK, at, 0.10f, 0, color, shown * Mth.sin(way * Mth.PI), i);
         }
+    }
+
+    /** How much of the metals has melted, 0 to 1; those who only watch guess it from the gestures. */
+    private float melted() {
+        Heating.View view = played(Heating.View.class);
+        return view == null ? Math.min(1, done / 24f) : view.heat();
     }
 
     /** The metals melt in the flame, which {@link #burn} draws. */
     private void melt(LightBrush b, FxBrush fx, float t, float shown, float pulse) {
         fx.facing(Effect.SWIRL, origin.add(0, DROP_HEIGHT, 0), 1.9f, fire, 0.45f * shown, 3);
+        float melted = melted();
+        b.facing(Light.LIQUID, LightBrush.v(0, DROP_HEIGHT + 0.04f * Mth.sin(t * 0.12f), 0), 0.12f + 0.42f * melted + 0.05f * pulse, 0, fire, melted > 0 ? shown : 0, 0);
         b.facing(Light.STAR, LightBrush.v(0, DROP_HEIGHT, 0), 0.9f * pulse, t * 0.03f, fire, shown * pulse, 1);
     }
 
@@ -278,17 +312,17 @@ public final class ForgeScene implements WorldEffect {
      *
      * @param pose in the middle of the anvil, on the ground, not turned
      */
-    public static void burn(SpiritAnvilEntity anvil, float partialTick, PoseStack pose) {
+    public static void burn(ForgeStationEntity anvil, float partialTick, PoseStack pose) {
         ForgeScene scene = RUNNING.get(anvil.getBlockPos());
         if (scene == null || scene.stage != Stage.MELTING && scene.stage != Stage.POURING) {
             return;
         }
         float t = scene.since + partialTick;
-        Vector3f foot = new Vector3f(0, TOP + 0.35f, 0);   // above the board, which hides the anvil
+        Vector3f foot = new Vector3f(0, scene.top - (scene.stage == Stage.MELTING ? 0.15f : -0.35f), 0);   // from the coals, or above the board, which hides the anvil
         float size;
         if (scene.stage == Stage.MELTING) {
-            Melting.View view = scene.played(Melting.View.class);
-            size = (0.42f + 0.05f * Math.min(5, scene.done)) * (view == null ? 1 : 0.75f + 0.5f * view.temperature()) * Math.min(1, t / 16);
+            float beat = Math.max(0, 1 - (scene.age + partialTick - scene.struck) / 8);
+            size = (0.42f + 0.28f * scene.melted() + 0.10f * beat) * Math.min(1, t / 16);
         } else {
             float fill = scene.poured(t);
             size = (0.44f - 0.24f * fill) * Mth.clamp((1 - fill) * 12, 0, 1);
@@ -319,29 +353,34 @@ public final class ForgeScene implements WorldEffect {
             b.facing(Light.STAR, places[i], awake ? 0.42f : 0.24f, time * 0.03f, all[i].color(), shown * (awake ? 1 : 0.55f), i);
             if (awake) {
                 b.line(Light.CUT, places[i], LightBrush.v(0, 0.85f, 0), 0.10f, all[i].color(), 0.8f * shown, i);
-                b.line(Light.CUT, places[i], places[(i + 1) % all.length], 0.08f, all[i].color(), 0.6f * shown, i);
+                b.line(Light.CUT, places[i], places[(view != null && view.defeating() ? all[i].defeats() : all[i].feeds()).ordinal()], 0.08f, all[i].color(), 0.6f * shown, i);
             }
         }
         b.ground(Light.TAIJI, 0, 0.06f, 0, 0.55f, time * 0.06f, color, 0.8f * shown, 0);
         b.facingUp(Light.PILLAR, LightBrush.v(0, 1.0f, 0), 0.55f, 1.0f, color, (0.35f + 0.5f * pulse) * shown);
     }
 
-    /** Water gathers in a ring, steam runs over the ground. */
+    /** Rings run over the water where the blade goes in, drops are thrown up, and steam rises as long as it is hot. */
     private void quench(LightBrush b, FxBrush fx, float time, float shown) {
+        Quenching.View bath = played(Quenching.View.class);
         int water = ForgeElement.WATER.color();
-        for (int i = 0; i < 2; i++) {
-            float turn = time * (0.09f + 0.03f * i);
-            Vector3f[] ring = new Vector3f[25];
-            for (int k = 0; k < ring.length; k++) {
-                float angle = turn + k * 5.2f / (ring.length - 1);
-                ring[k] = LightBrush.v(0.62f * Mth.cos(angle), 0.35f + 0.45f * i + 0.10f * Mth.sin(2 * angle + time * 0.1f), 0.62f * Mth.sin(angle));
-            }
-            b.ribbon(Light.SCALES, ring, along -> 0.09f * Mth.sin(along * Mth.PI), water, along -> 0.8f * shown, false, i);
+        float hot = bath == null ? 0.5f : Math.max(bath.edge(), bath.back());
+        for (int i = 0; i < 3; i++) {
+            float way = Mth.frac(time / 26 + i / 3f);
+            b.ground(Light.SHOCK, 0, 0.02f + 0.004f * i, 0, 0.12f + 0.36f * way, water, 0.9f * dipped * shown * (1 - way), i);
         }
-        for (int i = 0; i < 4; i++) {
-            float way = Mth.frac(time / 46 + i * 0.25f);
-            fx.facing(Effect.MIST, origin.add(0.5 * Math.cos(i * 2.4), 0.15 + 1.1 * way, 0.5 * Math.sin(i * 2.4)), 0.5f + 0.5f * way, 0xDCEAF2,
-                    0.6f * shown * Mth.sin(way * Mth.PI), i);
+        b.ground(Light.STAR, 0, 0.03f, 0, 0.5f, EMBER, 0.8f * hot * (0.25f + 0.75f * dipped) * shown, 3);
+        for (int i = 0; i < 16 * dipped * (0.3f + hot); i++) {
+            float life = Mth.frac(time / 13 + i * 0.382f);
+            float way = i * 2.4f;
+            Vector3f at = LightBrush.v((0.1f + 0.4f * life) * Mth.cos(way), 0.9f * life * (1.1f - life) * (0.5f + hot), (0.1f + 0.4f * life) * Mth.sin(way));
+            b.facing(Light.SPARK, at, 0.05f, 0, 0xCFF2FF, shown * (1 - life), i);
+        }
+        float steam = 0.15f + 0.85f * dipped * hot;
+        for (int i = 0; i < 6; i++) {
+            float way = Mth.frac(time / 40 + i / 6f);
+            fx.facing(Effect.MIST, origin.add((0.15 + 0.4 * way) * Math.cos(i * 2.4), 0.1 + 1.4 * way, (0.15 + 0.4 * way) * Math.sin(i * 2.4)), 0.35f + 0.8f * way, 0xE6F1F6,
+                    0.8f * steam * shown * Mth.sin(way * Mth.PI), i);
         }
     }
 
@@ -446,16 +485,16 @@ public final class ForgeScene implements WorldEffect {
         b.facing(Light.STAR, middle, 0.9f + 2 * burst, 0, color, shown * (0.35f + 0.65f * burst), 2);
         for (int i = 0; i < 2 + rank; i++) {
             float wave = Mth.clamp((t - 5 * i) / 20, 0, 1);
-            b.ground(Light.SHOCK, 0, GROUND + 0.02f * i, 0, 0.4f + (3 + 0.6f * rank) * wave, color, shown * (1 - wave) * (wave > 0 ? 1 : 0), i);
+            b.ground(Light.SHOCK, 0, ground + 0.02f * i, 0, 0.4f + (3 + 0.6f * rank) * wave, color, shown * (1 - wave) * (wave > 0 ? 1 : 0), i);
         }
         LightArt.sparks(b, middle, 40 + 20 * rank, 3 + rank, t / 20, 1.3f, color, 7);
         if (rank >= 2) {
-            b.ground(Light.SIGIL, 0, GROUND + 0.03f, 0, (1.8f + 0.4f * rank) * rise, t * 0.02f, color, 0.8f * shown, 3);
+            b.ground(Light.SIGIL, 0, ground + 0.03f, 0, (1.8f + 0.4f * rank) * rise, t * 0.02f, color, 0.8f * shown, 3);
         }
         if (rank >= 3) {
             for (int i = 0; i < 6; i++) {
                 float way = i * Mth.TWO_PI / 6 + t * 0.015f;
-                Vector3f foot = LightBrush.v(2.4f * Mth.cos(way), GROUND, 2.4f * Mth.sin(way));
+                Vector3f foot = LightBrush.v(2.4f * Mth.cos(way), ground, 2.4f * Mth.sin(way));
                 b.line(Light.PILLAR, foot, new Vector3f(foot).add(0, 3.2f * Mth.clamp((t - 2 * i) / 8, 0, 1), 0), 0.16f, color, 0.8f * shown, i);
             }
         }
@@ -490,6 +529,20 @@ public final class ForgeScene implements WorldEffect {
         return new Matrix4f().set(all);
     }
 
+    /** The blade goes down in the water, or up, and makes itself heard. */
+    private void dipTo(boolean under) {
+        long now = Util.getMillis();
+        float before = dipped;
+        dipped = Mth.approach(dipped, under ? 1 : 0, Math.min(100, now - dippedAt) / DIP_MILLIS);
+        dippedAt = now;
+        if (before < 0.3f != dipped < 0.3f) {
+            WorldEffects.sound(origin, under ? SoundEvents.GENERIC_SPLASH : SoundEvents.BUCKET_FILL, 0.5f, under ? 1.2f : 1.4f);
+            if (under) {
+                WorldEffects.sound(origin, SoundEvents.FIRE_EXTINGUISH, 0.7f, 0.7f);
+            }
+        }
+    }
+
     private void turnTo(float side) {
         long now = Util.getMillis();
         over = Mth.approach(over, side, Math.min(100, now - drawn) / 350f);
@@ -521,8 +574,9 @@ public final class ForgeScene implements WorldEffect {
             case QUENCHING -> {
                 Quenching.View bath = played(Quenching.View.class);
                 turnTo(bath != null && bath.turned() ? 1 : 0);
-                float dip = bath == null ? 0.12f * Mth.sin(time * 0.13f) : bath.under() ? 0.15f : -0.1f;
-                pose.translate(0, 0.90f - dip, 0).rotateY(bath == null ? time * 0.03f : Mth.PI * over).rotateX(Mth.PI).scale(1.45f);
+                dipTo(bath == null ? Mth.sin(time * 0.1f) > 0 : bath.under());
+                float ease = dipped * dipped * (3 - 2 * dipped);
+                pose.translate(0, OVER_WATER - DIP * ease + 0.02f * Mth.sin(time * 0.15f), 0).rotateY(bath == null ? time * 0.03f : Mth.PI * over).rotateX(Mth.PI).scale(1.45f);
                 WeaponMeshes.drawForged(weapon, pose, light, bath == null ? Math.max(0.08f, 0.75f - t / 260) : 0.08f + 0.67f * (bath.edge() + bath.back()) / 2, 1);
             }
             case OVER -> {

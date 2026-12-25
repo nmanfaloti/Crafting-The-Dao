@@ -25,7 +25,7 @@ import org.joml.Vector3f;
  */
 final class LightBrush {
     /** The order is the number the shader knows them by. */
-    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, RING }
+    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, RING, LIQUID }
 
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;
@@ -271,6 +271,11 @@ final class LightBrush {
     }
 
     void paint() {
+        paint(false);
+    }
+
+    /** @param solid whether it hides what is behind it and is drawn later */
+    void paint(boolean solid) {
         MeshData mesh = out.build();
         if (mesh == null) {
             return;
@@ -285,7 +290,7 @@ final class LightBrush {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(false);
+        RenderSystem.depthMask(solid);
         RenderSystem.disableCull();
         BufferUploader.drawWithShader(mesh);
         RenderSystem.enableCull();

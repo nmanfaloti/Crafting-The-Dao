@@ -10,7 +10,7 @@ import net.ctd.ctdmod.forge.Forge;
 import net.ctd.ctdmod.forge.ForgeFxPayload;
 import net.ctd.ctdmod.forge.ForgingGame;
 import net.ctd.ctdmod.forge.ForgingRecipe;
-import net.ctd.ctdmod.forge.SpiritAnvilEntity;
+import net.ctd.ctdmod.forge.ForgeStationEntity;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -45,8 +45,10 @@ public final class ForgeClient {
 
     public static void register(IEventBus modEventBus) {
         WeaponClient.register(modEventBus);
-        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
-                event.registerBlockEntityRenderer(Forge.SPIRIT_ANVIL_ENTITY.get(), SpiritAnvilRenderer::new));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+            event.registerBlockEntityRenderer(Forge.SPIRIT_ANVIL_ENTITY.get(), SpiritAnvilRenderer::new);
+            event.registerBlockEntityRenderer(Forge.FORGE_HEARTH_ENTITY.get(), SpiritAnvilRenderer::new);
+        });
         modEventBus.addListener((FMLClientSetupEvent event) ->
                 event.enqueueWork(() -> MiniGameScreens.register(Forge.FORGING, ForgingScreen::new)));
         modEventBus.addListener(SoulsHud::register);
@@ -110,7 +112,7 @@ public final class ForgeClient {
         } else if (isForging() && payload.event() == ForgingGame.Event.FUSE) {
             SoulsHud.announce(Component.translatable("banner.ctdmod.forge.broken"), 0xB01A14, 900);
         }
-        if (minecraft.level != null && minecraft.level.getBlockEntity(payload.pos()) instanceof SpiritAnvilEntity anvil
+        if (minecraft.level != null && minecraft.level.getBlockEntity(payload.pos()) instanceof ForgeStationEntity anvil
                 && payload.stage() == ForgingGame.Stage.SHAPING && payload.event() != ForgingGame.Event.DONE) {
             anvil.onStruck(payload.danger(), payload.along());
         }

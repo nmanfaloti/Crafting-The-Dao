@@ -60,6 +60,12 @@ public final class Veins implements Trial {
     private static final int TIME_PER_POINT = 100;
     private static final int TURN_BACK_EVERY = 70;
     private static final float MISTAKE = 0.12f;
+    /** How much a point must face the smith to be touched, a little less for the server: the screen shows the past. */
+    public static final float FACING = 0.45f;
+    private static final float LATE = 0.35f;
+    /** Right in front: nothing of its Qi is lost. */
+    public static final float STRAIGHT = 0.9f;
+    private static final float ASIDE = 0.7f;
     private static final int QUICK = 45;
     /** Ticks before a point goes out; the weapon turns once in 140 at most. */
     private static final int HOLD = 130;
@@ -75,6 +81,7 @@ public final class Veins implements Trial {
     private int lastLit;
     private int done;
     private final int[] path;
+    private final float[] worth;
     private final int hold;
     private int alight;
     private int mistakes;
@@ -87,6 +94,7 @@ public final class Veins implements Trial {
         this.speed = 0.045f + 0.008f * (rank - FIRST_RANK);
         this.order = new ForgeElement[count];
         this.path = new int[count];
+        this.worth = new float[count];
         this.hold = Math.round(conditions.widen(HOLD - 6 * (rank - FIRST_RANK)));
         order[0] = start;
         for (int i = 1; i < count; i++) {
@@ -133,8 +141,7 @@ public final class Veins implements Trial {
             return;
         }
         int index = (int) input.value();
-        // a little behind is still accepted: the screen shows the past
-        if (!input.isPress(MiniGameInput.CHOICE) || isOver() || index < 0 || index >= nodes.length || nodes[index].lit || facing(nodes[index].angle, turn) < -0.15f) {
+        if (!input.isPress(MiniGameInput.CHOICE) || isOver() || index < 0 || index >= nodes.length || nodes[index].lit || facing(nodes[index].angle, turn) < FACING - LATE) {
             return;
         }
         Node node = nodes[index];
@@ -147,9 +154,11 @@ public final class Veins implements Trial {
             return;
         }
         nodes[index] = new Node(node.angle, node.height, node.element, true);
+        boolean straight = facing(node.angle, turn) >= STRAIGHT - LATE / 2;
+        worth[done] = straight ? 1 : ASIDE;
         path[done++] = index;
         alight = age;
-        events.accept(age - lastLit <= QUICK ? Event.PERFECT : Event.GOOD);
+        events.accept(straight && age - lastLit <= QUICK ? Event.PERFECT : Event.GOOD);
         lastLit = age;
     }
 
@@ -160,7 +169,11 @@ public final class Veins implements Trial {
 
     @Override
     public float score() {
-        return Mth.clamp((float) done / nodes.length - MISTAKE * mistakes, 0, 1);
+        float sum = 0;
+        for (int i = 0; i < done; i++) {
+            sum += worth[i];
+        }
+        return Mth.clamp(sum / nodes.length - MISTAKE * mistakes, 0, 1);
     }
 
     @Override

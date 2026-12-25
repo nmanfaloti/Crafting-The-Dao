@@ -200,6 +200,7 @@ public class SpiritWeaponItem extends Item {
         ForgeElement element = stack.get(Forge.ELEMENT.get());
         if (element != null) {
             tooltip.add(Component.translatable("forge.ctdmod.weapon.element", element.displayName(), element.effect()));
+            tooltip.add(element.rivals().copy().withStyle(ChatFormatting.DARK_GRAY));
         }
         Workmanship work = stack.get(Forge.WORK.get());
         if (work != null) {

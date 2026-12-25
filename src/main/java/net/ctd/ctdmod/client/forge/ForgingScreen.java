@@ -18,7 +18,9 @@ import net.ctd.ctdmod.client.ui.widget.UiProgressBar;
 import net.ctd.ctdmod.forge.ForgingGame;
 import net.ctd.ctdmod.forge.ForgingGame.Stage;
 import net.ctd.ctdmod.forge.ForgingGame.State;
-import net.ctd.ctdmod.forge.trial.Melting;
+import net.ctd.ctdmod.forge.ForgeElement;
+import net.ctd.ctdmod.forge.ForgeSkill;
+import net.ctd.ctdmod.forge.trial.Heating;
 import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
@@ -39,6 +41,7 @@ public class ForgingScreen extends MiniGameScreen<State> {
     private static final int SIDE = 112;
     private static final int SHEET_AFTER = 4300;
 
+    private final BeatBoard beat = new BeatBoard(() -> (Heating.View) state().view(), this::sinceState, () -> minecraft.mouseHandler.isLeftPressed() || isHeld(MiniGameInput.PRIMARY), this::sendInput);
     private long bornAt;
 
     public ForgingScreen(int sessionId, State initialState) {
@@ -48,7 +51,7 @@ public class ForgingScreen extends MiniGameScreen<State> {
     @Override
     protected void build() {
         add(UiPanel.column(4,
-                melting().visibleWhen(() -> state().view() instanceof Melting.View),
+                melting().visibleWhen(() -> state().view() instanceof Heating.View),
                 pouring().visibleWhen(() -> state().view() instanceof Pouring.View),
                 shaping().visibleWhen(() -> state().view() instanceof Shaping.View),
                 veins().visibleWhen(() -> state().view() instanceof Veins.View),
@@ -66,7 +69,9 @@ public class ForgingScreen extends MiniGameScreen<State> {
                         .color(UiTheme.DANGER_TEXT).visibleWhen(() -> state().maxReds() > 0),
                 new UiProgressBar(SIDE, 5, () -> (float) state().reds() / Math.max(1, state().maxReds()))
                         .color(UiTheme.DANGER).visibleWhen(() -> state().maxReds() > 0),
-                UiLabel.of(Component.translatable(KEY + ".leave")).wrap(SIDE).color(UiTheme.TEXT_HINT).visibleWhen(() -> state().stage() == Stage.MELTING)).visibleWhen(() -> state().stage() != Stage.OVER),
+                UiLabel.of(() -> skill()).wrap(SIDE).color(UiTheme.TEXT_HINT),
+                new Pentagram(this::element).visibleWhen(() -> element().isPresent()),
+                UiLabel.of(Component.translatable(KEY + ".leave")).wrap(SIDE).color(UiTheme.TEXT_HINT).visibleWhen(() -> state().stage() == Stage.MELTING || state().stage() == Stage.QUENCHING)).visibleWhen(() -> state().stage() != Stage.OVER),
                 (panel, screenWidth, screenHeight) -> panel.setPosition(screenWidth - panel.width() - 6, 6));
     }
 
@@ -116,6 +121,15 @@ public class ForgingScreen extends MiniGameScreen<State> {
         return ForgeScene.flame(minecraft.gameRenderer.getMainCamera().getPosition());
     }
 
+    private Optional<ForgeElement> element() {
+        return ForgeScene.element(minecraft.gameRenderer.getMainCamera().getPosition());
+    }
+
+    private Component skill() {
+        ForgeSkill skill = ForgeSkill.of(minecraft.player);
+        return Component.translatable("forge_skill.ctdmod.line", skill.level(), Math.round(skill.mastery() * 100));
+    }
+
     private WeaponRank rank() {
         return WeaponRank.values()[state().rank()];
     }
@@ -136,11 +150,9 @@ public class ForgingScreen extends MiniGameScreen<State> {
 
     private UiElement melting() {
         return UiContainer.column(4, title("melting"),
-                new ForgeBoards.Fire(() -> (Melting.View) state().view(), () -> smooth(Melting.View.class, Melting.View::temperature), this::choose),
-                hint(() -> Component.translatable(KEY + ".melting." + ((Melting.View) state().view()).climate().name().toLowerCase(java.util.Locale.ROOT),
-                        MiniGameKeys.primaryKeyName())),
-                hint(() -> Component.translatable(KEY + ".melting.pour")),
-                second("melting"));
+                beat,
+                UiLabel.of(Component.translatable(KEY + ".melting.how", MiniGameKeys.primaryKeyName())).wrap(Heating.WIDTH).color(UiTheme.TEXT_HINT)
+                        .visibleWhen(() -> height >= ROOMY || ((Heating.View) state().view()).verdict() == 0));
     }
 
     private UiElement pouring() {
@@ -188,6 +200,7 @@ public class ForgingScreen extends MiniGameScreen<State> {
                     return Component.translatable(KEY + ".veins." + (view.done() == 0 ? "start" : view.defeating() ? "defeats" : "feeds"), view.last().displayName());
                 }).wrap(WIDTH),
                 hint(() -> Component.translatable(KEY + ".veins." + (((Veins.View) state().view()).defeating() ? "defeats_all" : "feeds_all"))),
+                hint(() -> Component.translatable(KEY + ".veins.how")).visibleWhen(() -> ((Veins.View) state().view()).done() == 0),
                 second("veins"));
     }
 
@@ -209,6 +222,16 @@ public class ForgingScreen extends MiniGameScreen<State> {
                 UiContainer.row(6,
                         new UiButton((WIDTH - 6) / 2, 18, Component.translatable(KEY + ".fold"), () -> choose(ForgingGame.FOLD)),
                         new UiButton((WIDTH - 6) / 2, 18, Component.translatable(KEY + ".keep"), () -> choose(ForgingGame.KEEP))));
+    }
+
+    /** In the rhythm of the flame, the main key touches what is under the mouse. */
+    @Override
+    protected void sendInput(MiniGameInput input) {
+        if (input.isPress(MiniGameInput.PRIMARY) && state().view() instanceof Heating.View) {
+            beat.pressUnderMouse();
+        } else {
+            super.sendInput(input);
+        }
     }
 
     private void choose(int number) {
