@@ -8,9 +8,9 @@ import net.minecraft.util.StringRepresentable;
 
 /** How well a cultivator fights: what they see coming, and how much they let their opponent breathe. Chances go from 0 to 1. */
 public enum DuelSkill implements StringRepresentable {
-    DISCIPLE(20, 2, 45, 0.10f, 0.35f, 0.10f, 0.25f, 0.10f, false),
-    EXPERT(30, 4, 30, 0.30f, 0.35f, 0.20f, 0.30f, 0.20f, true),
-    MASTER(40, 6, 16, 0.50f, 0.25f, 0.20f, 0.35f, 0.25f, true);
+    DISCIPLE(30, 4, 30, 0.30f, 0.35f, 0.20f, 0.30f, 0.20f, false),
+    EXPERT(40, 6, 16, 0.50f, 0.25f, 0.20f, 0.35f, 0.25f, true),
+    MASTER(60, 8, 8, 0.62f, 0.14f, 0.22f, 0.35f, 0.35f, true);
 
     public static final EnumCodec<DuelSkill> CODEC = StringRepresentable.fromEnum(DuelSkill::values);
 

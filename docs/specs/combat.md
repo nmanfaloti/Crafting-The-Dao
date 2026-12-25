@@ -112,9 +112,9 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 
   | Niveau | Vie | Enchaîne | Souffle entre deux attaques | Dévie / garde / esquive | Style |
   |---|---|---|---|---|---|
-  | Disciple | 20 | 2 coups | long | 10 / 35 / 10 % | sans style |
-  | Expert | 30 | 4 coups | moyen | 30 / 35 / 20 % | le style appris de son arme |
-  | Maître | 40 | 6 coups | court | 50 / 25 / 20 % | le style appris de son arme |
+  | Disciple | 30 | 4 coups | moyen | 30 / 35 / 20 % | sans style |
+  | Expert | 40 | 6 coups | court | 50 / 25 / 20 % | le style appris de son arme |
+  | Maître | 60 | 8 coups | très court | 62 / 14 / 22 % | le style appris de son arme |
 
   - Éclat rouge : le premier coup d'un enchaînement, retenu un instant. Éclat doré : coup lourd ou technique, retenus plus longtemps ; ils ne se parent pas.
   - Une fois le coup parti il ne tourne presque plus : l'esquive de côté marche.
