@@ -3,8 +3,12 @@ package net.ctd.ctdmod.client.forge.weapon;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
+import net.ctd.ctdmod.client.combat.anim.FirstPersonFight;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -30,6 +34,7 @@ public final class BladeTrail implements WorldEffect {
     private static final float MODEL_SCALE = 0.9375f;
     private static final float MODEL_FOOT = 1.501f;
     private static final float CROUCH = 0.125f;
+    private static final float FURTHER = 1.7f;
 
     private final Player player;
     private final CombatAnimation movement;
@@ -70,30 +75,37 @@ public final class BladeTrail implements WorldEffect {
                 .scale(-scale, -scale, scale).translate(0, -MODEL_FOOT, 0);
     }
 
+    /** The hands are drawn with a view of their own; the trail is drawn further than them, at the same place of the screen. */
+    private static Matrix4f beforeEyes() {
+        float wide = 1 / RenderSystem.getProjectionMatrix().m11() / Strike.HAND_VIEW;
+        return new Matrix4f().scale(FURTHER * wide, FURTHER * wide, FURTHER).mul(FirstPersonFight.view());
+    }
+
     @Override
     public void render(FxBrush fx, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         float time = (age + partialTick) / 20;
-        if (time <= movement.cutFrom() || player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
+        if (time <= movement.cutFrom()) {
             return;
         }
+        boolean own = CombatAnimator.isOnlyHands(player);
         float head = Math.min(time, movement.cutTo());
         float shown = 1 - Mth.clamp((time - movement.cutTo()) / FADE, 0, 1);
         float tail = Mth.lerp((1 - shown) * 0.7f, movement.cutFrom(), head);
         boolean slim = player instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM;
         float walk = player.walkAnimation.speed(partialTick);
         float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;
-        Matrix4f body = body(fx.camera(), partialTick);
+        Matrix4f body = own ? beforeEyes() : body(fx.camera(), partialTick);
         Vector3f[] inner = new Vector3f[STEPS + 1];
         Vector3f[] outer = new Vector3f[STEPS + 1];
         for (int i = 0; i <= STEPS; i++) {
             float along = (float) i / STEPS;
             movement.sample(Mth.lerp(along, tail, head), pose);
-            Matrix4f blade = new Matrix4f(body).mul(pose.aimed(pitch, walk, player.isCrouching()).weapon(slim));
+            Matrix4f blade = new Matrix4f(body).mul((own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching())).weapon(slim));
             outer[i] = blade.transformPosition(new Vector3f(0, TO, 0));
             inner[i] = blade.transformPosition(new Vector3f(0, FROM, 0)).lerp(outer[i], 0.8f * (1 - along));
         }
-        LightBrush light = new LightBrush(new Matrix4f());
+        LightBrush light = new LightBrush(own ? new Matrix4f().rotate(minecraft.gameRenderer.getMainCamera().rotation()) : new Matrix4f());
         light.trail(inner, outer, rgb, (0.5f + 0.08f * rank) * shown * shown, age);
         // the same, turned to the viewer: seen by its edge, the trail would be but a line
         float lit = (0.4f + 0.07f * rank) * shown * shown;

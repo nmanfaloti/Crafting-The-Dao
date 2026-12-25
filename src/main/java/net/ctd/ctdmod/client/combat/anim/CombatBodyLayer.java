@@ -1,6 +1,11 @@
 package net.ctd.ctdmod.client.combat.anim;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,6 +28,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -40,9 +46,12 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     /** How the items of the game that are held by a handle lean in the fist, in degrees; the others stand straight in it. */
     private static final float HANDLE_LEAN = -10;
+    /** From the shoulder to the middle of the fist, in pixels. */
+    private static final float TO_FIST = 9;
     private static final float LEGGINGS = 0.4f;
     private static final float BOOTS = 0.9f;
 
+    private static final Map<PlayerSkin.Model, CombatBodyLayer> LAYERS = new EnumMap<>(PlayerSkin.Model.class);
     private static BrasPlies chestplate;
     private static JambesPliees leggings;
     private static JambesPliees boots;
@@ -64,7 +73,9 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     static void onAddLayers(EntityRenderersEvent.AddLayers event) {
         for (PlayerSkin.Model shape : event.getSkins()) {
             if (event.getSkin(shape) instanceof PlayerRenderer renderer) {
-                renderer.addLayer(new CombatBodyLayer(renderer, shape == PlayerSkin.Model.SLIM));
+                CombatBodyLayer layer = new CombatBodyLayer(renderer, shape == PlayerSkin.Model.SLIM);
+                LAYERS.put(shape, layer);
+                renderer.addLayer(layer);
             }
         }
     }
@@ -147,9 +158,45 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
             stack.mulPose(pose.leftHand(slimArms));
             return;
         }
+        stack.mulPose(rightHand(entity, pose, held, slimArms));
+    }
+
+    /** Where the game is to draw what the right hand holds, in the frame of the model. */
+    static Matrix4f rightHand(LivingEntity entity, BodyPose pose, ItemStack held, boolean slimArms) {
         float lean = lean(entity, held);
         Matrix4f fist = new Matrix4f().translation(0, -0.11f, 0.08f).rotateX(lean * ((float) Math.PI / 180)).rotateY((float) Math.PI / 2);
-        stack.mulPose(pose.weapon(slimArms).mul(fist.invert()));
+        return pose.weapon(slimArms).mul(fist.invert());
+    }
+
+    /**
+     * The right arm alone, for the eyes of the player: straight, from a shoulder that they do not see to their hand.
+     *
+     * @param shoulder before the eyes, in blocks, as {@code hand}
+     */
+    static void drawArm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, Vector3f shoulder, Vector3f hand) {
+        CombatBodyLayer layer = LAYERS.get(player.getSkin().model());
+        if (layer == null) {
+            return;
+        }
+        PlayerModel<AbstractClientPlayer> model = layer.getParentModel();
+        reset(model);
+        Vector3f way = new Vector3f(hand).sub(shoulder);
+        float stretch = Math.max(1, way.length() * 16 / TO_FIST);
+        way.normalize();
+        stack.pushPose();
+        stack.translate(hand.x, hand.y, hand.z);
+        stack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way));
+        stack.scale(1, stretch, 1);
+        stack.translate((layer.slim ? 0.5f : 1) / 16, -TO_FIST / 16, 0);
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
+        for (ModelPart part : new ModelPart[] {model.rightArm, model.rightSleeve}) {
+            part.setPos(0, 0, 0);
+            if (part == model.rightArm || player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)) {
+                part.render(stack, out, light, OverlayTexture.NO_OVERLAY);
+            }
+        }
+        stack.popPose();
+        reset(model);
     }
 
     static float lean(LivingEntity entity, ItemStack held) {

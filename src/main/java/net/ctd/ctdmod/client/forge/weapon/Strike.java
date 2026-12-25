@@ -107,7 +107,7 @@ final class Strike implements WorldEffect {
     private static final int TRAIL = 14;
     private static final float REACH = 5;
     /** The hand of a player is drawn with that field of view, whatever the settings are. */
-    private static final float HAND_VIEW = (float) Math.tan(35 * Mth.DEG_TO_RAD);
+    static final float HAND_VIEW = (float) Math.tan(35 * Mth.DEG_TO_RAD);
     /** Before the eyes, the plane of a blow is raised so that its face shows. */
     private static final float PITCH = 16 * Mth.DEG_TO_RAD;
     /** The gust of a fan goes on after the gesture. */

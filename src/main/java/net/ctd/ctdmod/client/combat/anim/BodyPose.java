@@ -99,6 +99,13 @@ public final class BodyPose {
         shift.zero();
     }
 
+    /** The chest turned less than it is, by this share: the eyes do not turn with it, and would lose sight of the hands. */
+    public BodyPose facing(float share) {
+        Vector3f ahead = new Quaternionf(turn(Bone.HIPS)).mul(turn(Bone.TORSO)).transform(new Vector3f(0, 0, -1));
+        turn(Bone.HIPS).premul(new Quaternionf().rotationY(-share * (float) Math.atan2(-ahead.x, -ahead.z)));
+        return this;
+    }
+
     /** As the body aims a blow while it walks: only what the weapon depends on. Radians. */
     public BodyPose aimed(float pitch, float walk, boolean crouching) {
         look(0, pitch);

@@ -1,0 +1,39 @@
+package net.ctd.ctdmod.client.forge.weapon;
+
+import org.joml.Matrix4f;
+
+import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+/** How an item is moved by its own model when a right hand holds it. */
+public final class WeaponHold {
+    private static final float SIZE = 1.2f;
+
+    private WeaponHold() {
+    }
+
+    /** From where the hand is before the eyes of the player to the item, for a forged weapon as for those of the game. */
+    public static Matrix4f beforeEyes(LivingEntity holder, ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon ? Strike.inHand(weapon.kind(), 1).scale(Strike.sizeInHand(weapon.kind()))
+                : display(holder, stack, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+    }
+
+    /** The same in the hand of someone who is watched. Only for what is held by a handle. */
+    public static Matrix4f inFist(LivingEntity holder, ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem
+                ? new Matrix4f().translate(0, -0.125f, 0.08f).rotate(Axis.XP.rotationDegrees(-WeaponClient.wrist())).rotateY((float) Math.PI / 2).scale(SIZE)
+                : display(holder, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+    }
+
+    private static Matrix4f display(LivingEntity holder, ItemStack stack, ItemDisplayContext context) {
+        PoseStack pose = new PoseStack();
+        Minecraft.getInstance().getItemRenderer().getModel(stack, holder.level(), holder, 0).getTransforms().getTransform(context).apply(false, pose);
+        return pose.last().pose();
+    }
+}

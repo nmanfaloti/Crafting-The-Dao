@@ -108,12 +108,13 @@ public final class CombatAnimator {
         return animator;
     }
 
-    /** Whether the blow of someone is drawn here, whole body: not for those of whom only the hands are seen. */
+    /** Whether the blows of someone are drawn here. */
     public static boolean draws(Player player) {
-        return CombatStyles.of(player.getMainHandItem()).isPresent() && !isOnlyHands(player) && of(player).canFight();
+        return CombatStyles.of(player.getMainHandItem()).isPresent() && of(player).canFight();
     }
 
-    private static boolean isOnlyHands(Player player) {
+    /** Whether all that is seen of someone is their hands: see {@link FirstPersonFight}. */
+    public static boolean isOnlyHands(Player player) {
         Minecraft minecraft = Minecraft.getInstance();
         return player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
     }
@@ -159,7 +160,7 @@ public final class CombatAnimator {
     }
 
     private void start(String movement) {
-        from.set(visible ? moving : usual);
+        from.set(weight > 0 ? moving : usual);
         name = movement;
         age = 0;
         again = false;
@@ -248,6 +249,36 @@ public final class CombatAnimator {
         return animator != null && animator.player == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
     }
 
+    /** Brings the movement to this instant, before any walk or look. */
+    private void sample(CombatAnimation now, float partialTick) {
+        float time = (age + partialTick) / 20;
+        now.sample(time, moving);
+        if (time < BLEND) {
+            BodyPose target = new BodyPose();
+            target.set(moving);
+            moving.set(from);
+            moving.mix(target, (float) Mth.smoothstep(time / BLEND));
+        }
+    }
+
+    /** How much someone is in the fight, 0 to 1. */
+    static float amount(Player player, float partialTick) {
+        CombatAnimator animator = ALL.get(player.getId());
+        return animator == null || animator.player != player ? 0 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.before, animator.weight));
+    }
+
+    /** The movement of someone at this instant, before any walk or look. */
+    @Nullable
+    static BodyPose sampled(Player player, float partialTick) {
+        CombatAnimator animator = ALL.get(player.getId());
+        CombatAnimation now = animator == null || animator.player != player ? null : animator.current();
+        if (now == null) {
+            return null;
+        }
+        animator.sample(now, partialTick);
+        return animator.moving;
+    }
+
     private boolean pose(PlayerModel<?> model, float walk, float yaw, float pitch) {
         Minecraft minecraft = Minecraft.getInstance();
         float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
@@ -258,14 +289,7 @@ public final class CombatAnimator {
         if (!visible) {
             return false;
         }
-        float time = (age + partialTick) / 20;
-        now.sample(time, moving);
-        if (time < BLEND) {
-            BodyPose target = new BodyPose();
-            target.set(moving);
-            moving.set(from);
-            moving.mix(target, (float) Mth.smoothstep(time / BLEND));
-        }
+        sample(now, partialTick);
         shown.set(moving);
         shown.look(yaw, pitch);
         shown.walk(model, walking(walk), Mth.lerp(partialTick, wayBefore, way));
