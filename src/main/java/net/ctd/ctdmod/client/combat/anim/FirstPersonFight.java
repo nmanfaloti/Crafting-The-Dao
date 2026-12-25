@@ -40,8 +40,10 @@ public final class FirstPersonFight {
     /** Share of the turns of the chest that is not shown. */
     private static final float STEADY = 0.15f;
     /** The room the hand has on the screen during a blow. */
-    private static final Vector3f SEEN_LOW = new Vector3f(-0.30f, -0.36f, -1.10f);
-    private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0.02f, -0.72f);
+    private static final Vector3f SEEN_LOW = new Vector3f(-0.42f, 0, -1.10f);
+    private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0, -0.72f);
+    private static final float HIGHEST = 0.02f;
+    private static final float FREE = -0.32f;
     private static final float PIXELS = 16;
     private static final int RIGHT = -1;
     private static final int LEFT = 1;
@@ -68,10 +70,15 @@ public final class FirstPersonFight {
         FRAMED.facing(STEADY);
         // the body bends far more than the eyes do: the hand would leave the screen
         Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
-        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), within(hand.y, SEEN_LOW.y, SEEN_HIGH.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
+        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
         return FRAMED;
+    }
+
+    /** Never too high; but free to go down, out of the screen, with a blade that goes down. */
+    private static float under(float value) {
+        return value <= FREE ? value : within(value, 2 * FREE - HIGHEST, HIGHEST);
     }
 
     /** Between two bounds, and slowing down when it comes near one. */
@@ -109,6 +116,7 @@ public final class FirstPersonFight {
         Matrix4f place = grip.place().mul(fromFist);
         Vector3f hand = new Vector3f(grip.hand());
         Vector3f elbow = new Vector3f(grip.elbow());
+        Vector3f blade = new Vector3f(grip.blade()).normalize();
         if (!gripped) {
             place = between(new Matrix4f().translation(IDLE).mul(WeaponHold.beforeEyes(player, held)).mul(WeaponHold.inFist(player, held).invert()), place, amount);
             hand.sub(0, BELOW * (1 - amount), 0);
@@ -118,6 +126,7 @@ public final class FirstPersonFight {
             pose = framed(pose);
             place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
             hand.lerp(view().mul(pose.weapon(slim)).getTranslation(new Vector3f()), blow);
+            blade.lerp(view().mul(pose.weapon(slim)).transformDirection(new Vector3f(0, 1, 0)).normalize(), blow);
             elbow.lerp(view().transformPosition(pose.elbowAt(RIGHT, slim)).lerp(SHOULDER, UNSEEN), blow);
         }
         PoseStack stack = event.getPoseStack();
@@ -127,7 +136,7 @@ public final class FirstPersonFight {
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - amount);
         }
         if (!player.isInvisible()) {
-            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand);
+            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
             if (blow > 0) {
                 Vector3f other = view().transformPosition(pose.fistAt(LEFT, slim));
                 // it is only seen while it holds the handle: open wide, it would float at the side of the screen
@@ -135,7 +144,7 @@ public final class FirstPersonFight {
                 float under = BELOW * (1 - blow * holds);
                 other.sub(0, under, 0);
                 Vector3f from = view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z), UNSEEN).sub(0, under, 0);
-                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other);
+                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade);
             }
         }
         stack.mulPose(place);

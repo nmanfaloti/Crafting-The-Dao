@@ -76,18 +76,18 @@ ANIMS = {
         move(0.24, "smooth", turn=48, lean=31, move=(-1.6, 3.2, -4.7), hand_r=(0.3, 7.2, -5.4)),
         rest(0.36),
     ]),
-    # From there straight up to the sky: the legs unbend, the left hand lets go half way and falls back while the right one ends as high as it goes.
+    # From there up to the sky, both hands still: the legs unbend, and the fists end above the right shoulder.
     "sword/strike_2": ("sword/strike_1", False, [
         move(0.13, "smooth", turn=54, lean=30, side=-13, move=(-1.8, 3.0, -5.2), hand_r=(0.0, 6.8, -5.8), blade=(-0.90, 0.10, -0.42), both=1.0),
-        move(0.07, "in", turn=14, lean=10, side=-4, move=(-0.6, 2.4, -2.6), hand_r=(3.2, 8.8, -2.0), blade=(-0.10, 0.99, 0.05), edge=(0.35, 0.05, 0.93), both=0.4,
-             hand_l=(-4.6, 6.8, -5.0), foot_r=(3.4, -3.0, 0.6, -35)),
-        move(0.06, "line", turn=-22, lean=-6, side=6, move=(0.4, 1.4, -0.7), hand_r=(5.8, 5.4, 6.6), blade=(0.20, 0.35, 0.91), edge=(0.3, -0.85, 0.4), hand_l=(-7.6, 1.6, -6.6),
+        move(0.07, "in", turn=14, lean=12, side=-4, move=(-0.6, 2.4, -2.8), hand_r=(2.0, 8.2, -2.0), blade=(-0.10, 0.99, 0.05), edge=(0.35, 0.05, 0.93),
+             foot_r=(3.4, -3.0, 0.6, -35)),
+        move(0.06, "line", turn=-20, lean=-3, side=5, move=(0.4, 1.4, -0.9), hand_r=(3.4, 6.8, 4.4), blade=(0.28, 0.45, 0.85), edge=(0.3, -0.85, 0.4),
              foot_r=(3.2, -2.6, 0, -50)),
-        move(0.08, "out", turn=-34, lean=-11, side=9, move=(0.7, 1.0, -0.4), hand_r=(6.4, 3.4, 8.4), blade=(0.26, -0.12, 0.95), edge=None, hand_l=(-8.8, -2.6, -5.4)),
-        move(0.24, "smooth", turn=-35, lean=-10, move=(0.7, 0.9, -0.6), hand_l=(-8.8, -3.0, -5.2)),
+        move(0.08, "out", turn=-34, lean=-8, side=8, move=(0.7, 1.0, -0.6), hand_r=(3.8, 5.6, 6.0), blade=(0.42, 0.0, 0.91), edge=None),
+        move(0.24, "smooth", turn=-36, lean=-7, move=(0.7, 0.9, -0.8), hand_r=(3.8, 5.4, 6.0)),
         rest(0.34),
     ]),
-    # The left hand comes back on the handle for a great flat cut: the right leg passes in front and the body goes down on it.
+    # A great flat cut: the right leg passes in front and the body goes down on it.
     "sword/strike_3": ("sword/strike_2", False, [
         move(0.15, "smooth", turn=-62, lean=6, side=8, move=(1.4, -0.8, -3.2), hand_r=(5.4, 5.2, 0.2), blade=(0.80, -0.55, 0.22), both=1.0, foot_l=(-2.8, 4.2, 0, 10)),
         move(0.08, "in", turn=-6, lean=18, side=-4, move=(-0.6, 3.0, -3.4), hand_r=(2.8, 9.0, -1.4), blade=(0.25, 0.97, 0.0), edge=(-0.95, 0.3, 0),
@@ -106,10 +106,10 @@ ANIMS = {
         move(0.11, "smooth", turn=68, lean=34, move=(-1.4, 1.2, -5.8), hand_r=(-1.2, 5.6, -5.2), both=1.0),
         move(0.08, "in", turn=8, lean=22, side=2, move=(0.2, 4.6, -4.6), hand_r=(3.2, 8.8, -2.4), blade=(-0.10, 0.99, 0.06), edge=(0.95, 0.1, 0.25), both=0.2,
              hand_l=(-5.6, 5.8, -4.0), foot_r=(3.0, 9.0, 1.2, 0)),
-        move(0.08, "line", turn=-42, lean=24, side=14, move=(1.0, 6.0, -5.6), hand_r=(10.6, 6.4, -0.8), blade=(0.90, 0.40, 0.14), edge=(0.4, -0.9, 0), hand_l=(-8.6, 3.4, -1.6),
+        move(0.08, "line", turn=-42, lean=24, side=14, move=(1.0, 6.0, -5.6), hand_r=(10.6, 6.4, -0.8), blade=(0.90, 0.40, 0.14), edge=(0.4, -0.9, 0), hand_l=(-10.8, 4.6, -5.4),
              foot_l=(-3.4, -5.6, 0, 40), foot_r=(3.4, 11.0, 0, 0)),
-        move(0.09, "out", turn=-58, lean=27, side=20, move=(1.4, 6.2, -6.2), hand_r=(13.0, 2.8, -0.6), blade=(0.92, -0.34, 0.18), edge=None, hand_l=(-10.2, 0.8, 0.4)),
-        move(0.20, "smooth", turn=-60, lean=26, move=(1.4, 6.1, -6.3), hand_l=(-10.2, 0.2, 0.8)),
+        move(0.09, "out", turn=-58, lean=27, side=20, move=(1.4, 6.2, -6.2), hand_r=(13.0, 2.8, -0.6), blade=(0.92, -0.34, 0.18), edge=None, hand_l=(-12.0, 1.2, -6.4)),
+        move(0.20, "smooth", turn=-60, lean=26, move=(1.4, 6.1, -6.3), hand_l=(-11.8, 0.8, -6.8)),
         rest(0.50),
     ]),
     # both hands, from above the head: made to break a guard
