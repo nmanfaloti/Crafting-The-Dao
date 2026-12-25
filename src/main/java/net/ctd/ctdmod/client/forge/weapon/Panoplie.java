@@ -9,7 +9,10 @@ import org.joml.Vector3f;
 class Panoplie extends Merveille {
     private static final float D = Mth.DEG_TO_RAD, TAU = Mth.TWO_PI;
 
-    static Relique de(int arme, int rang) { return arme == 0 && rang == 5 ? new DemonSword() : rang > 2 && arme > 0 ? new Epure(arme, rang) : arme == 0 || arme == 2 ? new Merveille(arme == 0 ? 0 : 1, rang) : new Panoplie(arme, rang); }
+    static Relique de(int arme, int rang) { Relique simple = rang == 0 ? simple(arme) : null; return simple != null ? simple : arme == 0 && rang == 5 ? new DemonSword() : rang > 2 && arme > 0 ? new Epure(arme, rang) : arme == 0 || arme == 2 ? new Merveille(arme == 0 ? 0 : 1, rang) : new Panoplie(arme, rang); }
+
+    /** Armes mortelles classiques ; nul pour les autres sortes. */
+    private static Relique simple(int arme) { return switch (arme) { case 0 -> new PlainSword(); case 1 -> new PlainSpear(); case 5 -> new PlainGauntlet(); default -> null; }; }
 
     /** Vide, pour les hauts rangs. */
     Panoplie(int rang) { super(rang); }
