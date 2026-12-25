@@ -69,7 +69,8 @@ public record StarRain(float meditationCost, float radius, int gather, int durat
         if (sent >= 0 && sent % interval == 0 && age < duration - FALL - CLOSE) {
             List<LivingEntity> foes = FlameTargets.around(field, owner, field.position(), reach);
             int star = sent / interval;
-            Vec3 target = foes.isEmpty() || star % STRAY == 0 ? field.somewhere(reach) : ahead(foes.get(star % foes.size()));
+            int aimed = star - star / STRAY - 1;                                // counts these alone, or some enemies would never get their turn
+            Vec3 target = foes.isEmpty() || star % STRAY == 0 ? field.somewhere(reach) : ahead(foes.get(aimed % foes.size()));
             field.send(level, FlameField.ground(level, target, field), FALL);
         }
         for (Vec3 place : field.landed()) {

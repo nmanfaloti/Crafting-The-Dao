@@ -4,6 +4,7 @@ import static net.ctd.ctdmod.gametest.FlameGameTests.*;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+
 import net.ctd.ctdmod.alchemy.*;
 import net.ctd.ctdmod.alchemy.flame.*;
 import net.ctd.ctdmod.data.*;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.*;
@@ -36,7 +38,10 @@ public class HighFlameGameTests {
         return k;
     }
 
-    /** Puts the player there, looking along z, and takes away the barriers the game puts round a test: they stop the flames. */
+    /**
+     * Puts the player there, looking along z, and takes away the barriers the game puts round a test, that stop the flames,
+     * and the monsters left by the tests around, that would draw them.
+     */
     static ServerPlayer stand(GameTestHelper h, ServerPlayer p, double z) {
         Vec3 v = h.absoluteVec(new Vec3(4.5, 2, z));
         p.moveTo(v.x, v.y, v.z, 0, 0);
@@ -45,6 +50,7 @@ public class HighFlameGameTests {
                 h.getLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
             }
         });
+        h.getLevel().getEntitiesOfClass(Monster.class, new AABB(p.blockPosition()).inflate(40)).forEach(Monster::discard);
         return p;
     }
 
@@ -122,6 +128,18 @@ public class HighFlameGameTests {
     @GameTest(template = "empty", timeoutTicks = 260, batch = "flameStars")
     public static void starsRain(GameTestHelper h) {
         attack(h, STARS, REALM_8, 2.5, 140, (p, lost) -> check(h, lost[0] > 0 && lost[1] > 0 && lost[0] + lost[1] >= 28, "stars " + lost[0] + " " + lost[1]));
+    }
+
+    /** Three, as one star in three falls at random: the others must still take turns on all of them. */
+    @GameTest(template = "empty", timeoutTicks = 260, batch = "flameStarsThree")
+    public static void starsSpareNoneOfThree(GameTestHelper h) {
+        ServerPlayer p = stand(h, player(h, REALM_8, STARS), 2.5);
+        List<Husk> foes = List.of(tough(h, 4.5, 1), tough(h, 1, 7.5), tough(h, 8, 7.5));
+        cast(h, p, 32);
+        h.runAfterDelay(34 + 140, () -> {
+            check(h, foes.stream().allMatch(foe -> foe.getHealth() < 500), "all struck " + foes.stream().map(Husk::getHealth).toList());
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", timeoutTicks = 360, batch = "flameTree")
