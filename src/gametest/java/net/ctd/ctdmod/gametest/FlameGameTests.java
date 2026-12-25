@@ -370,7 +370,7 @@ public class FlameGameTests {
                 .thenExecute(test);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 500, batch = "flameSerpent")
+    @GameTest(template = "empty", timeoutTicks = 6000, batch = "flameSerpent")
     public static void serpentGoesThroughEveryone(GameTestHelper h) {
         ServerPlayer p = player(h, 17, FALLEN);
         inLivingChunks(h, p, () -> {

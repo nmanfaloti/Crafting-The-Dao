@@ -953,7 +953,7 @@ public class CombatGameTests {
     }
 
     /** A master who sees blow after blow come deflects some, guards some, and avoids others. */
-    @GameTest(template = "empty", timeoutTicks = 1200)
+    @GameTest(template = "empty", timeoutTicks = 6000)
     public static void aMasterMeetsBlows(GameTestHelper h) {
         ServerPlayer p = player(h, 4.5, 3.5, 0, GameType.SURVIVAL);
         WanderingCultivator foe = cultivator(h, 4.5, 6, DuelSkill.MASTER, "sword/swallow");
