@@ -1,0 +1,150 @@
+package net.ctd.ctdmod.client.combat.anim;
+
+import org.joml.Matrix4f;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
+import net.ctd.ctdmod.client.vfx.BrasPlies;
+import net.ctd.ctdmod.client.vfx.JambesPliees;
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/** What the model of the game lacks to fight: elbows and knees, for the skin, the clothes and the armour, and a hand that turns. */
+@EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    /** How the items of the game that are held by a handle lean in the fist, in degrees; the others stand straight in it. */
+    private static final float HANDLE_LEAN = -10;
+    private static final float LEGGINGS = 0.4f;
+    private static final float BOOTS = 0.9f;
+
+    private static BrasPlies chestplate;
+    private static JambesPliees leggings;
+    private static JambesPliees boots;
+
+    private final boolean slim;
+    private final BrasPlies arms;
+    private final BrasPlies sleeves;
+    private final JambesPliees legs = JambesPliees.peau();
+    private final JambesPliees pants = JambesPliees.pantalon();
+
+    private CombatBodyLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
+        super(parent);
+        this.slim = slim;
+        arms = BrasPlies.peau(slim);
+        sleeves = BrasPlies.manches(slim);
+    }
+
+    @SubscribeEvent
+    static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        for (PlayerSkin.Model shape : event.getSkins()) {
+            if (event.getSkin(shape) instanceof PlayerRenderer renderer) {
+                renderer.addLayer(new CombatBodyLayer(renderer, shape == PlayerSkin.Model.SLIM));
+            }
+        }
+    }
+
+    /** The clothes follow the body; the limbs of the model make way for those that bend. */
+    static void dress(PlayerModel<?> model) {
+        model.hat.copyFrom(model.head);
+        model.jacket.copyFrom(model.body);
+        model.rightSleeve.copyFrom(model.rightArm);
+        model.leftSleeve.copyFrom(model.leftArm);
+        model.rightPants.copyFrom(model.rightLeg);
+        model.leftPants.copyFrom(model.leftLeg);
+        model.rightArm.visible = false;
+        model.leftArm.visible = false;
+        model.rightSleeve.visible = false;
+        model.leftSleeve.visible = false;
+        model.rightLeg.visible = false;
+        model.leftLeg.visible = false;
+        model.rightPants.visible = false;
+        model.leftPants.visible = false;
+    }
+
+    @Override
+    public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
+            float partialTick, float age, float headYaw, float headPitch) {
+        BodyPose pose = CombatAnimator.shown(player);
+        if (pose == null || player.isInvisible()) {
+            return;
+        }
+        PlayerModel<AbstractClientPlayer> model = getParentModel();
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
+        int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
+        bend(legs, model, pose).renderToBuffer(stack, out, light, overlay, -1);
+        bend(arms, model, pose).renderToBuffer(stack, out, light, overlay, -1);
+        sleeves.montrer(player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+        bend(sleeves, model, pose).renderToBuffer(stack, out, light, overlay, -1);
+        pants.montrer(player.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG), player.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG));
+        bend(pants, model, pose).renderToBuffer(stack, out, light, overlay, -1);
+    }
+
+    private static BrasPlies bend(BrasPlies arms, HumanoidModel<?> model, BodyPose pose) {
+        return arms.plier(model, pose.turn(Bone.FORE_R), pose.turn(Bone.FORE_L));
+    }
+
+    private static JambesPliees bend(JambesPliees legs, HumanoidModel<?> model, BodyPose pose) {
+        return legs.plier(model, pose.turn(Bone.SHIN_R), pose.turn(Bone.SHIN_L));
+    }
+
+    /** The same piece of armour, with elbows and knees. */
+    public static Model armour(EquipmentSlot slot, HumanoidModel<?> model, BodyPose pose) {
+        if (chestplate == null) {
+            chestplate = BrasPlies.armure();
+            leggings = JambesPliees.armure(LEGGINGS);
+            boots = JambesPliees.armure(BOOTS);
+        }
+        return switch (slot) {
+            case CHEST -> bend(chestplate.couvrir(model), model, pose);
+            case LEGS -> bend(leggings.couvrir(model), model, pose);
+            case FEET -> bend(boots.couvrir(model), model, pose);
+            default -> model;
+        };
+    }
+
+    /** Goes from the body to where the game is about to draw what a hand holds. */
+    public static void hold(PoseStack stack, LivingEntity entity, BodyPose pose, HumanoidArm arm, ItemStack held) {
+        boolean slimArms = entity instanceof AbstractClientPlayer player && player.getSkin().model() == PlayerSkin.Model.SLIM;
+        if (arm == HumanoidArm.LEFT) {
+            stack.mulPose(pose.leftHand(slimArms));
+            return;
+        }
+        float lean = lean(entity, held);
+        Matrix4f fist = new Matrix4f().translation(0, -0.11f, 0.08f).rotateX(lean * ((float) Math.PI / 180)).rotateY((float) Math.PI / 2);
+        stack.mulPose(pose.weapon(slimArms).mul(fist.invert()));
+    }
+
+    static float lean(LivingEntity entity, ItemStack held) {
+        if (held.getItem() instanceof SpiritWeaponItem) {
+            return -WeaponClient.wrist();
+        }
+        ItemTransform transform = Minecraft.getInstance().getItemRenderer().getModel(held, entity.level(), entity, 0).getTransforms()
+                .getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        return transform == ItemTransform.NO_TRANSFORM ? 0 : HANDLE_LEAN;
+    }
+}

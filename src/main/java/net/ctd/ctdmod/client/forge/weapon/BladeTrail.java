@@ -1,0 +1,112 @@
+package net.ctd.ctdmod.client.forge.weapon;
+
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import net.ctd.ctdmod.client.combat.anim.BodyPose;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
+import net.ctd.ctdmod.client.fx.FxBrush;
+import net.ctd.ctdmod.client.fx.WorldEffect;
+import net.ctd.ctdmod.client.fx.WorldEffects;
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+/** The light a blade leaves where it cuts, along the very path of the hand, and its sound. */
+public final class BladeTrail implements WorldEffect {
+    private static final int STEPS = 18;
+    /** From the hand to where the cut starts, and to the tip of the blade, in blocks. */
+    private static final float FROM = 0.3f;
+    private static final float TO = 0.95f;
+    /** Seconds the light takes to die. */
+    private static final float FADE = 0.16f;
+    private static final int STEEL = 0xDCE6F0;
+    /** What the renderer of the players does to their model. */
+    private static final float MODEL_SCALE = 0.9375f;
+    private static final float MODEL_FOOT = 1.501f;
+
+    private final Player player;
+    private final CombatAnimation movement;
+    private final int rgb;
+    private final int rank;
+    private final BodyPose pose = new BodyPose();
+    private int age;
+    private boolean heard;
+
+    public BladeTrail(Player player, CombatAnimation movement) {
+        this.player = player;
+        this.movement = movement;
+        SpiritWeaponItem weapon = player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
+        rgb = weapon == null ? STEEL : weapon.rank().color();
+        rank = weapon == null ? 0 : weapon.rank().ordinal();
+    }
+
+    @Override
+    public void tick() {
+        age++;
+        if (!heard && age / 20f >= movement.cutFrom()) {
+            heard = true;
+            WorldEffects.sound(center(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.45f + 0.08f * rank, 1.35f - 0.05f * rank);
+        }
+    }
+
+    @Override
+    public boolean isOver() {
+        return age / 20f > movement.cutTo() + FADE || player.isRemoved();
+    }
+
+    /** From the frame of the model of the player to the world, around the camera. */
+    private Matrix4f body(Vec3 camera, float partialTick) {
+        Vec3 feet = player.getPosition(partialTick).subtract(camera);
+        float scale = MODEL_SCALE * player.getScale();
+        return new Matrix4f().translate((float) feet.x, (float) feet.y, (float) feet.z)
+                .rotateY((180 - Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot)) * Mth.DEG_TO_RAD)
+                .scale(-scale, -scale, scale).translate(0, -MODEL_FOOT, 0);
+    }
+
+    @Override
+    public void render(FxBrush fx, float partialTick) {
+        Minecraft minecraft = Minecraft.getInstance();
+        float time = (age + partialTick) / 20;
+        if (time <= movement.cutFrom() || player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        float head = Math.min(time, movement.cutTo());
+        float shown = 1 - Mth.clamp((time - movement.cutTo()) / FADE, 0, 1);
+        float tail = Mth.lerp((1 - shown) * 0.7f, movement.cutFrom(), head);
+        boolean slim = player instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM;
+        float walk = player.walkAnimation.speed(partialTick);
+        float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;
+        Matrix4f body = body(fx.camera(), partialTick);
+        Vector3f[] inner = new Vector3f[STEPS + 1];
+        Vector3f[] outer = new Vector3f[STEPS + 1];
+        for (int i = 0; i <= STEPS; i++) {
+            float along = (float) i / STEPS;
+            movement.sample(Mth.lerp(along, tail, head), pose);
+            Matrix4f blade = new Matrix4f(body).mul(pose.aimed(pitch, walk).weapon(slim));
+            outer[i] = blade.transformPosition(new Vector3f(0, TO, 0));
+            inner[i] = blade.transformPosition(new Vector3f(0, FROM, 0)).lerp(outer[i], 0.8f * (1 - along));
+        }
+        LightBrush light = new LightBrush(new Matrix4f());
+        light.trail(inner, outer, rgb, (0.5f + 0.08f * rank) * shown * shown, age);
+        // the same, turned to the viewer: seen by its edge, the trail would be but a line
+        float lit = (0.4f + 0.07f * rank) * shown * shown;
+        light.ribbon(LightBrush.Light.SLASH, outer, k -> (0.08f + 0.03f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, 3);
+        light.paint();
+    }
+
+    @Override
+    public Vec3 center() {
+        return player.position().add(0, player.getBbHeight() * 0.6, 0);
+    }
+
+    @Override
+    public double reach() {
+        return 64;
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "ctdmod:katana",
+    "ctdmod:mortal_sword",
+    "ctdmod:earthly_sword",
+    "ctdmod:heavenly_sword",
+    "ctdmod:divine_sword",
+    "ctdmod:immortal_sword",
+    "ctdmod:primordial_sword"
+  ]
+}

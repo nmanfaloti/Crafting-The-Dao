@@ -72,6 +72,7 @@ public class CTDMod {
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
+        net.ctd.ctdmod.forge.Forge.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
         MainCreativeTab.CREATIVE_TABS.register(modEventBus);
         CTDBlockEntities.register(modEventBus);

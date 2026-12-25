@@ -205,6 +205,15 @@ def to_game(q):
     return [round(q[1] * -1, 4), round(q[3] * -1, 4), round(q[2] * -1, 4), round(q[0], 4)]
 
 
+def cut(name):
+    """When the blade cuts, for its trail: from the start of the blow to the end of what follows it."""
+    steps = moments(name)
+    blow = next((i for i, (_, ease, _) in enumerate(steps) if ease == "in"), None)
+    if blow is None or not any(k in name for k in ("strike", "heavy")):
+        return 0, 0
+    return steps[blow - 1][0], steps[blow + 1][0]
+
+
 def export():
     for name in ANIMS:
         path = os.path.join(OUT, name + ".json")
@@ -220,7 +229,8 @@ def export():
                 last[bone] = q
                 row.append(to_game(q))
             bones[bone] = row
-        data = {"rate": RATE, "loop": ANIMS[name][1], "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
+        data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
+                "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(data, f, separators=(",", ":"))
         print(name, len(poses), "frames")

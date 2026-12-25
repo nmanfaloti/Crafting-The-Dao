@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.vfx;
 
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumSet;
@@ -35,11 +37,11 @@ public final class JambesPliees extends Model {
         this.gauche = gauche;
     }
 
-    static JambesPliees peau() {
+    public static JambesPliees peau() {
         return creer(0, 16, 16, 48, false, 0, 64);
     }
 
-    static JambesPliees pantalon() {
+    public static JambesPliees pantalon() {
         return creer(0, 32, 0, 48, false, .25F, 64);
     }
 
@@ -82,7 +84,27 @@ public final class JambesPliees extends Model {
         return placer(armure, assise);
     }
 
-    void montrer(boolean montrerDroite, boolean montrerGauche) {
+    /** Reprend la place des membres du modèle, et plie chacun à sa façon. */
+    public JambesPliees plier(HumanoidModel<?> modele, Quaternionf pliDroit, Quaternionf pliGauche) {
+        droite.copyFrom(modele.rightLeg);
+        gauche.copyFrom(modele.leftLeg);
+        tourner(droite.getChild("tibia"), pliDroit);
+        tourner(gauche.getChild("tibia"), pliGauche);
+        return this;
+    }
+
+    private static void tourner(ModelPart partie, Quaternionf rotation) {
+        Vector3f angles = rotation.getEulerAnglesZYX(new Vector3f());
+        partie.setRotation(angles.x, angles.y, angles.z);
+    }
+
+    /** Pour une pièce d'armure, avec ce qu'elle couvre du corps. */
+    public JambesPliees couvrir(HumanoidModel<?> armure) {
+        bassin = armure.body.visible ? armure.body : null;
+        return this;
+    }
+
+    public void montrer(boolean montrerDroite, boolean montrerGauche) {
         droite.visible = montrerDroite;
         gauche.visible = montrerGauche;
     }

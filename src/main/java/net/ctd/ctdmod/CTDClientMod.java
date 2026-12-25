@@ -76,6 +76,8 @@ public class CTDClientMod {
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(Meshes::register);
         container.getEventBus().addListener(ItemLooks::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.combat.anim.CombatAnimations::register);
+        net.ctd.ctdmod.client.forge.weapon.WeaponClient.register(container.getEventBus());
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         container.getEventBus().addListener(FlameSeedRenderer::register);
