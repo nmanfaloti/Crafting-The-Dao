@@ -74,6 +74,10 @@ public final class TechniqueAction extends CombatAction {
         } else if (age == to + 1) {
             fighter.rush(0, true);
         }
+        if (decides) {
+            profile.blow().release(fighter, golden(profile.blow()), age);
+            profile.then().forEach(blow -> blow.release(fighter, golden(blow), age));
+        }
         if (age == profile.strike() && decides) {
             StrikeAction blow = golden(profile.blow());
             crossed.forEach(target -> Blows.cut(fighter, blow, target));

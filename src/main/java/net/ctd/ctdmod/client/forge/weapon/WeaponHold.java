@@ -2,6 +2,8 @@ package net.ctd.ctdmod.client.forge.weapon;
 
 import org.joml.Matrix4f;
 
+import java.util.Map;
+
 import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -22,7 +24,12 @@ public final class WeaponHold {
 
     private static final Edge PLAIN = new Edge(0.3f, 0.95f);
     private static final Edge FORGED = new Edge(0.3f, 1.45f);
-    private static final Edge SPEAR = new Edge(0.55f, 1.45f);
+    /** By kind, for those that differ from {@link #FORGED}. */
+    private static final Map<WeaponKind, Edge> EDGES = Map.of(
+            WeaponKind.SPEAR, new Edge(0.55f, 1.45f),
+            WeaponKind.KATANA, new Edge(0.3f, 1.6f),
+            WeaponKind.SCYTHE, new Edge(0.8f, 1.45f),
+            WeaponKind.DAGGERS, new Edge(0.2f, 0.8f));
 
     private WeaponHold() {
     }
@@ -33,7 +40,7 @@ public final class WeaponHold {
     }
 
     public static Edge edge(ItemStack stack) {
-        return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : weapon.kind() == WeaponKind.SPEAR ? SPEAR : FORGED;
+        return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : EDGES.getOrDefault(weapon.kind(), FORGED);
     }
 
     /** From where the hand is before the eyes of the player to the item, for a forged weapon as for those of the game. */

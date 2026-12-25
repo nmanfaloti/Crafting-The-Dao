@@ -39,7 +39,7 @@ public class WeaponGameTests {
     @GameTest(template = "empty")
     public static void noWeaponHasAPowerYet(GameTestHelper h) {
         check(h, ForgeWeapons.ALL.stream().map(i -> i.getId().getPath()).toList()
-                .equals(java.util.List.of("mortal_sword", "mortal_spear", "mortal_gauntlets", "primordial_sword")), "the four weapons");
+                .equals(java.util.List.of("mortal_sword", "mortal_spear", "mortal_gauntlets", "mortal_katana", "mortal_scythe", "mortal_daggers", "mortal_bow", "primordial_sword")), "the weapons");
         for (var item : ForgeWeapons.ALL) check(h, WeaponPowers.of(item.get().code()).isEmpty(), "power of " + item.getId());
         h.succeed();
     }

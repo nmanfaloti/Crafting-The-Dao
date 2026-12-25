@@ -29,6 +29,11 @@ import combat_secrets as secrets  # noqa: E402
 import combat_fist as fist  # noqa: E402
 import combat_spear as spear  # noqa: E402
 import combat_swallow as swallow  # noqa: E402
+import combat_bow as bow  # noqa: E402
+import combat_daggers as daggers  # noqa: E402
+import combat_katana as katana  # noqa: E402
+import combat_scythe as scythe  # noqa: E402
+from combat_inherit import inherit  # noqa: E402
 from combat_moments import move, rest  # noqa: E402
 
 RATE = 60
@@ -76,6 +81,15 @@ BLOWS = ("strike", "heavy", "martial", "counter", "ender", "air", "secret", "fin
 FISTS = {**fist.FISTS, **answers.FISTS, **enders.FISTS, **air.FISTS, **secrets.FISTS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
 GRIPS = {**swallow.GRIPS, **spear.GRIPS}
+IMPACTS = {**spear.IMPACTS}
+SLASHES = {**swallow.SLASHES}
+
+# the weapons that tell all of theirs in one place
+WEAPONS = (katana, scythe, daggers, bow)
+TABLES = ("HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
+for weapon in WEAPONS:
+    for table in TABLES:
+        globals()[table].update(getattr(weapon, table))
 
 COMBOS = {"sword/combo": ["sword/strike_1", "sword/strike_2", "sword/strike_3", "sword/strike_4"]}
 
@@ -230,6 +244,10 @@ ANIMS = {
 ANIMS |= swallow.ANIMS | swallow.lent(ANIMS) | spear.ANIMS | spear.lent(ANIMS) | fist.ANIMS | fist.lent(ANIMS)
 ANIMS |= answers.ANIMS | secrets.ANIMS | enders.told(SWORD_STANCE) | air.told(SWORD_STANCE) | rouse.told(SWORD_STANCE)
 ANIMS |= enders.lent(ANIMS) | air.lent(ANIMS) | rouse.lent(ANIMS)
+for weapon in WEAPONS:
+    ANIMS |= weapon.ANIMS
+    for base, style in weapon.BASES:
+        inherit(ANIMS, base, style, [globals()[table] for table in TABLES])
 
 def style_of(name):
     return name.rsplit("/", 1)[0]
@@ -451,9 +469,9 @@ def export(name):
             **({"pierces": True} if name in PIERCES else {}),
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
-            **({"impact": spear.IMPACTS[name]} if name in spear.IMPACTS else {}),
+            **({"impact": IMPACTS[name]} if name in IMPACTS else {}),
             **({"shocks": SHOCKS[name]} if name in SHOCKS else {}),
-            **({"slashes": swallow.SLASHES[name]} if name in swallow.SLASHES else {}),
+            **({"slashes": SLASHES[name]} if name in SLASHES else {}),
             **({"swings": SWINGS[name]} if name in SWINGS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
             **({key: [round(p[key], 1) for p in softened(moments(name))] for key in ("spin", "flip") if any(p[key] for _, _, p in moments(name))}),

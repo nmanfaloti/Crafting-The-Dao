@@ -1,8 +1,13 @@
 package net.ctd.ctdmod.combat.style;
 
+import java.util.List;
+
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.feat.Feat;
 
 import net.minecraft.util.ExtraCodecs;
 
@@ -21,12 +26,13 @@ import net.minecraft.util.ExtraCodecs;
  * @param push    how fast it sends away whoever does not guard, in blocks per tick
  * @param lift    the same upwards; down if negative
  * @param force   how many times the damage of the weapon it does
+ * @param feats   what it sets loose besides the weapon itself
  */
-public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture, float push, float lift, float force) {
+public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture, float push, float lift, float force, List<Feat> feats) {
     private static final float WIDE = 14;
     private static final float FASTEST = 3;
     private static final Codec<Pair<Float, Float>> SWEEP = Codec.FLOAT.listOf(2, 2).xmap(ends -> Pair.of(ends.get(0), ends.get(1)),
-            ends -> java.util.List.of(ends.getFirst(), ends.getSecond()));
+            ends -> List.of(ends.getFirst(), ends.getSecond()));
 
     public static final Codec<StrikeProfile> CODEC = RecordCodecBuilder.create(in -> in.group(
             Codec.STRING.fieldOf("movement").forGetter(StrikeProfile::movement),
@@ -42,7 +48,8 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
             Codec.floatRange(0, 1000).fieldOf("posture").forGetter(StrikeProfile::posture),
             Codec.floatRange(0, FASTEST).optionalFieldOf("push", 0f).forGetter(StrikeProfile::push),
             Codec.floatRange(-FASTEST, FASTEST).optionalFieldOf("lift", 0f).forGetter(StrikeProfile::lift),
-            ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("force", 1f).forGetter(StrikeProfile::force)).apply(in, StrikeProfile::new));
+            ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("force", 1f).forGetter(StrikeProfile::force),
+            Feat.CODEC.listOf().optionalFieldOf("feats", List.of()).forGetter(StrikeProfile::feats)).apply(in, StrikeProfile::new));
 
     /** Where the weapon is, in degrees to the right, this long after it started to cut. */
     public float sweepAt(float ticks) {
@@ -52,6 +59,15 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
 
     /** The same, but for what it takes from a posture and how much it hurts. */
     public StrikeProfile with(float otherPosture, float otherForce) {
-        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, otherPosture, push, lift, otherForce);
+        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, otherPosture, push, lift, otherForce, feats);
+    }
+
+    /** What is set loose at this age of the movement. On the server only. */
+    public void release(Fighter fighter, StrikeAction blow, int age) {
+        for (Feat feat : feats) {
+            if (feat.at() == age) {
+                feat.release(fighter, blow);
+            }
+        }
     }
 }

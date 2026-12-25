@@ -150,7 +150,7 @@ final class Strike implements WorldEffect {
             if (before != null && before.age < SHORTEST) {
                 continue;
             }
-            Style style = STYLES.get(weapon.kind());
+            Style style = STYLES.getOrDefault(weapon.kind(), STYLES.get(WeaponKind.SWORD));
             int step = before == null || before.code != weapon.code() ? 0 : (before.step + 1) % style.combo.length;
             Strike strike = new Strike(player, weapon.code(), style, step, before);
             LAST.put(player.getId(), strike);
