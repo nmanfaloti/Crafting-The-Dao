@@ -529,7 +529,8 @@ public class CombatGameTests {
             style.enders().forEach(ender -> all.add(ender.blow()));
             all.addAll(style.aerial().orElseThrow().strikes());
             all.add(style.aerial().orElseThrow().slam());
-            List<TechniqueProfile> techniques = java.util.stream.Stream.of(style.technique(), style.secret()).flatMap(java.util.Optional::stream).toList();
+            List<TechniqueProfile> techniques = java.util.stream.Stream.of(style.technique(), style.secret()).flatMap(java.util.Optional::stream)
+                    .flatMap(one -> one.boon().orElse(null) instanceof net.ctd.ctdmod.combat.boon.MountainProfile mountain ? java.util.stream.Stream.of(one, mountain.finale()) : java.util.stream.Stream.of(one)).toList();
             techniques.forEach(technique -> all.add(technique.blow()));
             for (StrikeProfile blow : all) {
                 JsonObject json = movement(h, name, blow.movement());

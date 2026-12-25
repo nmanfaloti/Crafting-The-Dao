@@ -67,7 +67,11 @@ public final class StrikeAction extends CombatAction {
 
     /** One that nothing gathers. */
     public static StrikeAction sudden(StrikeProfile profile) {
-        return new StrikeAction(profile, Signal.NONE, Hold.NONE, 1, 0);
+        return sudden(profile, Signal.NONE);
+    }
+
+    public static StrikeAction sudden(StrikeProfile profile, Signal signal) {
+        return new StrikeAction(profile, signal, Hold.NONE, 1, 0);
     }
 
     public StrikeProfile profile() {

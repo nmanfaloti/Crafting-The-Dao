@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat.foe;
 
+import net.ctd.ctdmod.combat.action.LeapAction;
 import net.ctd.ctdmod.combat.action.FeintAction;
 import net.ctd.ctdmod.combat.action.RouseAction;
 import net.ctd.ctdmod.combat.Clash;
@@ -136,7 +137,7 @@ final class DuelMind {
     }
 
     private static boolean isAttack(@Nullable CombatAction action) {
-        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof FeintAction;
+        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof FeintAction;
     }
 
     private void turnTo(LivingEntity target, float speed) {
@@ -315,16 +316,17 @@ final class DuelMind {
     /** Ticks before this one touches, or 0 if it does not, or no longer. */
     private static int comes(CombatAction action) {
         return action instanceof StrikeAction strike ? strike.profile().from() - strike.age()
-                : action instanceof TechniqueAction technique ? technique.first() - technique.age() : 0;
+                : action instanceof TechniqueAction technique ? technique.first() - technique.age()
+                : action instanceof LeapAction leap ? leap.first() - leap.age() : 0;
     }
 
     private static double reach(CombatAction action) {
-        return action instanceof StrikeAction strike ? strike.profile().reach() : ((TechniqueAction) action).reach();
+        return action instanceof StrikeAction strike ? strike.profile().reach() : action instanceof LeapAction leap ? leap.reach() : ((TechniqueAction) action).reach();
     }
 
     private Answer decide(CombatAction action, DuelTraits traits) {
         float draw = body.getRandom().nextFloat();
-        if (action instanceof TechniqueAction) {                                    // nothing else saves from it
+        if (action instanceof TechniqueAction || action instanceof LeapAction) {                                    // nothing else saves from it
             return draw < traits.dodges() + traits.deflects() ? Answer.DODGE : Answer.NONE;
         }
         return draw < traits.deflects() ? Answer.DEFLECT : draw < traits.deflects() + traits.guards() ? Answer.GUARD

@@ -71,7 +71,7 @@ CUTS = {**swallow.CUTS, **secrets.CUTS}
 SHOCKS = {**swallow.SHOCKS, **spear.SHOCKS, **fist.SHOCKS, **enders.SHOCKS, **rouse.SHOCKS, **air.SHOCKS, **secrets.SHOCKS}
 SWINGS = {**swallow.SWINGS, **spear.SWINGS, **fist.SWINGS, **secrets.SWINGS}
 # the movements that are blows, by what is in their name
-BLOWS = ("strike", "heavy", "martial", "counter", "ender", "air", "secret")
+BLOWS = ("strike", "heavy", "martial", "counter", "ender", "air", "secret", "finale")
 # the hands that strike with what they wear
 FISTS = {**fist.FISTS, **answers.FISTS, **enders.FISTS, **air.FISTS, **secrets.FISTS}
 # for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java

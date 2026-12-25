@@ -56,7 +56,7 @@ final class Aftermath {
     /** Gives this speed to someone, as far as they let themselves be moved. Tells whether they were. */
     static boolean fling(LivingEntity body, Vec3 speed) {
         double gives = 1 - body.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-        if (gives <= 0) {
+        if (gives <= 0 || stands(body)) {
             return false;
         }
         body.setDeltaMovement(speed.scale(gives));
@@ -68,10 +68,16 @@ final class Aftermath {
         return true;
     }
 
+    /** Whether nothing moves them for now. */
+    static boolean stands(LivingEntity body) {
+        Fighter fighter = Fighter.of(body);
+        return fighter != null && fighter.boon() != null && fighter.boon().stands();
+    }
+
     /** What a creature was doing is cut short. A player keeps hold of their own body. */
     private static void interrupt(LivingEntity target) {
         Fighter fighter = target instanceof CombatFoe && target.isAlive() ? Fighter.of(target) : null;
-        if (fighter != null && fighter.isFree() && !fighter.isBroken() && !fighter.isUntouched() && !(fighter.action() instanceof TossedAction)) {
+        if (fighter != null && fighter.isFree() && !fighter.isBroken() && !fighter.isUntouched() && !stands(target) && !(fighter.action() instanceof TossedAction)) {
             fighter.begin(new StaggerAction());
         }
     }

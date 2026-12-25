@@ -34,16 +34,24 @@
     "slam": { "movement": "air_slam", "from": 4, "to": 6, "next": 14, "length": 23, "sweep": [0, 0], "wide": 40, "reach": 3.4, "posture": 30, "lift": -1.5 }
   },
   "secret": {
-    "blow": { "movement": "secret", "from": 12, "to": 14, "next": 26, "length": 36, "sweep": [0, 0], "reach": 3.2, "posture": 45, "push": 1.4, "lift": 0.3 },
-    "distance": 2.0, "wide": 1.0, "through": false,
-    "then": [
-      { "movement": "strike_4", "from": 16, "to": 17, "next": 26, "length": 36, "sweep": [0, 0], "wide": 30, "reach": 5.0, "posture": 14, "push": 1.4, "lift": 0.3 }
-    ],
+    "blow": { "movement": "secret", "from": 5, "to": 7, "next": 16, "length": 24, "sweep": [0, 0], "reach": 3.0, "posture": 16, "push": 0.6 },
+    "distance": 0.1, "wide": 0.4, "through": false,
     "tremors": [
-      { "at": 14, "ahead": 2.0, "size": 2.2, "posture": 14 },
-      { "at": 16, "ahead": 4.6, "size": 2.2, "posture": 14 },
-      { "at": 18, "ahead": 7.2, "size": 2.2, "posture": 14 }
+      { "at": 6, "ahead": 0.0, "size": 3.6, "posture": 16 }
     ],
-    "rest": 240, "qi": 0.06
+    "boon": {
+      "kind": "mountain", "ticks": 100, "suffers": 0.5, "most": 6, "gives": 0.25,
+      "finale": {
+        "blow": { "movement": "finale", "from": 12, "to": 14, "next": 26, "length": 36, "sweep": [0, 0], "reach": 3.6, "posture": 45, "push": 1.6, "lift": 0.4, "force": 2 },
+        "distance": 2.5, "wide": 1.2, "through": false,
+        "tremors": [
+          { "at": 14, "ahead": 2.0, "size": 2.6, "posture": 20, "force": 1.5 },
+          { "at": 16, "ahead": 4.8, "size": 3.0, "posture": 20, "force": 1.5 },
+          { "at": 18, "ahead": 8.0, "size": 3.4, "posture": 20, "force": 1.5 }
+        ],
+        "rest": 1
+      }
+    },
+    "rest": 400, "qi": 0.08
   }
 }

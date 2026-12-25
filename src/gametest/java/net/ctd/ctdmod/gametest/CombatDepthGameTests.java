@@ -230,6 +230,100 @@ public class CombatDepthGameTests {
         h.succeed();
     }
 
+    /** Someone who has just called this secret, once it has begun. */
+    private static Fighter called(GameTestHelper h, String style, GameType mode) {
+        ServerPlayer p = player(h, 4.5, 4.3, 0, mode);
+        String weapon = style.substring(0, style.indexOf('/'));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ctdmod", "mortal_" + weapon))));
+        learn(p, style);
+        unprotected(p);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        check(h, f.press(CombatInput.SECRET), "called");
+        return f;
+    }
+
+    @GameTest(template = "empty")
+    public static void swallowsAnswerADodgeThenAllDive(GameTestHelper h) {
+        Fighter f = called(h, "sword/swallow", GameType.SURVIVAL);
+        ticks(f, 26);
+        check(h, f.boon() != null && f.action() == null, "they fly");
+        WanderingCultivator foe = still(h, 7.5, "sword");
+        float health = foe.getHealth(), posture = Fighter.of(foe).posture().value();
+        check(h, f.press(CombatInput.DODGE_LEFT), "dodges");
+        f.body().hurt(h.getLevel().damageSources().mobAttack(foe), 4);
+        ticks(f, 5);
+        check(h, foe.getHealth() == health, "not at once");
+        ticks(f, 6);
+        float answered = foe.getHealth();
+        check(h, answered < health && Fighter.of(foe).posture().value() < posture, "they answered: " + answered);
+        ticks(f, 130);
+        check(h, foe.getHealth() < answered || !foe.isAlive(), "all of them dive at the end");
+        check(h, f.boon() == null, "then nothing is left");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aMountainKeepsWhatItIsGiven(GameTestHelper h) {
+        float[] given = new float[2];
+        for (int blows = 0; blows < 2; blows++) {
+            Fighter f = called(h, "gauntlets/extremes", GameType.SURVIVAL);
+            ticks(f, 25);
+            WanderingCultivator foe = still(h, 6.5, "sword");
+            for (int i = 0; i < 4 * blows; i++) {
+                float health = f.body().getHealth();
+                f.body().invulnerableTime = 0;
+                f.body().hurt(h.getLevel().damageSources().mobAttack(foe), 2);
+                check(h, Math.abs(health - f.body().getHealth() - 1) < 0.01, "half of it: " + (health - f.body().getHealth()));
+            }
+            check(h, f.posture().value() == Posture.MAX, "unshaken");
+            check(h, f.body().getDeltaMovement().horizontalDistance() < 1e-3, "unmoved");
+            check(h, f.press(CombatInput.SECRET), "lets it go");
+            float before = foe.getHealth();
+            ticks(f, 17);
+            given[blows] = before - foe.getHealth();
+            check(h, given[blows] > 0 && f.boon() == null, "a palm");
+            foe.discard();
+            f.body().discard();
+        }
+        check(h, given[1] > given[0] * 1.5f, "the more it received the more it gives: " + given[0] + " " + given[1]);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theDragonIsOutOfReachUntilItFalls(GameTestHelper h) {
+        Fighter f = called(h, "spear/dragon", GameType.SURVIVAL);
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        float health = foe.getHealth(), own = f.body().getHealth();
+        ticks(f, 15);
+        f.body().hurt(h.getLevel().damageSources().mobAttack(foe), 4);
+        check(h, f.body().getHealth() == own, "nothing touches it up there");
+        check(h, foe.getHealth() == health, "nor does it touch");
+        ticks(f, 30);
+        check(h, health - foe.getHealth() > 14, "it falls with all its weight: " + (health - foe.getHealth()));
+        h.succeed();
+    }
+
+    /** A creature moves on the server: it goes all the way up and comes down beside whom it fights. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aLeapGoesUpAndComesBackDown(GameTestHelper h) {
+        WanderingCultivator one = still(h, 3.5, "spear/dragon");
+        one.setNoAi(false);
+        one.goalSelector.removeAllGoals(goal -> true);
+        one.targetSelector.removeAllGoals(goal -> true);
+        double from = one.getY();
+        double[] top = {from};
+        h.onEachTick(() -> top[0] = Math.max(top[0], one.getY()));
+        h.runAfterDelay(5, () -> Fighter.of(one).beginTechnique(Fighter.of(one).rules().secret().orElseThrow(), 0));
+        h.runAfterDelay(60, () -> {
+            check(h, top[0] > from + 4, "up to the ceiling of the room: " + (top[0] - from));
+            check(h, Math.abs(one.getY() - from) < 1.1 && one.onGround(), "and down: " + (one.getY() - from));
+            check(h, one.getHealth() == one.getMaxHealth(), "unhurt");
+            h.succeed();
+        });
+    }
+
     // ------------------------------------------------------------------ how a string ends
 
     /** So many light blows, then the button held. */

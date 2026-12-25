@@ -222,6 +222,8 @@ public final class CombatControls {
             } else if (!player.isShiftKeyDown() && CombatStyles.of(player).isPresent()) {
                 player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_technique"), true);
             }
+        } else if (input == CombatInput.SECRET && fighter.boon() != null && fighter.boon().takes(fighter, input)) {
+            PacketDistributor.sendToServer(new CombatInputPayload(input));              // it ends what it began
         } else if (fighter.tired(technique.get()) > 0) {
             player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired(technique.get()) + 19) / 20), true);
         } else if (!CombatQi.canPay(player, technique.get().qi())) {

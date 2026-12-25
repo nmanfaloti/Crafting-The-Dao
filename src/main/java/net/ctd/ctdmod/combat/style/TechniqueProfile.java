@@ -1,6 +1,9 @@
 package net.ctd.ctdmod.combat.style;
 
 import java.util.List;
+import java.util.Optional;
+
+import net.ctd.ctdmod.combat.boon.BoonProfile;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,10 +20,12 @@ import net.minecraft.util.ExtraCodecs;
  * @param delay    ticks after the rush before those it cut feel it
  * @param then     the blows that come by themselves, before or after the rush, their times told from the start of the technique
  * @param tremors  the ground that breaks before them at the end; it spares those that the last blow has touched
+ * @param leap     if it goes through the sky rather than on the ground: then only its tremors touch
+ * @param boon     what it leaves on whoever does it, from the time its blow starts to cut
  * @param rest     ticks before it can be done again
  * @param qi       what it costs to a cultivator, as a share of all the Qi they can hold
  */
-public record TechniqueProfile(StrikeProfile blow, float distance, float wide, boolean through, int delay, List<StrikeProfile> then, List<Tremor> tremors, int rest, float qi) {
+public record TechniqueProfile(StrikeProfile blow, float distance, float wide, boolean through, int delay, List<StrikeProfile> then, List<Tremor> tremors, Optional<LeapProfile> leap, Optional<BoonProfile> boon, int rest, float qi) {
     public static final Codec<TechniqueProfile> CODEC = RecordCodecBuilder.create(in -> in.group(
             StrikeProfile.CODEC.fieldOf("blow").forGetter(TechniqueProfile::blow),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("distance").forGetter(TechniqueProfile::distance),
@@ -29,8 +34,17 @@ public record TechniqueProfile(StrikeProfile blow, float distance, float wide, b
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("delay", 0).forGetter(TechniqueProfile::delay),
             StrikeProfile.CODEC.listOf().optionalFieldOf("then", List.of()).forGetter(TechniqueProfile::then),
             Tremor.CODEC.listOf().optionalFieldOf("tremors", List.of()).forGetter(TechniqueProfile::tremors),
+            LeapProfile.CODEC.optionalFieldOf("leap").forGetter(TechniqueProfile::leap),
+            BoonProfile.CODEC.optionalFieldOf("boon").forGetter(TechniqueProfile::boon),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("rest").forGetter(TechniqueProfile::rest),
             Codec.floatRange(0, 1).optionalFieldOf("qi", 0f).forGetter(TechniqueProfile::qi)).apply(in, TechniqueProfile::new));
+
+    /** The same, so many times stronger. */
+    public TechniqueProfile times(float power) {
+        return new TechniqueProfile(blow.with(blow.posture() * power, blow.force() * power), distance, wide, through, delay,
+                then.stream().map(one -> one.with(one.posture() * power, one.force() * power)).toList(),
+                tremors.stream().map(one -> new Tremor(one.at(), one.ahead(), one.size(), one.posture() * power, one.force() * power)).toList(), leap, boon, rest, qi);
+    }
 
     /** When those it cut feel it. */
     public int strike() {

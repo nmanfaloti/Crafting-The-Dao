@@ -1,0 +1,39 @@
+package net.ctd.ctdmod.client.forge.weapon;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
+import net.ctd.ctdmod.client.fx.WorldEffects;
+import net.ctd.ctdmod.combat.boon.Mountain;
+import net.ctd.ctdmod.combat.boon.Swallows;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+/** Finds how each kind of boon looks. A new one only has to be added to {@link #LOOKS}. */
+public final class BoonLights {
+    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.of(Swallows.KEY, SwallowFlock::new, Mountain.KEY, MountainAura::new);
+    private static final List<BoonLight> LIT = new ArrayList<>();
+
+    private BoonLights() {
+    }
+
+    public static void show(@Nullable Entity entity, String boon, int ticks, int charge) {
+        if (!(entity instanceof LivingEntity body) || !LOOKS.containsKey(boon)) {
+            return;
+        }
+        LIT.removeIf(light -> light.isOver() || light.body.level() != body.level());
+        BoonLight light = LIT.stream().filter(one -> one.isOn(body)).findFirst().orElse(null);
+        if (light == null && ticks > 0) {
+            light = LOOKS.get(boon).apply(body);
+            LIT.add(light);
+            WorldEffects.add(light);
+        }
+        if (light != null) {
+            light.tell(ticks, charge);
+        }
+    }
+}

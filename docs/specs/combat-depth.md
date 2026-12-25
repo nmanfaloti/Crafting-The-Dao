@@ -26,8 +26,18 @@ Récompenser la lecture du combat, donner plus de choix au joueur et rendre chaq
 ## Groupe 2 : choix
 
 ### 4. Deux techniques
-- V appuyé : la première. V maintenu 0,3 s : la **technique secrète**, plus forte. Repos à part, 6 % du Qi.
-- Hirondelle : Mille Plumes. Dragon errant : Queue du Dragon. Huit Extrêmes : Paume qui Fend la Montagne.
+- V appuyé : la première. V maintenu 0,3 s : la **technique secrète**, plus forte. Repos à part (20 s), 8 % du Qi. Le repos est aussi à part pour chaque style.
+- La première sert à attaquer ; la secrète change la façon de se battre pendant un moment.
+
+| Style | Technique secrète | Effet |
+|---|---|---|
+| Hirondelle | Nuée d'Hirondelles | Double tour d'épée autour de soi, puis 8 hirondelles pendant 6 s : chaque esquive parfaite en envoie 3 sur l'attaquant (0,8 fois l'arme chacune). À la fin, les 8 plongent sur les ennemis à moins de 14 blocs (0,6 fois) |
+| Dragon errant | Le Dragon s'envole | Saut de 15 blocs, intouchable, puis chute sur la cible avec un dragon de Qi. 3 fois l'arme au centre, 1,5 fois jusqu'à 7 blocs ; projette en l'air |
+| Huit Extrêmes | Corps de Montagne | 5 s : ni recul ni perte de posture, dégâts reçus divisés par 2. Chaque coup reçu charge les poings (6 au plus, +25 % chacun). À la fin, ou en rappuyant V maintenu, une paume rend tout : 2 fois l'arme et trois séismes, jusqu'à 5 fois |
+
+- Un ennemi Maître s'en sert aussi, après la moitié de sa vie.
+- Une technique dit dans ses données ce qu'elle laisse (`boon`) et si elle passe par le ciel (`leap`) : une nouvelle s'ajoute sans toucher au reste.
+- Les chiffres sont des *(choix par défaut)*.
 
 ### 5. Finir un enchaînement
 - Maintenir le clic après des coups légers donne une fin au lieu du coup lourd.

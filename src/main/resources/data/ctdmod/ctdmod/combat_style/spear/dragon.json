@@ -44,16 +44,13 @@
     "slam": { "movement": "air_slam", "from": 4, "to": 6, "next": 14, "length": 23, "sweep": [0, 0], "wide": 40, "reach": 4.3999999999999995, "posture": 30, "lift": -1.5 }
   },
   "secret": {
-    "blow": { "movement": "secret", "from": 20, "to": 23, "next": 32, "length": 41, "sweep": [0, 0], "reach": 4.4, "posture": 26, "lift": 0.4 },
+    "blow": { "movement": "secret", "from": 25, "to": 27, "next": 37, "length": 46, "sweep": [0, 0], "reach": 5.0, "posture": 45, "push": 0.5, "lift": 0.8, "force": 3 },
     "distance": 1.0, "wide": 0.8, "through": false,
-    "then": [
-      { "movement": "strike_5", "from": 6, "to": 9, "next": 32, "length": 41, "sweep": [-180, 180], "reach": 4.0, "posture": 8 },
-      { "movement": "strike_5", "from": 10, "to": 13, "next": 32, "length": 41, "sweep": [-180, 180], "reach": 4.3, "posture": 10 },
-      { "movement": "strike_5", "from": 14, "to": 17, "next": 32, "length": 41, "sweep": [-180, 180], "reach": 4.6, "posture": 12 }
-    ],
+    "leap": { "from": 6, "top": 14, "dive": 20, "height": 15, "reach": 14, "ahead": 6 },
     "tremors": [
-      { "at": 23, "ahead": 0.8, "size": 4.6, "posture": 18 }
+      { "at": 25, "ahead": 1.2, "size": 3.0, "posture": 45, "force": 3 },
+      { "at": 26, "ahead": 1.0, "size": 7.0, "posture": 28, "force": 1.5 }
     ],
-    "rest": 240, "qi": 0.06
+    "rest": 400, "qi": 0.08
   }
 }

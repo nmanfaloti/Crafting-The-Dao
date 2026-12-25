@@ -1,5 +1,9 @@
 package net.ctd.ctdmod.combat;
 
+import java.util.Comparator;
+import net.minecraft.world.entity.Mob;
+import net.ctd.ctdmod.combat.action.LeapAction;
+import net.ctd.ctdmod.combat.boon.Boon;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.action.ChaseAction;
 import net.ctd.ctdmod.combat.style.AerialProfile;
@@ -71,6 +75,10 @@ public final class Fighter {
     private static final float TURNS = 0.5f;
     private static final double FASTEST = 0.4;
 
+    /** How near to where they look someone is to be meant, as a cosine, and what a block of distance is worth beside that. */
+    private static final double SIGHT = 0.8;
+    private static final double NEARER = 0.01;
+
     /** Someone slowed lives one tick out of this many. */
     public static final int SLOWNESS = 3;
 
@@ -100,7 +108,7 @@ public final class Fighter {
     private int combo;
     /** Light blows that followed each other so far. */
     private int streak;
-    /** Ticks before their techniques are ready again, by movement. */
+    /** Ticks before their techniques are ready again, by style and movement. */
     private final Map<String, Integer> tired = new HashMap<>();
     private int spared;
     /** Ticks during which time goes slower for them. */
@@ -108,6 +116,9 @@ public final class Fighter {
     private float told = Posture.MAX;
     @Nullable
     private WeaponTemper temper;
+    /** What a technique left on them for a while. */
+    @Nullable
+    private Boon boon;
 
     public Fighter(LivingEntity body) {
         this.body = body;
@@ -183,6 +194,33 @@ public final class Fighter {
         this.temper = temper;
     }
 
+    @Nullable
+    public Boon boon() {
+        return boon;
+    }
+
+    public void grant(Boon given) {
+        boon = given;
+        CombatSync.boon(this, given);
+    }
+
+    /** It goes on as long as they fight. */
+    private void passBoon() {
+        if (boon == null) {
+            return;
+        }
+        Boon now = boon;
+        if (!free) {
+            boon = null;
+            CombatSync.lose(this, now);
+            return;
+        }
+        now.pass(this);
+        if (boon == now && now.isOver()) {
+            boon = null;
+        }
+    }
+
     public float pace() {
         return action == null ? 1 : action.pace();
     }
@@ -223,7 +261,7 @@ public final class Fighter {
         if (!free) {
             return false;
         }
-        if (action != null && action.takes(this, input)) {
+        if (boon != null && boon.takes(this, input) || action != null && action.takes(this, input)) {
             return true;
         }
         if (input == CombatInput.STRIKE && (action == null || action.yields(input) || action.remembers(input, !body.level().isClientSide))) {
@@ -355,13 +393,18 @@ public final class Fighter {
     /** @param announced ticks it is held for, for the opponent to see it come */
     public void beginTechnique(TechniqueProfile technique, int announced) {
         endCombo();
-        tired.put(technique.blow().movement(), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest());
-        begin(new TechniqueAction(technique, announced));
+        tired.put(name(technique), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest());
+        begin(technique.leap().<CombatAction>map(leap -> new LeapAction(technique, leap, announced)).orElseGet(() -> new TechniqueAction(technique, announced)));
     }
 
     /** Ticks before this technique is ready again, 0 when it is. */
     public int tired(TechniqueProfile technique) {
-        return tired.getOrDefault(technique.blow().movement(), 0);
+        return tired.getOrDefault(name(technique), 0);
+    }
+
+    /** Those of two styles go by the same movements: each rests apart. */
+    private String name(TechniqueProfile technique) {
+        return CombatStyles.of(body).orElse(style) + "/" + technique.blow().movement();
     }
 
     /** Does this now, whatever they were doing. */
@@ -395,6 +438,7 @@ public final class Fighter {
             }
             act();
         }
+        passBoon();
         if (!isBroken()) {
             float health = body.getHealth() / body.getMaxHealth();
             posture.tick((0.5f + 0.5f * health) * (action instanceof GuardAction ? GUARD_EASE : 1) * (CombatQi.isOverheated(body) ? OVERHEATED_EASE : 1));
@@ -482,7 +526,7 @@ public final class Fighter {
 
     /** Tells whether it broke them. */
     public boolean losePosture(float amount) {
-        if (spared > 0 || isBroken() || !posture.lose(amount * (CombatQi.isOverheated(body) ? OVERHEATED_LOSS : 1))) {
+        if (spared > 0 || isBroken() || boon != null && boon.stands() || !posture.lose(amount * (CombatQi.isOverheated(body) ? OVERHEATED_LOSS : 1))) {
             return false;
         }
         breakFor(body instanceof Player ? BROKEN_PLAYER : BROKEN_FOE);
@@ -628,6 +672,34 @@ public final class Fighter {
             double step = through ? speed : Mth.clamp(roomAhead(0) - CLOSE, 0, speed);
             body.setDeltaMovement(heading(0).scale(step).add(0, Math.min(0, body.getDeltaMovement().y), 0));
         }
+    }
+
+    /** Goes at this speed, whatever holds them down. */
+    public void fly(Vec3 speed) {
+        if (movesHere()) {
+            body.setDeltaMovement(speed);
+            body.hasImpulse = true;
+        }
+    }
+
+    /** Whom they mean: the one a creature fights, or the nearest to where a player looks. */
+    @Nullable
+    public LivingEntity sighted(double reach) {
+        if (body instanceof Mob mob) {
+            return mob.getTarget();
+        }
+        return body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(reach), other -> other != body && other.isPickable() && other.isAlive()
+                        && !other.isAlliedTo(body) && body.distanceTo(other) <= reach && way(other).dot(ahead()) > SIGHT && body.hasLineOfSight(other))
+                .stream().max(Comparator.comparingDouble(other -> way(other).dot(ahead()) - body.distanceTo(other) * NEARER)).orElse(null);
+    }
+
+    private Vec3 way(LivingEntity other) {
+        return other.position().subtract(body.position()).multiply(1, 0, 1).normalize();
+    }
+
+    /** Where they look, level. */
+    public Vec3 ahead() {
+        return heading(0);
     }
 
     Vec3 heading(float angle) {

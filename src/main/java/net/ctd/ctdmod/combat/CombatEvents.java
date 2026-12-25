@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.combat;
 
+import net.ctd.ctdmod.combat.action.LeapAction;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.Defence.Outcome;
@@ -58,6 +61,12 @@ public final class CombatEvents {
 
     @SubscribeEvent
     static void onDamage(LivingIncomingDamageEvent event) {
+        if (!event.getEntity().level().isClientSide && event.getSource().getDirectEntity() == event.getSource().getEntity()) {
+            Fighter giver = Fighter.of(event.getSource().getEntity());
+            if (giver != null && giver.landing() != null) {
+                event.setAmount(event.getAmount() * giver.landing().profile().force());
+            }
+        }
         Fighter target = event.getEntity().level().isClientSide ? null : Fighter.of(event.getEntity());
         if (target == null || event.getEntity().invulnerableTime > SPARED || event.getAmount() <= 0) {
             return;
@@ -79,6 +88,27 @@ public final class CombatEvents {
             if (striker != null && striker.landing() != null) {
                 striker.landing().meet(event.getEntity());
             }
+        }
+        if (target.boon() != null && !event.isCanceled()) {
+            event.setAmount(event.getAmount() * target.boon().suffers());
+            target.boon().struck(target);
+        }
+    }
+
+    /** Who stands like a mountain is not pushed. */
+    @SubscribeEvent
+    static void onPushed(LivingKnockBackEvent event) {
+        if (Aftermath.stands(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Whoever leapt that high meant to come back. */
+    @SubscribeEvent
+    static void onFall(LivingFallEvent event) {
+        Fighter fighter = Fighter.of(event.getEntity());
+        if (fighter != null && fighter.action() instanceof LeapAction) {
+            event.setCanceled(true);
         }
     }
 
@@ -119,7 +149,7 @@ public final class CombatEvents {
             }, target.body(), target.body(), true);
             event.setCanceled(true);
         } else if (target.isUntouched()) {
-            Evasion.avoided(target);
+            Evasion.avoided(target, event.getProjectile().getOwner() instanceof LivingEntity shooter ? shooter : null);
             event.setCanceled(true);
         }
     }

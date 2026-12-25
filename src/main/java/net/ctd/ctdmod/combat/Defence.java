@@ -81,7 +81,7 @@ public final class Defence {
                     unsettle(blow.attacker(), target.body(), DEFLECTION * red);
                 }
             }
-            case DODGED -> Evasion.avoided(target);
+            case DODGED -> Evasion.avoided(target, blow.attacker());
         }
         if (broken) {
             Impact.BREAK.tell(blow.attacker(), target.body());
