@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -194,6 +195,10 @@ public class SpiritWeaponItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        List<CombatStyle> styles = CombatStyle.of(stack);
+        if (!styles.isEmpty()) {
+            tooltip.add(Component.translatable("weapon.ctdmod.style", ComponentUtils.formatList(styles, CombatStyle::displayName)).withStyle(ChatFormatting.GOLD));
+        }
         String power = "power.ctdmod." + kind.id() + "." + rank.id();
         tooltip.add(Component.translatable(kind == WeaponKind.BOW ? "weapon.ctdmod.power_bow" : "weapon.ctdmod.power", Component.translatable(power).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(power + ".desc").withStyle(ChatFormatting.DARK_GRAY));

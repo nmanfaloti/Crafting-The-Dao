@@ -64,6 +64,20 @@ Feu > Eau > Terre > Bois > Métal > Feu, au choix de Logan. +25 % de dégâts co
 bat le sien. Une cible a l'élément de l'arme qu'elle tient ; sinon, Feu si elle ne brûle pas, Eau si elle est aquatique.
 Pour inverser le sens : `WAY = 2` au lieu de 3.
 
+### Tags et styles de combat
+
+`ctdmod:weapons` regroupe les 54 armes, `ctdmod:weapons/<type>` les 6 rangs d'un type. `ctdmod:combat_styles/<style>`
+associe les types à un style, affiché sur l'arme (`CombatStyle.java`). Les styles ne donnent encore aucun bonus.
+
+| Style | Tag | Armes |
+|---|---|---|
+| Lame | `blade` | Épée, sabre |
+| Allonge | `reach` | Lance, faux |
+| Force | `might` | Hache, faux |
+| Poings | `fists` | Gantelets |
+| Ombre | `shadow` | Dague |
+| Distance | `ranged` | Arc, éventail |
+
 ### Apparence
 
 Un shader par qualité et un par élément sur l'arme finie (`Finish.java`) ; métal liquide en main (`MoltenMetal.java`,

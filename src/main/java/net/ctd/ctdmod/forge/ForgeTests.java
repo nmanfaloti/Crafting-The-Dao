@@ -14,6 +14,7 @@ import net.ctd.ctdmod.forge.trial.Pouring;
 import net.ctd.ctdmod.forge.trial.Quenching;
 import net.ctd.ctdmod.forge.trial.Shaping;
 import net.ctd.ctdmod.forge.trial.Veins;
+import net.ctd.ctdmod.forge.weapon.CombatStyle;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
@@ -362,6 +363,20 @@ public final class ForgeTests {
         test.succeed();
     }
 
+    /** Each weapon carries the tag of its kind, and serves a combat style. */
+    @GameTest(template = EMPTY)
+    public static void weaponsAreTagged(GameTestHelper test) {
+        ForgeWeapons.ALL.forEach(weapon -> {
+            ItemStack stack = weapon.toStack();
+            for (WeaponKind kind : WeaponKind.values()) {
+                var tag = net.minecraft.tags.ItemTags.create(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "weapons/" + kind.id()));
+                test.assertTrue(stack.is(tag) == (weapon.get().kind() == kind), weapon.getId() + " and " + tag.location());
+            }
+            test.assertFalse(CombatStyle.of(stack).isEmpty(), weapon.getId() + " has no combat style");
+        });
+        test.succeed();
+    }
+
     /** Levels cost more and more, and only push the best of the numbers further. */
     @GameTest(template = EMPTY)
     public static void smithsGrow(GameTestHelper test) {
@@ -446,7 +461,7 @@ public final class ForgeTests {
     }
 
     /** Every flame of the mod says what it brings, and the weapon gets it; a weak smith gets less of it. */
-    @GameTest(template = "empty")
+    @GameTest(template = EMPTY)
     public static void flamesTemperWeapons(GameTestHelper test) {
         var flames = test.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.core.definition.CTDRegistries.ALCHEMY_FLAME);
         flames.holders().filter(flame -> flame.key().location().getNamespace().equals("ctdmod"))
