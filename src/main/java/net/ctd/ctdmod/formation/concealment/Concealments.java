@@ -81,7 +81,7 @@ public final class Concealments {
 
     /** Whether some of a place is hidden from a player, who may be in another dimension. */
     public static boolean hides(ServerPlayer player, Level level, AABB place) {
-        return in(level).stream().anyMatch(one -> one.zone().box().intersects(place) && one.hidesFrom(player));
+        return in(level).stream().anyMatch(one -> one.zone().isNear(place, 0) && one.hidesFrom(player));
     }
 
     public static boolean hides(ServerPlayer player, Entity entity) {

@@ -2,6 +2,9 @@
 
 Validées le 2026-12-23.
 
+> La consommation des cristaux a changé : les formations à runes consomment aussi, et aucune n'est plus sans durée.
+> Voir [Cristaux, Source Spirituelle et aperçu](formations-cristaux-collecte-apercu.md).
+
 ## 1. Objectif
 
 Le joueur délimite une zone avec 4 drapeaux autour d'un cœur, y met un plan et des cristaux, puis l'active.
@@ -12,7 +15,8 @@ La première formation, l'Accumulation de Qi, augmente le Qi gagné en méditant
 ### Construire et utiliser
 
 - Les 4 **drapeaux** forment un carré centré sur le **cœur**, à la même hauteur que lui.
-- La zone va d'un bloc sous le cœur à 4 blocs au-dessus.
+- La zone va d'un bloc sous le cœur à 4 blocs au-dessus, ou plus selon le niveau : voir
+  [la hauteur des zones](formations-hauteur.md).
 - Si plusieurs carrés sont valides, le plus grand autorisé par le niveau est choisi.
 
 | Action sur le cœur | Effet |

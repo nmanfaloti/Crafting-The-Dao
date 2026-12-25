@@ -1,9 +1,7 @@
 package net.ctd.ctdmod.formation.concealment;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -16,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -52,21 +51,21 @@ final class NearbyGround {
 
     private final ServerLevel level;
     private final HiddenZone zone;
-    /** The columns of the ring around the zone, one side after the other. */
+    /** The columns just out of the zone, turning around it from the east. */
     private final List<Column> ring = new ArrayList<>();
     private final Column unknown;
+    /** The surfaces of the ring, each one once, and which one each of its columns has: they are counted often. */
+    private final List<Surface> surfaces;
+    private final int[] surfaceNumbers;
 
     NearbyGround(ServerLevel level, HiddenZone zone) {
         this.level = level;
         this.zone = zone;
         BlockState stone = Blocks.STONE.defaultBlockState();
         unknown = new Column(new Surface(stone, stone, null), false, new BlockState[zone.height()]);
-        for (int side = 0; side < 4; side++) {
-            for (int i = 0; i < zone.side(); i++) {
-                int x = side == 0 ? zone.minX() - 1 : side == 1 ? zone.maxX() + 1 : zone.minX() + i;
-                int z = side == 2 ? zone.minZ() - 1 : side == 3 ? zone.maxZ() + 1 : zone.minZ() + i;
-                ring.add(read(x, z));
-            }
+        int count = Mth.ceil(Mth.TWO_PI * (zone.reach() + 1));
+        for (int i = 0; i < count; i++) {
+            ring.add(readAtEdge(Mth.TWO_PI * i / count));
         }
         if (ring.stream().allMatch(Objects::isNull)) {
             ring.replaceAll(column -> unknown);
@@ -79,6 +78,8 @@ final class NearbyGround {
                 }
             }
         }
+        surfaces = ring.stream().map(Column::surface).distinct().toList();
+        surfaceNumbers = ring.stream().mapToInt(column -> surfaces.indexOf(column.surface())).toArray();
     }
 
     /** The real column the closest to one of the zone. */
@@ -89,34 +90,47 @@ final class NearbyGround {
     /** The most common surface near a column of the zone, among those that are under water like it or not. */
     Surface surfaceAt(int x, int z, boolean wet) {
         int closest = indexOfClosest(x, z);
-        int side = closest / zone.side() * zone.side();
-        int reach = VOTERS + zone.depthOf(x, z);
-        List<Column> near = ring.subList(Math.max(side, closest - reach),
-                Math.min(side + zone.side(), closest + reach + 1));
-        return mostCommon(near, wet).or(() -> mostCommon(ring, wet)).orElse(ring.get(closest).surface());
+        int reach = Math.min(VOTERS + zone.depthOf(x, z), (ring.size() - 1) / 2);
+        return mostCommon(closest - reach, reach * 2 + 1, wet).or(() -> mostCommon(0, ring.size(), wet))
+                .orElse(ring.get(closest).surface());
     }
 
-    private static Optional<Surface> mostCommon(List<Column> columns, boolean wet) {
-        Map<Surface, Integer> counts = new LinkedHashMap<>();
-        for (Column column : columns) {
-            if (column.wet() == wet) {
-                counts.merge(column.surface(), 1, Integer::sum);
+    /** Among some columns of the ring, the first one if several are as common. */
+    private Optional<Surface> mostCommon(int from, int count, boolean wet) {
+        int[] votes = new int[surfaces.size()];
+        int most = 0;
+        for (int i = from; i < from + count; i++) {
+            int place = Math.floorMod(i, ring.size());
+            if (ring.get(place).wet() == wet) {
+                most = Math.max(most, ++votes[surfaceNumbers[place]]);
             }
         }
-        return counts.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey);
+        for (int i = from; most > 0 && i < from + count; i++) {
+            int number = surfaceNumbers[Math.floorMod(i, ring.size())];
+            if (votes[number] == most) {
+                return Optional.of(surfaces.get(number));
+            }
+        }
+        return Optional.empty();
     }
 
     private int indexOfClosest(int x, int z) {
-        int west = x - zone.minX();
-        int east = zone.maxX() - x;
-        int north = z - zone.minZ();
-        int south = zone.maxZ() - z;
-        int closest = Math.min(Math.min(west, east), Math.min(north, south));
-        int side = zone.side();
-        if (closest == west) {
-            return north;
+        double turn = Mth.atan2(z - zone.core().getZ(), x - zone.core().getX()) / Mth.TWO_PI;
+        return Math.floorMod(Math.round(turn * ring.size()), ring.size());
+    }
+
+    /** The ground of the first column out of the zone in a direction, see {@link #read}. */
+    @Nullable
+    private Column readAtEdge(float angle) {
+        double x = Mth.cos(angle);
+        double z = Mth.sin(angle);
+        double distance = zone.reach() / zone.form().distance(x, z);
+        BlockPos column = zone.core();
+        while (zone.containsColumn(column.getX(), column.getZ())) {
+            column = zone.core().offset(Mth.floor(x * distance + 0.5), 0, Mth.floor(z * distance + 0.5));
+            distance += 0.5;
         }
-        return closest == east ? side + north : (closest == north ? 2 : 3) * side + west;
+        return read(column.getX(), column.getZ());
     }
 
     /** The ground of a column, or {@code null} if it has none. */

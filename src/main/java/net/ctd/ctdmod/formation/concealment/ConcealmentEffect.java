@@ -9,13 +9,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.Zone;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.phys.AABB;
 
 /**
  * Hides all that is in the zone from strangers, who see the natural terrain instead, see {@link Concealment}.
@@ -48,8 +48,8 @@ public record ConcealmentEffect(Map<FormationLevel, Integer> heights, int return
 
     /** All that it hides. */
     @Override
-    public AABB zoneOf(ActiveFormation formation) {
-        return HiddenZone.of(formation.shape(), heightOf(formation), formation.level()).box();
+    public Zone zoneOf(ActiveFormation formation) {
+        return HiddenZone.of(formation.shape(), heightOf(formation), formation.level());
     }
 
     @Override

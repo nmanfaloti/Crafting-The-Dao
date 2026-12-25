@@ -25,6 +25,11 @@ public final class FormationVertices {
         return RenderType.entityCutoutNoCull(texture(texture));
     }
 
+    /** The same, for what is see-through. */
+    static RenderType translucentType(String texture) {
+        return RenderType.entityTranslucent(texture(texture));
+    }
+
     /** Full path of a texture of the mod. */
     static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/" + name + ".png");

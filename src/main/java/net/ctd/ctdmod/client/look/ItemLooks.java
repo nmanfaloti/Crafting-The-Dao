@@ -13,9 +13,11 @@ import com.mojang.serialization.JsonOps;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.vfx.Aura;
+import net.ctd.ctdmod.client.vfx.VoidCrystal;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.items.LookSource;
 import net.ctd.ctdmod.items.OpenableItem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -40,6 +42,8 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
     /** The aura of the lowest and of the highest grade, compared to the strength of the layer. */
     private static final float WEAKEST = 0.45f;
     private static final float STRONGEST = 1f;
+    /** Light in the void of a crystal without aura. */
+    private static final float FAINTEST_VOID = 0.6f;
     /** Auras are tighter in the inventory, not to cover the other slots. */
     private static final float SLOT_SPREAD = 0.74f;
     /** And in the player's own hand, not to hide the view. */
@@ -88,9 +92,14 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
         @Override
         public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                 int light, int overlay) {
-            Optional.ofNullable(LOOKS.get(BuiltInRegistries.ITEM.getKey(stack.getItem())))
-                    .ifPresent(look -> draw(look, stack, context, pose, buffers, light, overlay));
+            lookOf(stack).ifPresent(look -> draw(look, stack, context, pose, buffers, light, overlay));
         }
+    }
+
+    private static Optional<ItemLook> lookOf(ItemStack stack) {
+        Optional<ItemLook> own = stack.getItem() instanceof LookSource source ? source.look(stack).map(LOOKS::get)
+                : Optional.empty();
+        return own.or(() -> Optional.ofNullable(LOOKS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()))));
     }
 
     private static void draw(ItemLook look, ItemStack stack, ItemDisplayContext context, PoseStack pose,
@@ -104,6 +113,8 @@ public final class ItemLooks extends SimpleJsonResourceReloadListener {
         pose.translate(0.5f, 0.5f, 0.5f);
         layers(look, false, level, power, spread, pose, buffers);
         look.mesh().ifPresent(mesh -> Meshes.render(mesh, false, pose, buffers, light, overlay));
+        look.voidLight().ifPresent(color -> look.mesh().flatMap(mesh -> Meshes.find(mesh, false))
+                .ifPresent(mesh -> VoidCrystal.draw(mesh, pose, buffers, color, Mth.lerp(power, FAINTEST_VOID, 1))));
         float pulse = 0.85f + 0.15f * Mth.sin(Util.getMillis() / 600f);
         look.mesh().ifPresent(mesh -> Meshes.renderGlow(mesh, look.glow() * power * pulse, pose, buffers));
         if (stack.getItem() instanceof OpenableItem openable && look.opening().isPresent()) {

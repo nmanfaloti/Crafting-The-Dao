@@ -5,6 +5,8 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.formation.FormationCenter;
+import net.ctd.ctdmod.formation.FormationGuard;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneInsight;
 import net.ctd.ctdmod.formation.rune.RuneUse;
@@ -71,9 +73,18 @@ public class ElementalRuneEntity extends FormationRuneEntity implements InsightP
             use = null;
         }
         RandomSource random = level.getRandom();
-        if (getBlockState().getValue(FormationRuneBlock.LIT) && random.nextInt(PARTICLE_INTERVAL) == 0) {
+        if (getBlockState().getValue(FormationRuneBlock.LIT) && random.nextInt(PARTICLE_INTERVAL) == 0
+                && isShown()) {
             spawnParticle(random);
         }
+    }
+
+    /** Whether the player did not mask the formation using it. */
+    private boolean isShown() {
+        return FormationGuard.protecting(level, worldPosition).stream()
+                .map(formation -> level.getBlockEntity(formation.shape().core()))
+                .allMatch(center -> !(center instanceof FormationCenter formation)
+                        || formation.formationAnimation().isShown());
     }
 
     private void spawnParticle(RandomSource random) {

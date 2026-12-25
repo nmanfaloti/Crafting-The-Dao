@@ -30,6 +30,11 @@ public record SwordState(float damage, long fellAt, long returnAt) {
         formation.setEffectData(data);
     }
 
+    /** The same sword, standing again from this time. */
+    SwordState standingAt(long time) {
+        return new SwordState(0, fellAt, time);
+    }
+
     public boolean isStanding(long time) {
         return time >= returnAt;
     }

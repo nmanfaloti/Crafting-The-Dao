@@ -1,0 +1,17 @@
+{
+  "levels": {
+    "novice": { "rings": 3, "opening": 0.16, "decoys": 1, "turn_seconds": 6, "elements": 3, "seconds": 60, "damage": 4 },
+    "intermediate": { "rings": 4, "opening": 0.14, "decoys": 1, "turn_seconds": 5, "elements": 4, "seconds": 70, "damage": 6 },
+    "advanced": { "rings": 5, "opening": 0.12, "decoys": 2, "turn_seconds": 4, "elements": 5, "seconds": 80, "damage": 8 },
+    "grandmaster": { "rings": 6, "opening": 0.10, "decoys": 3, "turn_seconds": 3, "elements": 6, "seconds": 90, "damage": 10 }
+  },
+  "elements": ["ctdmod:wood", "ctdmod:fire", "ctdmod:earth", "ctdmod:metal", "ctdmod:water"],
+  "mistakes": 3,
+  "mastery": 0.25,
+  "protection": { "linked_per_ring": 2, "max_rings": 3, "seconds_per_ring": 10 },
+  "probe_qi": 0.05,
+  "failure_qi": 0.10,
+  "repair_qi": 0.20,
+  "breached_seconds": 120,
+  "reach": 6
+}

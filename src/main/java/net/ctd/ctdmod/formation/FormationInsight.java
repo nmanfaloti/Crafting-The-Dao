@@ -21,24 +21,38 @@ public final class FormationInsight {
     public static void fill(FormationRunner runner, FormationHost host, InsightTooltip tooltip,
             InsightContext context) {
         if (runner.isActive()) {
-            int side = runner.shape().side();
-            tooltip.status(Component.translatable(KEY + "active", runner.displayName(), side, side));
+            FormationShape shape = runner.shape();
+            tooltip.status(Component.translatable(KEY + "active", runner.displayName(), shape.describe(),
+                    shape.height()));
             runner.addEffectInsight(tooltip);
             RuneInsight.addFormation(runner.runes(), context.level(), tooltip);
+        } else if (runner.isBreached()) {
+            tooltip.status(Component.translatable(KEY + "breached", runner.displayName(), runner.breachedSeconds()));
         } else {
             addStopped(runner, tooltip, context);
+        }
+        if (FormationMask.isMasked(runner, context.player())) {
+            tooltip.detail(Component.translatable(KEY + "masked"));
         }
         if (runner.protector().isActive()) {
             tooltip.detail(Component.translatable(KEY + "protected"));
         }
-        if (runner.needsFuel()) {
-            host.addEnergyInsight(tooltip);
-        } else {
-            tooltip.detail(Component.translatable(KEY + "no_fuel"));
-        }
+        addEnergy(runner, host, tooltip);
         if (!runner.ownerName().isEmpty()) {
             tooltip.detail(Component.translatable(KEY + "owner", runner.ownerName()));
             tooltip.detail(Component.translatable(KEY + "mastery", runner.ownerLevel().displayName()));
+        }
+    }
+
+    /** What gives its energy to a formation, and for how long. */
+    static void addEnergy(FormationRunner runner, FormationHost host, InsightTooltip tooltip) {
+        if (runner.needsFuel()) {
+            if (runner.isFedBySource()) {
+                tooltip.detail(Component.translatable(KEY + "fed"));
+            }
+            host.addEnergyInsight(tooltip);
+        } else {
+            tooltip.detail(Component.translatable(KEY + "no_fuel"));
         }
     }
 
@@ -48,7 +62,7 @@ public final class FormationInsight {
         if (problem.isPresent()) {
             tooltip.problem(problem.get());
         } else if (runner.canBeUsedBy(context.player())) {
-            tooltip.nextStep(Component.translatable(KEY + "activate"));
+            tooltip.nextStep(Component.translatable(KEY + "open_screen"));
         }
     }
 }

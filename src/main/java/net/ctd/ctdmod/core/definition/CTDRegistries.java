@@ -10,6 +10,7 @@ import net.ctd.ctdmod.alchemy.flame.FlamePassive;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillEffect;
 import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneCombination;
@@ -49,7 +50,9 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #FORMATION_RUNE}: these runes (datapack JSON in {@code data/<namespace>/ctdmod/formation_rune/},
  * synced);</li>
  * <li>{@link #RUNE_COMBINATION}: runes that have a name together (datapack JSON in
- * {@code data/<namespace>/ctdmod/rune_combination/}, synced).</li>
+ * {@code data/<namespace>/ctdmod/rune_combination/}, synced);</li>
+ * <li>{@link #FORMATION_BREACH}: the numbers of breaching a formation (datapack JSON in
+ * {@code data/<namespace>/ctdmod/formation_breach/}, synced).</li>
  * </ul>
  */
 public final class CTDRegistries {
@@ -63,6 +66,7 @@ public final class CTDRegistries {
             key("rune_effect_type");
     public static final ResourceKey<Registry<FormationRune>> FORMATION_RUNE = key("formation_rune");
     public static final ResourceKey<Registry<RuneCombination>> RUNE_COMBINATION = key("rune_combination");
+    public static final ResourceKey<Registry<BreachRules>> FORMATION_BREACH = key("formation_breach");
     public static final ResourceKey<Registry<ExplosionReaction>> EXPLOSION_REACTION_KEY = key("explosion_reaction");
     public static final ResourceKey<Registry<MultiblockPattern>> MULTIBLOCK_PATTERN = key("multiblock");
     public static final ResourceKey<Registry<CauldronTier>> CAULDRON_TIER = key("cauldron_tier");
@@ -123,5 +127,6 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION, Formation.CODEC, Formation.CODEC);
         event.dataPackRegistry(FORMATION_RUNE, FormationRune.CODEC, FormationRune.CODEC);
         event.dataPackRegistry(RUNE_COMBINATION, RuneCombination.CODEC, RuneCombination.CODEC);
+        event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
     }
 }

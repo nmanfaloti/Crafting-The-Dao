@@ -29,7 +29,7 @@ public class ElementalRuneRenderer implements BlockEntityRenderer<ElementalRuneE
         poseStack.pushPose();
         poseStack.translate(0.5, RunePicture.HEIGHT, 0.5);
         PICTURES.computeIfAbsent(rune.rune(), key -> RunePicture.of(key.location().withPrefix("rune_"), RADIUS))
-                .draw(poseStack, buffers, rune.animation(), partialTick, packedLight);
+                .draw(poseStack, buffers, rune, partialTick, packedLight);
         poseStack.popPose();
     }
 

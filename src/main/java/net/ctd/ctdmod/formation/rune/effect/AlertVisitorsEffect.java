@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.Cooldowns;
 import net.ctd.ctdmod.formation.FormationFriends;
+import net.ctd.ctdmod.formation.Zone;
 import net.ctd.ctdmod.formation.effect.OwnerAlert;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,9 +36,11 @@ public record AlertVisitorsEffect(float blocks) implements RuneEffect {
     @Override
     public void tick(ActiveFormation formation, ServerLevel level, float strength) {
         double distance = blocks * strength * formation.efficiency();
-        AABB zone = formation.formation().effect().zoneOf(formation);
+        Zone zone = formation.formation().effect().zoneOf(formation);
         for (ServerPlayer player : level.players()) {
-            if (zone.distanceToSqr(player.position()) <= distance * distance
+            boolean here = zone.contains(player.position())
+                    || distance > 0 && zone.isNear(new AABB(player.position(), player.position()), distance);
+            if (here
                     && FormationFriends.isEnemy(formation, player)
                     && Cooldowns.startOnEntry(formation, player, "noticed", 0)) {
                 OwnerAlert.tell(formation, player, MESSAGE + (blocks > 0 ? "near" : "entered"));

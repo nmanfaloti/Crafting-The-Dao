@@ -3,6 +3,9 @@
 Validées le 2026-12-23. Remplacent, dans [la base des formations](formations-base-et-accumulation-qi.md), ce qui touche
 aux niveaux permis, aux zones et à la durée.
 
+> La consommation des cristaux a changé : les formations à runes consomment aussi, et aucune n'est plus sans durée.
+> Voir [Cristaux, Source Spirituelle et aperçu](formations-cristaux-collecte-apercu.md).
+
 ## 1. Objectif
 
 Les runes servent aux débuts, avec des formations simples et fragiles. Les drapeaux deviennent l'étape supérieure, avec

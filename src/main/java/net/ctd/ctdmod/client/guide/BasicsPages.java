@@ -11,15 +11,20 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.formation.FormationKeys;
 import net.ctd.ctdmod.client.guide.TextPage.Section;
 import net.ctd.ctdmod.core.definition.CTDDataMaps;
 import net.ctd.ctdmod.formation.Formation;
-import net.ctd.ctdmod.formation.FormationFuel;
+import net.ctd.ctdmod.formation.FormationGuard;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.FormationSupport;
 import net.ctd.ctdmod.formation.MentalLink;
+import net.ctd.ctdmod.formation.QiGift;
 import net.ctd.ctdmod.formation.QiRuneCost;
+import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.formation.guest.Invitations;
+import net.ctd.ctdmod.formation.journal.LowEnergyWatch;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneSupport;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
@@ -41,8 +46,8 @@ final class BasicsPages {
     }
 
     static List<GuidePage> of(List<Holder.Reference<Formation>> formations,
-            List<Holder.Reference<FormationRune>> runes) {
-        List<GuidePage> pages = new ArrayList<>(List.of(firstFormation(), energy()));
+            List<Holder.Reference<FormationRune>> runes, BreachRules breach) {
+        List<GuidePage> pages = new ArrayList<>(List.of(firstFormation(), energy(), protection(), breach(breach)));
         // The formations of the mod all follow the same rules for the runes
         formations.stream().map(formation -> formation.value().runes())
                 .filter(support -> !support.effects().isEmpty()).findFirst().ifPresent(support -> {
@@ -65,6 +70,8 @@ final class BasicsPages {
                 new Section(GuideWriter.text("energy.mastery"), Arrays.stream(FormationLevel.values())
                         .map(level -> GuideWriter.text("energy.level", level.displayName(), level.requiredXp()))
                         .toList()),
+                section("energy.qi", 3, Component.keybind(FormationKeys.GIVE_QI.getName()),
+                        FormationEffect.percent(QiGift.SHARE)),
                 section("energy.progress", 2),
                 section("energy.link", 3, RuneEffect.number((float) MentalLink.FULL_POWER_DISTANCE),
                         FormationEffect.percent(MentalLink.MIN_EFFICIENCY),
@@ -73,20 +80,32 @@ final class BasicsPages {
     }
 
     private static List<Component> fuels() {
-        List<Component> lines = new ArrayList<>(List.of(GuideWriter.text("energy.runes_free")));
+        List<Component> lines = new ArrayList<>(List.of(GuideWriter.text("energy.all")));
         BuiltInRegistries.ITEM.getDataMap(CTDDataMaps.FORMATION_FUEL).forEach((key, fuel) -> {
             Item item = BuiltInRegistries.ITEM.get(key);
             Arrays.stream(ItemGrade.values()).filter(fuel.durations()::containsKey).forEach(grade -> lines.add(
                     GuideWriter.text("energy.fuel", item.getDescription(), grade.displayName(),
                             fuel.durations().get(grade) / TICKS_PER_MINUTE)));
-            fuel.permanent().ifPresent(permanent -> lines.add(permanent(item, permanent)));
         });
         return lines;
     }
 
-    private static Component permanent(Item item, FormationFuel.Permanent permanent) {
-        return GuideWriter.text("energy.permanent", item.getDescription(), permanent.minGrade().displayName(),
-                permanent.minLevel().displayName());
+    private static GuidePage protection() {
+        return page("protection",
+                section("protection.how", 4),
+                new Section(GuideWriter.text("protection.time"), Arrays.stream(FormationLevel.values())
+                        .map(level -> GuideWriter.text("protection.seconds", level.displayName(),
+                                FormationGuard.breakSeconds(level))).toList()),
+                section("protection.guests", 3, Invitations.GRACE_SECONDS),
+                section("protection.alerts", 3, LowEnergyWatch.LOW_MINUTES),
+                section("protection.mask", 3, Component.keybind(FormationKeys.MASK.getName())));
+    }
+
+    private static GuidePage breach(BreachRules rules) {
+        return page("breach",
+                section("breach.eye", 2, FormationEffect.percent(rules.probeQi())),
+                section("breach.seal", 4, rules.mistakes(), FormationEffect.percent(rules.failureQi())),
+                section("breach.after", 2, rules.breachedSeconds(), FormationEffect.percent(rules.repairQi())));
     }
 
     private static GuidePage drawing(RuneSupport support) {

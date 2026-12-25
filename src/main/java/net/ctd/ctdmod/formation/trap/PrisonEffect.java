@@ -17,27 +17,32 @@ import net.ctd.ctdmod.formation.effect.GravityFieldEffect;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Locks up the enemies of the zone when its owner clicks on the centre, see {@link Prison}.
+ * Locks up the enemies who enter its zone, see {@link Prison}.
  *
- * @param seconds   for each level, how long
- * @param recharge  seconds before it can be used again
- * @param bossShare share of this time for the bosses
+ * @param seconds        for each level, how long
+ * @param captureTicks   energy used by each enemy locked up, in ticks of normal use
+ * @param maxPrisoners   how many it holds at the same time
+ * @param bossShare      share of this time for the bosses
+ * @param playerSeconds  how long a player can be held without a break, whatever the runes add
+ * @param respiteSeconds how long a player who was held cannot be held again
  */
-public record PrisonEffect(Map<FormationLevel, Integer> seconds, int recharge, float bossShare)
+public record PrisonEffect(Map<FormationLevel, Integer> seconds, int captureTicks, int maxPrisoners, float bossShare,
+        int playerSeconds, int respiteSeconds)
         implements FormationEffect {
     static final int TICKS_PER_SECOND = 20;
 
     public static final MapCodec<PrisonEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             FormationLevel.perLevelCodec(ExtraCodecs.POSITIVE_INT).fieldOf("seconds").forGetter(PrisonEffect::seconds),
-            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("recharge").forGetter(PrisonEffect::recharge),
-            Codec.floatRange(0, 1).fieldOf("boss_share").forGetter(PrisonEffect::bossShare)
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("capture_ticks").forGetter(PrisonEffect::captureTicks),
+            ExtraCodecs.POSITIVE_INT.fieldOf("max_prisoners").forGetter(PrisonEffect::maxPrisoners),
+            Codec.floatRange(0, 1).fieldOf("boss_share").forGetter(PrisonEffect::bossShare),
+            ExtraCodecs.POSITIVE_INT.fieldOf("player_seconds").forGetter(PrisonEffect::playerSeconds),
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("respite_seconds").forGetter(PrisonEffect::respiteSeconds)
     ).apply(instance, PrisonEffect::new));
 
     @Override
@@ -48,19 +53,21 @@ public record PrisonEffect(Map<FormationLevel, Integer> seconds, int recharge, f
     @Override
     public List<Component> describe(FormationLevel level) {
         return List.of(FormationEffect.line("prison", seconds.get(level)),
-                FormationEffect.line("prison.recharge", recharge),
+                FormationEffect.line("prison.cost", FormationEffect.seconds(captureTicks)),
+                FormationEffect.line("prison.max", maxPrisoners),
+                FormationEffect.line("prison.player", playerSeconds, respiteSeconds),
                 FormationEffect.line("prison.boss", FormationEffect.percent(bossShare)));
     }
 
     int ticksFor(ActiveFormation formation, LivingEntity enemy) {
         float time = formation.runes().limit(RuneValues.PRISON_SECONDS, seconds.get(formation.powerLevel())
                 * formation.runes().change(RuneValues.PRISON_TIME, 1, 1));
-        return Math.round(time * TICKS_PER_SECOND * (GravityFieldEffect.isBoss(enemy) ? bossShare : 1));
+        float held = time * (GravityFieldEffect.isBoss(enemy) ? bossShare : 1);
+        return Math.round(TICKS_PER_SECOND * (enemy instanceof Player ? Math.min(held, playerSeconds) : held));
     }
 
-    int rechargeTicks(ActiveFormation formation) {
-        return Math.round(recharge * TICKS_PER_SECOND * formation.runes().change(RuneValues.RECHARGE, 1, 1)
-                * formation.protectedValue(RuneValues.LINKED_RECHARGE, 1));
+    int captureTicksFor(ActiveFormation formation) {
+        return Math.round(captureTicks * formation.runes().change(RuneValues.CAPTURE_COST, 1, 1));
     }
 
     /** Those a formation holds now, on the server. */
@@ -77,19 +84,7 @@ public record PrisonEffect(Map<FormationLevel, Integer> seconds, int recharge, f
 
     @Override
     public FormationTicker start(ActiveFormation formation) {
-        return new Prison(formation);
-    }
-
-    /** With an empty hand: locks the enemies up, or turns it off while sneaking. */
-    @Override
-    public boolean useCenter(ActiveFormation formation, Player player) {
-        if (!player.getMainHandItem().isEmpty() || player.isShiftKeyDown() || !formation.canBeUsedBy(player)) {
-            return false;
-        }
-        if (player instanceof ServerPlayer owner) {
-            Prison.lockUp(formation, this, owner);
-        }
-        return true;
+        return new Prison(formation, this);
     }
 
     /** Its walls are seen while it holds someone. */
@@ -105,11 +100,6 @@ public record PrisonEffect(Map<FormationLevel, Integer> seconds, int recharge, f
         List<Prisoner> prisoners = Prisoner.listOf(formation).stream().filter(one -> one.isHeldAt(now)).toList();
         if (!prisoners.isEmpty()) {
             tooltip.detail(Component.translatable(FormationInsight.KEY + "prisoners", prisoners.size()));
-        }
-        long left = Prison.readyTime(formation) - now;
-        if (left > 0) {
-            tooltip.detail(Component.translatable(FormationInsight.KEY + "recharge",
-                    Mth.positiveCeilDiv((int) left, TICKS_PER_SECOND)));
         }
     }
 }

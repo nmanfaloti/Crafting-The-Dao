@@ -36,8 +36,7 @@ public record BreedSoonerEffect(float share) implements RuneEffect {
         float removed = share * strength * formation.efficiency();
         // To wait for a part of the time only, each second must count as more than one
         float expected = TICKS_PER_SECOND * removed / (1 - removed);
-        for (Animal animal : level.getEntitiesOfClass(Animal.class, formation.shape().bounds(),
-                one -> one.getAge() > 0)) {
+        for (Animal animal : formation.shape().entities(level, Animal.class, one -> one.getAge() > 0)) {
             if (FormationManager.isStrongestAt(formation, animal.position(), BreedSoonerEffect::powerOf)) {
                 int ticks = (int) expected + (level.getRandom().nextFloat() < expected % 1 ? 1 : 0);
                 animal.setAge(Math.max(0, animal.getAge() - ticks));

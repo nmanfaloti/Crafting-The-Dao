@@ -6,10 +6,6 @@
         "earthly": 24000,
         "heavenly": 48000,
         "divine": 96000
-      },
-      "permanent": {
-        "min_grade": "divine",
-        "min_level": "grandmaster"
       }
     }
   }

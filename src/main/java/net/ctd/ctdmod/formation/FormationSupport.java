@@ -48,8 +48,18 @@ public enum FormationSupport {
         return "message.ctdmod.formation.no_" + name;
     }
 
+    /** A corner as it is when it was just placed. */
+    public BlockState cornerState() {
+        return corner.get().defaultBlockState();
+    }
+
     public boolean isCorner(BlockState state) {
         return state.is(corner.get());
+    }
+
+    /** A corner that no running formation uses. */
+    public boolean isUnusedCorner(BlockState state) {
+        return isCorner(state) && !state.getValue(BlockStateProperties.LIT);
     }
 
     /** Lights or puts out the corner at a position. Does nothing if there is none. */

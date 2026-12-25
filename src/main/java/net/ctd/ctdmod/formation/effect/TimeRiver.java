@@ -95,7 +95,7 @@ final class TimeRiver implements FormationTicker {
 
     private static List<BlockEntity> blocksIn(ServerLevel level, FormationShape shape) {
         List<BlockEntity> found = new ArrayList<>();
-        int radius = shape.radius();
+        int radius = shape.blockReach();
         for (int x = SectionPos.blockToSectionCoord(shape.core().getX() - radius);
                 x <= SectionPos.blockToSectionCoord(shape.core().getX() + radius); x++) {
             for (int z = SectionPos.blockToSectionCoord(shape.core().getZ() - radius);

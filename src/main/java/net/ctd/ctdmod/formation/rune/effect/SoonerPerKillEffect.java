@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
 
-/** The storm gathers again sooner for each enemy it kills. */
+/** Each enemy a storm kills gives back a part of the Qi paid for the series, or of the time to gather again. */
 public record SoonerPerKillEffect(float share, float max) implements RuneEffect {
     public static final MapCodec<SoonerPerKillEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.floatRange(0, 1).fieldOf("share").forGetter(SoonerPerKillEffect::share),

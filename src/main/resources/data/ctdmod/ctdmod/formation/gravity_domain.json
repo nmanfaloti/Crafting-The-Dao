@@ -23,11 +23,12 @@
     }
   },
   "max_radius": {
-    "novice": 3,
-    "intermediate": 5,
-    "advanced": 8,
-    "grandmaster": 12
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
   },
+  "zone": "square",
   "look": {
     "circle": "ctdmod:gravity_domain",
     "circle_with_flags": true

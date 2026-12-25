@@ -6,6 +6,7 @@ import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationShape;
+import net.ctd.ctdmod.formation.ZoneForm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,10 +21,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The invisible walls around a prisoner of a {@link PrisonEffect}. Only this entity collides with them, on the server
  * and for a player on their own client too, so that they feel like real ones.
  */
-public record Confinement(BlockPos core, int radius) {
+public record Confinement(BlockPos core, int radius, int height) {
     public static final StreamCodec<RegistryFriendlyByteBuf, Confinement> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, Confinement::core,
             ByteBufCodecs.VAR_INT, Confinement::radius,
+            ByteBufCodecs.VAR_INT, Confinement::height,
             Confinement::new);
 
     /** The walls are this much inside the zone, for who touches them to still be in it. */
@@ -60,7 +62,7 @@ public record Confinement(BlockPos core, int radius) {
 
     /** Whether an entity touches the sides or the top, and not only the ground. */
     boolean isTouchedBy(Entity entity) {
-        AABB room = new FormationShape(core, radius).bounds();
+        AABB room = new FormationShape(core, radius, height, ZoneForm.SQUARE).bounds();
         double contact = MARGIN + CONTACT;
         return entity.getX() <= room.minX + contact || entity.getX() >= room.maxX - contact
                 || entity.getZ() <= room.minZ + contact || entity.getZ() >= room.maxZ - contact
@@ -73,7 +75,7 @@ public record Confinement(BlockPos core, int radius) {
      */
     public VoxelShape wallsFor(Entity entity) {
         double half = entity.getBbWidth() / 2;
-        AABB zone = new FormationShape(core, radius).bounds();
+        AABB zone = new FormationShape(core, radius, height, ZoneForm.SQUARE).bounds();
         AABB room = new AABB(zone.minX - half + MARGIN, zone.minY, zone.minZ - half + MARGIN,
                 zone.maxX + half - MARGIN, zone.maxY + entity.getBbHeight() - MARGIN, zone.maxZ + half - MARGIN);
         return Shapes.join(Shapes.INFINITY, Shapes.create(room), BooleanOp.ONLY_FIRST);

@@ -7,15 +7,19 @@
       "advanced": 40,
       "grandmaster": 60
     },
-    "recharge": 120,
-    "boss_share": 0.5
+    "capture_ticks": 1200,
+    "max_prisoners": 20,
+    "boss_share": 0.5,
+    "player_seconds": 120,
+    "respite_seconds": 10
   },
   "max_radius": {
-    "novice": 3,
-    "intermediate": 5,
-    "advanced": 8,
-    "grandmaster": 12
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
   },
+  "zone": "square",
   "look": {
     "circle": "ctdmod:five_elements_prison",
     "circle_with_flags": true
@@ -37,7 +41,7 @@
     "harmony_bonus": 0.25,
     "conflict_factor": 0.5,
     "limits": {
-      "ctdmod:recharge": {
+      "ctdmod:capture_cost": {
         "min": 0.5
       },
       "ctdmod:prison_seconds": {
@@ -54,7 +58,7 @@
       "ctdmod:wood": [
         {
           "type": "ctdmod:change_value",
-          "value": "ctdmod:recharge",
+          "value": "ctdmod:capture_cost",
           "amount": -0.25
         }
       ],

@@ -19,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.phys.Vec3;
@@ -92,9 +91,9 @@ final class Labyrinth implements FormationTicker {
     private Optional<Vec3> findPlace(ServerLevel level, LivingEntity enemy) {
         FormationShape zone = formation.shape();
         Vec3 center = zone.core().getCenter();
-        double reach = zone.radius() + 0.5 - EDGE_ROOM;
-        double x = Mth.clamp(center.x - enemy.getX(), -reach, reach);
-        double z = Mth.clamp(center.z - enemy.getZ(), -reach, reach);
+        double kept = Math.min(1, (zone.reach() - EDGE_ROOM) / zone.distanceFromCore(enemy.getX(), enemy.getZ()));
+        double x = (center.x - enemy.getX()) * kept;
+        double z = (center.z - enemy.getZ()) * kept;
         for (int step = 0; step <= zone.radius(); step++) {
             double share = 1 - (double) step / zone.radius();
             for (int height : HEIGHTS) {

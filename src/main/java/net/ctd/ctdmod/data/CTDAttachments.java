@@ -4,13 +4,15 @@ import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.Cooldowns;
+import net.ctd.ctdmod.formation.DisplayChoice;
 import net.ctd.ctdmod.formation.FormationData;
-import net.ctd.ctdmod.formation.GuestMemory;
+import net.ctd.ctdmod.formation.FormationGuard;
 import net.ctd.ctdmod.formation.SightLimits;
 import net.ctd.ctdmod.formation.effect.AlertMemory;
 import net.ctd.ctdmod.formation.effect.Lingering;
 import net.ctd.ctdmod.formation.effect.Rebirth;
 import net.ctd.ctdmod.formation.effect.Serenity;
+import net.ctd.ctdmod.formation.guest.Invitations;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.minecraft.core.BlockPos;
@@ -57,9 +59,14 @@ public final class CTDAttachments {
                 .copyOnDeath()
                 .build());
 
-    /** Jades d'invité vus récemment sur un joueur ; oubliés à la déconnexion. */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GuestMemory>> GUEST_MEMORY =
-        DR.register("guest_memory", () -> AttachmentType.builder(GuestMemory::new).build());
+    /** Joueurs qui l'invitent dans leurs formations ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Invitations>> INVITATIONS =
+        DR.register("formation_invitations", () ->
+            AttachmentType.builder(() -> Invitations.NONE)
+                .serialize(Invitations.CODEC)
+                .sync((holder, to) -> holder == to, Invitations.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
 
     /** Intrus déjà signalés à un joueur par ses formations d'Œil Céleste ; oubliés à la déconnexion. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<AlertMemory>> EYE_ALERTS =
@@ -80,7 +87,7 @@ public final class CTDAttachments {
     /** Murs qui retiennent un prisonnier de la Prison des Cinq Éléments ; seul le prisonnier les connaît. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Confinement>> CONFINEMENT =
         DR.register("confinement", () ->
-            AttachmentType.builder(() -> new Confinement(BlockPos.ZERO, 0))
+            AttachmentType.builder(() -> new Confinement(BlockPos.ZERO, 0, 0))
                 .sync((holder, to) -> holder == to, Confinement.STREAM_CODEC)
                 .build());
 
@@ -91,6 +98,19 @@ public final class CTDAttachments {
     /** Formations quittées par un joueur, qui l'aident encore un moment ; oubliées à la déconnexion. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Lingering>> LINGERING =
         DR.register("lingering", () -> AttachmentType.builder(Lingering::new).build());
+
+    /** Choix d'un joueur de masquer le dessin de toutes ses formations ; il est le seul client à le connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DisplayChoice>> FORMATION_DISPLAY =
+        DR.register("formation_display", () ->
+            AttachmentType.builder(() -> DisplayChoice.NONE)
+                .serialize(DisplayChoice.CODEC)
+                .sync((holder, to) -> holder == to, DisplayChoice.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
+
+    /** Blocs protégés par les formations d'une dimension ; retrouvés au chargement. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormationGuard>> FORMATION_GUARD =
+        DR.register("formation_guard", () -> AttachmentType.builder(FormationGuard::new).build());
 
     /** Séjour d'un ennemi dans un Labyrinthe des Huit Trigrammes ; oublié à la sortie et à la déconnexion. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LabyrinthStay>> LABYRINTH_STAY =

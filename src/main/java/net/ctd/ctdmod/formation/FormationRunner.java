@@ -1,22 +1,36 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import com.mojang.serialization.Codec;
+
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
+import net.ctd.ctdmod.formation.breach.BreachRules;
+import net.ctd.ctdmod.formation.breach.FormationEye;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
+import net.ctd.ctdmod.formation.effect.OwnerAlert;
+import net.ctd.ctdmod.formation.journal.FormationEventKind;
+import net.ctd.ctdmod.formation.journal.FormationJournal;
+import net.ctd.ctdmod.formation.journal.LowEnergyWatch;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.menu.FormationMenu;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +39,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -42,7 +57,14 @@ public final class FormationRunner implements ActiveFormation {
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
     private static final String TAG_RADIUS = "Radius";
+    private static final String TAG_HEIGHT = "Height";
+    private static final String TAG_ZONE = "Zone";
+    private static final String TAG_CORNER_LOST = "CornerLost";
+    private static final String TAG_BREACHED = "Breached";
     private static final String TAG_EFFECT_DATA = "EffectData";
+    private static final String TAG_DISPLAY_CHOICES = "DisplayChoices";
+    private static final Codec<Map<UUID, DisplayChoice>> DISPLAY_CHOICES_CODEC =
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, DisplayChoice.CODEC);
 
     // Block events of the centre, telling the clients what to show
     public static final int EVENT_HIT = 2;
@@ -50,6 +72,8 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Ticks between two checks of the corners and the owner's level. */
     private static final int CHECK_INTERVAL = 20;
+    private static final int TICKS_PER_MINUTE = 1200;
+    private static final long NEVER = -1;
     private static final int XP_PER_USE = 1;
 
     private static long starts;
@@ -70,6 +94,8 @@ public final class FormationRunner implements ActiveFormation {
     private Formation formation;
     private long lastUse = Long.MIN_VALUE;
     private CompoundTag effectData = new CompoundTag();
+    /** The players who chose whether to see it. */
+    private final Map<UUID, DisplayChoice> displayChoices = new HashMap<>();
     private final ActiveRunes runes = new ActiveRunes();
     /** Energy to take at the next tick, when the runes make it use a part of a tick more. */
     private float energyDue;
@@ -80,8 +106,16 @@ public final class FormationRunner implements ActiveFormation {
     /** Grows with each formation that starts or is loaded. */
     private long startOrder;
     private final FormationProtector protector = new FormationProtector(this);
+    private final SharedEnergy sharedEnergy = new SharedEnergy(this);
+    private final FormationJournal journal;
+    private final LowEnergyWatch lowEnergy = new LowEnergyWatch();
+    /** When it lost a corner, if some rune lets it go on without. */
+    private long cornerLost = NEVER;
     /** Whether it waits for the energy of a formation that is not in the world now. */
     private boolean paused;
+    /** How long an enemy still keeps it from doing anything, in ticks. */
+    private int breachedTicks;
+    private final FormationEye eye = new FormationEye();
     /** What the running formation does by itself. */
     private FormationTicker ticker = FormationTicker.NONE;
 
@@ -89,6 +123,7 @@ public final class FormationRunner implements ActiveFormation {
         this.center = center;
         this.host = host;
         this.support = support;
+        journal = new FormationJournal(center::setChanged);
     }
 
     @Override
@@ -178,10 +213,10 @@ public final class FormationRunner implements ActiveFormation {
 
     // STARTING AND STOPPING
 
-    /** Also known on the client. */
+    /** Also known on the client. A breached formation does nothing, but still has its shape. */
     @Override
     public boolean isActive() {
-        return shape != null;
+        return shape != null && breachedTicks == 0;
     }
 
     /** Turns the formation on or off, and tells the player the result. */
@@ -190,7 +225,9 @@ public final class FormationRunner implements ActiveFormation {
         if (!checkOwner(player)) {
             return;
         }
-        if (isActive()) {
+        if (isBreached()) {
+            tell(player, Component.translatable("message.ctdmod.formation.breached"));
+        } else if (isActive()) {
             deactivate();
             CrystalReserve.end(this);
             tell(player, Component.translatable("message.ctdmod.formation.stopped"));
@@ -203,6 +240,47 @@ public final class FormationRunner implements ActiveFormation {
     public boolean useCenter(Player player) {
         FormationEffect running = isActive() ? effect() : null;
         return running != null && running.useCenter(this, player);
+    }
+
+    /** Whether a sneaking player opens the screen, instead of taking back what is inside. Also works on the client. */
+    boolean opensScreenWhileSneaking() {
+        FormationEffect running = isActive() ? effect() : null;
+        return running != null && running.opensScreenWhileSneaking(this);
+    }
+
+    /** What the owner can ask its effect now. Also works on the client. */
+    public Optional<CenterAction> centerAction() {
+        FormationEffect running = isActive() ? effect() : null;
+        return running == null ? Optional.empty() : running.centerAction(this);
+    }
+
+    /** Does what its effect offers now, if anything. */
+    void act(ServerPlayer player) {
+        if (centerAction().isPresent()) {
+            effect().act(this, player);
+        }
+    }
+
+    /** What the owner can choose for its effect now. Also works on the client. */
+    public Optional<CenterAction> setting() {
+        FormationEffect running = isActive() ? effect() : null;
+        return running == null ? Optional.empty() : running.setting(this);
+    }
+
+    /** Takes the next choice for its effect, if there are some. */
+    void changeSetting() {
+        if (setting().isPresent()) {
+            effect().changeSetting(this);
+        }
+    }
+
+    /** Whether there are crystals to take back. Also works on the client. */
+    public boolean hasCrystals() {
+        return host.hasCrystals();
+    }
+
+    void takeCrystals(ServerPlayer player) {
+        host.takeCrystals(player);
     }
 
     /** Whether the formation runs and its effect has all it needs. Also works on the client. */
@@ -219,7 +297,16 @@ public final class FormationRunner implements ActiveFormation {
         }
     }
 
+    /** Adds what gives its energy to the formation, and for how long. */
+    public void addEnergyInsight(InsightTooltip tooltip) {
+        FormationInsight.addEnergy(this, host, tooltip);
+    }
+
+    /** Tells a player something, also in the screen of a formation if they have one open. */
     public static void tell(ServerPlayer player, Component message) {
+        if (player.containerMenu instanceof FormationMenu menu) {
+            menu.tell(message);
+        }
         player.displayClientMessage(message, true);
     }
 
@@ -267,16 +354,36 @@ public final class FormationRunner implements ActiveFormation {
         shape = findShape(formation).orElseThrow();
         if (formation.usesEnergy()) {
             host.startEnergy();
+            lowEnergy.start(timeLeft());
         }
         startOrder = starts++;
+        begin();
+        return Component.translatable("message.ctdmod.formation.started", displayName(), shape.describe(),
+                shape.height(),
+                needsFuel() ? host.duration() : Component.translatable("message.ctdmod.formation.duration.no_fuel"));
+    }
+
+    /** Lets it act: it has its shape, its corners and its energy. */
+    private void begin() {
+        cornerLost = NEVER;
         FormationManager.add(level(), this);
+        FormationGuard.add(this);
         showActive(true);
         lightCorners();
         refreshRunes(formation);
-        ticker = formation.effect().start(this);
+        if (ticker == FormationTicker.NONE) { // Else it only waited for the end of a breach
+            ticker = formation.effect().start(this);
+        }
         playSound(SoundEvents.BEACON_ACTIVATE);
-        return Component.translatable("message.ctdmod.formation.started", displayName(), shape.side(), shape.side(),
-                needsFuel() ? host.duration() : Component.translatable("message.ctdmod.formation.duration.no_fuel"));
+    }
+
+    /** It does nothing any more, but keeps its shape. */
+    private void halt() {
+        FormationManager.remove(level(), this);
+        FormationGuard.remove(this);
+        putOutCorners();
+        runes.stop(level(), shape);
+        paused = false;
     }
 
     @Override
@@ -284,16 +391,72 @@ public final class FormationRunner implements ActiveFormation {
         if (shape == null) {
             return;
         }
-        FormationManager.remove(level(), this);
-        putOutCorners();
-        runes.stop(level(), shape);
+        halt();
+        stopTicker();
         shape = null;
         formation = null;
-        paused = false;
-        stopTicker();
+        breachedTicks = 0;
         showActive(false);
         playSound(SoundEvents.BEACON_DEACTIVATE);
     }
+
+    // BREACH
+
+    /** Where an enemy can breach it. Only on the server. */
+    public FormationEye eye() {
+        return eye;
+    }
+
+    /** Whether an enemy keeps it from doing anything for now. Also known on the client. */
+    public boolean isBreached() {
+        return shape != null && breachedTicks > 0;
+    }
+
+    /** How long it stays so. Also works on the client. */
+    public int breachedSeconds() {
+        return Mth.positiveCeilDiv(breachedTicks, SharedConstants.TICKS_PER_SECOND);
+    }
+
+    /** Stops a running formation for a while. It then goes on by itself, if it still has its corners. */
+    public void breach(int ticks, Player enemy) {
+        OwnerAlert.tellEvent(this, FormationEventKind.BREACHED, enemy.getGameProfile().getName());
+        halt();
+        freezeTicker();
+        breachedTicks = ticks;
+        showActive(false);
+        sync();
+        sendEvent(EVENT_SHATTER);
+        playSound(SoundEvents.GLASS_BREAK);
+    }
+
+    private void endBreach() {
+        breachedTicks = 0;
+        if (canGoOn()) {
+            begin();
+            sync();
+        } else {
+            deactivate();
+        }
+    }
+
+    /** Its owner ends the breach at once, for some Qi. */
+    void repair(ServerPlayer player) {
+        if (!isBreached()) {
+            return;
+        }
+        QiPrice price = QiPrice.fixed(player, BreachRules.of(level()).repairQi());
+        if (!shape.isIntact(level(), support)) {
+            tell(player, Component.translatable(support.missingCornersKey(), maxRadius(formation)));
+        } else if (!price.isPayable()) {
+            price.refuse();
+        } else {
+            price.pay();
+            endBreach();
+            tell(player, Component.translatable("message.ctdmod.formation.repaired"));
+        }
+    }
+
+    // TICKS
 
     public void serverTick() {
         boolean check = level().getGameTime() % CHECK_INTERVAL == 0;
@@ -308,8 +471,18 @@ public final class FormationRunner implements ActiveFormation {
             deactivate();
             return;
         }
+        if (breachedTicks > 0) {
+            if (breachedTicks == 1) {
+                endBreach();
+            } else {
+                breachedTicks--;
+                center.setChanged();
+            }
+            return;
+        }
         if (check) {
             protector.refresh();
+            sharedEnergy.refresh();
         }
         boolean hasEnergy = useNormalEnergy();
         if (check && !canGoOn()) {
@@ -322,8 +495,9 @@ public final class FormationRunner implements ActiveFormation {
         }
         resume();
         if (check) {
-            if (!host.isPermanent()) {
+            if (formation.usesEnergy()) {
                 center.setChanged(); // Saves the energy left. Otherwise the game would save the chunk for nothing
+                watchEnergy();
             }
             lightCorners(); // Another formation sharing a corner may have put it out
             refreshRunes(formation);
@@ -332,15 +506,33 @@ public final class FormationRunner implements ActiveFormation {
         ticker.tick((ServerLevel) level()); // Last, as it may stop the formation
     }
 
+    /** Tells the owner when only its own energy is left, and not for long. */
+    private void watchEnergy() {
+        if (!sharedEnergy.isUsed() && !protector.isActive()) {
+            lowEnergy.check(this, timeLeft());
+        }
+    }
+
+    /** How many ticks it can run with its own energy. */
+    private float timeLeft() {
+        return host.ticksLeft() / energyRate();
+    }
+
     /** It has no energy left: stops it, or waits if the formation that feeds it is not in the world. */
     private void runOut() {
-        if (!protector.isAway()) {
+        if (!protector.isAway() && !sharedEnergy.isAwaited()) {
+            OwnerAlert.tellEvent(this, FormationEventKind.OUT_OF_ENERGY, "");
             deactivate();
         } else if (!paused) {
             paused = true;
             FormationManager.remove(level(), this);
             stopTicker();
         }
+    }
+
+    /** Whether it waits for the energy of a formation that is not in the world now. Only on the server. */
+    public boolean isPaused() {
+        return paused;
     }
 
     private void resume() {
@@ -362,37 +554,78 @@ public final class FormationRunner implements ActiveFormation {
         return takeEnergy(ticks);
     }
 
+    /** Takes what was collected first, then its own energy, then the one of the formation protecting it. */
     private boolean takeEnergy(int ticks) {
-        if (host.useEnergy(ticks) || protector.useEnergy(ticks)) {
+        if (sharedEnergy.draw(ticks * formation.crystalTime(powerLevel()))) {
+            if (ticks > 0) { // Else nothing shows that there is still some energy
+                CrystalReserve.end(this);
+            }
+            return true;
+        }
+        if (host.useEnergy(ticks)) {
+            sharedEnergy.onOwnEnergyUsed();
+            CrystalReserve.end(this);
+            return true;
+        }
+        if (protector.useEnergy(ticks)) {
             CrystalReserve.end(this);
             return true;
         }
         return CrystalReserve.covers(this);
     }
 
+    /** Whether the Qi collected by another formation feeds it before its own energy. Also works on the client. */
+    boolean isFedBySource() {
+        return sharedEnergy.hasSource();
+    }
+
+    /** Gives its own energy to a formation it protects. Returns whether there was enough. */
+    boolean giveEnergy(int ticks) {
+        return host.useEnergy(ticks) || CrystalReserve.covers(this);
+    }
+
     /** Whether its energy matters. Also works on the client. */
     public boolean needsFuel() {
         Formation planned = plannedFormation();
-        return planned == null || planned.usesEnergy() || host.isPermanent();
+        return planned == null || planned.usesEnergy();
     }
 
-    /** How fast the formation of the plan uses its energy, 1 being the normal speed. Also works on the client. */
+    /** Adds energy from the Qi of a player, for this many ticks. Returns whether there was room for it. */
+    boolean addQi(int ticks) {
+        return host.addQi(ticks);
+    }
+
+    /** How long it can run with what is inside, as the end of a sentence. */
+    Component duration() {
+        return host.duration();
+    }
+
+    /**
+     * How fast the formation of the plan uses its energy, 1 being the speed of a normal one of a novice. Also works on
+     * the client.
+     */
     public float energyRate() {
         Formation planned = plannedFormation();
         return planned == null ? 1 : energyRateOf(planned);
     }
 
     private float energyRateOf(Formation planned) {
-        return planned.energyUse() * runes.energyRate() * protector.change(RuneValues.LINKED_ENERGY, 1);
+        return planned.energyUse() * runes.energyRate() * protector.change(RuneValues.LINKED_ENERGY, 1)
+                / planned.crystalTime(powerLevel());
     }
 
-    /** Follows the runes on the client, which finds them in the world by itself. */
+    /** Follows the runes and the protected blocks on the client, which finds them in the world by itself. */
     public void clientTick() {
+        breachedTicks = Math.max(breachedTicks - 1, Math.min(breachedTicks, 1)); // The server tells when it ends
         Formation running = isActive() ? plannedFormation() : null;
         if (running == null) {
             runes.clear();
             knowsRunes = false;
-        } else if (!knowsRunes || level().getGameTime() % CHECK_INTERVAL == 0) {
+            FormationGuard.remove(this);
+            return;
+        }
+        FormationGuard.add(this);
+        if (!knowsRunes || level().getGameTime() % CHECK_INTERVAL == 0) {
             knowsRunes = true;
             refreshRunes(running);
             protector.refresh();
@@ -406,7 +639,20 @@ public final class FormationRunner implements ActiveFormation {
     private boolean canGoOn() {
         return support.allows(ownerLevel) && powerLevel().compareTo(formation.minLevel()) >= 0
                 && !(formation.onePerOwner() && isOneTooMany())
-                && shape.isIntact(level(), support) && shape.radius() <= maxRadius(formation);
+                && hasCorners() && shape.radius() <= maxRadius(formation);
+    }
+
+    /** Whether no corner is missing, or not for too long. */
+    private boolean hasCorners() {
+        if (shape.isIntact(level(), support)) {
+            cornerLost = NEVER;
+            return true;
+        }
+        long now = level().getGameTime();
+        if (cornerLost == NEVER) {
+            cornerLost = now;
+        }
+        return now - cornerLost < runes.change(RuneValues.LOST_CORNER, 0, 1) * TICKS_PER_MINUTE;
     }
 
     /** Whether the owner runs another one that may only be alone, and that was there first. */
@@ -420,7 +666,26 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     private Optional<FormationShape> findShape(Formation of) {
-        return FormationShape.find(level(), pos(), maxRadius(of), support);
+        return FormationShape.find(level(), pos(), maxRadius(of), of.height(powerLevel()), of.zone(),
+                support);
+    }
+
+    /**
+     * The zone to build, when its corners are what keeps it from starting: at the distance of the corners already
+     * there, or else the largest it could have. Also works on the client.
+     */
+    public Optional<FormationShape> missingShape() {
+        Formation planned = plannedFormation();
+        if (shape != null || planned == null || !support.allows(ownerLevel)
+                || powerLevel().compareTo(planned.minLevel()) < 0 || findShape(planned).isPresent()) {
+            return Optional.empty();
+        }
+        return Optional.of(planned.largestZone(pos(), powerLevel()).begun(level(), support));
+    }
+
+    /** What its corners are made of. */
+    public FormationSupport support() {
+        return support;
     }
 
     /** The formation of the plan, or {@code null} if there is none or no datapack has it. */
@@ -447,6 +712,11 @@ public final class FormationRunner implements ActiveFormation {
     @Override
     public Component displayName() {
         return Formation.displayName(host.planKey());
+    }
+
+    /** Its name, or a general one while there is no plan. */
+    public Component title() {
+        return effect() == null ? Component.translatable("gui.ctdmod.formation.title") : displayName();
     }
 
     private void showActive(boolean active) {
@@ -523,6 +793,21 @@ public final class FormationRunner implements ActiveFormation {
         return protector.hidesCircle();
     }
 
+    @Override
+    public DisplayChoice displayChoiceOf(Player player) {
+        return displayChoices.getOrDefault(player.getUUID(), DisplayChoice.NONE);
+    }
+
+    public void setDisplayChoice(Player player, DisplayChoice choice) {
+        displayChoices.put(player.getUUID(), choice);
+        sync();
+    }
+
+    @Override
+    public FormationJournal journal() {
+        return journal;
+    }
+
     /** Gives XP to the owner, at most once per meditation gain however many players use the formation. */
     @Override
     public void onUsed() {
@@ -557,6 +842,9 @@ public final class FormationRunner implements ActiveFormation {
     @Override
     public void shatter() {
         List<BlockPos> corners = shape.corners().stream().filter(level()::isLoaded).toList();
+        if (!corners.isEmpty()) {
+            OwnerAlert.tellEvent(this, FormationEventKind.CORNER_SHATTERED, "");
+        }
         deactivate();
         if (!corners.isEmpty()) {
             level().destroyBlock(Util.getRandom(corners, level().getRandom()), true);
@@ -579,15 +867,24 @@ public final class FormationRunner implements ActiveFormation {
         }
         formation = plannedFormation();
         if (formation != null) {
+            shape = shape.as(formation.zone()); // It may have been saved before the zones had a form
             startOrder = starts++;
+            if (breachedTicks > 0) {
+                return;
+            }
             FormationManager.add(level(), this);
+            FormationGuard.add(this);
             ticker = formation.effect().start(this);
         }
     }
 
     /** The block entity is gone or its chunk is unloaded: the formation is then paused. */
     public void onRemoved() {
-        if (level() != null && !level().isClientSide()) {
+        if (level() == null) {
+            return;
+        }
+        FormationGuard.remove(this);
+        if (!level().isClientSide()) {
             FormationManager.remove(level(), this);
             stopTicker();
         }
@@ -596,6 +893,20 @@ public final class FormationRunner implements ActiveFormation {
     private void stopTicker() {
         ticker.stop();
         ticker = FormationTicker.NONE;
+        sharedEnergy.forget();
+    }
+
+    private void freezeTicker() {
+        if (ticker.freeze()) {
+            sharedEnergy.forget();
+        } else {
+            stopTicker();
+        }
+    }
+
+    /** What the running formation does by itself, on the server. */
+    public FormationTicker ticker() {
+        return ticker;
     }
 
     /** The block of the centre was broken. */
@@ -624,19 +935,44 @@ public final class FormationRunner implements ActiveFormation {
         tag.putInt(TAG_OWNER_XP, ownerLevel.requiredXp());
         if (shape != null) {
             tag.putInt(TAG_RADIUS, shape.radius());
+            tag.putInt(TAG_HEIGHT, shape.height());
+            tag.putString(TAG_ZONE, shape.form().getSerializedName());
+            tag.putLong(TAG_CORNER_LOST, cornerLost);
+            tag.putInt(TAG_BREACHED, breachedTicks);
         }
         if (!effectData.isEmpty()) {
             tag.put(TAG_EFFECT_DATA, effectData.copy());
         }
+        if (!displayChoices.isEmpty()) {
+            tag.put(TAG_DISPLAY_CHOICES, DISPLAY_CHOICES_CODEC.encodeStart(NbtOps.INSTANCE, displayChoices)
+                    .getOrThrow());
+        }
+        journal.save(tag);
+        lowEnergy.save(tag);
         protector.save(tag);
+        sharedEnergy.save(tag);
     }
 
     public void load(CompoundTag tag) {
         owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
         ownerName = tag.getString(TAG_OWNER_NAME);
         ownerLevel = FormationLevel.fromXp(tag.getInt(TAG_OWNER_XP));
-        shape = tag.contains(TAG_RADIUS) ? new FormationShape(pos(), tag.getInt(TAG_RADIUS)) : null;
+        shape = tag.contains(TAG_RADIUS) ? loadShape(tag) : null;
+        cornerLost = tag.contains(TAG_CORNER_LOST) ? tag.getLong(TAG_CORNER_LOST) : NEVER;
+        breachedTicks = tag.getInt(TAG_BREACHED);
         effectData = tag.getCompound(TAG_EFFECT_DATA);
+        displayChoices.clear();
+        DISPLAY_CHOICES_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(TAG_DISPLAY_CHOICES)).result()
+                .ifPresent(displayChoices::putAll);
+        journal.load(tag);
+        lowEnergy.load(tag);
         protector.load(tag);
+        sharedEnergy.load(tag);
+    }
+
+    private FormationShape loadShape(CompoundTag tag) {
+        int height = tag.contains(TAG_HEIGHT) ? tag.getInt(TAG_HEIGHT) : FormationShape.LOWEST_HEIGHT;
+        ZoneForm form = ZoneForm.CODEC.byName(tag.getString(TAG_ZONE), ZoneForm.ROUND);
+        return new FormationShape(pos(), tag.getInt(TAG_RADIUS), height, form);
     }
 }

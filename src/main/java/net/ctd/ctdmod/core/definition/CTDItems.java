@@ -17,7 +17,6 @@ import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
-import net.ctd.ctdmod.items.formation.GuestJadeItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
@@ -92,12 +91,6 @@ public class CTDItems {
             "void_stone",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_stone"),
             VoidStoneItem::new
-    );
-
-    public static final ItemDefinition<GuestJadeItem> GUEST_JADE = item(
-            "guest_jade",
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "guest_jade"),
-            properties -> new GuestJadeItem(properties.stacksTo(1))
     );
 
     public static final ItemDefinition<FormationTreatiseItem> FORMATION_TREATISE = item(

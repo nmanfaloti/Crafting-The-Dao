@@ -1,21 +1,24 @@
 package net.ctd.ctdmod.formation.effect;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.CenterAction;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.Zone;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 
 /**
  * What a formation does, with its settings. To add one: write a record implementing this interface,
@@ -39,10 +42,36 @@ public interface FormationEffect {
 
     /**
      * Called when a player right-clicks the centre of a running formation, on both sides; only act on the server.
-     * Returns whether the effect used the click, which then does not turn the formation off.
+     * Returns whether the effect used the click, which then does not open the screen of the formation.
      */
     default boolean useCenter(ActiveFormation formation, Player player) {
         return false;
+    }
+
+    /**
+     * Whether the screen of a running formation opens while sneaking with an empty hand, because the effect uses the
+     * other clicks. Taking back the crystals is then only done from the screen. Also called on the client.
+     */
+    default boolean opensScreenWhileSneaking(ActiveFormation formation) {
+        return false;
+    }
+
+    /** What the owner can ask a running formation now, from its screen. Also called on the client. */
+    default Optional<CenterAction> centerAction(ActiveFormation formation) {
+        return Optional.empty();
+    }
+
+    /** Does the {@link #centerAction}, which there is, for the owner. */
+    default void act(ActiveFormation formation, ServerPlayer owner) {
+    }
+
+    /** What the owner can choose for a running formation, as it is now. Also called on the client. */
+    default Optional<CenterAction> setting(ActiveFormation formation) {
+        return Optional.empty();
+    }
+
+    /** Takes the next choice of the {@link #setting}, which there is. */
+    default void changeSetting(ActiveFormation formation) {
     }
 
     /**
@@ -53,16 +82,15 @@ public interface FormationEffect {
         return true;
     }
 
-    /** The box where it acts, when it is not the zone of the formation. */
-    default AABB zoneOf(ActiveFormation formation) {
-        return formation.shape().bounds();
+    /** Where it acts, when it is not the zone of the formation. */
+    default Zone zoneOf(ActiveFormation formation) {
+        return formation.shape();
     }
 
     /** Those the runes about enemies and visitors act on, on the server: the enemies of its zone. */
     default List<LivingEntity> targetsOf(ActiveFormation formation) {
-        AABB zone = zoneOf(formation);
-        return formation.level().getEntitiesOfClass(LivingEntity.class, zone,
-                entity -> zone.contains(entity.position()) && FormationFriends.isEnemy(formation, entity));
+        return FormationFriends.livingIn(formation, zoneOf(formation),
+                entity -> FormationFriends.isEnemy(formation, entity));
     }
 
     /** Adds what a player looking at the centre of a running formation should know. Called on the client. */

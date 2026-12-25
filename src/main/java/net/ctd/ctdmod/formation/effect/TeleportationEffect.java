@@ -146,7 +146,12 @@ public record TeleportationEffect(Map<FormationLevel, Power> powers, Map<Formati
                 .filter(grade -> fuelRanges.getOrDefault(grade, Range.NONE).covers(from, to)).findFirst();
     }
 
-    /** With a Void Stone: links the formation. With an empty hand: opens the rift, or turns it off while sneaking. */
+    @Override
+    public boolean opensScreenWhileSneaking(ActiveFormation formation) {
+        return SpatialLink.exists(formation);
+    }
+
+    /** With a Void Stone: links the formation. With an empty hand: opens the rift, but not while sneaking. */
     @Override
     public boolean useCenter(ActiveFormation formation, Player player) {
         ItemStack held = player.getMainHandItem();

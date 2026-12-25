@@ -54,6 +54,9 @@ record FakePlants(Optional<GrowIllusionEffect> rune) {
             }
             for (int x = zone.minX(); x <= zone.maxX(); x++) {
                 for (int z = zone.minZ(); z <= zone.maxZ(); z++) {
+                    if (!zone.containsColumn(x, z)) {
+                        continue;
+                    }
                     int y = groundAt(x, z);
                     if (y < zone.top() && random.nextFloat() < effect.plantChance() && !plants.isEmpty()
                             && canGrowOn(x, y, z)) {
@@ -110,14 +113,20 @@ record FakePlants(Optional<GrowIllusionEffect> rune) {
             return terrain.at(x, y, z).is(BlockTags.DIRT) && terrain.at(x, y + 1, z).isAir();
         }
 
+        private boolean hasRoomForLeaves(int x, int z) {
+            return zone.containsColumn(x - LEAVES_RADIUS, z - LEAVES_RADIUS)
+                    && zone.containsColumn(x - LEAVES_RADIUS, z + LEAVES_RADIUS)
+                    && zone.containsColumn(x + LEAVES_RADIUS, z - LEAVES_RADIUS)
+                    && zone.containsColumn(x + LEAVES_RADIUS, z + LEAVES_RADIUS);
+        }
+
         /** Grows a tree that stays whole in the zone, if there is room for it. */
         private void growTree() {
-            int room = zone.radius() - LEAVES_RADIUS;
-            if (room < 0) {
+            int x = zone.minX() + random.nextInt(zone.side());
+            int z = zone.minZ() + random.nextInt(zone.side());
+            if (!hasRoomForLeaves(x, z)) {
                 return;
             }
-            int x = zone.core().getX() + random.nextInt(room * 2 + 1) - room;
-            int z = zone.core().getZ() + random.nextInt(room * 2 + 1) - room;
             int ground = groundAt(x, z);
             int top = ground + MIN_TRUNK + random.nextInt(TRUNK_VARIATION);
             if (top + 1 > zone.top() || !canGrowOn(x, ground, z)) {

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -14,27 +15,52 @@ import net.minecraft.world.phys.Vec3;
  * same height.
  *
  * @param radius distance from the core to the corners along each axis, in blocks
+ * @param height the zone goes up to this many blocks over the core
  */
-public record FormationShape(BlockPos core, int radius) {
+public record FormationShape(BlockPos core, int radius, int height, ZoneForm form) implements Zone {
     /** The zone starts this many blocks under the core. */
     private static final int BLOCKS_BELOW = 1;
-    /** The zone goes up to this many blocks over the core. */
-    private static final int BLOCKS_ABOVE = 4;
+    /** Height of the lowest zones, and of all those saved without their height. */
+    public static final int LOWEST_HEIGHT = 4;
 
     /** How many runes can be added to a formation, see {@link #runeSlots()}. */
     public static final int RUNE_SLOTS = 4;
 
+    /** For when only the corners matter. */
+    public FormationShape(BlockPos core, int radius) {
+        this(core, radius, LOWEST_HEIGHT, ZoneForm.SQUARE);
+    }
+
     /** The largest square of corners around the core, up to {@code maxRadius}. */
-    public static Optional<FormationShape> find(Level level, BlockPos core, int maxRadius,
-            FormationSupport support) {
+    public static Optional<FormationShape> find(Level level, BlockPos core, int maxRadius, int height,
+            ZoneForm form, FormationSupport support) {
         for (int radius = maxRadius; radius > 0; radius--) {
-            FormationShape shape = new FormationShape(core, radius);
+            FormationShape shape = new FormationShape(core, radius, height, form);
             if (shape.corners().stream().allMatch(corner -> level.isLoaded(corner)
                     && support.isCorner(level.getBlockState(corner)))) {
                 return Optional.of(shape);
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * The square a player began to build: of the same formation or smaller, with the most corners in place. This one
+     * when there is none yet.
+     */
+    public FormationShape begun(Level level, FormationSupport support) {
+        FormationShape best = this;
+        long most = 0;
+        for (int smaller = radius; smaller > 0; smaller--) {
+            FormationShape shape = new FormationShape(core, smaller, height, form);
+            long placed = shape.corners().stream().filter(corner -> level.isLoaded(corner)
+                    && support.isUnusedCorner(level.getBlockState(corner))).count();
+            if (placed > most) {
+                best = shape;
+                most = placed;
+            }
+        }
+        return best;
     }
 
     /** Whether no corner is missing. A corner in an unloaded chunk is not missing. */
@@ -56,44 +82,60 @@ public record FormationShape(BlockPos core, int radius) {
         return List.of(core.north(radius), core.east(radius), core.south(radius), core.west(radius));
     }
 
-    /** A block of the zone. */
+    /** A block of the box around the zone, which may be out of the zone. */
     public BlockPos randomPosition(RandomSource random) {
-        return core.offset(random.nextInt(side()) - radius, random.nextInt(height()) - BLOCKS_BELOW,
-                random.nextInt(side()) - radius);
+        return core.offset(random.nextInt(side()) - blockReach(), random.nextInt(layers()) - BLOCKS_BELOW,
+                random.nextInt(side()) - blockReach());
     }
 
-    /** Blocks in the zone. */
+    /** Blocks in the box around the zone. */
     public int volume() {
-        return side() * side() * height();
+        return side() * side() * layers();
     }
 
-    private static int height() {
-        return BLOCKS_BELOW + 1 + BLOCKS_ABOVE;
+    /** Blocks from its bottom to its top. */
+    private int layers() {
+        return BLOCKS_BELOW + 1 + height;
     }
 
-    /** The box of the zone, see {@link #contains}. */
+    @Override
     public AABB bounds() {
-        return new AABB(core).inflate(radius, 0, radius).expandTowards(0, BLOCKS_ABOVE, 0)
+        double sides = reach() - 0.5; // The block of the core already covers the rest
+        return new AABB(core).inflate(sides, 0, sides).expandTowards(0, height, 0)
                 .expandTowards(0, -BLOCKS_BELOW, 0);
     }
 
+    /** The same with another form. */
+    public FormationShape as(ZoneForm other) {
+        return new FormationShape(core, radius, height, other);
+    }
+
+    /** Whether both zones share a place. For zones of different forms, whether their boxes do. */
+    public boolean overlaps(FormationShape other) {
+        boolean near = form != ZoneForm.ROUND || other.form != ZoneForm.ROUND || form.distance(
+                other.core.getX() - core.getX(), other.core.getZ() - core.getZ()) < reach() + other.reach();
+        return near && bounds().intersects(other.bounds());
+    }
+
+    @Override
     public boolean contains(Vec3 position) {
-        return horizontalDistance(position) <= radius + 0.5
+        return containsDeeply(position, 0);
+    }
+
+    /** Whether a position is in the zone, at least this many blocks away from its sides. */
+    public boolean containsDeeply(Vec3 position, double depth) {
+        return distanceFromCore(position.x, position.z) <= reach() - depth
                 && position.y >= core.getY() - BLOCKS_BELOW
-                && position.y < core.getY() + BLOCKS_ABOVE + 1;
+                && position.y < core.getY() + height + 1;
     }
 
     /** How far a position is from the core: 0 in the centre, 1 at the edge. */
     public double distanceRatio(Vec3 position) {
-        return Math.min(1, horizontalDistance(position) / radius);
+        return Math.min(1, distanceFromCore(position.x, position.z) / form.reachOfCorners(radius));
     }
 
-    /** Length of a side of the zone, in blocks. */
-    public int side() {
-        return radius * 2 + 1;
-    }
-
-    private double horizontalDistance(Vec3 position) {
-        return Math.max(Math.abs(position.x - core.getX() - 0.5), Math.abs(position.z - core.getZ() - 0.5));
+    /** Its form and its width, for a text. */
+    public Component describe() {
+        return form.describe(side());
     }
 }

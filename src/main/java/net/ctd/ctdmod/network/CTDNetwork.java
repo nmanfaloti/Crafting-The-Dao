@@ -34,6 +34,21 @@ public final class CTDNetwork {
         registrar.playToServer(StorageActionPayload.TYPE, StorageActionPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
+        registrar.playToServer(FormationActionPayload.TYPE, FormationActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(FormationGuestPayload.TYPE, FormationGuestPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(FormationStatusPayload.TYPE, FormationStatusPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(FormationMaskPayload.TYPE, FormationMaskPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(FormationQiPayload.TYPE, FormationQiPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
         registrar.playToClient(StorageContentsPayload.TYPE, StorageContentsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 

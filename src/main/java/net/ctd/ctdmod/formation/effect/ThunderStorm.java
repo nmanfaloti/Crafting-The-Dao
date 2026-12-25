@@ -7,9 +7,11 @@ import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationManager;
+import net.ctd.ctdmod.formation.QiPrice;
 import net.ctd.ctdmod.formation.rune.effect.JumpEffect;
 import net.ctd.ctdmod.formation.rune.effect.SoonerPerKillEffect;
 import net.ctd.ctdmod.network.FormationWarningPayload;
@@ -41,14 +43,15 @@ final class ThunderStorm implements FormationTicker {
 
     private final ActiveFormation formation;
     private final NineThundersEffect effect;
-    /** When the next series can start. */
+    /** When the next series can start without Qi. */
     private long readyTime;
     private long nextStrike;
-    /** Share of the recharge it already won back with its kills. */
+    /** Share of the series it already won back with its kills. */
     private float spared;
+    /** Qi the owner gave for the series. */
+    private float paid;
     /** Strikes left in the series, or 0 while it gathers. */
     private int strikesLeft;
-    private boolean isNewSeries;
     /** Where the next lightning will fall, once announced. */
     @Nullable
     private Vec3 target;
@@ -78,15 +81,14 @@ final class ThunderStorm implements FormationTicker {
             if (level.isThundering()) {
                 readyTime--; // It gathers twice as fast
             }
-            if (time < readyTime) {
-                return;
-            }
-            strikesLeft = effect.strikesOf(formation);
-            isNewSeries = true;
         }
-        if (time >= nextStrike && time % CHECK_INTERVAL == 0) {
+        if (time >= nextStrike && time % CHECK_INTERVAL == 0 && canStrike(time)) {
             aim(level).ifPresent(enemy -> announce(level, enemy.position()));
         }
+    }
+
+    private boolean canStrike(long time) {
+        return strikesLeft > 0 || time >= readyTime || effect.priceOf(formation).isPresent();
     }
 
     /** One of the enemies under the open sky. */
@@ -106,11 +108,8 @@ final class ThunderStorm implements FormationTicker {
 
     private void announce(ServerLevel level, Vec3 place) {
         long time = level.getGameTime();
-        if (isNewSeries) {
-            // Turning it off and on again, or leaving, does not give a new series
-            isNewSeries = false;
-            spared = 0;
-            gather(time + (long) strikesLeft * STRIKE_INTERVAL);
+        if (strikesLeft == 0) {
+            startSeries(time);
         }
         target = place;
         nextStrike = time + STRIKE_INTERVAL;
@@ -121,6 +120,17 @@ final class ThunderStorm implements FormationTicker {
         BlockPos core = formation.shape().core();
         PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(core),
                 new FormationWarningPayload(core, place, WARNING_TICKS));
+    }
+
+    /** The owner pays for it if they can. Otherwise the storm had to gather. */
+    private void startSeries(long time) {
+        Optional<QiPrice> price = effect.priceOf(formation);
+        price.ifPresent(QiPrice::pay);
+        paid = price.map(QiPrice::qi).orElse(0f);
+        spared = 0;
+        strikesLeft = effect.strikesOf(formation);
+        // Turning it off and on again, or leaving, does not give a new series
+        gather(time + (long) strikesLeft * STRIKE_INTERVAL);
     }
 
     private void gather(long start) {
@@ -145,7 +155,7 @@ final class ThunderStorm implements FormationTicker {
         formation.useEnergy(effect.energyPerStrike());
     }
 
-    /** Hurts an enemy. Some runes make the storm come back sooner when it dies. */
+    /** Hurts an enemy. Some runes give a part of the series back when it dies. */
     private void hurt(LivingEntity enemy, float damage) {
         FormationStrike.hit(formation, enemy, FormationStrike.THUNDER, damage);
         if (enemy.isAlive()) {
@@ -157,7 +167,14 @@ final class ThunderStorm implements FormationTicker {
                     spared + applied.effect().share() * applied.strength() * formation.efficiency());
             // The storm may have gathered faster for a moment: what it won stays
             saveReadyTime(readyTime - Math.round(effect.rechargeTicks(formation) * (spared - before)));
+            giveBack(paid * (spared - before));
         });
+    }
+
+    private void giveBack(float qi) {
+        if (qi > 0) {
+            formation.onlineOwner().ifPresent(owner -> CultivationUtil.modifyQi(owner, qi));
+        }
     }
 
     /** The lightning goes on to another enemy. */

@@ -1,0 +1,128 @@
+{
+  "effect": {
+    "type": "ctdmod:spirit_source",
+    "feeds": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 4,
+      "grandmaster": 7
+    },
+    "reserve_minutes": {
+      "novice": 10,
+      "intermediate": 20,
+      "advanced": 40,
+      "grandmaster": 60
+    },
+    "vein_factor": 1.5,
+    "high_altitude": 100
+  },
+  "max_radius": {
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
+  },
+  "min_level": "grandmaster",
+  "energy_use": 0,
+  "look": {
+    "circle": "ctdmod:spirit_source",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:collected_use": {
+        "min": 0.5
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:collection",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "day",
+          "value": "ctdmod:collection",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_reserve",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:collected_use",
+          "amount": -0.1
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:water_collection",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "thunder",
+          "value": "ctdmod:collection",
+          "amount": 1.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:high_collection",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:change_value_when",
+          "moment": "night",
+          "value": "ctdmod:collection",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:lost_corner",
+          "amount": 5.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:kill_collection",
+          "amount": 10.0
+        }
+      ]
+    }
+  }
+}

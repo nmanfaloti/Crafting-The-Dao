@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.storage.StorageAction;
 import net.ctd.ctdmod.formation.storage.StorageContents;
 import net.ctd.ctdmod.formation.storage.StorageNetwork;
@@ -38,6 +39,7 @@ public class StorageMenu extends CTDMenu {
     // Buttons, see clickMenuButton
     public static final int BUTTON_CLEAR_TABLE = 0;
     public static final int BUTTON_TURN_OFF = 1;
+    public static final int BUTTON_FORMATION = 2;
 
     private static final int RESULT_SLOT = 0;
     private static final int RESULT_X = 228;
@@ -254,6 +256,8 @@ public class StorageMenu extends CTDMenu {
         switch (button) {
             case BUTTON_CLEAR_TABLE -> storeSlots(1, 1 + StorageCrafting.SIZE);
             case BUTTON_TURN_OFF -> formation.toggle(serverPlayer);
+            case BUTTON_FORMATION -> FormationCenter.runnerAt(player.level(), formation.shape().core())
+                    .ifPresent(runner -> FormationMenu.open(runner, serverPlayer));
             default -> {
                 return false;
             }

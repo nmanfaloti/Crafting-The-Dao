@@ -44,8 +44,6 @@ final class RiftSide {
     private static final double VIEW_DISTANCE = 24;
     /** Someone may be this far and still touch the rift in the next tick. */
     private static final double WATCHED_DISTANCE = 4;
-    /** Closer than this to the centre block is touching it. */
-    private static final double CONTACT = 0.05;
     /** Who just arrived must go this far from the rift before taking it again. */
     private static final double LEAVING_DISTANCE = 0.8;
 
@@ -156,11 +154,8 @@ final class RiftSide {
         return entering;
     }
 
-    /** A core stands in the middle of its rift: nobody can walk through it, so touching it is enough. */
     private boolean isTouched(Entity entity, Vec3 previous) {
-        return plane.isTouched(previous, entity.position(), entity.getBbWidth())
-                || level.getBlockState(center).getCollisionShape(level, center).toAabbs().stream()
-                        .anyMatch(box -> box.move(center).inflate(CONTACT).intersects(entity.getBoundingBox()));
+        return plane.isTouched(previous, entity.position(), entity.getBbWidth());
     }
 
     private boolean hasLeft(Entity entity) {

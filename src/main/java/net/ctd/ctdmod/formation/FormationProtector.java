@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
@@ -31,6 +32,8 @@ public final class FormationProtector {
     private FormationRunner active;
     /** Whether that formation is not in the world now, so that nobody knows if it still runs. */
     private boolean away;
+    /** Whether that formation is breached: it will help again. */
+    private boolean breached;
     /** Whether the other formation hides the circle of this one. Sent to the clients, which may not see the other. */
     private boolean hidesCircle;
 
@@ -64,6 +67,7 @@ public final class FormationProtector {
     private void find() {
         active = null;
         away = false;
+        breached = false;
         if (center == null) {
             return;
         }
@@ -81,6 +85,7 @@ public final class FormationProtector {
             }
             return;
         }
+        breached = other.isBreached();
         if (!other.isActive() || !Objects.equals(other.owner(), runner.owner())
                 || !effect.protectedBy(other).contains(runner.core())) {
             return;
@@ -99,18 +104,20 @@ public final class FormationProtector {
         return hidesCircle;
     }
 
+    /** Whether it does not help now, but may help again later. */
     boolean isAway() {
-        return away;
+        return away || breached;
+    }
+
+    /** The formation helping this one now. */
+    public Optional<FormationRunner> active() {
+        return isActive() ? Optional.of(active) : Optional.empty();
     }
 
     /** Takes energy from the other formation. Returns whether there was enough. */
     boolean useEnergy(int ticks) {
         refresh(); // Only takes from a formation that is really there
-        if (active == null) {
-            return false;
-        }
-        active.useEnergy(ticks);
-        return active != null && active.isActive();
+        return isActive() && active.giveEnergy(ticks);
     }
 
     /** What the runes of the other formation make of a value of this one. */

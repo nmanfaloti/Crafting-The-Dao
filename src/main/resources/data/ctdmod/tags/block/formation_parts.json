@@ -1,0 +1,9 @@
+{
+  "values": [
+    "ctdmod:formation_core",
+    "ctdmod:formation_flag",
+    "ctdmod:formation_center_rune",
+    "ctdmod:formation_rune",
+    "ctdmod:elemental_rune"
+  ]
+}

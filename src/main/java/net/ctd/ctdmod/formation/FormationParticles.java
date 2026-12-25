@@ -20,7 +20,8 @@ public final class FormationParticles {
 
     public static void spawn(ServerLevel level, ActiveFormation formation) {
         FormationShape shape = formation.shape();
-        List<ServerPlayer> viewers = level.getPlayers(player -> FormationFriends.seesCircle(formation, player));
+        List<ServerPlayer> viewers = level.getPlayers(
+                player -> FormationSight.of(formation, player) == FormationSight.ALL);
         Vec3 target = lightPosition(shape.core());
         for (BlockPos corner : shape.corners()) {
             Vec3 start = lightPosition(corner);

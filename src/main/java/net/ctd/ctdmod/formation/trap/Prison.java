@@ -12,11 +12,13 @@ import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.Cooldowns;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.Grounding;
+import net.ctd.ctdmod.formation.effect.OwnerAlert;
 import net.ctd.ctdmod.formation.rune.effect.GroundPrisonersEffect;
 import net.ctd.ctdmod.formation.rune.effect.HurtAtWallEffect;
 import net.minecraft.nbt.CompoundTag;
@@ -30,14 +32,22 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Keeps the prisoners of a running {@link PrisonEffect} in its zone until their time is over. */
+/**
+ * Locks up the enemies who enter the zone of a running {@link PrisonEffect}, and keeps them there until their time is
+ * over.
+ */
 final class Prison implements FormationTicker {
     private static final String MESSAGE = "message.ctdmod.formation.prison.";
-    private static final String TAG_READY_TIME = "PrisonReadyTime";
+    private static final String RESPITE = "prison_respite";
+    /** Ticks between two looks at who entered. */
+    private static final int CAPTURE_INTERVAL = 10;
+    /** An enemy is locked up once this far inside, in blocks: the walls must not close on them. */
+    private static final double CAPTURE_DEPTH = 1;
     /** Who is farther than this out of the zone was taken away by something stronger. */
     private static final double LOST_DISTANCE = 10;
 
     private final ActiveFormation formation;
+    private final PrisonEffect effect;
     /** What the prisoners were read from. */
     @Nullable
     private CompoundTag known;
@@ -46,54 +56,59 @@ final class Prison implements FormationTicker {
     /** Those who are in the world. */
     private final Set<LivingEntity> holding = new HashSet<>();
     private final Grounding grounding = new Grounding();
+    private boolean stopped;
 
-    Prison(ActiveFormation formation) {
+    Prison(ActiveFormation formation, PrisonEffect effect) {
         this.formation = formation;
-    }
-
-    /** When it can be used again. Also known on the client. */
-    static long readyTime(ActiveFormation formation) {
-        return formation.effectData().getLong(TAG_READY_TIME);
+        this.effect = effect;
     }
 
     // LOCKING UP
 
-    static void lockUp(ActiveFormation formation, PrisonEffect effect, ServerPlayer owner) {
-        long now = formation.level().getGameTime();
-        long left = readyTime(formation) - now;
-        if (left > 0) {
-            FormationRunner.tell(owner, Component.translatable(MESSAGE + "recharging",
-                    Mth.positiveCeilDiv((int) left, PrisonEffect.TICKS_PER_SECOND)));
-            return;
-        }
-        List<LivingEntity> enemies = FormationFriends.enemiesIn(formation);
-        if (enemies.isEmpty()) {
-            FormationRunner.tell(owner, Component.translatable(MESSAGE + "nobody"));
-            return;
-        }
-        List<Prisoner> prisoners = new ArrayList<>(Prisoner.listOf(formation));
-        for (LivingEntity enemy : enemies) {
-            int ticks = effect.ticksFor(formation, enemy);
-            prisoners.removeIf(prisoner -> prisoner.id().equals(enemy.getUUID()));
-            prisoners.add(new Prisoner(enemy.getUUID(), enemy instanceof Player, false, now + ticks));
-            hold(formation, enemy);
-            if (enemy instanceof ServerPlayer player) {
-                FormationRunner.tell(player, Component.translatable(MESSAGE + "locked_up",
-                        Mth.positiveCeilDiv(ticks, PrisonEffect.TICKS_PER_SECOND)));
+    /** Adds the enemies who came in to the prisoners. Each one has a price, and the formation may stop without it. */
+    private void capture(ServerLevel level, List<Prisoner> held) {
+        int before = held.size();
+        for (LivingEntity enemy : FormationFriends.enemiesIn(formation)) {
+            if (held.size() >= effect.maxPrisoners()) {
+                break;
             }
+            if (!canHold(enemy)) {
+                continue;
+            }
+            formation.useEnergy(effect.captureTicksFor(formation));
+            if (stopped) {
+                return;
+            }
+            held.add(lockUp(level, enemy));
         }
-        CompoundTag data = formation.effectData().copy();
-        Prisoner.save(data, prisoners);
-        data.putLong(TAG_READY_TIME, now + effect.rechargeTicks(formation));
-        formation.setEffectData(data);
-        formation.level().playSound(null, formation.shape().core(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS);
-        FormationRunner.tell(owner, Component.translatable(MESSAGE + "closed", enemies.size()));
-        formation.onUsed();
+        if (held.size() > before) {
+            level.playSound(null, formation.shape().core(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS);
+            formation.onUsed();
+        }
+    }
+
+    /** Without a pause between two times, or with several prisons, a player could be held for ever. */
+    private boolean canHold(LivingEntity enemy) {
+        return formation.shape().containsDeeply(enemy.position(), CAPTURE_DEPTH)
+                && !enemy.hasData(CTDAttachments.CONFINEMENT) && !Cooldowns.isRunning(enemy, RESPITE);
+    }
+
+    private Prisoner lockUp(ServerLevel level, LivingEntity enemy) {
+        int ticks = effect.ticksFor(formation, enemy);
+        hold(formation, enemy);
+        holding.add(enemy);
+        lastPlaces.put(enemy.getUUID(), enemy.position());
+        if (enemy instanceof ServerPlayer player) {
+            FormationRunner.tell(player, Component.translatable(MESSAGE + "locked_up",
+                    Mth.positiveCeilDiv(ticks, PrisonEffect.TICKS_PER_SECOND)));
+            OwnerAlert.tell(formation, player, MESSAGE + "captured");
+        }
+        return new Prisoner(enemy.getUUID(), enemy instanceof Player, false, level.getGameTime() + ticks);
     }
 
     private static void hold(ActiveFormation formation, LivingEntity enemy) {
         FormationShape zone = formation.shape();
-        enemy.setData(CTDAttachments.CONFINEMENT, new Confinement(zone.core(), zone.radius()));
+        enemy.setData(CTDAttachments.CONFINEMENT, new Confinement(zone.core(), zone.radius(), zone.height()));
     }
 
     // HOLDING
@@ -105,9 +120,6 @@ final class Prison implements FormationTicker {
             prisoners = Prisoner.listOf(formation);
         }
         holding.clear();
-        if (prisoners.isEmpty()) {
-            return;
-        }
         List<Prisoner> held = new ArrayList<>();
         for (Prisoner prisoner : prisoners) {
             Prisoner still = keep(level, prisoner);
@@ -115,6 +127,13 @@ final class Prison implements FormationTicker {
                 held.add(still);
             } else {
                 lastPlaces.remove(prisoner.id());
+            }
+        }
+        // Those whose time is just over do not have to wait
+        if (held.size() < prisoners.size() || level.getGameTime() % CAPTURE_INTERVAL == 0) {
+            capture(level, held);
+            if (stopped) {
+                return;
             }
         }
         if (!held.equals(prisoners)) {
@@ -146,6 +165,9 @@ final class Prison implements FormationTicker {
         Prisoner present = prisoner.back(now);
         boolean untouchable = entity instanceof Player player && (player.isCreative() || player.isSpectator());
         if (!present.isHeldAt(now) || !entity.isAlive() || untouchable) {
+            if (entity instanceof Player) {
+                Cooldowns.start(entity, RESPITE, effect.respiteSeconds() * PrisonEffect.TICKS_PER_SECOND);
+            }
             free(entity);
             return null;
         }
@@ -167,6 +189,7 @@ final class Prison implements FormationTicker {
             free(entity);
             return null;
         }
+        holding.add(entity);
         entity.stopRiding();
         entity.teleportTo(last.x, last.y, last.z); // Something pushed them through the wall
         return present;
@@ -214,6 +237,7 @@ final class Prison implements FormationTicker {
 
     @Override
     public void stop() {
+        stopped = true;
         holding.forEach(entity -> entity.removeData(CTDAttachments.CONFINEMENT));
     }
 }

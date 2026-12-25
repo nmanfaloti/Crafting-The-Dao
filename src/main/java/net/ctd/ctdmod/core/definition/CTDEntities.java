@@ -4,10 +4,12 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
 import net.ctd.ctdmod.formation.extermination.GateSword;
+import net.ctd.ctdmod.formation.puppet.StonePuppet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,10 +32,18 @@ public final class CTDEntities {
                     .sized(GateSword.WIDTH, GateSword.LENGTH).noSave().noSummon().fireImmune()
                     .updateInterval(Integer.MAX_VALUE).build(CTDMod.MODID + ":gate_sword"));
 
+    /** Only lives while its formation runs, which makes it again when needed. */
+    public static final DeferredHolder<EntityType<?>, EntityType<StonePuppet>> STONE_PUPPET =
+            DR.register("stone_puppet", () -> EntityType.Builder.<StonePuppet>of(StonePuppet::new, MobCategory.MISC)
+                    .sized(StonePuppet.WIDTH, StonePuppet.HEIGHT).clientTrackingRange(10).noSave().noSummon()
+                    .build(CTDMod.MODID + ":stone_puppet"));
+
     private CTDEntities() {
     }
 
     public static void register(IEventBus modEventBus) {
         DR.register(modEventBus);
+        modEventBus.addListener((EntityAttributeCreationEvent event) ->
+                event.put(STONE_PUPPET.get(), StonePuppet.createAttributes().build()));
     }
 }

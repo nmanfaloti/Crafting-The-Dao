@@ -37,7 +37,7 @@ final class ExterminationCircle implements FormationCircle {
     }
 
     @Override
-    public float height() {
+    public float height(int zoneHeight) {
         return GiantSwordLayer.TOP;
     }
 

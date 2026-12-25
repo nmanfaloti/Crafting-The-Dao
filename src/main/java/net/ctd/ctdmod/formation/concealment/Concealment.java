@@ -66,7 +66,6 @@ final class Concealment implements FormationTicker {
     private final NaturalRelief relief;
     private HiddenZone zone;
     /** Who touches this box sees the zone. */
-    private AABB contact;
     private boolean plants;
     /** Made when a stranger first needs it. */
     @Nullable
@@ -95,7 +94,6 @@ final class Concealment implements FormationTicker {
         CompoundTag saved = formation.effectData();
         this.zone = HiddenZone.of(formation.shape(),
                 Math.max(saved.getInt(TAG_HEIGHT), effect.heightOf(formation)), level);
-        this.contact = zone.box().inflate(CONTACT);
         this.plants = saved.getBoolean(TAG_PLANTS) || hasPlants();
         this.relief = new NaturalRelief(level, zone);
         Concealments.add(level, this);
@@ -181,7 +179,6 @@ final class Concealment implements FormationTicker {
         }
         boolean changed = !wanted.equals(zone) || wantedPlants != plants;
         zone = wanted;
-        contact = zone.box().inflate(CONTACT);
         plants = wantedPlants;
         CompoundTag data = formation.effectData().copy();
         data.putInt(TAG_HEIGHT, effect.heightOf(formation));
@@ -250,7 +247,7 @@ final class Concealment implements FormationTicker {
 
     private boolean isTouchedBy(ServerPlayer player, Vec3 move) {
         AABB box = player.getRootVehicle().getBoundingBox().minmax(player.getBoundingBox()).expandTowards(move);
-        return contact.intersects(box);
+        return zone.isNear(box, CONTACT);
     }
 
     /** Sends the chunks again as the player sees them now, and the light around if the zone changes it. */
@@ -271,7 +268,7 @@ final class Concealment implements FormationTicker {
     // WHO IS IN IT
 
     private void followEntities() {
-        List<Entity> found = level.getEntities((Entity) null, zone.box(), entity -> zone.contains(entity.position()));
+        List<Entity> found = zone.entities(level, Entity.class, entity -> true);
         if (found.size() == inside.size() && inside.containsAll(found)) {
             return; // Nobody moved in or out
         }

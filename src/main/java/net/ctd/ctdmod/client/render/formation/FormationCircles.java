@@ -28,7 +28,9 @@ final class FormationCircles {
             circle("five_elements_prison", new PrisonCircle()),
             circle("concealment", new VeilCircle()),
             circle("immortal_extermination", new ExterminationCircle()),
-            circle("great_protection", new ProtectionCircle()));
+            circle("great_protection", new ProtectionCircle()),
+            circle("spirit_source", new SourceCircle()),
+            circle("puppet_army", new PuppetCircle()));
 
     private FormationCircles() {}
 

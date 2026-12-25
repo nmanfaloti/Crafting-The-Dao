@@ -123,7 +123,13 @@ public final class ActiveRunes {
         return keysOf(runes, true).equals(named) || keysOf(runes, false).equals(named);
     }
 
-    private RuneUse useOf(int slot) {
+    /** The rune in a slot, working or not. */
+    public Optional<ResourceKey<FormationRune>> runeIn(int slot) {
+        return Optional.ofNullable(found.get(slot));
+    }
+
+    /** What the rune in a slot does. Only call it when there is one. */
+    public RuneUse useOf(int slot) {
         ResourceKey<FormationRune> key = found.get(slot);
         if (!support.effects().containsKey(key)) {
             return RuneUse.refused(RuneUse.Status.USELESS);

@@ -11,6 +11,11 @@ modèles lisses que les pièces sculptées (dragons, pattes, phénix), découpé
 Un habillage de brasero = une ligne dans `CASINGS`. Les scripts `item_vial.py`, `item_casket.py` et `item_scroll.py` font les anciennes
 versions lisses : les relancer écraserait celles en pixels.
 
+**Les objets des formations** : pareil, avec `python tools/models3d/formation_items.py` (Traité) et `formation_plans.py` (plans : un
+symbole et une couleur par formation, une entrée dans `PLANS`). La Pierre du Vide est un cristal lisse, fait par `void_crystal.py` ;
+le shader `void_crystal` dessine le vide à l'intérieur.
+Le guerrier de l'Armée de Marionnettes, avec sa statue : `python tools/models3d/formation_puppet.py`.
+
 **Le reste** (monture de la Percée) : vrais maillages lisses, sculptés par script dans Blender. Chaque modèle existe en deux versions : une détaillée (jusqu'à
 200 000 faces), d'où l'on cuit reliefs, reflets et ombres dans une texture, et une légère, la seule que le jeu dessine.
 

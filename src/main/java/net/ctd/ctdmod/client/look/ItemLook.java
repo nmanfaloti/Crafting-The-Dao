@@ -18,8 +18,13 @@ import net.minecraft.world.phys.Vec3;
  * @param glow   strength of the shining parts of the mesh at the lowest grade; it grows with the grade
  * @param layers effects, drawn in order
  * @param opening its lid, for an item that opens
+ * @param voidLight colour of the light in the void that fills the mesh, for a crystal: see {@link net.ctd.ctdmod.client.vfx.VoidCrystal}
  */
-public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> layers, Optional<Opening> opening) {
+public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> layers, Optional<Opening> opening,
+        Optional<Integer> voidLight) {
+    private static final Codec<Integer> COLOR = Codec.STRING.xmap(
+            text -> Integer.parseInt(text.substring(1), 16), color -> String.format("#%06X", color));
+
     /**
      * For an {@link net.ctd.ctdmod.items.OpenableItem}.
      *
@@ -49,8 +54,6 @@ public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> 
     public record Layer(Aura.Effect effect, float size, float y, float front, int color, float strength, int minGrade) {
         /** "The colour of the grade". */
         public static final int GRADE_COLOR = -1;
-        private static final Codec<Integer> COLOR = Codec.STRING.xmap(
-                text -> Integer.parseInt(text.substring(1), 16), color -> String.format("#%06X", color));
 
         public static final Codec<Layer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Aura.Effect.CODEC.fieldOf("effect").forGetter(Layer::effect),
@@ -67,6 +70,7 @@ public record ItemLook(Optional<ResourceLocation> mesh, float glow, List<Layer> 
             ResourceLocation.CODEC.optionalFieldOf("mesh").forGetter(ItemLook::mesh),
             Codec.FLOAT.optionalFieldOf("glow", 0f).forGetter(ItemLook::glow),
             Layer.CODEC.listOf().optionalFieldOf("layers", List.of()).forGetter(ItemLook::layers),
-            Opening.CODEC.optionalFieldOf("opening").forGetter(ItemLook::opening)
+            Opening.CODEC.optionalFieldOf("opening").forGetter(ItemLook::opening),
+            COLOR.optionalFieldOf("void").forGetter(ItemLook::voidLight)
     ).apply(instance, ItemLook::new));
 }

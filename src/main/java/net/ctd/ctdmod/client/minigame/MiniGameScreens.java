@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.client.minigame.alchemy.RefiningScreen;
 import net.ctd.ctdmod.client.minigame.alchemy.RepairScreen;
+import net.ctd.ctdmod.client.minigame.formation.BreachScreen;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
 
@@ -34,6 +35,7 @@ public final class MiniGameScreens {
     public static void registerDefaults() {
         register(MiniGameTypes.ALCHEMY_REFINING, RefiningScreen::new);
         register(MiniGameTypes.CAULDRON_REPAIR, RepairScreen::new);
+        register(MiniGameTypes.FORMATION_BREACH, BreachScreen::new);
     }
 
     @SuppressWarnings("unchecked")

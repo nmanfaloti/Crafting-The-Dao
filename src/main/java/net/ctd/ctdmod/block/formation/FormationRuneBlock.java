@@ -5,8 +5,12 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.blockentity.formation.AnimatedRune;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.formation.FormationGuard;
+import net.ctd.ctdmod.formation.breach.FormationBreach;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -21,12 +25,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Rune drawn on the ground, marking a corner of a formation. It goes away as soon as anything touches it: a hit,
- * water, an explosion or the loss of its floor. Walking over it is harmless.
+ * water, an explosion or the loss of its floor. Walking over it is harmless. While its formation runs, the
+ * {@link FormationGuard} protects it from all this.
  */
 public class FormationRuneBlock extends CTDBaseBlock implements EntityBlock {
     /** Whether the rune belongs to a running formation. */
@@ -60,8 +67,22 @@ public class FormationRuneBlock extends CTDBaseBlock implements EntityBlock {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return direction == Direction.DOWN && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState()
+        return direction == Direction.DOWN && !canSurvive(state, level, pos)
+                && !FormationGuard.isProtected(level, pos) ? Blocks.AIR.defaultBlockState()
                 : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
+
+    /** A bucket cannot be emptied on a rune of a running formation. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, Fluid fluid) {
+        return !state.getValue(LIT) && super.canBeReplaced(state, fluid);
+    }
+
+    /** An enemy can look there for the weak point of a running formation. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        return FormationBreach.useCorner(level, pos, player);
     }
 
     // BLOCK ENTITY

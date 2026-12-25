@@ -3,14 +3,14 @@ package net.ctd.ctdmod.client.multiblock;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 /** Passes vertices on with their colour tinted and made see-through (hologram blocks). */
-final class GhostVertexConsumer implements VertexConsumer {
+public final class GhostVertexConsumer implements VertexConsumer {
     private final VertexConsumer delegate;
     private final float red;
     private final float green;
     private final float blue;
     private final float alpha;
 
-    GhostVertexConsumer(VertexConsumer delegate, float red, float green, float blue, float alpha) {
+    public GhostVertexConsumer(VertexConsumer delegate, float red, float green, float blue, float alpha) {
         this.delegate = delegate;
         this.red = red;
         this.green = green;

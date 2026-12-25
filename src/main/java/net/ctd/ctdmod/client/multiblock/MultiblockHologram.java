@@ -15,25 +15,18 @@ import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.multiblock.MultiblockState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
@@ -48,15 +41,6 @@ public final class MultiblockHologram {
 
     /** The hologram goes away when the player is farther than this from the structure. */
     private static final double MAX_DISTANCE_SQR = 32 * 32;
-    /** Ghost blocks are drawn a bit smaller than a block, see-through and a little blue. */
-    private static final float GHOST_SCALE = 0.85f;
-    private static final float GHOST_ALPHA = 0.5f;
-    private static final float GHOST_RED = 0.75f;
-    private static final float GHOST_GREEN = 0.9f;
-    private static final float GHOST_BLUE = 1f;
-    /** Outline of an occupied spot (RGBA). */
-    private static final float[] OCCUPIED_COLOR = {1f, 0.2f, 0.2f, 1f};
-    private static final double OCCUPIED_INSET = 0.02;
 
     /** The controller whose structure is shown, or {@code null}. */
     @Nullable
@@ -137,35 +121,14 @@ public final class MultiblockHologram {
         poseStack.translate(-camera.x, -camera.y, -camera.z);
         for (MultiblockPattern.Missing part : missing) {
             if (minecraft.level.getBlockState(part.pos()).canBeReplaced()) {
-                renderGhost(minecraft, part, poseStack, buffers);
+                GhostBlocks.draw(part.blocks().stream().map(Holder::value).findFirst().orElseThrow()
+                        .defaultBlockState(), part.pos(), poseStack, buffers);
             } else {
-                renderOccupied(part.pos(), poseStack, buffers);
+                GhostBlocks.drawOccupied(part.pos(), poseStack, buffers);
             }
         }
         poseStack.popPose();
         buffers.endBatch(RenderType.translucent());
         buffers.endBatch(RenderType.lines());
-    }
-
-    private static void renderGhost(Minecraft minecraft, MultiblockPattern.Missing part, PoseStack poseStack,
-            MultiBufferSource buffers) {
-        BlockState state = part.blocks().stream().map(Holder::value).findFirst().orElseThrow().defaultBlockState();
-        BlockRenderDispatcher dispatcher = minecraft.getBlockRenderer();
-        poseStack.pushPose();
-        poseStack.translate(part.pos().getX() + 0.5, part.pos().getY() + 0.5, part.pos().getZ() + 0.5);
-        poseStack.scale(GHOST_SCALE, GHOST_SCALE, GHOST_SCALE);
-        poseStack.translate(-0.5, -0.5, -0.5);
-        RenderType renderType = RenderType.translucent();
-        dispatcher.getModelRenderer().renderModel(poseStack.last(),
-                new GhostVertexConsumer(buffers.getBuffer(renderType), GHOST_RED, GHOST_GREEN, GHOST_BLUE, GHOST_ALPHA),
-                state, dispatcher.getBlockModel(state), 1f, 1f, 1f, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                ModelData.EMPTY, renderType);
-        poseStack.popPose();
-    }
-
-    private static void renderOccupied(BlockPos pos, PoseStack poseStack, MultiBufferSource buffers) {
-        LevelRenderer.renderLineBox(poseStack, buffers.getBuffer(RenderType.lines()),
-                new AABB(pos).deflate(OCCUPIED_INSET),
-                OCCUPIED_COLOR[0], OCCUPIED_COLOR[1], OCCUPIED_COLOR[2], OCCUPIED_COLOR[3]);
     }
 }

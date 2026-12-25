@@ -19,7 +19,15 @@ public class FormationRuneRenderer implements BlockEntityRenderer<FormationRuneE
             int packedLight, int packedOverlay) {
         poseStack.pushPose();
         poseStack.translate(0.5, RunePicture.HEIGHT, 0.5);
-        PICTURE.draw(poseStack, buffers, rune.animation(), partialTick, packedLight);
+        PICTURE.draw(poseStack, buffers, rune, partialTick, packedLight);
+        poseStack.popPose();
+    }
+
+    /** Draws a see-through rune where there is none, around the origin of the pose. */
+    static void drawGhost(PoseStack poseStack, MultiBufferSource buffers, float alpha) {
+        poseStack.pushPose();
+        poseStack.translate(0.5, RunePicture.HEIGHT, 0.5);
+        PICTURE.drawGhost(poseStack, buffers, alpha);
         poseStack.popPose();
     }
 
