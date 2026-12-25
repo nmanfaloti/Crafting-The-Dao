@@ -5,7 +5,9 @@ import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.combat.CombatControls;
+import net.ctd.ctdmod.client.combat.LockOn;
 import net.ctd.ctdmod.client.combat.PostureHud;
+import net.ctd.ctdmod.client.combat.TargetHud;
 import net.ctd.ctdmod.client.combat.TrainingDummyRenderer;
 import net.ctd.ctdmod.client.formation.FormationKeys;
 import net.ctd.ctdmod.client.formation.FormationScreen;
@@ -96,6 +98,7 @@ public class CTDClientMod {
         MiniGameKeys.register(event);
         FlameKeys.register(event);
         CombatControls.register(event);
+        LockOn.register(event);
         FormationKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
@@ -147,6 +150,7 @@ public class CTDClientMod {
 
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
+        TargetHud.render(event.getGuiGraphics(), width, height, mc.player);
         PostureHud.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }

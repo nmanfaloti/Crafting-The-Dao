@@ -37,6 +37,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 | B | Tremper l'arme dans sa flamme |
 | Clic molette | Verrouiller la cible et passer à l'épaule ; encore une fois pour quitter |
 
+- Cible verrouillée : la vue la garde au milieu de l'écran, par-dessus l'épaule droite. Elle se perd si elle meurt, s'éloigne, reste cachée ou si on range l'arme ; la vue d'avant revient alors.
 - Sans arme de combat en main, rien ne change.
 - Viser un bloc avec le clic gauche le casse comme d'habitude. Si un adversaire est juste devant, on le frappe plutôt que le bloc. Le clic droit sur un bloc ou une créature qui réagit (coffre, porte, villageois) garde son action.
 - Un bouclier dans l'autre main n'est pas levé : l'arme garde à sa place.
@@ -49,7 +50,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - **Les dégâts ne changent pas** : un coup vaut les dégâts de l'arme. L'équilibrage viendra après les bonus de royaume.
 
 - Le quatrième coup de l'épée balaie toute la largeur devant soi, de gauche à droite.
-- Style des coups : le corps s'arme loin, frappe en un éclair, puis tient un instant une pose basse et large. La lame laisse une nappe de la couleur de l'arme ; une entaille blanche marque la cible, une croix pour les grands coups.
+- Style des coups : le corps s'arme loin, frappe en un éclair, puis tient un instant une pose basse et large. La lame laisse une nappe de la couleur de l'arme ; une seule entaille blanche marque la cible, dans le sens du coup donné, plus grande pour les grands coups ; un coup qui transperce laisse un éclat.
 - La main gauche a toujours un rôle : sur le manche pour les trois premiers coups et le coup lourd, tendue à l'opposé de la lame quand le buste s'ouvre au 4e. En 1re personne les mains suivent la lame, même hors de l'écran ; un coup à plat porté très bas (4e) est montré un peu plus haut, pour rester visible. Pendant la coupe, le tranchant va toujours dans le sens du mouvement : une lame tranche, elle ne tape pas à plat. La lame prolonge le bras à la fin d'un coup.
 
 ### Tenir l'épée
@@ -74,7 +75,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 ### Posture
 - Une jauge par combattant. Elle remonte après un moment sans rien subir, plus vite en garde baissée, moins vite si la vie est basse.
 - Vide : **brisé**. Il vacille et s'ouvre à une exécution. Puis la jauge revient pleine.
-- **Exécution** : clic gauche près d'un ennemi brisé. Les deux jouent la même scène, l'attaquant est protégé pendant.
+- **Exécution** : clic gauche près d'un ennemi brisé, marqué d'un losange rouge. Les deux jouent la même scène, l'attaquant est protégé pendant. Elle vaut 4 coups de l'arme (provisoire, réglé dans le JSON du style).
 - **Entre joueurs** : brisé 1,5 s ; l'exécution laisse au moins un demi-cœur ; la victime est ensuite protégée d'une nouvelle rupture un moment. Équipe et `friendlyFire` sont respectés.
 - Monstres de Minecraft : ni jauge ni exécution. Dévier leur coup les fait vaciller un instant.
 - Affichage : la posture du joueur au-dessus de la barre d'objets, seulement en combat ; celle de la cible au-dessus d'elle.

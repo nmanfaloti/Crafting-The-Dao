@@ -2,8 +2,11 @@ package net.ctd.ctdmod.client.forge.weapon;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
+import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimations;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -12,7 +15,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** What a blade leaves on whoever it cuts, for an instant: a white gash, crossed by a second one if the blow is a great one, and red splinters. */
+/**
+ * What a blade leaves on whoever it cuts, for an instant: a white gash that opens the way the blade went, bigger if the blow is a great one, and red
+ * splinters thrown the same way. A blade that pierces leaves a burst.
+ */
 public final class SlashMark implements WorldEffect {
     private static final int WHITE = 0xFFFFFF;
     private static final int RED = 0xE01822;
@@ -24,25 +30,36 @@ public final class SlashMark implements WorldEffect {
     private static final int SPLINTERS = 9;
     private static final float FLY = 1.15f;
     private static final float SPLINTER = 0.2f;
+    /** How far aside of the gash the splinters fly, in radians. */
+    private static final float SPREAD = 0.7f;
+    /** Seen from its end, a gash is not shorter than this share of itself. */
+    private static final float SHORTEST = 0.35f;
+    private static final float PIERCED = 0.55f;
 
     private final Vec3 at;
     private final boolean strong;
-    private final float tilt;
+    /** In the world, or nothing if the blade pierced. */
+    @Nullable
+    private final Vector3f cut;
     private final int seed;
     private int age;
 
-    private SlashMark(Entity target, boolean strong) {
+    private SlashMark(Entity target, @Nullable Vector3f cut, boolean strong) {
         at = target.position().add(0, target.getBbHeight() * 0.62, 0);
         this.strong = strong;
-        RandomSource random = RandomSource.create();
-        tilt = (random.nextBoolean() ? 1 : -1) * (0.5f + 0.5f * random.nextFloat());
-        seed = random.nextInt();
+        this.cut = cut;
+        seed = RandomSource.create().nextInt();
     }
 
-    public static void show(@Nullable Entity target, boolean strong) {
-        if (target != null) {
-            WorldEffects.add(new SlashMark(target, strong));
+    /** @param movement {@code <style>/<movement>} of who strikes */
+    public static void show(@Nullable Entity target, @Nullable Entity striker, String movement, boolean strong) {
+        CombatAnimation animation = CombatAnimations.get(movement);
+        if (target == null || striker == null || animation == null) {
+            return;
         }
+        Vector2f way = animation.cutWay();
+        float yaw = striker.getYHeadRot() * Mth.DEG_TO_RAD;
+        WorldEffects.add(new SlashMark(target, way == null ? null : new Vector3f(-Mth.cos(yaw) * way.x, way.y, -Mth.sin(yaw) * way.x), strong));
     }
 
     @Override
@@ -70,18 +87,31 @@ public final class SlashMark implements WorldEffect {
         float open = 1 - (1 - Math.min(1, time * 3)) * (1 - Math.min(1, time * 3));
         float strength = 1 - time * time;
         LightBrush light = new LightBrush(new Matrix4f());
-        for (int side = 1; side >= (strong ? -1 : 1); side -= 2) {
-            Vector3f way = around(right, up, tilt * side).mul(HALF * size * open);
-            light.line(LightBrush.Light.CUT, new Vector3f(middle).sub(way), new Vector3f(middle).add(way), WIDE * size * (1 - 0.8f * time), WHITE, strength, 5);
-        }
         RandomSource random = RandomSource.create(seed);
-        for (int i = 0; i < SPLINTERS; i++) {
-            Vector3f way = around(right, up, Mth.TWO_PI * (i + random.nextFloat()) / SPLINTERS);
-            float far = size * FLY * (0.35f + 0.65f * random.nextFloat()) * open;
-            Vector3f tip = new Vector3f(middle).fma(far, way);
-            light.line(LightBrush.Light.CUT, new Vector3f(tip).fma(-SPLINTER * size * (1 - time), way), tip, WIDE * 0.45f, RED, strength, i);
+        if (cut == null) {
+            light.facing(LightBrush.Light.STAR, middle, PIERCED * size * (0.6f + 0.4f * open), 0, WHITE, strength, 5);
+            for (int i = 0; i < SPLINTERS; i++) {
+                splinter(light, middle, around(right, up, Mth.TWO_PI * (i + random.nextFloat()) / SPLINTERS), size, open, time, random, i);
+            }
+        } else {
+            // as the viewer sees it, from wherever they are
+            Vector3f way = new Vector3f(right).mul(cut.dot(right)).fma(cut.dot(up), up);
+            float seen = way.length();
+            way = seen < 1e-3f ? new Vector3f(right) : way.div(seen);
+            float half = HALF * size * Math.max(SHORTEST, seen);
+            Vector3f from = new Vector3f(middle).fma(-half, way);
+            light.line(LightBrush.Light.CUT, from, new Vector3f(from).fma(2 * half * open, way), WIDE * size * (1 - 0.8f * time), WHITE, strength, 5);
+            float angle = (float) Math.atan2(way.dot(up), way.dot(right));
+            for (int i = 0; i < SPLINTERS; i++) {
+                splinter(light, middle, around(right, up, angle + SPREAD * (random.nextFloat() * 2 - 1)), size, open, time, random, i);
+            }
         }
         light.paint();
+    }
+
+    private static void splinter(LightBrush light, Vector3f middle, Vector3f way, float size, float open, float time, RandomSource random, int seed) {
+        Vector3f tip = new Vector3f(middle).fma(size * FLY * (0.35f + 0.65f * random.nextFloat()) * open, way);
+        light.line(LightBrush.Light.CUT, new Vector3f(tip).fma(-SPLINTER * size * (1 - time), way), tip, WIDE * 0.45f, RED, 1 - time * time, seed);
     }
 
     private static Vector3f around(Vector3f right, Vector3f up, float angle) {

@@ -165,6 +165,27 @@ ANIMS = {
         move(0.40, "smooth", lean=22, move=(0, -0.6, -3.6)),
         move(0.40, "smooth", lean=26, move=(0, -0.6, -4.0)),
     ]),
+    # someone is broken: the blade goes straight through them, stays there, and comes out with a turn of the whole body
+    "sword/execution": (SWORD_STANCE, False, [
+        move(0.18, "smooth", turn=-62, lean=10, side=4, move=(0.8, -2.6, -3.4), hand_r=(5.6, 1.6, -4.4), blade=(-0.10, 0.99, 0.04), both=1.0, foot_l=(-2.8, 3.6, 0.8, 0), foot_r=(3.6, -4.8, 0, -55)),
+        move(0.07, "in", turn=-6, lean=20, side=0, move=(0, 2.6, -3.4), hand_r=(2.0, 7.8, -3.6), blade=(-0.04, 1.0, 0.06), foot_l=(-3.0, 7.2, 0, 0)),
+        move(0.05, "line", turn=18, lean=24, move=(-0.2, 4.6, -4.2), hand_r=(1.0, 8.8, -3.0), blade=(0.0, 1.0, 0.08), foot_l=(-3.2, 8.8, 0, 5), foot_r=(3.6, -5.2, 0, -40)),
+        move(0.42, "smooth", turn=22, lean=27, move=(-0.2, 5.2, -4.8), hand_r=(0.8, 8.8, -2.6), blade=(0.0, 0.99, 0.14)),
+        move(0.14, "smooth", turn=-28, lean=8, side=4, move=(0.6, 0.4, -2.6), hand_r=(6.0, 4.4, -3.6), blade=(0.10, 0.98, 0.10), foot_l=(-3.0, 5.4, 0, 0)),
+        move(0.12, "out", turn=-56, lean=14, side=12, move=(1.0, -0.4, -3.4), hand_r=(12.0, 2.6, -3.4), blade=(0.86, 0.10, -0.50), hand_l=(-6.4, 4.0, -6.0)),
+        move(0.32, "smooth", turn=-54, lean=12, move=(1.0, -0.4, -3.2)),
+        rest(0.40),
+    ]),
+    # the other side of it: pierced and bent over the blade, thrown back when it leaves, then down on a knee
+    "sword/executed": ("sword/broken", False, [
+        move(0.23, "smooth", turn=-10, lean=14, nod=-4, move=(0, -0.8, -2.8), hand_r=(6.4, 4.0, -7.4), blade=(0.3, 0.6, -0.74), hand_l=(-5.6, 4.6, -7.0)),
+        move(0.07, "in", turn=0, lean=34, nod=-26, move=(0, -3.0, -2.6), hand_r=(6.4, 6.8, -4.4), blade=(0.35, 0.80, -0.48), hand_l=(-5.4, 7.0, -4.0), foot_r=(3.6, -6.4, 0, -35)),
+        move(0.42, "smooth", lean=26, nod=-10, move=(0, -2.6, -3.8), hand_r=(6.2, 5.4, -6.4), hand_l=(-4.2, 6.6, -5.0)),
+        move(0.14, "out", turn=16, lean=-14, nod=14, move=(-0.4, -4.2, -2.2), hand_r=(9.0, 0.6, -5.6), blade=(0.6, 0.1, -0.79), hand_l=(-9.2, 0.4, -5.0), foot_l=(-2.8, 1.4, 0, 10)),
+        move(0.30, "smooth", turn=4, lean=30, nod=-22, move=(0, -3.0, -6.4), hand_r=(6.4, 4.0, -7.6), blade=(0.25, 0.75, -0.61), hand_l=(-4.6, 5.0, -7.4), foot_r=(3.4, -8.4, 0, -20)),
+        move(0.14, "smooth", lean=28, move=(0, -3.0, -6.2)),
+        rest(0.40),
+    ]),
     # a long low step, the blade kept between the enemy and the body: the leg on the side of the move opens, the other one pushes
     "sword/dodge_front": (SWORD_STANCE, False, [
         move(0.10, "out", turn=-30, lean=24, move=(0, 2.0, -3.6), hand_r=(4.6, 5.4, -5.6), blade=(-0.4, 0.55, 0.73), foot_l=(-2.4, 6.4, 0, 0), foot_r=(3.0, -5.2, 0.6, -30)),

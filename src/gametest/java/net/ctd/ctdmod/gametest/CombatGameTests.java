@@ -31,6 +31,8 @@ public class CombatGameTests {
     static void check(GameTestHelper h, boolean ok, String what) { if (!ok) h.fail(what); }
 
     static ServerPlayer player(GameTestHelper h, double x, double z, float yaw, GameType mode) {
+        // as on any server, unlike the one of the tests
+        h.getLevel().getServer().setPvpAllowed(true);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.setGameMode(mode);
         Vec3 v = h.absoluteVec(new Vec3(x, 2, z));
@@ -42,6 +44,17 @@ public class CombatGameTests {
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         Fighter.of(p).tick(true);
         return p;
+    }
+
+    /** Nothing hurts a player who has just come into the world: time passes for those who are ticked, not for these. */
+    static void unprotected(ServerPlayer p) {
+        try {
+            var time = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+            time.setAccessible(true);
+            time.setInt(p, 0);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     static ServerPlayer player(GameTestHelper h) { return player(h, 4.5, 4.5, 0, GameType.SURVIVAL); }
@@ -366,6 +379,73 @@ public class CombatGameTests {
         });
     }
 
+    /** Even a blow that would kill ten times leaves a player alive, and only one can give it. */
+    @GameTest(template = "empty")
+    public static void executionBetweenPlayersSparesLife(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.3, 180, GameType.SURVIVAL), other = player(h, 5.5, 6.3, 90, GameType.SURVIVAL);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(500);
+        Fighter f = Fighter.of(p), g = Fighter.of(q);
+        click(f);
+        check(h, f.action() instanceof StrikeAction, "someone who stands is only struck");
+        ticks(f, 1);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        ticks(f, 1);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        ticks(f, 1);
+        unprotected(q);
+        g.breakFor(30);
+        check(h, click(f) && f.action() instanceof ExecutionAction && g.action() instanceof ExecutedAction, "executes");
+        check(h, Defence.receive(f, Incoming.of(other, blow(Fighter.of(other), Signal.GOLD))) == Defence.Outcome.DODGED, "nothing touches who executes");
+        check(h, Executions.victim(Fighter.of(other)) == null, "one at a time");
+        ticks(f, 8);
+        check(h, q.isAlive() && q.getHealth() == 1, "half a heart is left: " + q.getHealth());
+        ticks(f, 40);
+        ticks(g, 40);
+        check(h, f.action() == null && !g.isBroken() && g.posture().value() == Posture.MAX, "both are free again");
+        check(h, !g.losePosture(200), "spared for a moment");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void friendIsNotExecuted(GameTestHelper h) {
+        ServerPlayer p = player(h), q = player(h, 4.5, 6.3, 180, GameType.SURVIVAL);
+        var board = h.getLevel().getScoreboard();
+        var team = board.addPlayerTeam("ctd_execution_test");
+        team.setAllowFriendlyFire(false);
+        board.addPlayerToTeam(p.getScoreboardName(), team);
+        board.addPlayerToTeam(q.getScoreboardName(), team);
+        Fighter.of(q).breakFor(30);
+        boolean spared = Executions.victim(Fighter.of(p)) == null;
+        board.removePlayerTeam(team);
+        check(h, spared, "a friend is left alone");
+        check(h, Executions.victim(Fighter.of(p)) == Fighter.of(q), "an enemy is not");
+        p.setYRot(180);
+        check(h, Executions.victim(Fighter.of(p)) == null, "nor someone behind");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void executionIsWorthSeveralBlows(GameTestHelper h) {
+        BlockPos at = new BlockPos(4, 2, 6);
+        h.setBlock(at, CTDBlocks.TRAINING_DUMMY.block());
+        ServerPlayer p = player(h);
+        TrainingDummyBlockEntity base = (TrainingDummyBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
+        h.runAfterDelay(5, () -> {
+            Fighter f = Fighter.of(p);
+            click(f);
+            ticks(f, 24);
+            float blow = base.dummy().lastDamage();
+            check(h, blow > 0 && f.action() == null, "a blow: " + blow);
+            Fighter.of(base.dummy()).breakFor(60);
+            click(f);
+            ticks(f, 10);
+            float worth = f.rules().execution().damage();
+            check(h, Math.abs(base.dummy().lastDamage() - blow * worth) < 0.01, "worth " + worth + " blows: " + base.dummy().lastDamage() + " after " + blow);
+            h.destroyBlock(at);
+            h.succeed();
+        });
+    }
+
     /** The rules and the movements are two files: they must tell the same times. */
     @GameTest(template = "empty")
     public static void blowsFollowTheirMovements(GameTestHelper h) {
@@ -379,6 +459,13 @@ public class CombatGameTests {
             check(h, Math.abs(json.get("cut_from").getAsFloat() * 20 - blow.from()) <= 1, blow.movement() + " starts to cut");
             check(h, Math.abs(json.get("cut_to").getAsFloat() * 20 - blow.to()) <= 1, blow.movement() + " stops cutting");
             check(h, Math.abs(json.get("rest").getAsFloat() * 20 - blow.next()) <= 1, blow.movement() + " leaves room for the next");
+        }
+        for (String side : List.of(sword.execution().movement(), sword.execution().victim())) {
+            var in = CombatGameTests.class.getResourceAsStream("/assets/ctdmod/combat_anim/sword/" + side + ".json");
+            check(h, in != null, "movement " + side);
+            JsonObject json = JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
+            float ticks = (json.getAsJsonArray("hips").size() - 1) / json.get("rate").getAsFloat() * 20;
+            check(h, Math.abs(ticks - sword.execution().length()) <= 1, side + " lasts as long as the scene: " + ticks);
         }
         h.succeed();
     }

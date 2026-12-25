@@ -28,6 +28,11 @@ public abstract class CombatAction {
         return true;
     }
 
+    /** Whether no blow touches them now. */
+    public boolean isUntouched() {
+        return false;
+    }
+
     /** How fast one walks meanwhile, 1 as usual. */
     public abstract float pace();
 

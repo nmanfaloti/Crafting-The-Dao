@@ -7,7 +7,7 @@
     "LivingEntityAccessor", "MapItemMixin", "MobEffectInstanceAccessor", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
     "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],
-  "client": ["CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
+  "client": ["CameraMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
     "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

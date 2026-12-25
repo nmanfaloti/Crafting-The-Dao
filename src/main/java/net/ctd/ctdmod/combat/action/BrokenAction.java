@@ -5,10 +5,10 @@ import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 
 /** No posture left: open to anything, until it comes back whole. */
-public final class BrokenAction extends CombatAction {
+public class BrokenAction extends CombatAction {
     private static final float PACE = 0.15f;
 
-    private final int length;
+    private int length;
 
     public BrokenAction(int length) {
         this.length = length;
@@ -16,6 +16,11 @@ public final class BrokenAction extends CombatAction {
 
     public int left() {
         return Math.max(1, length - age);
+    }
+
+    /** Stays so for this many more ticks, and no less than it already had to. */
+    public final void last(int ticks) {
+        length = Math.max(length, age + ticks);
     }
 
     @Override

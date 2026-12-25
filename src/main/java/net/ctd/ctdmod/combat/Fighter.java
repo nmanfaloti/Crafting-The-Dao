@@ -8,6 +8,8 @@ import org.jetbrains.annotations.Nullable;
 import net.ctd.ctdmod.combat.action.BrokenAction;
 import net.ctd.ctdmod.combat.action.CombatAction;
 import net.ctd.ctdmod.combat.action.DodgeAction;
+import net.ctd.ctdmod.combat.action.ExecutedAction;
+import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.combat.action.GuardAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
@@ -52,6 +54,9 @@ public final class Fighter {
     private static final double AHEAD = 4;
     /** What the ground takes from a slide each tick: with it, a speed tells a distance. */
     private static final double GRIP = 0.45;
+    /** How fast one gets to their place for an execution: share of the turn, and blocks, at each tick. */
+    private static final float TURNS = 0.5f;
+    private static final double FASTEST = 0.4;
 
     /** Something to show. @param forced whether the player themself does not know it yet */
     public record Shown(CombatCue cue, boolean forced) {
@@ -114,6 +119,11 @@ public final class Fighter {
 
     public boolean isBroken() {
         return action instanceof BrokenAction;
+    }
+
+    /** Whether they can be executed. A client only knows the posture of the others. */
+    public boolean isOpen() {
+        return body.level().isClientSide ? posture.value() <= 0 : isBroken() && !(action instanceof ExecutedAction);
     }
 
     public boolean holdsGuard() {
@@ -194,6 +204,12 @@ public final class Fighter {
         }
         switch (input) {
             case STRIKE -> {
+                Fighter victim = Executions.victim(this);
+                if (victim != null) {
+                    combo = 0;
+                    begin(new ExecutionAction(rules.execution(), victim.body()));
+                    return true;
+                }
                 combo = action instanceof StrikeAction ? combo % rules.strikes().size() + 1 : 1;
                 begin(StrikeAction.light(rules.strikes().get(combo - 1)));
             }
@@ -293,7 +309,7 @@ public final class Fighter {
     }
 
     public boolean isUntouched() {
-        return action instanceof DodgeAction dodge && dodge.isUntouched();
+        return action != null && action.isUntouched();
     }
 
     /** They received a blow on their guard. */
@@ -319,6 +335,15 @@ public final class Fighter {
         wanted = null;
         posture.set(0);
         begin(new BrokenAction(ticks));
+    }
+
+    /** What the server tells to a player who may already know it. */
+    public void stayBroken(int ticks) {
+        if (action instanceof BrokenAction broken) {
+            broken.last(ticks);
+        } else {
+            breakFor(ticks);
+        }
     }
 
     /** The blow they are giving at this very moment. */
@@ -371,6 +396,19 @@ public final class Fighter {
                 body.setDeltaMovement(body.getDeltaMovement().add(heading(0).scale(step)));
             }
         }
+    }
+
+    /** Turns to someone, and goes to this distance of them, in blocks. */
+    public void face(LivingEntity other, float distance) {
+        Vec3 way = other.position().subtract(body.position()).multiply(1, 0, 1);
+        double far = way.length();
+        if (!movesHere() || far < 1e-3) {
+            return;
+        }
+        float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90;
+        body.setYRot(Mth.rotLerp(TURNS, body.getYRot(), yaw));
+        double step = Mth.clamp((far - distance) * GRIP, -FASTEST, FASTEST);
+        body.setDeltaMovement(way.scale(step / far).add(0, body.getDeltaMovement().y, 0));
     }
 
     private double roomAhead() {

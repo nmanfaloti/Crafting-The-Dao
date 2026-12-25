@@ -36,6 +36,7 @@ public final class DodgeAction extends CombatAction {
         fighter.leap(angle, SPEED);
     }
 
+    @Override
     public boolean isUntouched() {
         return age <= UNTOUCHED;
     }

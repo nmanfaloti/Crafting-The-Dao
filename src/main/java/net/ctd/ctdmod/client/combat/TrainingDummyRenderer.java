@@ -1,14 +1,14 @@
 package net.ctd.ctdmod.client.combat;
 
+import java.util.Locale;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.anim.BentLimbs;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
-import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.foe.TrainingDummy;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,10 +19,9 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
-/** A body of straw that moves as the players do. Its name tells its posture and what it has just received. */
+/** A body of straw that moves as the players do. What it has just received is written over it. */
 public final class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, PlayerModel<TrainingDummy>> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/entity/combat/training_dummy.png");
     private static final float SHADOW = 0.4f;
@@ -48,17 +47,12 @@ public final class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDu
 
     @Override
     protected boolean shouldShowName(TrainingDummy dummy) {
-        return entityRenderDispatcher.distanceToSqr(dummy) < READ * READ;
+        return dummy.lastDamage() > 0 && entityRenderDispatcher.distanceToSqr(dummy) < READ * READ;
     }
 
     @Override
     protected void renderNameTag(TrainingDummy dummy, Component name, PoseStack stack, MultiBufferSource buffers, int light, float partialTick) {
-        float posture = Fighter.of(dummy).posture().value();
-        MutableComponent text = posture <= 0 ? Component.translatable("combat.ctdmod.dummy.broken").withStyle(ChatFormatting.RED)
-                : Component.translatable("combat.ctdmod.dummy.posture", Math.round(posture));
-        if (dummy.lastDamage() > 0) {
-            text.append(" · ").append(Component.translatable("combat.ctdmod.dummy.damage", String.format(java.util.Locale.ROOT, "%.1f", dummy.lastDamage())));
-        }
+        Component text = Component.translatable("combat.ctdmod.dummy.damage", String.format(Locale.ROOT, "%.1f", dummy.lastDamage()));
         super.renderNameTag(dummy, text, stack, buffers, light, partialTick);
     }
 

@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.forge.weapon;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
 import net.ctd.ctdmod.client.fx.FxBrush;
@@ -16,8 +17,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** What a blade flashes before a blow: a red cross for one to deflect, a golden ring for one to dodge. The shapes differ for who cannot tell the colours. */
 public final class SignalGlint implements WorldEffect {
-    private static final int RED = 0xFF2A1C;
-    private static final int GOLD = 0xFFC23A;
     private static final int LENGTH = 11;
     /** Along the blade, from the hand, in blocks. */
     private static final float ALONG = 0.6f;
@@ -27,11 +26,13 @@ public final class SignalGlint implements WorldEffect {
 
     private final LivingEntity body;
     private final Signal signal;
+    private final int color;
     private int age;
 
     public SignalGlint(LivingEntity body, Signal signal) {
         this.body = body;
         this.signal = signal;
+        this.color = ClientConfig.rgb(signal == Signal.RED ? ClientConfig.DEFLECT_COLOR : ClientConfig.DODGE_COLOR);
     }
 
     @Override
@@ -62,7 +63,7 @@ public final class SignalGlint implements WorldEffect {
         if (signal == Signal.RED) {
             for (int side = -1; side <= 1; side += 2) {
                 Vector3f arm = new Vector3f(right).mul(side).add(up);
-                light.line(LightBrush.Light.CUT, new Vector3f(at).sub(arm), new Vector3f(at).add(arm), THIN * 1.6f, RED, strength, 5);
+                light.line(LightBrush.Light.CUT, new Vector3f(at).sub(arm), new Vector3f(at).add(arm), THIN * 1.6f, color, strength, 5);
             }
         } else {
             Vector3f[] ring = new Vector3f[SIDES + 1];
@@ -70,9 +71,9 @@ public final class SignalGlint implements WorldEffect {
                 float angle = Mth.TWO_PI * i / SIDES;
                 ring[i] = new Vector3f(at).fma(Mth.cos(angle), right).fma(Mth.sin(angle), up);
             }
-            light.ribbon(LightBrush.Light.SLASH, ring, k -> THIN * 1.3f, GOLD, k -> strength, false, 5);
+            light.ribbon(LightBrush.Light.SLASH, ring, k -> THIN * 1.3f, color, k -> strength, false, 5);
         }
-        light.facing(LightBrush.Light.STAR, at, size * 0.7f, 0, signal == Signal.RED ? RED : GOLD, strength, 3);
+        light.facing(LightBrush.Light.STAR, at, size * 0.7f, 0, color, strength, 3);
         light.paint();
     }
 

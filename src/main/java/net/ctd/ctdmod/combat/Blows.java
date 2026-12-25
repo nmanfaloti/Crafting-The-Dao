@@ -6,14 +6,19 @@ import java.util.Set;
 import net.ctd.ctdmod.alchemy.flame.FlameTargets;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.style.ExecutionProfile;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.mixin.LivingEntityAccessor;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.SlashMarkPayload;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -31,6 +36,7 @@ public final class Blows {
     private static final float GREAT = 20;
     /** How far the mark of a blade is seen from, in blocks. */
     private static final double SEEN = 48;
+    private static final int SPARKS = 30;
 
     private Blows() {
     }
@@ -54,7 +60,7 @@ public final class Blows {
             AABB box = target.getBoundingBox();
             if (box.distanceToSqr(eyes) <= Mth.square(profile.reach()) && passes(body, target, from, to, profile.wide()) && body.hasLineOfSight(target)) {
                 struck.add(target);
-                land(fighter, blow, target);
+                land(fighter, blow, blow.profile().movement(), target);
             }
         }
     }
@@ -68,9 +74,10 @@ public final class Blows {
         return hit != null && hit.getEntity() instanceof LivingEntity target ? target : null;
     }
 
-    private static boolean mayHit(LivingEntity body, LivingEntity target) {
+    /** Whether someone is an enemy, for a weapon that touches all that it sweeps. */
+    static boolean mayHit(LivingEntity body, LivingEntity target) {
         return body instanceof CombatFoe foe ? foe.threatens(target)
-                : body instanceof ServerPlayer player && (FlameTargets.isFoe(player, target) || target instanceof CombatFoe && !player.isAlliedTo(target));
+                : body instanceof Player player && (FlameTargets.isFoe(player, target) || target instanceof CombatFoe && !player.isAlliedTo(target));
     }
 
     private static boolean passes(LivingEntity body, LivingEntity target, float from, float to, float wide) {
@@ -85,14 +92,33 @@ public final class Blows {
         return bearing + half >= Math.min(from, to) && bearing - half <= Math.max(from, to);
     }
 
-    private static void land(Fighter fighter, StrikeAction blow, LivingEntity target) {
+    /** @param movement what the striker is seen doing */
+    private static void land(Fighter fighter, StrikeAction blow, String movement, LivingEntity target) {
         if (fighter.body() instanceof CombatFoe foe) {
             foe.hit(target, blow);
             return;
         }
-        if (!(fighter.body() instanceof ServerPlayer player)) {
+        if (fighter.body() instanceof ServerPlayer player) {
+            attack(player, fighter, blow, movement, target);
+        }
+    }
+
+    /** The weapon goes through someone broken: nothing stops it. */
+    public static void execute(Fighter fighter, LivingEntity victim, ExecutionProfile profile) {
+        LivingEntity body = fighter.body();
+        if (!victim.isAlive() || victim.level() != body.level() || body.distanceTo(victim) > profile.reach() + 1 || fighter.rules() == null) {
             return;
         }
+        victim.invulnerableTime = 0;
+        land(fighter, new StrikeAction(fighter.rules().heavy(), Signal.GOLD, StrikeAction.Hold.NONE, 1, 0), profile.movement(), victim);
+        Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.65, 0);
+        ServerLevel level = (ServerLevel) body.level();
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_HIT, body.getSoundSource(), 1, 0.6f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, body.getSoundSource(), 1, 0.7f);
+        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, SPARKS, 0.15, 0.2, 0.15, 0.6);
+    }
+
+    private static void attack(ServerPlayer player, Fighter fighter, StrikeAction blow, String movement, LivingEntity target) {
         if (target.invulnerableTime > HURT_AGAIN && target.getLastHurtByMob() == player) {
             target.invulnerableTime = HURT_AGAIN;
         }
@@ -103,7 +129,7 @@ public final class Blows {
             target.hurtTime = 0;
             player.attack(target);
             if (target.hurtTime > 0 || !target.isAlive()) {
-                CTDNetworking.sendNear(player.serverLevel(), target.position(), SEEN, new SlashMarkPayload(target.getId(), blow.profile().posture() >= GREAT));
+                CTDNetworking.sendNear(player.serverLevel(), target.position(), SEEN, new SlashMarkPayload(target.getId(), player.getId(), fighter.style() + "/" + movement, blow.profile().posture() >= GREAT));
             }
         } finally {
             fighter.setLanding(null);

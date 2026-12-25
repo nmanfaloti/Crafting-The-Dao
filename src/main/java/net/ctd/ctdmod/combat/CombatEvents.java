@@ -2,6 +2,7 @@ package net.ctd.ctdmod.combat;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.Defence.Outcome;
+import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
@@ -10,6 +11,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.SweepAttackEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -52,11 +54,23 @@ public final class CombatEvents {
         if (blow.from() == null) {
             return;
         }
+        ExecutionAction execution = Executions.under(Fighter.of(blow.attacker()), event.getEntity());
+        if (execution != null) {
+            event.setAmount(event.getAmount() * execution.damage());
+        }
         Outcome outcome = Defence.receive(target, blow);
         if (outcome == Outcome.DODGED || outcome == Outcome.DEFLECTED || outcome == Outcome.GUARDED && blow.shot()) {
             event.setCanceled(true);
         } else if (outcome == Outcome.GUARDED) {
             event.setAmount(event.getAmount() * target.rules().guard().damage());
+        }
+    }
+
+    /** An execution between players leaves the victim alive, whatever they wear. */
+    @SubscribeEvent
+    static void onWound(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer victim && Executions.under(Fighter.of(event.getSource().getEntity()), victim) != null) {
+            event.setNewDamage(Executions.spare(victim, event.getNewDamage()));
         }
     }
 

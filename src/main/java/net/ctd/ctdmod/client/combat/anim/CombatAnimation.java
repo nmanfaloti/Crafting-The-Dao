@@ -1,5 +1,9 @@
 package net.ctd.ctdmod.client.combat.anim;
 
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2f;
+import org.joml.Vector3f;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -15,6 +19,10 @@ import net.minecraft.util.Mth;
  * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
  */
 public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, float[] seen, float[][] hips, float[][][] bones) {
+    private static final int STEPS = 24;
+    /** From the hand to the part of the blade that cuts, in blocks. */
+    private static final float TIP = 1;
+
     static CombatAnimation read(JsonObject json) {
         JsonObject bones = GsonHelper.getAsJsonObject(json, "bones");
         float[][][] turns = new float[Bone.ALL.length][][];
@@ -47,6 +55,25 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
 
     public boolean isCutting(float time) {
         return time >= cutFrom && time <= cutTo && cutTo > 0;
+    }
+
+    /** Which way the weapon passes before who strikes, for their own eyes: x to the right, y up. Nothing if it does not cut: it pierces. */
+    @Nullable
+    public Vector2f cutWay() {
+        if (cutTo <= 0) {
+            return null;
+        }
+        BodyPose pose = new BodyPose();
+        Vector3f[] tips = new Vector3f[STEPS + 1];
+        int front = 1;
+        for (int i = 0; i <= STEPS; i++) {
+            sample(Mth.lerp((float) i / STEPS, cutFrom, cutTo), pose);
+            tips[i] = pose.weapon(false).transformPosition(new Vector3f(0, TIP, 0));
+            // the enemy is ahead, at -z: they are cut when the tip is the furthest there
+            front = i > 0 && i < STEPS && tips[i].z < tips[front].z ? i : front;
+        }
+        Vector3f way = new Vector3f(tips[front + 1]).sub(tips[front - 1]);
+        return new Vector2f(-way.x, -way.y).normalize();
     }
 
     public void sample(float time, BodyPose out) {
