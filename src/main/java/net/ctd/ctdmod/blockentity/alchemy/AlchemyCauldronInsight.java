@@ -54,6 +54,10 @@ public final class AlchemyCauldronInsight {
         addOutput(inventory, tooltip);
         if (cauldron.isRefining()) {
             addRefining(cauldron, recipe, tooltip);
+        } else if (cauldron.cracks().isRepairing()) {
+            tooltip.status(Component.translatable(KEY + "repairing"));
+        } else if (cauldron.repairing().isReady()) {
+            addRepair(context, tooltip);
         } else if (inventory.lastInputSlot() < 0) {
             addEmpty(cauldron, tooltip);
         } else if (recipe == null) {
@@ -72,6 +76,10 @@ public final class AlchemyCauldronInsight {
         tooltip.status(Component.translatable(KEY + "max_rank", tier.maxRank()));
         if (tier.wears()) {
             tooltip.status(Component.translatable(KEY + "durability", cauldron.durabilityLeft(), tier.durability()));
+            if (cauldron.isWorn()) {
+                tier.repair().map(repair -> repair.material().getItems()).filter(items -> items.length > 0)
+                        .ifPresent(items -> tooltip.detail(Component.translatable(KEY + "repair_with", items[0].getHoverName())));
+            }
         }
         if (tier.greenZoneBonus() > 0) {
             tooltip.detail(Component.translatable(KEY + "green_zone_bonus", Math.round(tier.greenZoneBonus() * 100)));
@@ -111,6 +119,16 @@ public final class AlchemyCauldronInsight {
             tooltip.nextStep(Component.translatable(KEY + "fuse"));
         } else {
             tooltip.status(Component.translatable(KEY + "refining", percent));
+        }
+    }
+
+    /** Worn, with the right metal in the pot. */
+    private static void addRepair(InsightContext context, InsightTooltip tooltip) {
+        if (CauldronRepair.hasFlame(context.level(), context.pos())) {
+            tooltip.status(Component.translatable(KEY + "repair_ready"));
+            tooltip.nextStep(Component.translatable(KEY + "repair"));
+        } else {
+            tooltip.problem(Component.translatable("alchemy.ctdmod.repair.no_flame"));
         }
     }
 

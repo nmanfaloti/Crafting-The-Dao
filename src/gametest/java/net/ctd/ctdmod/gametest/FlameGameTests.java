@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.gametest;
 
 import java.util.List;
+
 import net.ctd.ctdmod.alchemy.*;
 import net.ctd.ctdmod.alchemy.flame.*;
 import net.ctd.ctdmod.core.definition.*;
@@ -14,6 +15,7 @@ import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.gametest.*;
@@ -37,6 +39,21 @@ public class FlameGameTests {
         ServerPlayer p = HearthGameTests.player(h, level);
         if (flame != null) PlayerFlame.set(p, PlayerFlame.all(p).with(flame));
         return p;
+    }
+
+    @GameTest(template = "empty")
+    public static void innerWorldIsOnlyAPose(GameTestHelper h) {
+        ServerPlayer p = player(h, 9, YELLOW);
+        p.setOnGround(true);
+        InnerWorldPresence.enter(p);
+        check(h, InnerWorldPresence.isSitting(p), "sits on the ground");
+        check(h, !net.ctd.ctdmod.meditation.MeditationServerHandler.estEnMeditation(p), "does not meditate");
+        p.setOnGround(false);
+        InnerWorldPresence.enter(p);
+        check(h, !InnerWorldPresence.isSitting(p), "does not sit in the air");
+        InnerWorldPresence.leave(p);
+        check(h, !p.hasData(CTDAttachments.INNER_WORLD), "forgotten");
+        h.succeed();
     }
 
     @GameTest(template = "empty")
@@ -136,6 +153,35 @@ public class FlameGameTests {
     static void cast(GameTestHelper h, ServerPlayer p, int ticks) {
         FlameCaster.onKey(p, true);
         h.runAfterDelay(ticks, () -> FlameCaster.onKey(p, false));
+    }
+
+    /** All in one tick: the teams and the PvP of the server are shared with the other tests. */
+    @GameTest(template = "empty")
+    public static void playersAreFoesUnlessTheirTeamForbidsIt(GameTestHelper h) {
+        ServerPlayer p = player(h, 9, YELLOW);
+        ServerPlayer other = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "ctd-other"));
+        var server = h.getLevel().getServer();
+        var teams = h.getLevel().getScoreboard();
+        boolean pvp = server.isPvpAllowed();
+        var team = teams.addPlayerTeam("ctd-test-team");
+        try {
+            server.setPvpAllowed(true);
+            check(h, FlameTargets.isFoe(p, other), "no team");
+            teams.addPlayerToTeam(p.getScoreboardName(), team);
+            check(h, FlameTargets.isFoe(p, other), "not in my team");
+            teams.addPlayerToTeam(other.getScoreboardName(), team);
+            check(h, FlameTargets.isFoe(p, other), "friendly fire allowed");
+            team.setAllowFriendlyFire(false);
+            check(h, !FlameTargets.isFoe(p, other), "friendly fire forbidden");
+            teams.removePlayerFromTeam(other.getScoreboardName(), team);
+            server.setPvpAllowed(false);
+            check(h, !FlameTargets.isFoe(p, other), "no PvP");
+        } finally {
+            teams.removePlayerTeam(team);
+            server.setPvpAllowed(pvp);
+        }
+        h.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 160, batch = "flameWave")
@@ -311,20 +357,34 @@ public class FlameGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 400, batch = "flameSerpent")
+    /**
+     * Runs a test once the chunks around the player live. The game only makes those under the structure live, as it
+     * believes a mock player to be at the spawn of the world: whatever moves away freezes there, on some of the random
+     * places where tests are run.
+     */
+    static void inLivingChunks(GameTestHelper h, ServerPlayer p, Runnable test) {
+        List<ChunkPos> around = ChunkPos.rangeClosed(p.chunkPosition(), 1).toList();
+        around.forEach(chunk -> h.getLevel().setChunkForced(chunk.x, chunk.z, true));
+        h.startSequence()
+                .thenWaitUntil(() -> check(h, around.stream().allMatch(chunk -> h.getLevel().isPositionEntityTicking(chunk.getWorldPosition())), "chunks are loading"))
+                .thenExecute(test);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "flameSerpent")
     public static void serpentGoesThroughEveryone(GameTestHelper h) {
         ServerPlayer p = player(h, 17, FALLEN);
-        List<Husk> foes = List.of(husk(h, 6.5, 2, 4), husk(h, 2, 2, 5), husk(h, 5, 2, 7));
-        var cow = h.spawn(EntityType.COW, new Vec3(4, 2, 5));
-        cow.setNoAi(true);
-        cast(h, p, 32);
-        AABB zone = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40);
-        h.runAfterDelay(40, () -> check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).size() == 1, "one serpent"));
-        h.runAfterDelay(110, () -> {
-            check(h, foes.stream().allMatch(foe -> foe.getHealth() < 16), "all bitten " + foes.stream().map(Husk::getHealth).toList());
-            near(h, cow.getHealth(), 10, "cattle spared");
+        inLivingChunks(h, p, () -> {
+            List<Husk> foes = List.of(husk(h, 6.5, 2, 4), husk(h, 2, 2, 5), husk(h, 5, 2, 7));
+            var cow = h.spawn(EntityType.COW, new Vec3(4, 2, 5));
+            cow.setNoAi(true);
+            cast(h, p, 32);
+            AABB zone = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40);
+            h.runAfterDelay(40, () -> check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).size() == 1, "one serpent"));
+            h.runAfterDelay(110, () -> {
+                check(h, foes.stream().allMatch(foe -> foe.getHealth() < 16), "all bitten " + foes.stream().map(Husk::getHealth).toList());
+                near(h, cow.getHealth(), 10, "cattle spared");
+            });
+            h.runAfterDelay(200, () -> h.succeedWhen(() -> check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).isEmpty(), "gone")));
         });
-        // no exact moment: it does not age while the chunks around are still loading
-        h.runAfterDelay(200, () -> h.succeedWhen(() -> check(h, h.getLevel().getEntitiesOfClass(FlameSpirit.class, zone).isEmpty(), "gone")));
     }
 }

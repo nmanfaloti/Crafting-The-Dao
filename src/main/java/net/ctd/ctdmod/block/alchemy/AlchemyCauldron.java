@@ -125,7 +125,7 @@ public class AlchemyCauldron extends BaseEntityBlock {
 
     /**
      * Right-click with an empty hand: start refining when the inputs match a recipe (or join the
-     * refining in progress), otherwise take the output or the last input. Sneaking takes, except on
+     * refining in progress), or repairing when it is worn and holds the right metal; otherwise take the output or the last input. Sneaking takes, except on
      * an unfinished structure, where it builds the missing parts from the player's inventory, and on an
      * empty cauldron, where it opens or closes the lid.
      */
@@ -142,6 +142,8 @@ public class AlchemyCauldron extends BaseEntityBlock {
                 MultiblockBuilds.toggle(serverPlayer, pos);
             } else if (!player.isShiftKeyDown() && (blockEntity.isRefining() || blockEntity.getCurrentRecipe() != null)) {
                 blockEntity.tryRefine(serverPlayer);
+            } else if (!player.isShiftKeyDown() && (blockEntity.repairing().isRunning() || blockEntity.repairing().isReady())) {
+                blockEntity.repairing().tryStart(serverPlayer);
             } else if (!player.isShiftKeyDown() || !blockEntity.toggleLid()) {
                 blockEntity.takeOutputOrLastInput(player); // The inputs stay locked while refining
             }

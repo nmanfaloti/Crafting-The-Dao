@@ -28,7 +28,8 @@
         "damage": 14,
         "knockback": 0.6,
         "lift": 0.3,
-        "burning": 3
+        "burning": 3,
+        "stun": 10
       },
       "chain": {
         "damage": 6

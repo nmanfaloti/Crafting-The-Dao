@@ -1,7 +1,7 @@
 {
   "type": "ctdmod:alchemy",
   "ingredients": [
-    { "ingredient": { "item": "minecraft:emerald" }, "count": 1 }
+    { "ingredient": { "item": "minecraft:barrier" }, "count": 1 }
   ],
   "result": { "id": "minecraft:diamond", "count": 1 },
   "craft_time": 20,

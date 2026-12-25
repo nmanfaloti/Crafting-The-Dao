@@ -30,9 +30,10 @@ même d'une dimension à l'autre.
 
 ### Ouvrir la faille et voyager
 
-- Clic droit main vide sur le centre d'une formation active et liée : une faille s'ouvre en 1 s au-dessus du centre, et
+- Clic droit main vide sur le centre d'une formation active et liée : une faille s'ouvre en 1 s derrière le centre, et
   une autre à l'arrivée. Tout le monde peut l'ouvrir, pas seulement le propriétaire.
-- La faille est debout, large de 3 blocs et haute de 3. Elle fait face au joueur qui a créé le lien.
+- La faille est debout, large de 4 blocs et haute de 4. Elle fait face au joueur qui a créé le lien, et se tient derrière
+  le centre, avec un bloc de libre entre les deux.
 - On voyage en marchant dedans, d'un côté comme de l'autre. On ressort devant l'autre faille, avec la même direction.
 - Elle se ferme au bout de 15 s, ou dès que le nombre de voyageurs est atteint. Un retour compte comme un voyage.
 - On peut la rouvrir tout de suite. Une attente se règle avec `cooldown_ticks`, à 0 par défaut.
@@ -101,7 +102,7 @@ La formation où l'on ouvre la faille décide de tout. L'autre doit seulement ê
 - Un grand cercle propre à la Téléportation, violet, noir et argent : un tourbillon au centre, les 7 étoiles de la
   Grande Ourse et l'anneau des 28 demeures lunaires. Rune centrale 遁 (se déplacer sans être vu). Pas de dôme.
 - Sans lien, le tourbillon est fermé. Une fois liée, il s'ouvre et tourne.
-- À l'ouverture, une fente verticale se déchire au-dessus du centre et s'élargit. Ses bords sont noirs et violets, avec
+- À l'ouverture, une fente verticale se déchire derrière le centre et s'élargit. Ses bords sont noirs et violets, avec
   des éclats qui flottent. Un éclair violet marque chaque passage.
 - L'infobulle du centre donne la destination, sa distance, et ce qui empêche de partir.
 - Le cercle, la faille et la Pierre de Vide sont validés sur maquette avant d'être intégrés.
@@ -136,7 +137,7 @@ Recette : papier, perle de l'Ender et cristal spirituel.
 | `effect/TeleportationEffect` (nouveau) | Réglages par niveau et distances ; réagit au clic sur le centre |
 | `formation/teleportation/SpatialLink`, `VoidMark`, `SpatialLinker` (nouveaux) | Le lien gardé par chaque centre, la gravure de la pierre, et la création du lien |
 | `formation/teleportation/SpatialRifts`, `SpatialRift` (nouveaux) | Les failles ouvertes sur le serveur et leur délai ; une ouverture : durée, voyageurs, fermeture |
-| `formation/teleportation/RiftSide`, `RiftPlane` (nouveaux) | Un des deux côtés : chargement, qui le touche, qui le voit ; sa géométrie. Toucher le cœur compte comme toucher la faille |
+| `formation/teleportation/RiftSide`, `RiftPlane` (nouveaux) | Un des deux côtés : chargement, qui le touche, qui le voit ; sa géométrie |
 | `formation/teleportation/RiftPassage`, `RiftArrival` (nouveaux) | Qui passe, à quel coût ; où arriver sans danger |
 | `formation/teleportation/RiftView`, `RiftViewCapture` (nouveaux) | Copie des blocs autour de l'arrivée, faite sur plusieurs ticks |
 | `formation/teleportation/TeleportationInsight` (nouveau) | Lignes de l'infobulle |

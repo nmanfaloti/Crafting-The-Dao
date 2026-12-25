@@ -3,8 +3,10 @@ package net.ctd.ctdmod.client.vfx;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+
 import net.ctd.ctdmod.CTDClientMod;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.flame.InnerWorldPresence;
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.network.EtatMeditationPayload;
@@ -46,6 +48,8 @@ public final class MeditationClient {
     private static final class Etat {
         final Player joueur;
         boolean active = true;
+        /** Faux pour un joueur dans son monde intérieur : il a la pose, sans l'aura ni la lévitation. */
+        final boolean medite;
         /** 0 : debout, 1 : assis ; au tick précédent et au tick courant. */
         float avant;
         float assise;
@@ -58,8 +62,9 @@ public final class MeditationClient {
         final AuraMeditation aura;
         private final Dessin dessin;
 
-        Etat(Player joueur, int royaume) {
+        Etat(Player joueur, int royaume, boolean medite) {
             this.joueur = joueur;
+            this.medite = medite;
             silhouette = Corps.de((AbstractClientPlayer) joueur);
             silhouette.jambes = JambesPliees.peau();
             silhouette.bras = BrasPlies.peau(((AbstractClientPlayer) joueur).getSkin().model() == PlayerSkin.Model.SLIM);
@@ -85,8 +90,13 @@ public final class MeditationClient {
         }
         Etat e = ETATS.get(p.entityId());
         if (p.active()) {
-            if (e == null || e.joueur != joueur) {
-                e = new Etat(joueur, p.royaume());
+            if (e == null || e.joueur != joueur || !e.medite) {
+                Etat avant = e;
+                e = new Etat(joueur, p.royaume(), true);
+                if (avant != null && avant.joueur == joueur) {
+                    e.avant = avant.avant;
+                    e.assise = avant.assise;
+                }
                 ETATS.put(p.entityId(), e);
             }
             e.active = true;
@@ -96,7 +106,7 @@ public final class MeditationClient {
                 e.avant = 1;
                 e.assise = 1;
             }
-        } else if (e != null) {
+        } else if (e != null && e.medite) {
             e.active = false;
         }
         if (joueur == mc.player) {
@@ -137,6 +147,7 @@ public final class MeditationClient {
         if (mc.isPaused()) {
             return;
         }
+        suivreMondesInterieurs(mc);
         for (Iterator<Etat> it = ETATS.values().iterator(); it.hasNext();) {
             Etat e = it.next();
             if (e.joueur.isRemoved() || e.joueur.level() != mc.level || !e.joueur.isAlive() || !e.active && e.assise == 0) {
@@ -148,6 +159,22 @@ public final class MeditationClient {
         if (CTDClientState.isMeditating() && !ETATS.containsKey(mc.player.getId())) {
             CTDClientState.setMeditating(false);
             rendreCamera(mc);
+        }
+    }
+
+    /** Les autres joueurs partis dans leur monde intérieur s'assoient ; on ne se voit pas soi-même ainsi. */
+    private static void suivreMondesInterieurs(Minecraft mc) {
+        for (AbstractClientPlayer joueur : mc.level.players()) {
+            Etat e = ETATS.get(joueur.getId());
+            boolean assis = joueur != mc.player && InnerWorldPresence.isSitting(joueur);
+            if (e != null && e.joueur == joueur && !e.medite) {
+                e.active = assis;
+            } else if (assis && (e == null || e.joueur != joueur)) {
+                e = new Etat(joueur, 1, false);
+                // Déjà assis quand on arrive à portée : son mouvement n'est pas rejoué.
+                e.avant = e.assise = joueur.tickCount < TICKS_ENTREE ? 1 : 0;
+                ETATS.put(joueur.getId(), e);
+            }
         }
     }
 
@@ -205,7 +232,7 @@ public final class MeditationClient {
 
     /** Hauteur affichée du joueur : le bassin descend au sol, puis lévite dans les hauts royaumes. */
     private static float hauteur(Etat e, float assise) {
-        return assise * e.aura.levitation(secondes(e)) - PoseMeditation.descente(assise);
+        return (e.medite ? assise * e.aura.levitation(secondes(e)) : 0) - PoseMeditation.descente(assise);
     }
 
     /** Appelé à la fin de l'animation de chaque modèle de joueur. */
@@ -242,7 +269,7 @@ public final class MeditationClient {
         float partiel = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (Etat e : ETATS.values()) {
             float assise = assise(e.joueur);
-            if (assise > 0 && !e.joueur.isInvisible() && e.joueur.distanceToSqr(camera.getPosition()) < PORTEE_AURA * PORTEE_AURA) {
+            if (assise > 0 && e.medite && !e.joueur.isInvisible() && e.joueur.distanceToSqr(camera.getPosition()) < PORTEE_AURA * PORTEE_AURA) {
                 e.dessin.placer(e.joueur.getPosition(partiel), camera.getPosition(), camera.getLeftVector(), camera.getUpVector());
                 placerCorps(e, assise, partiel);
                 Dessin.ouvrir();

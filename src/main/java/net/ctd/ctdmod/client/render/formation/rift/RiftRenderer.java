@@ -51,12 +51,13 @@ public final class RiftRenderer {
     /** ...and appears little by little over this many blocks. */
     private static final double VIEW_FADE = 3;
 
-    // Space for the halo around the opening, in blocks
-    private static final float HALF_WIDTH = 2.1f;
-    private static final float BOTTOM = -0.45f;
-    private static final float TOP = 3.65f;
     /** Drawn a little over the floor. */
     private static final float LIFT = 0.1f;
+    // The opening and the space for the halo around it, in blocks
+    private static final float HALF_WIDTH = (float) RiftPlane.WIDTH * 0.7f;
+    private static final float HALO_HEIGHT = (float) RiftPlane.HEIGHT * 0.18f;
+    private static final float BOTTOM = LIFT - HALO_HEIGHT;
+    private static final float TOP = LIFT + (float) RiftPlane.HEIGHT + HALO_HEIGHT;
 
     // Where the mist starts and hides everything, from the other rift
     private static final float MIST_START = RiftView.RADIUS / 2f;

@@ -18,7 +18,14 @@
       "fold": 12,
       "hit": {
         "damage": 5,
-        "burning": 3
+        "burning": 3,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 3,
+            "duration": 40
+          }
+        ]
       },
       "burst": {
         "damage": 12,

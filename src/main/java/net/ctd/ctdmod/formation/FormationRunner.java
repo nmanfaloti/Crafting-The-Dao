@@ -670,14 +670,17 @@ public final class FormationRunner implements ActiveFormation {
                 support);
     }
 
-    /** The largest zone it could have, when its corners are what keeps it from starting. Also works on the client. */
+    /**
+     * The zone to build, when its corners are what keeps it from starting: at the distance of the corners already
+     * there, or else the largest it could have. Also works on the client.
+     */
     public Optional<FormationShape> missingShape() {
         Formation planned = plannedFormation();
         if (shape != null || planned == null || !support.allows(ownerLevel)
                 || powerLevel().compareTo(planned.minLevel()) < 0 || findShape(planned).isPresent()) {
             return Optional.empty();
         }
-        return Optional.of(planned.largestZone(pos(), powerLevel()));
+        return Optional.of(planned.largestZone(pos(), powerLevel()).begun(level(), support));
     }
 
     /** What its corners are made of. */

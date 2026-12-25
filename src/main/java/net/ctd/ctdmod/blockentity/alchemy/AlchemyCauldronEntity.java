@@ -102,7 +102,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private static final String WEAR_TAG = "Wear";
 
     private final WorkstationInventory inventory = new WorkstationInventory(INPUT_SLOTS, 1, this::setChanged)
-            .lockInputsWhen(this::isRefining)
+            .lockInputsWhen(this::isBusy)
             .onInputsChanged(this::onInputsChanged);
 
     /** The refining in progress, or {@code null}. Not saved: a game never survives a restart. */
@@ -144,6 +144,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     private final Map<Boolean, MultiblockShapes> formedShapes = new ConcurrentHashMap<>();
     /** Durability lost to explosions (see {@link CauldronTier#durability()}). */
     private int wear;
+    private final CauldronRepair repair = new CauldronRepair(this);
+    /** What the client shows of the wear. */
+    private final CrackState cracks = new CrackState();
+    private static final String REPAIRING_TAG = "Repairing";
 
     public AlchemyCauldronEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.ALCHEMY_CAULDRON.get(), pos, state, CTDRecipeTypes.ALCHEMY_TYPE);
@@ -152,6 +156,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     @Override
     public void tick() {
         if (level.isClientSide()) {
+            cracks.tick();
             // Smooth the animation between the server's progress updates
             var recipe = getCurrentRecipe();
             if (refiningOnClient && recipe != null && craftProgress < recipe.value().craftTime() - 1) {
@@ -177,6 +182,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 endBirth();
             }
         }
+        repair.tick();
         if (refining != null && refining.game() instanceof RefiningGame game) {
             showFusion(game);
             if (game.stage() != syncedStage) {
@@ -208,6 +214,22 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         return level != null && level.isClientSide() ? refiningOnClient : refining != null;
     }
 
+    /** Whether a mini-game is played on the cauldron. */
+    private boolean isBusy() {
+        return isRefining() || repair.isRunning() || cracks.isRepairing();
+    }
+
+    /**
+     * How hungry the fire under the cauldron is now, as the rank of a recipe (see
+     * {@link net.ctd.ctdmod.alchemy.flame.PlayerFlame#burn}); 0 while it rests.
+     */
+    public int fireRank() {
+        if (repair.isRunning()) {
+            return tier().maxRank();
+        }
+        return isRefining() && !isFusing() && getCurrentRecipe() != null ? getCurrentRecipe().value().rank() : 0;
+    }
+
     /** Whether the ingredients float over the pot, waiting to be sent back in order. */
     public boolean isFusing() {
         if (level != null && level.isClientSide()) {
@@ -233,7 +255,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     /** Opens or closes the lid by hand, if there is one, nothing in the pot and the lid at rest. */
     public boolean toggleLid() {
         if (!isAssembled() || tier().formedModel().flatMap(CauldronTier.FormedModel::lid).isEmpty()
-                || isRefining() || !isEmpty()) {
+                || isBusy() || !isEmpty()) {
             return false;
         }
         if (level.getGameTime() >= lidRestsAt) {
@@ -321,13 +343,18 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
 
     @Override
     public boolean canContinue(ServerPlayer player) {
-        return !isRemoved()
-                && level.getBlockEntity(worldPosition) == this
-                && player.level() == level
-                && player.distanceToSqr(worldPosition.getCenter()) <= MAX_REFINING_DISTANCE_SQR
+        return canWorkHere(player)
                 && AlchemyFlame.under(level, worldPosition).isPresent()
                 && isAssembled()
                 && currentRecipeMatches();
+    }
+
+    /** Whether the cauldron is still there, with the player near it. */
+    boolean canWorkHere(ServerPlayer player) {
+        return !isRemoved()
+                && level.getBlockEntity(worldPosition) == this
+                && player.level() == level
+                && player.distanceToSqr(worldPosition.getCenter()) <= MAX_REFINING_DISTANCE_SQR;
     }
 
     private boolean knowsRecipe(UUID playerId, ResourceLocation recipe) {
@@ -709,6 +736,27 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
     }
 
+    /** The mini-game that gives durability back. */
+    public CauldronRepair repairing() {
+        return repair;
+    }
+
+    /** The cracks to draw. Client side. */
+    public CrackState cracks() {
+        return cracks;
+    }
+
+    public boolean isWorn() {
+        return tier().wears() && wear > 0;
+    }
+
+    /** Loses one point to a repair gone wrong, but never the last one. */
+    void scorch() {
+        if (durabilityLeft() > 1) {
+            damage(1);
+        }
+    }
+
     public int durabilityLeft() {
         return Math.max(0, tier().durability() - wear);
     }
@@ -726,8 +774,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
     }
 
     /**
-     * Gives durability back. The single entry point for every way of repairing (planned: forge
-     * hammer + materials, Qi + flame).
+     * Gives durability back. The single entry point for every way of repairing ({@link CauldronRepair}; planned:
+     * forge hammer + materials).
      */
     public void repair(int amount) {
         wear = Math.max(0, wear - amount);
@@ -773,6 +821,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         // Only present in client updates
         refiningOnClient = tag.getBoolean("Refining");
         if (level != null && level.isClientSide()) {
+            cracks.accept(tag.getBoolean(REPAIRING_TAG), wear);
             floatingOnClient = tag.contains(FLOATING_TAG)
                     ? FloatingIngredients.read(tag.getCompound(FLOATING_TAG), registries, floatingOnClient, level.getGameTime())
                     : null;
@@ -784,6 +833,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         CompoundTag tag = super.getUpdateTag(registries);
         inventory.save(tag, registries);
         tag.putBoolean("Refining", refining != null);
+        tag.putBoolean(REPAIRING_TAG, repair.isRunning());
         if (isFusing() && refining.game() instanceof RefiningGame game) {
             tag.put(FLOATING_TAG, FloatingIngredients.write(game.fusion(), registries));
         }

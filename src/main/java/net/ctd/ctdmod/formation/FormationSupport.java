@@ -57,6 +57,11 @@ public enum FormationSupport {
         return state.is(corner.get());
     }
 
+    /** A corner that no running formation uses. */
+    public boolean isUnusedCorner(BlockState state) {
+        return isCorner(state) && !state.getValue(BlockStateProperties.LIT);
+    }
+
     /** Lights or puts out the corner at a position. Does nothing if there is none. */
     public void setLit(Level level, BlockPos pos, boolean lit) {
         BlockState state = level.getBlockState(pos);

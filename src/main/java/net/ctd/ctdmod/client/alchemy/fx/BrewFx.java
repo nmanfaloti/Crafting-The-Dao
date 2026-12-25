@@ -3,6 +3,8 @@ package net.ctd.ctdmod.client.alchemy.fx;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.ctd.ctdmod.alchemy.RefiningGame.Stage;
 import net.ctd.ctdmod.client.alchemy.PotGeometry;
 import net.ctd.ctdmod.client.fx.FxBrush;
@@ -139,6 +141,16 @@ public final class BrewFx implements WorldEffect {
     /** How hot the pot looks, 0 to 1. */
     public float heat(float partialTick) {
         return Mth.lerp(partialTick, heatBefore, heat) * Mth.lerp(partialTick, fadeBefore, fade);
+    }
+
+    /** How far the refining is, 0 to 1. */
+    public float progress() {
+        return progress;
+    }
+
+    @Nullable
+    public Stage stage() {
+        return stage;
     }
 
     public static int heatColor(float heat) {

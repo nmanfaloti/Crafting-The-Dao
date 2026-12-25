@@ -8,6 +8,9 @@ Statut : validée le 24 décembre 2026. S'appuie sur [Qi, masquage, tailles et p
 Clic droit, main vide, sur le cœur ou la rune centrale quand il manque les 4 coins :
 
 - Les 4 drapeaux ou runes s'affichent en transparence, à la distance maximale pour le niveau du propriétaire.
+- Dès qu'un coin est posé dans une des 4 diagonales, l'aperçu passe à sa distance et montre la place des autres. Si des coins
+  sont posés à plusieurs distances, celle qui en a le plus compte ; à égalité, la plus grande. Un coin déjà utilisé par
+  une formation active ne compte pas.
 - Le bord de la zone s'affiche aussi, sur toute sa hauteur.
 - Un emplacement occupé par un autre bloc, ou sans sol, s'affiche en rouge.
 - Le message actuel (« Placez 4 drapeaux… ») reste affiché. Une taille plus petite marche toujours.
@@ -52,10 +55,8 @@ Elle collecte le Qi de l'air et le donne aux formations de la secte.
 - Les formations reliées, et la Protection elle-même, utilisent d'abord ce Qi, puis leurs cristaux, puis ceux de la
   Protection.
 
-| | Débutant | Intermédiaire | Avancé | Grand Maître |
-|---|---|---|---|---|
-| Formations normales alimentées en continu | 1 | 2 | 4 | 7 |
-| Réserve | 10 min | 20 min | 40 min | 1 h |
+- **Grand Maître seulement :** il faut ce niveau, un cœur et des drapeaux pour l'allumer.
+- Elle alimente en continu 7 formations normales, et garde jusqu'à 1 h de réserve.
 
 - Une formation qui consomme ×2 compte pour deux. La réserve est comptée à pleine collecte.
 - **Veine spirituelle dans la zone :** collecte ×1,5.

@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.data;
 
 import com.mojang.serialization.Codec;
+
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.Cooldowns;
 import net.ctd.ctdmod.formation.DisplayChoice;
@@ -15,7 +16,9 @@ import net.ctd.ctdmod.formation.guest.Invitations;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.network.payload.SyncAttachmentsPayload;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -141,6 +144,16 @@ public final class CTDAttachments {
                 .copyOnDeath()
                 .build()
         );
+
+    /**
+     * Present on a player who is in their inner world: whether the others see them sitting. Only the others are told;
+     * forgotten when the player dies or leaves.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> INNER_WORLD =
+        DR.register("inner_world", () ->
+            AttachmentType.builder(() -> false)
+                .sync((holder, to) -> holder != to && to.connection.hasChannel(SyncAttachmentsPayload.TYPE), ByteBufCodecs.BOOL)
+                .build());
 
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.

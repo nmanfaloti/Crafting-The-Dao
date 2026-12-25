@@ -24,6 +24,7 @@ public final class CTDShaders {
     private static ShaderInstance haze;
     private static ShaderInstance spirit;
     private static ShaderInstance hole;
+    private static ShaderInstance voidCrystal;
 
     private CTDShaders() {
     }
@@ -48,6 +49,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit"), Spirit.FORMAT), s -> spirit = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "hole"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> hole = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_crystal"), DefaultVertexFormat.NEW_ENTITY), s -> voidCrystal = s);
     }
 
     /** Le monde intérieur (voir {@link net.ctd.ctdmod.client.flame.InnerWorld}). */
@@ -78,6 +81,11 @@ public final class CTDShaders {
     /** Le trou noir qui courbe l'image autour de lui (voir {@link BlackHoleLens}). */
     static ShaderInstance hole() {
         return hole;
+    }
+
+    /** Le vide vu à travers les facettes d'un cristal (voir {@link VoidCrystal}). */
+    static ShaderInstance voidCrystal() {
+        return voidCrystal;
     }
 
     static ShaderInstance nuee() {

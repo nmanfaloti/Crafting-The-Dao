@@ -1,5 +1,9 @@
 package net.ctd.ctdmod.command;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -40,6 +44,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Dev command to look at a formed cauldron without building it or refining:
  * {@code /ctd dev cauldron <tier> [lid_closed]} builds the whole structure (with a campfire under the
  * core) a few blocks in front of the player, lid closed by default.
+ * {@code /ctd dev wear <points>} wears out the nearest cauldron that can wear, down to one point at most.
  * {@code /ctd dev birth <pill> <grade> [rank]} and {@code /ctd dev fail sludge|explosion} show the effects of a refining.
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
@@ -67,6 +72,9 @@ public final class CauldronDevCommands {
                                         .executes(ctx -> spawn(ctx, true))
                                         .then(Commands.argument("lid_closed", BoolArgumentType.bool())
                                                 .executes(ctx -> spawn(ctx, BoolArgumentType.getBool(ctx, "lid_closed"))))))
+                        .then(Commands.literal("wear")
+                                .then(Commands.argument("points", IntegerArgumentType.integer(0))
+                                        .executes(CauldronDevCommands::wear)))
                         .then(Commands.literal("birth")
                                 .then(Commands.argument("pill", ItemArgument.item(event.getBuildContext()))
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
@@ -105,12 +113,36 @@ public final class CauldronDevCommands {
         return 1;
     }
 
+    /** Makes the nearest cauldron that can wear lose exactly this many points, from new. */
+    private static int wear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        AlchemyCauldronEntity cauldron = findCauldron(player, pot -> pot.tier().wears())
+                .map(pos -> (AlchemyCauldronEntity) player.serverLevel().getBlockEntity(pos)).orElse(null);
+        if (cauldron == null) {
+            String wearing = player.registryAccess().registryOrThrow(CTDRegistries.CAULDRON_TIER).holders()
+                    .filter(tier -> tier.value().wears()).map(tier -> tier.key().location().toString())
+                    .collect(Collectors.joining(", "));
+            ctx.getSource().sendFailure(Component.literal("No cauldron that can wear within " + SEARCH
+                    + " blocks. Only these do: " + wearing));
+            return 0;
+        }
+        int max = cauldron.tier().durability();
+        cauldron.repair(max);
+        cauldron.damage(Math.min(IntegerArgumentType.getInteger(ctx, "points"), max - 1));
+        ctx.getSource().sendSuccess(() -> Component.literal("Durability: " + cauldron.durabilityLeft() + "/" + max), false);
+        return 1;
+    }
+
     /** The nearest cauldron, or a place in front of the player when there is none. */
     private static BlockPos nearestCauldron(ServerPlayer player) {
-        return BlockPos.findClosestMatch(player.blockPosition(), SEARCH, SEARCH,
-                pos -> player.serverLevel().getBlockEntity(pos) instanceof AlchemyCauldronEntity)
-                .map(BlockPos::immutable)
+        return findCauldron(player, pot -> true)
                 .orElseGet(() -> player.blockPosition().relative(player.getDirection(), DISTANCE));
+    }
+
+    private static Optional<BlockPos> findCauldron(ServerPlayer player, Predicate<AlchemyCauldronEntity> wanted) {
+        return BlockPos.findClosestMatch(player.blockPosition(), SEARCH, SEARCH,
+                pos -> player.serverLevel().getBlockEntity(pos) instanceof AlchemyCauldronEntity pot && wanted.test(pot))
+                .map(BlockPos::immutable);
     }
 
     private static int spawn(CommandContext<CommandSourceStack> ctx, boolean lidClosed) throws CommandSyntaxException {
@@ -140,7 +172,7 @@ public final class CauldronDevCommands {
         return 1;
     }
 
-    private static java.util.Optional<MultiblockPattern> pattern(ServerLevel level, ResourceKey<MultiblockPattern> key) {
+    private static Optional<MultiblockPattern> pattern(ServerLevel level, ResourceKey<MultiblockPattern> key) {
         return level.registryAccess().registryOrThrow(CTDRegistries.MULTIBLOCK_PATTERN).getOptional(key);
     }
 }

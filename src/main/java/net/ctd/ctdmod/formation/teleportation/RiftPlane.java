@@ -7,22 +7,25 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where a rift stands: an upright opening through the centre of a formation.
+ * Where a rift stands: an upright opening behind the centre of a formation.
  * <p>
  * Going through a rift keeps the place and the direction of the traveller compared to it, so what is in front of one
  * rift is in front of the other.
  *
+ * @param center  the centre of the formation
  * @param facing the front of the rift, a horizontal direction
  */
 public record RiftPlane(BlockPos center, Direction facing) {
-    public static final double WIDTH = 3;
-    public static final double HEIGHT = 3;
+    public static final double WIDTH = 4;
+    public static final double HEIGHT = 4;
+    /** From the middle of the centre: leaves one block to walk between both. */
+    private static final double BEHIND_CENTER = 1.5;
     /** A traveller may come from a little lower than the floor of the formation. */
     private static final double DEPTH = 0.5;
 
     /** Middle of the bottom of the rift. */
     public Vec3 base() {
-        return center.getBottomCenter();
+        return center.getBottomCenter().relative(facing, -BEHIND_CENTER);
     }
 
     /** Distance of a position in front of the rift, negative behind it. */

@@ -54,7 +54,7 @@ public final class FlameCaster {
     }
 
     private static boolean isFree(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && !MeditationServerHandler.estEnMeditation(player)
+        return player.isAlive() && !player.isSpectator() && !Grip.isStunned(player) && !MeditationServerHandler.estEnMeditation(player)
                 && MiniGameManager.sessionOf(player) == null;
     }
 

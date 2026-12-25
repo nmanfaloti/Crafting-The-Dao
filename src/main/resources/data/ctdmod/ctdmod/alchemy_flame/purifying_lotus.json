@@ -20,7 +20,14 @@
       "crash": 10,
       "hit": {
         "damage": 6,
-        "burning": 3
+        "burning": 3,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 3,
+            "duration": 20
+          }
+        ]
       },
       "burst": {
         "damage": 40,

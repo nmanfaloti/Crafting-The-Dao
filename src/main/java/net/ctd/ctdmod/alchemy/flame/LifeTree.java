@@ -3,6 +3,7 @@ package net.ctd.ctdmod.alchemy.flame;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -63,19 +64,19 @@ public record LifeTree(float meditationCost, float radius, int grow, int duratio
             field.sound(SoundEvents.ROOTED_DIRT_BREAK, 2, 0.5f);
             field.sound(SoundEvents.BEACON_ACTIVATE, 1.5f, 0.6f);
         }
-        if (age < grow || age > duration - FADE) {
+        if (age < grow || age > duration - Grip.HOLD) {
             return;
         }
-        boolean beat = age % interval == 0;
+        boolean beat = age % interval == 0 && age <= duration - FADE;
         for (LivingEntity foe : FlameTargets.aroundTall(field, owner, field.position(), reach, reach * CROWN)) {
-            field.drag(foe, Vec3.ZERO);
+            field.hold(foe, CTDMobEffects.ROOTED);
             if (beat) {
-                field.strike(foe, hit, field.position());
+                field.strikeInPlace(foe, hit, field.position());
             }
         }
         if (beat) {
             for (LivingEntity friend : level.getEntitiesOfClass(LivingEntity.class, field.getBoundingBox().inflate(reach),
-                    other -> other == owner || owner.isAlliedTo(other))) {
+                    other -> other == owner || owner.isAlliedTo(other) && !FlameTargets.isFoe(owner, other))) {
                 friend.heal(heal * field.power());
             }
             FlameScars.grow(level, field.position(), reach, PLANTS);

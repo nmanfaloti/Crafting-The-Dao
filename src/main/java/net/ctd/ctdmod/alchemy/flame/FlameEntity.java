@@ -5,8 +5,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.Holder;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -14,9 +16,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -73,16 +77,50 @@ public abstract class FlameEntity extends Projectile {
         hit.strike(this, target, from);
     }
 
+    boolean hasStruck(LivingEntity target) {
+        return struck.containsKey(target.getId());
+    }
+
+    /** As {@link #strike}, but the blow does not push the target as any other would. */
+    void strikeInPlace(LivingEntity target, FlameHit hit, Vec3 from) {
+        Vec3 motion = target.getDeltaMovement();
+        boolean marked = target.hurtMarked;
+        strike(target, hit, from);
+        target.setDeltaMovement(motion);
+        target.hurtMarked = marked;                            // what the client of a player does with its own motion is left alone
+    }
+
+    /** Holds the target where it is; what throws it still moves it. */
+    void hold(LivingEntity target, Holder<MobEffect> grip) {
+        if (target.getType().is(CTDMobEffects.IGNORES_SPEED)) {
+            drag(target, Vec3.ZERO);
+        } else {
+            Grip.hold(target, grip);
+        }
+    }
+
+    /** Share of its strength that something that moves the target keeps. */
+    static double yielding(LivingEntity target) {
+        return Math.max(0, 1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+    }
+
     /** Drags the target with a flame that moves, at this speed in blocks per tick. Heavy ones resist. */
     void drag(LivingEntity target, Vec3 way) {
-        pull(target, new Vec3(way.x, target.getDeltaMovement().y, way.z));
+        // the server does not know how fast a player falls
+        pull(target, new Vec3(way.x, target instanceof Player ? -target.getGravity() : target.getDeltaMovement().y, way.z));
     }
 
     /** As {@link #drag}, upwards and downwards too. */
     void pull(LivingEntity target, Vec3 way) {
-        double hold = Math.max(0, 1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-        target.setDeltaMovement(target.getDeltaMovement().lerp(way, hold));
-        target.hurtMarked = true;
+        Vec3 motion = target.getDeltaMovement().lerp(way, yielding(target));
+        if (target instanceof ServerPlayer player && player.connection != null) {
+            // at once: until the game sends it, the server slows it down as if the player had already moved
+            player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), motion));
+            player.hurtMarked = false;
+        } else {
+            target.setDeltaMovement(motion);
+            target.hurtMarked = true;
+        }
     }
 
     @Override

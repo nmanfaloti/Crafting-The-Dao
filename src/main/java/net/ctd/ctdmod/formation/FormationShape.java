@@ -44,6 +44,25 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
         return Optional.empty();
     }
 
+    /**
+     * The square a player began to build: of the same formation or smaller, with the most corners in place. This one
+     * when there is none yet.
+     */
+    public FormationShape begun(Level level, FormationSupport support) {
+        FormationShape best = this;
+        long most = 0;
+        for (int smaller = radius; smaller > 0; smaller--) {
+            FormationShape shape = new FormationShape(core, smaller, height, form);
+            long placed = shape.corners().stream().filter(corner -> level.isLoaded(corner)
+                    && support.isUnusedCorner(level.getBlockState(corner))).count();
+            if (placed > most) {
+                best = shape;
+                most = placed;
+            }
+        }
+        return best;
+    }
+
     /** Whether no corner is missing. A corner in an unloaded chunk is not missing. */
     public boolean isIntact(Level level, FormationSupport support) {
         return corners().stream().allMatch(corner -> !level.isLoaded(corner)
