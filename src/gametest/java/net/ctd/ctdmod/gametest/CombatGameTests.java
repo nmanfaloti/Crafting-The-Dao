@@ -360,21 +360,63 @@ public class CombatGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
-    public static void dummyStrikesWithoutHurting(GameTestHelper h) {
+    public static void dummyStrikesAndHardlyHurts(GameTestHelper h) {
         BlockPos at = new BlockPos(4, 2, 6);
         h.setBlock(at, CTDBlocks.TRAINING_DUMMY.block());
         ServerPlayer p = player(h);
         TrainingDummyBlockEntity base = (TrainingDummyBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
+        unprotected(p);
         base.set(DummyBlows.PLAIN, DummyRhythm.FAST);
         h.runAfterDelay(90, () -> {
             check(h, base.dummy() != null && base.dummy().isAlive(), "stands");
             check(h, Fighter.of(p).posture().value() < Posture.MAX, "touches");
-            check(h, p.getHealth() == p.getMaxHealth(), "does not hurt");
+            float lost = p.getMaxHealth() - p.getHealth();
+            check(h, lost >= 1 && lost <= 6 && lost == Math.round(lost), "half a heart each time: " + lost);
+            hitsAsItShould(h, p, base.dummy());
             base.dummy().hurt(p.damageSources().playerAttack(p), 7);
             check(h, base.dummy().lastDamage() > 0 && base.dummy().getHealth() == base.dummy().getMaxHealth(), "shows and forgets");
             TrainingDummy dummy = base.dummy();
             h.destroyBlock(at);
             check(h, dummy.isRemoved(), "goes with its block");
+            h.succeed();
+        });
+    }
+
+    /** Received, guarded, deflected, and by someone who has nothing left to lose. */
+    private static void hitsAsItShould(GameTestHelper h, ServerPlayer p, TrainingDummy dummy) {
+        Fighter f = Fighter.of(p);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, dummy.getEyePosition());
+        StrikeAction blow = blow(Fighter.of(dummy), Signal.NONE);
+        p.setHealth(20);
+        f.press(CombatInput.GUARD);
+        ticks(f, 1);
+        dummy.hit(p, blow);
+        check(h, p.getHealth() == 20, "deflected, it does nothing");
+        ticks(f, 20);
+        dummy.hit(p, blow);
+        check(h, p.getHealth() < 20 && p.getHealth() > 19, "guarded, it hurts less: " + p.getHealth());
+        f.press(CombatInput.UNGUARD);
+        ticks(f, 20);
+        p.setHealth(1);
+        dummy.hit(p, blow);
+        check(h, p.getHealth() == 1, "it never kills");
+        p.setHealth(20);
+        p.setGameMode(GameType.CREATIVE);
+        f.posture().set(Posture.MAX);
+        dummy.hit(p, blow);
+        check(h, p.getHealth() == 20 && f.posture().value() < Posture.MAX, "felt in creative too");
+    }
+
+    /** It never walks: nothing else would stop the steps that a blow gives to its legs. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void dummyStopsShaking(GameTestHelper h) {
+        BlockPos at = new BlockPos(4, 2, 6);
+        h.setBlock(at, CTDBlocks.TRAINING_DUMMY.block());
+        TrainingDummyBlockEntity base = (TrainingDummyBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
+        h.runAfterDelay(5, () -> base.dummy().walkAnimation.setSpeed(1.5f));
+        h.runAfterDelay(40, () -> {
+            check(h, base.dummy().walkAnimation.speed() < 0.01f, "still shakes: " + base.dummy().walkAnimation.speed());
+            h.destroyBlock(at);
             h.succeed();
         });
     }

@@ -2,6 +2,8 @@ package net.ctd.ctdmod.combat.foe;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Defence;
 import net.ctd.ctdmod.combat.Fighter;
@@ -12,15 +14,19 @@ import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -34,7 +40,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** The body of straw that stands on a {@link TrainingDummyBlock}: it strikes without hurting, and shows what it receives. */
+/** The body of straw that stands on a {@link TrainingDummyBlock}: it strikes, hardly hurts and never kills, and shows what it receives. */
 public final class TrainingDummy extends Mob implements CombatFoe {
     private static final EntityDataAccessor<Float> LAST_DAMAGE = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.FLOAT);
     /** So much that no single blow empties it. */
@@ -48,6 +54,9 @@ public final class TrainingDummy extends Mob implements CombatFoe {
     /** Ticks after which it forgets the damage it shows. */
     private static final int SHOWN = 60;
     private static final int CHECK = 20;
+    /** Half a heart, whatever is worn and even in a peaceful world. */
+    private static final ResourceKey<DamageType> TRAINING = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "training"));
+    private static final float HURTS = 1;
 
     private int pause;
     private int next;
@@ -138,11 +147,17 @@ public final class TrainingDummy extends Mob implements CombatFoe {
         return target instanceof Player player && !player.isSpectator();
     }
 
-    /** Touches without hurting: only the posture suffers. */
+    /** Takes half a heart; who has no more left, or cannot be hurt, only feels it: their posture suffers all the same. */
     @Override
     public void hit(LivingEntity target, StrikeAction blow) {
+        DamageSource source = damageSources().source(TRAINING, this);
+        if (target.getHealth() > HURTS && !(target instanceof Player player && player.getAbilities().invulnerable)) {
+            Blows.wound(Fighter.of(this), blow, target, source, HURTS);
+            return;
+        }
         Fighter defender = Fighter.of(target);
         if (defender != null && Defence.receive(defender, Incoming.of(this, blow)) == Defence.Outcome.RECEIVED) {
+            level().broadcastDamageEvent(target, source);
             level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, getSoundSource(), 1, 0.8f);
         }
     }
@@ -186,6 +201,8 @@ public final class TrainingDummy extends Mob implements CombatFoe {
 
     @Override
     public void travel(Vec3 way) {
+        // it stays where it is, but the steps that a blow gives to its legs have to die out
+        calculateEntityAnimation(false);
     }
 
     @Override

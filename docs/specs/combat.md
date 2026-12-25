@@ -91,7 +91,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Un effet selon la flamme, dans son JSON : brûler le Qi, baisser la défense, ralentir… Sans réglage, seulement la pression.
 
 ### Adversaires
-- **Mannequin** : un bloc. Clic droit sans arme en main pour choisir son type de coups (aucun, normaux, rouges, dorés, mélangés), accroupi pour son rythme. Il ne fait pas de dégâts, n'a pas de vie et affiche la posture et les dégâts reçus.
+- **Mannequin** : un bloc. Clic droit sans arme en main pour choisir son type de coups (aucun, normaux, rouges, dorés, mélangés), accroupi pour son rythme. Chaque coup reçu retire un demi-cœur, même en Paisible, sans jamais tuer ; gardé il en retire moins, dévié ou esquivé rien. Il n'a pas de vie et affiche la posture et les dégâts reçus.
 - **Cultivateur errant** : un humain à l'épée, à la lance ou aux gantelets. Mêmes règles et mêmes animations que le joueur : il enchaîne, garde, dévie, esquive, et garde ses distances. Trois niveaux d'adresse. Œuf d'apparition seulement pour l'instant.
 
 ### Cas limites

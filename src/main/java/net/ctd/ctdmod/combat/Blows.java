@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -100,6 +101,17 @@ public final class Blows {
         }
         if (fighter.body() instanceof ServerPlayer player) {
             attack(player, fighter, blow, movement, target);
+        }
+    }
+
+    /** A creature that fights hurts someone: they may guard, deflect or dodge it as any blow. */
+    public static void wound(Fighter striker, StrikeAction blow, LivingEntity target, DamageSource source, float damage) {
+        target.invulnerableTime = 0;
+        striker.setLanding(blow);
+        try {
+            target.hurt(source, damage);
+        } finally {
+            striker.setLanding(null);
         }
     }
 
