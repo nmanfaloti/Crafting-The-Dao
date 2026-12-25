@@ -2,6 +2,13 @@ package net.ctd.ctdmod.gametest;
 
 import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 
+import net.ctd.ctdmod.combat.Clash;
+import net.ctd.ctdmod.combat.action.ClashAction;
+import net.ctd.ctdmod.combat.action.TossedAction;
+import net.ctd.ctdmod.combat.action.ChaseAction;
+import net.ctd.ctdmod.combat.action.TechniqueAction;
+import net.ctd.ctdmod.combat.style.StrikeProfile;
+import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Opening;
@@ -15,7 +22,6 @@ import net.ctd.ctdmod.combat.style.StyleKnowledge;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -172,6 +178,236 @@ public class CombatDepthGameTests {
         click(f);
         ticks(f, 6);
         check(h, him.action() instanceof net.ctd.ctdmod.combat.action.GuardAction, "still on guard, not " + him.action());
+        foe.discard();
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ the secret technique
+
+    @GameTest(template = "empty")
+    public static void theSecretTechniqueRestsApart(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        check(h, !f.press(CombatInput.SECRET), "none without a style");
+        learn(p, "sword/swallow");
+        ticks(f, 1);
+        TechniqueProfile first = f.rules().technique().orElseThrow(), secret = f.rules().secret().orElseThrow();
+        check(h, secret.qi() > first.qi() && secret.rest() > first.rest(), "dearer");
+        check(h, f.press(CombatInput.SECRET) && f.action() instanceof TechniqueAction, "it starts");
+        ticks(f, secret.blow().length() + 1);
+        check(h, f.tired(secret) > 0 && f.tired(first) == 0, "only the one that was done rests");
+        check(h, !f.press(CombatInput.SECRET), "not twice");
+        check(h, f.press(CombatInput.TECHNIQUE), "but the other one, yes");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void secretTechniquesReachWhoIsThere(GameTestHelper h) {
+        int i = 0;
+        for (String style : java.util.List.of("sword/swallow", "spear/dragon", "gauntlets/extremes")) {
+            WanderingCultivator one = still(h, 6.5, style), other = still(h, 4.3, "sword");
+            one.setPos(one.getX(), one.getY(), one.getZ() - 0.1);
+            Fighter f = Fighter.of(one), him = Fighter.of(other);
+            other.setYRot(0);
+            one.setTarget(null);
+            ServerPlayer p = player(h, 4.5, 4.3, 0, GameType.SURVIVAL);
+            unprotected(p);
+            float health = p.getHealth();
+            f.beginTechnique(f.rules().secret().orElseThrow(), 0);
+            for (int t = 0; t < 45 && p.getHealth() == health; t++) ticks(f, 1);
+            check(h, p.getHealth() < health, style + " touches");
+            one.discard();
+            other.discard();
+            p.discard();
+        }
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ how a string ends
+
+    /** So many light blows, then the button held. */
+    private static StrikeProfile end(GameTestHelper h, Fighter f, int blows) {
+        for (int i = 0; i < blows; i++) {
+            check(h, click(f), "blow " + i);
+            ticks(f, ((StrikeAction) f.action()).profile().next());
+        }
+        f.press(CombatInput.STRIKE);
+        ticks(f, 4);
+        check(h, f.press(CombatInput.HEAVY), "held");
+        StrikeProfile blow = ((StrikeAction) f.action()).profile();
+        f.press(CombatInput.RELEASE);
+        return blow;
+    }
+
+    @GameTest(template = "empty")
+    public static void theLongerTheStringTheGreaterItsEnd(GameTestHelper h) {
+        java.util.List<String> expected = java.util.List.of("heavy", "heavy", "ender_rise", "ender_repel", "ender_sweep", "ender_sweep");
+        for (int blows = 0; blows < expected.size(); blows++) {
+            Fighter f = Fighter.of(player(h));
+            ticks(f, 1);
+            String got = end(h, f, blows).movement();
+            check(h, got.equals(expected.get(blows)), "after " + blows + ": " + got);
+            f.body().discard();
+        }
+        h.succeed();
+    }
+
+    /** Gives this end of a string to someone two blocks ahead, and lets it land. */
+    private static void give(Fighter f, StrikeProfile blow) {
+        f.begin(StrikeAction.sudden(blow));
+        ticks(f, blow.to());
+    }
+
+    @GameTest(template = "empty")
+    public static void endersMoveWhoDoesNotGuard(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        Fighter him = Fighter.of(foe);
+        give(f, f.rules().ending(2));
+        check(h, foe.getDeltaMovement().y > 0.6 && him.action() instanceof TossedAction, "up: " + foe.getDeltaMovement() + " " + him.action());
+        check(h, !him.press(CombatInput.STRIKE) && !him.press(CombatInput.GUARD), "helpless up there");
+        foe.discard();
+        foe = still(h, 6.5, "sword");
+        give(f, f.rules().ending(3));
+        check(h, foe.getDeltaMovement().z > 1, "away: " + foe.getDeltaMovement());
+        foe.discard();
+        foe = still(h, 6.5, "sword");
+        WanderingCultivator behind = still(h, 2.5, "sword");
+        give(f, f.rules().ending(4));
+        check(h, foe.getHealth() < foe.getMaxHealth() && behind.getHealth() < behind.getMaxHealth(), "all around");
+        foe.discard();
+        behind.discard();
+        foe = still(h, 6.5, "sword");
+        him = Fighter.of(foe);
+        him.press(CombatInput.GUARD);
+        ticks(him, 10);
+        give(f, f.rules().ending(2));
+        check(h, foe.getDeltaMovement().y < 0.6 && !(him.action() instanceof TossedAction), "a guard holds");
+        foe.discard();
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ in the air
+
+    @GameTest(template = "empty")
+    public static void oneFollowsWhoTheyThrewUp(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        check(h, !f.press(CombatInput.CHASE), "nobody to follow");
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        give(f, f.rules().ending(2));
+        check(h, f.openings().has(Opening.CHASE), "open");
+        ticks(f, 1);
+        check(h, f.press(CombatInput.CHASE) && f.action() instanceof ChaseAction && f.flight().isOn(), "gone after them");
+        check(h, foe.getDeltaMovement().y > 0.3, "who waits up there: " + foe.getDeltaMovement());
+        p.setOnGround(false);
+        ticks(f, 5);
+        for (int i = 0; i < 3; i++) {
+            foe.invulnerableTime = 0;
+            foe.setPos(p.getX(), p.getY(), p.getZ() + 2);
+            foe.setDeltaMovement(0, -0.5, 0);
+            float health = foe.getHealth();
+            check(h, click(f), "blow in the air " + i);
+            StrikeProfile blow = ((StrikeAction) f.action()).profile();
+            check(h, blow.movement().startsWith("air_"), blow.movement());
+            ticks(f, blow.next());
+            check(h, foe.getHealth() == health - 6 && foe.getDeltaMovement().y > 0, "hurts as any other, and holds them: " + (health - foe.getHealth()) + " " + foe.getDeltaMovement());
+        }
+        check(h, !click(f), "three at most");
+        foe.setPos(p.getX(), p.getY(), p.getZ() + 2);
+        foe.invulnerableTime = 0;
+        check(h, f.press(CombatInput.HEAVY) && ((StrikeAction) f.action()).profile().movement().equals("air_slam"), "the slam");
+        f.press(CombatInput.RELEASE);
+        ticks(f, 6);
+        check(h, foe.getDeltaMovement().y < -1, "down: " + foe.getDeltaMovement());
+        p.fallDistance = 9;
+        ticks(f, 1);
+        check(h, p.fallDistance == 0, "no harm from the fall");
+        p.setOnGround(true);
+        ticks(f, 1);
+        check(h, !f.flight().isOn(), "landed");
+        foe.discard();
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ the clash
+
+    /** Both strike at once, from the front. */
+    private static void meet(GameTestHelper h, Fighter f, Fighter him) {
+        him.begin(new StrikeAction(him.rules().heavy(), Signal.GOLD, StrikeAction.Hold.NONE, 1, 0));
+        f.begin(StrikeAction.sudden(f.rules().heavy()));
+        for (int i = 0; i < f.rules().heavy().to() && !(f.action() instanceof ClashAction); i++) { ticks(f, 1); ticks(him, 1); }
+        check(h, f.action() instanceof ClashAction && him.action() instanceof ClashAction, "locked: " + f.action() + " " + him.action());
+    }
+
+    @GameTest(template = "empty")
+    public static void whoPushesOnTheBeatWins(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        unprotected(p);
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        Fighter f = Fighter.of(p), him = Fighter.of(foe);
+        ticks(f, 1);
+        meet(h, f, him);
+        check(h, p.getHealth() == p.getMaxHealth() && foe.getHealth() == foe.getMaxHealth(), "nobody is hurt");
+        int age = 0;
+        for (; f.action() instanceof ClashAction clash && age < 60; age++) {
+            if (clash.age() == Clash.BEAT * Clash.beat(clash.age()) && clash.age() > 0) click(f);
+            ticks(f, 1);
+            ticks(him, 1);
+        }
+        check(h, age > 25 && age < 40, "three beats: " + age);
+        check(h, him.posture().value() < Posture.MAX - 40 && f.posture().value() == Posture.MAX, "the loser pays: " + him.posture().value());
+        check(h, him.action() instanceof StaggerAction && foe.getDeltaMovement().z > 0.4, "and goes back: " + him.action() + foe.getDeltaMovement());
+        foe.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void clicksOffTheBeatLose(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        unprotected(p);
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        Fighter f = Fighter.of(p), him = Fighter.of(foe);
+        ticks(f, 1);
+        meet(h, f, him);
+        ticks(f, 4);
+        for (int i = 0; i < 3; i++) click(f);
+        ticks(f, 1);
+        check(h, !(f.action() instanceof ClashAction) && f.posture().value() < Posture.MAX - 40, "lost: " + f.action() + " " + f.posture().value());
+        foe.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nobodyPushesNobodyWins(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        unprotected(p);
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        Fighter f = Fighter.of(p), him = Fighter.of(foe);
+        ticks(f, 1);
+        meet(h, f, him);
+        for (int i = 0; i < 46; i++) { ticks(f, 1); ticks(him, 1); }
+        check(h, !(f.action() instanceof ClashAction) && !(him.action() instanceof ClashAction), "over");
+        check(h, f.posture().value() == Posture.MAX && him.posture().value() == Posture.MAX, "at no cost");
+        foe.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aLightBlowDoesNotLock(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        Fighter f = Fighter.of(p), him = Fighter.of(foe);
+        ticks(f, 1);
+        him.begin(new StrikeAction(him.rules().heavy(), Signal.GOLD, StrikeAction.Hold.NONE, 1, 0));
+        ticks(him, him.rules().heavy().from() - 3);
+        f.begin(blow(f, Signal.NONE));
+        ticks(f, 6);
+        check(h, !(f.action() instanceof ClashAction) && foe.getHealth() < foe.getMaxHealth(), "it goes in");
         foe.discard();
         h.succeed();
     }

@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.combat.foe;
 
+import net.ctd.ctdmod.combat.Clash;
+import net.ctd.ctdmod.combat.action.ClashAction;
+import net.ctd.ctdmod.combat.action.TossedAction;
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.combat.CombatInput;
@@ -89,6 +92,13 @@ final class DuelMind {
             body.getNavigation().stop();
             return;
         }
+        if (fighter.action() instanceof TossedAction || fighter.action() instanceof ClashAction) {
+            body.getNavigation().stop();
+            if (fighter.action() instanceof ClashAction clash && clash.age() % Clash.BEAT == 0 && Clash.isOnBeat(clash.age()) && body.getRandom().nextFloat() < skill.rhythm) {
+                fighter.press(CombatInput.STRIKE);
+            }
+            return;
+        }
         turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction ? COMMITTED : FOLLOWS);
         riposte(target, skill, rules);
         defend(target, skill);
@@ -161,7 +171,7 @@ final class DuelMind {
         } else {
             Signal signal = skill.signal(random);
             TechniqueProfile technique = rules.technique().orElse(null);
-            if (signal == Signal.GOLD && technique != null && fighter.tired() <= 0 && random.nextBoolean()) {
+            if (signal == Signal.GOLD && technique != null && fighter.tired(technique) <= 0 && random.nextBoolean()) {
                 fighter.beginTechnique(technique, GOLD);
             } else if (signal == Signal.GOLD) {
                 blows = random.nextFloat() < skill.presses ? skill.combo(random) - 1 : 0;

@@ -39,7 +39,8 @@ Récompenser la lecture du combat, donner plus de choix au joueur et rendre chaq
 | 3 coups | Rejet | repoussé loin |
 | 4 coups et plus | Balayage | tous ceux autour, renversés |
 
-- Se charge comme le coup lourd. La résistance au recul compte.
+- Se charge comme le coup lourd. La résistance au recul compte : le mannequin ne bouge pas.
+- Un ennemi du mod projeté ne peut rien faire jusqu'au sol ; un joueur garde la main.
 
 ### 6. Combat aérien
 - Après un Envol qui touche, **Espace** suit la cible en l'air (0,8 s pour appuyer).
@@ -50,6 +51,9 @@ Récompenser la lecture du combat, donner plus de choix au joueur et rendre chaq
 - Deux coups lourds (ou fins) qui se rencontrent de face : les armes se bloquent 2 s au plus.
 - Un anneau se referme sur un cercle : cliquer au bon moment pousse, cliquer à côté fait céder. Trois d'avance gagnent aussitôt.
 - Le perdant perd 45 de posture et recule. À égalité, les deux reculent.
+- Le second coup doit être en train de tomber, ou armé depuis 4 ticks au plus : on ne bloque pas en gardant un coup chargé d'avance.
+- Quatre temps, un tous les 10 ticks. Un ennemi clique juste selon son niveau : 35 %, 60 % ou 80 % des temps. Le mannequin ne pousse jamais.
+- Pendant le blocage, personne d'autre ne peut toucher les deux.
 - Un coup lourd doré d'un ennemi peut donc aussi se bloquer par un coup lourd.
 
 ## Groupe 3 : adversaires
@@ -83,6 +87,8 @@ Tirés au sort, écrits dans le nom.
 | `client/combat/anim/Pace` | Le temps d'un geste : arrêté, ralenti, rattrapé |
 | `client/combat/Afterimage` | L'image qui reste |
 | `combat/style/Ender`, `AerialProfile` | Fins d'enchaînement et coups en l'air, dans le JSON du style |
+| `combat/Aftermath`, `action/TossedAction` | Ce qu'un coup fait au corps de qui le reçoit |
+| `combat/Flight`, `action/ChaseAction` | Suivre quelqu'un en l'air et y rester |
 | `combat/Clash`, `action/ClashAction`, `client/combat/ClashHud` | Le duel de lames |
 | `combat/foe/Temperament`, `DuelTraits`, `DuelTurns` | Caractères, et à qui le tour |
 
