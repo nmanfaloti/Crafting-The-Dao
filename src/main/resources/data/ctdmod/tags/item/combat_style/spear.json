@@ -1,10 +1,5 @@
 {
   "values": [
-    "ctdmod:mortal_spear",
-    "ctdmod:earthly_spear",
-    "ctdmod:heavenly_spear",
-    "ctdmod:divine_spear",
-    "ctdmod:immortal_spear",
-    "ctdmod:primordial_spear"
+    "ctdmod:mortal_spear"
   ]
 }

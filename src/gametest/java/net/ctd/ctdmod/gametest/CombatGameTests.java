@@ -723,12 +723,10 @@ public class CombatGameTests {
     /** Every gauntlet fights with the fists, and the quake strikes four times whoever stays near. */
     @GameTest(template = "empty")
     public static void theQuakeStrikesFourTimes(GameTestHelper h) {
-        for (String rank : List.of("mortal", "earthly", "heavenly", "divine", "immortal", "primordial")) {
-            ItemStack gloves = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:" + rank + "_gauntlets")));
-            check(h, CombatStyles.of(gloves).equals(java.util.Optional.of("gauntlets")), rank + " gauntlets");
-        }
+        ItemStack gloves = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:mortal_gauntlets")));
+        check(h, CombatStyles.of(gloves).equals(java.util.Optional.of("gauntlets")), "gauntlets");
         ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctdmod:mortal_gauntlets"))));
+        p.setItemInHand(InteractionHand.MAIN_HAND, gloves);
         StyleKnowledge.set(p, PlayerStyles.NONE.with("gauntlets/extremes"));
         Husk near = mob(h, EntityType.HUSK, p, 0, 1.6);
         near.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);

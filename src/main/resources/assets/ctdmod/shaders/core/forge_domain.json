@@ -4,7 +4,6 @@
   "samplers": [{ "name": "Sampler0" }, { "name": "Sampler1" }, { "name": "Sampler2" }],
   "uniforms": [
     {"name": "Nuit", "type": "float", "count": 1, "values": [0.0]},
-    {"name": "Genre", "type": "int", "count": 1, "values": [8]},
     {"name": "Retour", "type": "matrix4x4", "count": 16, "values": [1.0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 1.0]},
     {"name": "Centre", "type": "float", "count": 3, "values": [0.0, 0.0, 0.0]},
     {"name": "Rayon", "type": "float", "count": 1, "values": [1.0]},

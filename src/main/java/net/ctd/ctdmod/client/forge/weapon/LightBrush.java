@@ -198,16 +198,6 @@ final class LightBrush {
         }
     }
 
-    /** A line lying on the ground, going ahead. */
-    void quadOnGround(Light light, float x, float y, float from, float to, float halfWidth, int rgb, float strength) {
-        quad(light, v(x, y, (from + to) / 2), v(halfWidth, 0, 0), v(0, 0, Math.max(0.01f, (to - from) / 2)), rgb, strength, 0);
-    }
-
-    /** Standing upright, turned to the viewer. */
-    void facingUp(Light light, Vector3f at, float halfWidth, float halfHeight, int rgb, float strength) {
-        line(light, new Vector3f(at).sub(0, halfHeight, 0), new Vector3f(at).add(0, halfHeight, 0), halfWidth, rgb, strength, 0);
-    }
-
     /** From one point to another, as wide as asked across the view. */
     void line(Light light, Vector3f from, Vector3f to, float halfWidth, int rgb, float strength, int seed) {
         Vector3f middle = new Vector3f(from).add(to).mul(0.5f);

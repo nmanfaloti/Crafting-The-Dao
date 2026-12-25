@@ -58,44 +58,15 @@ final class Strike implements WorldEffect {
                     new Gesture(-8, -86, -86, 88, 90, 52, -38, -7, 10, 34),
                     new Gesture(10, -98, -98, 84, 88, 40, -46, -8, 11, -30),
                     new Gesture(82, -190, 0, 40, 92, -52, 48, 0, 2, 26)),
-            // it never stops: down, up again on the other side, then all the weight from above
-            WeaponKind.SABRE, new Style(false, 0.14f, v(0, 0.12, 0), v(0, 0.92, 0), SoundEvents.PLAYER_ATTACK_SWEEP, 1.05f,
-                    new Gesture(-58, -190, -5, 20, 105, 42, -44, 0, 3, 26),
-                    new Gesture(140, -170, -25, 25, 105, -44, 40, 0, 2, -24),
-                    new Gesture(-18, -215, -20, 10, 108, 24, -26, -2, 5, 36)),
-            // slow and heavy, both hands on the shaft
-            WeaponKind.AXE, new Style(true, 0.17f, v(0, 0.25, 0), v(0, 0.72, 0), SoundEvents.PLAYER_ATTACK_STRONG, 0.65f,
-                    new Gesture(-35, -205, -20, 25, 100, 38, -40, -2, 3, 28),
-                    new Gesture(88, -185, -10, 35, 98, -52, 46, 0, 2, -26),
-                    new Gesture(0, -220, -35, 5, 100, 8, -8, -4, 6, 40)),
-            // the string of a bow does not fight, its limbs may push someone away
-            WeaponKind.BOW, new Style(false, 0.13f, v(0, 0.10, 0), v(0, 0.55, 0), SoundEvents.PLAYER_ATTACK_WEAK, 0.9f,
-                    new Gesture(-75, -175, -20, -12, 12, 34, -36, 0, 2, 20),
-                    new Gesture(80, -165, -20, -12, 12, -36, 34, 0, 2, -18)),
             // straight, hook, uppercut
             WeaponKind.GAUNTLETS, new Style(false, 0.10f, v(0, -0.05, 0), v(0, 0.35, 0), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f,
                     new Gesture(0, -90, -90, 90, 90, 50, -44, -6, 9, 34),
                     new Gesture(-84, -185, -45, 90, 90, 46, -52, 0, 4, 24),
                     new Gesture(-10, 25, -165, 90, 90, 30, -30, -2, 5, -30)),
-            // four stings in the time of two blows of another
-            WeaponKind.DAGGER, new Style(false, 0.09f, v(0, 0.05, 0), v(0, 0.48, 0), SoundEvents.PLAYER_ATTACK_SWEEP, 1.8f,
-                    new Gesture(-60, -160, -35, 40, 100, 30, -34, 0, 4, 20),
-                    new Gesture(95, -155, -35, 40, 100, -34, 32, 0, 4, -18),
-                    new Gesture(0, -84, -84, 88, 90, 46, -40, -6, 10, 34),
-                    new Gesture(-12, -200, -40, 150, 95, 14, -20, 0, 6, -28)),
-            // the hand draws curves, the wind does the rest
-            WeaponKind.FAN, new Style(false, 0.18f, v(0, 0.10, 0), v(0, 0.55, 0), SoundEvents.BREEZE_SHOOT, 1.5f,
-                    new Gesture(-80, -180, -20, 30, 110, 44, -46, 0, 3, 18),
-                    new Gesture(96, -175, -15, 30, 110, -46, 44, 0, 3, -16),
-                    new Gesture(-10, 20, -135, 110, 60, 20, -20, -2, 5, 30)),
             WeaponKind.SWORD, new Style(false, 0.13f, v(0, 0.12, 0), v(0, 0.95, 0), SoundEvents.PLAYER_ATTACK_SWEEP, 1.35f,
                     new Gesture(-42, -175, -15, 25, 100, 28, -32, 0, 3, 22),
                     new Gesture(78, -165, -20, 30, 100, -38, 34, 0, 3, -18),
-                    new Gesture(0, -88, -88, 86, 90, 48, -42, -5, 9, 38)),
-            WeaponKind.SCYTHE, new Style(true, 0.18f, v(0, 0.35, 0), v(0, 0.72, 0), SoundEvents.TRIDENT_THROW.value(), 0.75f,
-                    new Gesture(-78, -185, -5, 35, 95, 45, -50, 0, 2, 26),
-                    new Gesture(100, -180, -15, 40, 95, -50, 45, 0, 2, -24),
-                    new Gesture(-14, -205, -25, 20, 105, 12, -14, -2, 5, 36)));
+                    new Gesture(0, -88, -88, 86, 90, 48, -42, -5, 9, 38)));
 
     private static final float WIND = 0.05f;
     private static final float HOLD = 0.30f;
@@ -110,8 +81,6 @@ final class Strike implements WorldEffect {
     static final float HAND_VIEW = (float) Math.tan(35 * Mth.DEG_TO_RAD);
     /** Before the eyes, the plane of a blow is raised so that its face shows. */
     private static final float PITCH = 16 * Mth.DEG_TO_RAD;
-    /** The gust of a fan goes on after the gesture. */
-    private static final float GUST = 0.5f;
     private static final Map<Integer, Strike> LAST = new HashMap<>();
 
     private final LivingEntity striker;
@@ -144,9 +113,9 @@ final class Strike implements WorldEffect {
     private Strike(LivingEntity striker, int code, Style style, int step, @Nullable Strike before) {
         this.striker = striker;
         this.code = code;
-        this.rank = code % 6;
-        this.rgb = WeaponMeshes.tint(code);
-        this.kind = WeaponKind.values()[code / 6];
+        this.rank = SpiritWeaponItem.rank(code).ordinal();
+        this.rgb = WeaponLook.of(code).tint();
+        this.kind = SpiritWeaponItem.kind(code);
         this.style = style;
         this.step = step;
         this.gesture = style.combo[step];
@@ -220,19 +189,18 @@ final class Strike implements WorldEffect {
 
     /** @return the wrist, for what is held */
     float pose(PlayerModel<?> model, float partialTick, float usualWrist) {
-        float atRest = kind == WeaponKind.BOW ? -90 : usualWrist;                  // a bow hangs along the arm
         float t = seconds(partialTick);
         Quaternionf usual = new Quaternionf().rotationZYX(model.rightArm.zRot, model.rightArm.yRot, model.rightArm.xRot);
         if (!posed) {
             armFrom.set(usual);
-            wristFrom = atRest;
+            wristFrom = usualWrist;
             posed = true;
         }
         float in = Mth.clamp(t / WIND, 0, 1);
         float back = rest(t);
         float k = gone(t);
         armFrom.slerp(arm(k), in, arm).slerp(usual, back);
-        wrist = Mth.lerp(back, Mth.lerp(in, wristFrom, Mth.lerp(k, gesture.wristFrom, gesture.wristTo)), atRest);
+        wrist = Mth.lerp(back, Mth.lerp(in, wristFrom, Mth.lerp(k, gesture.wristFrom, gesture.wristTo)), usualWrist);
         twist = Mth.lerp(back, Mth.lerp(in, twistFrom, Mth.lerp(k, gesture.twistFrom, gesture.twistTo)), 0);
         float push = Mth.lerp(k, gesture.pushFrom, gesture.pushTo) * in * (1 - back);
         shoulder = model.rightArm.y;
@@ -269,17 +237,12 @@ final class Strike implements WorldEffect {
     private Matrix4f held(Quaternionf arm, float wrist) {
         Matrix4f fist = new Matrix4f().rotate(arm).rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(1 / 16f, 0, -0.545f);
         return grip(kind == WeaponKind.GAUNTLETS ? fist.translate(0, 0, 0.06f) : fist, wrist)
-                .scale(kind == WeaponKind.DAGGER ? 1.5f : kind == WeaponKind.FAN ? 1.3f : 1.2f);
+                .scale(1.2f);
     }
 
     /** How a fist closes on a weapon; a gauntlet is worn along the arm. */
     private Matrix4f grip(Matrix4f fist, float wrist) {
-        return switch (kind) {
-            case GAUNTLETS -> fist.rotateX(-Mth.HALF_PI);
-            case FAN -> fist.rotateX(-wrist * Mth.DEG_TO_RAD).rotateY(50 * Mth.DEG_TO_RAD);
-            case BOW -> fist.rotateX(-wrist * Mth.DEG_TO_RAD).rotateY(Mth.PI);
-            default -> fist.rotateX(-wrist * Mth.DEG_TO_RAD).rotateY(Mth.HALF_PI);
-        };
+        return kind == WeaponKind.GAUNTLETS ? fist.rotateX(-Mth.HALF_PI) : fist.rotateX(-wrist * Mth.DEG_TO_RAD).rotateY(Mth.HALF_PI);
     }
 
     /** From the model of the weapon to the feet of the one who strikes, in the axes of the world. */
@@ -307,12 +270,12 @@ final class Strike implements WorldEffect {
         if (kind == WeaponKind.GAUNTLETS) {
             return place.rotateX(-35 * Mth.DEG_TO_RAD).rotateY(side * 20 * Mth.DEG_TO_RAD);
         }
-        return place.rotateY(side * 12 * Mth.DEG_TO_RAD).rotateX((kind == WeaponKind.BOW ? -8 : -28) * Mth.DEG_TO_RAD)
-                .rotateY((kind == WeaponKind.FAN ? 20 : kind == WeaponKind.BOW ? 180 + side * 20 : 90 + side * 40) * Mth.DEG_TO_RAD);
+        return place.rotateY(side * 12 * Mth.DEG_TO_RAD).rotateX(-28 * Mth.DEG_TO_RAD)
+                .rotateY((90 + side * 40) * Mth.DEG_TO_RAD);
     }
 
     static float sizeInHand(WeaponKind kind) {
-        return kind == WeaponKind.GAUNTLETS ? 0.9f : kind == WeaponKind.DAGGER ? 0.95f : 0.75f;
+        return kind == WeaponKind.GAUNTLETS ? 0.9f : 0.75f;
     }
 
     private Matrix4f before(float k) {
@@ -377,7 +340,7 @@ final class Strike implements WorldEffect {
 
     @Override
     public boolean isOver() {
-        return seconds(0) > END + (kind == WeaponKind.FAN ? GUST : 0.1f) || striker.isRemoved();
+        return seconds(0) > END + 0.1f || striker.isRemoved();
     }
 
     @Override
@@ -406,11 +369,6 @@ final class Strike implements WorldEffect {
             trail(b, t, k -> weapon(k, partialTick));
         }
         waves(b, t, partialTick);
-        if (kind == WeaponKind.FAN) {
-            gust(b, t - WIND - 0.4f * style.sweep);
-        } else if (kind == WeaponKind.AXE && step == 2) {
-            quake(b, t - WIND - 0.8f * style.sweep);
-        }
         if (hit != null) {
             impact(b, t - hitAt, new Vector3f(hit.subtract(striker.getPosition(partialTick)).toVector3f()));
         }
@@ -499,58 +457,6 @@ final class Strike implements WorldEffect {
                 inner[i] = new Vector3f(outer[i]).lerp(centre, 0.22f * Mth.sin(along * Mth.PI) * (1 - k));
             }
             b.trail(LightBrush.Light.SLASH, inner, outer, rgb, 0.55f * (1 - k) * (1 - k), 7 + n);
-        }
-    }
-
-    /** A fan pushes the air ahead: a swirl of petals and streaks of wind, longer with the rank. Nobody is hurt by it. */
-    private void gust(LightBrush b, float t) {
-        float k = t / (GUST + 0.15f);
-        if (k <= 0 || k >= 1) {
-            return;
-        }
-        float yaw = -striker.getYRot() * Mth.DEG_TO_RAD;
-        float far = (2.6f + 0.55f * rank) * Anime.vif(k);
-        float shown = Mth.sin(Mth.PI * Mth.sqrt(k)) * (0.6f + 0.08f * rank);
-        float spin = step == 1 ? -1 : 1;
-        for (int i = 0; i < 20 + 7 * rank; i++) {
-            float ahead = 0.7f + far * alea(i, 0.35f, 1);
-            float w = i * 2.399f + spin * (5 * k + 0.8f * ahead);
-            float wide = alea(i + 90, 0.25f, 0.45f) * (0.6f + 0.35f * ahead);
-            Vector3f p = v(1.3f * wide * Mth.cos(w), 1.15f + 0.8f * wide * Mth.sin(w), ahead).rotateY(yaw);
-            Vector3f way = v(-1.3f * wide * spin * Mth.sin(w), 0.8f * wide * spin * Mth.cos(w), 0.5f).normalize().rotateY(yaw);
-            if (i % 3 == 0) {
-                b.line(Light.SPARK, new Vector3f(p).fma(-0.7f, way), p, 0.03f, 0xE8F4FF, 0.7f * shown, i);
-            } else {
-                b.line(Light.PETAL, new Vector3f(p).fma(-0.14f, way), new Vector3f(p).fma(0.14f, way), 0.08f, rgb, shown, i);
-            }
-        }
-        for (int n = 0; n < 2 + rank / 2; n++) {                                   // curls of wind that wind up as they go
-            Vector3f[] curl = new Vector3f[17];
-            for (int i = 0; i < curl.length; i++) {
-                float along = i / 16f;
-                float ahead = 0.6f + far * Mth.clamp(k * 1.5f - 0.35f * (1 - along), 0, 1);
-                float w = n * Mth.TWO_PI / (2 + rank / 2) + spin * (4 * along + 5 * k);
-                float wide = 0.25f + 0.22f * ahead;
-                curl[i] = v(1.3f * wide * Mth.cos(w), 1.15f + 0.8f * wide * Mth.sin(w), ahead).rotateY(yaw);
-            }
-            b.ribbon(Light.SLASH, curl, l -> 0.05f + 0.16f * l, 0xDCEBF5, l -> 0.45f * shown, true, n);
-        }
-    }
-
-    /** The axe falls: the ground takes the light of it. */
-    private void quake(LightBrush b, float t) {
-        float shown = LightArt.fade(t, 0, 0.4f);
-        if (t < 0 || shown <= 0) {
-            return;
-        }
-        Vector3f at = v(0, 0.04f, 1.7f).rotateY(-striker.yBodyRot * Mth.DEG_TO_RAD);
-        float open = Anime.vif(t / 0.22f);
-        b.ground(Light.SHOCK, at.x, at.y, at.z, (0.8f + 0.28f * rank) * open, rgb, 0.8f * shown, 2);
-        b.ground(Light.GROUND, at.x, at.y + 0.01f, at.z, 0.8f + 0.28f * rank, rgb, shown, 5);
-        for (int i = 0; i < 5 + 3 * rank; i++) {
-            float w = i * 2.399f;
-            Vector3f p = new Vector3f(at).add(Mth.cos(w) * open * alea(i, 0.3f, 1.2f), open * alea(i + 9, 0.2f, 0.9f), Mth.sin(w) * open * alea(i, 0.3f, 1.2f));
-            b.line(Light.SPARK, new Vector3f(p).sub(0, 0.25f, 0), p, 0.03f, rgb, shown, i);
         }
     }
 

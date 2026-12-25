@@ -16,6 +16,7 @@ import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.forge.weapon.PowerPayload;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
+import net.ctd.ctdmod.forge.weapon.WeaponRank;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
@@ -29,10 +30,8 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -54,21 +53,9 @@ public final class WeaponClient {
     /** Same for a sword that is only carried: its point up ahead, almost at the same angle whatever the arm does. */
     private static final float CARRIED = -14;
     private static final float STEADY = 0.8f;
-    /** Where the fist closes along each weapon, rank after rank: the middle of its handle. */
-    private static final float[][] GRIPS = {
-        {-0.20f, -0.26f, -0.235f, -0.345f, -0.33f, -0.20f}, {-0.21f, -0.21f, -0.21f, -0.21f, -0.21f, -0.21f}, {-0.19f, -0.23f, -0.21f, -0.305f, -0.31f, -0.40f},
-        {-0.44f, -0.41f, -0.42f, -0.41f, -0.40f, -0.48f}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0},
-        {-0.14f, -0.175f, -0.145f, -0.16f, -0.165f, -0.175f}, {0.04f, 0.04f, 0.04f, 0.04f, -0.34f, -0.43f}, {-0.56f, -0.58f, -0.56f, -0.58f, -0.56f, -0.59f}};
-    /** The higher ranks are drawn bigger: some of it is taken back so that they still fit a hand. */
-    private static final float SHRINK = 0.04f;
-    /** The gauntlets of this rank are modelled as those of a right hand; the others as those of a left one. */
-    private static final int RIGHT_HANDED = 0;
     private static final Map<Integer, PowerFx> POWERS = new HashMap<>();
     /** Wrist of the last player posed: what they hold is drawn right after. */
     private static float wrist = WRIST;
-    /** Same, for a bow: upright along a hanging arm, or across an arm that aims. */
-    private static float bowTurn = 90;
-    private static float bowPull = -1;
     private static final float SCREEN_EYE = 500;
 
     private WeaponClient() {
@@ -86,12 +73,6 @@ public final class WeaponClient {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge_weapon"),
                     DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), shader -> WeaponMeshes.shader = shader);
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge_spirit"),
-                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), shader -> WeaponMeshes.spiritShader = shader);
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge_sculpt"),
-                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), shader -> WeaponMeshes.sculptShader = shader);
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge_serpent"),
-                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), shader -> WeaponMeshes.serpentShader = shader);
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
@@ -106,7 +87,6 @@ public final class WeaponClient {
             WeaponMeshes.forget();
         }
         Strike.watch(level);
-        Shot.watch(level);
     }
 
     /** The caster of a power sees it with a wider or narrower view, as far as the settings of the game allow. */
@@ -125,7 +105,7 @@ public final class WeaponClient {
     public static void onPower(PowerPayload payload) {
         PowerFx power = POWERS.get(payload.entity());
         if (power == null) {
-            power = LightArt.paints(payload.code()) ? LightArt.of(payload) : new PowerFx(payload);
+            power = SpiritWeaponItem.rank(payload.code()) == WeaponRank.PRIMORDIAL ? new SwordArt(payload) : new PowerFx(payload);
             POWERS.put(payload.entity(), power);
             WorldEffects.add(power);
         }
@@ -161,12 +141,6 @@ public final class WeaponClient {
         return Math.max(0.12f, Math.max(block, sky * level.getSkyDarken(1)) / 15f);
     }
 
-    /** How far someone pulls a forged bow, 0 to 1, or -1. */
-    private static float pull(LivingEntity entity, float partialTick) {
-        return entity.isUsingItem() && entity.getUseItem().getItem() instanceof SpiritWeaponItem
-                ? BowItem.getPowerForTime(Math.round(entity.getTicksUsingItem() + partialTick)) : -1;
-    }
-
     /** Wrist of the last player posed, in degrees. */
     public static float wrist() {
         return wrist;
@@ -177,17 +151,10 @@ public final class WeaponClient {
         PowerFx power = POWERS.isEmpty() ? null : POWERS.get(entity.getId());
         float[] pose = power == null ? null : power.pose();
         wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.SWORD ? carried(model) : WRIST;
-        bowPull = pull(entity, 0);
-        bowTurn = bowPull < 0 ? 90 : 0;
         if (pose == null) {
             Strike strike = power == null && entity.getMainArm() == HumanoidArm.RIGHT ? Strike.of(entity) : null;
-            if (bowPull < 0 && Shot.pose(entity, model)) {
-                bowTurn = 0;
-                copyClothes(model);
-            } else if (strike != null && bowPull < 0) {
-                float turned = strike.pose(model, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), WRIST);
-                wrist = turned;
-                bowTurn = -turned;
+            if (strike != null) {
+                wrist = strike.pose(model, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), WRIST);
                 copyClothes(model);
             }
             return;
@@ -195,7 +162,6 @@ public final class WeaponClient {
         float weight = power.poseWeight(0);
         float lean = pose[0] * Mth.DEG_TO_RAD;
         wrist = Mth.lerp(weight, WRIST, pose[4]);
-        bowTurn = Mth.lerp(weight, 90, 90 - Mth.clamp(pose[1], 0, 90));
         turn(model.body, weight, 0, 0, lean, lean);
         turn(model.rightArm, weight, -5, 2, lean, lean - pose[1] * Mth.DEG_TO_RAD);
         turn(model.leftArm, weight, 5, 2, lean, lean - pose[2] * Mth.DEG_TO_RAD);
@@ -259,24 +225,8 @@ public final class WeaponClient {
         /** In first person, a power raises the weapon, then throws it forward. */
         @Override
         public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack stack, float partialTick, float equip, float swing) {
-            float pull = player.getUsedItemHand() == InteractionHand.MAIN_HAND == (arm == player.getMainArm()) ? pull(player, partialTick) : -1;
-            if (pull >= 0) {                                                       // drawn bow: brought before the eyes
-                float side = arm == HumanoidArm.RIGHT ? 1 : -1;
-                float up = Mth.clamp((player.getTicksUsingItem() + partialTick) / 5, 0, 1);
-                pose.translate(side * (0.56f - 0.26f * up), -0.52f + 0.30f * up, -0.72f - 0.10f * up);
-                pose.mulPose(Axis.ZP.rotationDegrees(-side * 14 * up));
-                pose.mulPose(Axis.YP.rotationDegrees(side * 6 * up));
-                return true;
-            }
             if (raise(pose, player, partialTick)) {
                 return false;
-            }
-            float kick = arm == HumanoidArm.RIGHT && player.getMainArm() == arm ? Shot.kick(player, partialTick) : 0;
-            if (kick > 0) {                                                        // the bow, still up, jumps back then comes down
-                pose.translate(0.30f, -0.22f - 0.05f * (1 - kick), -0.82f + 0.22f * kick * kick);
-                pose.mulPose(Axis.ZP.rotationDegrees(-14));
-                pose.mulPose(Axis.XP.rotationDegrees(16 * kick * kick));
-                return true;
             }
             return Strike.holds(pose, player, arm, partialTick);
         }
@@ -299,16 +249,15 @@ public final class WeaponClient {
             place(weapon.kind(), context, pose);
             boolean right = context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
             boolean worn = right || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-            if (weapon.kind() == WeaponKind.GAUNTLETS && worn && right != (weapon.rank().ordinal() == RIGHT_HANDED)) {
+            if (weapon.kind() == WeaponKind.GAUNTLETS && worn && !right) {
                 pose.scale(-1, 1, 1);
             }
-            float size = 1 - SHRINK * weapon.rank().ordinal();
-            pose.scale(size, size, size);
+            WeaponLook look = WeaponLook.of(weapon.code());
+            pose.scale(look.size(), look.size(), look.size());
             if (context != ItemDisplayContext.GROUND) {
-                pose.translate(0, -GRIPS[weapon.kind().ordinal()][weapon.rank().ordinal()], 0);
+                pose.translate(0, -look.grip(), 0);
             }
-            boolean own = context.firstPerson();
-            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, own ? pull(Minecraft.getInstance().player, 0) : bowPull);
+            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright);
             pose.popPose();
         }
 
@@ -325,10 +274,9 @@ public final class WeaponClient {
                         pose.scale(1.2f, 1.2f, 1.2f);
                         return;
                     }
-                    pose.mulPose(Axis.XP.rotationDegrees(kind == WeaponKind.BOW ? bowTurn : -wrist));
-                    pose.mulPose(Axis.YP.rotationDegrees(kind == WeaponKind.FAN ? 50 : kind == WeaponKind.BOW ? 180 : 90));
-                    float size = kind == WeaponKind.DAGGER ? 1.5f : kind == WeaponKind.FAN ? 1.3f : 1.2f;
-                    pose.scale(size, size, size);
+                    pose.mulPose(Axis.XP.rotationDegrees(-wrist));
+                    pose.mulPose(Axis.YP.rotationDegrees(90));
+                    pose.scale(1.2f, 1.2f, 1.2f);
                 }
                 case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
                     pose.mulPose(Strike.inHand(kind, side));

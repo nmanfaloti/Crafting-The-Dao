@@ -38,7 +38,8 @@ public class WeaponGameTests {
 
     @GameTest(template = "empty")
     public static void everyWeaponHasItsPower(GameTestHelper h) {
-        check(h, ForgeWeapons.ALL.size() == WeaponKind.values().length * WeaponRank.values().length, "all weapons");
+        check(h, ForgeWeapons.ALL.stream().map(i -> i.getId().getPath()).toList()
+                .equals(java.util.List.of("mortal_sword", "mortal_spear", "mortal_gauntlets", "primordial_sword")), "the four weapons");
         for (var item : ForgeWeapons.ALL) check(h, WeaponPowers.of(item.get().code()) != null, "power of " + item.getId());
         h.succeed();
     }

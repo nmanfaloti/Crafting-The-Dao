@@ -1,10 +1,5 @@
 {
   "values": [
-    "ctdmod:mortal_gauntlets",
-    "ctdmod:earthly_gauntlets",
-    "ctdmod:heavenly_gauntlets",
-    "ctdmod:divine_gauntlets",
-    "ctdmod:immortal_gauntlets",
-    "ctdmod:primordial_gauntlets"
+    "ctdmod:mortal_gauntlets"
   ]
 }

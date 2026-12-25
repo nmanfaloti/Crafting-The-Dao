@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
-
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -20,7 +19,7 @@ import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.forge.weapon.DomainPayload;
 import net.ctd.ctdmod.forge.weapon.DomainStrikePayload;
 import net.ctd.ctdmod.forge.weapon.Domains;
-import net.ctd.ctdmod.forge.weapon.WeaponKind;
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -39,7 +38,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -61,7 +59,6 @@ public final class DomainClient {
     private static final class Domain {
         private final Vec3 centre;
         private final float yaw;
-        private final int code;
         private final int owner;
         /** Places all around, on the ground: x, height, z from the centre; null under a roof or over a cliff. */
         private final Vector3f[] places = new Vector3f[DomainScene.PLACES];
@@ -70,7 +67,6 @@ public final class DomainClient {
         private Domain(DomainPayload payload) {
             centre = payload.centre();
             yaw = payload.yaw();
-            code = payload.code();
             owner = payload.owner();
             age = payload.age();
             for (int i = 0; i < DomainScene.PLACES; i++) {
@@ -119,10 +115,10 @@ public final class DomainClient {
             WorldEffects.sound(payload.centre(), SoundEvents.END_PORTAL_SPAWN, 1.5f, 0.6f);
             WorldEffects.sound(payload.centre(), SoundEvents.WARDEN_SONIC_CHARGE, 3, 0.6f);
             if (minecraft.player.position().distanceTo(payload.centre()) < TITLE_REACH) {
-                String name = "domain.ctdmod." + WeaponKind.values()[payload.code() / 6].id();
+                String name = "domain.ctdmod." + SpiritWeaponItem.kind(payload.code()).id();
                 minecraft.gui.setTimes(8, 34, 14);
                 minecraft.gui.setSubtitle(Component.translatable(name));
-                minecraft.gui.setTitle(Component.translatable("domain.ctdmod").withColor(DomainScene.color(payload.code())));
+                minecraft.gui.setTitle(Component.translatable("domain.ctdmod").withColor(DomainScene.COLOR));
                 if (payload.owner() == minecraft.player.getId()) {
                     minecraft.gui.setOverlayMessage(Component.translatable(name + ".desc"), false);
                 }
@@ -204,14 +200,13 @@ public final class DomainClient {
         GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, 16384, 9728);
         main.bindWrite(false);
 
-        int rgb = DomainScene.color(domain.code);
+        int rgb = DomainScene.COLOR;
         shader.safeGetUniform("Retour").set(back);
         shader.safeGetUniform("Centre").set((float) centre.x, (float) centre.y, (float) centre.z);
         shader.safeGetUniform("Rayon").set(radius);
         shader.safeGetUniform("Temps").set((Util.getMillis() % 1_000_000) / 1000f);
         shader.safeGetUniform("Force").set(1f);
         shader.safeGetUniform("Nuit").set(1 - LightArt.ramp(domain.age + partialTick, NIGHT, DAWN));
-        shader.safeGetUniform("Genre").set(domain.code / 6);
         shader.safeGetUniform("Element").set((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
         shader.safeGetUniform("Cap").set(-Mth.sin(domain.yaw * Mth.DEG_TO_RAD), Mth.cos(domain.yaw * Mth.DEG_TO_RAD));
         RenderSystem.setShader(() -> shader);
@@ -234,13 +229,13 @@ public final class DomainClient {
     /** What stands in a domain, and the mark of its owner. */
     private static void scene(Domain domain, float radius, Vec3 centre, float partialTick) {
         Matrix4f frame = new Matrix4f().translate((float) centre.x, (float) centre.y, (float) centre.z).rotateY(-domain.yaw * Mth.DEG_TO_RAD);
-        new DomainScene(domain.code, frame, domain.places, domain.age + partialTick, radius).paint();
+        new DomainScene(frame, domain.places, domain.age + partialTick, radius).paint();
         Entity owner = Minecraft.getInstance().level.getEntity(domain.owner);
         if (owner != null && !owner.isInvisible() && owner.position().distanceTo(domain.centre) < Domains.RADIUS) {
             Vec3 feet = owner.getPosition(partialTick).subtract(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
             LightBrush mark = new LightBrush(new Matrix4f().translate((float) feet.x, (float) feet.y, (float) feet.z));
             float out = Mth.clamp((Domains.TICKS - domain.age - partialTick) / Domains.CLOSING, 0, 1);
-            mark.ground(Light.SIGIL, 0, 0.05f, 0, 1.5f, (domain.age + partialTick) * 0.02f, DomainScene.color(domain.code), 0.75f * out, 5);
+            mark.ground(Light.SIGIL, 0, 0.05f, 0, 1.5f, (domain.age + partialTick) * 0.02f, DomainScene.COLOR, 0.75f * out, 5);
             mark.paint();
         }
         RenderSystem.enableBlend();
@@ -253,16 +248,6 @@ public final class DomainClient {
         Entity target = minecraft.level == null ? null : minecraft.level.getEntity(payload.target());
         if (target != null) {
             WorldEffects.add(new DomainStrike(target, payload.code()));
-        }
-    }
-
-    /** The bow of its owner is pulled faster at home, here as on the server. */
-    @SubscribeEvent
-    static void onDraw(LivingEntityUseItemEvent.Tick event) {
-        Domain domain = OPEN.isEmpty() || !event.getEntity().level().isClientSide ? null : OPEN.get(event.getEntity().getId());
-        if (domain != null && domain.code / 6 == WeaponKind.BOW.ordinal() && domain.age < Domains.TICKS
-                && event.getEntity().position().distanceToSqr(domain.centre) < Domains.RADIUS * Domains.RADIUS) {
-            Domains.quicken(event);
         }
     }
 }

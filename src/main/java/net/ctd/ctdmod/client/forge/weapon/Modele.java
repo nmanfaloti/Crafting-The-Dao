@@ -29,45 +29,6 @@ class Modele {
     /** Déplace ce qu'on ajoute ; nul : rien. */
     Matrix4f repere;
 
-    /** Corps souple : la section tourne sans se tordre. Rend le dos (normale) en chaque point. */
-    Vector3f[] serpent(int genre, Vector3f[] c, float[] r, int cotes, float pas, Vector3f dos) {
-        int n = c.length;
-        Vector3f[] hauts = new Vector3f[n];
-        Vector3f h = new Vector3f(dos);
-        Vector3f[][] p = new Vector3f[n][cotes + 1], no = new Vector3f[n][cotes + 1];
-        float[] s = new float[n];
-        for (int i = 0; i < n; i++) {
-            if (i > 0) s[i] = s[i - 1] + c[i].distance(c[i - 1]);
-            Vector3f t = new Vector3f(c[Math.min(n - 1, i + 1)]).sub(c[Math.max(0, i - 1)]).normalize();
-            h.sub(new Vector3f(t).mul(h.dot(t))).normalize();
-            Vector3f x = new Vector3f(t).cross(h).normalize();
-            hauts[i] = new Vector3f(h);
-            for (int j = 0; j <= cotes; j++) {
-                float w = Mth.TWO_PI * j / cotes;
-                no[i][j] = new Vector3f(x).mul(Mth.cos(w)).add(new Vector3f(h).mul(Mth.sin(w)));
-                p[i][j] = new Vector3f(c[i]).add(new Vector3f(no[i][j]).mul(r[i]));
-            }
-        }
-        for (int i = 0; i + 1 < n; i++) for (int j = 0; j < cotes; j++) {
-            float u0 = 4F * j / cotes, u1 = 4F * (j + 1) / cotes;
-            quad(genre, 2, new Vector3f[] {p[i][j], p[i + 1][j], p[i + 1][j + 1], p[i][j + 1]}, new Vector3f[] {no[i][j], no[i + 1][j], no[i + 1][j + 1], no[i][j + 1]},
-                new float[] {u0, s[i] * pas, u0, s[i + 1] * pas, u1, s[i + 1] * pas, u1, s[i] * pas});
-        }
-        return hauts;
-    }
-
-    /** Épaissit l'arme autour de son manche. */
-    void grossir(float f) {
-        for (Q q : quads) for (int i = 0; i < 32; i += 8) { q.s[i] *= f; q.s[i + 2] *= f; }
-        largeur *= f;
-    }
-
-    int faces() { return quads.size(); }
-
-    void vider() {
-        quads.clear();
-    }
-
     /** Direction de a vers b ; nulle si les deux se touchent, comme à la pointe d'une lame. */
     static Vector3f vers(Vector3f a, Vector3f b) {
         Vector3f d = new Vector3f(b).sub(a);
@@ -153,27 +114,6 @@ class Modele {
         }
     }
 
-    void boule(int genre, float x, float y, float z, float r, float etire) {
-        int n = 12, m = 18;
-        for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) {
-            Vector3f[] p = new Vector3f[4], no = new Vector3f[4];
-            float[] uv = new float[8];
-            for (int c = 0; c < 4; c++) {
-                float a = Mth.PI * (i + (c == 1 || c == 2 ? 1 : 0)) / n, b = Mth.TWO_PI * (j + (c >= 2 ? 1 : 0)) / m;
-                no[c] = new Vector3f(Mth.sin(a) * Mth.cos(b), Mth.cos(a), Mth.sin(a) * Mth.sin(b));
-                p[c] = new Vector3f(x + no[c].x * r, y + no[c].y * r * etire, z + no[c].z * r);
-                uv[2 * c] = Mth.cos(b); uv[2 * c + 1] = r * a;
-            }
-            quad(genre, r * 3, p, no, uv);
-        }
-    }
-
-    static Vector3f[] cercle(float r, float y, int n) {
-        Vector3f[] c = new Vector3f[n + 1];
-        for (int i = 0; i <= n; i++) c[i] = new Vector3f(r * Mth.sin(Mth.TWO_PI * i / n), y + r * Mth.cos(Mth.TWO_PI * i / n), 0);
-        return c;
-    }
-
     static float[] plein(int n, float v) {
         float[] f = new float[n];
         java.util.Arrays.fill(f, v);
@@ -183,9 +123,6 @@ class Modele {
     static float alea(int n) { double x = Math.sin(n * 127.1 + 11.7) * 43758.547; return (float) (x - Math.floor(x)); }
 
     static float alea(int n, float a, float b) { return Mth.lerp(alea(n), a, b); }
-
-    /** Dans un pouvoir, le gris est de la pierre arrachée au sol, pas du fer. */
-    void enRoche() { quads.replaceAll(q -> q.matiere == 0 ? new Q(q.s, q.genre, q.longueur, 26, q.motifs) : q); }
 
     /** Sommets prêts à partir vers la carte graphique, avec la mémoire qui les porte. Se bâtit hors du fil de rendu. */
     record Maille(MeshData sommets, ByteBufferBuilder memoire, float bas, float haut) {

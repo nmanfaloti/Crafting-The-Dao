@@ -14,9 +14,6 @@ import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
-import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
-import net.ctd.ctdmod.forge.weapon.WeaponKind;
-import net.ctd.ctdmod.forge.weapon.WeaponRank;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -31,12 +28,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the first three kinds of weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. */
+/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
     private static final String STYLE = "style";
-    private static final WeaponRank RANK = WeaponRank.HEAVENLY;
 
     private CombatDevCommands() {
     }
@@ -69,10 +65,7 @@ public final class CombatDevCommands {
 
     private static int prepare(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        for (WeaponKind kind : new WeaponKind[] {WeaponKind.SWORD, WeaponKind.SPEAR, WeaponKind.GAUNTLETS}) {
-            ForgeWeapons.ALL.stream().map(item -> (SpiritWeaponItem) item.get()).filter(item -> item.kind() == kind && item.rank() == RANK)
-                    .findFirst().ifPresent(item -> player.getInventory().add(item.getDefaultInstance()));
-        }
+        ForgeWeapons.ALL.forEach(item -> player.getInventory().add(item.toStack()));
         CombatStyles.learnable(player.registryAccess()).forEach(style -> player.getInventory().add(StyleManualItem.of(style)));
         BlockPos pos = player.blockPosition().relative(player.getDirection(), DISTANCE);
         if (!player.level().getBlockState(pos).canBeReplaced()) {

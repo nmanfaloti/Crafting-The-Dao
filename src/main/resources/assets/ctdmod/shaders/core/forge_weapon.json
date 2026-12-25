@@ -88,23 +88,7 @@
    ]
   },
   {
-   "name": "Chaleur",
-   "type": "float",
-   "count": 1,
-   "values": [
-    0.0
-   ]
-  },
-  {
    "name": "Proche",
-   "type": "float",
-   "count": 1,
-   "values": [
-    0.0
-   ]
-  },
-  {
-   "name": "Rang",
    "type": "float",
    "count": 1,
    "values": [

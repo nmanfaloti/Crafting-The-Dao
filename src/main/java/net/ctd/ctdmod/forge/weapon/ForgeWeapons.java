@@ -13,24 +13,24 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The 54 forged weapons, with a creative tab of their own: one column per kind, one row per rank. */
+/** The forged weapons, with a creative tab of their own. A new one is a line here, its power in {@link WeaponPowers} and its model on the client. */
 public final class ForgeWeapons {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CTDMod.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CTDMod.MODID);
 
-    /** Rank after rank, each with its nine weapons. */
+    /** In the order of the creative tab. */
     public static final List<DeferredItem<SpiritWeaponItem>> ALL = new ArrayList<>();
 
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_SWORD = weapon(WeaponRank.MORTAL, WeaponKind.SWORD);
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_SPEAR = weapon(WeaponRank.MORTAL, WeaponKind.SPEAR);
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_GAUNTLETS = weapon(WeaponRank.MORTAL, WeaponKind.GAUNTLETS);
+    /** The demon sword. */
+    public static final DeferredItem<SpiritWeaponItem> PRIMORDIAL_SWORD = weapon(WeaponRank.PRIMORDIAL, WeaponKind.SWORD);
+
     static {
-        for (WeaponRank rank : WeaponRank.values()) {
-            for (WeaponKind kind : WeaponKind.values()) {
-                ALL.add(ITEMS.registerItem(rank.id() + "_" + kind.id(),
-                        properties -> new SpiritWeaponItem(kind, rank, properties), new Item.Properties()));
-            }
-        }
         TABS.register("forge_weapons", () -> CreativeModeTab.builder()
                 .title(Component.translatable("creative_tab.ctdmod.forge_weapons"))
-                .icon(() -> ALL.get(WeaponRank.DIVINE.ordinal() * WeaponKind.values().length).toStack())
+                .icon(PRIMORDIAL_SWORD::toStack)
                 .displayItems((parameters, output) -> ALL.forEach(output::accept))
                 .build());
     }
@@ -38,8 +38,11 @@ public final class ForgeWeapons {
     private ForgeWeapons() {
     }
 
-    public static SpiritWeaponItem of(WeaponKind kind, WeaponRank rank) {
-        return ALL.get(rank.ordinal() * WeaponKind.values().length + kind.ordinal()).get();
+    private static DeferredItem<SpiritWeaponItem> weapon(WeaponRank rank, WeaponKind kind) {
+        DeferredItem<SpiritWeaponItem> item = ITEMS.registerItem(rank.id() + "_" + kind.id(),
+                properties -> new SpiritWeaponItem(kind, rank, properties), new Item.Properties());
+        ALL.add(item);
+        return item;
     }
 
     public static void register(IEventBus modEventBus) {

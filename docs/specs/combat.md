@@ -11,7 +11,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 |---|---|
 | Caméra | 3e personne au choix : une touche verrouille la cible et passe à l'épaule. Rien d'automatique, la 1re personne reste jouable |
 | Ennemis | Seuls ceux du mod annoncent leurs coups. Les monstres de Minecraft ne changent pas |
-| Armes | Épée, lance, gantelets de la branche `evel` d'abord. Les 6 autres types suivront |
+| Armes | Quatre seulement : épée, lance et gantelets mortels, plus l'épée démoniaque. Les autres armes de la branche `evel` sont retirées : elles ne vont pas avec l'univers du mod |
 | Armes de Minecraft | Épées, haches et Katana : style de l'épée, sans art martial |
 | Commandes | Clic droit = garde, et déviation si on appuie juste avant le coup |
 | Posture | Joueurs et ennemis du mod |
@@ -130,7 +130,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Une flamme : un champ dans son JSON pour l'effet de trempe.
 
 ## Hors périmètre
-- Les 6 autres types d'armes, l'arc, le changement d'arme en plein enchaînement.
+- D'autres types d'armes, le changement d'arme en plein enchaînement.
 - Apparition naturelle du Cultivateur, boss gardiens de flamme.
 - Équilibrage des dégâts. La forge (enclume, recettes, minerais).
 
@@ -143,5 +143,5 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 
 ## Critères de validation
 - Tests automatiques : fenêtre de déviation, garde de dos, posture brisée une seule fois, exécution non mortelle entre joueurs, équipe épargnée, coups dorés, Qi rendu et surchauffe, états effacés à la mort et à la déconnexion, dégâts d'une arme inchangés.
-- En jeu : `/ctd dev combat` donne les trois armes et pose un mannequin.
+- En jeu : `/ctd dev combat` donne les quatre armes et pose un mannequin.
 - Vu par un second joueur : mêmes gestes, sans décalage gênant.
