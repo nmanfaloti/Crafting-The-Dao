@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +64,30 @@ public final class Blows {
                 struck.add(target);
                 land(fighter, blow, blow.profile().movement(), target);
             }
+        }
+    }
+
+    /** Those who stand on a straight way ahead, before any wall. */
+    public static List<LivingEntity> across(Fighter fighter, float distance, float wide) {
+        LivingEntity body = fighter.body();
+        Vec3 ahead = fighter.heading(0);
+        Vec3 eyes = body.getEyePosition();
+        double room = body.level().clip(new ClipContext(eyes, eyes.add(ahead.scale(distance)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getLocation().distanceTo(eyes);
+        LivingEntity aimed = aimed(body, distance);
+        return body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(distance, 0, distance), target -> {
+            Vec3 way = target.position().subtract(body.position()).multiply(1, 0, 1);
+            double along = way.dot(ahead);
+            Fighter other = Fighter.of(target);
+            return target != body && target.isAlive() && (target == aimed || mayHit(body, target)) && (other == null || !other.isUntouched())
+                    && along > 0 && along - target.getBbWidth() / 2 <= room && way.subtract(ahead.scale(along)).length() <= target.getBbWidth() / 2 + wide
+                    && body.hasLineOfSight(target);
+        });
+    }
+
+    /** The blade cuts someone it went through. */
+    public static void cut(Fighter fighter, StrikeAction blow, LivingEntity target) {
+        if (target.isAlive() && target.level() == fighter.body().level()) {
+            land(fighter, blow, blow.profile().movement(), target);
         }
     }
 

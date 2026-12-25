@@ -53,6 +53,8 @@ public final class FirstPersonFight {
     /** The part of a weapon where a second hand may be, from the first one. */
     private static final float HANDLE_END = -0.25f;
     private static final float BLADE_END = 0.8f;
+    /** The same for a style of one hand: the other one, that aims along the blade, does not hold it. */
+    private static final float HANDLE_ONLY = 0.1f;
     /** A second hand nearer than this to the weapon holds it, in blocks. */
     private static final float TOGETHER = 0.16f;
     /** An arm comes from its elbow, and this much of the way from under the screen: it must not cross the eyes. */
@@ -118,7 +120,7 @@ public final class FirstPersonFight {
         event.setCanceled(true);
         boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
         Matrix4f fromFist = CombatBodyLayer.fromFist(player, held);
-        Grip grip = Grip.READY.towards(Grip.GUARD, CombatAnimator.guard(player, partialTick));
+        Grip grip = CombatAnimator.ready(player).towards(Grip.GUARD, CombatAnimator.guard(player, partialTick));
         if (gripped) {
             grip = Grip.RELAXED.towards(grip, amount);
         }
@@ -153,7 +155,7 @@ public final class FirstPersonFight {
                 if (blow > 0) {
                     Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
                     // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
-                    float holds = 1 - (float) Mth.smoothstep(Mth.clamp((fromWeapon(fist, hand, blade) - TOGETHER) / TOGETHER, 0, 1));
+                    float holds = 1 - (float) Mth.smoothstep(Mth.clamp((fromWeapon(fist, hand, blade, CombatAnimator.ready(player) == Grip.READY ? BLADE_END : HANDLE_ONLY) - TOGETHER) / TOGETHER, 0, 1));
                     float under = AWAY * (1 - holds);
                     from.lerp(view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(from, UNSEEN).sub(0, under, 0), blow);
                     other.lerp(fist.sub(0, under, 0), blow);
@@ -167,10 +169,10 @@ public final class FirstPersonFight {
         stack.popPose();
     }
 
-    /** How far a point is from the weapon, handle and blade. */
-    private static float fromWeapon(Vector3f point, Vector3f hand, Vector3f blade) {
+    /** How far a point is from the weapon, up to this far from the hand. */
+    private static float fromWeapon(Vector3f point, Vector3f hand, Vector3f blade, float end) {
         Vector3f way = new Vector3f(blade).normalize();
-        float along = Mth.clamp(new Vector3f(point).sub(hand).dot(way), HANDLE_END, BLADE_END);
+        float along = Mth.clamp(new Vector3f(point).sub(hand).dot(way), HANDLE_END, end);
         return way.mul(along).add(hand).distance(point);
     }
 

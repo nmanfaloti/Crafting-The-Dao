@@ -517,24 +517,127 @@ public class CombatGameTests {
     /** The rules and the movements are two files: they must tell the same times. */
     @GameTest(template = "empty")
     public static void blowsFollowTheirMovements(GameTestHelper h) {
-        CombatStyle sword = CombatStyles.get(h.getLevel().registryAccess(), CombatStyles.SWORD);
-        List<StrikeProfile> all = new ArrayList<>(sword.strikes());
-        all.add(sword.heavy());
-        for (StrikeProfile blow : all) {
-            var in = CombatGameTests.class.getResourceAsStream("/assets/ctdmod/combat_anim/sword/" + blow.movement() + ".json");
-            check(h, in != null, "movement " + blow.movement());
-            JsonObject json = JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
-            check(h, Math.abs(json.get("cut_from").getAsFloat() * 20 - blow.from()) <= 1, blow.movement() + " starts to cut");
-            check(h, Math.abs(json.get("cut_to").getAsFloat() * 20 - blow.to()) <= 1, blow.movement() + " stops cutting");
-            check(h, Math.abs(json.get("rest").getAsFloat() * 20 - blow.next()) <= 1, blow.movement() + " leaves room for the next");
-        }
-        for (String side : List.of(sword.execution().movement(), sword.execution().victim())) {
-            var in = CombatGameTests.class.getResourceAsStream("/assets/ctdmod/combat_anim/sword/" + side + ".json");
-            check(h, in != null, "movement " + side);
-            JsonObject json = JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
-            float ticks = (json.getAsJsonArray("hips").size() - 1) / json.get("rate").getAsFloat() * 20;
-            check(h, Math.abs(ticks - sword.execution().length()) <= 1, side + " lasts as long as the scene: " + ticks);
-        }
+        var styles = h.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.core.definition.CTDRegistries.COMBAT_STYLE);
+        check(h, styles.size() >= 2, "the styles are there");
+        styles.entrySet().forEach(entry -> {
+            String name = entry.getKey().location().getPath();
+            CombatStyle style = entry.getValue();
+            List<StrikeProfile> all = new ArrayList<>(style.strikes());
+            all.add(style.heavy());
+            style.technique().ifPresent(technique -> all.add(technique.blow()));
+            for (StrikeProfile blow : all) {
+                JsonObject json = movement(h, name, blow.movement());
+                String what = name + "/" + blow.movement();
+                check(h, Math.abs(json.get("cut_from").getAsFloat() * 20 - blow.from()) <= 1, what + " starts to cut");
+                check(h, Math.abs(json.get("cut_to").getAsFloat() * 20 - blow.to()) <= 1, what + " stops cutting");
+                check(h, style.technique().filter(technique -> technique.blow() == blow).isPresent()
+                        || Math.abs(json.get("rest").getAsFloat() * 20 - blow.next()) <= 1, what + " leaves room for the next");
+            }
+            for (String side : List.of(style.execution().movement(), style.execution().victim())) {
+                JsonObject json = movement(h, name, side);
+                float ticks = (json.getAsJsonArray("hips").size() - 1) / json.get("rate").getAsFloat() * 20;
+                check(h, Math.abs(ticks - style.execution().length()) <= 1, side + " lasts as long as the scene: " + ticks);
+            }
+            for (String common : List.of("stance", "guard", "guard_hit", "deflect_1", "deflect_2", "broken", "dodge_front", "dodge_back", "dodge_left", "dodge_right")) movement(h, name, common);
+        });
+        h.succeed();
+    }
+
+    /** That of the style, or of its weapon. */
+    static JsonObject movement(GameTestHelper h, String style, String name) {
+        String folder = "/assets/ctdmod/combat_anim/";
+        var own = CombatGameTests.class.getResourceAsStream(folder + style + "/" + name + ".json");
+        var in = own != null ? own : CombatGameTests.class.getResourceAsStream(folder + CombatStyles.weapon(style) + "/" + name + ".json");
+        check(h, in != null, "movement " + style + "/" + name);
+        return JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
+    }
+
+    static final String SWALLOW = "sword/swallow";
+
+    @GameTest(template = "empty")
+    public static void aLearnedStyleIsTakenAndLeft(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        check(h, f.style().equals("sword"), "plain at first");
+        check(h, StyleKnowledge.of(p).using(SWALLOW).equals(StyleKnowledge.of(p)), "an unknown style cannot be used");
+        StyleKnowledge.set(p, PlayerStyles.NONE.with(SWALLOW));
+        ticks(f, 1);
+        check(h, f.style().equals(SWALLOW) && f.rules().strikes().size() == 5, "the learned style");
+        click(f);
+        StyleKnowledge.set(p, StyleKnowledge.of(p).using("sword"));
+        ticks(f, 1);
+        check(h, f.style().equals(SWALLOW), "a blow under way keeps its style");
+        ticks(f, 30);
+        check(h, f.style().equals("sword") && StyleKnowledge.of(p).knows(SWALLOW), "plain again, and still learned");
+        StyleKnowledge.set(p, new PlayerStyles(List.of("sword/gone"), Map.of("sword", "sword/gone")));
+        ticks(f, 1);
+        check(h, f.style().equals("sword"), "a style that no longer exists is plain");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void stylesAreKeptOnDeath(GameTestHelper h) {
+        var codec = PlayerStyles.CODEC;
+        PlayerStyles styles = PlayerStyles.NONE.with(SWALLOW);
+        var saved = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, styles).getOrThrow();
+        check(h, codec.parse(com.mojang.serialization.JsonOps.INSTANCE, saved).getOrThrow().equals(styles), "saved and read again");
+        ServerPlayer p = player(h);
+        StyleKnowledge.set(p, styles);
+        ServerPlayer again = player(h);
+        again.restoreFrom(p, false);
+        net.neoforged.neoforge.event.EventHooks.onPlayerClone(again, p, true);
+        check(h, StyleKnowledge.of(again).equals(styles), "kept after death");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theTechniqueCutsThoseItCrossesAfterwards(GameTestHelper h) {
+        ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
+        StyleKnowledge.set(p, PlayerStyles.NONE.with(SWALLOW));
+        Husk near = mob(h, EntityType.HUSK, p, 0, 2), far = mob(h, EntityType.HUSK, p, 0.5, 4), aside = mob(h, EntityType.HUSK, p, 2.5, 2);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        TechniqueProfile technique = f.rules().technique().orElseThrow();
+        check(h, f.press(CombatInput.TECHNIQUE), "the technique");
+        ticks(f, technique.strike() - 1);
+        check(h, near.getHealth() == near.getMaxHealth(), "not yet");
+        ticks(f, 1);
+        check(h, near.getHealth() < near.getMaxHealth() && far.getHealth() < far.getMaxHealth(), "all those on the way");
+        check(h, aside.getHealth() == aside.getMaxHealth(), "not those aside");
+        ticks(f, technique.blow().length());
+        check(h, f.action() == null && !f.press(CombatInput.TECHNIQUE), "it needs rest");
+        ticks(f, technique.rest());
+        check(h, f.press(CombatInput.TECHNIQUE), "ready again");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theTechniqueStopsAtWallsAndCostsQi(GameTestHelper h) {
+        ServerPlayer p = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
+        StyleKnowledge.set(p, PlayerStyles.NONE.with(SWALLOW));
+        Husk husk = mob(h, EntityType.HUSK, p, 0, 3.5);
+        for (int x = 3; x <= 5; x++) for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(x, y, 3), net.minecraft.world.level.block.Blocks.STONE);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        check(h, f.rules().technique().isPresent() && f.press(CombatInput.TECHNIQUE), "a mortal can do it");
+        ticks(f, 40);
+        check(h, husk.getHealth() == husk.getMaxHealth(), "not through a wall");
+        var cultivation = net.ctd.ctdmod.data.CTDAttachments.CULTIVATION;
+        p.setData(cultivation, new net.ctd.ctdmod.data.CultivationData(0, 1000, 60));
+        ticks(f, 200);
+        check(h, !f.press(CombatInput.TECHNIQUE), "a cultivator without Qi cannot");
+        p.setData(cultivation, new net.ctd.ctdmod.data.CultivationData(500, 1000, 60));
+        check(h, f.press(CombatInput.TECHNIQUE) && p.getData(cultivation).qi() < 500, "it costs Qi");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aStepMayGoBack(GameTestHelper h) {
+        Husk husk = mob(h, EntityType.HUSK, player(h), 0, 3);
+        husk.setYRot(0);
+        husk.setOnGround(true);
+        new Fighter(husk).stepAhead(-0.4f);
+        check(h, husk.getDeltaMovement().z < -0.3, "back, was " + husk.getDeltaMovement());
         h.succeed();
     }
 }

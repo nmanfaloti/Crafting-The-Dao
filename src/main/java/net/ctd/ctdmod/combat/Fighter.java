@@ -12,9 +12,11 @@ import net.ctd.ctdmod.combat.action.ExecutedAction;
 import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.combat.action.GuardAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.CombatStyles;
+import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -80,6 +82,8 @@ public final class Fighter {
     private boolean holdsAttack;
     private boolean holdsGuard;
     private int combo;
+    /** Ticks before their technique is ready again. */
+    private int tired;
     private int spared;
     private float told = Posture.MAX;
 
@@ -197,7 +201,20 @@ public final class Fighter {
         return body instanceof ServerPlayer player && player.connection != null ? Math.min(LATEST, player.connection.latency() / 50) : 0;
     }
 
+    /** Takes the style they chose, now that no movement of another one is under way. */
+    private void restyle() {
+        CombatStyles.of(body).filter(name -> !name.equals(style)).ifPresent(name -> {
+            boolean sameWeapon = CombatStyles.weapon(name).equals(CombatStyles.weapon(style));
+            style = name;
+            combo = 0;
+            if (sameWeapon && action == null) {
+                show(CombatCue.stay(style, CombatCue.STANCE), false);
+            }
+        });
+    }
+
     private boolean start(CombatInput input) {
+        restyle();
         CombatStyle rules = rules();
         if (rules == null) {
             return false;
@@ -228,11 +245,29 @@ public final class Fighter {
                 }
                 begin(DodgeAction.to(input));
             }
+            case TECHNIQUE -> {
+                return startTechnique(rules.technique().orElse(null));
+            }
             default -> {
                 return false;
             }
         }
         return true;
+    }
+
+    private boolean startTechnique(@Nullable TechniqueProfile technique) {
+        if (technique == null || !body.onGround() || tired > (body.level().isClientSide ? 0 : LATEST) || !TechniqueCost.canPay(body, technique)) {
+            return false;
+        }
+        combo = 0;
+        tired = TechniqueCost.pay(body, technique);
+        begin(new TechniqueAction(technique));
+        return true;
+    }
+
+    /** Ticks before their technique is ready again, 0 when it is. */
+    public int tired() {
+        return tired;
     }
 
     /** Does this now, whatever they were doing. */
@@ -249,12 +284,15 @@ public final class Fighter {
         window.tick();
         dodges.tick();
         spared = Math.max(0, spared - 1);
+        tired = Math.max(0, tired - 1);
         free = idle && canFight(body);
         if (!free || action != null && weapon != body.getMainHandItem().getItem()) {
             stop();
         }
         if (free) {
-            CombatStyles.of(body.getMainHandItem()).ifPresent(name -> style = name);
+            if (action == null) {
+                restyle();
+            }
             act();
         }
         if (!isBroken()) {
@@ -388,11 +426,11 @@ public final class Fighter {
         return body instanceof Player player ? player.isLocalPlayer() : !body.level().isClientSide;
     }
 
-    /** Slides towards where one looks, and stops at a good distance of whoever is there. */
+    /** Slides towards where one looks, and stops at a good distance of whoever is there; or slides back. */
     public void stepAhead(float speed) {
         if (movesHere() && body.onGround()) {
-            double step = Math.min(speed, (roomAhead() - CLOSE) * GRIP);
-            if (step > 0) {
+            double step = speed < 0 ? speed : Math.max(0, Math.min(speed, (roomAhead() - CLOSE) * GRIP));
+            if (step != 0) {
                 body.setDeltaMovement(body.getDeltaMovement().add(heading(0).scale(step)));
             }
         }
@@ -431,7 +469,14 @@ public final class Fighter {
         }
     }
 
-    private Vec3 heading(float angle) {
+    /** Goes straight ahead, whoever is there; only walls stop them. */
+    public void rush(float speed) {
+        if (movesHere()) {
+            body.setDeltaMovement(heading(0).scale(speed).add(0, Math.min(0, body.getDeltaMovement().y), 0));
+        }
+    }
+
+    Vec3 heading(float angle) {
         float yaw = (body.getYRot() + angle) * Mth.DEG_TO_RAD;
         return new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
     }

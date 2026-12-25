@@ -15,7 +15,7 @@ import net.minecraft.util.ExtraCodecs;
  * @param sweep   from where to where the weapon goes, in degrees to the right of where the striker looks
  * @param wide    how far aside of the weapon it still touches, in degrees
  * @param reach   in blocks, from the eyes
- * @param step    how fast the striker goes ahead as they strike, in blocks per tick
+ * @param step    how fast the striker goes ahead as they strike, in blocks per tick; back if negative
  * @param posture what it takes from the posture of who receives it
  */
 public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float posture) {

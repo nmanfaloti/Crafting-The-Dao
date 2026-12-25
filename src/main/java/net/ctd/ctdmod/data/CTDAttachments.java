@@ -191,6 +191,15 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** Styles of fight a player has learned, and those they use; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.combat.style.PlayerStyles>> COMBAT_STYLES =
+        DR.register("combat_styles", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.combat.style.PlayerStyles.NONE)
+                .serialize(net.ctd.ctdmod.combat.style.PlayerStyles.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
     /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =
         DR.register("tribulation_blessing", () ->

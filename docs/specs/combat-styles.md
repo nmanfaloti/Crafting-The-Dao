@@ -1,0 +1,67 @@
+# Spec : Styles de combat
+
+Statut : décisions validées le 2026-12-25 (QCM). Complète `combat.md`.
+
+## Objectif
+Des façons de se battre plus dynamiques, à apprendre. Le combat de `combat.md` reste la base **sans style** et ne change pas.
+
+## Décisions
+
+| Sujet | Choix |
+|---|---|
+| Premier style | Hirondelle (épée) |
+| Apprentissage | Un manuel à lire (clic droit maintenu), consommé, appris pour toujours. Chaque style demande un royaume minimum |
+| Obtenir un manuel | Coffres de structures (rare) ; plus tard, lâché par les cultivateurs errants |
+| Technique | Touche V. Accroupi + V : pouvoir de l'arme. Coûte un repos et un peu de Qi ; un Mortel peut la faire sans Qi |
+| Changement | X maintenue (modifiable ; G est déjà le monde intérieur) ouvre une roue des styles appris pour l'arme en main, même en combat, entre deux coups |
+| Parade réussie | Un éclat bien à elle, là où les lames se touchent |
+| Autres styles | Lance : base sobre puis Dragon errant. Gantelets : base sobre puis Huit Extrêmes |
+| Dégâts | Inchangés : un coup vaut toujours les dégâts de l'arme |
+
+## Comportement attendu
+- Un style appartient à un type d'arme. Sans style choisi, ou avec une arme d'un autre type, on se bat comme dans la base.
+- Les mouvements qu'un style n'a pas (déviations, brisé, victime d'une exécution…) viennent de la base de son arme.
+- Changer de style ne coupe pas un coup en cours : il prend effet au suivant.
+- **Technique (V)** : un coup propre au style, qu'on ne peut ni garder ni dévier, seulement esquiver. Sans style, V garde le pouvoir de l'arme.
+- **Manuel** : inutile à qui connaît déjà le style ou n'a pas le royaume ; il le dit et n'est pas consommé. Un seul objet pour tous les styles, le style est écrit dedans.
+- **Roue** : une part par style appris pour l'arme en main, plus « Sans style ». On vise avec la souris, on relâche la touche pour choisir. Le jeu continue derrière.
+- **Éclat de parade** : une étoile claire à branches, différente de la croix et de l'anneau des signaux, moins d'un tiers de seconde, taille limitée à l'écran.
+- Le choix est gardé à la mort et à la déconnexion.
+
+### Hirondelle (épée)
+Vif et aérien, on entre et on sort. Épée à une main au-dessus de la tête, la main gauche vise l'ennemi.
+
+| Coup | Geste | Déplacement |
+|---|---|---|
+| 1. Piqué | Pointe droite, longue fente | en avant |
+| 2. Rase-herbe | Accroupi, coupe à plat aux genoux | un peu en avant |
+| 3. Envol | Coupe remontante, finit debout sur une jambe | un peu en avant |
+| 4. Repli | Bond en arrière en coupant | en arrière |
+| 5. Plongeon | Saut, pointe, réception très basse | loin en avant |
+| Lourd | Saut, coupe de haut en bas, réception sur un genou | en avant |
+| Technique : Traversée | Traverse la cible en coupant et finit derrière elle ; l'entaille apparaît juste après | 4 blocs |
+
+## Découpage
+
+| Élément | Rôle |
+|---|---|
+| `data/ctdmod/ctdmod/combat_style/<arme>/<style>.json` | Un style. Son dossier dit de quelle arme il est |
+| `assets/ctdmod/combat_anim/<arme>/<style>/` | Ses mouvements ; ceux qui manquent sont pris dans `<arme>/` |
+| `combat/style/CombatStyles` | Style de base d'un objet, styles d'une arme |
+| `combat/style/PlayerStyles` | Styles appris et choisis d'un joueur |
+| `combat/action/TechniqueAction` | La technique d'un style |
+
+## Extensibilité
+Un autre style : un JSON, ses mouvements, sa traduction. Pas de code.
+
+## Hors périmètre
+Niveaux de maîtrise, équilibrage.
+
+## Étapes
+1. Hirondelle jouable, choisi par `/ctd dev style`.
+2. Manuel, roue, éclat de parade.
+3. Styles de la lance et des gantelets.
+
+## Critères de validation
+- Tests : temps des mouvements égaux à ceux du JSON, mouvements absents pris dans la base, bond en arrière, technique qui traverse sans passer un mur, repos de la technique, choix gardé à la mort, base inchangée.
+- En jeu : la position se reconnaît d'un coup d'œil, en 1re et en 3e personne.

@@ -11,6 +11,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
 
+import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -41,10 +42,11 @@ public final class CombatAnimations extends SimpleJsonResourceReloadListener {
         });
     }
 
-    /** @param name {@code <style>/<movement>} */
+    /** @param name {@code <style>/<movement>}; what a style does not tell is as in the plain fight of its weapon */
     @Nullable
     public static CombatAnimation get(String name) {
-        return ALL.get(name);
+        CombatAnimation own = ALL.get(name);
+        return own != null ? own : ALL.get(CombatStyles.weapon(name) + name.substring(name.lastIndexOf('/')));
     }
 
     public static Collection<String> names() {

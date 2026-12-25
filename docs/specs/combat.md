@@ -131,7 +131,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 
 ## Hors périmètre
 - Les 6 autres types d'armes, l'arc, le changement d'arme en plein enchaînement.
-- Apparition naturelle du Cultivateur, boss gardiens de flamme, manuels de techniques.
+- Apparition naturelle du Cultivateur, boss gardiens de flamme.
 - Équilibrage des dégâts. La forge (enclume, recettes, minerais).
 
 ## Étapes

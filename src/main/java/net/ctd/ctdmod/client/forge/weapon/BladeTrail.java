@@ -46,6 +46,8 @@ public final class BladeTrail implements WorldEffect {
 
     private final LivingEntity player;
     private final CombatAnimation movement;
+    /** A point that goes in leaves a line, not the arc of the arm that brings it. */
+    private final float start;
     private final float end;
     private final int rgb;
     private final int rank;
@@ -59,6 +61,7 @@ public final class BladeTrail implements WorldEffect {
     public BladeTrail(LivingEntity player, CombatAnimation movement) {
         this.player = player;
         this.movement = movement;
+        start = movement.pierces() ? (movement.cutFrom() + movement.cutTo()) / 2 : movement.cutFrom();
         end = movement.cutTo() + FOLLOW;
         SpiritWeaponItem weapon = player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
         rgb = weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color();
@@ -110,13 +113,13 @@ public final class BladeTrail implements WorldEffect {
     public void render(FxBrush fx, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         float time = (age + (still > 0 ? 0 : partialTick)) / 20;
-        if (givenUp || time <= movement.cutFrom()) {
+        if (givenUp || time <= start) {
             return;
         }
         boolean own = CombatAnimator.isOnlyHands(player);
         float head = Math.min(time, end);
         float shown = 1 - Mth.clamp((time - end) / FADE, 0, 1);
-        float tail = Mth.lerp((1 - shown) * 0.7f, movement.cutFrom(), head);
+        float tail = Mth.lerp((1 - shown) * 0.7f, start, head);
         boolean slim = player instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM;
         float walk = player.walkAnimation.speed(partialTick);
         float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;

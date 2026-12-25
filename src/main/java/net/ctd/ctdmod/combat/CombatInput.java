@@ -13,5 +13,7 @@ public enum CombatInput {
     DODGE_LEFT,
     DODGE_RIGHT,
     /** The power of the weapon. */
-    ART
+    ART,
+    /** The technique of the style they fight in. */
+    TECHNIQUE
 }

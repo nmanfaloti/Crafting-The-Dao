@@ -242,7 +242,7 @@ public final class CombatAnimator {
         if (!(body instanceof Player player)) {
             return body.isAlive();
         }
-        return canFight(player) && !(isPose() && player.swinging) && CombatStyles.of(player.getMainHandItem()).filter(style::equals).isPresent();
+        return canFight(player) && !(isPose() && player.swinging) && CombatStyles.of(player.getMainHandItem()).filter(CombatStyles.weapon(style)::equals).isPresent();
     }
 
     private void followSteps() {
@@ -311,6 +311,13 @@ public final class CombatAnimator {
     static float guard(Player player, float partialTick) {
         CombatAnimator animator = ALL.get(player.getId());
         return animator == null || animator.body != player ? 0 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.guardBefore, animator.guard));
+    }
+
+    /** How someone en garde sees their weapon. */
+    static Grip ready(Player player) {
+        CombatAnimator animator = ALL.get(player.getId());
+        CombatAnimation stance = animator == null || animator.body != player ? null : CombatAnimations.get(animator.style + "/" + CombatCue.STANCE);
+        return stance == null || stance.grip() == null ? Grip.READY : stance.grip();
     }
 
     /** The movement of someone at this instant, before any walk or look. */

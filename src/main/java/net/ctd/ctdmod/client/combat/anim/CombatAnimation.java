@@ -16,9 +16,11 @@ import net.minecraft.util.Mth;
  * @param cutFrom when the weapon starts to cut, and {@code cutTo} when it stops; both 0 if it does not
  * @param rest    when the body starts to go back to rest: another movement may follow from there
  * @param hold    where the movement may wait, the blow gathered
+ * @param pierces whether the weapon goes in by its point
+ * @param grip    for a stance: how the one who takes it sees their weapon, or nothing for the usual way
  * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, float[] seen, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, float[] seen, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -30,7 +32,16 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
             turns[bone.ordinal()] = rows(GsonHelper.getAsJsonArray(bones, bone.key()));
         }
         return new CombatAnimation(GsonHelper.getAsFloat(json, "rate"), GsonHelper.getAsBoolean(json, "loop"), GsonHelper.getAsFloat(json, "cut_from"),
-                GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+                GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), GsonHelper.getAsBoolean(json, "pierces", false),
+                json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null, row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
+    }
+
+    private static Grip grip(JsonObject json) {
+        return new Grip(vector(json, "hand"), vector(json, "blade"), vector(json, "edge"), vector(json, "elbow"));
+    }
+
+    private static Vector3f vector(JsonObject json, String name) {
+        return new Vector3f(row(GsonHelper.getAsJsonArray(json, name)));
     }
 
     private static float[][] rows(JsonArray array) {
@@ -60,7 +71,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
     /** Which way the weapon passes before who strikes, for their own eyes: x to the right, y up. Nothing if it does not cut: it pierces. */
     @Nullable
     public Vector2f cutWay() {
-        if (cutTo <= 0) {
+        if (cutTo <= 0 || pierces) {
             return null;
         }
         BodyPose pose = new BodyPose();

@@ -945,6 +945,8 @@
   "key.ctdmod.lock": "Verrouiller la cible",
   "key.ctdmod.dodge": "Esquiver",
   "key.ctdmod.martial_art": "Art martial (pouvoir de l'arme)",
+  "combat_style.ctdmod.sword": "Sans style",
+  "combat_style.ctdmod.sword.swallow": "Hirondelle",
   "weapon.ctdmod.power_art": "%1$s : %2$s",
   "block.ctdmod.training_dummy": "Mannequin d'entraînement",
   "entity.ctdmod.training_dummy": "Mannequin d'entraînement",

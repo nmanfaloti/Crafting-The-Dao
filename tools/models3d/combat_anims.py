@@ -2,6 +2,7 @@
 The movements of the fight, told moment by moment, and their export for the game.
 
     python tools/models3d/combat_anims.py            writes assets/ctdmod/combat_anim/*.json
+    ... combat_anims.py sword/swallow                only the names that start so
     combat_stage.py                                  shows them in Blender
 
 A moment only tells what changes from the one before. The body leads: a moment says how far the chest turns to the left (`turn`) and
@@ -13,13 +14,17 @@ body goes down so low that they would be under the screen. Frame: x right, y ahe
 """
 import json
 import math
+import multiprocessing
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import combat_rig as rig  # noqa: E402
+import combat_swallow as swallow  # noqa: E402
+from combat_moments import move, rest  # noqa: E402
 
 RATE = 60
+PROCESSES = 4
 FINE = 4                                                            # moments between two frames, to smooth them
 SOFT = 0.022                                                        # seconds: how much the corners between two moments are rounded
 STEP = 0.22                                                         # height of a step, for its length
@@ -45,18 +50,12 @@ SWORD_STANCE = dict(
     hand_r=(4.0, 6.0, -5.5), blade=(-0.15, 0.85, 0.5), edge=None, hand_l=(-3.6, 5.6, -4.5), both=0.0, seen=0.0, exact=False,
     foot_r=(3.4, -3.4, 0, -45), foot_l=(-2.4, 3.2, 0, 0))
 
-
-def move(seconds, ease="smooth", **changes):
-    return seconds, ease, changes
-
-
-def rest(seconds):
-    """Back to where the first movement of the weapon starts from."""
-    return seconds, "smooth", None
-
-
 # where a movement may wait, as a number of moments: the blow gathered, before it falls
-HOLDS = {"sword/heavy": 2}
+HOLDS = {"sword/heavy": 2, **swallow.HOLDS}
+# blows that go straight in: no way to turn the edge to
+PIERCES = {*swallow.PIERCES}
+# for a stance: how the one who takes it sees their weapon, in blocks from the eyes: x right, y up, z back. See Grip.java
+GRIPS = {**swallow.GRIPS}
 
 COMBOS = {"sword/combo": ["sword/strike_1", "sword/strike_2", "sword/strike_3", "sword/strike_4"]}
 
@@ -208,6 +207,11 @@ ANIMS = {
         rest(0.24),
     ]),
 }
+ANIMS |= swallow.ANIMS | swallow.borrow(ANIMS, "sword")
+
+
+def style_of(name):
+    return name.rsplit("/", 1)[0]
 
 
 def chained(names):
@@ -254,8 +258,10 @@ def moments(name):
     if name in KNOWN:
         return KNOWN[name]
     first, _, steps = ANIMS[name]
-    stance = KNOWN.setdefault("stance of " + name.split("/")[0], None) or bent(ANIMS[name.split("/")[0] + "/stance"][0])
-    KNOWN["stance of " + name.split("/")[0]] = stance
+    known = "stance of " + style_of(name)
+    if known not in KNOWN:
+        KNOWN[known] = bent(ANIMS[style_of(name) + "/stance"][0])
+    stance = KNOWN[known]
     pose = stance if isinstance(first, dict) else (moments(first)[-1] if first.endswith("guard") else moments(first)[-2])[2]
     time, out = 0.0, [(0.0, "line", pose)]
     for seconds, ease, changes in steps:
@@ -353,6 +359,9 @@ def edge_turns(name, poses):
         return [0.0] * len(poses)
     before = ANIMS[name][0]
     begun = edge_turns(before, softened(moments(before)))[round(moments(before)[-2][0] * RATE)] if isinstance(before, str) else 0.0
+    if name in PIERCES:
+        KNOWN_TURNS[name] = [begun * (1 - EASE["smooth"](min(1, i / start))) for i in range(len(poses))]
+        return KNOWN_TURNS[name]
     # twice the angle, because the two edges are the same; the fast instants tell more than the slow ones
     ways = []
     for i in range(start, end + 1):
@@ -401,34 +410,38 @@ def cut(name):
     """When the blade cuts, for its trail: from the start of the blow to the end of what follows it."""
     steps = moments(name)
     blow = next((i for i, (_, ease, _) in enumerate(steps) if ease == "in"), None)
-    if blow is None or not any(k in name for k in ("strike", "heavy")):
+    if blow is None or not any(k in name for k in ("strike", "heavy", "martial")):
         return 0, 0
     return steps[blow - 1][0], steps[blow + 1][0]
 
 
-def export():
-    for name in ANIMS:
-        path = os.path.join(OUT, name + ".json")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        poses = frames(name)
-        bones, last = {}, {}
-        for bone in rig.BONES:
-            row = []
-            for rotations, _ in poses:
-                q = rotations[bone]
-                if bone in last and rig.dot(q, last[bone]) < 0:     # the same rotation, on the same side as before
-                    q = rig.mul(q, -1)
-                last[bone] = q
-                row.append(to_game(q))
-            bones[bone] = row
-        data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
-                "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
-                "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],
-                "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(data, f, separators=(",", ":"))
-        print(name, len(poses), "frames")
+def export(name):
+    path = os.path.join(OUT, name + ".json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    poses = frames(name)
+    bones, last = {}, {}
+    for bone in rig.BONES:
+        row = []
+        for rotations, _ in poses:
+            q = rotations[bone]
+            if bone in last and rig.dot(q, last[bone]) < 0:     # the same rotation, on the same side as before
+                q = rig.mul(q, -1)
+            last[bone] = q
+            row.append(to_game(q))
+        bones[bone] = row
+    data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
+            "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
+            **({"grip": GRIPS[name]} if name in GRIPS else {}),
+            **({"pierces": True} if name in PIERCES else {}),
+            "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],
+            "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, separators=(",", ":"))
+    return f"{name} {len(poses)} frames"
 
 
 if __name__ == "__main__":
-    export()
+    asked = [name for name in ANIMS if not sys.argv[1:] or any(name.startswith(part) for part in sys.argv[1:])]
+    with multiprocessing.Pool(PROCESSES) as pool:
+        for told in pool.imap(export, asked):
+            print(told)

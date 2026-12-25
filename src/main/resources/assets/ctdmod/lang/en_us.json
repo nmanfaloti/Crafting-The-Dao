@@ -947,6 +947,8 @@
   "key.ctdmod.lock": "Lock on a target",
   "key.ctdmod.dodge": "Dodge",
   "key.ctdmod.martial_art": "Martial art (power of the weapon)",
+  "combat_style.ctdmod.sword": "Plain sword",
+  "combat_style.ctdmod.sword.swallow": "Swallow",
   "weapon.ctdmod.power_art": "%1$s: %2$s",
   "block.ctdmod.training_dummy": "Training Dummy",
   "entity.ctdmod.training_dummy": "Training Dummy",

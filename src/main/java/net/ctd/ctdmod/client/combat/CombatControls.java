@@ -7,12 +7,15 @@ import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Fighter.Shown;
+import net.ctd.ctdmod.combat.style.CombatStyle;
+import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.network.CombatInputPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -160,12 +163,25 @@ public final class CombatControls {
             ask(player, way(player.input));
         }
         while (ART.consumeClick()) {
-            PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
+            useArt(player);
         }
         Fighter fighter = Fighter.of(player);
         fighter.tick(CombatAnimator.canFight(player));
         for (Shown shown = fighter.nextShown(); shown != null; shown = fighter.nextShown()) {
             CombatAnimator.play(player, shown.cue());
+        }
+    }
+
+    /** The technique of the style; the power of the weapon for someone who sneaks, or fights plainly. */
+    private static void useArt(LocalPlayer player) {
+        Fighter fighter = Fighter.of(player);
+        boolean hasTechnique = CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(CombatStyle::technique).isPresent();
+        if (!hasTechnique || player.isShiftKeyDown()) {
+            PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
+        } else if (fighter.tired() > 0) {
+            player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired() + 19) / 20), true);
+        } else {
+            ask(player, CombatInput.TECHNIQUE);
         }
     }
 
