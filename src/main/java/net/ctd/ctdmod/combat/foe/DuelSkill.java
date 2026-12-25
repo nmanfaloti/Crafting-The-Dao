@@ -55,9 +55,9 @@ public enum DuelSkill implements StringRepresentable {
         return least + random.nextInt(most - least + 1);
     }
 
-    /** What an attack starts with. */
-    Signal signal(RandomSource random) {
-        float draw = random.nextFloat();
+    /** What an attack starts with. @param more how many times more often it is announced */
+    Signal signal(RandomSource random, float more) {
+        float draw = random.nextFloat() / more;
         return draw < golds ? Signal.GOLD : draw < golds + reds ? Signal.RED : Signal.NONE;
     }
 

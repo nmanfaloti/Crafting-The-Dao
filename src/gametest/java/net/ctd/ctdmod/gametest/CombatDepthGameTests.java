@@ -1,5 +1,11 @@
 package net.ctd.ctdmod.gametest;
 
+import net.ctd.ctdmod.combat.foe.Temperament;
+import net.ctd.ctdmod.combat.WeaponTemper;
+import net.ctd.ctdmod.combat.action.CombatAction;
+import net.ctd.ctdmod.combat.action.FeintAction;
+import net.ctd.ctdmod.combat.action.GuardAction;
+import net.ctd.ctdmod.combat.action.RouseAction;
 import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 
 import net.ctd.ctdmod.combat.Clash;
@@ -410,5 +416,138 @@ public class CombatDepthGameTests {
         check(h, !(f.action() instanceof ClashAction) && foe.getHealth() < foe.getMaxHealth(), "it goes in");
         foe.discard();
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ the temperaments
+
+    @GameTest(template = "empty")
+    public static void aTemperamentIsWrittenAndKept(GameTestHelper h) {
+        WanderingCultivator foe = still(h, 6.5, "sword");
+        String plain = foe.getName().toString();
+        foe.setTemperament(Temperament.CUNNING);
+        check(h, !foe.getName().toString().equals(plain) && foe.getName().toString().contains("cunning"), "in the name: " + foe.getName());
+        var tag = new net.minecraft.nbt.CompoundTag();
+        foe.addAdditionalSaveData(tag);
+        WanderingCultivator again = still(h, 2.5, "sword");
+        again.readAdditionalSaveData(tag);
+        check(h, again.temperament() == Temperament.CUNNING, "kept");
+        java.util.Set<Temperament> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 60; i++) {
+            again.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(again.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null);
+            seen.add(again.temperament());
+        }
+        check(h, seen.size() == 3 && !seen.contains(Temperament.EVEN), "all three by chance: " + seen);
+        foe.discard();
+        again.discard();
+        h.succeed();
+    }
+
+    /** Someone who can be fought for as long as it takes, and only stands there. */
+    private static ServerPlayer target(GameTestHelper h, java.util.List<WanderingCultivator> foes) {
+        ServerPlayer p = player(h, 4.5, 4.5, 0, GameType.SURVIVAL);
+        h.onEachTick(() -> {
+            foes.stream().filter(WanderingCultivator::isAlive).forEach(foe -> foe.setTarget(p));
+            p.setHealth(p.getMaxHealth());
+            Fighter.of(p).posture().set(Posture.MAX);
+            p.teleportTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 0, 0)).x, p.getY(), h.absoluteVec(new net.minecraft.world.phys.Vec3(0, 0, 4.5)).z);
+        });
+        return p;
+    }
+
+    /** A blow that does not come has no signal, and another one comes right after. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void theCunningFeint(GameTestHelper h) {
+        WanderingCultivator foe = cultivator(h, 4.5, 7, DuelSkill.EXPERT, "sword");
+        foe.setTemperament(Temperament.CUNNING);
+        target(h, java.util.List.of(foe));
+        Fighter him = Fighter.of(foe);
+        int[] since = {-1};
+        boolean[] struck = new boolean[1];
+        h.onEachTick(() -> {
+            if (him.action() instanceof FeintAction) since[0] = 0;
+            else if (since[0] >= 0 && !struck[0]) { since[0]++; struck[0] = him.action() instanceof StrikeAction s && s.signal() == Signal.NONE; }
+        });
+        h.succeedWhen(() -> {
+            check(h, struck[0], "no feint yet");
+            check(h, since[0] <= 40, "the real one is late: " + since[0]);
+            foe.discard();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 800)
+    public static void thePatientWaitOnGuard(GameTestHelper h) {
+        WanderingCultivator foe = cultivator(h, 4.5, 7, DuelSkill.DISCIPLE, "sword");
+        foe.setTemperament(Temperament.PATIENT);
+        target(h, java.util.List.of(foe));
+        int[] guarded = new int[1];
+        boolean[] struck = new boolean[1];
+        h.onEachTick(() -> {
+            CombatAction now = Fighter.of(foe).action();
+            if (now instanceof GuardAction) guarded[0]++;
+            struck[0] |= now instanceof StrikeAction;
+        });
+        h.succeedWhen(() -> {
+            check(h, guarded[0] > 25 && struck[0], "guards while nobody strikes " + guarded[0] + ", but attacks in the end " + struck[0]);
+            foe.discard();
+        });
+    }
+
+    // ------------------------------------------------------------------ several at once
+
+    private static void together(GameTestHelper h, int many, int atOnce) {
+        java.util.List<WanderingCultivator> foes = new java.util.ArrayList<>();
+        for (int i = 0; i < many; i++) foes.add(cultivator(h, 2.5 + 4 * (i % 2), 2.5 + 4 * (i / 2), DuelSkill.DISCIPLE, "sword"));
+        target(h, foes);
+        java.util.Set<WanderingCultivator> who = new java.util.HashSet<>();
+        int[] most = new int[1];
+        h.onEachTick(() -> {
+            var now = foes.stream().filter(foe -> Fighter.of(foe).action() instanceof StrikeAction).toList();
+            most[0] = Math.max(most[0], now.size());
+            who.addAll(now);
+        });
+        h.runAfterDelay(500, () -> {
+            check(h, most[0] <= atOnce, "too many at once: " + most[0]);
+            check(h, who.size() == many, "each has their turn: " + who.size());
+            foes.forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "duels", timeoutTicks = 600)
+    public static void threeAttackOneAfterTheOther(GameTestHelper h) { together(h, 3, 1); }
+
+    @GameTest(template = "empty", batch = "duels", timeoutTicks = 600)
+    public static void fourAttackTwoByTwo(GameTestHelper h) { together(h, 4, 2); }
+
+    // ------------------------------------------------------------------ the second half of a master
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aMasterLightsTheirWeaponAtHalfHealth(GameTestHelper h) {
+        WanderingCultivator foe = cultivator(h, 4.5, 6.5, DuelSkill.MASTER, "sword/swallow");
+        ServerPlayer p = target(h, java.util.List.of(foe));
+        Fighter him = Fighter.of(foe);
+        h.runAfterDelay(5, () -> check(h, !foe.isRoused(), "not before"));
+        boolean[] roused = new boolean[1], untouched = new boolean[1];
+        h.onEachTick(() -> {
+            if (h.getTick() > 6 && !roused[0]) foe.setHealth(foe.getMaxHealth() * 0.4f);
+            if (him.action() instanceof RouseAction) { roused[0] = true; untouched[0] = him.isUntouched(); }
+        });
+        h.succeedWhen(() -> {
+            check(h, roused[0] && untouched[0], "they stop, and nothing touches them");
+            check(h, !(him.action() instanceof RouseAction) && foe.isRoused() && WeaponTemper.on(foe) != null, "then their weapon burns");
+            foe.discard();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void onlyMastersHaveASecondHalf(GameTestHelper h) {
+        WanderingCultivator foe = cultivator(h, 4.5, 6.5, DuelSkill.EXPERT, "sword");
+        target(h, java.util.List.of(foe));
+        foe.setHealth(4);
+        h.runAfterDelay(60, () -> {
+            check(h, !foe.isRoused() && WeaponTemper.on(foe) == null, "an expert goes on as before");
+            foe.discard();
+            h.succeed();
+        });
     }
 }

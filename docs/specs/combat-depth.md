@@ -68,13 +68,16 @@ Tirés au sort, écrits dans le nom.
 | Fourbe | feint : arme un coup **sans éclat**, l'arrête et en donne un autre |
 
 - Un éclat ne ment jamais : une feinte n'en a pas.
+- Le caractère module le niveau, il ne le remplace pas. Les Cultivateurs d'avant et ceux de la commande sans précision n'en ont aucun.
 
 ### 9. Groupe
 - Contre une même cible, un seul Cultivateur attaque à la fois, deux à partir de quatre. Les autres tournent autour, plus loin, répartis de tous côtés.
-- Le tour passe après chaque attaque. Se défendre reste toujours permis.
+- Le tour passe après chaque attaque. Se défendre et riposter restent toujours permis.
+- Qui n'arrive pas à frapper en 4 s laisse son tour.
 
 ### 10. Maître en deux phases
 - À la moitié de sa vie, une seule fois : il s'arrête 1,5 s, repousse ceux qui sont près et trempe son arme dans une flamme jusqu'à la fin du combat. Rien ne le touche pendant.
+- La flamme est une flamme céleste ou terrestre, toujours la même pour un même Maître, à la moitié de sa force. Elle s'éteint quand le combat cesse.
 - Ensuite : souffle divisé par deux, plus de coups annoncés, et la technique secrète de son style.
 
 ## Découpage
@@ -90,11 +93,13 @@ Tirés au sort, écrits dans le nom.
 | `combat/Aftermath`, `action/TossedAction` | Ce qu'un coup fait au corps de qui le reçoit |
 | `combat/Flight`, `action/ChaseAction` | Suivre quelqu'un en l'air et y rester |
 | `combat/Clash`, `action/ClashAction`, `client/combat/ClashHud` | Le duel de lames |
-| `combat/foe/Temperament`, `DuelTraits`, `DuelTurns` | Caractères, et à qui le tour |
+| `combat/foe/Temperament`, `DuelTraits` | Caractère, et ce qu'il fait du niveau |
+| `combat/foe/DuelTurns` | À qui le tour d'attaquer |
+| `action/FeintAction`, `action/RouseAction` | La feinte, et le Maître qui allume son arme |
 
 ## Hors périmètre
 - Équilibrage des dégâts, apparition naturelle, maîtrise d'un style et exécutions selon la flamme (idées 11 et 12).
 
 ## Critères de validation
 - Un test automatique par règle ci-dessus ; les temps des JSON suivent ceux des animations.
-- En jeu : `/ctd dev foe <niveau> <style>`, `/difficulty easy`, `/gamemode survival`.
+- En jeu : `/ctd dev foe <niveau> <style> [caractère]` (`aggressive`, `patient`, `cunning`), `/difficulty easy`, `/gamemode survival`.

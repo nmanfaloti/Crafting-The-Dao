@@ -133,6 +133,15 @@ public final class Blows {
         return false;
     }
 
+    /** Sends away the enemies of someone who stand around them. */
+    public static void repel(Fighter fighter, double around, double speed) {
+        LivingEntity body = fighter.body();
+        for (LivingEntity target : body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(around), other -> other != body && other.isAlive() && mayHit(body, other))) {
+            Vec3 way = target.position().subtract(body.position()).multiply(1, 0, 1).normalize();
+            Aftermath.fling(target, way.scale(speed).add(0, target.getDeltaMovement().y, 0));
+        }
+    }
+
     /** The blade cuts someone it went through. */
     public static void cut(Fighter fighter, StrikeAction blow, LivingEntity target) {
         if (target.isAlive() && target.level() == fighter.body().level()) {
