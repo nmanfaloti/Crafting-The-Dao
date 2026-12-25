@@ -12,7 +12,7 @@ Des façons de se battre plus dynamiques, à apprendre. Le combat de `combat.md`
 | Premier style | Hirondelle (épée) |
 | Apprentissage | Un manuel à lire (clic droit maintenu), consommé, appris pour toujours. Chaque style demande un royaume minimum |
 | Obtenir un manuel | Coffres de structures (rare)  ; parfois lâché par un cultivateur errant qui suit le style |
-| Technique | Touche V. Accroupi + V : pouvoir de l'arme. Coûte un repos et un peu de Qi ; un Mortel peut la faire sans Qi |
+| Technique | Touche V. Coûte un repos et un peu de Qi ; un Mortel peut la faire sans Qi |
 | Changement | X maintenue (modifiable ; G est déjà le monde intérieur) ouvre une roue des styles appris pour l'arme en main, même en combat, entre deux coups |
 | Parade réussie | Un éclat bien à elle, là où les lames se touchent |
 | Autres styles | Lance : base sobre puis Dragon errant. Gantelets : base sobre puis Huit Extrêmes |
@@ -22,7 +22,7 @@ Des façons de se battre plus dynamiques, à apprendre. Le combat de `combat.md`
 - Un style appartient à un type d'arme. Sans style choisi, ou avec une arme d'un autre type, on se bat comme dans la base.
 - Les mouvements qu'un style n'a pas (déviations, brisé, victime d'une exécution…) viennent de la base de son arme.
 - Changer de style ne coupe pas un coup en cours : il prend effet au suivant.
-- **Technique (V)** : un coup propre au style, qu'on ne peut ni garder ni dévier, seulement esquiver. Sans style, V garde le pouvoir de l'arme.
+- **Technique (V)** : un coup propre au style, qu'on ne peut ni garder ni dévier, seulement esquiver. Sans style, V invite à en apprendre un. Accroupi + V est réservé au pouvoir des futures armes divines ; aucune arme actuelle n'en a.
 - **Manuel** : inutile à qui connaît déjà le style ou n'a pas le royaume ; il le dit et n'est pas consommé. Un seul objet pour tous les styles, le style est écrit dedans.
 - **Roue** : une part par style appris pour l'arme en main, plus « Sans style ». On vise avec la souris, on relâche la touche pour choisir. Le jeu continue derrière.
 - **Éclat de parade** : une étoile claire à branches, différente de la croix et de l'anneau des signaux, moins d'un tiers de seconde, taille limitée à l'écran.

@@ -33,7 +33,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 | Clic droit maintenu | Garde |
 | Clic droit juste avant le coup | Déviation |
 | Alt | Esquive dans la direction des touches de marche, en arrière sans direction |
-| V | Art martial : le pouvoir de l'arme |
+| V | La technique du style appris (`combat-styles.md`) |
 | B | Tremper l'arme dans sa flamme |
 | Clic molette | Verrouiller la cible et passer à l'épaule ; encore une fois pour quitter |
 
@@ -81,7 +81,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Affichage : la posture du joueur au-dessus de la barre d'objets, seulement en combat ; celle de la cible au-dessus d'elle.
 
 ### Qi
-- Coûts, en part du Qi maximum : coup lourd chargé à fond 4 %, technique 3 %, pouvoir d'arme 5 % (épée démoniaque 12 %), trempe 8 %. Un coup lourd se charge selon le Qi qu'il reste.
+- Coûts, en part du Qi maximum : coup lourd chargé à fond 4 %, technique 3 %, trempe 8 %. Un coup lourd se charge selon le Qi qu'il reste.
 - Une déviation en rend 2 %. Elle ne fait jamais monter de niveau.
 - **Surchauffe** sous 10 % : la posture se vide 1,5 fois plus vite et remonte 2 fois moins vite, le bord de l'écran tremble. Elle cesse au-dessus de 10 %.
 - Un Mortel sans Qi garde, dévie, esquive et enchaîne sans pénalité : la surchauffe commence au premier royaume qui a du Qi.

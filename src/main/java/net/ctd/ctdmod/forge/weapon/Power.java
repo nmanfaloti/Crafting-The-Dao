@@ -34,7 +34,7 @@ public final class Power {
         this.damage = damage;
     }
 
-    static Power line(float length, float halfWidth, float damage) {
+    public static Power line(float length, float halfWidth, float damage) {
         return new Power(Shape.LINE, length, halfWidth, damage);
     }
 

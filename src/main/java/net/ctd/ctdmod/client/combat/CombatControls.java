@@ -17,6 +17,7 @@ import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.network.CombatInputPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -211,12 +212,16 @@ public final class CombatControls {
         return CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(which);
     }
 
-    /** The technique of the style; the power of the weapon for someone who sneaks, or fights plainly. */
+    /** The technique of the style; the power of a weapon that has one, for someone who sneaks or fights plainly. */
     private static void useArt(LocalPlayer player, CombatInput input, Function<CombatStyle, Optional<TechniqueProfile>> which) {
         Fighter fighter = Fighter.of(player);
         Optional<TechniqueProfile> technique = technique(player, which);
         if (technique.isEmpty() || player.isShiftKeyDown()) {
-            PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
+            if (player.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && WeaponPowers.of(weapon.code()).isPresent()) {
+                PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
+            } else if (!player.isShiftKeyDown() && CombatStyles.of(player).isPresent()) {
+                player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_technique"), true);
+            }
         } else if (fighter.tired(technique.get()) > 0) {
             player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired(technique.get()) + 19) / 20), true);
         } else if (!CombatQi.canPay(player, technique.get().qi())) {

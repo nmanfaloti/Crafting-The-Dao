@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.forge.weapon;
 
 import java.util.List;
+import java.util.Optional;
 
 import javax.annotation.Nullable;
 
@@ -107,15 +108,19 @@ public class SpiritWeaponItem extends Item {
         if (CombatStyles.of(stack).isPresent()) {                                   // the right button guards
             return InteractionResultHolder.pass(stack);
         }
+        if (WeaponPowers.of(code()).isEmpty()) {
+            return InteractionResultHolder.pass(stack);
+        }
         if (player instanceof ServerPlayer caster) {
             castPower(caster);
         }
         return InteractionResultHolder.consume(stack);
     }
 
-    /** Casts the power of this weapon, unless it is not ready. */
+    /** Casts the power of this weapon, if it has one and it is ready. */
     public void castPower(ServerPlayer caster) {
-        if (!caster.getCooldowns().isOnCooldown(this) && WeaponPowers.cast(caster, this)) {
+        Optional<Power> power = WeaponPowers.of(code());
+        if (power.isPresent() && !caster.getCooldowns().isOnCooldown(this) && WeaponPowers.cast(caster, this, power.get())) {
             caster.getCooldowns().addCooldown(this, caster.hasInfiniteMaterials() ? rank.powerTicks() : rank.cooldownSeconds() * 20);
         }
     }
@@ -130,13 +135,19 @@ public class SpiritWeaponItem extends Item {
         return Component.translatable("weapon.ctdmod.name", Component.translatable("weapon.ctdmod." + kind.id()), rank.displayName());
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    private void describePower(ItemStack stack, List<Component> tooltip) {
         String power = "power.ctdmod." + kind.id() + "." + rank.id();
         Component name = Component.translatable(power).withStyle(ChatFormatting.WHITE);
         tooltip.add((CombatStyles.of(stack).isPresent() ? Component.translatable("weapon.ctdmod.power_art", Component.keybind(ART_KEY), name)
                 : Component.translatable("weapon.ctdmod.power", name)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(power + ".desc").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (WeaponPowers.of(code()).isPresent()) {
+            describePower(stack, tooltip);
+        }
         ForgeElement element = stack.get(Forge.ELEMENT.get());
         if (element != null) {
             tooltip.add(Component.translatable("forge.ctdmod.weapon.element", element.displayName(), element.effect()));

@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The forged weapons, with a creative tab of their own. A new one is a line here, its power in {@link WeaponPowers} and its model on the client. */
+/** The forged weapons, with a creative tab of their own. A new one is a line here, its model on the client and, if it has one, its power in {@link WeaponPowers}. */
 public final class ForgeWeapons {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CTDMod.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CTDMod.MODID);
