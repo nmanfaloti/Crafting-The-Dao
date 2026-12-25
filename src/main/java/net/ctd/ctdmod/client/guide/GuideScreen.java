@@ -15,6 +15,7 @@ import net.ctd.ctdmod.client.ui.widget.UiLink;
 import net.ctd.ctdmod.client.ui.widget.UiPanel;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /** The guide of the formations: its contents on the left, the open page on the right. */
@@ -30,6 +31,8 @@ public class GuideScreen extends CTDScreen {
     private static final int CHAPTER_GAP = 6;
     /** Room kept by a scroll panel for its bar. */
     private static final int SCROLLBAR_ROOM = 6;
+    private static final String FOLDED_SIGN = "▶ ";
+    private static final String UNFOLDED_SIGN = "▼ ";
     private static final int BACK_WIDTH = 50;
     private static final int BACK_HEIGHT = 14;
 
@@ -75,16 +78,24 @@ public class GuideScreen extends CTDScreen {
         int textWidth = contentsWidth() - SCROLLBAR_ROOM;
         UiScrollPanel panel = new UiScrollPanel(innerHeight(), CHAPTER_GAP);
         for (GuideContents.Chapter chapter : contents.chapters()) {
-            UiContainer list = UiContainer.column(LINE_GAP,
-                    UiLabel.of(chapter.title()).color(UiTheme.TEXT_TITLE).wrap(textWidth));
+            UiContainer list = UiContainer.column(LINE_GAP);
             for (GuidePage entry : chapter.pages()) {
                 list.add(new UiLink(entry.title(), () -> open(entry))
                         .color(() -> entry.id().equals(page.id()) ? UiTheme.PROGRESS : UiTheme.TEXT)
                         .wrap(textWidth));
             }
-            panel.add(list);
+            panel.add(UiContainer.column(LINE_GAP,
+                    new UiLink(() -> heading(chapter), () -> GuideBookmark.setFolded(chapter,
+                            !GuideBookmark.isFolded(chapter)))
+                            .heading().color(UiTheme.TEXT_TITLE).wrap(textWidth),
+                    list.visibleWhen(() -> !GuideBookmark.isFolded(chapter))));
         }
         return panel;
+    }
+
+    private static Component heading(GuideContents.Chapter chapter) {
+        return Component.literal(GuideBookmark.isFolded(chapter) ? FOLDED_SIGN : UNFOLDED_SIGN)
+                .append(chapter.title());
     }
 
     private void showPage() {
@@ -110,14 +121,20 @@ public class GuideScreen extends CTDScreen {
     private void open(GuidePage next) {
         if (!next.id().equals(page.id())) {
             previous.push(page);
-            page = next;
-            showPage();
+            turnTo(next);
         }
     }
 
-    private void goBack() {
-        page = previous.pop();
+    /** Also unfolds the chapter of the page, so that the contents show where it is. */
+    private void turnTo(GuidePage next) {
+        page = next;
+        contents.chapters().stream().filter(chapter -> chapter.has(next))
+                .forEach(chapter -> GuideBookmark.setFolded(chapter, false));
         showPage();
+    }
+
+    private void goBack() {
+        turnTo(previous.pop());
     }
 
     @Override

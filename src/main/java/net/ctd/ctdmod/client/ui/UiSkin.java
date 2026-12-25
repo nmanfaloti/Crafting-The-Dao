@@ -75,6 +75,7 @@ public final class UiSkin {
      * pixels à leur taille exacte à l'écran, donc toujours nettes.
      */
     private static final ResourceLocation[] POLICE_TITRE = polices("hud_title");
+    private static final ResourceLocation[] POLICE_GRAND_TITRE = polices("hud_heading");
     private static final ResourceLocation[] POLICE_TEXTE = polices("hud_text");
 
     /** Opacité de tout ce qui se dessine dans {@link #avecOpacite}. */
@@ -107,6 +108,11 @@ public final class UiSkin {
     /** Met un texte dans la police des titres. */
     public static MutableComponent titre(Component texte) {
         return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_TITRE)));
+    }
+
+    /** Met un texte dans la police des titres, en plus grand. */
+    public static MutableComponent grandTitre(Component texte) {
+        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_GRAND_TITRE)));
     }
 
     /** Met un texte dans la police courante de l'habillage. */

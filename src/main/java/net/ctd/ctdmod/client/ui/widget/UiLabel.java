@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.ui.widget;
 import java.util.List;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
@@ -17,12 +18,29 @@ import net.minecraft.util.FormattedCharSequence;
  * into lines; with {@link #centered} it is centred in its width.
  */
 public class UiLabel extends UiElement {
+    /** A font, the height of its lines and how far down they start, so that big letters stay inside the label. */
+    private enum Look {
+        TEXT(UiSkin::texte, UiTheme.LINE_HEIGHT, 0),
+        TITLE(UiSkin::titre, UiTheme.LINE_HEIGHT, 0),
+        HEADING(UiSkin::grandTitre, 13, 3);
+
+        private final UnaryOperator<Component> font;
+        private final int lineHeight;
+        private final int top;
+
+        Look(UnaryOperator<Component> font, int lineHeight, int top) {
+            this.font = font;
+            this.lineHeight = lineHeight;
+            this.top = top;
+        }
+    }
+
     private final Supplier<Component> text;
     private IntSupplier color = () -> UiTheme.TEXT;
     private int wrapWidth = -1;
     private boolean centered;
     private boolean shadow;
-    private boolean title;
+    private Look look = Look.TEXT;
     private List<FormattedCharSequence> lines = List.of();
 
     public UiLabel(Supplier<Component> text) {
@@ -60,7 +78,13 @@ public class UiLabel extends UiElement {
 
     /** Uses the font of the titles. */
     public UiLabel title() {
-        this.title = true;
+        this.look = Look.TITLE;
+        return this;
+    }
+
+    /** Uses the font of the titles, bigger. */
+    public UiLabel heading() {
+        this.look = Look.HEADING;
         return this;
     }
 
@@ -72,7 +96,7 @@ public class UiLabel extends UiElement {
 
     @Override
     public void measure(Font font) {
-        Component current = title ? UiSkin.titre(text.get()) : UiSkin.texte(text.get());
+        Component current = look.font.apply(text.get());
         if (wrapWidth > 0) {
             lines = font.split(current, wrapWidth);
             width = wrapWidth;
@@ -80,17 +104,17 @@ public class UiLabel extends UiElement {
             lines = List.of(current.getVisualOrderText());
             width = font.width(current);
         }
-        height = Math.max(1, lines.size()) * (UiTheme.LINE_HEIGHT + 1) - 1;
+        height = Math.max(1, lines.size()) * (look.lineHeight + 1) - 1;
     }
 
     @Override
     public void render(UiContext context) {
         Font font = context.font();
-        int lineY = y();
+        int lineY = y() + look.top;
         for (FormattedCharSequence line : lines) {
             int lineX = centered ? x() + (width - font.width(line)) / 2 : x();
             context.graphics().drawString(font, line, lineX, lineY, color.getAsInt(), shadow);
-            lineY += UiTheme.LINE_HEIGHT + 1;
+            lineY += look.lineHeight + 1;
         }
     }
 }
