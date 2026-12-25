@@ -52,6 +52,8 @@ public final class BladeTrail implements WorldEffect {
     private final BodyPose pose = new BodyPose();
     private int age;
     private boolean heard;
+    /** Whether its time is stopped: what waits does not go on between two ticks either. */
+    private int still;
     private boolean givenUp;
 
     public BladeTrail(LivingEntity player, CombatAnimation movement) {
@@ -66,6 +68,7 @@ public final class BladeTrail implements WorldEffect {
     /** The blow is held: its time stops for a tick. */
     public void waitHere() {
         age--;
+        still = 2;
     }
 
     /** Another movement takes its place: a blade that has not cut yet leaves nothing. */
@@ -76,6 +79,7 @@ public final class BladeTrail implements WorldEffect {
     @Override
     public void tick() {
         age++;
+        still = Math.max(0, still - 1);
         if (!heard && !givenUp && age / 20f >= movement.cutFrom()) {
             heard = true;
             WorldEffects.sound(center(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.45f + 0.08f * rank, 1.35f - 0.05f * rank);
@@ -105,7 +109,7 @@ public final class BladeTrail implements WorldEffect {
     @Override
     public void render(FxBrush fx, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        float time = (age + partialTick) / 20;
+        float time = (age + (still > 0 ? 0 : partialTick)) / 20;
         if (givenUp || time <= movement.cutFrom()) {
             return;
         }

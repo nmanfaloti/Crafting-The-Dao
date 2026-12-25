@@ -63,60 +63,62 @@ ANIMS = {
         rest(1.0),
     ]),
     # Wide, low and bent: the body coils far away from the blow, all of it goes in a flash, and it stays an instant where it ended.
-    # First: from far behind the right shoulder down to the left foot, the chest over the front knee.
+    # The left hand always has something to do: it pushes the handle in the blows of strength, and when the chest opens it goes the way
+    # opposite to the blade, as a counterweight. The blade prolongs the arm where a blow ends: a wrist does not fold back.
+    # First, both hands: from above the right shoulder down to the left foot, the chest over the front knee.
     "sword/strike_1": (SWORD_STANCE, False, [
-        move(0.17, "smooth", turn=-66, lean=-4, side=10, move=(1.6, -2.4, -2.2), hand_r=(8.4, 1.4, 4.2), blade=(0.35, -0.75, 0.55), hand_l=(-2.6, 7.0, -2.0),
+        move(0.17, "smooth", turn=-58, lean=-4, side=8, move=(1.6, -2.4, -2.2), hand_r=(5.2, 4.4, 4.0), blade=(0.35, -0.70, 0.62), both=1.0,
              foot_l=(-2.6, 3.4, 0.9, 0), foot_r=(3.8, -4.4, 0, -60)),
-        move(0.07, "in", turn=-4, lean=20, side=-4, move=(-0.4, 1.6, -3.0), hand_r=(4.2, 8.4, 0.4), blade=(0.1, 0.92, 0.38), edge=(-0.5, 0.4, -0.78), hand_l=(-6.4, 4.2, -4.0),
+        move(0.07, "in", turn=-4, lean=20, side=-4, move=(-0.4, 1.6, -3.0), hand_r=(2.6, 8.8, 0.0), blade=(0.05, 0.90, 0.42), edge=(-0.4, 0.4, -0.8),
              foot_l=(-3.2, 6.4, 0, 5), foot_r=(3.8, -4.4, 0, -40)),
-        move(0.06, "line", turn=36, lean=30, side=-12, move=(-1.4, 3.0, -4.2), hand_r=(0.2, 7.6, -6.2), blade=(-0.6, 0.5, -0.62), edge=(-0.6, -0.1, -0.8), hand_l=(-8.4, 0.6, -4.6)),
-        move(0.08, "out", turn=48, lean=33, side=-15, move=(-1.7, 3.3, -4.6), hand_r=(-1.6, 6.4, -7.0), blade=(-0.9, -0.12, -0.42), edge=None, hand_l=(-8.8, -1.6, -4.2)),
-        move(0.24, "smooth", turn=49, lean=32, move=(-1.7, 3.2, -4.7)),
+        move(0.06, "line", turn=32, lean=28, side=-10, move=(-1.2, 3.0, -4.2), hand_r=(1.0, 8.0, -4.2), blade=(-0.58, 0.68, -0.45), edge=(-0.6, -0.1, -0.8)),
+        move(0.08, "out", turn=46, lean=31, side=-13, move=(-1.5, 3.3, -4.6), hand_r=(0.4, 7.4, -5.2), blade=(-0.84, 0.30, -0.45), edge=None),
+        move(0.24, "smooth", turn=48, lean=31, move=(-1.6, 3.2, -4.7), hand_r=(0.3, 7.2, -5.4)),
         rest(0.36),
     ]),
-    # From there straight up to the sky: the legs unbend, the arm ends as high as it goes, the chest open.
+    # From there straight up to the sky: the legs unbend, the left hand lets go half way and falls back while the right one ends as high as it goes.
     "sword/strike_2": ("sword/strike_1", False, [
-        move(0.13, "smooth", turn=52, lean=30, side=-14, move=(-1.8, 3.0, -5.0), hand_r=(-2.0, 6.0, -7.0), blade=(-0.85, -0.35, -0.4), hand_l=(-8.4, 0.2, -4.6)),
-        move(0.07, "in", turn=14, lean=10, side=-4, move=(-0.6, 2.4, -2.6), hand_r=(3.4, 8.6, -2.0), blade=(-0.05, 0.99, 0.05), edge=(0.35, 0.05, 0.93), hand_l=(-7.0, 3.0, -5.6),
-             foot_r=(3.4, -3.0, 0.6, -35)),
-        move(0.06, "line", turn=-22, lean=-6, side=6, move=(0.4, 1.4, -0.7), hand_r=(6.0, 5.4, 6.6), blade=(0.25, 0.35, 0.9), edge=(0.3, -0.85, 0.4), hand_l=(-7.0, 0.6, -6.6),
+        move(0.13, "smooth", turn=54, lean=30, side=-13, move=(-1.8, 3.0, -5.2), hand_r=(0.0, 6.8, -5.8), blade=(-0.90, 0.10, -0.42), both=1.0),
+        move(0.07, "in", turn=14, lean=10, side=-4, move=(-0.6, 2.4, -2.6), hand_r=(3.2, 8.8, -2.0), blade=(-0.10, 0.99, 0.05), edge=(0.35, 0.05, 0.93), both=0.4,
+             hand_l=(-4.6, 6.8, -5.0), foot_r=(3.4, -3.0, 0.6, -35)),
+        move(0.06, "line", turn=-22, lean=-6, side=6, move=(0.4, 1.4, -0.7), hand_r=(5.8, 5.4, 6.6), blade=(0.20, 0.35, 0.91), edge=(0.3, -0.85, 0.4), hand_l=(-7.6, 1.6, -6.6),
              foot_r=(3.2, -2.6, 0, -50)),
-        move(0.08, "out", turn=-34, lean=-11, side=9, move=(0.7, 1.0, -0.4), hand_r=(6.6, 3.0, 8.4), blade=(0.3, -0.3, 0.9), edge=None, hand_l=(-7.4, -1.8, -6.6)),
-        move(0.24, "smooth", turn=-35, lean=-10, move=(0.7, 0.9, -0.6)),
+        move(0.08, "out", turn=-34, lean=-11, side=9, move=(0.7, 1.0, -0.4), hand_r=(6.4, 3.4, 8.4), blade=(0.26, -0.12, 0.95), edge=None, hand_l=(-8.8, -2.6, -5.4)),
+        move(0.24, "smooth", turn=-35, lean=-10, move=(0.7, 0.9, -0.6), hand_l=(-8.8, -3.0, -5.2)),
         rest(0.34),
     ]),
-    # A great flat cut at the height of the knees of a giant: the right leg passes in front and the body goes down on it.
+    # The left hand comes back on the handle for a great flat cut: the right leg passes in front and the body goes down on it.
     "sword/strike_3": ("sword/strike_2", False, [
-        move(0.15, "smooth", turn=-70, lean=8, side=8, move=(1.4, -0.8, -3.2), hand_r=(8.8, 1.6, 0.2), blade=(0.8, -0.6, 0.1), hand_l=(-2.0, 7.0, -3.0), foot_l=(-2.8, 4.2, 0, 10)),
-        move(0.08, "in", turn=-6, lean=20, side=-4, move=(-0.6, 3.0, -3.4), hand_r=(4.8, 8.6, -1.0), blade=(0.3, 0.95, 0.0), edge=(-0.95, 0.3, 0), hand_l=(-6.4, 4.0, -4.0),
+        move(0.15, "smooth", turn=-62, lean=6, side=8, move=(1.4, -0.8, -3.2), hand_r=(5.4, 5.2, 0.2), blade=(0.80, -0.55, 0.22), both=1.0, foot_l=(-2.8, 4.2, 0, 10)),
+        move(0.08, "in", turn=-6, lean=18, side=-4, move=(-0.6, 3.0, -3.4), hand_r=(2.8, 9.0, -1.4), blade=(0.25, 0.97, 0.0), edge=(-0.95, 0.3, 0),
              foot_l=(-3.0, 4.0, 0, 30), foot_r=(4.0, 0.4, 1.6, -15)),
-        move(0.07, "line", turn=46, lean=26, side=-14, move=(-0.6, 5.0, -4.4), hand_r=(0.6, 8.2, -2.4), blade=(-0.88, 0.46, 0.0), edge=(-0.46, -0.88, 0), hand_l=(-8.6, 0.4, -3.4),
+        move(0.07, "line", turn=44, lean=25, side=-12, move=(-0.6, 5.0, -4.4), hand_r=(0.8, 8.4, -2.6), blade=(-0.80, 0.60, 0.0), edge=(-0.46, -0.88, 0),
              foot_l=(-3.4, 1.0, 0, 50), foot_r=(3.4, 7.6, 0.6, 5)),
-        move(0.09, "out", turn=62, lean=28, side=-18, move=(-0.4, 5.2, -5.0), hand_r=(-1.6, 6.8, -2.8), blade=(-0.92, -0.38, 0.05), edge=None, hand_l=(-9.0, -2.0, -2.4),
+        move(0.09, "out", turn=60, lean=27, side=-15, move=(-0.4, 5.2, -5.0), hand_r=(0.2, 7.8, -3.2), blade=(-0.99, 0.10, 0.0), edge=None,
              foot_l=(-3.6, -1.4, 0, 55), foot_r=(3.0, 9.4, 0, 10)),
-        move(0.24, "smooth", turn=63, lean=27, move=(-0.4, 5.1, -5.1)),
+        move(0.24, "smooth", turn=62, lean=26, move=(-0.4, 5.1, -5.1), hand_r=(0.1, 7.6, -3.4)),
         rest(0.42),
     ]),
-    # As if drawn from the left hip: everything uncoils from the left to the right into a long low lunge, and the blade rests far behind on the right.
+    # Both hands wind it up at the left hip, then the chest opens at once: the right arm throws the blade to the right, the left one flies the other way.
     "sword/strike_4": ("sword/strike_3", False, [
-        move(0.18, "smooth", turn=66, lean=34, side=-6, move=(-1.2, 1.6, -5.4), hand_r=(-3.0, 5.6, -5.6), blade=(-0.6, -0.78, 0.1), hand_l=(-4.6, 4.6, -5.4),
+        move(0.18, "smooth", turn=62, lean=32, side=-6, move=(-1.2, 1.6, -5.4), hand_r=(-0.8, 6.0, -5.2), blade=(-0.90, -0.40, -0.10), both=1.0,
              foot_l=(-3.2, -2.6, 0, 45), foot_r=(2.8, 5.0, 0, 5)),
-        move(0.11, "smooth", turn=70, lean=36, move=(-1.4, 1.2, -5.8), hand_r=(-3.4, 5.0, -5.6)),
-        move(0.08, "in", turn=8, lean=22, side=2, move=(0.2, 4.6, -4.6), hand_r=(3.0, 8.8, -2.4), blade=(-0.1, 0.99, 0.06), edge=(0.95, 0.1, 0.25), hand_l=(-6.6, 2.6, -4.6),
-             foot_r=(3.0, 9.0, 1.2, 0)),
-        move(0.08, "line", turn=-46, lean=24, side=16, move=(1.0, 6.0, -5.6), hand_r=(8.0, 5.6, 0.0), blade=(0.88, 0.4, 0.2), edge=(0.4, -0.9, 0), hand_l=(-6.4, 3.4, -2.6),
+        move(0.11, "smooth", turn=68, lean=34, move=(-1.4, 1.2, -5.8), hand_r=(-1.2, 5.6, -5.2), both=1.0),
+        move(0.08, "in", turn=8, lean=22, side=2, move=(0.2, 4.6, -4.6), hand_r=(3.2, 8.8, -2.4), blade=(-0.10, 0.99, 0.06), edge=(0.95, 0.1, 0.25), both=0.2,
+             hand_l=(-5.6, 5.8, -4.0), foot_r=(3.0, 9.0, 1.2, 0)),
+        move(0.08, "line", turn=-42, lean=24, side=14, move=(1.0, 6.0, -5.6), hand_r=(10.6, 6.4, -0.8), blade=(0.90, 0.40, 0.14), edge=(0.4, -0.9, 0), hand_l=(-8.6, 3.4, -1.6),
              foot_l=(-3.4, -5.6, 0, 40), foot_r=(3.4, 11.0, 0, 0)),
-        move(0.09, "out", turn=-66, lean=28, side=24, move=(1.4, 6.2, -6.2), hand_r=(9.4, 1.6, 0.6), blade=(0.72, -0.66, 0.2), edge=None, hand_l=(-4.6, 6.4, -2.0)),
-        move(0.20, "smooth", turn=-67, lean=27, move=(1.4, 6.1, -6.3)),
+        move(0.09, "out", turn=-58, lean=27, side=20, move=(1.4, 6.2, -6.2), hand_r=(13.0, 2.8, -0.6), blade=(0.92, -0.34, 0.18), edge=None, hand_l=(-10.2, 0.8, 0.4)),
+        move(0.20, "smooth", turn=-60, lean=26, move=(1.4, 6.1, -6.3), hand_l=(-10.2, 0.2, 0.8)),
         rest(0.50),
     ]),
     # both hands, from above the head: made to break a guard
     "sword/heavy": (SWORD_STANCE, False, [
-        move(0.34, "smooth", turn=-16, lean=-14, nod=6, move=(0.8, -2.6, -1.4), hand_r=(1.6, 5.2, 7.6), blade=(0.05, -0.55, 0.84), both=1.0, foot_l=(-2.2, 1.8, 2.2, 0)),
-        move(0.10, "smooth", lean=-12, move=(0.8, -2.5, -1.1), hand_r=(1.6, 4.8, 7.9), blade=(0.05, -0.68, 0.73)),
+        move(0.34, "smooth", turn=-16, lean=-14, nod=6, move=(0.8, -2.6, -1.4), hand_r=(1.6, 4.2, 6.8), blade=(0.05, -0.55, 0.84), both=1.0, foot_l=(-2.2, 1.8, 2.2, 0)),
+        move(0.10, "smooth", lean=-12, move=(0.8, -2.5, -1.1), hand_r=(1.6, 3.6, 7.0), blade=(0.05, -0.68, 0.73)),
         move(0.09, "in", turn=-8, lean=10, nod=0, move=(0, 2.0, -1.8), hand_r=(1.4, 8.4, 1.6), blade=(0, 0.8, 0.6), edge=(0, 0.6, -0.8), foot_l=(-2.2, 6.4, 0, 0)),
-        move(0.06, "line", turn=-4, lean=32, nod=-8, move=(0, 4.0, -4.6), hand_r=(1.2, 7.8, -5.6), blade=(0, 0.95, -0.3), edge=(0, -0.3, -0.95), foot_l=(-2.8, 8.4, 0, 0), foot_r=(3.6, -4.6, 0, -40)),
-        move(0.08, "out", turn=-2, lean=37, move=(0, 4.4, -5.4), hand_r=(1.2, 7.2, -6.6), blade=(0, 0.92, -0.38), edge=None),
+        move(0.06, "line", turn=-4, lean=32, nod=-8, move=(0, 4.0, -4.6), hand_r=(1.2, 7.4, -5.0), blade=(0, 0.95, -0.3), edge=(0, -0.3, -0.95), foot_l=(-2.8, 8.4, 0, 0), foot_r=(3.6, -4.6, 0, -40)),
+        move(0.08, "out", turn=-2, lean=37, move=(0, 4.4, -5.4), hand_r=(1.2, 6.8, -5.8), blade=(0, 0.92, -0.38), edge=None),
         move(0.17, "smooth", lean=36, move=(0, 4.3, -5.5)),
         rest(0.46),
     ]),

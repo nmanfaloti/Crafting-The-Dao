@@ -156,11 +156,12 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     }
 
     /**
-     * The right arm alone, for the eyes of the player: straight, from a shoulder that they do not see to their hand.
+     * An arm alone, for the eyes of the player: straight, from a shoulder that they do not see to their hand.
      *
+     * @param side     -1 for the right one, 1 for the left one
      * @param shoulder before the eyes, in blocks, as {@code hand}
      */
-    static void drawArm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, Vector3f shoulder, Vector3f hand) {
+    static void drawArm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, int side, Vector3f shoulder, Vector3f hand) {
         CombatBodyLayer layer = LAYERS.get(player.getSkin().model());
         if (layer == null) {
             return;
@@ -174,11 +175,13 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         stack.translate(hand.x, hand.y, hand.z);
         stack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way));
         stack.scale(1, stretch, 1);
-        stack.translate((layer.slim ? 0.5f : 1) / 16, -TO_FIST / 16, 0);
+        stack.translate(-side * (layer.slim ? 0.5f : 1) / 16, -TO_FIST / 16, 0);
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
-        for (ModelPart part : new ModelPart[] {model.rightArm, model.rightSleeve}) {
+        ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
+        PlayerModelPart sleeve = side < 0 ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE;
+        for (ModelPart part : new ModelPart[] {arm, side < 0 ? model.rightSleeve : model.leftSleeve}) {
             part.setPos(0, 0, 0);
-            if (part == model.rightArm || player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)) {
+            if (part == arm || player.isModelPartShown(sleeve)) {
                 part.render(stack, out, light, OverlayTexture.NO_OVERLAY);
             }
         }

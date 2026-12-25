@@ -47,6 +47,9 @@ public final class CombatAnimator {
     private static final float SETTLE = 6;
     /** Ticks to raise the guard or to lower it. */
     private static final float RAISE = 3;
+    /** Ticks for a body that waits to be as tight as it gets, and to let go. */
+    private static final float TIGHTEN = 16;
+    private static final float LOOSEN = 3;
     /** Ticks to crouch or to stand up. */
     private static final float CROUCH = 3;
     /** Blocks per tick under which someone does not walk. */
@@ -65,6 +68,11 @@ public final class CombatAnimator {
     private String after = CombatCue.STANCE;
     /** Whether the movement waits where the blow is gathered. */
     private boolean held;
+    /** Whether it is there, still, until it is released. */
+    private boolean waiting;
+    /** How long it has been waiting, 0 to 1: the body tightens. */
+    private float strain;
+    private float strainBefore;
     /** Ticks since the movement started. */
     private int age;
     private int alert;
@@ -156,6 +164,7 @@ public final class CombatAnimator {
         from.set(weight > 0 ? moving : usual);
         name = movement;
         age = 0;
+        waiting = false;
         alert = ALERT;
         if (trail != null) {
             trail.replace();
@@ -191,7 +200,10 @@ public final class CombatAnimator {
         if (now == null) {
             return true;
         }
-        if (!held || (age + 1) / 20f <= now.hold()) {
+        waiting = held && (age + 1) / 20f > now.hold();
+        strainBefore = strain;
+        strain = Mth.clamp(strain + (waiting ? 1 / TIGHTEN : -1 / LOOSEN), 0, 1);
+        if (!waiting) {
             age++;
         } else if (trail != null) {
             trail.waitHere();
@@ -264,11 +276,12 @@ public final class CombatAnimator {
 
     /** Brings the movement to this instant, before any walk or look. */
     private void sample(CombatAnimation now, float partialTick) {
-        float time = (age + partialTick) / 20;
+        float time = waiting ? now.hold() : (age + partialTick) / 20;
         if (held) {
             time = Math.min(time, Math.max(now.hold(), age / 20f));
         }
         now.sample(time, moving);
+        moving.strain((float) Mth.smoothstep(Mth.lerp(partialTick, strainBefore, strain)));
         if (time < BLEND) {
             BodyPose target = new BodyPose();
             target.set(moving);

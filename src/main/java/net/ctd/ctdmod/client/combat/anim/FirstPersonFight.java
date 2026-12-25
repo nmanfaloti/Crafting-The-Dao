@@ -38,11 +38,17 @@ public final class FirstPersonFight {
     /** Where the game holds an item before the eyes. */
     private static final Vector3f IDLE = new Vector3f(0.56f, -0.52f, -0.72f);
     /** Share of the turns of the chest that is not shown. */
-    private static final float STEADY = 0.5f;
+    private static final float STEADY = 0.15f;
     /** The room the hand has on the screen during a blow. */
-    private static final Vector3f SEEN_LOW = new Vector3f(-0.36f, -0.42f, -1.10f);
+    private static final Vector3f SEEN_LOW = new Vector3f(-0.30f, -0.36f, -1.10f);
     private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0.02f, -0.72f);
     private static final float PIXELS = 16;
+    private static final int RIGHT = -1;
+    private static final int LEFT = 1;
+    /** Two fists nearer than this hold the same handle, in blocks. */
+    private static final float TOGETHER = 0.28f;
+    /** An arm comes from its elbow, and this much of the way from under the screen: it must not cross the eyes. */
+    private static final float UNSEEN = 0.55f;
     /** How far under the screen the arms come from. */
     private static final float BELOW = 0.7f;
 
@@ -112,7 +118,7 @@ public final class FirstPersonFight {
             pose = framed(pose);
             place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
             hand.lerp(view().mul(pose.weapon(slim)).getTranslation(new Vector3f()), blow);
-            elbow.lerp(SHOULDER, blow);
+            elbow.lerp(view().transformPosition(pose.elbowAt(RIGHT, slim)).lerp(SHOULDER, UNSEEN), blow);
         }
         PoseStack stack = event.getPoseStack();
         stack.pushPose();
@@ -121,7 +127,16 @@ public final class FirstPersonFight {
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - amount);
         }
         if (!player.isInvisible()) {
-            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, elbow, hand);
+            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand);
+            if (blow > 0) {
+                Vector3f other = view().transformPosition(pose.fistAt(LEFT, slim));
+                // it is only seen while it holds the handle: open wide, it would float at the side of the screen
+                float holds = 1 - (float) Mth.smoothstep(Mth.clamp((other.distance(hand) - TOGETHER) / TOGETHER, 0, 1));
+                float under = BELOW * (1 - blow * holds);
+                other.sub(0, under, 0);
+                Vector3f from = view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z), UNSEEN).sub(0, under, 0);
+                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other);
+            }
         }
         stack.mulPose(place);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,

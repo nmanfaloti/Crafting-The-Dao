@@ -31,6 +31,7 @@ public final class BodyPose {
     /** How far the hips turn to where they walk, in radians, and how long a step aside is for one ahead. */
     private static final float HIPS_FOLLOW = 42 * Mth.DEG_TO_RAD;
     private static final float STEP_ASIDE = 0.55f;
+    private static final float STRAIN = 6 * Mth.DEG_TO_RAD;
     private static final float CROUCH_KNEE = 34 * Mth.DEG_TO_RAD;
     private static final float CROUCH_LEAN = 14 * Mth.DEG_TO_RAD;
 
@@ -104,6 +105,21 @@ public final class BodyPose {
         Vector3f ahead = new Quaternionf(turn(Bone.HIPS)).mul(turn(Bone.TORSO)).transform(new Vector3f(0, 0, -1));
         turn(Bone.HIPS).premul(new Quaternionf().rotationY(-share * (float) Math.atan2(-ahead.x, -ahead.z)));
         return this;
+    }
+
+    /** Bends back a little more than it does, as someone who holds a blow back. */
+    void strain(float amount) {
+        turn(Bone.TORSO).rotateX(-STRAIN * amount);
+    }
+
+    /** Where an elbow or a fist is, in blocks, in the frame of the model. @param side -1 for the right arm, 1 for the left one */
+    Vector3f elbowAt(int side, boolean slim) {
+        return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).getTranslation(new Vector3f());
+    }
+
+    Vector3f fistAt(int side, boolean slim) {
+        return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).rotate(turn(side < 0 ? Bone.FORE_R : Bone.FORE_L)).translate(0, FOREARM, 0)
+                .getTranslation(new Vector3f());
     }
 
     /** As the body aims a blow while it walks: only what the weapon depends on. Radians. */
