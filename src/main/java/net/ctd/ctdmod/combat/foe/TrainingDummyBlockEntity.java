@@ -6,8 +6,10 @@ import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -37,6 +39,12 @@ public final class TrainingDummyBlockEntity extends BlockEntity {
         blows = newBlows;
         rhythm = newRhythm;
         setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** It only strikes while redstone wakes it. */
+    public boolean isAwake() {
+        return level.hasNeighborSignal(worldPosition);
     }
 
     @Nullable
@@ -51,19 +59,20 @@ public final class TrainingDummyBlockEntity extends BlockEntity {
         }
     }
 
-    void change(Player player) {
-        if (player.isShiftKeyDown()) {
-            set(blows, rhythm.next());
-        } else {
-            set(blows.next(), rhythm);
-        }
-        player.displayClientMessage(Component.translatable("combat.ctdmod.dummy", blows.displayName(), rhythm.displayName()), true);
-    }
-
     void takeAway() {
         if (dummy != null) {
             dummy.discard();
         }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

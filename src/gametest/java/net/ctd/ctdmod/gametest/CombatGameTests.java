@@ -367,6 +367,7 @@ public class CombatGameTests {
         TrainingDummyBlockEntity base = (TrainingDummyBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
         unprotected(p);
         base.set(DummyBlows.PLAIN, DummyRhythm.FAST);
+        h.setBlock(at.west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK);
         h.runAfterDelay(90, () -> {
             check(h, base.dummy() != null && base.dummy().isAlive(), "stands");
             check(h, Fighter.of(p).posture().value() < Posture.MAX, "touches");
@@ -405,6 +406,31 @@ public class CombatGameTests {
         f.posture().set(Posture.MAX);
         dummy.hit(p, blow);
         check(h, p.getHealth() == 20 && f.posture().value() < Posture.MAX, "felt in creative too");
+    }
+
+    /** Without redstone it does nothing, and only someone near changes what it does. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void dummySleepsWithoutRedstone(GameTestHelper h) {
+        BlockPos at = new BlockPos(4, 2, 6);
+        h.setBlock(at, CTDBlocks.TRAINING_DUMMY.block());
+        ServerPlayer p = player(h);
+        unprotected(p);
+        TrainingDummyBlockEntity base = (TrainingDummyBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
+        var wanted = new net.ctd.ctdmod.network.DummySettingsPayload(h.absolutePos(at), DummyBlows.GOLD, DummyRhythm.FAST);
+        ServerPlayer far = player(h, 4.5, 40, 0, GameType.SURVIVAL);
+        wanted.handle(far);
+        check(h, base.blows() == DummyBlows.PLAIN, "not from afar");
+        wanted.handle(p);
+        check(h, base.blows() == DummyBlows.GOLD && base.rhythm() == DummyRhythm.FAST, "set");
+        h.runAfterDelay(80, () -> {
+            check(h, !base.isAwake() && p.getHealth() == p.getMaxHealth() && Fighter.of(p).posture().value() == Posture.MAX, "asleep");
+            h.setBlock(at.west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK);
+            h.runAfterDelay(70, () -> {
+                check(h, base.isAwake() && p.getHealth() < p.getMaxHealth(), "awake");
+                h.destroyBlock(at);
+                h.succeed();
+            });
+        });
     }
 
     /** It never walks: nothing else would stop the steps that a blow gives to its legs. */

@@ -16,6 +16,7 @@ public class UiButton extends UiElement {
     private final Supplier<Component> label;
     private final Runnable onPress;
     private BooleanSupplier enabled = () -> true;
+    private BooleanSupplier picked = () -> false;
     private int color = UiTheme.TEXT;
 
     public UiButton(int width, int height, Supplier<Component> label, Runnable onPress) {
@@ -34,6 +35,12 @@ public class UiButton extends UiElement {
         return this;
     }
 
+    /** The button looks pressed in while the condition holds: it is what was chosen. */
+    public UiButton pickedWhen(BooleanSupplier condition) {
+        this.picked = condition;
+        return this;
+    }
+
     /** Colour of the label while the button is enabled. */
     public UiButton color(int color) {
         this.color = color;
@@ -48,7 +55,7 @@ public class UiButton extends UiElement {
     public void render(UiContext context) {
         boolean active = isEnabled();
         boolean hovered = active && isMouseOver(context.mouseX(), context.mouseY());
-        UiTheme.drawButton(context.graphics(), x(), y(), width, height, hovered, active);
+        UiTheme.drawButton(context.graphics(), x(), y(), width, height, hovered || picked.getAsBoolean(), active);
         Component text = label.get();
         int textX = x() + (width - context.font().width(text)) / 2;
         int textY = y() + (height - UiTheme.LINE_HEIGHT) / 2 + 1;

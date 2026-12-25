@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 
 /** What a training dummy strikes with. */
 public enum DummyBlows {
-    NONE, PLAIN, RED, GOLD, MIXED;
+    PLAIN, RED, GOLD, MIXED;
 
     public Signal signal(RandomSource random) {
         return switch (this) {
@@ -17,11 +17,12 @@ public enum DummyBlows {
         };
     }
 
-    public DummyBlows next() {
-        return values()[(ordinal() + 1) % values().length];
-    }
-
     public Component displayName() {
         return Component.translatable("combat.ctdmod.dummy.blows." + name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** What to do against them. */
+    public Component description() {
+        return Component.translatable("combat.ctdmod.dummy.blows." + name().toLowerCase(java.util.Locale.ROOT) + ".tip");
     }
 }

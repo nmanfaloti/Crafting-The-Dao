@@ -17,10 +17,6 @@ public enum DummyRhythm {
         return pause;
     }
 
-    public DummyRhythm next() {
-        return values()[(ordinal() + 1) % values().length];
-    }
-
     public Component displayName() {
         return Component.translatable("combat.ctdmod.dummy.rhythm." + name().toLowerCase(java.util.Locale.ROOT));
     }

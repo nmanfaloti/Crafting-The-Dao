@@ -110,6 +110,7 @@ public final class CTDNetworking {
             FlameAttackPayload.Handler::handle
         );
         registrar.playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, CombatInputPayload.Handler::handle);
+        registrar.playToServer(DummySettingsPayload.TYPE, DummySettingsPayload.STREAM_CODEC, DummySettingsPayload.Handler::handle);
         registrar.playToClient(CombatCuePayload.TYPE, CombatCuePayload.STREAM_CODEC, CombatCuePayload.Handler::handle);
         registrar.playToClient(SlashMarkPayload.TYPE, SlashMarkPayload.STREAM_CODEC, SlashMarkPayload.Handler::handle);
         registrar.playToClient(SwordOnBackPayload.TYPE, SwordOnBackPayload.STREAM_CODEC, SwordOnBackPayload.Handler::handle);

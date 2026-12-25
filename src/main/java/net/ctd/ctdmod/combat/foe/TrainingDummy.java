@@ -3,6 +3,7 @@ package net.ctd.ctdmod.combat.foe;
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.combat.DummyScreen;
 import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Defence;
@@ -115,8 +116,7 @@ public final class TrainingDummy extends Mob implements CombatFoe {
         if (opponent != null && !(fighter.action() instanceof StrikeAction)) {
             face(opponent.position());
         }
-        if (base != null && opponent != null && fighter.action() == null && fighter.isFree() && --pause <= 0 && base.blows() != DummyBlows.NONE
-                && distanceTo(opponent) < STRIKES) {
+        if (base != null && opponent != null && fighter.action() == null && fighter.isFree() && --pause <= 0 && distanceTo(opponent) < STRIKES && base.isAwake()) {
             strike(fighter, base.blows().signal(random));
             pause = base.rhythm().pause();
         }
@@ -187,14 +187,14 @@ public final class TrainingDummy extends Mob implements CombatFoe {
         discard();
     }
 
-    /** With a weapon, the right button guards: the settings are for the other hands. */
+    /** With a weapon, the right button guards: the settings are for the other hands, or for someone who sneaks. */
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || TrainingDummyBlock.isArmed(player)) {
+        if (hand != InteractionHand.MAIN_HAND || TrainingDummyBlock.isArmed(player) && !player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
-        if (base() != null && !level().isClientSide) {
-            base().change(player);
+        if (level().isClientSide) {
+            DummyScreen.open(blockPosition());
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }

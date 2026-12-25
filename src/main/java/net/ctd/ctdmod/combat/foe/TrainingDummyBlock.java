@@ -4,9 +4,11 @@ import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 
+import net.ctd.ctdmod.client.combat.DummyScreen;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -21,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The foot of a {@link TrainingDummy}. Right-click without a weapon changes its blows, and while sneaking its rhythm. */
+/** The foot of a {@link TrainingDummy}. Right-click without a weapon to choose its blows; redstone makes it give them. */
 public final class TrainingDummyBlock extends BaseEntityBlock {
     /** In pixels. */
     static final int HEIGHT = 2;
@@ -64,13 +66,19 @@ public final class TrainingDummyBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (isArmed(player) || !(level.getBlockEntity(pos) instanceof TrainingDummyBlockEntity base)) {
+        if (isArmed(player)) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide) {
-            base.change(player);
+        if (level.isClientSide) {
+            DummyScreen.open(pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** The dust goes to it. */
+    @Override
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction side) {
+        return true;
     }
 
     @Override
