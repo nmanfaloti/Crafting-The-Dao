@@ -158,6 +158,7 @@ public class CTDClientMod {
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
         TargetHud.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.combat.OverheatHud.render(event.getGuiGraphics(), width, height, mc.player);
+        net.ctd.ctdmod.client.combat.ClashHud.render(event.getGuiGraphics(), width, height, mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         PostureHud.render(event.getGuiGraphics(), width, height, mc.player);
         StyleWheel.render(event.getGuiGraphics(), width, height, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);

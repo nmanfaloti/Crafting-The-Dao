@@ -57,3 +57,19 @@ ANIMS = {
 PIERCES = {swallow.STYLE + "/counter", fist.PLAIN + "/counter", fist.EXTREMES + "/counter"}
 FISTS = {fist.PLAIN + "/counter": "r", fist.EXTREMES + "/counter": "r"}
 STOMPS = {fist.EXTREMES + "/counter": [0.17]}
+
+# two great blows met: both push, neither gives way
+ANIMS |= {
+    SWORD + "/clash": (SWORD + "/guard", True, [
+        move(0.10, "out", turn=-6, lean=20, side=0, move=(0, 1.6, -4.4), hand_r=(2.2, 7.6, -0.8), blade=(-0.36, 0.34, 0.87), edge=None, exact=False, both=1.0, foot_l=(-2.6, 6.4, 0, 0), foot_r=(3.6, -5.2, 0, -40)),
+        move(0.25, "smooth", turn=-2, lean=24, move=(0, 2.6, -4.8), hand_r=(2.0, 7.8, -0.2)),
+        move(0.25, "smooth", turn=-6, lean=20, move=(0, 1.6, -4.4), hand_r=(2.2, 7.6, -0.8))]),
+    spear.PLAIN + "/clash": (spear.PLAIN + "/guard", True, [
+        move(0.10, "out", turn=-10, lean=18, move=(0, 1.6, -4.4), hand_r=(4.8, 5.4, -3.6), blade=(-0.66, 0.26, 0.70), apart=11.0, along=10.0, foot_l=(-2.6, 6.8, 0, 0), foot_r=(3.6, -5.4, 0, -45)),
+        move(0.25, "smooth", lean=22, move=(0, 2.6, -4.8), hand_r=(4.8, 5.8, -3.0)),
+        move(0.25, "smooth", lean=18, move=(0, 1.6, -4.4), hand_r=(4.8, 5.4, -3.6))]),
+    fist.PLAIN + "/clash": (fist.PLAIN + "/guard", True, [
+        move(0.10, "out", turn=-4, lean=20, move=(0, 1.6, -4.6), hand_r=(1.8, 7.4, 1.6), hand_l=(-3.0, 7.0, 2.8), foot_l=(-2.6, 6.8, 0, 0), foot_r=(3.6, -5.2, 0, -40)),
+        move(0.25, "smooth", lean=24, move=(0, 2.6, -5.0), hand_r=(1.8, 7.8, 2.0)),
+        move(0.25, "smooth", lean=20, move=(0, 1.6, -4.6), hand_r=(1.8, 7.4, 1.6))]),
+}

@@ -20,6 +20,11 @@ public abstract class CombatAction {
 
     public abstract boolean isOver(Fighter fighter);
 
+    /** What is asked may be a part of this, and not something to do after it. Tells whether it was. */
+    public boolean takes(Fighter fighter, CombatInput input) {
+        return false;
+    }
+
     /** Whether something else may take its place now. */
     public abstract boolean yields(CombatInput wanted);
 

@@ -16,6 +16,10 @@ public enum CombatInput {
     ART,
     /** The technique of the style they fight in. */
     TECHNIQUE,
+    /** Its second one, the button held. */
+    SECRET,
+    /** After someone they threw in the air. */
+    CHASE,
     /** Their flame on their weapon. */
     TEMPER
 }

@@ -1,5 +1,10 @@
 package net.ctd.ctdmod.combat;
 
+import net.ctd.ctdmod.combat.style.StrikeProfile;
+import net.ctd.ctdmod.combat.action.ChaseAction;
+import net.ctd.ctdmod.combat.style.AerialProfile;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -59,6 +64,7 @@ public final class Fighter {
     private static final double CLOSE = 1.9;
     /** How far ahead one looks for them. */
     private static final double AHEAD = 4;
+    private static final double ALOFT = 6;
     /** What the ground takes from a slide each tick: with it, a speed tells a distance. */
     private static final double GRIP = 0.45;
     /** How fast one gets to their place for an execution: share of the turn, and blocks, at each tick. */
@@ -77,6 +83,7 @@ public final class Fighter {
     private final DeflectWindow window = new DeflectWindow();
     private final DodgeSteps dodges = new DodgeSteps();
     private final Openings openings = new Openings();
+    private final Flight flight = new Flight();
     private final Deque<Shown> shown = new ArrayDeque<>();
     private String style = CombatStyles.SWORD;
     @Nullable
@@ -91,8 +98,10 @@ public final class Fighter {
     private boolean holdsAttack;
     private boolean holdsGuard;
     private int combo;
-    /** Ticks before their technique is ready again. */
-    private int tired;
+    /** Light blows that followed each other so far. */
+    private int streak;
+    /** Ticks before their techniques are ready again, by movement. */
+    private final Map<String, Integer> tired = new HashMap<>();
     private int spared;
     /** Ticks during which time goes slower for them. */
     private int slowed;
@@ -131,6 +140,10 @@ public final class Fighter {
 
     public Openings openings() {
         return openings;
+    }
+
+    public Flight flight() {
+        return flight;
     }
 
     @Nullable
@@ -210,6 +223,9 @@ public final class Fighter {
         if (!free) {
             return false;
         }
+        if (action != null && action.takes(this, input)) {
+            return true;
+        }
         if (input == CombatInput.STRIKE && (action == null || action.yields(input) || action.remembers(input, !body.level().isClientSide))) {
             holdsAttack = true;
         }
@@ -225,7 +241,7 @@ public final class Fighter {
     }
 
     /** Ticks their connection takes, that they cannot help. */
-    int late() {
+    public int late() {
         return body instanceof ServerPlayer player && player.connection != null ? Math.min(LATEST, player.connection.latency() / 50) : 0;
     }
 
@@ -234,7 +250,7 @@ public final class Fighter {
         CombatStyles.of(body).filter(name -> !name.equals(style)).ifPresent(name -> {
             boolean sameWeapon = CombatStyles.weapon(name).equals(CombatStyles.weapon(style));
             style = name;
-            combo = 0;
+            endCombo();
             if (sameWeapon && action == null) {
                 show(CombatCue.stay(style, CombatCue.STANCE), false);
             }
@@ -249,23 +265,33 @@ public final class Fighter {
         }
         switch (input) {
             case STRIKE -> {
+                if (flight.isOn()) {
+                    return strikeAloft(rules.aerial().orElse(null));
+                }
                 Fighter victim = Executions.victim(this);
                 if (victim != null) {
-                    combo = 0;
+                    endCombo();
                     begin(new ExecutionAction(rules.execution(), victim.body()));
                     return true;
                 }
                 if (rules.counter().isPresent() && openings.take(Opening.COUNTER)) {
-                    combo = 0;
+                    endCombo();
                     begin(StrikeAction.sudden(rules.counter().get()));
                     return true;
                 }
                 combo = action instanceof StrikeAction ? combo % rules.strikes().size() + 1 : 1;
+                streak = action instanceof StrikeAction ? streak + 1 : 1;
                 begin(StrikeAction.light(rules.strikes().get(combo - 1)));
             }
             case HEAVY -> {
-                combo = 0;
-                begin(new StrikeAction(rules.heavy(), Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < CHARGE, CHARGE, CHARGE_BONUS, CHARGE_QI));
+                if (flight.isOn()) {
+                    endCombo();
+                    rules.aerial().ifPresent(aerial -> begin(StrikeAction.sudden(aerial.slam())));
+                    return rules.aerial().isPresent();
+                }
+                StrikeProfile blow = rules.ending(givenBlows());
+                endCombo();
+                begin(new StrikeAction(blow, Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < CHARGE, CHARGE, CHARGE_BONUS, CHARGE_QI));
             }
             case GUARD -> {
                 if (!(action instanceof GuardAction)) {
@@ -281,6 +307,16 @@ public final class Fighter {
             case TECHNIQUE -> {
                 return startTechnique(rules.technique().orElse(null));
             }
+            case SECRET -> {
+                return startTechnique(rules.secret().orElse(null));
+            }
+            case CHASE -> {
+                if (rules.aerial().isEmpty() || !openings.take(Opening.CHASE)) {
+                    return false;
+                }
+                endCombo();
+                begin(new ChaseAction());
+            }
             default -> {
                 return false;
             }
@@ -288,8 +324,27 @@ public final class Fighter {
         return true;
     }
 
+    /** Whole light blows of the string under way: the one that is still gathering is about to become something else. */
+    private int givenBlows() {
+        return !(action instanceof StrikeAction strike) ? 0 : strike.age() < strike.profile().from() ? Math.max(0, streak - 1) : streak;
+    }
+
+    private void endCombo() {
+        combo = 0;
+        streak = 0;
+    }
+
+    private boolean strikeAloft(@Nullable AerialProfile aerial) {
+        if (aerial == null || flight.blows() >= aerial.strikes().size()) {
+            return false;
+        }
+        endCombo();
+        begin(StrikeAction.light(aerial.strikes().get(flight.next())));
+        return true;
+    }
+
     private boolean startTechnique(@Nullable TechniqueProfile technique) {
-        if (technique == null || !body.onGround() || tired > (body.level().isClientSide ? 0 : LATEST) || !CombatQi.canPay(body, technique.qi())) {
+        if (technique == null || !body.onGround() || tired(technique) > (body.level().isClientSide ? 0 : LATEST) || !CombatQi.canPay(body, technique.qi())) {
             return false;
         }
         CombatQi.spend(body, technique.qi());
@@ -299,14 +354,14 @@ public final class Fighter {
 
     /** @param announced ticks it is held for, for the opponent to see it come */
     public void beginTechnique(TechniqueProfile technique, int announced) {
-        combo = 0;
-        tired = body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest();
+        endCombo();
+        tired.put(technique.blow().movement(), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest());
         begin(new TechniqueAction(technique, announced));
     }
 
-    /** Ticks before their technique is ready again, 0 when it is. */
-    public int tired() {
-        return tired;
+    /** Ticks before this technique is ready again, 0 when it is. */
+    public int tired(TechniqueProfile technique) {
+        return tired.getOrDefault(technique.blow().movement(), 0);
     }
 
     /** Does this now, whatever they were doing. */
@@ -327,7 +382,9 @@ public final class Fighter {
         window.tick();
         dodges.tick();
         spared = Math.max(0, spared - 1);
-        tired = Math.max(0, tired - 1);
+        tired.replaceAll((technique, ticks) -> ticks - 1);
+        tired.values().removeIf(ticks -> ticks <= 0);
+        flight.tick(body);
         free = idle && canFight(body);
         if (!free || action != null && weapon != body.getMainHandItem().getItem()) {
             stop();
@@ -345,9 +402,11 @@ public final class Fighter {
     }
 
     private void act() {
-        if (action != null) {
-            action.tick(this);
-            if (action.isOver(this)) {
+        CombatAction now = action;
+        if (now != null) {
+            now.tick(this);
+            // what they did may have thrown them into something else
+            if (action == now && now.isOver(this)) {
                 finish();
             }
         }
@@ -370,9 +429,17 @@ public final class Fighter {
         }
     }
 
+    /** Ends this, if it is still what they do. */
+    public void giveUp(CombatAction done) {
+        if (action == done) {
+            finish();
+        }
+    }
+
     /** Gives up what they were doing. */
     private void stop() {
         wanted = null;
+        flight.stop();
         if (action != null) {
             boolean broken = isBroken();
             action = null;
@@ -482,7 +549,7 @@ public final class Fighter {
     /** Slides towards where one looks, and stops at a good distance of whoever is there; or slides back. */
     public void stepAhead(float speed) {
         if (movesHere() && body.onGround()) {
-            double step = speed < 0 ? speed : Math.max(0, Math.min(speed, (roomAhead() - CLOSE) * GRIP));
+            double step = speed < 0 ? speed : Math.max(0, Math.min(speed, (roomAhead(0) - CLOSE) * GRIP));
             if (step != 0) {
                 body.setDeltaMovement(body.getDeltaMovement().add(heading(0).scale(step)));
             }
@@ -502,10 +569,11 @@ public final class Fighter {
         body.setDeltaMovement(way.scale(step / far).add(0, body.getDeltaMovement().y, 0));
     }
 
-    private double roomAhead() {
+    /** @param high how far above or below them someone still counts, in blocks */
+    private double roomAhead(double high) {
         Vec3 ahead = heading(0);
         double room = Double.MAX_VALUE;
-        for (Entity other : body.level().getEntities(body, body.getBoundingBox().inflate(AHEAD, 0, AHEAD), one -> one instanceof LivingEntity && one.isPickable())) {
+        for (Entity other : body.level().getEntities(body, body.getBoundingBox().inflate(AHEAD, high, AHEAD), one -> one instanceof LivingEntity && one.isPickable())) {
             Vec3 way = other.position().subtract(body.position()).multiply(1, 0, 1);
             double along = way.dot(ahead);
             if (along > 0 && way.subtract(ahead.scale(along)).length() < other.getBbWidth() / 2 + body.getBbWidth()) {
@@ -513,6 +581,38 @@ public final class Fighter {
             }
         }
         return room;
+    }
+
+    /** Leaves the ground after whoever they threw in the air. */
+    public void takeOff() {
+        flight.start(late());
+        if (movesHere()) {
+            body.setDeltaMovement(Flight.leap(heading(0), gapAloft()));
+            body.hasImpulse = true;
+        }
+        if (!body.level().isClientSide) {
+            flight.hold(body);
+        }
+    }
+
+    /** Stays up for the time of a blow, if they are in the air. */
+    public void hover() {
+        if (flight.isOn() && movesHere()) {
+            body.setDeltaMovement(Flight.blow(heading(0), gapAloft(), false));
+        }
+    }
+
+    /** Falls on whoever is under their weapon. */
+    public void plunge() {
+        if (flight.isOn() && movesHere()) {
+            body.setDeltaMovement(Flight.blow(heading(0), gapAloft(), true));
+        }
+    }
+
+    /** How far they still are from whoever is ahead up there, in blocks. */
+    private double gapAloft() {
+        double room = roomAhead(ALOFT);
+        return room == Double.MAX_VALUE ? 0 : room - CLOSE;
     }
 
     /** @param angle to the right of where they look, in degrees */
@@ -525,7 +625,7 @@ public final class Fighter {
     /** Goes straight ahead; only walls stop them, or whoever is there if they do not go through. */
     public void rush(float speed, boolean through) {
         if (movesHere()) {
-            double step = through ? speed : Mth.clamp(roomAhead() - CLOSE, 0, speed);
+            double step = through ? speed : Mth.clamp(roomAhead(0) - CLOSE, 0, speed);
             body.setDeltaMovement(heading(0).scale(step).add(0, Math.min(0, body.getDeltaMovement().y), 0));
         }
     }

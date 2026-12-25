@@ -72,6 +72,9 @@ public final class Blows {
             AABB box = target.getBoundingBox();
             if (box.distanceToSqr(eyes) <= Mth.square(profile.reach()) && passes(body, target, target.position(), from, to, profile.wide()) && body.hasLineOfSight(target)) {
                 struck.add(target);
+                if (Clash.meets(fighter, blow, target)) {
+                    return;
+                }
                 land(fighter, blow, blow.profile().movement(), target);
             }
         }
