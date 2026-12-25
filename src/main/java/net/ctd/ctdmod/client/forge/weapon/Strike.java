@@ -460,7 +460,7 @@ final class Strike implements WorldEffect {
             outer[i] = at.transformPosition(new Vector3f(style.outer));
             inner[i] = at.transformPosition(new Vector3f(style.inner)).lerp(outer[i], 0.8f * (1 - along));
         }
-        b.trail(inner, outer, rgb, (0.55f + 0.08f * rank) * shown, step);
+        b.trail(LightBrush.Light.SLASH, inner, outer, rgb, (0.55f + 0.08f * rank) * shown, step);
         // the same, turned to the viewer: seen by its edge, the trail would be but a line
         float lit = (0.45f + 0.07f * rank) * shown;
         b.ribbon(Light.SLASH, outer, k -> (0.10f + 0.035f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, step + 3);
@@ -498,7 +498,7 @@ final class Strike implements WorldEffect {
                 outer[i] = weapon(0.15f + 0.8f * along, partialTick).transformPosition(new Vector3f(style.outer)).sub(centre).mul(wide).add(centre);
                 inner[i] = new Vector3f(outer[i]).lerp(centre, 0.22f * Mth.sin(along * Mth.PI) * (1 - k));
             }
-            b.trail(inner, outer, rgb, 0.55f * (1 - k) * (1 - k), 7 + n);
+            b.trail(LightBrush.Light.SLASH, inner, outer, rgb, 0.55f * (1 - k) * (1 - k), 7 + n);
         }
     }
 

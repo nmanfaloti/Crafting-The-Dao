@@ -42,6 +42,11 @@ public final class CombatAnimator {
     /** The body turns to where the player looks, this much of the way at each tick. */
     private static final float FACE = 0.6f;
     private static final float WALK = 1.6f;
+    /** Ticks to leave the hold of the stance for a movement, and to come back to it. */
+    private static final float LET_GO = 2;
+    private static final float SETTLE = 6;
+    /** Ticks to raise the guard or to lower it. */
+    private static final float RAISE = 3;
     /** Ticks to crouch or to stand up. */
     private static final float CROUCH = 3;
     /** Blocks per tick under which someone does not walk. */
@@ -76,6 +81,12 @@ public final class CombatAnimator {
     private final BodyPose moving = new BodyPose();
     private final BodyPose shown = new BodyPose();
     private final BodyPose usual = new BodyPose();
+    /** From a blow, 0, to someone who only holds their weapon, 1. */
+    private float poise = 1;
+    private float poiseBefore = 1;
+    /** From the stance, 0, to the guard, 1. */
+    private float guard;
+    private float guardBefore;
     private boolean visible;
     @Nullable
     private BladeTrail trail;
@@ -189,6 +200,12 @@ public final class CombatAnimator {
         }
         boolean fights = alert > 0 && fights();
         followSteps();
+        poiseBefore = poise;
+        guardBefore = guard;
+        boolean guards = isPose() && name.equals(CombatCue.GUARD);
+        boolean settles = guards || after.equals(CombatCue.STANCE) && (isPose() || !held && age / 20f >= now.rest());
+        poise = Mth.clamp(poise + (settles ? 1 / (guards ? RAISE : SETTLE) : -1 / LET_GO), 0, 1);
+        guard = Mth.clamp(guard + (guards ? 1 : -1) / RAISE, 0, 1);
         lowBefore = low;
         low = Mth.clamp(low + (body.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
         before = weight;
@@ -260,6 +277,18 @@ public final class CombatAnimator {
     static float amount(Player player, float partialTick) {
         CombatAnimator animator = ALL.get(player.getId());
         return animator == null || animator.body != player ? 0 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.before, animator.weight));
+    }
+
+    /** How far someone is from any blow, 0 to 1: see {@link Grip}. */
+    static float poise(Player player, float partialTick) {
+        CombatAnimator animator = ALL.get(player.getId());
+        return animator == null || animator.body != player ? 1 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.poiseBefore, animator.poise));
+    }
+
+    /** How far the guard of someone is up, 0 to 1. */
+    static float guard(Player player, float partialTick) {
+        CombatAnimator animator = ALL.get(player.getId());
+        return animator == null || animator.body != player ? 0 : (float) Mth.smoothstep(Mth.lerp(partialTick, animator.guardBefore, animator.guard));
     }
 
     /** The movement of someone at this instant, before any walk or look. */

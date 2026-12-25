@@ -113,6 +113,32 @@ public class CombatGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void swordOfTheInventoryHangsOnTheBack(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.getInventory().setItem(20, new ItemStack(Items.DIAMOND_SWORD));
+        check(h, SwordOnBack.of(p).isEmpty(), "nothing on the back while a sword is in hand");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
+        check(h, SwordOnBack.of(p).is(Items.DIAMOND_SWORD), "the sword of the bag");
+        p.getInventory().setItem(4, new ItemStack(Items.IRON_SWORD));
+        check(h, SwordOnBack.of(p).is(Items.IRON_SWORD), "the one of the bar first");
+        p.getInventory().clearContent();
+        check(h, SwordOnBack.of(p).isEmpty(), "no sword");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void lastBlowSweepsBothSides(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Husk left = mob(h, EntityType.HUSK, p, 2, 1), right = mob(h, EntityType.HUSK, p, -2, 1);
+        Fighter f = Fighter.of(p);
+        StrikeProfile last = f.rules().strikes().getLast();
+        Set<Entity> struck = new HashSet<>();
+        Blows.sweep(f, StrikeAction.light(last), last.sweepAt(0), last.sweepAt(last.to() - last.from() + 1), struck);
+        check(h, struck.contains(left) && struck.contains(right), "both are touched, not " + struck);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void sweepSparesCattleAndBack(GameTestHelper h) {
         ServerPlayer p = player(h);
         var cow = mob(h, EntityType.COW, p, 1.8, 1.4);

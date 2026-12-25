@@ -36,6 +36,14 @@ void main() {
         float edge = exp(-pow((x - 0.86) * 13.0, 2.0)) * 1.9 + exp(-pow((x - 0.52) * 26.0, 2.0)) * 0.7 * worn;
         float l = (body * worn * 0.75 + edge * smoothstep(0.0, 0.35, k)) * tail;
         fragColor = vec4(hot(l * 1.25) * a, 0.0);
+    } else if (effect == 22) {                                              // VEIL: what a blade leaves: a clear sheet, across x (its tip at 1), along y (head at 1)
+        float k = y * 0.5 + 0.5;
+        float streaks = grain(vec2(x * 0.55, y * 0.02)).b * 0.6 + grain(vec2(x * 1.7, y * 0.03)).g * 0.4;
+        float sheet = smoothstep(-1.0, -0.2, x) * smoothstep(1.0, 0.97, x) * smoothstep(0.0, 0.7, k);
+        float worn = mix(smoothstep(0.30, 0.62, streaks + 0.25 * k), 1.0, 0.45 * k);
+        float rim = exp(-pow((x - 0.93) * 22.0, 2.0)) * smoothstep(0.05, 0.8, k);
+        float hides = clamp(sheet * worn * 0.72 + rim * 0.8, 0.0, 1.0) * a;
+        fragColor = vec4(mix(tint.rgb * (0.65 + 0.5 * k), vec3(1.0), rim * 0.55 * k) * hides, hides * 0.85);
     } else if (effect == 1) {                                               // CUT: a line of light, x across, thin at both ends
         float thin = pow(max(1.0 - y * y, 0.0), 0.6);
         float d = ax / max(thin, 0.02);

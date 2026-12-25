@@ -8,6 +8,8 @@ import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.mixin.LivingEntityAccessor;
+import net.ctd.ctdmod.network.CTDNetworking;
+import net.ctd.ctdmod.network.SlashMarkPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -25,6 +27,10 @@ public final class Blows {
     private static final int HURT_AGAIN = 10;
     /** Enough for a blow of the game to be given with full strength. */
     private static final int RESTED = 1000;
+    /** A blow that shakes a posture this much is a great one. */
+    private static final float GREAT = 20;
+    /** How far the mark of a blade is seen from, in blocks. */
+    private static final double SEEN = 48;
 
     private Blows() {
     }
@@ -94,7 +100,11 @@ public final class Blows {
         ((LivingEntityAccessor) player).ctdmod$setAttackStrengthTicker(RESTED);
         fighter.setLanding(blow);
         try {
+            target.hurtTime = 0;
             player.attack(target);
+            if (target.hurtTime > 0 || !target.isAlive()) {
+                CTDNetworking.sendNear(player.serverLevel(), target.position(), SEEN, new SlashMarkPayload(target.getId(), blow.profile().posture() >= GREAT));
+            }
         } finally {
             fighter.setLanding(null);
         }

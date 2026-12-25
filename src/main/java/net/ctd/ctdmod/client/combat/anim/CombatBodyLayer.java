@@ -147,9 +147,12 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
 
     /** Where the game is to draw what the right hand holds, in the frame of the model. */
     static Matrix4f rightHand(LivingEntity entity, BodyPose pose, ItemStack held, boolean slimArms) {
-        float lean = lean(entity, held);
-        Matrix4f fist = new Matrix4f().translation(0, -0.11f, 0.08f).rotateX(lean * ((float) Math.PI / 180)).rotateY((float) Math.PI / 2);
-        return pose.weapon(slimArms).mul(fist.invert());
+        return pose.weapon(slimArms).mul(fromFist(entity, held));
+    }
+
+    /** From where the game draws what a right hand holds to the weapon itself, its blade along y. */
+    public static Matrix4f fromFist(LivingEntity entity, ItemStack held) {
+        return new Matrix4f().translation(0, -0.11f, 0.08f).rotateX(lean(entity, held) * ((float) Math.PI / 180)).rotateY((float) Math.PI / 2).invert();
     }
 
     /**

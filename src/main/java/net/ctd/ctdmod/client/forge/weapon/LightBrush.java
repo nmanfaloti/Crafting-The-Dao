@@ -25,7 +25,7 @@ import org.joml.Vector3f;
  */
 final class LightBrush {
     /** The order is the number the shader knows them by. */
-    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL }
+    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL }
 
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;
@@ -242,15 +242,15 @@ final class LightBrush {
     }
 
     /** The trail of a blade whose two ends went through these points, its head last. */
-    void trail(Vector3f[] inner, Vector3f[] outer, int rgb, float strength, int seed) {
+    void trail(Light light, Vector3f[] inner, Vector3f[] outer, int rgb, float strength, int seed) {
         int last = outer.length - 1;
         for (int i = 0; i < last; i++) {
             float v0 = 2f * i / last - 1;
             float v1 = 2f * (i + 1) / last - 1;
-            corner(Light.SLASH, inner[i], -1, v0, rgb, strength, seed);
-            corner(Light.SLASH, outer[i], 1, v0, rgb, strength, seed);
-            corner(Light.SLASH, outer[i + 1], 1, v1, rgb, strength, seed);
-            corner(Light.SLASH, inner[i + 1], -1, v1, rgb, strength, seed);
+            corner(light, inner[i], -1, v0, rgb, strength, seed);
+            corner(light, outer[i], 1, v0, rgb, strength, seed);
+            corner(light, outer[i + 1], 1, v1, rgb, strength, seed);
+            corner(light, inner[i + 1], -1, v1, rgb, strength, seed);
         }
     }
 

@@ -51,6 +51,9 @@ public final class WeaponClient {
     private static final int FORGET_EVERY = 200;
     /** Wrist of someone who does nothing, in degrees: the weapon points ahead, a little up. */
     private static final float WRIST = -20;
+    /** Same for a sword that is only carried: its point up ahead, almost at the same angle whatever the arm does. */
+    private static final float CARRIED = -14;
+    private static final float STEADY = 0.8f;
     /** Where the fist closes along each weapon, rank after rank: the middle of its handle. */
     private static final float[][] GRIPS = {
         {-0.20f, -0.26f, -0.235f, -0.345f, -0.33f, -0.20f}, {-0.21f, -0.21f, -0.21f, -0.21f, -0.21f, -0.21f}, {-0.19f, -0.23f, -0.21f, -0.305f, -0.31f, -0.40f},
@@ -171,7 +174,7 @@ public final class WeaponClient {
     public static void pose(LivingEntity entity, PlayerModel<?> model) {
         PowerFx power = POWERS.isEmpty() ? null : POWERS.get(entity.getId());
         float[] pose = power == null ? null : power.pose();
-        wrist = WRIST;
+        wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.SWORD ? carried(model) : WRIST;
         bowPull = pull(entity, 0);
         bowTurn = bowPull < 0 ? 90 : 0;
         if (pose == null) {
@@ -201,6 +204,12 @@ public final class WeaponClient {
         copyClothes(model);
     }
 
+    /** The wrist of someone who carries a sword; it is free again to dig. */
+    private static float carried(PlayerModel<?> model) {
+        float free = Mth.sqrt(Math.max(0, Mth.sin(Mth.PI * model.attackTime)));
+        return Mth.lerp(free, CARRIED - STEADY * model.rightArm.xRot * Mth.RAD_TO_DEG, WRIST);
+    }
+
     private static void copyClothes(PlayerModel<?> model) {
         model.hat.copyFrom(model.head);
         model.jacket.copyFrom(model.body);
@@ -218,6 +227,20 @@ public final class WeaponClient {
         part.xRot = Mth.lerp(weight, part.xRot, angle);
         part.yRot = Mth.lerp(weight, part.yRot, 0);
         part.zRot = Mth.lerp(weight, part.zRot, 0);
+    }
+
+    /** What a power under way does to the hand of its caster, before their own eyes. Tells whether there is one. */
+    public static boolean raise(PoseStack pose, LocalPlayer player, float partialTick) {
+        PowerFx power = POWERS.get(player.getId());
+        if (power == null) {
+            return false;
+        }
+        float since = power.seconds(partialTick) - power.strikeSeconds();
+        float up = Anime.lisse((since + power.strikeSeconds()) / (power.strikeSeconds() - 0.2f)) * (1 - Anime.vif((since + 0.12f) / 0.2f));
+        float down = Anime.vif((since + 0.12f) / 0.2f) * (1 - Anime.lisse((since - 0.5f) / 0.5f));
+        pose.translate(0, 0.25f * up - 0.12f * down, 0.12f * up - 0.30f * down);
+        pose.mulPose(Axis.XP.rotationDegrees(28 * up - 38 * down));
+        return true;
     }
 
     private static final class Held implements IClientItemExtensions {
@@ -243,13 +266,7 @@ public final class WeaponClient {
                 pose.mulPose(Axis.YP.rotationDegrees(side * 6 * up));
                 return true;
             }
-            PowerFx power = POWERS.get(player.getId());
-            if (power != null) {
-                float since = power.seconds(partialTick) - power.strikeSeconds();
-                float up = Anime.lisse((since + power.strikeSeconds()) / (power.strikeSeconds() - 0.2f)) * (1 - Anime.vif((since + 0.12f) / 0.2f));
-                float down = Anime.vif((since + 0.12f) / 0.2f) * (1 - Anime.lisse((since - 0.5f) / 0.5f));
-                pose.translate(0, 0.25f * up - 0.12f * down, 0.12f * up - 0.30f * down);
-                pose.mulPose(Axis.XP.rotationDegrees(28 * up - 38 * down));
+            if (raise(pose, player, partialTick)) {
                 return false;
             }
             float kick = arm == HumanoidArm.RIGHT && player.getMainArm() == arm ? Shot.kick(player, partialTick) : 0;

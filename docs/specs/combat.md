@@ -48,6 +48,14 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Une garde ou une esquive coupe la fin d'un coup, jamais son début : on s'engage.
 - **Les dégâts ne changent pas** : un coup vaut les dégâts de l'arme. L'équilibrage viendra après les bonus de royaume.
 
+- Le quatrième coup de l'épée balaie toute la largeur devant soi, de gauche à droite.
+- Style des coups : le corps s'arme loin, frappe en un éclair, puis tient un instant une pose basse et large. La lame laisse une nappe de la couleur de l'arme ; une entaille blanche marque la cible, une croix pour les grands coups.
+
+### Tenir l'épée
+- **En main** : tranchant vers l'avant, pointe en haut et devant, en 1re comme en 3e personne. En combat, la pointe vise l'ennemi ; en garde, la lame barre l'écran en diagonale. Le bras se voit toujours en 1re personne.
+- **Dans le dos** : une épée de l'inventaire qui n'est pas en main se porte dans le dos, manche au-dessus de l'épaule droite. Une seule : la première de la barre, puis du sac. La prendre en main la sort du dos.
+- Vaut pour toutes les épées (tag `ctdmod:swords`) ; les autres armes auront leur propre prise.
+
 ### Se défendre
 - **Garde** : le coup de face fait moins mal, mais il entame la posture. De dos ou de côté, elle ne sert à rien.
 - **Déviation** : aucun dégât. L'attaquant perd de la posture, le joueur retrouve un peu de posture et de Qi. Le serveur tient compte du délai de connexion, dans une limite.

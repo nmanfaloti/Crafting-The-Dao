@@ -5,13 +5,19 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
+import net.ctd.ctdmod.combat.SwordOnBack;
+import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -19,7 +25,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 
-/** The fight through the eyes of the player: the very movement that others see, at the same instant. */
+/** The fight through the eyes of the player: the very movement that others see, at the same instant. Between the blows, a {@link Grip}. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class FirstPersonFight {
     private static final float MODEL_SCALE = 0.9375f;
@@ -33,6 +39,10 @@ public final class FirstPersonFight {
     private static final Vector3f IDLE = new Vector3f(0.56f, -0.52f, -0.72f);
     /** Share of the turns of the chest that is not shown. */
     private static final float STEADY = 0.5f;
+    /** The room the hand has on the screen during a blow. */
+    private static final Vector3f SEEN_LOW = new Vector3f(-0.36f, -0.42f, -1.10f);
+    private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0.02f, -0.72f);
+    private static final float PIXELS = 16;
     /** How far under the screen the arms come from. */
     private static final float BELOW = 0.7f;
 
@@ -49,37 +59,84 @@ public final class FirstPersonFight {
     /** The movement as it is shown to the one who makes it. */
     public static BodyPose framed(BodyPose pose) {
         FRAMED.set(pose);
-        return FRAMED.facing(STEADY);
+        FRAMED.facing(STEADY);
+        // the body bends far more than the eyes do: the hand would leave the screen
+        Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
+        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), within(hand.y, SEEN_LOW.y, SEEN_HIGH.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
+                .mul(PIXELS / MODEL_SCALE);
+        FRAMED.shift().add(-off.x, -off.y, off.z);
+        return FRAMED;
+    }
+
+    /** Between two bounds, and slowing down when it comes near one. */
+    private static float within(float value, float low, float high) {
+        float middle = (low + high) / 2;
+        float half = (high - low) / 2;
+        return middle + half * (float) Math.tanh((value - middle) / half);
     }
 
     @SubscribeEvent
     static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || player == null) {
+        ItemStack held = event.getItemStack();
+        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || CombatStyles.of(held).isEmpty()) {
             return;
         }
-        float amount = CombatAnimator.amount(player, event.getPartialTick());
-        BodyPose pose = amount > 0 ? CombatAnimator.sampled(player, event.getPartialTick()) : null;
+        float partialTick = event.getPartialTick();
+        float amount = CombatAnimator.amount(player, partialTick);
+        BodyPose pose = amount > 0 ? CombatAnimator.sampled(player, partialTick) : null;
+        // the axes keep their usual place out of a fight
+        boolean gripped = held.is(SwordOnBack.SWORDS) && player.getMainArm() == HumanoidArm.RIGHT;
         if (pose == null) {
-            return;
+            amount = 0;
+            if (!gripped) {
+                return;
+            }
         }
         event.setCanceled(true);
-        pose = framed(pose);
-        PoseStack stack = event.getPoseStack();
-        ItemStack held = event.getItemStack();
         boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
-        Matrix4f fist = WeaponHold.inFist(player, held);
-        Matrix4f idle = new Matrix4f().translation(IDLE).mul(WeaponHold.beforeEyes(player, held)).mul(new Matrix4f(fist).invert());
-        Matrix4f fight = view().mul(CombatBodyLayer.rightHand(player, pose, held, slim));
-        if (!player.isInvisible()) {
-            Vector3f hand = view().mul(pose.weapon(slim)).getTranslation(new Vector3f()).sub(0, BELOW * (1 - amount), 0);
-            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, SHOULDER, hand);
+        Matrix4f fromFist = CombatBodyLayer.fromFist(player, held);
+        Grip grip = Grip.READY.towards(Grip.GUARD, CombatAnimator.guard(player, partialTick));
+        if (gripped) {
+            grip = Grip.RELAXED.towards(grip, amount);
         }
+        Matrix4f place = grip.place().mul(fromFist);
+        Vector3f hand = new Vector3f(grip.hand());
+        Vector3f elbow = new Vector3f(grip.elbow());
+        if (!gripped) {
+            place = between(new Matrix4f().translation(IDLE).mul(WeaponHold.beforeEyes(player, held)).mul(WeaponHold.inFist(player, held).invert()), place, amount);
+            hand.sub(0, BELOW * (1 - amount), 0);
+        }
+        float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
+        if (blow > 0) {
+            pose = framed(pose);
+            place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
+            hand.lerp(view().mul(pose.weapon(slim)).getTranslation(new Vector3f()), blow);
+            elbow.lerp(SHOULDER, blow);
+        }
+        PoseStack stack = event.getPoseStack();
         stack.pushPose();
-        stack.mulPose(between(idle, fight, amount));
+        if (gripped) {
+            WeaponClient.raise(stack, player, partialTick);
+            work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - amount);
+        }
+        if (!player.isInvisible()) {
+            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, elbow, hand);
+        }
+        stack.mulPose(place);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
                 stack, event.getMultiBufferSource(), event.getPackedLight());
         stack.popPose();
+    }
+
+    /** The usual gestures of a hand, as the game makes them: it comes up with a new item, and swings to dig. */
+    private static void work(PoseStack stack, float swing, float equip, float amount) {
+        float strike = Mth.sin(Mth.sqrt(swing) * Mth.PI) * amount;
+        stack.translate(0, -BELOW * equip * amount, 0);
+        stack.translate(IDLE.x, IDLE.y, IDLE.z);
+        stack.mulPose(Axis.ZP.rotationDegrees(strike * 12));
+        stack.mulPose(Axis.XP.rotationDegrees(strike * -45));
+        stack.translate(-IDLE.x, -IDLE.y, -IDLE.z);
     }
 
     private static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {

@@ -13,6 +13,7 @@ import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.forge.weapon.WeaponKind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -27,9 +28,16 @@ public final class BladeTrail implements WorldEffect {
     /** From the hand to where the cut starts, and to the tip of the blade, in blocks. */
     private static final float FROM = 0.3f;
     private static final float TO = 0.95f;
+    /** The swords of the forge are longer. */
+    private static final float TO_FORGED = 1.45f;
     /** Seconds the light takes to die. */
-    private static final float FADE = 0.16f;
+    private static final float FADE = 0.28f;
+    /** Seconds the blade still draws once it hurts no more: it goes on to where it stops. */
+    private static final float FOLLOW = 0.08f;
     private static final int STEEL = 0xDCE6F0;
+    /** The primordial sword cuts in the red of its wisps. */
+    private static final int DEMON = 0xD0101C;
+    private static final int DEMON_RANK = 5;
     /** What the renderer of the players does to their model. */
     private static final float MODEL_SCALE = 0.9375f;
     private static final float MODEL_FOOT = 1.501f;
@@ -38,6 +46,7 @@ public final class BladeTrail implements WorldEffect {
 
     private final LivingEntity player;
     private final CombatAnimation movement;
+    private final float end;
     private final int rgb;
     private final int rank;
     private final BodyPose pose = new BodyPose();
@@ -47,8 +56,9 @@ public final class BladeTrail implements WorldEffect {
     public BladeTrail(LivingEntity player, CombatAnimation movement) {
         this.player = player;
         this.movement = movement;
+        end = movement.cutTo() + FOLLOW;
         SpiritWeaponItem weapon = player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
-        rgb = weapon == null ? STEEL : weapon.rank().color();
+        rgb = weapon == null ? STEEL : weapon.kind() == WeaponKind.SWORD && weapon.rank().ordinal() == DEMON_RANK ? DEMON : weapon.rank().color();
         rank = weapon == null ? 0 : weapon.rank().ordinal();
     }
 
@@ -68,7 +78,7 @@ public final class BladeTrail implements WorldEffect {
 
     @Override
     public boolean isOver() {
-        return age / 20f > movement.cutTo() + FADE || player.isRemoved();
+        return age / 20f > end + FADE || player.isRemoved();
     }
 
     /** From the frame of the model of the player to the world, around the camera. */
@@ -94,8 +104,8 @@ public final class BladeTrail implements WorldEffect {
             return;
         }
         boolean own = CombatAnimator.isOnlyHands(player);
-        float head = Math.min(time, movement.cutTo());
-        float shown = 1 - Mth.clamp((time - movement.cutTo()) / FADE, 0, 1);
+        float head = Math.min(time, end);
+        float shown = 1 - Mth.clamp((time - end) / FADE, 0, 1);
         float tail = Mth.lerp((1 - shown) * 0.7f, movement.cutFrom(), head);
         boolean slim = player instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM;
         float walk = player.walkAnimation.speed(partialTick);
@@ -107,14 +117,14 @@ public final class BladeTrail implements WorldEffect {
             float along = (float) i / STEPS;
             movement.sample(Mth.lerp(along, tail, head), pose);
             Matrix4f blade = new Matrix4f(body).mul((own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching())).weapon(slim));
-            outer[i] = blade.transformPosition(new Vector3f(0, TO, 0));
-            inner[i] = blade.transformPosition(new Vector3f(0, FROM, 0)).lerp(outer[i], 0.8f * (1 - along));
+            outer[i] = blade.transformPosition(new Vector3f(0, rank > 0 ? TO_FORGED : TO, 0));
+            inner[i] = blade.transformPosition(new Vector3f(0, FROM, 0)).lerp(outer[i], 0.45f * (1 - along));
         }
         LightBrush light = new LightBrush(own ? new Matrix4f().rotate(minecraft.gameRenderer.getMainCamera().rotation()) : new Matrix4f());
-        light.trail(inner, outer, rgb, (0.5f + 0.08f * rank) * shown * shown, age);
+        light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown, 0);
         // the same, turned to the viewer: seen by its edge, the trail would be but a line
-        float lit = (0.4f + 0.07f * rank) * shown * shown;
-        light.ribbon(LightBrush.Light.SLASH, outer, k -> (0.08f + 0.03f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, 3);
+        float lit = (0.22f + 0.05f * rank) * shown * shown;
+        light.ribbon(LightBrush.Light.SLASH, outer, k -> (0.05f + 0.015f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, 3);
         light.paint();
     }
 
