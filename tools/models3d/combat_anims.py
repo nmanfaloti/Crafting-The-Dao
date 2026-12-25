@@ -34,6 +34,8 @@ EASE = {
 LEAD, LAG = 1.25, 1.35
 # two hands on a handle: how far the left fist is from the right one
 HOLD = 2.6
+# how far from the fist a blade cuts
+CUTS_AT = 16.0
 
 # en garde with a sword: left foot ahead, the blade towards the enemy, the left hand on guard before the chest
 SWORD_STANCE = dict(
@@ -298,10 +300,65 @@ def softened(keys):
     return out
 
 
+def held_blade(p):
+    """The blade and its edge for someone who watches, and a point of the blade that cuts."""
+    chest = rig.trunk(p)[1]
+    arm = rig.qmul(chest, rig.qmul(p["arm_r"], p["fore_r"]))
+    weapon = rig.qmul(arm, p["weapon"])
+    blade = rig.turn(weapon, (0, 0, 1))
+    shoulder = rig.add(p["move"], rig.turn(chest, (rig.SHOULDER_X, 0, rig.SHOULDER - rig.WAIST)))
+    hand = rig.add(shoulder, rig.turn(chest, rig.reach(p["arm_r"], p["fore_r"])))
+    return blade, rig.turn(weapon, (0, 1, 0)), rig.add(hand, rig.mul(blade, CUTS_AT))
+
+
+KNOWN_TURNS = {}
+
+
+def edge_turns(name, poses):
+    """
+    How far the handle turns in the fist at each frame, in degrees, for the blade to cut and not to slap: its edge goes first. It turns
+    while the blow is gathered, follows the cut, stays so until the next blow, and comes back with the arm.
+    """
+    if name in KNOWN_TURNS:
+        return KNOWN_TURNS[name]
+    start, end = (round(t * RATE) for t in cut(name))
+    if end <= start:
+        return [0.0] * len(poses)
+    before = ANIMS[name][0]
+    begun = edge_turns(before, softened(moments(before)))[round(moments(before)[-2][0] * RATE)] if isinstance(before, str) else 0.0
+    # twice the angle, because the two edges are the same; the fast instants tell more than the slow ones
+    ways = []
+    for i in range(start, end + 1):
+        blade, edge, point = held_blade(poses[i])
+        way = rig.square(rig.sub(held_blade(poses[i + 1])[2], held_blade(poses[i - 1])[2]), blade)
+        angle = 2 * math.atan2(rig.dot(rig.cross(edge, way), blade), rig.dot(edge, way))
+        ways.append((rig.length(way) ** 2 * math.cos(angle), rig.length(way) ** 2 * math.sin(angle)))
+    turns, last = [], begun
+    for i in range(len(ways)):
+        weights = [math.exp(-0.5 * ((n - i) / RATE / SOFT) ** 2) for n in range(len(ways))]
+        angle = math.degrees(math.atan2(sum(w * y for w, (_, y) in zip(weights, ways)), sum(w * x for w, (x, _) in zip(weights, ways)))) / 2
+        last = angle + 180 * round((last - angle) / 180)
+        turns.append(last)
+    kept = round(moments(name)[-2][0] * RATE)
+    smooth = EASE["smooth"]
+    out = []
+    for i in range(len(poses)):
+        if i < start:
+            out.append(begun + (turns[0] - begun) * smooth(i / start))
+        elif i <= end:
+            out.append(turns[i - start])
+        else:
+            out.append(turns[-1] * (1 - smooth(max(0, i - kept) / (len(poses) - 1 - kept))))
+    KNOWN_TURNS[name] = out
+    return out
+
+
 def frames(name):
     """Each frame: the rotation of each bone in its parent, and the shift of the hips."""
     out, held = [], None
-    for pose in softened(moments(name)):
+    poses = softened(moments(name))
+    for pose, turned in zip(poses, edge_turns(name, poses)):
+        pose = {**pose, "weapon": rig.qmul(pose["weapon"], rig.about((0, 0, 1), turned))}
         if pose["both"] > 0:
             pose, held = on_handle(pose, held)
         out.append(rig.solve(pose))

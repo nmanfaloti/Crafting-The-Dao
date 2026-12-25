@@ -50,7 +50,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 
 - Le quatrième coup de l'épée balaie toute la largeur devant soi, de gauche à droite.
 - Style des coups : le corps s'arme loin, frappe en un éclair, puis tient un instant une pose basse et large. La lame laisse une nappe de la couleur de l'arme ; une entaille blanche marque la cible, une croix pour les grands coups.
-- La main gauche a toujours un rôle : sur le manche pour les trois premiers coups et le coup lourd, tendue à l'opposé de la lame quand le buste s'ouvre au 4e. En 1re personne les mains suivent la lame, même hors de l'écran. La lame prolonge le bras à la fin d'un coup.
+- La main gauche a toujours un rôle : sur le manche pour les trois premiers coups et le coup lourd, tendue à l'opposé de la lame quand le buste s'ouvre au 4e. En 1re personne les mains suivent la lame, même hors de l'écran. Pendant la coupe, le tranchant va toujours dans le sens du mouvement : une lame tranche, elle ne tape pas à plat. La lame prolonge le bras à la fin d'un coup.
 
 ### Tenir l'épée
 - **En main** : tranchant vers l'avant, pointe en haut et devant, en 1re comme en 3e personne. En combat, la pointe vise l'ennemi ; en garde, la lame barre l'écran en diagonale. Le bras se voit toujours en 1re personne.
