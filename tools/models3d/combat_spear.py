@@ -127,7 +127,7 @@ ANIMS |= {
         move(0.12, "smooth", lean=26), rest(0.36)]),
     # 6 the dive: very high, hung there an instant, then the point goes into the ground with the whole body behind it
     DRAGON + "/strike_6": (DRAGON + "/strike_5", False, [
-        move(0.18, "out", seen=-10, turn=-50, lean=-8, side=0, move=(0.2, 1.0, 14.0), hand_r=(5.0, 2.4, 1.6), blade=(-0.08, 0.92, -0.38), apart=8.0, foot_r=(2.8, -3.0, 13.0, -40), foot_l=(-2.2, 4.0, 17.0, 0)),
+        move(0.18, "out", seen=-6, turn=-50, lean=-8, side=0, move=(0.2, 1.0, 14.0), hand_r=(5.0, 2.4, 1.6), blade=(-0.58, 0.66, -0.48), apart=8.0, foot_r=(2.8, -3.0, 13.0, -40), foot_l=(-2.2, 4.0, 17.0, 0)),
         move(0.12, "smooth", turn=-58, lean=-12, move=(0.2, 1.4, 14.8), hand_r=(5.4, 1.8, 1.8), foot_l=(-2.2, 4.4, 18.0, 0)),
         move(0.07, "in", seen=-2, turn=-30, lean=20, move=(0, 4.0, 4.0), hand_r=(3.0, 3.4, -1.0), blade=(0.0, 0.84, -0.54), apart=6.0, foot_l=(-2.6, 8.0, 6.0, 0), foot_r=(3.2, -3.0, 5.0, -40)),
         move(0.06, "line", seen=2, turn=-10, lean=30, move=(0, 5.4, -6.0), hand_r=(0.2, 4.2, -2.6), blade=(0.03, 0.90, -0.43), apart=4.0, foot_l=(-2.8, 10.4, 0, 0), foot_r=(3.4, -4.0, 0, -40)),

@@ -208,37 +208,15 @@ vec3 demonSword(int m, float back, float seed, vec3 n, vec3 v, vec3 soleil) {
     return c + red * pow(1.0 - face, 3.0) * 0.22;                          // a trace of red all around it
 }
 
-// ---- plain weapons of the lowest rank: 0 steel, 1 sharpened steel, 2 darker steel, 3 brass, 4 leather, 5 varnished wood, 6 cord, 7 horsehair
-// uv : across and along, in blocks; along a cord, in turns. matiere.g : tone of leather and hair
-vec3 plainWeapon(int m, vec3 n, vec3 v, vec3 soleil) {
-    float jour = mix(0.35, 1.0, Clarte), near = smoothstep(0.020, 0.004, max(length(dFdx(uv)), length(dFdy(uv))));
-    vec3 g = grain(uv * vec2(1.7, 0.9) + 0.13) - 0.5, fine = (grain(uv * vec2(7.0, 5.0) + 0.37) - 0.5) * near;
-    float lum = 0.40 + 0.60 * max(dot(n, soleil), 0.0), tone = matiere.g * 2.0;
-    if (m <= 3) {
-        float brushed = (grain(vec2(uv.x * 11.0, uv.y * 0.7)).b - 0.5) * near;
-        n = normalize(n + g * (m == 1 ? 0.03 : 0.07) + brushed * 0.05);
-        vec3 r = reflect(v, n);
-        vec3 tint = m == 0 ? vec3(0.86, 0.89, 0.93) : m == 1 ? vec3(1.02, 1.04, 1.07) : m == 2 ? vec3(0.56, 0.58, 0.62) : vec3(0.92, 0.66, 0.31);
-        vec3 c = (reflet(r, 1.2) * 0.52 + vec3(0.50, 0.50, 0.51) * lum * jour) * tint * (1.0 + 0.22 * brushed + 0.16 * g.r);
-        return c + mix(vec3(1.0), tint, 0.4) * pow(max(dot(r, soleil), 0.0), 40.0) * 0.45 * Clarte;
-    }
-    vec3 r = reflect(v, n);
-    float shine = pow(max(dot(r, soleil), 0.0), 14.0) * Clarte, side = pow(1.0 - clamp(-dot(n, v), 0.0, 1.0), 3.0);
-    if (m == 4) {
-        n = normalize(n + fine * 0.35);
-        lum = 0.40 + 0.60 * max(dot(n, soleil), 0.0);
-        return (0.40 + 0.60 * tone) * mix(vec3(0.125, 0.078, 0.052), vec3(0.225, 0.146, 0.098), clamp(0.5 + 1.1 * g.r + 0.8 * fine.g, 0.0, 1.0)) * lum * jour * 1.35 + vec3(0.30, 0.24, 0.20) * (shine * 0.35 + side * 0.12 * jour);
-    }
-    if (m == 5) {
-        float rings = grain(vec2(uv.x * 2.6, uv.y * 0.22) + 0.41).b * 0.65 + grain(vec2(uv.x * 6.0, uv.y * 0.5)).r * 0.35;
-        return mix(vec3(0.110, 0.034, 0.018), vec3(0.300, 0.115, 0.055), smoothstep(0.30, 0.68, rings)) * lum * jour * 1.35 + reflet(r, 0.9) * (0.07 + 0.16 * side) + vec3(1.0, 0.92, 0.85) * shine * 0.28;
-    }
-    if (m == 6) {
-        float turn = abs(sin(3.1416 * uv.y)), strand = 0.5 + 0.5 * sin(uv.x * 900.0 + uv.y * 7.0);
-        return vec3(0.270, 0.150, 0.090) * mix(0.62, mix(0.25, 1.15, turn), near) * mix(1.0, 0.78 + 0.34 * strand, near * 0.8) * lum * jour * 1.5 + vec3(0.30, 0.24, 0.20) * shine * 0.20 * turn;
-    }
-    float strand = grain(vec2(uv.x * 9.0 + g.g, uv.y * 0.6)).b;
-    return vec3(0.400, 0.026, 0.026) * (0.55 + 0.45 * tone) * (0.60 + 0.7 * strand) * lum * jour * 1.25 + vec3(0.75, 0.25, 0.20) * shine * 0.18;
+// ---- plain weapons of the lowest rank, as the blocks of the game but without pixels: one color a face, and the light of a block on each side
+// matiere.g : tone of the color
+const vec3 PLAIN[7] = vec3[](vec3(0.80, 0.82, 0.85), vec3(0.97, 0.98, 1.0), vec3(0.49, 0.50, 0.55), vec3(0.93, 0.70, 0.24),   // steel, sharpened steel, iron, brass
+                             vec3(0.53, 0.33, 0.20), vec3(0.62, 0.45, 0.26), vec3(0.80, 0.17, 0.14));  // leather, wood, wool
+
+vec3 plainWeapon(int m, vec3 n) {
+    vec3 share = n * n;
+    float side = dot(share, vec3(0.78, n.y > 0.0 ? 1.0 : 0.58, 0.93));
+    return min(PLAIN[m] * matiere.g * 2.0, vec3(1.0)) * side * mix(0.35, 1.0, Clarte);
 }
 
 
@@ -256,7 +234,7 @@ void main() {
     vec3 soleil = normalize(vec3(-0.45, 0.80, 0.40));
     int m = int(matiere.b * 255.0 / 8.0 + 0.5);
     float motifs = 255.0 - floor(matiere.a * 255.0 + 0.5);
-    fragColor = vec4(genre == 12 ? plainWeapon(m, n, v, soleil) : genre == 15 ? demonSword(m, motifs, matiere.g, n, v, soleil) : relique(m, genre == 13, motifs, matiere.g * 2.0, n, v, face, soleil), 1.0);
+    fragColor = vec4(genre == 12 ? plainWeapon(m, n) : genre == 15 ? demonSword(m, motifs, matiere.g, n, v, soleil) : relique(m, genre == 13, motifs, matiere.g * 2.0, n, v, face, soleil), 1.0);
     if (Fonte > 0.0) {                                                     // métal chauffé par la forge, rouge puis blanc
         float t = clamp(Fonte * (0.75 + 0.5 * texture(Sampler0, uv * vec2(0.3, 0.5) + Temps * 0.02).r), 0.0, 1.0);
         vec3 braise = mix(vec3(0.45, 0.03, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.0, 0.55, t));

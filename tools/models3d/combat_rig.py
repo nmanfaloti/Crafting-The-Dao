@@ -114,6 +114,27 @@ def reach(upper, fore):
     return add(turn(upper, (ELBOW_OUT, 0, -UPPER_ARM)), turn(qmul(upper, fore), (0, 0, -FOREARM)))
 
 
+def between_ways(a, b):
+    """The shortest turn from a direction to another."""
+    a, b = unit(a), unit(b)
+    return unit((1 + dot(a, b), *cross(a, b)))
+
+
+def brought(upper, fore, shift):
+    """An arm whose hand is moved by so much: the elbow opens or closes as needed, then the whole arm turns."""
+    hand = add(reach(upper, fore), shift)
+    far = length(hand)
+    low, high = LIMITS[3]                                           # the more it is bent, the nearer the hand
+    if length(shift) > 1e-6:
+        for _ in range(24):
+            middle = (low + high) / 2
+            low, high = (middle, high) if length(reach(upper, about((1, 0, 0), middle))) > far else (low, middle)
+        rest = length(reach(upper, fore))
+        wanted = about((1, 0, 0), (low + high) / 2)
+        fore = wanted if abs(length(reach(upper, wanted)) - far) < abs(rest - far) else fore
+    return qmul(between_ways(reach(upper, fore), hand), upper), fore
+
+
 def mirrored(q):
     return (q[0], q[1], -q[2], -q[3])
 

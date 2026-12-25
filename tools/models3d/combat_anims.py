@@ -313,7 +313,17 @@ def on_handle(p, before):
     blade = rig.turn(rig.qmul(rig.qmul(p["arm_r"], p["fore_r"]), p["weapon"]), (0, 0, 1))
     angles = rig.fit(left_hand(*rig.add(hand, rig.mul(blade, p["apart"]))), start=before, fine=before is not None)
     arm, fore, _ = rig.joints(angles)
+    if p["apart"] > 0:
+        p = shaft_in(p, hand, blade, rig.reach(arm, fore))
     return {**p, "arm_l": rig.slerp(p["arm_l"], arm, p["both"]), "fore_l": rig.slerp(p["fore_l"], fore, p["both"])}, angles
+
+
+def shaft_in(p, hand, blade, left):
+    """A long shaft slides in the left hand but never leaves it: where this one cannot go, the right one brings the shaft. It keeps its way."""
+    gap = rig.square(rig.sub((-left[0] - rig.SHOULDER_X, left[1], left[2]), hand), blade)
+    arm, fore = rig.brought(p["arm_r"], p["fore_r"], rig.mul(gap, p["both"]))
+    held = rig.qmul(rig.qmul(p["arm_r"], p["fore_r"]), p["weapon"])
+    return {**p, "arm_r": arm, "fore_r": fore, "weapon": rig.qmul(rig.conj(rig.qmul(arm, fore)), held)}
 
 
 def blended(poses, weights):

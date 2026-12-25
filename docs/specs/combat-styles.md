@@ -42,7 +42,7 @@ Vif et aérien, on entre et on sort. Épée à une main au-dessus de la tête, l
 | Technique : Traversée | Traverse la cible en coupant et finit derrière elle ; l'entaille apparaît juste après | 4 blocs |
 
 ### Lance, sans style
-Spectaculaire plutôt que réaliste (démonstration, manhwa) : grand balayage, retour du sol vers le ciel, tour complet sur soi-même, saut et hampe qui s'abat au sol. Lourd : bond, une seule main au bout de la hampe. Garde avec la hampe en travers.
+Spectaculaire plutôt que réaliste (démonstration, manhwa) : grand balayage, retour du sol vers le ciel, tour complet sur soi-même, saut et hampe qui s'abat au sol. Lourd : bond, une seule main au bout de la hampe. Garde avec la hampe en travers. À deux mains, la main gauche glisse sur la hampe mais ne la quitte jamais : c'est le bras droit qui ramène la lance si elle est trop loin.
 
 ### Dragon errant (lance)
 Six coups : montée sur une jambe, salto et hampe au sol, balayage à ras de terre, estoc d'une main en vol, tour complet en l'air, plongeon de très haut. Coup lourd : dos tourné, puis volte-face d'une main. Technique : ruée à plat qui s'arrête sur la première cible, salto et hampe qui s'abat.
