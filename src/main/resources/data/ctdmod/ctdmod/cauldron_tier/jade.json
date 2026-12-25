@@ -4,6 +4,10 @@
   "green_zone_bonus": 0.1,
   "durability": 10,
   "on_explosion": "ctdmod:wear",
+  "repair": {
+    "material": { "item": "minecraft:emerald" },
+    "color": 5235610
+  },
   "structure": "ctdmod:jade_cauldron",
   "formed_model": {
     "body": "ctdmod:cauldron/jade",

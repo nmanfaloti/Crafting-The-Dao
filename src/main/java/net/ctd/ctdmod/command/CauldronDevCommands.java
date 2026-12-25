@@ -40,6 +40,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Dev command to look at a formed cauldron without building it or refining:
  * {@code /ctd dev cauldron <tier> [lid_closed]} builds the whole structure (with a campfire under the
  * core) a few blocks in front of the player, lid closed by default.
+ * {@code /ctd dev wear <points>} wears the nearest cauldron out, down to one point at most.
  * {@code /ctd dev birth <pill> <grade> [rank]} and {@code /ctd dev fail sludge|explosion} show the effects of a refining.
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
@@ -67,6 +68,9 @@ public final class CauldronDevCommands {
                                         .executes(ctx -> spawn(ctx, true))
                                         .then(Commands.argument("lid_closed", BoolArgumentType.bool())
                                                 .executes(ctx -> spawn(ctx, BoolArgumentType.getBool(ctx, "lid_closed"))))))
+                        .then(Commands.literal("wear")
+                                .then(Commands.argument("points", IntegerArgumentType.integer(0))
+                                        .executes(CauldronDevCommands::wear)))
                         .then(Commands.literal("birth")
                                 .then(Commands.argument("pill", ItemArgument.item(event.getBuildContext()))
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
@@ -102,6 +106,21 @@ public final class CauldronDevCommands {
         BlockPos pos = nearestCauldron(player);
         CTDNetworking.sendNear(player.serverLevel(), pos.getCenter(), RefiningFailurePayload.RADIUS,
                 new RefiningFailurePayload(pos, exploded, Pill.PLAIN_QI));
+        return 1;
+    }
+
+    /** Makes the nearest cauldron lose exactly this many points, from new. */
+    private static int wear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (!(player.serverLevel().getBlockEntity(nearestCauldron(player)) instanceof AlchemyCauldronEntity cauldron)
+                || !cauldron.tier().wears()) {
+            ctx.getSource().sendFailure(Component.literal("No cauldron that wears nearby"));
+            return 0;
+        }
+        int max = cauldron.tier().durability();
+        cauldron.repair(max);
+        cauldron.damage(Math.min(IntegerArgumentType.getInteger(ctx, "points"), max - 1));
+        ctx.getSource().sendSuccess(() -> Component.literal("Durability: " + cauldron.durabilityLeft() + "/" + max), false);
         return 1;
     }
 

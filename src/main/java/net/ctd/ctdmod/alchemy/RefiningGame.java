@@ -61,10 +61,6 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         }
     }
 
-    public enum Zone {
-        COLD, STABLE, HOT
-    }
-
     /** The Fusion as one player sees it; empty outside this stage. */
     public record FusionView(BlockPos pos, List<FusionOrder.Step> steps, int mistakes) {
         static final FusionView NONE = new FusionView(BlockPos.ZERO, List.of(), 0);
@@ -83,7 +79,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /** @param pills pills drawn, 0 until the lid is lifted */
     public record OpeningView(float needle, float zoneCenter, float zoneWidth, boolean ready, int pills, int maxPills) {
-        static final StreamCodec<ByteBuf, OpeningView> STREAM_CODEC = StreamCodec.composite(
+        public static final StreamCodec<ByteBuf, OpeningView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT, OpeningView::needle,
                 ByteBufCodecs.FLOAT, OpeningView::zoneCenter,
                 ByteBufCodecs.FLOAT, OpeningView::zoneWidth,
@@ -91,6 +87,11 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
                 ByteBufCodecs.VAR_INT, OpeningView::pills,
                 ByteBufCodecs.VAR_INT, OpeningView::maxPills,
                 OpeningView::new);
+
+        public static OpeningView of(OpeningGesture gesture) {
+            return new OpeningView(gesture.needle(), gesture.zoneCenter(), gesture.zoneWidth(), gesture.isReady(), gesture.pills(),
+                    gesture.maxPills());
+        }
     }
 
     /**
@@ -99,7 +100,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
      * @param danger how close the cauldron is to exploding, from 0 to 1
      */
     public record State(float temperature, float zoneCenter, float zoneWidth, float progress, float mastery,
-            float danger, Stage stage, boolean heating, FusionView fusion, OpeningView opening) {
+            float danger, Stage stage, boolean heating, FusionView fusion, OpeningView opening) implements HeatGauge.View {
 
         private static final StreamCodec<ByteBuf, Stage> STAGE_CODEC =
                 ByteBufCodecs.VAR_INT.map(i -> Stage.values()[i], Stage::ordinal);
@@ -120,10 +121,6 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
                 buf -> new State(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), STAGE_CODEC.decode(buf), buf.readBoolean(),
                         FusionView.STREAM_CODEC.decode(buf), OpeningView.STREAM_CODEC.decode(buf)));
-
-        public Zone zone() {
-            return zoneOf(temperature, zoneCenter, zoneWidth);
-        }
     }
 
     /** The cauldron can share the refining with up to this many players. */
@@ -146,13 +143,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     private Stage stage = Stage.EXTRACTION;
     private int settleTicks;
 
-    private float temperature;
-    private float phase;
+    private final HeatGauge gauge;
     private float greenProgress;
-    private int greenTicks;
-    private int totalTicks;
-    private int hotTicks;
-    private int hotStreak;
 
     /** A refining of heat only, without Fusion nor Opening. */
     public RefiningGame(RefiningProfile profile, int requiredTicks, int rank, AlchemyFlame flame, float greenZoneBonus) {
@@ -171,13 +163,8 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         this.fusion = new FusionOrder(setup.order());
         this.opening = new OpeningGesture(setup.maxPills(), profile.openingSpeed() * rankSpeed(),
                 profile.openingWidth() * (1f + greenZoneBonus));
-        coolBelowZone();
-    }
-
-    /** Puts the temperature just below the zone, so that the player has to heat a little first. */
-    private void coolBelowZone() {
-        temperature = Math.max(0f, zoneCenter() - zoneWidth() / 2f - 0.05f);
-        hotStreak = 0;
+        this.gauge = new HeatGauge(profile.heatRate(), profile.coolRate(), profile.explosionTicks());
+        gauge.coolBelowZone(zoneWidth());
     }
 
     @Override
@@ -206,27 +193,14 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     }
 
     private MiniGameStatus tickHeat() {
-        totalTicks++;
         FlameInfluence influence = flame.get();
-        float rate = isHeating() ? profile.heatRate() : -profile.coolRate();
-        temperature = Mth.clamp(temperature + rate * influence.temperature(), 0f, 1f);
         float speed = stage == Stage.EXTRACTION ? profile.extractionSpeed() : profile.condensationSpeed();
-        phase += speed * rankSpeed() * influence.zoneSpeed();
-
-        switch (zoneOf(temperature, zoneCenter(), zoneWidth())) {
-            case STABLE -> {
-                greenTicks++;
-                greenProgress += influence.progress();
-                hotStreak = 0;
-            }
-            case COLD -> hotStreak = 0;
-            case HOT -> {
-                hotTicks++;
-                hotStreak++;
-                if (hotStreak >= profile.explosionTicks()) {
-                    return MiniGameStatus.FAILED;
-                }
-            }
+        HeatGauge.Zone zone = gauge.tick(isHeating(), influence, speed * rankSpeed(), zoneWidth());
+        if (gauge.hasBoiledOver()) {
+            return MiniGameStatus.FAILED;
+        }
+        if (zone == HeatGauge.Zone.STABLE) {
+            greenProgress += influence.progress();
         }
         if (stage == Stage.EXTRACTION && greenProgress * 2 >= requiredProgress) {
             enter(fusion.isNeeded() ? Stage.FUSION : Stage.CONDENSATION);
@@ -245,7 +219,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         stage = next;
         if (next.isHeated()) {
             if (rested) {
-                coolBelowZone();
+                gauge.coolBelowZone(zoneWidth());
             }
         } else {
             heaters.clear();                                     // keys must be pressed again afterwards
@@ -281,11 +255,10 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     }
 
     private State state(boolean showOrder) {
-        return new State(temperature, zoneCenter(), zoneWidth(), progress(), mastery(),
-                (float) hotStreak / profile.explosionTicks(), stage, isHeating(),
+        return new State(gauge.temperature(), gauge.zoneCenter(), zoneWidth(), progress(), mastery(),
+                gauge.danger(), stage, isHeating(),
                 stage == Stage.FUSION ? new FusionView(pos, fusion.steps(showOrder), fusion.mistakes()) : FusionView.NONE,
-                new OpeningView(opening.needle(), opening.zoneCenter(), opening.zoneWidth(), opening.isReady(),
-                        opening.pills(), opening.maxPills()));
+                OpeningView.of(opening));
     }
 
     public FusionOrder fusion() {
@@ -302,11 +275,6 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         return stage;
     }
 
-    /** Centre of the green zone, drifting smoothly between about 0.2 and 0.8. */
-    private float zoneCenter() {
-        return 0.5f + 0.24f * Mth.sin(phase) + 0.06f * Mth.sin(phase * 2.3f + 1f);
-    }
-
     private float zoneWidth() {
         float base = stage == Stage.EXTRACTION ? profile.extractionWidth() : profile.condensationWidth();
         return base * (1f - profile.rankNarrowing() * (rank - 1)) * (1f + greenZoneBonus);
@@ -316,28 +284,14 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         return 1f + profile.rankSpeedup() * (rank - 1);
     }
 
-    public static Zone zoneOf(float temperature, float zoneCenter, float zoneWidth) {
-        float half = zoneWidth / 2f;
-        if (temperature < zoneCenter - half) {
-            return Zone.COLD;
-        }
-        if (temperature > zoneCenter + half) {
-            return Zone.HOT;
-        }
-        return Zone.STABLE;
-    }
-
     /** Progress of the refining, from 0 to 1. */
     public float progress() {
         return Math.min(1f, greenProgress / requiredProgress);
     }
 
-    /** Share of the time spent in the green zone, ticks in the red zone counting double, less the mistakes. */
+    /** Mastery of the heat (see {@link HeatGauge#mastery}), less the mistakes. */
     public float mastery() {
-        if (totalTicks == 0) {
-            return 0f;
-        }
-        return Math.max(0f, (float) greenTicks / (totalTicks + hotTicks) - fusion.mistakes() * profile.fusionPenalty());
+        return Math.max(0f, gauge.mastery() - fusion.mistakes() * profile.fusionPenalty());
     }
 
     /** Pills drawn by the Opening; 1 for a recipe without this stage. */

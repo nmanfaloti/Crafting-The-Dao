@@ -159,7 +159,7 @@ public class CauldronTierGameTests {
     public static void rankLimitShownInInsight(GameTestHelper h) {
         set(h, 0, -1, 0, Blocks.CAMPFIRE);
         AlchemyCauldronEntity clay = core(h, CTDBlocks.ALCHEMY_CAULDRON.block());
-        clay.getInventory().insertInput(new ItemStack(Items.EMERALD), false);
+        clay.getInventory().insertInput(new ItemStack(Items.BARRIER), false);
         clay.updateRecipe();
         check(h, clay.getCurrentRecipe() != null && clay.getCurrentRecipe().value().rank() == 3, "rank 3 recipe matched");
         check(h, keys(clay, h).contains("insight.ctdmod.alchemy_cauldron.cauldron_too_weak"), "too weak: " + keys(clay, h));
