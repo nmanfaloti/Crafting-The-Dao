@@ -116,6 +116,8 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
   | Expert | 40 | 6 coups | court | 50 / 25 / 20 % | le style appris de son arme |
   | Maître | 60 | 8 coups | très court | 62 / 14 / 22 % | le style appris de son arme |
 
+  - Après une déviation ou une esquive, il peut riposter aussitôt (Disciple jamais, Expert 20 %, Maître 85 %). Il peut aussi finir son enchaînement au lieu de se défendre (0 / 15 / 75 %). Le Maître enchaîne au moins 4 coups, et souvent après un coup lourd.
+  - Il s'approche pour exécuter un joueur brisé, même entre deux attaques.
   - Éclat rouge : le premier coup d'un enchaînement, retenu un instant. Éclat doré : coup lourd ou technique, retenus plus longtemps ; ils ne se parent pas.
   - Une fois le coup parti il ne tourne presque plus : l'esquive de côté marche.
   - Face à une technique il ne peut qu'esquiver. Il exécute un joueur brisé, sans le tuer.

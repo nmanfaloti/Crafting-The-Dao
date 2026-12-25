@@ -24,6 +24,11 @@ public final class GuardAction extends CombatAction {
         fighter.show(new CombatCue(fighter.style(), movement, CombatCue.GUARD, false, Signal.NONE), true);
     }
 
+    /** How many blows it has turned away. */
+    public int deflected() {
+        return deflected;
+    }
+
     @Override
     public boolean isOver(Fighter fighter) {
         return !fighter.holdsGuard() && age >= SHORTEST;

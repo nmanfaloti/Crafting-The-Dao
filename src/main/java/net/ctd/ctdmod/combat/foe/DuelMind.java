@@ -62,6 +62,9 @@ final class DuelMind {
     /** The action of the opponent it has made up its mind about. */
     @Nullable
     private CombatAction seen;
+    /** The guard whose deflection it has already answered, or chosen not to. */
+    @Nullable
+    private CombatAction answered;
     private Answer answer = Answer.NONE;
 
     DuelMind(Mob body) {
@@ -86,12 +89,13 @@ final class DuelMind {
             return;
         }
         turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction ? COMMITTED : FOLLOWS);
+        riposte(target, skill, rules);
         defend(target, skill);
         if (fighter.action() == null || fighter.action().yields(CombatInput.STRIKE) && !(fighter.action() instanceof GuardAction)) {
             attack(target, skill, rules);
         }
         if (fighter.action() == null || fighter.action() instanceof GuardAction) {
-            move(target, rules);
+            move(target, rules, isOpen(target));
         } else {
             body.getNavigation().stop();
         }
@@ -106,12 +110,18 @@ final class DuelMind {
         body.getLookControl().setLookAt(target);
     }
 
+    private static boolean isOpen(LivingEntity target) {
+        Fighter other = Fighter.of(target);
+        return other != null && other.isOpen();
+    }
+
     // ------------------------------------------------------------------ moving
 
-    private void move(LivingEntity target, CombatStyle rules) {
+    /** @param open whether it is time to finish them */
+    private void move(LivingEntity target, CombatStyle rules, boolean open) {
         double distance = body.distanceTo(target);
         double reach = rules.strikes().getFirst().reach();
-        if (rest <= 0 && guard <= 0 || distance > FAR) {
+        if (rest <= 0 && guard <= 0 || open || distance > FAR) {
             if (body.getNavigation().isDone() || body.tickCount % PATH == 0) {
                 body.getNavigation().moveTo(target, RUN);
             }
@@ -130,8 +140,7 @@ final class DuelMind {
 
     private void attack(LivingEntity target, DuelSkill skill, CombatStyle rules) {
         double distance = body.distanceTo(target);
-        Fighter other = Fighter.of(target);
-        if (other != null && other.isOpen() && distance < rules.execution().reach()) {
+        if (isOpen(target) && distance < rules.execution().reach()) {
             fighter.press(CombatInput.STRIKE);
             return;
         }
@@ -154,14 +163,37 @@ final class DuelMind {
             if (signal == Signal.GOLD && technique != null && fighter.tired() <= 0 && random.nextBoolean()) {
                 fighter.beginTechnique(technique, GOLD);
             } else if (signal == Signal.GOLD) {
+                blows = random.nextFloat() < skill.presses ? skill.combo(random) - 1 : 0;
+                next = 0;
                 strike(rules.heavy(), signal, GOLD);
             } else {
-                blows = random.nextInt(skill.combo);
-                next = 1;
-                strike(rules.strikes().getFirst(), signal, signal == Signal.RED ? RED : PLAIN);
+                combo(skill, rules, signal, signal == Signal.RED ? RED : PLAIN);
             }
         }
         rest = skill.rest + random.nextInt(skill.rest);
+    }
+
+    private void combo(DuelSkill skill, CombatStyle rules, Signal signal, int wait) {
+        blows = skill.combo(body.getRandom()) - 1;
+        next = 1;
+        strike(rules.strikes().getFirst(), signal, wait);
+    }
+
+    /** A blow has just been turned away: whoever gave it is open to another. */
+    private void riposte(LivingEntity target, DuelSkill skill, CombatStyle rules) {
+        if (!(fighter.action() instanceof GuardAction raised) || raised.deflected() == 0 || raised == answered) {
+            return;
+        }
+        answered = raised;
+        if (body.getRandom().nextFloat() < skill.ripostes) {
+            guard = 0;
+            rest = 0;
+            fighter.press(CombatInput.UNGUARD);
+            if (body.distanceTo(target) < reach(rules, 0)) {
+                combo(skill, rules, Signal.NONE, 0);
+                rest = skill.rest;
+            }
+        }
     }
 
     private static double reach(CombatStyle rules, int blow) {
@@ -186,7 +218,8 @@ final class DuelMind {
         }
         if (action != seen) {
             seen = action;
-            answer = decide(action, skill);
+            boolean presses = blows > 0 && fighter.action() instanceof StrikeAction && body.getRandom().nextFloat() < skill.presses;
+            answer = presses ? Answer.NONE : decide(action, skill);
         }
         switch (answer) {
             case DEFLECT -> raise(left <= LATE);
@@ -196,6 +229,7 @@ final class DuelMind {
                     RandomSource random = body.getRandom();
                     fighter.press(random.nextInt(3) == 0 ? CombatInput.DODGE_BACK : random.nextBoolean() ? CombatInput.DODGE_LEFT : CombatInput.DODGE_RIGHT);
                     answer = Answer.NONE;
+                    rest = random.nextFloat() < skill.ripostes ? 0 : rest;
                 }
             }
             default -> {

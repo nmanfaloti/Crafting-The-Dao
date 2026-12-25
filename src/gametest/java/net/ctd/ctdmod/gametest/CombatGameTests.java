@@ -981,6 +981,36 @@ public class CombatGameTests {
         });
     }
 
+    /** Even against someone who never stops striking, a master gives more blows than an expert: they strike back. */
+    @GameTest(template = "empty", batch = "duels", timeoutTicks = 1400)
+    public static void aMasterStrikesMoreThanAnExpert(GameTestHelper h) {
+        int[] blows = new int[2];
+        for (int i = 0; i < 2; i++) {
+            int who = i;
+            ServerPlayer p = player(h, 1 + 7 * i, 2.5, 0, GameType.SURVIVAL);
+            WanderingCultivator foe = cultivator(h, 1 + 7 * i, 6, i == 0 ? DuelSkill.EXPERT : DuelSkill.MASTER, "sword/swallow");
+            Fighter f = Fighter.of(p), him = Fighter.of(foe);
+            CombatAction[] last = new CombatAction[1];
+            h.onEachTick(() -> {
+                if (!foe.isAlive()) return;
+                foe.setTarget(p);
+                foe.setHealth(foe.getMaxHealth());
+                p.setHealth(p.getMaxHealth());
+                f.posture().set(Posture.MAX);
+                Vec3 way = foe.position().subtract(p.position());
+                p.setYRot((float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90);
+                f.tick(true);
+                if (f.action() == null && way.length() < 4 && foe.tickCount % 8 == 0) click(f);
+                if (him.action() != last[0] && (last[0] = him.action()) instanceof StrikeAction) blows[who]++;
+            });
+            h.runAfterDelay(1200, foe::discard);
+        }
+        h.runAfterDelay(1201, () -> {
+            check(h, blows[1] > blows[0] * 1.2, "master " + blows[1] + ", expert " + blows[0]);
+            h.succeed();
+        });
+    }
+
     /** Their technique is announced longer than that of a player, and golden. */
     @GameTest(template = "empty")
     public static void anAnnouncedTechniqueWaits(GameTestHelper h) {
