@@ -1,0 +1,137 @@
+# Spec : Combat à posture
+
+Statut : validée le 2026-12-25 (QCM). Inspiration : Where Winds Meet.
+
+## Objectif
+Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter. Le Qi est un capital qu'on entame, pas une jauge qu'on remplit.
+
+## Décisions
+
+| Sujet | Choix |
+|---|---|
+| Caméra | 3e personne au choix : une touche verrouille la cible et passe à l'épaule. Rien d'automatique, la 1re personne reste jouable |
+| Ennemis | Seuls ceux du mod annoncent leurs coups. Les monstres de Minecraft ne changent pas |
+| Armes | Épée, lance, gantelets de la branche `evel` d'abord. Les 6 autres types suivront |
+| Armes de Minecraft | Épées, haches et Katana : style de l'épée, sans art martial |
+| Commandes | Clic droit = garde, et déviation si on appuie juste avant le coup |
+| Posture | Joueurs et ennemis du mod |
+| Adversaires | Mannequin d'entraînement, puis Cultivateur errant |
+| Qi | Capital, avec surchauffe sous 10 % |
+| Flammes | Trempe de l'arme dans la première version |
+| Entre joueurs | Exécution non mortelle |
+| Corps | Coudes et genoux qui plient, comme en méditation |
+| Forge | On copie les armes seulement, `evel` n'est ni fusionnée ni modifiée |
+
+## Comportement attendu
+
+### Commandes (toutes modifiables dans les options)
+
+| Touche | Action |
+|---|---|
+| Clic gauche | Enchaînement : chaque coup suit le précédent si on rappuie à temps |
+| Clic gauche maintenu | Coup lourd : lent, fait très mal à la posture. Le tenir plus longtemps le charge, contre du Qi |
+| Clic droit maintenu | Garde |
+| Clic droit juste avant le coup | Déviation |
+| Alt | Esquive dans la direction des touches de marche, en arrière sans direction |
+| V | Art martial : le pouvoir de l'arme |
+| B | Tremper l'arme dans sa flamme |
+| Clic molette | Verrouiller la cible et passer à l'épaule ; encore une fois pour quitter |
+
+- Sans arme de combat en main, rien ne change.
+- Viser un bloc avec le clic gauche le casse comme d'habitude. Le clic droit sur un bloc ou une créature qui réagit (coffre, porte, villageois) garde son action.
+- Un bouclier dans l'autre main n'est pas levé : l'arme garde à sa place.
+- La touche R des attaques de flamme ne change pas.
+
+### Attaquer
+- Les coups touchent ce que l'arme balaie, au moment où elle passe : un arc pour l'épée, une ligne pour la lance, tout près pour les gantelets.
+- Le joueur avance un peu à chaque coup et marche plus lentement pendant.
+- Une garde ou une esquive coupe la fin d'un coup, jamais son début : on s'engage.
+- **Les dégâts ne changent pas** : un coup vaut les dégâts de l'arme. L'équilibrage viendra après les bonus de royaume.
+
+### Se défendre
+- **Garde** : le coup de face fait moins mal, mais il entame la posture. De dos ou de côté, elle ne sert à rien.
+- **Déviation** : aucun dégât. L'attaquant perd de la posture, le joueur retrouve un peu de posture et de Qi. Le serveur tient compte du délai de connexion, dans une limite.
+- Marteler le clic droit réduit la fenêtre de déviation, jusqu'à une courte pause.
+- **Esquive** : invulnérable un court instant. Deux de suite, puis une pause. Pas de dégâts évités pour une chute.
+- Projectiles : une déviation renvoie les flèches ; la garde les arrête.
+- Explosions, feu, chute, foudre : ni garde ni déviation.
+
+### Signaux des ennemis du mod
+- **Éclat rouge** sur l'arme et note claire : se dévie, et c'est même la meilleure réponse.
+- **Éclat doré** et note grave : ni garde ni déviation, il faut esquiver.
+- Sans éclat : coup normal, se garde ou se dévie.
+- Couleurs réglables pour les daltoniens ; la forme de l'éclat diffère aussi (croix rouge, anneau doré).
+
+### Posture
+- Une jauge par combattant. Elle remonte après un moment sans rien subir, plus vite en garde baissée, moins vite si la vie est basse.
+- Vide : **brisé**. Il vacille et s'ouvre à une exécution. Puis la jauge revient pleine.
+- **Exécution** : clic gauche près d'un ennemi brisé. Les deux jouent la même scène, l'attaquant est protégé pendant.
+- **Entre joueurs** : brisé 1,5 s ; l'exécution laisse au moins un demi-cœur ; la victime est ensuite protégée d'une nouvelle rupture un moment. Équipe et `friendlyFire` sont respectés.
+- Monstres de Minecraft : ni jauge ni exécution. Dévier leur coup les fait vaciller un instant.
+- Affichage : la posture du joueur au-dessus de la barre d'objets, seulement en combat ; celle de la cible au-dessus d'elle.
+
+### Qi
+- Coûtent du Qi : coup lourd chargé, art martial, trempe.
+- Une déviation en rend un peu.
+- **Surchauffe** sous 10 % : la posture se vide plus vite et remonte moins, le bord de l'écran tremble. Elle cesse au-dessus de 10 %.
+- Un Mortel sans Qi garde, dévie, esquive et enchaîne sans pénalité : la surchauffe commence au premier royaume qui a du Qi.
+
+### Trempe
+- L'arme s'embrase de la flamme équipée pendant quelques secondes : plus de pression sur la posture.
+- Un effet selon la flamme, dans son JSON : brûler le Qi, baisser la défense, ralentir… Sans réglage, seulement la pression.
+
+### Adversaires
+- **Mannequin** : un bloc. Clic droit pour choisir son rythme et son type de coups (rouge, doré, mélange). Il ne fait pas de dégâts, n'a pas de vie et affiche la posture et les dégâts reçus.
+- **Cultivateur errant** : un humain à l'épée, à la lance ou aux gantelets. Mêmes règles et mêmes animations que le joueur : il enchaîne, garde, dévie, esquive, et garde ses distances. Trois niveaux d'adresse. Œuf d'apparition seulement pour l'instant.
+
+### Cas limites
+- Étourdi, retenu, en méditation, à cheval, en nage ou en vol d'élytres : pas de nouveau combat, coups habituels.
+- Changer d'objet, mourir, se déconnecter ou changer de monde arrête tout, sans rester bloqué dans un état.
+- Le serveur décide de tout : portée, moment, Qi, posture. Le client ne fait qu'annoncer les touches.
+
+## Animations
+- Faites dans Blender par `tools/models3d/combat_anims.py`, qui se relance seul, et exportées en JSON que le jeu lit et mélange.
+- Squelette : tête, torse (tourne à la taille), bras et avant-bras, cuisses et tibias, arme. Skins fins ou larges, manches et armures compris.
+- Par style : pose de combat, 4 coups enchaînés, coup lourd (élan, tenue, frappe), garde, garde touchée, 2 déviations, brisé, exécution (attaquant et victime).
+- Communes : esquives dans 4 directions.
+- Les effets restent discrets hors des ruptures et des exécutions, pour ne jamais cacher un signal.
+
+## Découpage
+
+| Élément | Rôle |
+|---|---|
+| `combat/style/CombatStyle`, `StrikeProfile` | Un style : coups, portées, moments, garde. Registre de données `ctdmod/combat_style` |
+| `combat/style/CombatStyles` | Quel objet suit quel style (tags d'objets) |
+| `combat/Fighter` | État d'un combattant : action en cours, posture, brisure. Joueur ou créature |
+| `combat/action/*` | Une classe par action : coup, coup lourd, garde, esquive, exécution |
+| `combat/Posture` | La jauge seule : perdre, remonter, se briser |
+| `combat/DefenceRules` | Garde, déviation ou rien, pour un coup donné |
+| `combat/CombatQi` | Coûts, gain de déviation, surchauffe |
+| `combat/WeaponTemper` | La trempe |
+| `combat/foe/*` | Mannequin, Cultivateur errant et ses décisions |
+| `network/…` | Touches vers le serveur, actions et posture vers les clients |
+| `client/combat/anim/*` | Lecture, mélange et pose des animations |
+| `client/combat/*` | Touches, caméra et verrouillage, jauges, éclats, traînées |
+| `forge/weapon`, `client/forge/weapon` | Copie de `evel`, aux mêmes chemins, pour que sa fusion se passe bien plus tard |
+
+## Extensibilité
+- Un autre type d'arme : un JSON de style, ses animations, un tag. Pas de code.
+- Un autre adversaire : il réutilise `Fighter` et choisit ses coups dans un style.
+- Une flamme : un champ dans son JSON pour l'effet de trempe.
+
+## Hors périmètre
+- Les 6 autres types d'armes, l'arc, le changement d'arme en plein enchaînement.
+- Apparition naturelle du Cultivateur, boss gardiens de flamme, manuels de techniques.
+- Équilibrage des dégâts. La forge (enclume, recettes, minerais).
+
+## Étapes
+1. Copier les armes ; squelette et animations de l'épée dans Blender ; les voir en jeu.
+2. Enchaînement, coup lourd, garde, déviation, esquive, posture ; mannequin.
+3. Caméra, verrouillage, jauges, éclats, exécution.
+4. Lance et gantelets ; Qi, surchauffe, trempe.
+5. Cultivateur errant ; duels entre joueurs ; optimisation.
+
+## Critères de validation
+- Tests automatiques : fenêtre de déviation, garde de dos, posture brisée une seule fois, exécution non mortelle entre joueurs, équipe épargnée, coups dorés, Qi rendu et surchauffe, états effacés à la mort et à la déconnexion, dégâts d'une arme inchangés.
+- En jeu : `/ctd dev combat` donne les trois armes et pose un mannequin.
+- Vu par un second joueur : mêmes gestes, sans décalage gênant.
