@@ -35,12 +35,20 @@ public final class CombatAnimator {
     private static final float ENTER = 3;
     private static final float LEAVE = 10;
     /** Seconds to go from any pose to the first one of a movement. */
-    private static final float BLEND = 0.07f;
+    private static final float BLEND = 0.1f;
     /** A second blow asked for before this share of the first one is the same press of the button. */
     private static final float DELIBERATE = 0.3f;
     /** The body turns to where the player looks, this much of the way at each tick. */
     private static final float FACE = 0.6f;
     private static final float WALK = 1.6f;
+    /** Ticks to crouch or to stand up. */
+    private static final float CROUCH = 3;
+    /** Blocks per tick under which someone does not walk. */
+    private static final float STILL = 0.02f;
+    /** Beyond this angle from where they look, in degrees, they step back. Past a right angle, not to hesitate when they go straight aside. */
+    private static final float BACKWARDS = 105;
+    /** The legs take a new direction, this much of the way at each tick. */
+    private static final float TURN_STEPS = 0.4f;
 
     private static final Map<Integer, CombatAnimator> ALL = new HashMap<>();
 
@@ -52,6 +60,12 @@ public final class CombatAnimator {
     /** Ticks since the movement started. */
     private int age;
     private int alert;
+    /** Where they walk, in radians to the right of where they look; someone who goes back has the legs of someone who goes ahead. */
+    private float way;
+    private float wayBefore;
+    /** From standing, 0, to crouching, 1. */
+    private float low;
+    private float lowBefore;
     private float before;
     private float weight;
     private final BodyPose from = new BodyPose();
@@ -189,12 +203,29 @@ public final class CombatAnimator {
             start(STANCE);
         }
         boolean fights = canFight() && alert > 0 && CombatStyles.of(player.getMainHandItem()).filter(style::equals).isPresent();
+        followSteps();
+        lowBefore = low;
+        low = Mth.clamp(low + (player.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
         before = weight;
         weight = Mth.clamp(weight + (fights ? 1 / ENTER : -1 / LEAVE), 0, 1);
         if (weight > 0) {
             player.yBodyRot = Mth.rotLerp(FACE * weight, player.yBodyRot, player.yHeadRot);
         }
         return !fights && weight == 0 && before == 0;
+    }
+
+    private void followSteps() {
+        wayBefore = way;
+        double x = player.getX() - player.xo;
+        double z = player.getZ() - player.zo;
+        float target = 0;
+        if (x * x + z * z > STILL * STILL) {
+            target = Mth.wrapDegrees((float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90 - player.getYRot());
+            if (Math.abs(target) > BACKWARDS) {
+                target = Mth.wrapDegrees(target + 180);
+            }
+        }
+        way += (target * Mth.DEG_TO_RAD - way) * TURN_STEPS;
     }
 
     // ------------------------------------------------------------------ how it looks
@@ -211,15 +242,13 @@ public final class CombatAnimator {
         return animator == null || animator.player != entity || !animator.visible ? null : animator.shown;
     }
 
-    /** Called after the usual pose of a player. Angles in degrees. */
-    public static void pose(LivingEntity entity, PlayerModel<?> model, float walk, float yaw, float pitch) {
+    /** Called after the usual pose of a player. Angles in degrees. Tells whether the model was moved. */
+    public static boolean pose(LivingEntity entity, PlayerModel<?> model, float walk, float yaw, float pitch) {
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
-        if (animator != null && animator.player == entity) {
-            animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
-        }
+        return animator != null && animator.player == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
     }
 
-    private void pose(PlayerModel<?> model, float walk, float yaw, float pitch) {
+    private boolean pose(PlayerModel<?> model, float walk, float yaw, float pitch) {
         Minecraft minecraft = Minecraft.getInstance();
         float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
         CombatAnimation now = current();
@@ -227,7 +256,7 @@ public final class CombatAnimator {
         usual.read(model, CombatBodyLayer.lean(player, player.getMainHandItem()));
         visible = now != null && amount > 0 && !isOnlyHands(player);
         if (!visible) {
-            return;
+            return false;
         }
         float time = (age + partialTick) / 20;
         now.sample(time, moving);
@@ -235,18 +264,20 @@ public final class CombatAnimator {
             BodyPose target = new BodyPose();
             target.set(moving);
             moving.set(from);
-            moving.mix(target, time / BLEND);
+            moving.mix(target, (float) Mth.smoothstep(time / BLEND));
         }
         shown.set(moving);
         shown.look(yaw, pitch);
-        shown.walk(model, walking(walk));
+        shown.walk(model, walking(walk), Mth.lerp(partialTick, wayBefore, way));
+        shown.crouch((float) Mth.smoothstep(Mth.lerp(partialTick, lowBefore, low)));
         if (amount < 1) {
             BodyPose fighting = new BodyPose();
             fighting.set(shown);
             shown.set(usual);
             shown.mix(fighting, (float) Mth.smoothstep(amount));
         }
-        shown.apply(model, player.isCrouching());
+        shown.apply(model);
         CombatBodyLayer.dress(model);
+        return true;
     }
 }

@@ -29,6 +29,7 @@ public final class BladeTrail implements WorldEffect {
     /** What the renderer of the players does to their model. */
     private static final float MODEL_SCALE = 0.9375f;
     private static final float MODEL_FOOT = 1.501f;
+    private static final float CROUCH = 0.125f;
 
     private final Player player;
     private final CombatAnimation movement;
@@ -64,7 +65,7 @@ public final class BladeTrail implements WorldEffect {
     private Matrix4f body(Vec3 camera, float partialTick) {
         Vec3 feet = player.getPosition(partialTick).subtract(camera);
         float scale = MODEL_SCALE * player.getScale();
-        return new Matrix4f().translate((float) feet.x, (float) feet.y, (float) feet.z)
+        return new Matrix4f().translate((float) feet.x, (float) feet.y - (player.isCrouching() ? CROUCH * player.getScale() : 0), (float) feet.z)
                 .rotateY((180 - Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot)) * Mth.DEG_TO_RAD)
                 .scale(-scale, -scale, scale).translate(0, -MODEL_FOOT, 0);
     }
@@ -88,7 +89,7 @@ public final class BladeTrail implements WorldEffect {
         for (int i = 0; i <= STEPS; i++) {
             float along = (float) i / STEPS;
             movement.sample(Mth.lerp(along, tail, head), pose);
-            Matrix4f blade = new Matrix4f(body).mul(pose.aimed(pitch, walk).weapon(slim));
+            Matrix4f blade = new Matrix4f(body).mul(pose.aimed(pitch, walk, player.isCrouching()).weapon(slim));
             outer[i] = blade.transformPosition(new Vector3f(0, TO, 0));
             inner[i] = blade.transformPosition(new Vector3f(0, FROM, 0)).lerp(outer[i], 0.8f * (1 - along));
         }

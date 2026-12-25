@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.client.vfx;
 
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumSet;
@@ -94,14 +93,9 @@ public final class BrasPlies extends Model {
     public BrasPlies plier(HumanoidModel<?> modele, Quaternionf pliDroit, Quaternionf pliGauche) {
         droit.copyFrom(modele.rightArm);
         gauche.copyFrom(modele.leftArm);
-        tourner(droit.getChild("avant_bras"), pliDroit);
-        tourner(gauche.getChild("avant_bras"), pliGauche);
+        Joints.turn(droit.getChild("avant_bras"), pliDroit);
+        Joints.turn(gauche.getChild("avant_bras"), pliGauche);
         return this;
-    }
-
-    private static void tourner(ModelPart partie, Quaternionf rotation) {
-        Vector3f angles = rotation.getEulerAnglesZYX(new Vector3f());
-        partie.setRotation(angles.x, angles.y, angles.z);
     }
 
     /** Pour un plastron, avec son torse. */

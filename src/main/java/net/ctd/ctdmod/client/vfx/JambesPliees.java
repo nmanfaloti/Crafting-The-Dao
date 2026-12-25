@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.client.vfx;
 
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumSet;
@@ -88,14 +87,9 @@ public final class JambesPliees extends Model {
     public JambesPliees plier(HumanoidModel<?> modele, Quaternionf pliDroit, Quaternionf pliGauche) {
         droite.copyFrom(modele.rightLeg);
         gauche.copyFrom(modele.leftLeg);
-        tourner(droite.getChild("tibia"), pliDroit);
-        tourner(gauche.getChild("tibia"), pliGauche);
+        Joints.turn(droite.getChild("tibia"), pliDroit);
+        Joints.turn(gauche.getChild("tibia"), pliGauche);
         return this;
-    }
-
-    private static void tourner(ModelPart partie, Quaternionf rotation) {
-        Vector3f angles = rotation.getEulerAnglesZYX(new Vector3f());
-        partie.setRotation(angles.x, angles.y, angles.z);
     }
 
     /** Pour une pièce d'armure, avec ce qu'elle couvre du corps. */

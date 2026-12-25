@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -68,22 +69,34 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         }
     }
 
-    /** The clothes follow the body; the limbs of the model make way for those that bend. */
+    /** Puts a model back as it was made: the game leaves the places it never changes as they are, and would keep some of our pose. */
+    public static void reset(PlayerModel<?> model) {
+        for (ModelPart part : new ModelPart[] {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg}) {
+            part.resetPose();
+        }
+        dress(model, true);
+    }
+
     static void dress(PlayerModel<?> model) {
+        dress(model, false);
+    }
+
+    /** The clothes follow the body; the limbs of the model make way for those that bend. */
+    private static void dress(PlayerModel<?> model, boolean limbs) {
         model.hat.copyFrom(model.head);
         model.jacket.copyFrom(model.body);
         model.rightSleeve.copyFrom(model.rightArm);
         model.leftSleeve.copyFrom(model.leftArm);
         model.rightPants.copyFrom(model.rightLeg);
         model.leftPants.copyFrom(model.leftLeg);
-        model.rightArm.visible = false;
-        model.leftArm.visible = false;
-        model.rightSleeve.visible = false;
-        model.leftSleeve.visible = false;
-        model.rightLeg.visible = false;
-        model.leftLeg.visible = false;
-        model.rightPants.visible = false;
-        model.leftPants.visible = false;
+        model.rightArm.visible = limbs;
+        model.leftArm.visible = limbs;
+        model.rightSleeve.visible = limbs;
+        model.leftSleeve.visible = limbs;
+        model.rightLeg.visible = limbs;
+        model.leftLeg.visible = limbs;
+        model.rightPants.visible = limbs;
+        model.leftPants.visible = limbs;
     }
 
     @Override

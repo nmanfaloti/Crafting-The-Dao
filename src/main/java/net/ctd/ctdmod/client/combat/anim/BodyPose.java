@@ -4,6 +4,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import net.ctd.ctdmod.client.vfx.Joints;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -25,13 +26,16 @@ public final class BodyPose {
     private static final float WALKING_KNEE = 0.7f;
     /** Share of the look up and down that the chest follows: the blows go where the player looks. */
     private static final float CHEST_FOLLOWS = 0.35f;
-    /** Someone who crouches is drawn this much lower by the game. */
-    private static final float CROUCH = 2;
+    /** How much further than the hips the chest turns while walking, in radians: more, and the body would look cut in two. */
+    private static final float WAIST_TWIST = 34 * Mth.DEG_TO_RAD;
+    /** How far the hips turn to where they walk, in radians, and how long a step aside is for one ahead. */
+    private static final float HIPS_FOLLOW = 42 * Mth.DEG_TO_RAD;
+    private static final float STEP_ASIDE = 0.55f;
+    private static final float CROUCH_KNEE = 34 * Mth.DEG_TO_RAD;
+    private static final float CROUCH_LEAN = 14 * Mth.DEG_TO_RAD;
 
     private final Quaternionf[] turns = new Quaternionf[Bone.ALL.length];
     private final Vector3f shift = new Vector3f();
-    /** Height of the waist in the model. */
-    private float waist = WAIST;
 
     public BodyPose() {
         for (int i = 0; i < turns.length; i++) {
@@ -52,7 +56,6 @@ public final class BodyPose {
             turn(bone).set(other.turn(bone));
         }
         shift.set(other.shift);
-        waist = other.waist;
     }
 
     /** Goes towards another pose, 0 to 1. */
@@ -97,9 +100,12 @@ public final class BodyPose {
     }
 
     /** As the body aims a blow while it walks: only what the weapon depends on. Radians. */
-    public BodyPose aimed(float pitch, float walk) {
+    public BodyPose aimed(float pitch, float walk, boolean crouching) {
         look(0, pitch);
         shift.mul(1 - CombatAnimator.walking(walk));
+        if (crouching) {
+            crouch(1);
+        }
         return this;
     }
 
@@ -112,33 +118,51 @@ public final class BodyPose {
         turn(Bone.HEAD).set(chest.conjugate().mul(head));
     }
 
-    /** Gives the legs back to the usual walk, 0 to 1, while the chest and the arms go on. */
-    void walk(PlayerModel<?> model, float amount) {
+    /**
+     * Gives the legs back to the usual walk, while the chest and the arms go on.
+     *
+     * @param amount 0 to 1
+     * @param way    where they walk, in radians to the right of where they look: the hips turn that way as far as the chest lets
+     *               them, and the legs swing along it
+     */
+    void walk(PlayerModel<?> model, float amount, float way) {
         Quaternionf before = new Quaternionf(turn(Bone.HIPS));
-        Quaternionf hips = turn(Bone.HIPS).slerp(new Quaternionf(), amount);
-        Quaternionf in = new Quaternionf(hips).conjugate();
-        turn(Bone.TORSO).premul(new Quaternionf(in).mul(before));
-        leg(Bone.THIGH_R, Bone.SHIN_R, model.rightLeg, before, in, amount);
-        leg(Bone.THIGH_L, Bone.SHIN_L, model.leftLeg, before, in, amount);
+        Vector3f ahead = new Quaternionf(before).mul(turn(Bone.TORSO)).transform(new Vector3f(0, 0, -1));
+        float chest = (float) Math.atan2(-ahead.x, -ahead.z);
+        float yaw = Mth.clamp(Mth.clamp(way, -HIPS_FOLLOW, HIPS_FOLLOW), chest - WAIST_TWIST, chest + WAIST_TWIST);
+        Quaternionf hips = turn(Bone.HIPS).slerp(new Quaternionf().rotationY(yaw), amount);
+        turn(Bone.TORSO).premul(new Quaternionf(hips).conjugate().mul(before));
+        leg(Bone.THIGH_R, Bone.SHIN_R, model.rightLeg, amount, way - yaw);
+        leg(Bone.THIGH_L, Bone.SHIN_L, model.leftLeg, amount, way - yaw);
         shift.mul(1 - amount);
     }
 
-    private void leg(Bone thigh, Bone shin, ModelPart usual, Quaternionf before, Quaternionf in, float amount) {
-        Quaternionf now = new Quaternionf(before).mul(turn(thigh)).slerp(turnOf(usual), amount);
-        turn(thigh).set(in).mul(now);
+    private void leg(Bone thigh, Bone shin, ModelPart usual, float amount, float aside) {
+        // short steps aside: the legs would go through each other
+        float swing = usual.xRot * Mth.lerp(Math.abs(Mth.sin(aside)), 1, STEP_ASIDE);
+        turn(thigh).slerp(new Quaternionf().rotationY(aside).rotateX(swing).rotateY(-aside), amount);
         turn(shin).slerp(new Quaternionf().rotationX(Math.max(0, usual.xRot) * WALKING_KNEE), amount);
     }
 
+    /** The game draws someone who crouches lower: the knees bend as much, and the chest leans. From 0 to 1. */
+    void crouch(float amount) {
+        turn(Bone.TORSO).premul(new Quaternionf().rotationX(amount * CROUCH_LEAN));
+        for (Bone thigh : new Bone[] {Bone.THIGH_R, Bone.THIGH_L}) {
+            turn(thigh).premul(new Quaternionf().rotationX(-amount * CROUCH_KNEE));
+        }
+        for (Bone shin : new Bone[] {Bone.SHIN_R, Bone.SHIN_L}) {
+            turn(shin).rotateX(2 * amount * CROUCH_KNEE);
+        }
+    }
+
     private static void place(ModelPart part, Vector3f joint, Quaternionf turn) {
-        Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
         part.setPos(joint.x, joint.y, joint.z);
-        part.setRotation(angles.x, angles.y, angles.z);
+        Joints.turn(part, turn);
     }
 
     /** Puts the parts of a model there. Its arms and its legs have no elbows nor knees: see {@link CombatBodyLayer}. */
-    void apply(PlayerModel<?> model, boolean crouching) {
-        waist = WAIST - (crouching ? CROUCH : 0);
-        Vector3f middle = new Vector3f(0, waist, 0).add(shift);
+    void apply(PlayerModel<?> model) {
+        Vector3f middle = new Vector3f(0, WAIST, 0).add(shift);
         Quaternionf hips = turn(Bone.HIPS);
         Quaternionf chest = new Quaternionf(hips).mul(turn(Bone.TORSO));
         Vector3f neck = chest.transform(new Vector3f(0, -WAIST, 0)).add(middle);
@@ -161,7 +185,7 @@ public final class BodyPose {
 
     private Matrix4f elbow(int side, Quaternionf arm, boolean slim) {
         Quaternionf chest = new Quaternionf(turn(Bone.HIPS)).mul(turn(Bone.TORSO));
-        Vector3f shoulder = chest.transform(new Vector3f(side * SHOULDER_X, SHOULDER_Y, 0)).add(shift).add(0, waist, 0);
+        Vector3f shoulder = chest.transform(new Vector3f(side * SHOULDER_X, SHOULDER_Y, 0)).add(shift).add(0, WAIST, 0);
         return new Matrix4f().scale(1 / 16f).translate(shoulder).rotate(chest).rotate(arm).translate(side * (slim ? 0.5f : 1), ELBOW, 0);
     }
 
