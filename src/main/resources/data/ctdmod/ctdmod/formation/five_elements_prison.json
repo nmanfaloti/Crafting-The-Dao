@@ -1,0 +1,125 @@
+{
+  "effect": {
+    "type": "ctdmod:prison",
+    "seconds": {
+      "novice": 10,
+      "intermediate": 20,
+      "advanced": 40,
+      "grandmaster": 60
+    },
+    "capture_ticks": 1200,
+    "max_prisoners": 20,
+    "boss_share": 0.5,
+    "player_seconds": 120,
+    "respite_seconds": 10
+  },
+  "max_radius": {
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
+  },
+  "zone": "square",
+  "look": {
+    "circle": "ctdmod:five_elements_prison",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:capture_cost": {
+        "min": 0.5
+      },
+      "ctdmod:prison_seconds": {
+        "max": 90.0
+      },
+      "ctdmod:prisoner_damage": {
+        "min": 0.5
+      },
+      "ctdmod:prisoner_healing": {
+        "min": 0.25
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:capture_cost",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:hurt_prisoners",
+          "damage": 1.0,
+          "seconds": 2
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:prison_time",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:prisoner_damage",
+          "amount": -0.2
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:prisoner_healing",
+          "amount": -0.5
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:hurt_at_wall",
+          "damage": 2.0,
+          "seconds": 1
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:ground_prisoners"
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:short_sight",
+          "blocks": 6.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:fade_blessings",
+          "share": 0.5
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:reap_prisoners",
+          "health": 4.0
+        }
+      ]
+    }
+  }
+}

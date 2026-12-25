@@ -1,6 +1,10 @@
 package net.ctd.ctdmod.blockentity.alchemy;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -8,51 +12,45 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.CauldronTier;
-import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
-import net.ctd.ctdmod.core.definition.CTDDataComponents;
-import net.ctd.ctdmod.multiblock.MultiblockController;
-import net.ctd.ctdmod.multiblock.MultiblockShapes;
-import net.ctd.ctdmod.multiblock.MultiblockState;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.ctd.ctdmod.alchemy.FusionOrder;
 import net.ctd.ctdmod.alchemy.RefiningGame;
 import net.ctd.ctdmod.alchemy.RefiningSetup;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
+import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillBirth;
 import net.ctd.ctdmod.alchemy.pill.PillBirthTimeline;
-import net.ctd.ctdmod.network.CTDNetworking;
-import net.ctd.ctdmod.network.PillBirthPayload;
-import net.ctd.ctdmod.network.RefiningFailurePayload;
-import net.ctd.ctdmod.network.RefiningPulsePayload;
 import net.ctd.ctdmod.api.CTDInventoryBlock;
+import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
 import net.ctd.ctdmod.blockentity.CTDRecipeBlockEntity;
 import net.ctd.ctdmod.blockentity.component.DroppedItemIntake;
 import net.ctd.ctdmod.blockentity.component.WorkstationInventory;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
-import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.minigame.MiniGameEndReason;
 import net.ctd.ctdmod.minigame.MiniGameHost;
 import net.ctd.ctdmod.minigame.MiniGameManager;
 import net.ctd.ctdmod.minigame.MiniGameSession;
+import net.ctd.ctdmod.multiblock.MultiblockController;
+import net.ctd.ctdmod.multiblock.MultiblockShapes;
+import net.ctd.ctdmod.multiblock.MultiblockState;
+import net.ctd.ctdmod.network.CTDNetworking;
+import net.ctd.ctdmod.network.PillBirthPayload;
+import net.ctd.ctdmod.network.RefiningFailurePayload;
+import net.ctd.ctdmod.network.RefiningPulsePayload;
 import net.ctd.ctdmod.recipe.AlchemyInput;
 import net.ctd.ctdmod.recipe.AlchemyRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -65,7 +63,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
@@ -293,7 +294,8 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         Optional<Holder.Reference<AlchemyFlame>> flame = AlchemyFlame.under(level, worldPosition);
         if (flame.isEmpty()) {
-            player.displayClientMessage(Component.translatable("alchemy.ctdmod.no_flame"), true);
+            boolean asleep = level.getBlockEntity(worldPosition.below()) instanceof FlameHearthEntity hearth && hearth.flame().isPresent();
+            player.displayClientMessage(Component.translatable(asleep ? "alchemy.ctdmod.flame_asleep" : "alchemy.ctdmod.no_flame"), true);
             return false;
         }
         if (recipe.value().rank() > flame.get().value().maxRank()) {
@@ -302,7 +304,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             return false;
         }
         RefiningGame game = new RefiningGame(new RefiningSetup(recipe.value().refining(), recipe.value().craftTime(),
-                recipe.value().rank(), flame.get().value(), tier().greenZoneBonus() + alchemist.greenZoneBonus(), worldPosition,
+                recipe.value().rank(), () -> AlchemyFlame.influenceUnder(level, worldPosition), tier().greenZoneBonus() + alchemist.greenZoneBonus(), worldPosition,
                 recipe.value().fusionOrder(createRecipeInput(), MAX_FLOATING),
                 recipe.value().makesPills() ? alchemist.maxPills() : 0,
                 viewer -> knowsRecipe(viewer, recipe.id())));
@@ -392,16 +394,17 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 } else {
                     // Below the threshold the ingredients turn to sludge
                     // TODO give "Boue Toxique" once the item exists
-                    consumeIngredients(recipe);
+                    boolean saved = !loseIngredients(recipe);
                     showFailure(false, color);
-                    conclude(session, recipe, 0, Component.translatable("alchemy.ctdmod.failed", mastery));
+                    conclude(session, recipe, 0, saved ? Component.translatable("alchemy.ctdmod.failed_saved", mastery)
+                            : Component.translatable("alchemy.ctdmod.failed", mastery));
                 }
             }
             case FAILED -> {
-                consumeIngredients(recipe);
+                boolean saved = !loseIngredients(recipe);
                 showFailure(true, color);
                 ticksToBlast = RefiningFailurePayload.FUSE;
-                conclude(session, recipe, 0, Component.translatable("alchemy.ctdmod.exploded"));
+                conclude(session, recipe, 0, Component.translatable(saved ? "alchemy.ctdmod.exploded_saved" : "alchemy.ctdmod.exploded"));
             }
             case ABORTED -> {
                 // Nothing is lost: the ingredients stay in the cauldron
@@ -467,9 +470,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
      *
      * @param grade 0 for a failure
      */
-    private static void conclude(MiniGameSession session, @Nullable RecipeHolder<AlchemyRecipe> recipe, int grade, Component message) {
+    private void conclude(MiniGameSession session, @Nullable RecipeHolder<AlchemyRecipe> recipe, int grade, Component message) {
         for (ServerPlayer player : session.players()) {
-            int xp = recipe == null ? 0 : Alchemists.reward(player, recipe.value().rank(), grade);
+            int xp = recipe == null ? 0 : Alchemists.reward(player, recipe.value().rank(), grade,
+                    AlchemyFlame.influenceUnder(level, worldPosition).experience());
             player.displayClientMessage(xp == 0 ? message
                     : message.copy().append(Component.translatable("alchemy.ctdmod.xp", xp)), true);
         }
@@ -500,6 +504,19 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         return true;
     }
 
+    /**
+     * A failure takes the ingredients, unless the flame keeps them whole.
+     *
+     * @return whether they are lost
+     */
+    private boolean loseIngredients(@Nullable RecipeHolder<AlchemyRecipe> recipe) {
+        if (level.random.nextFloat() < AlchemyFlame.influenceUnder(level, worldPosition).refund()) {
+            return false;
+        }
+        consumeIngredients(recipe);
+        return true;
+    }
+
     /** Consumes the ingredients and puts the graded pills in the output (twice as many, by flame luck). */
     private void craft(RecipeHolder<AlchemyRecipe> holder, int grade, RefiningGame game, Runnable announcement) {
         AlchemyRecipe recipe = holder.value();
@@ -509,11 +526,12 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         ItemStack result = GradedItemStack.createFromStack(recipe.assemble(input, level.registryAccess()), grade).getStack();
         result.setCount(result.getCount() * game.pills());
-        if (level.random.nextFloat() < game.flame().doubleChance()) {
+        if (level.random.nextFloat() < AlchemyFlame.influenceUnder(level, worldPosition).doubleChance()) {
             result.grow(result.getCount());
         }
-        if (recipe.makesPills() && purity > 0) {
-            result.set(CTDDataComponents.PURITY.get(), purity);
+        int pure = Math.max(purity, Math.round(100 * AlchemyFlame.influenceUnder(level, worldPosition).purity()));
+        if (recipe.makesPills() && pure > 0) {
+            result.set(CTDDataComponents.PURITY.get(), pure);
         }
         PillBirthPayload birth = new PillBirthPayload(worldPosition, result.copyWithCount(1), recipe.rank(), grade,
                 pillColor(holder), level.random.nextLong(), false);

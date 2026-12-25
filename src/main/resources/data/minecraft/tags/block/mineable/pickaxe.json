@@ -20,6 +20,7 @@
     "ctdmod:forge_hearth",
     "ctdmod:deep_iron_ore",
     "ctdmod:storm_crystal_ore",
-    "ctdmod:mithril_ore"
+    "ctdmod:mithril_ore",
+    "ctdmod:formation_core"
   ]
 }

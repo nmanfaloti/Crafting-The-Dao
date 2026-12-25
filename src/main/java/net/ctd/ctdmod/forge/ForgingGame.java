@@ -258,6 +258,11 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
         return Mth.clamp(quality / whole + (conditions.mastered() ? CONFLICT : conditions.maxReds() > 0 ? -CONFLICT : 0), 0, 1);
     }
 
+    /** Whether the flame kept the materials whole in the explosion. */
+    boolean spares() {
+        return random.nextFloat() < conditions.flame().gifts().spared();
+    }
+
     /** Rank of the weapon as it is now. */
     public WeaponRank rank() {
         float quality = quality();
@@ -267,12 +272,13 @@ public final class ForgingGame implements MiniGame<ForgingGame.State> {
     /** What each trial gave the weapon. {@code quenchedIn}: the element it took, or null. */
     public Workmanship work(@Nullable ForgeElement quenchedIn, String smith) {
         float quality = quality();
+        ForgeFlame.Gifts gifts = conditions.flame().gifts();
         return new Workmanship(quality,
-                Stat.DAMAGE.of(scores[Stage.SHAPING.ordinal()]) + FOLDED * folds + (conditions.mastered() ? MASTERED : 0),
-                Stat.GUARD.of((scores[Stage.MELTING.ordinal()] + scores[Stage.POURING.ordinal()]) / 2),
-                Stat.SPEED.of(target() >= Quenching.FIRST_RANK ? scores[Stage.QUENCHING.ordinal()] : -1),
-                Stat.RECHARGE.of(target() >= Veins.FIRST_RANK ? scores[Stage.VEINS.ordinal()] : -1),
-                Workmanship.engrave(rank(), quality, quenchedIn, conditions.climate(), random), smith);
+                Stat.DAMAGE.of(scores[Stage.SHAPING.ordinal()]) + FOLDED * folds + (conditions.mastered() ? MASTERED : 0) + gifts.damage(),
+                Stat.GUARD.of((scores[Stage.MELTING.ordinal()] + scores[Stage.POURING.ordinal()]) / 2) + gifts.guard(),
+                Stat.SPEED.of(target() >= Quenching.FIRST_RANK ? scores[Stage.QUENCHING.ordinal()] : -1) + gifts.speed(),
+                Stat.RECHARGE.of(target() >= Veins.FIRST_RANK ? scores[Stage.VEINS.ordinal()] : -1) + gifts.recharge(),
+                Workmanship.engrave(rank(), quality, quenchedIn, conditions.climate(), gifts, random), smith, conditions.flame().id());
     }
 
     /** Shows the smith the weapon they made, before the end. */

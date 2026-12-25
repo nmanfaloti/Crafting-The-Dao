@@ -2,6 +2,12 @@
   "required": true,
   "package": "net.ctd.ctdmod.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "PlayerModelMixin"],
+  "mixins": ["AbstractFurnaceAccessor", "BaseContainerAccessor", "BlockBreakingMixin", "BrewingStandAccessor", "ChunkMapAccessor",
+    "CropBlockMixin", "EntityCollisionMixin", "FlowingFluidMixin", "FurnaceExperienceMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor",
+    "MapItemMixin", "MobEffectInstanceAccessor", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor",
+    "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
+    "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],
+  "client": ["EntityMixin", "ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
+    "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

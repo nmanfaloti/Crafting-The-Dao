@@ -1,0 +1,15 @@
+{
+  "ingredient": "minecraft:ghast_tear",
+  "count": 1,
+  "min_level": "intermediate",
+  "rare": true,
+  "color": "#9FE8FF",
+  "particle": {
+    "type": "minecraft:soul_fire_flame"
+  },
+  "motion": {
+    "turn_ticks": 500
+  },
+  "order": 3,
+  "nourishes": "ctdmod:time"
+}

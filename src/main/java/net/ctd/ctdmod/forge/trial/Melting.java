@@ -101,6 +101,7 @@ public final class Melting implements Trial {
     private int burnt;
     private int clumsy;
     private final float dirt;
+    private final int meltTime;
     private float slag;
     private int skimming;
 
@@ -110,8 +111,9 @@ public final class Melting implements Trial {
         this.random = random;
         this.events = events;
         this.half = Math.max(0.035f, conditions.widen(0.085f - 0.006f * rank));
-        this.pace = conditions.calm() * (1 + 0.05f * rank);
-        this.dirt = 1f / (85 - 6 * rank);
+        this.pace = conditions.flame().calm() * (1 + 0.05f * rank);
+        this.meltTime = Math.round(MELT_TIME / conditions.flame().gifts().melting());
+        this.dirt = conditions.flame().gifts().slag() / (85 - 6 * rank);
         this.time = BASE_TIME + TIME_PER_METAL * metals.size();
         this.quality = new float[metals.size()];
         java.util.Arrays.fill(quality, NONE);
@@ -137,7 +139,7 @@ public final class Melting implements Trial {
         } else if (off > 0 && ++burnt % BURN_TIME == 0) {
             events.accept(Event.MISS);
         }
-        if (melted >= MELT_TIME) {
+        if (melted >= meltTime) {
             quality[active] = (float) melted / (spent + burnt);
             events.accept(quality[active] > 0.8f ? Event.PERFECT : Event.GOOD);
             active = NONE;
@@ -224,6 +226,6 @@ public final class Melting implements Trial {
         for (int i = 0; i < quality.length; i++) {
             slots.add(new Slot(metals.get(i).stack, metals.get(i).heat, quality[i]));
         }
-        return new View(conditions.climate(), temperature, half, active, (float) melted / MELT_TIME, 1 - (float) age / time, slag, slots);
+        return new View(conditions.climate(), temperature, half, active, (float) melted / meltTime, 1 - (float) age / time, slag, slots);
     }
 }

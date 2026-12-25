@@ -28,6 +28,14 @@ base {
 // NeoForge 1.21.1 requires Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// In-game tests (./gradlew runGameTestServer). Part of the mod in development only, never in the published jar.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
@@ -36,6 +44,8 @@ neoForge {
         // 1.21.1: Parchment mapping artifact may be unavailable; use official Mojang mappings.
         enabled = false
     }
+
+    addModdingDependenciesTo(sourceSets.gametest)
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
@@ -96,6 +106,7 @@ neoForge {
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
         }
     }
 }

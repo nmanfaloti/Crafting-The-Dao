@@ -14,6 +14,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -61,6 +62,7 @@ public final class MeditationClient {
             this.joueur = joueur;
             silhouette = Corps.de((AbstractClientPlayer) joueur);
             silhouette.jambes = JambesPliees.peau();
+            silhouette.bras = BrasPlies.peau(((AbstractClientPlayer) joueur).getSkin().model() == PlayerSkin.Model.SLIM);
             aura = new AuraMeditation(royaume, silhouette);
             dessin = new Dessin(joueur.yBodyRot);
             lacet = joueur.yBodyRot;
@@ -194,6 +196,13 @@ public final class MeditationClient {
         return (e.joueur.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20;
     }
 
+    /** Respiration du joueur local, de -1 à 1 : l'interface respire avec son corps. */
+    public static float souffle() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? 0
+            : PoseMeditation.souffle((mc.player.tickCount + mc.getTimer().getGameTimeDeltaPartialTick(false)) / 20);
+    }
+
     /** Hauteur affichée du joueur : le bassin descend au sol, puis lévite dans les hauts royaumes. */
     private static float hauteur(Etat e, float assise) {
         return assise * e.aura.levitation(secondes(e)) - PoseMeditation.descente(assise);
@@ -248,6 +257,7 @@ public final class MeditationClient {
         corps.repos();
         corps.modele.setupAnim((AbstractClientPlayer) e.joueur, 0, 0, e.joueur.tickCount + partiel, 0, 0);
         corps.jambes.placer(corps.modele, assise);
+        corps.bras.placer(corps.modele, assise);
         corps.placer(e.corps, new Vec3(0, hauteur(e, assise), 0));
     }
 

@@ -1,0 +1,10 @@
+{
+  "ingredient": "minecraft:bamboo",
+  "color": "#5FD36A",
+  "particle": {
+    "type": "minecraft:happy_villager"
+  },
+  "order": 0,
+  "nourishes": "ctdmod:fire",
+  "opposes": "ctdmod:earth"
+}

@@ -50,6 +50,10 @@ public enum Inscription implements StringRepresentable {
         return Component.translatable("inscription.ctdmod." + name, shown).withColor(element.color());
     }
 
+    public Component displayName() {
+        return Component.translatable("inscription.ctdmod." + name + ".name").withColor(element.color());
+    }
+
     @Override
     public String getSerializedName() {
         return name;

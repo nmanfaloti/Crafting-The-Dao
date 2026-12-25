@@ -211,6 +211,7 @@ public class SpiritWeaponItem extends Item {
                         .append(Component.literal(line.letter()).withStyle(ChatFormatting.GOLD)));
             }
             work.engravings().forEach(engraving -> tooltip.add(engraving.inscription().describe(engraving.value())));
+            work.flame().ifPresent(flame -> tooltip.add(Component.translatable("forge.ctdmod.weapon.flame", Component.translatable(flame.toLanguageKey("alchemy_flame"))).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)));
             tooltip.add(Component.translatable("forge.ctdmod.weapon.smith", work.smith()).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         } else if (stack.has(Forge.BONUS.get())) {
             tooltip.add(Component.translatable("forge.ctdmod.weapon.bonus", Math.round(stack.get(Forge.BONUS.get()) * 100)).withStyle(ChatFormatting.GRAY));

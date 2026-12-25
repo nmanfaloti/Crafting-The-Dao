@@ -19,22 +19,27 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Ce que le modèle du joueur n'a pas : des jambes pliées en tailleur et des paupières closes. */
+/** Ce que le modèle du joueur n'a pas : des bras et des jambes pliés, et des paupières closes. */
 @EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CoucheMeditation extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     private final JambesPliees peau = JambesPliees.peau();
     private final JambesPliees pantalon = JambesPliees.pantalon();
 
-    private CoucheMeditation(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+    private final BrasPlies bras;
+    private final BrasPlies manches;
+
+    private CoucheMeditation(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean fin) {
         super(parent);
+        bras = BrasPlies.peau(fin);
+        manches = BrasPlies.manches(fin);
     }
 
     @SubscribeEvent
     public static void ajouter(EntityRenderersEvent.AddLayers event) {
         for (PlayerSkin.Model forme : event.getSkins()) {
             if (event.getSkin(forme) instanceof PlayerRenderer rendu) {
-                rendu.addLayer(new CoucheMeditation(rendu));
+                rendu.addLayer(new CoucheMeditation(rendu, forme == PlayerSkin.Model.SLIM));
             }
         }
     }
@@ -57,10 +62,13 @@ public final class CoucheMeditation extends RenderLayer<AbstractClientPlayer, Pl
         int superposition = LivingEntityRenderer.getOverlayCoords(joueur, 0);
         VertexConsumer tampon = source.getBuffer(RenderType.entityTranslucent(texture));
         peau.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
+        bras.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
+        manches.montrer(joueur.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), joueur.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+        manches.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
         pantalon.montrer(joueur.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG), joueur.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG));
         pantalon.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
 
-        Corps.paupieres(modele.head, pile.last(), source.getBuffer(RenderType.entityCutoutNoCull(texture)), lumiere, superposition,
+        Corps.paupieres(modele.head, Yeux.de(texture), pile.last(), source.getBuffer(RenderType.entityCutoutNoCull(texture)), lumiere, superposition,
             PoseMeditation.paupieres(assise));
     }
 }

@@ -114,6 +114,7 @@ public final class Forge {
         NeoForge.EVENT_BUS.addListener(Forge::onHurt);
         NeoForge.EVENT_BUS.addListener(Forge::onIncomingHurt);
         modEventBus.addListener(Forge::registerPayloads);
+        modEventBus.addListener((net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent event) -> event.register(ForgeFlame.GIFTS));
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {

@@ -7,9 +7,12 @@ modèles lisses que les pièces sculptées (dragons, pattes, phénix), découpé
     (copier les .obj et .png obtenus dans build/models3d/cauldron et build/models3d/block)
     python tools/models3d/pixel_pots.py
 
-**La fiole, le coffret, le parchemin et le foyer de flamme** sont aussi en pixels : `python tools/models3d/pixel_items.py`, sans Blender.
-Un habillage de foyer = une ligne dans `CASINGS`. Les scripts `item_vial.py`, `item_casket.py` et `item_scroll.py` font les anciennes
+**La fiole, le coffret, le parchemin et le brasero à flamme** sont aussi en pixels : `python tools/models3d/pixel_items.py`, sans Blender.
+Un habillage de brasero = une ligne dans `CASINGS`. Les scripts `item_vial.py`, `item_casket.py` et `item_scroll.py` font les anciennes
 versions lisses : les relancer écraserait celles en pixels.
+
+**Les objets des formations** (Pierre du Vide, Traité) : pareil, avec `python tools/models3d/formation_items.py`.
+Le guerrier de l'Armée de Marionnettes, avec sa statue : `python tools/models3d/formation_puppet.py`.
 
 **Le reste** (monture de la Percée) : vrais maillages lisses, sculptés par script dans Blender. Chaque modèle existe en deux versions : une détaillée (jusqu'à
 200 000 faces), d'où l'on cuit reliefs, reflets et ombres dans une texture, et une légère, la seule que le jeu dessine.
@@ -23,6 +26,7 @@ Modèles : `bronze`, `jade`, `dragon` (chaudrons formés, avec une version loint
 | Fichier | Rôle |
 |---|---|
 | `ctd3d.py` | formes, matières, cuisson, export |
+| `spirits.py` | formes des attaques des flammes : dragon, arbre, cristaux, pétale de lotus |
 | `creatures.py` | dragons, masques de lion, pattes, phénix, flammes |
 | `cauldron_*.py`, `item_*.py` | un modèle par fichier, inscrit dans `MODELS` |
 | `PILLS_BRIEF.md` | consignes pour ajouter une pilule |

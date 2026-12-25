@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:iron_bars"
+    },
+    {
+      "item": "ctdmod:spirit_crystal"
+    }
+  ],
+  "result": {
+    "id": "ctdmod:formation_plan",
+    "count": 1,
+    "components": {
+      "ctdmod:formation": "ctdmod:five_elements_prison"
+    }
+  }
+}

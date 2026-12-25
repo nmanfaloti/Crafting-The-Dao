@@ -1,0 +1,16 @@
+{
+  "effect": {
+    "type": "ctdmod:storage"
+  },
+  "max_radius": {
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
+  },
+  "zone": "square",
+  "look": {
+    "circle": "ctdmod:storage",
+    "circle_with_flags": true
+  }
+}

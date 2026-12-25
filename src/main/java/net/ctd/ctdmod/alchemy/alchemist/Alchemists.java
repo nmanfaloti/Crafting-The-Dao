@@ -48,14 +48,15 @@ public final class Alchemists {
      * Rewards a refining, and celebrates the levels it brings. Cultivation helps a little.
      *
      * @param grade of the pill, 0 for a failure
+     * @param flame how much more the flame teaches (1 = no more)
      * @return the experience gained, 0 at the last level
      */
-    public static int reward(ServerPlayer player, int rank, int grade) {
+    public static int reward(ServerPlayer player, int rank, int grade, float flame) {
         if (of(player).level() >= Alchemist.MAX_LEVEL) {
             return 0;
         }
         int realm = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
-        int xp = Math.round(AlchemistSettings.xpOf(rank, grade) * (1 + (realm - 1) * AlchemistSettings.REALM_BONUS));
+        int xp = Math.round(AlchemistSettings.xpOf(rank, grade) * (1 + (realm - 1) * AlchemistSettings.REALM_BONUS) * flame);
         gain(player, xp);
         return xp;
     }

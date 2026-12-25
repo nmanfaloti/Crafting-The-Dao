@@ -1,0 +1,16 @@
+{
+  "ingredient": "minecraft:clay_ball",
+  "color": "#D9A441",
+  "particle": {
+    "type": "minecraft:dust",
+    "color": [
+      0.85,
+      0.62,
+      0.25
+    ],
+    "scale": 0.7
+  },
+  "order": 2,
+  "nourishes": "ctdmod:metal",
+  "opposes": "ctdmod:water"
+}

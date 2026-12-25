@@ -1,0 +1,136 @@
+{
+  "effect": {
+    "type": "ctdmod:extermination",
+    "damage": 6.0,
+    "damage_seconds": 2,
+    "slowness": 0.5,
+    "armor_piercing": 0.5,
+    "execution_threshold": 0.3,
+    "execution_factor": 2.0,
+    "sword_health": 100.0,
+    "return_seconds": 60,
+    "qi_cost": 0.1
+  },
+  "max_radius": {
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
+  },
+  "min_level": "grandmaster",
+  "energy_use": 4.0,
+  "one_per_owner": true,
+  "look": {
+    "circle": "ctdmod:immortal_extermination",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:sword_return": {
+        "min": 0.5
+      },
+      "ctdmod:slowness": {
+        "max": 0.8
+      },
+      "ctdmod:armor_piercing": {
+        "max": 1.0
+      },
+      "ctdmod:execution_threshold": {
+        "max": 0.5
+      },
+      "ctdmod:qi_cost": {
+        "min": 0.5
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sword_return",
+          "amount": -0.3
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_cost",
+          "amount": -0.3
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:strike_damage",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:sword_health",
+          "amount": 0.5
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:armor_piercing",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:slowness",
+          "amount": 0.15
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun",
+          "seconds": 0.5
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:enemy_projectile_speed",
+          "amount": -0.4
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_swords",
+          "blocks": 8.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:linger",
+          "amount": 10.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:execution_threshold",
+          "amount": 0.1
+        }
+      ]
+    }
+  }
+}

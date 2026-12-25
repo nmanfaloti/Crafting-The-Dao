@@ -109,7 +109,7 @@ public final class ForgeTests {
         target.hurt(test.getLevel().damageSources().playerAttack(smith), 1);
         boolean slowed = target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
         target.discard();
-        smith.getServer().getPlayerList().remove(smith);
+        leave(smith);
         test.assertTrue(slowed, "Water slows");
         test.succeed();
     }
@@ -129,7 +129,7 @@ public final class ForgeTests {
             ItemStack read = ItemStack.parseOptional(test.getLevel().registryAccess(), (net.minecraft.nbt.CompoundTag) made.save(test.getLevel().registryAccess()));
             test.assertTrue(ItemStack.isSameItemSameComponents(made, read), "saved " + made);
         }
-        Workmanship keen = new Workmanship(1, 0, 0, 0, 0, List.of(new Workmanship.Engraving(Inscription.EMBERS, 0.25f), new Workmanship.Engraving(Inscription.LIFESTEAL, 0.5f)), "");
+        Workmanship keen = new Workmanship(1, 0, 0, 0, 0, List.of(new Workmanship.Engraving(Inscription.EMBERS, 0.25f), new Workmanship.Engraving(Inscription.LIFESTEAL, 0.5f)), "", java.util.Optional.empty());
         ServerPlayer smith = test.makeMockServerPlayerInLevel();
         smith.moveTo(test.absoluteVec(new Vec3(1.5, 2, 0.5)).add(0, 120, 0));
         smith.setHealth(10);
@@ -141,7 +141,7 @@ public final class ForgeTests {
         float harm = before - target.getHealth();
         float healed = smith.getHealth() - 10;
         target.discard();
-        smith.getServer().getPlayerList().remove(smith);
+        leave(smith);
         test.assertTrue(harm > 8, "embers burn more: " + harm);
         test.assertTrue(Math.abs(healed - harm / 2) < 0.01f, "half of " + harm + " is given back: " + healed);
         test.succeed();
@@ -172,7 +172,7 @@ public final class ForgeTests {
             boolean spared = back.getHealth() == back.getMaxHealth();
             ahead.discard();
             back.discard();
-            caster.getServer().getPlayerList().remove(caster);
+            leave(caster);
             test.assertTrue(hurt, "target ahead is hurt");
             test.assertTrue(spared, "target behind is not");
             test.succeed();
@@ -199,7 +199,7 @@ public final class ForgeTests {
             boolean alive = healthy.isAlive();
             healthy.discard();
             weak.discard();
-            reaper.getServer().getPlayerList().remove(reaper);
+            leave(reaper);
             test.assertTrue(strong, "the owner is stronger");
             test.assertTrue(healed > 5, "blows heal the owner");
             test.assertTrue(finished, "the weak are finished");
@@ -220,7 +220,7 @@ public final class ForgeTests {
             test.runAfterDelay(60, () -> {
                 boolean hit = held.getHealth() < held.getMaxHealth();
                 held.discard();
-                owner.getServer().getPlayerList().remove(owner);
+                leave(owner);
                 test.assertTrue(hit, "the domain strikes by itself");
                 test.succeed();
             });
@@ -290,7 +290,7 @@ public final class ForgeTests {
                         float shaken = near.getMaxHealth() - near.getHealth();
                         struck.discard();
                         near.discard();
-                        owner.getServer().getPlayerList().remove(owner);
+                        leave(owner);
                         test.assertTrue(shaken > 4.5f, "axe: those around are shaken");
                         test.succeed();
                     });
@@ -326,8 +326,32 @@ public final class ForgeTests {
         test.succeedWhen(() -> {                                                  // that chunk may still be loading: the arrow waits
             test.assertTrue(target.getHealth() < target.getMaxHealth(), "the arrow hurts its target");
             target.discard();
-            archer.getServer().getPlayerList().remove(archer);
+            leave(archer);
         });
+    }
+
+    /** Every flame of the mod says what it brings, and the weapon gets it; a weak smith gets less of it. */
+    @GameTest(template = "empty")
+    public static void flamesTemperWeapons(GameTestHelper test) {
+        var flames = test.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.core.definition.CTDRegistries.ALCHEMY_FLAME);
+        flames.holders().filter(flame -> flame.key().location().getNamespace().equals("ctdmod"))
+                .forEach(flame -> test.assertTrue(flame.getData(ForgeFlame.GIFTS) != null, "no gifts from " + flame.key()));
+        ForgeFlame dragons = ForgeFlame.of(flames.getHolder(net.minecraft.resources.ResourceLocation.parse("ctdmod:nine_dragons")).orElseThrow(), 1);
+        ForgingRecipe recipe = ForgingRecipe.all(test.getLevel()).stream().filter(r -> r.weapon().rank() == WeaponRank.DIVINE).findFirst().orElseThrow();
+        ForgeConditions plain = conditions(null, Climate.TEMPERATE, 9, WeaponRank.DIVINE);
+        ForgeConditions fed = ForgeConditions.of(null, Climate.TEMPERATE, new ForgeConditions.Tools(false, false, dragons), 9, WeaponRank.DIVINE);
+        Workmanship before = forge(recipe, plain, false).work(null, "");
+        Workmanship after = forge(recipe, fed, false).work(null, "");
+        test.assertTrue(Math.abs(after.speed() - before.speed() - 0.08f) < 0.001f && after.flame().equals(dragons.id()), "the flame gave nothing");
+        Workmanship good = forge(recipe, fed, true).work(null, "");
+        test.assertTrue(good.engravings().stream().anyMatch(one -> one.inscription() == Inscription.CRITICAL), "the flame engraved nothing");
+        test.assertTrue(dragons.gifts().at(0.25f).speed() < 0.03f && dragons.gifts().at(0.25f).engraves().isEmpty(), "a weak smith gets everything");
+        test.succeed();
+    }
+
+    /** Not through the player list: what listens to it talks to the client, and these players have none. */
+    private static void leave(ServerPlayer player) {
+        player.serverLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_WITH_PLAYER);
     }
 
     private static Zombie husk(GameTestHelper test, ServerPlayer caster, double ahead) {

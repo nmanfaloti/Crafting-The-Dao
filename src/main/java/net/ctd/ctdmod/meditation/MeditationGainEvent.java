@@ -9,10 +9,12 @@ import net.neoforged.bus.api.Event;
  */
 public class MeditationGainEvent extends Event {
     private final ServerPlayer player;
+    private final float normalGain;
     private float gain;
 
     public MeditationGainEvent(ServerPlayer player, float gain) {
         this.player = player;
+        this.normalGain = gain;
         this.gain = gain;
     }
 
@@ -26,5 +28,13 @@ public class MeditationGainEvent extends Event {
 
     public void multiply(float factor) {
         gain *= factor;
+    }
+
+    /**
+     * Multiplies the gain, without going over a multiple of what it was before anything changed it. A gain already
+     * over it does not change.
+     */
+    public void multiply(float factor, float maxMultiplier) {
+        gain = Math.min(Math.max(gain, normalGain * maxMultiplier), gain * factor);
     }
 }

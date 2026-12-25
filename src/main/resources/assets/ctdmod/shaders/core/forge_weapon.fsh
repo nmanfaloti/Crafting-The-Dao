@@ -10,8 +10,10 @@ uniform float Clarte;
 uniform float Proche;                                                 // rien ne se trace plus près de l'œil                                    // lumière du jour
 uniform vec3 Element;                                   // couleur de l'élément
 
-in vec3 vue; in vec3 normale; in vec2 uv; in vec4 matiere;
+in vec3 vue; in vec3 normale; in vec2 uv; in vec4 matiere; in float haut;
 out vec4 fragColor;
+
+#moj_import <ctdmod:forge_essence.glsl>
 
 vec3 grain(vec2 p) { return texture(Sampler0, p).rgb; }
 
@@ -169,7 +171,6 @@ vec3 relique(int m, bool lame, float motifs, float longueur, inout vec3 n, vec3 
 
 uniform float Fonte;
 uniform float Naissance;
-in float haut;
 
 void main() {
     if (haut > Naissance) discard;                                         // la lame n'est pas encore née plus haut
@@ -180,6 +181,7 @@ void main() {
     int genre = int(matiere.r * 255.0 / 16.0 + 0.5);
     vec3 soleil = normalize(vec3(-0.45, 0.80, 0.40));
     fragColor = vec4(relique(int(matiere.b * 255.0 / 8.0 + 0.5), genre == 13, 255.0 - floor(matiere.a * 255.0 + 0.5), matiere.g * 2.0, n, v, face, soleil), 1.0);
+    fragColor.rgb = essence(fragColor.rgb, vec2(uv.x, haut), face);
     if (Fonte > 0.0) {                                                     // métal chauffé par la forge, rouge puis blanc
         float t = clamp(Fonte * (0.75 + 0.5 * texture(Sampler0, uv * vec2(0.3, 0.5) + Temps * 0.02).r), 0.0, 1.0);
         vec3 braise = mix(vec3(0.45, 0.03, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.0, 0.55, t));

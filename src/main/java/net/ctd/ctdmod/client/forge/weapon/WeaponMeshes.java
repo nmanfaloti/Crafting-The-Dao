@@ -70,6 +70,17 @@ final class WeaponMeshes {
         return TINTS[code / 6][code % 6];
     }
 
+    /** Everything {@code weapon} draws shows this finish. */
+    static void finished(Finish finish, Runnable weapon) {
+        if (shader != null && finish != Finish.NONE) {
+            finish.apply(shader);
+            weapon.run();
+            Finish.NONE.apply(shader);
+        } else {
+            weapon.run();
+        }
+    }
+
     /** Draws a weapon standing on its handle, blade towards +y. The first time, it takes a few frames to appear. */
     static void drawWeapon(int code, Matrix4f pose, float light) {
         drawWeapon(code, pose, light, -1);

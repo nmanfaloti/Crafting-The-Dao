@@ -50,6 +50,7 @@ public final class Quenching implements Trial {
     private final float half;
     private final float cold;
     private final float rebound;
+    private final float steaming;
     private final int time;
     private final Consumer<Event> events;
     /** Of the edge, then of the back. */
@@ -68,6 +69,7 @@ public final class Quenching implements Trial {
         this.targets = rank >= 3 ? THREE : TWO;
         this.half = conditions.widen(0.055f - 0.004f * rank);
         this.cold = (conditions.climate() == Climate.COLD_OR_WET ? 1.35f : conditions.climate() == Climate.HOT ? 0.8f : 1) * (0.011f + 0.0008f * rank);
+        this.steaming = 0.030f * conditions.flame().gifts().steam();
         this.rebound = conditions.climate() == Climate.HOT ? 0.0022f : 0.0012f;
         this.time = TIME_PER_STEP * targets.length;
     }
@@ -79,7 +81,7 @@ public final class Quenching implements Trial {
             out = 0;
             sides[turned] = Math.max(0, sides[turned] - cold);
             sides[1 - turned] = Math.max(0, sides[1 - turned] - SHELTERED * cold);
-            steam += 0.030f;
+            steam += steaming;
             if (steam >= 1) {
                 cracks++;
                 under = false;

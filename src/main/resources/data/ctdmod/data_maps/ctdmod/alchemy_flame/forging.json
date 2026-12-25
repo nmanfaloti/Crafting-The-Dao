@@ -1,0 +1,18 @@
+{
+  "values": {
+    "ctdmod:ordinary": {"zones": 0.08},
+    "ctdmod:qi": {"zones": 0.1},
+    "ctdmod:mysterious_yellow": {"zones": 0.1, "guard": 1.0},
+    "ctdmod:ten_thousand_beasts": {"zones": 0.1, "damage": 0.06},
+    "ctdmod:ghostly_poison": {"zones": 0.1, "engraves": "piercing"},
+    "ctdmod:green_lotus": {"zones": 0.12, "melting": 2.0},
+    "ctdmod:sea_heart": {"zones": 0.12, "spared": 0.5},
+    "ctdmod:fallen_heart": {"zones": 0.12, "recharge": 0.08},
+    "ctdmod:bone_chill": {"zones": 0.14, "steam": 0.5, "engraves": "flow"},
+    "ctdmod:nine_dragons": {"zones": 0.14, "speed": 0.08, "engraves": "critical"},
+    "ctdmod:three_thousand": {"zones": 0.14, "engravings": 1},
+    "ctdmod:life_spirit": {"zones": 0.18, "guard": 2.0, "engraves": "lifesteal"},
+    "ctdmod:purifying_lotus": {"zones": 0.18, "slag": 0.0, "damage": 0.08},
+    "ctdmod:void_devourer": {"zones": 0.18, "damage": 0.12, "engraves": "fury"}
+  }
+}

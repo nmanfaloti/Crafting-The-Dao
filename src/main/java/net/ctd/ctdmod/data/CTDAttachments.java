@@ -2,6 +2,19 @@ package net.ctd.ctdmod.data;
 
 import com.mojang.serialization.Codec;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.formation.Cooldowns;
+import net.ctd.ctdmod.formation.DisplayChoice;
+import net.ctd.ctdmod.formation.FormationData;
+import net.ctd.ctdmod.formation.FormationGuard;
+import net.ctd.ctdmod.formation.SightLimits;
+import net.ctd.ctdmod.formation.effect.AlertMemory;
+import net.ctd.ctdmod.formation.effect.Lingering;
+import net.ctd.ctdmod.formation.effect.Rebirth;
+import net.ctd.ctdmod.formation.effect.Serenity;
+import net.ctd.ctdmod.formation.guest.Invitations;
+import net.ctd.ctdmod.formation.trap.Confinement;
+import net.ctd.ctdmod.formation.trap.LabyrinthStay;
+import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -34,6 +47,72 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** Maîtrise des formations d'un joueur, conservée à la mort ; il est le seul client à la connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormationData>> FORMATION =
+        DR.register("formation", () ->
+            AttachmentType.builder(() -> FormationData.DEFAULT)
+                .serialize(FormationData.CODEC)
+                .sync((holder, to) -> holder == to, FormationData.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
+
+    /** Joueurs qui l'invitent dans leurs formations ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Invitations>> INVITATIONS =
+        DR.register("formation_invitations", () ->
+            AttachmentType.builder(() -> Invitations.NONE)
+                .serialize(Invitations.CODEC)
+                .sync((holder, to) -> holder == to, Invitations.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
+
+    /** Intrus déjà signalés à un joueur par ses formations d'Œil Céleste ; oubliés à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<AlertMemory>> EYE_ALERTS =
+        DR.register("eye_alerts", () -> AttachmentType.builder(AlertMemory::new).build());
+
+    /** Calme d'un joueur dans une formation de Cœur Serein ; oublié à la sortie et à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Serenity>> SERENITY =
+        DR.register("serenity", () -> AttachmentType.builder(Serenity::new).build());
+
+    /** Dernier sauvetage d'un joueur par le Nirvana du Phénix, conservé à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Rebirth>> REBIRTH =
+        DR.register("rebirth", () ->
+            AttachmentType.builder(() -> Rebirth.NONE)
+                .serialize(Rebirth.CODEC)
+                .copyOnDeath()
+                .build());
+
+    /** Murs qui retiennent un prisonnier de la Prison des Cinq Éléments ; seul le prisonnier les connaît. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Confinement>> CONFINEMENT =
+        DR.register("confinement", () ->
+            AttachmentType.builder(() -> new Confinement(BlockPos.ZERO, 0, 0))
+                .sync((holder, to) -> holder == to, Confinement.STREAM_CODEC)
+                .build());
+
+    /** Ce qui ne peut pas se reproduire tout de suite sur une créature ; oublié quand elle quitte le monde. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Cooldowns>> COOLDOWNS =
+        DR.register("cooldowns", () -> AttachmentType.builder(Cooldowns::new).build());
+
+    /** Formations quittées par un joueur, qui l'aident encore un moment ; oubliées à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Lingering>> LINGERING =
+        DR.register("lingering", () -> AttachmentType.builder(Lingering::new).build());
+
+    /** Choix d'un joueur de masquer le dessin de toutes ses formations ; il est le seul client à le connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DisplayChoice>> FORMATION_DISPLAY =
+        DR.register("formation_display", () ->
+            AttachmentType.builder(() -> DisplayChoice.NONE)
+                .serialize(DisplayChoice.CODEC)
+                .sync((holder, to) -> holder == to, DisplayChoice.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
+
+    /** Blocs protégés par les formations d'une dimension ; retrouvés au chargement. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormationGuard>> FORMATION_GUARD =
+        DR.register("formation_guard", () -> AttachmentType.builder(FormationGuard::new).build());
+
+    /** Séjour d'un ennemi dans un Labyrinthe des Huit Trigrammes ; oublié à la sortie et à la déconnexion. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LabyrinthStay>> LABYRINTH_STAY =
+        DR.register("labyrinth_stay", () -> AttachmentType.builder(() -> LabyrinthStay.NONE).build());
+
     /**
      * Royaume (1..14) dont l'épreuve est en cours ; absent en dehors d'une Tribulation.
      * <p>
@@ -45,6 +124,10 @@ public final class CTDAttachments {
                 .serialize(Codec.INT)
                 .build()
         );
+
+    /** Distance de vue d'un monstre dans les formations qui l'aveuglent ; oubliée quand il quitte le monde. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<SightLimits>> SIGHT_LIMITS =
+        DR.register("sight_limits", () -> AttachmentType.builder(SightLimits::new).build());
 
     /**
      * Tick de jeu auquel l'âme naissante aura fini de se reposer ; absent quand elle est prête.
@@ -77,6 +160,15 @@ public final class CTDAttachments {
         DR.register("alchemist", () ->
             AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.alchemist.Alchemist.BEGINNER)
                 .serialize(net.ctd.ctdmod.alchemy.alchemist.Alchemist.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Tamed flames and the active one; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.alchemy.flame.PlayerFlames>> FLAMES =
+        DR.register("flames", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.alchemy.flame.PlayerFlames.BEGINNER)
+                .serialize(net.ctd.ctdmod.alchemy.flame.PlayerFlames.CODEC)
                 .copyOnDeath()
                 .build()
         );

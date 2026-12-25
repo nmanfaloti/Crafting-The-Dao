@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.forge;
 
+import java.util.Optional;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
@@ -57,13 +58,14 @@ public class ForgingScreen extends MiniGameScreen<State> {
                 ForgingScreen::aboveHotbar);
         add(UiPanel.column(4,
                 UiLabel.of(() -> Component.translatable(KEY + ".rank", rank().displayName())).wrap(SIDE),
+                UiLabel.of(() -> Component.translatable(KEY + ".flame", flame().orElse(Component.empty()))).wrap(SIDE).visibleWhen(() -> flame().isPresent()),
                 UiLabel.of(() -> Component.translatable(KEY + ".folds", Component.translatable("forge.ctdmod.refinement." + state().folds()))).wrap(SIDE)
                         .visibleWhen(() -> state().folds() > 0),
                 UiLabel.of(Component.translatable("forge.ctdmod.conflict.mastered")).wrap(SIDE).color(UiTheme.GOOD_TEXT).visibleWhen(() -> state().mastered()),
                 UiLabel.of(() -> Component.translatable(KEY + ".instability", state().reds(), state().maxReds())).wrap(SIDE)
                         .color(UiTheme.DANGER_TEXT).visibleWhen(() -> state().maxReds() > 0),
                 new UiProgressBar(SIDE, 5, () -> (float) state().reds() / Math.max(1, state().maxReds()))
-                        .colors(UiTheme.WARNING, UiTheme.DANGER).visibleWhen(() -> state().maxReds() > 0),
+                        .color(UiTheme.DANGER).visibleWhen(() -> state().maxReds() > 0),
                 UiLabel.of(Component.translatable(KEY + ".leave")).wrap(SIDE).color(UiTheme.TEXT_HINT).visibleWhen(() -> state().stage() == Stage.MELTING)).visibleWhen(() -> state().stage() != Stage.OVER),
                 (panel, screenWidth, screenHeight) -> panel.setPosition(screenWidth - panel.width() - 6, 6));
     }
@@ -108,6 +110,10 @@ public class ForgingScreen extends MiniGameScreen<State> {
 
     private static void aboveHotbar(UiElement panel, int screenWidth, int screenHeight) {
         panel.setPosition(Math.max(4, (screenWidth - panel.width()) / 2), Math.max(4, screenHeight - panel.height() - 26));
+    }
+
+    private Optional<Component> flame() {
+        return ForgeScene.flame(minecraft.gameRenderer.getMainCamera().getPosition());
     }
 
     private WeaponRank rank() {

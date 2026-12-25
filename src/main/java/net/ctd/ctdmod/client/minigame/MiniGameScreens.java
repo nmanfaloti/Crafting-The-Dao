@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.client.minigame.alchemy.RefiningScreen;
+import net.ctd.ctdmod.client.minigame.formation.BreachScreen;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
 
@@ -32,6 +33,7 @@ public final class MiniGameScreens {
     /** Registers the screens of the mod. Called once during client setup. */
     public static void registerDefaults() {
         register(MiniGameTypes.ALCHEMY_REFINING, RefiningScreen::new);
+        register(MiniGameTypes.FORMATION_BREACH, BreachScreen::new);
     }
 
     @SuppressWarnings("unchecked")

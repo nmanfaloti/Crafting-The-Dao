@@ -31,24 +31,32 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The flame in a {@link FlameHearthBlock}, and whose it is. It costs nothing while it waits, and burns the Qi of its
- * owner while the cauldron above refines (not during the Fusion, when the fire rests). It dies when the owner is too
- * far or out of Qi.
+ * owner while the cauldron above refines (not during the Fusion, when the fire rests). Without its owner nearby it sleeps:
+ * it stays there to be seen, but refines nothing. It dies only when a refining takes the last Qi of its owner.
  */
 public class FlameHearthEntity extends BlockEntity implements InsightProvider {
     private static final String KEY = "insight.ctdmod.flame_hearth.";
     private static final String FLAME_TAG = "Flame";
     private static final String OWNER_TAG = "Owner";
     private static final String OWNER_NAME_TAG = "OwnerName";
+    private static final String POWER_TAG = "Power";
+    private static final String AWAKE_TAG = "Awake";
     /** Ticks between two takings of Qi, and two checks of the owner. */
     private static final int INTERVAL = 20;
-    /** How far the owner can go before the flame dies, in blocks. */
+    /** How far the owner can go before the flame falls asleep, in blocks. */
     private static final double REACH = 32;
+    /** Changes of power smaller than this are not worth telling the clients. */
+    private static final float VISIBLE_CHANGE = 0.04f;
 
     @Nullable
     private ResourceKey<AlchemyFlame> flame;
     @Nullable
     private UUID owner;
     private String ownerName = "";
+    /** What the owner draws from the flame, 0 to 1 (see {@link FlameMastery}). */
+    private float power = 1;
+    /** Whether its owner is near enough to feed it. */
+    private boolean awake;
 
     public FlameHearthEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.FLAME_HEARTH.get(), pos, state);
@@ -58,6 +66,16 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
     public Optional<Holder.Reference<AlchemyFlame>> flame() {
         return flame == null || level == null ? Optional.empty()
                 : level.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).getHolder(flame);
+    }
+
+    /** Whether the flame can refine: it burns, and its owner is there to feed it. */
+    public boolean isAwake() {
+        return flame != null && awake;
+    }
+
+    /** Share of its power the flame gives, 0 to 1. */
+    public float power() {
+        return power;
     }
 
     /** Right-click: sends the player's flame, or takes it back. */
@@ -80,6 +98,8 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
             flame = carried.key();
             owner = player.getUUID();
             ownerName = player.getGameProfile().getName();
+            power = FlameMastery.of(player, carried.value());
+            awake = true;
             level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7f, 1.4f);
             update(true);
             tell(player, Component.translatable("message.ctdmod.flame.sent", AlchemyFlame.displayName(carried)));
@@ -87,13 +107,32 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
     }
 
     public void tick() {
-        if (flame == null || level.getGameTime() % INTERVAL != 0) {
+        if (level.getGameTime() % INTERVAL != 0) {
+            return;
+        }
+        boolean supports = FlameHearthBlock.needsSupports(level, worldPosition);   // a structure forms without a neighbour changing
+        if (getBlockState().getValue(FlameHearthBlock.SUPPORTS) != supports) {
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(FlameHearthBlock.SUPPORTS, supports));
+        }
+        if (flame == null) {
+            return;
+        }
+        if (flame().isEmpty()) {                                                // no longer in any datapack
+            extinguish();
             return;
         }
         if (!(level.getPlayerByUUID(owner) instanceof ServerPlayer player)
-                || player.distanceToSqr(worldPosition.getCenter()) > REACH * REACH || flame().isEmpty()) {
-            extinguish();
-        } else if (level.getBlockEntity(worldPosition.above()) instanceof AlchemyCauldronEntity cauldron
+                || player.distanceToSqr(worldPosition.getCenter()) > REACH * REACH) {
+            wake(false);
+            return;
+        }
+        wake(true);
+        float now = FlameMastery.of(player, flame().get().value());
+        if (Math.abs(now - power) >= VISIBLE_CHANGE || now == 1 && power != 1) {
+            power = now;
+            update(true);
+        }
+        if (level.getBlockEntity(worldPosition.above()) instanceof AlchemyCauldronEntity cauldron
                 && cauldron.isRefining() && !cauldron.isFusing() && cauldron.getCurrentRecipe() != null
                 && !PlayerFlame.burn(player, flame().get().value(), cauldron.getCurrentRecipe().value().rank(), INTERVAL)) {
             extinguish();
@@ -101,8 +140,16 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
         }
     }
 
+    private void wake(boolean now) {
+        if (awake != now) {
+            awake = now;
+            update(true);
+        }
+    }
+
     private void extinguish() {
         flame = null;
+        awake = false;
         owner = null;
         ownerName = "";
         level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 1.3f);
@@ -125,6 +172,11 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
     public void addInsight(InsightTooltip tooltip, InsightContext context) {
         flame().ifPresentOrElse(burning -> {
             tooltip.status(Component.translatable(KEY + "lit", AlchemyFlame.displayName(burning), ownerName));
+            if (!awake) {
+                tooltip.problem(Component.translatable(KEY + "asleep", ownerName));
+            }
+            tooltip.detail(Component.translatable(KEY + "power", Math.round(power * 100)));
+            burning.value().influence().at(power).describe().forEach(tooltip::detail);
             tooltip.detail(Component.translatable(KEY + "rank", burning.value().maxRank()));
         }, () -> {
             tooltip.problem(Component.translatable(KEY + "empty"));
@@ -142,6 +194,8 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
             tag.putString(FLAME_TAG, flame.location().toString());
             tag.putUUID(OWNER_TAG, owner);
             tag.putString(OWNER_NAME_TAG, ownerName);
+            tag.putFloat(POWER_TAG, power);
+            tag.putBoolean(AWAKE_TAG, awake);
         }
     }
 
@@ -152,6 +206,8 @@ public class FlameHearthEntity extends BlockEntity implements InsightProvider {
         flame = id == null ? null : ResourceKey.create(CTDRegistries.ALCHEMY_FLAME, id);
         owner = id == null ? null : tag.getUUID(OWNER_TAG);
         ownerName = tag.getString(OWNER_NAME_TAG);
+        awake = tag.getBoolean(AWAKE_TAG);
+        power = tag.contains(POWER_TAG) ? tag.getFloat(POWER_TAG) : 1;
     }
 
     @Override

@@ -1,0 +1,123 @@
+{
+  "effect": {
+    "type": "ctdmod:phoenix_nirvana",
+    "health": {
+      "novice": 0.3,
+      "intermediate": 0.5,
+      "advanced": 0.75,
+      "grandmaster": 1.0
+    },
+    "invulnerable_seconds": 5,
+    "qi_cost": 0.5
+  },
+  "max_radius": {
+    "novice": 3,
+    "intermediate": 5,
+    "advanced": 8,
+    "grandmaster": 12
+  },
+  "look": {
+    "circle": "ctdmod:phoenix_nirvana",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:rebirth_health": {
+        "max": 1.0
+      },
+      "ctdmod:qi_cost": {
+        "min": 0.5
+      },
+      "ctdmod:corner_chance": {
+        "max": 1.0
+      },
+      "ctdmod:invulnerable_seconds": {
+        "max": 10
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:rebirth_health",
+          "amount": 0.2
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:burst",
+          "damage": 8.0,
+          "blocks": 5.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:corner_chance",
+          "amount": 0.2
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_cost",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:regenerate",
+          "seconds": 10.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun_around",
+          "seconds": 3.0,
+          "range": 5.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:repel_around",
+          "blocks": 6.0,
+          "range": 5.0
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish",
+          "occasion": "rebirth",
+          "seconds": 5.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:invulnerable_seconds",
+          "amount": 3.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:save_pets"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "effect": {
+    "type": "ctdmod:puppet_army",
+    "powers": {
+      "novice": {
+        "puppets": 1,
+        "health": 40.0,
+        "damage": 5.0
+      },
+      "intermediate": {
+        "puppets": 2,
+        "health": 60.0,
+        "damage": 7.0
+      },
+      "advanced": {
+        "puppets": 4,
+        "health": 90.0,
+        "damage": 10.0
+      },
+      "grandmaster": {
+        "puppets": 6,
+        "health": 130.0,
+        "damage": 14.0
+      }
+    },
+    "most_per_sect": 12,
+    "guard_range": 64,
+    "chase_range": 8,
+    "repair": 1.0,
+    "return_seconds": 60,
+    "qi_cost": 0.1,
+    "sizes": [
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0
+    ],
+    "reach": 0.6
+  },
+  "max_radius": {
+    "novice": 5,
+    "intermediate": 9,
+    "advanced": 16,
+    "grandmaster": 24
+  },
+  "energy_use": 2.0,
+  "look": {
+    "circle": "ctdmod:puppet_army",
+    "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "limits": {
+      "ctdmod:puppet_combat_repair": {
+        "max": 1.0
+      },
+      "ctdmod:puppet_return": {
+        "min": 0.25
+      }
+    },
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:puppet_repair",
+          "amount": 1.0
+        },
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:puppet_combat_repair",
+          "amount": 1.0
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:ignite",
+          "seconds": 3.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:puppet_health",
+          "amount": 0.3
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:strike_damage",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:slow",
+          "share": 0.3,
+          "seconds": 2.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:strike_nearby",
+          "chance": 0.25,
+          "share": 0.5,
+          "blocks": 5.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:puppet_speed",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:hide_puppets",
+          "blocks": 8.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:puppet_return",
+          "amount": -0.5
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:puppet_kill_repair",
+          "amount": 0.2
+        }
+      ]
+    }
+  }
+}

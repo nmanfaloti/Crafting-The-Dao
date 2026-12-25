@@ -1,5 +1,17 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import net.minecraft.resources.ResourceLocation;
+import net.ctd.ctdmod.forge.trial.Melting;
+import net.ctd.ctdmod.forge.ForgeFlame;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.client.vfx.LateBuffers;
+import net.ctd.ctdmod.client.flame.FlamePainter;
+import net.ctd.ctdmod.CTDMod;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Optional;
+import net.minecraft.network.chat.Component;
+import net.ctd.ctdmod.forge.weapon.Workmanship;
+import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +61,9 @@ public final class ForgeScene implements WorldEffect {
     private static final int FADE = 12;
     private static final int OPENING = 14;
     private static final float DROP_HEIGHT = 0.62f;
+    private static final float POUR_HEIGHT = 0.95f;
+    /** Burns when neither the place nor the smith has a better one. */
+    private static final ResourceLocation ORDINARY = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ordinary");
     private static final int EMBERS = 12;
     /** Ticks before the finished weapon breaks out of its crust. */
     public static final int REVEAL = 18;
@@ -76,6 +91,10 @@ public final class ForgeScene implements WorldEffect {
     private int struck = -100;
     private int color = EMBER;
     private float quality = 1;
+    /** Colour of the fire that melts the metal. */
+    private final int fire;
+    /** What the weapon will look like, once it is born. */
+    private Finish finish = Finish.NONE;
     /** How far the piece is turned over, 0 to 1, and when it was drawn last. */
     private float over;
     private long drawn;
@@ -88,6 +107,7 @@ public final class ForgeScene implements WorldEffect {
         this.yaw = anvil.getBlockState().getValue(SpiritAnvilBlock.FACING).toYRot();
         this.stage = anvil.stage();
         this.weapon = anvil.weapon();
+        this.fire = anvil.flame().map(burning -> burning.flame().value().color()).orElse(EMBER);
     }
 
     /** Called while an anvil where someone forges is seen. */
@@ -106,6 +126,9 @@ public final class ForgeScene implements WorldEffect {
             scene.color = payload.color();
             scene.struck = scene.age;
             scene.quality = payload.event() == ForgingGame.Event.DONE ? payload.danger() : scene.quality;
+            if (payload.event() == ForgingGame.Event.DONE) {
+                scene.finish = new Finish(1 + Workmanship.Grade.of(scene.quality).ordinal(), scene.anvil.element().orElse(null), scene.fire == EMBER ? 0 : scene.fire);
+            }
             scene.done += payload.event().ordinal() < 2 ? 1 : 0;
         }
     }
@@ -114,7 +137,7 @@ public final class ForgeScene implements WorldEffect {
     @Nullable
     public static Vec3 nearest(Vec3 to) {
         ForgeScene scene = closest(to);
-        return scene == null ? null : scene.origin.add(0, scene.lies() ? 0.15 : scene.stage == Stage.OVER ? 1.15 : 0.75, 0);
+        return scene == null ? null : scene.origin.add(0, scene.stage == Stage.POURING ? 0.35 : scene.lies() ? 0.15 : scene.stage == Stage.OVER ? 1.15 : 0.75, 0);
     }
 
     @Nullable
@@ -130,7 +153,7 @@ public final class ForgeScene implements WorldEffect {
     /** How much narrower the smith sees, to be near the work. */
     public static float zoom(Vec3 eye) {
         ForgeScene scene = closest(eye);
-        return scene == null ? 1 : scene.lies() ? 0.55f : 0.85f;
+        return scene == null ? 1 : scene.lies() && scene.stage != Stage.POURING ? 0.55f : 0.85f;   // the flame pours from above
     }
 
     /** Whether the finished weapon is shown: nothing hides it any more. */
@@ -162,6 +185,12 @@ public final class ForgeScene implements WorldEffect {
             }
         }
         return best;
+    }
+
+    /** The flame under the nearest work, or nothing. */
+    public static Optional<Component> flame(Vec3 eye) {
+        ForgeScene scene = closest(eye);
+        return scene == null ? Optional.empty() : scene.anvil.flame().map(burning -> AlchemyFlame.displayName(burning.flame()));
     }
 
     /** How many metals are melted already. */
@@ -237,16 +266,41 @@ public final class ForgeScene implements WorldEffect {
         }
     }
 
-    /** The drop grows with each metal, fire licking around it. */
+    /** The metals melt in the flame, which {@link #burn} draws. */
     private void melt(LightBrush b, FxBrush fx, float t, float shown, float pulse) {
-        Vector3f drop = LightBrush.v(0, DROP_HEIGHT + 0.04f * Mth.sin(t * 0.11f), 0);
-        float size = (0.34f + 0.09f * Math.min(5, done) + 0.08f * pulse) * Math.min(1, t / 16);
-        for (int i = 0; i < 5; i++) {
-            float angle = i * Mth.TWO_PI / 5 + t * 0.02f;
-            b.facingUp(Light.FLAME, LightBrush.v(0.22f * Mth.cos(angle), 0.30f, 0.22f * Mth.sin(angle)), 0.26f, 0.34f + 0.05f * Mth.sin(t * 0.3f + i), EMBER, 0.75f * shown);
+        fx.facing(Effect.SWIRL, origin.add(0, DROP_HEIGHT, 0), 1.9f, fire, 0.45f * shown, 3);
+        b.facing(Light.STAR, LightBrush.v(0, DROP_HEIGHT, 0), 0.9f * pulse, t * 0.03f, fire, shown * pulse, 1);
+    }
+
+    /**
+     * The flame of the smith over the anvil: it grows with each metal and with the heat, then leans over the mould and is spent as
+     * the metal runs. Drawn as in the braziers.
+     *
+     * @param pose in the middle of the anvil, on the ground, not turned
+     */
+    public static void burn(SpiritAnvilEntity anvil, float partialTick, PoseStack pose) {
+        ForgeScene scene = RUNNING.get(anvil.getBlockPos());
+        if (scene == null || scene.stage != Stage.MELTING && scene.stage != Stage.POURING) {
+            return;
         }
-        fx.facing(Effect.SWIRL, origin.add(0, DROP_HEIGHT, 0), 1.9f, EMBER, 0.45f * shown, 3);
-        b.facing(Light.MOLTEN, drop, size, 0, EMBER, shown, 1);
+        float t = scene.since + partialTick;
+        Vector3f foot = new Vector3f(0, TOP + 0.35f, 0);   // above the board, which hides the anvil
+        float size;
+        if (scene.stage == Stage.MELTING) {
+            Melting.View view = scene.played(Melting.View.class);
+            size = (0.42f + 0.05f * Math.min(5, scene.done)) * (view == null ? 1 : 0.75f + 0.5f * view.temperature()) * Math.min(1, t / 16);
+        } else {
+            float fill = scene.poured(t);
+            size = (0.44f - 0.24f * fill) * Mth.clamp((1 - fill) * 12, 0, 1);
+            foot.add(across(fill) * Math.min(1, t / 14), POUR_HEIGHT - 0.5f * size, 0);
+        }
+        foot.rotateY(-scene.yaw * Mth.DEG_TO_RAD);
+        AlchemyFlame flame = anvil.flame().map(burning -> burning.flame().value())
+                .orElseGet(() -> anvil.getLevel().registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME).get(ORDINARY));
+        if (flame != null && size > 0.02f) {
+            FlamePainter.burning(flame, FlamePainter.upright(pose, LateBuffers.get(), foot.x, foot.y, foot.z), size,
+                    anvil.flame().map(ForgeFlame.Burning::power).orElse(1f), 1, anvil.getBlockPos().hashCode() & 0x7F);
+        }
     }
 
     /** The five elements turn around the weapon; a thread of light joins those already awake. */
@@ -309,14 +363,13 @@ public final class ForgeScene implements WorldEffect {
         return view == null ? Math.min(1, t / 240) : view.fill();
     }
 
-    /** The drop leans over the mould and runs in it, up to where the metal has come. */
+    /** The metal runs from the flame in the mould, up to where the metal has come. */
     private void pour(LightBrush b, float time, float t, float shown) {
         Pouring.View view = played(Pouring.View.class);
         float fill = poured(t);
         float flow = view == null ? 0.5f : view.flow();
         float x = across(fill);
-        float size = (0.72f - 0.45f * fill) * Math.min(1, 0.6f + t / 20);
-        Vector3f drop = LightBrush.v(x * Math.min(1, t / 14), 0.95f + 0.02f * Mth.sin(time * 0.2f), 0);
+        Vector3f drop = LightBrush.v(x * Math.min(1, t / 14), POUR_HEIGHT, 0);
         if (flow > 0.04f) {
             Vector3f[] stream = new Vector3f[9];
             for (int i = 0; i < stream.length; i++) {
@@ -324,7 +377,7 @@ public final class ForgeScene implements WorldEffect {
                 stream[i] = LightBrush.v(drop.x + 0.012f * Mth.sin(time * 0.9f + 5 * k), Mth.lerp(k * k, drop.y, 0.14f), 0);
             }
             float width = 0.02f + 0.10f * flow;
-            b.ribbon(Light.PILLAR, stream, k -> width * (1.5f - 0.5f * k), EMBER, k -> shown, true, 1);
+            b.ribbon(Light.PILLAR, stream, k -> width * (1.5f - 0.5f * k), fire, k -> shown, true, 1);
             b.ribbon(Light.PILLAR, stream, k -> 0.5f * width, 0xFFE9A0, k -> shown, true, 2);
             b.facing(Light.STAR, LightBrush.v(x, 0.16f, 0.02f), 0.16f + 0.35f * flow, time * 0.05f, 0xFFB050, shown, 3);
         }
@@ -336,7 +389,6 @@ public final class ForgeScene implements WorldEffect {
             Vector3f at = LightBrush.v(x + far * Mth.cos(way), 0.16f + (over ? 0.5f : 0.25f) * life * (1.2f - 1.6f * life), far * Mth.sin(way));
             b.facing(Light.SPARK, at, 0.05f, 0, over ? 0xFF4A20 : 0xFFC060, flow > 0.04f ? shown * (1 - life) : 0, i);
         }
-        b.facing(Light.MOLTEN, drop, size, 0, EMBER, shown * Mth.clamp((1 - fill) * 12, 0, 1), 1);
     }
 
     /** Circles close on the metal, gold where a blow is wanted; the thin one is where they must be when the hammer falls. */
@@ -479,7 +531,9 @@ public final class ForgeScene implements WorldEffect {
                 float shiver = 0.02f * up * (after > 0 ? 0 : 1) * Mth.sin(t * 5);
                 float spin = 0.05f * t + 9 * (1 - (float) Math.exp(-after / 12));  // thrown round by the burst, then slower
                 pose.translate(shiver, 0.75f + 0.4f * up * (2 - up), 0).rotateY(spin).scale(1.55f * Math.max(0.01f, shown));
-                WeaponMeshes.drawForged(weapon, pose, 1, after > 0 ? Math.max(0, 1 - after / 14) : 0.1f + 0.9f * up, 1);
+                Matrix4f born = pose;
+                float heat = after > 0 ? Math.max(0, 1 - after / 14) : 0.1f + 0.9f * up;
+                WeaponMeshes.finished(finish, () -> WeaponMeshes.drawForged(weapon, born, 1, heat, 1));
             }
             default -> { }
         }

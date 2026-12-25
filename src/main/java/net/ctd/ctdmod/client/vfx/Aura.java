@@ -68,7 +68,47 @@ public final class Aura {
         /** A small plump cloud of Qi, that carries things. */
         CUSHION,
         /** Lightning: for {@link #ribbon}. */
-        BOLT;
+        BOLT,
+        /** Heavy coals thrown up and falling back. */
+        EMBERS,
+        /** A fire in the shape of the head of a beast, which is seen dark in its heart; the beast changes. */
+        BEAST,
+        /** A butterfly of poison fire beating its wings. */
+        BUTTERFLY,
+        /** A living fire, in sheets of tongues; its foot is at the bottom of the square. */
+        FIRE,
+        /** Fire that parts round an empty heart. An even seed gives the whole fire, an odd one a few tongues to put over it. */
+        BLAZE,
+        /** The hide of a beast of fire, black with embers running under it: for {@link #skin}. */
+        HIDE,
+        /** Burning eyes: for {@link #skin}. */
+        EYES,
+        /** A lotus of fire with eight petals. */
+        BLOSSOM,
+        /** A fire as heavy as water, that rises and breaks like a wave. */
+        SURGE,
+        /** A fire that can hardly be seen, with a serpent coiled in it. */
+        SERPENT,
+        /** The fire of a petal: for {@link #sheet}, from its root up. */
+        PETAL,
+        /** A wall of burning water: for {@link #sheet}, from its foot up. */
+        SURF,
+        /** A white fire that smokes with cold over spikes of ice. */
+        FROST,
+        /** A fire of silver and violet, with a dragon of lightning coiled in it. */
+        STORM,
+        /** A fire through which the night sky is seen. */
+        STARRY,
+        /** A tender fire where sprouts grow and petals fall. */
+        LIFE,
+        /** A white lotus with a pink heart. */
+        PURITY,
+        /** A black fire that drinks the light. */
+        VOID,
+        /** Frost over the ground: for {@link #sheet}, across it round the centre, upwards from the centre out. */
+        RIME,
+        /** A hole in the sky, through which the stars are seen. */
+        NIGHT;
 
         private final boolean inside;
 
@@ -95,8 +135,12 @@ public final class Aura {
 
     private static final class Type extends RenderType {
         /** Light is added, and mist hides a little of what is behind: both in one pass (premultiplied). */
-        private static final RenderType AURA = create("ctdmod_aura", DefaultVertexFormat.POSITION_TEX_COLOR,
-                VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+        private static final RenderType AURA = aura("ctdmod_aura", false);
+        /** For models: their faces hide each other. */
+        private static final RenderType SKIN = aura("ctdmod_aura_skin", true);
+
+        private static RenderType aura(String name, boolean solid) {
+            return create(name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
                         .setShaderState(new ShaderStateShard(CTDShaders::aura))
                         .setTextureState(new TextureStateShard(Dessin.tex("bruit"), true, false))
                         .setTransparencyState(new TransparencyStateShard("ctdmod_aura", () -> {
@@ -107,18 +151,27 @@ public final class Aura {
                             RenderSystem.defaultBlendFunc();
                         }))
                         .setCullState(NO_CULL)
-                        .setWriteMaskState(COLOR_WRITE)
+                        .setWriteMaskState(solid ? COLOR_DEPTH_WRITE : COLOR_WRITE)
                         .createCompositeState(false));
+        }
 
         private Type() {
             super("", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
         }
     }
 
+    /** The noise the shaders are made of. */
+    public static final net.minecraft.resources.ResourceLocation NOISE = Dessin.tex("bruit");
+
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;
 
     private Aura() {
+    }
+
+    /** To gather all of them in one buffer (see {@link LateBuffers}). */
+    static RenderType type() {
+        return Type.AURA;
     }
 
     /**
@@ -185,6 +238,54 @@ public final class Aura {
         }
     }
 
+    /** Where to render a model so that this effect covers it. Its faces turned upwards are the brightest. */
+    public static VertexConsumer skin(Effect effect, MultiBufferSource buffers, int rgb, int seed) {
+        return new Skin(buffers, effect, rgb, seed);
+    }
+
+    /** Turns the vertices of a model into those of the shader. */
+    private record Skin(MultiBufferSource buffers, Effect effect, int rgb, int seed) implements VertexConsumer {
+        private static final float DARKEST = 0.55f;
+
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            float shade = net.minecraft.util.Mth.lerp(ny * 0.5f + 0.5f, DARKEST, 1);
+            int shaded = net.minecraft.util.FastColor.ARGB32.color(255, Math.round((rgb >> 16 & 0xFF) * shade),
+                    Math.round((rgb >> 8 & 0xFF) * shade), Math.round((rgb & 0xFF) * shade));
+            vertex(buffers.getBuffer(Type.SKIN), effect, x, y, z, u * 2 - 1, v * 2 - 1, shaded, seed);
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            throw new UnsupportedOperationException("Models only");
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    }
+
     /** A value along a ribbon, from 0 at its first point to 1 at its last. */
     @FunctionalInterface
     public interface Along {
@@ -231,6 +332,49 @@ public final class Aura {
         }
     }
 
+    /** A curved surface: gives the place of a point of it, and the strength of the effect there. */
+    @FunctionalInterface
+    public interface Surface {
+        /**
+         * @param u   across, -1 to 1
+         * @param v   upwards, -1 to 1
+         * @param out receives the place, in the pose
+         * @return the strength, 0 to 1
+         */
+        float at(float u, float v, Vector3f out);
+    }
+
+    /** Draws an effect on a curved surface, cut into this many squares each way. */
+    public static void sheet(Effect effect, PoseStack pose, MultiBufferSource buffers, int across, int up, Surface surface, int rgb, int seed) {
+        sheet(effect, pose, buffers, across, up, surface, -1, 2, rgb, seed);
+    }
+
+    /** A piece of a wider sheet, that takes this share of the effect: from {@code start}, over {@code width}, out of -1 to 1. */
+    public static void sheet(Effect effect, PoseStack pose, MultiBufferSource buffers, int across, int up, Surface surface, float start, float width,
+            int rgb, int seed) {
+        Matrix4f place = pose.last().pose();
+        VertexConsumer out = buffers.getBuffer(Type.AURA);
+        Vector3f[][] points = new Vector3f[up + 1][across + 1];
+        int[][] colors = new int[up + 1][across + 1];
+        for (int j = 0; j <= up; j++) {
+            for (int i = 0; i <= across; i++) {
+                Vector3f point = new Vector3f();
+                colors[j][i] = color(rgb, surface.at(2f * i / across - 1, 2f * j / up - 1, point));
+                points[j][i] = place.transformPosition(point);
+            }
+        }
+        for (int j = 0; j < up; j++) {
+            for (int i = 0; i < across; i++) {
+                for (int corner = 0; corner < 4; corner++) {
+                    int a = corner == 1 || corner == 2 ? i + 1 : i;
+                    int b = corner >= 2 ? j + 1 : j;
+                    Vector3f p = points[b][a];
+                    vertex(out, effect, p.x, p.y, p.z, start + width * a / across, 2f * b / up - 1, colors[b][a], seed);
+                }
+            }
+        }
+    }
+
     private static int color(int rgb, float strength) {
         return Math.clamp(Math.round(strength * 255), 0, 255) << 24 | rgb & 0xFFFFFF;
     }
@@ -241,6 +385,7 @@ public final class Aura {
 
     /** Draws what is waiting; needed after drawing outside of the usual renderers. */
     public static void flush(MultiBufferSource.BufferSource buffers) {
+        buffers.endBatch(Type.SKIN);
         buffers.endBatch(Type.AURA);
     }
 }

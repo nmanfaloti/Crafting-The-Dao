@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.forge.weapon;
 
+import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
+import net.ctd.ctdmod.forge.ForgeFlame;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,8 +29,9 @@ import net.minecraft.world.entity.LivingEntity;
  * @param speed    how much faster it strikes, from the quenching; 0 when there was none
  * @param recharge how much sooner its power is back, from the veins; 0 when there were none
  * @param smith    who forged it
+ * @param flame    the one that heated it, when a cultivator carried it
  */
-public record Workmanship(float quality, float damage, float guard, float speed, float recharge, List<Engraving> engravings, String smith) {
+public record Workmanship(float quality, float damage, float guard, float speed, float recharge, List<Engraving> engravings, String smith, Optional<ResourceLocation> flame) {
     public record Engraving(Inscription inscription, float value) {
         static final Codec<Engraving> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Inscription.CODEC.fieldOf("inscription").forGetter(Engraving::inscription),
@@ -41,7 +45,8 @@ public record Workmanship(float quality, float damage, float guard, float speed,
             Codec.FLOAT.fieldOf("speed").forGetter(Workmanship::speed),
             Codec.FLOAT.fieldOf("recharge").forGetter(Workmanship::recharge),
             Engraving.CODEC.listOf().fieldOf("engravings").forGetter(Workmanship::engravings),
-            Codec.STRING.fieldOf("smith").forGetter(Workmanship::smith)).apply(i, Workmanship::new));
+            Codec.STRING.fieldOf("smith").forGetter(Workmanship::smith),
+            ResourceLocation.CODEC.optionalFieldOf("flame").forGetter(Workmanship::flame)).apply(i, Workmanship::new));
 
     /** From a trial that was missed to one that was perfect. */
     public enum Stat {
@@ -96,16 +101,17 @@ public record Workmanship(float quality, float damage, float guard, float speed,
     }
 
     /** Different inscriptions, more of them on a higher rank, stronger on a better weapon; a crude one has none. */
-    public static List<Engraving> engrave(WeaponRank rank, float quality, @Nullable ForgeElement element, Climate climate, RandomSource random) {
+    public static List<Engraving> engrave(WeaponRank rank, float quality, @Nullable ForgeElement element, Climate climate, ForgeFlame.Gifts gifts, RandomSource random) {
         List<Engraving> made = new ArrayList<>();
         List<Inscription> left = new ArrayList<>(Arrays.asList(Inscription.values()));
-        for (int i = Grade.of(quality) == Grade.CRUDE ? 0 : 1 + rank.ordinal() / 2; i > 0; i--) {
+        for (int i = Grade.of(quality) == Grade.CRUDE ? 0 : 1 + rank.ordinal() / 2 + gifts.engravings(); i > 0; i--) {
             int at = random.nextInt(left.stream().mapToInt(one -> one.weight(element, climate)).sum());
             int next = 0;
             while ((at -= left.get(next).weight(element, climate)) >= 0) {
                 next++;
             }
-            Inscription drawn = left.remove(next);
+            Inscription drawn = made.isEmpty() && gifts.engraves().isPresent() ? gifts.engraves().get() : left.get(next);
+            left.remove(drawn);
             float luck = 0.5f * random.nextFloat() + 0.5f * Mth.clamp((quality - 0.6f) / 0.4f, 0, 1);
             made.add(new Engraving(drawn, Mth.lerp(luck, drawn.least, drawn.most)));
         }

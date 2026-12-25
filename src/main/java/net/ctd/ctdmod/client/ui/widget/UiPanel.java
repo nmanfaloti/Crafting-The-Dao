@@ -3,10 +3,12 @@ package net.ctd.ctdmod.client.ui.widget;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
-import net.ctd.ctdmod.client.ui.UiTheme;
+import net.ctd.ctdmod.client.ui.UiSkin;
 
-/** A container drawn on the mod's standard panel ({@link UiTheme#drawPanel}). */
+/** A container drawn on a soft veil ({@link UiSkin#voilePanneau}): no frame, edges that fade out. */
 public class UiPanel extends UiContainer {
+    private UiSkin.Fond backdrop = UiSkin.Fond.CIEL;
+
     public UiPanel(Direction direction, int gap) {
         super(direction, gap);
         padding(8);
@@ -24,9 +26,14 @@ public class UiPanel extends UiContainer {
         return panel;
     }
 
+    public UiPanel backdrop(UiSkin.Fond backdrop) {
+        this.backdrop = backdrop;
+        return this;
+    }
+
     @Override
     public void render(UiContext context) {
-        UiTheme.drawPanel(context.graphics(), x(), y(), width(), height());
+        UiSkin.voilePanneau(context.graphics(), backdrop, x(), y(), width(), height());
         super.render(context);
     }
 }

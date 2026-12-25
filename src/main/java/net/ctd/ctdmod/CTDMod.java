@@ -1,15 +1,19 @@
 package net.ctd.ctdmod;
 
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.network.CTDNetwork;
 import net.ctd.ctdmod.insight.InsightSources;
 import net.ctd.ctdmod.alchemy.ExplosionReactions;
 import net.ctd.ctdmod.alchemy.manual.RandomRecipeFunction;
 
 
+import net.ctd.ctdmod.core.FormationTabContents;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.core.definition.CTDDataMaps;
+import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.core.definition.CTDFeatures;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDParticles;
@@ -17,6 +21,8 @@ import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.formation.effect.FormationEffectTypes;
+import net.ctd.ctdmod.formation.rune.effect.RuneEffectTypes;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
@@ -61,6 +67,8 @@ public class CTDMod {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(CTDMod::registerCapabilities);
         modEventBus.addListener(CTDNetwork::register);
+        modEventBus.addListener(CTDDataMaps::register);
+        modEventBus.addListener(FormationTabContents::addPlans);
 
         CTDDataComponents.DR.register(modEventBus);
         CTDItems.DR.register(modEventBus);
@@ -70,9 +78,14 @@ public class CTDMod {
         CTDRecipeTypes.register(modEventBus);
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
+        FormationEffectTypes.register(modEventBus);
+        RuneEffectTypes.register(modEventBus);
         ExplosionReactions.register(modEventBus);
         net.ctd.ctdmod.alchemy.pill.PillEffects.register(modEventBus);
-        net.ctd.ctdmod.core.definition.CTDMobEffects.register(modEventBus);
+        net.ctd.ctdmod.alchemy.flame.FlamePassives.register(modEventBus);
+        net.ctd.ctdmod.alchemy.flame.FlameAttacks.register(modEventBus);
+        CTDEntities.register(modEventBus);
+        CTDMobEffects.register(modEventBus);
         RandomRecipeFunction.register(modEventBus);
         AlchemistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);

@@ -31,6 +31,10 @@ final class ForgeBoards {
         return 0xFF000000 | SpiritAnvilRenderer.mix(Mth.clamp(t * 2 - 1, 0, 1), low, 0xFFF0B0);
     }
 
+    private static int darken(int color) {
+        return color & 0xFF000000 | (color & 0xFEFEFE) >> 1;
+    }
+
     /** What is left of the time, as a thin line. */
     private static void time(GuiGraphics graphics, int x, int y, int width, float left) {
         graphics.fill(x, y, x + width, y + 2, UiTheme.FRAME);
@@ -72,7 +76,7 @@ final class ForgeBoards {
             Melting.View fire = view.get();
             int top = y() + BAR;
             for (int i = 0; i < width; i += 2) {
-                graphics.fill(x() + i, top, x() + i + 2, top + BAR_HEIGHT, UiTheme.darken(heat((float) i / width)));
+                graphics.fill(x() + i, top, x() + i + 2, top + BAR_HEIGHT, darken(heat((float) i / width)));
             }
             for (int i = 0; i < fire.slots().size(); i++) {
                 Melting.Slot slot = fire.slots().get(i);
@@ -205,7 +209,7 @@ final class ForgeBoards {
                 int right = x() + Math.round((i + 1) * wide) - 1;
                 int height = Math.clamp(piece.heights()[i], 0, HIGHEST);
                 int target = piece.target()[i];
-                graphics.fillGradient(left, foot - height * UNIT, right, foot, heat(piece.heat()), UiTheme.darken(heat(piece.heat())));
+                graphics.fillGradient(left, foot - height * UNIT, right, foot, heat(piece.heat()), darken(heat(piece.heat())));
                 if (height > target) {                         // what stands out, to strike
                     graphics.fill(left, foot - height * UNIT, right, foot - target * UNIT, 0x66FFFFFF);
                 } else if (height < target) {                  // what is hollow: only a blow beside it fills it
@@ -306,7 +310,7 @@ final class ForgeBoards {
                     graphics.fill(from, up, Math.max(at, Math.round(middle())), up + 1, color & 0x80FFFFFF);
                 }
                 boolean hovered = over(node, context.mouseX(), context.mouseY());
-                disc(graphics, at, up, size + 1, hovered ? UiTheme.HIGHLIGHT : front ? color : UiTheme.darken(color));
+                disc(graphics, at, up, size + 1, hovered ? UiTheme.HIGHLIGHT : front ? color : darken(color));
                 disc(graphics, at, up, size - 1, node.lit() ? color : front ? UiTheme.SLOT_BACKGROUND : 0xFF100C08);
                 if (front || node.lit()) {
                     graphics.pose().pushPose();
@@ -361,7 +365,7 @@ final class ForgeBoards {
         private void side(GuiGraphics graphics, Quenching.View bath, int top, float temperature, boolean wet) {
             int bottom = top + ROW - 3;
             for (int i = 0; i < width; i += 2) {
-                graphics.fill(x() + i, top, x() + i + 2, bottom, UiTheme.darken(heat(1 - (float) i / width)));
+                graphics.fill(x() + i, top, x() + i + 2, bottom, darken(heat(1 - (float) i / width)));
             }
             graphics.fill(at(bath.target() + bath.half()), top, at(bath.target() - bath.half()), bottom, UiTheme.GOOD);
             graphics.fill(at(bath.target() + bath.half() / 2), top, at(bath.target() - bath.half() / 2), bottom, PERFECT);

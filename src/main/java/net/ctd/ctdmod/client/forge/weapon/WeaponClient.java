@@ -279,7 +279,7 @@ public final class WeaponClient {
                 pose.translate(0, -GRIPS[weapon.kind().ordinal()][weapon.rank().ordinal()], 0);
             }
             boolean own = context.firstPerson();
-            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, own ? pull(Minecraft.getInstance().player, 0) : bowPull);
+            WeaponMeshes.finished(Finish.of(stack), () -> WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, own ? pull(Minecraft.getInstance().player, 0) : bowPull));
             pose.popPose();
         }
 

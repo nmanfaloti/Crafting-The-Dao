@@ -17,8 +17,12 @@ final class PoseMeditation {
     static final float GENOU_DROIT = 115 * Mth.DEG_TO_RAD;
     static final float GENOU_GAUCHE = 132 * Mth.DEG_TO_RAD;
 
-    private static final float BRAS_AVANT = -31 * Mth.DEG_TO_RAD;
-    private static final float BRAS_DEDANS = 33 * Mth.DEG_TO_RAD;
+    /** Haut des bras le long du corps, à peine en avant et écarté. */
+    private static final float BRAS_AVANT = -12 * Mth.DEG_TO_RAD;
+    private static final float BRAS_ECART = 4 * Mth.DEG_TO_RAD;
+    /** Avant-bras à l'horizontale, tournés vers l'intérieur : les mains se rejoignent. */
+    static final float COUDE_PLI = -75 * Mth.DEG_TO_RAD;
+    static final float COUDE_DEDANS = 55 * Mth.DEG_TO_RAD;
     private static final float TETE = 12 * Mth.DEG_TO_RAD;
 
     /** Une respiration, en secondes. */
@@ -30,23 +34,32 @@ final class PoseMeditation {
     private PoseMeditation() {
     }
 
+    /** Respiration, de -1 (poumons vides) à 1 (pleins). */
+    static float souffle(float secondes) {
+        return Mth.sin(Mth.TWO_PI * secondes / RESPIRATION);
+    }
+
     static void poser(PlayerModel<?> m, float assise, float secondes) {
-        float souffle = assise * Mth.sin(Mth.TWO_PI * secondes / RESPIRATION);
+        float souffle = assise * souffle(secondes);
 
         tourner(m.head, assise, TETE, 0, 0);
         m.head.y -= .25F * souffle;
         tourner(m.body, assise, 0, 0, 0);
         m.body.zScale = 1 + .04F * souffle;
 
-        tourner(m.rightArm, assise, BRAS_AVANT, 0, -BRAS_DEDANS);
-        tourner(m.leftArm, assise, BRAS_AVANT, 0, BRAS_DEDANS);
+        tourner(m.rightArm, assise, BRAS_AVANT, 0, BRAS_ECART);
+        tourner(m.leftArm, assise, BRAS_AVANT, 0, -BRAS_ECART);
         m.rightArm.y -= .3F * souffle;
         m.leftArm.y -= .3F * souffle;
 
         tourner(m.rightLeg, assise, CUISSE, OUVERTURE, 0);
         tourner(m.leftLeg, assise, CUISSE, -OUVERTURE, 0);
         Corps.habiller(m);
-        // Tracées par CoucheMeditation, avec des genoux.
+        // Tracés par CoucheMeditation, avec des coudes et des genoux.
+        m.rightArm.visible = false;
+        m.leftArm.visible = false;
+        m.rightSleeve.visible = false;
+        m.leftSleeve.visible = false;
         m.rightLeg.visible = false;
         m.leftLeg.visible = false;
         m.rightPants.visible = false;

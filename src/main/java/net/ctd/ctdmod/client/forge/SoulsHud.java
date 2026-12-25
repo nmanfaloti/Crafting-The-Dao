@@ -178,7 +178,7 @@ public final class SoulsHud {
         int x = 8;
         int y = graphics.guiHeight() - SLOT - 6;
         float left = minecraft.player.getCooldowns().getCooldownPercent(weapon, delta.getGameTimeDeltaPartialTick(false));
-        UiTheme.drawFrame(graphics, x, y, SLOT, SLOT, left > 0 ? UiTheme.BORDER_DARK : UiTheme.BORDER, 0xB0080706);
+        UiTheme.drawFrame(graphics, x, y, SLOT, SLOT, left > 0 ? UiTheme.BORDER_FAINT : UiTheme.BORDER, 0xB0080706);
         graphics.renderItem(stack, x + 5, y + 5);
         graphics.fill(x + 1, y + SLOT - 3, x + SLOT - 1, y + SLOT - 1, 0xFF1A1612);
         graphics.fill(x + 1, y + SLOT - 3, x + 1 + Math.round((SLOT - 2) * (1 - left)), y + SLOT - 1, with(left > 0 ? GREY : weapon.rank().color(), 1));

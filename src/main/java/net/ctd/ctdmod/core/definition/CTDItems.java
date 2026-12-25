@@ -15,6 +15,10 @@ import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
+import net.ctd.ctdmod.items.formation.FormationPlanItem;
+import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
+import net.ctd.ctdmod.items.formation.RuneBrushItem;
+import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
@@ -68,6 +72,33 @@ public class CTDItems {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
             properties -> new SpiritCrystal(properties)
     );
+
+    /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
+    public static final ItemDefinition<FormationPlanItem> FORMATION_PLAN = item(
+            "formation_plan",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
+            FormationPlanItem::new,
+            null
+    );
+
+    public static final ItemDefinition<RuneBrushItem> RUNE_BRUSH = item(
+            "rune_brush",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "rune_brush"),
+            properties -> new RuneBrushItem(properties.durability(64))
+    );
+
+    public static final ItemDefinition<VoidStoneItem> VOID_STONE = item(
+            "void_stone",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_stone"),
+            VoidStoneItem::new
+    );
+
+    public static final ItemDefinition<FormationTreatiseItem> FORMATION_TREATISE = item(
+            "formation_treatise",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_treatise"),
+            properties -> new FormationTreatiseItem(properties.stacksTo(1))
+    );
+
     // -------------------------------------------------------------------------
     // PILLS (what they do: data/ctdmod/ctdmod/pill/)
     // -------------------------------------------------------------------------
@@ -93,6 +124,13 @@ public class CTDItems {
             JadeVialItem::new,
             CTDCreativeTabIds.ALCHEMY
     );
+
+    /** A flame waiting to be tamed. */
+    public static final ItemDefinition<net.ctd.ctdmod.alchemy.flame.FlameSeedItem> FLAME_SEED = item(
+            "Flame Seed",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_seed"),
+            net.ctd.ctdmod.alchemy.flame.FlameSeedItem::new,
+            CTDCreativeTabIds.ALCHEMY);
 
     /** Manual of an alchemy recipe. */
     public static final ItemDefinition<RecipeScrollItem> RECIPE_SCROLL = item(

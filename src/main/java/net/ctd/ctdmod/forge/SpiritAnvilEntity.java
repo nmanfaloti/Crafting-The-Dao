@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.forge;
 
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,7 +27,6 @@ import net.ctd.ctdmod.minigame.MiniGameManager;
 import net.ctd.ctdmod.minigame.MiniGameSession;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -60,6 +61,8 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     private static final String ESSENCE_TAG = "Essence";
     private static final String STAGE_TAG = "Stage";
     private static final String WEAPON_TAG = "Weapon";
+    private static final String FLAME_TAG = "Flame";
+    private static final String FLAME_POWER_TAG = "FlamePower";
     private static final int NO_WEAPON = -1;
     private static final double REACH = 6;
     private static final int HEARTH_REACH = 2;
@@ -73,6 +76,11 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     /** Not saved: a game does not outlive the server. */
     @Nullable
     private ForgingGame game;
+
+    /** What burns over the anvil while someone forges, null for an ordinary fire. */
+    @Nullable
+    private ResourceLocation flame;
+    private float flamePower = 1;
 
     // For the renderer, on the client.
     private long struckAt = Long.MIN_VALUE / 2;
@@ -185,6 +193,10 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
         List<Melting.Metal> metals = contents.stream().map(stack -> new Melting.Metal(stack.copy(), recipe.get().heatOf(stack))).toList();
         ForgingGame next = new ForgingGame(result, metals, element().orElse(null), conditions(player, hammer, result.rank()), level.getRandom(),
                 event -> onEvent(player, event));
+        ForgeFlame.burning(level, worldPosition, player).ifPresentOrElse(fire -> {
+            flame = fire.flame().key().location();
+            flamePower = fire.power();
+        }, () -> flame = null);
         game = next;
         if (MiniGameManager.start(player, next, this) == null) {
             game = null;
@@ -193,7 +205,7 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
     }
 
     /** The element of the material on the anvil, or the one a weapon forged again already has. */
-    private Optional<ForgeElement> element() {
+    public Optional<ForgeElement> element() {
         return ForgeElement.of(essence).or(() -> contents.stream().map(stack -> stack.get(Forge.ELEMENT.get())).filter(Objects::nonNull).findFirst());
     }
 
@@ -219,12 +231,16 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
         }
     }
 
+    /** The flame that burns over the anvil while someone forges; empty for an ordinary fire. */
+    public Optional<ForgeFlame.Burning> flame() {
+        return flame == null ? Optional.empty() : level.registryAccess().registryOrThrow(CTDRegistries.ALCHEMY_FLAME)
+                .getHolder(flame).map(holder -> new ForgeFlame.Burning(holder, flamePower));
+    }
+
     // PLACE
 
     private ForgeConditions conditions(Player player, boolean hammer, WeaponRank rank) {
-        Optional<AlchemyFlame> flame = AlchemyFlame.under(level, worldPosition).map(Holder::value);
-        ForgeConditions.Tools tools = new ForgeConditions.Tools(hasHearth(), hammer, flame.map(AlchemyFlame::maxRank).orElse(0),
-                flame.map(AlchemyFlame::temperatureMultiplier).orElse(1f));
+        ForgeConditions.Tools tools = new ForgeConditions.Tools(hasHearth(), hammer, ForgeFlame.burning(level, worldPosition, player).map(ForgeFlame.Burning::gives).orElse(ForgeFlame.NONE));
         return ForgeConditions.of(element().orElse(null), climate(), tools, realm(player), rank);
     }
 
@@ -265,8 +281,11 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
         stage = null;
         Optional<ServerPlayer> smith = session.players().stream().findFirst();
         if (played.isExploding()) {
-            clear();
-            smith.ifPresent(player -> tell(player, Component.translatable("message.ctdmod.forge.exploded").withStyle(net.minecraft.ChatFormatting.RED)));
+            boolean spared = played.spares();
+            if (!spared) {
+                clear();
+            }
+            smith.ifPresent(player -> tell(player, Component.translatable("message.ctdmod.forge." + (spared ? "spared" : "exploded")).withStyle(net.minecraft.ChatFormatting.RED)));
             level.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, EXPLOSION_POWER,
                     Level.ExplosionInteraction.NONE);
         } else if (played.isStarted()) {
@@ -373,6 +392,10 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
         } else if (conditions.mastered()) {
             tooltip.status(Component.translatable("forge.ctdmod.conflict.mastered"));
         }
+        ForgeFlame.burning(level, worldPosition, context.player()).ifPresentOrElse(fire -> {
+            tooltip.status(Component.translatable("minigame.ctdmod.forging.flame", AlchemyFlame.displayName(fire.flame())));
+            conditions.flame().gifts().describe().forEach(tooltip::status);
+        }, () -> tooltip.detail(Component.translatable(INSIGHT + "put_flame")));
         tooltip.status(Component.translatable(INSIGHT + "zones", String.format("%+d", Math.round(conditions.zones() * 100))));
     }
 
@@ -405,12 +428,18 @@ public class SpiritAnvilEntity extends BlockEntity implements MiniGameHost, Insi
         if (stage == null) {
             danger = 0;
         }
+        flame = tag.contains(FLAME_TAG) ? ResourceLocation.tryParse(tag.getString(FLAME_TAG)) : null;
+        flamePower = tag.getFloat(FLAME_POWER_TAG);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         if (game != null) {
+            if (flame != null) {
+                tag.putString(FLAME_TAG, flame.toString());
+                tag.putFloat(FLAME_POWER_TAG, flamePower);
+            }
             tag.putByte(STAGE_TAG, (byte) game.stage().ordinal());
             int code = game.weapon().code();                      // the one that is born may be of a lower rank
             tag.putByte(WEAPON_TAG, (byte) (game.stage() == Stage.OVER ? code / 6 * 6 + game.rank().ordinal() : code));

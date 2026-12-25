@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.ui.widget;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +45,9 @@ public class UiTexture extends UiElement {
         if (sprite) {
             context.graphics().blitSprite(location, x(), y(), width, height);
         } else {
+            RenderSystem.enableBlend();
             context.graphics().blit(location, x(), y(), u, v, width, height, textureWidth, textureHeight);
+            RenderSystem.disableBlend();
         }
     }
 }

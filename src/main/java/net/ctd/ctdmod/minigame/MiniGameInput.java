@@ -40,6 +40,10 @@ public record MiniGameInput(Action action, int channel, float value) {
         return new MiniGameInput(Action.PRESS, channel, 0f);
     }
 
+    public static MiniGameInput press(int channel, float value) {
+        return new MiniGameInput(Action.PRESS, channel, value);
+    }
+
     public static MiniGameInput choose(int number) {
         return new MiniGameInput(Action.PRESS, CHOICE, number);
     }

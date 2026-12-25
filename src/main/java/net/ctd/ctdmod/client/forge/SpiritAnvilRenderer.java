@@ -53,6 +53,7 @@ public class SpiritAnvilRenderer implements BlockEntityRenderer<SpiritAnvilEntit
         float since = anvil.sinceStruck(partialTick);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
+        ForgeScene.burn(anvil, partialTick, pose);
         pose.mulPose(Axis.YP.rotationDegrees(-anvil.getBlockState().getValue(SpiritAnvilBlock.FACING).toYRot()));
         if (stage == null || stage == Stage.MELTING) {
             materials(anvil, stage != null, time, pose, buffers, light);

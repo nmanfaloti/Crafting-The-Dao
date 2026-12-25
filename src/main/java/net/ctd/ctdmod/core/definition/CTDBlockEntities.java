@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.core.definition;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -9,6 +10,11 @@ import java.util.function.Supplier;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.blockentity.formation.ElementalRuneEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationCenterRuneEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationCoreEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationFlagEntity;
+import net.ctd.ctdmod.blockentity.formation.FormationRuneEntity;
 import net.ctd.ctdmod.multiblock.MultiblockPartEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -51,6 +58,41 @@ public class CTDBlockEntities {
             CTDBlocks.MULTIBLOCK_PARTS.toArray(BlockDefinition[]::new)
         );
 
+    public static final DeferredBlockEntityType<FormationCoreEntity> FORMATION_CORE =
+        create(
+            "formation_core",
+            FormationCoreEntity.class,
+            CTDBlocks.FORMATION_CORE
+        );
+
+    public static final DeferredBlockEntityType<FormationFlagEntity> FORMATION_FLAG =
+        create(
+            "formation_flag",
+            FormationFlagEntity.class,
+            CTDBlocks.FORMATION_FLAG
+        );
+
+    public static final DeferredBlockEntityType<FormationRuneEntity> FORMATION_RUNE =
+        create(
+            "formation_rune",
+            FormationRuneEntity.class,
+            CTDBlocks.FORMATION_RUNE
+        );
+
+    public static final DeferredBlockEntityType<FormationCenterRuneEntity> FORMATION_CENTER_RUNE =
+        create(
+            "formation_center_rune",
+            FormationCenterRuneEntity.class,
+            CTDBlocks.FORMATION_CENTER_RUNE
+        );
+
+    public static final DeferredBlockEntityType<ElementalRuneEntity> ELEMENTAL_RUNE =
+        create(
+            "elemental_rune",
+            ElementalRuneEntity.class,
+            CTDBlocks.ELEMENTAL_RUNE
+        );
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above
@@ -63,6 +105,24 @@ public class CTDBlockEntities {
             Class<T> entityClass,
             BlockDefinition<?>... blockDefinitions
         ){
+            return create(englishName, entityClass,
+                    () -> Arrays.stream(blockDefinitions).map(BlockDefinition::block).toArray(Block[]::new));
+        }
+
+    /** For a block without an item, which has no {@link BlockDefinition}. */
+    private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
+            String englishName,
+            Class<T> entityClass,
+            DeferredBlock<?> block
+        ){
+            return create(englishName, entityClass, () -> new Block[] { block.get() });
+        }
+
+    private static <T extends BlockEntity> DeferredBlockEntityType<T> create(
+            String englishName,
+            Class<T> entityClass,
+            Supplier<Block[]> blocks
+        ){
             var deferredHolder = DR.register(englishName, () -> {
                 AtomicReference<BlockEntityType<T>> typeHolder = new AtomicReference<>();
                 // Create the supplier that will be used to create block entities of this type
@@ -73,8 +133,7 @@ public class CTDBlockEntities {
                         throw new RuntimeException("Failed to create block entity instance for " + englishName, e);
                     }
                 };
-                Block[] blocks = java.util.Arrays.stream(blockDefinitions).map(BlockDefinition::block).toArray(Block[]::new);
-                var type = BlockEntityType.Builder.of(supplier, blocks).build(null);
+                var type = BlockEntityType.Builder.of(supplier, blocks.get()).build(null);
                 typeHolder.set(type);
 
                 return type;

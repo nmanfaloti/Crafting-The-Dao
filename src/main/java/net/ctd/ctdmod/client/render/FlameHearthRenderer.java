@@ -1,51 +1,94 @@
 package net.ctd.ctdmod.client.render;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
+import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.client.flame.FlameManifestation;
+import net.ctd.ctdmod.client.flame.FlamePainter;
 import net.ctd.ctdmod.client.vfx.Aura;
+import net.ctd.ctdmod.client.vfx.LateBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
-/** The flame in the hearth: a tall one through the opening on top, and one licking out of each side. */
+/**
+ * The flame of the brazier: one in the middle and shorter ones around it, kept under the belly of a cauldron. The
+ * greatest also show themselves around it (see {@link FlameManifestation}).
+ */
 public class FlameHearthRenderer implements BlockEntityRenderer<FlameHearthEntity> {
     /** Height of the coal. */
-    private static final float BED = 0.25f;
-    private static final float TALL = 0.62f;
-    private static final float SMALL = 0.24f;
-    /** Distance from the middle of the block to the side flames. */
-    private static final float SIDE = 0.43f;
+    private static final float BED = 0.3f;
+    /** Half heights of the flames. Under a cauldron, the tall one must not come out through the bottom of the pot. */
+    private static final float TALL = 0.6f;
+    private static final float TALL_COVERED = 0.36f;
+    private static final float SMALL = 0.26f;
+    private static final int SMALL_FLAMES = 5;
+    /** Distance from the middle to the small flames. */
+    private static final float SPREAD = 0.24f;
     /** Low enough for the flames, which add up, to keep their colour. */
-    private static final float TALL_STRENGTH = 0.55f;
-    private static final float SMALL_STRENGTH = 0.4f;
-    private static final float GLOW_STRENGTH = 0.4f;
+    private static final float SMALL_STRENGTH = 0.45f;
+    /** Room left in the middle of a manifestation: for the brazier alone, one block on it, or a formed cauldron. */
+    private static final float ALONE = 0.6f;
+    private static final float UNDER_BLOCK = 0.8f;
+    private static final float UNDER_STRUCTURE = 2.0f;
+
+    /** When each brazier was lit, to open its manifestation; {@link #UNLIT} while it is empty. One found already burning is not there. */
+    private final Map<FlameHearthEntity, Long> lit = new WeakHashMap<>();
+    private static final long UNLIT = Long.MIN_VALUE;
 
     public FlameHearthRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(FlameHearthEntity hearth, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public void render(FlameHearthEntity hearth, float partialTick, PoseStack pose, MultiBufferSource solid, int light, int overlay) {
+        MultiBufferSource buffers = LateBuffers.get();
+        if (hearth.flame().isEmpty()) {
+            lit.put(hearth, UNLIT);
+        }
         hearth.flame().ifPresent(flame -> {
-            int color = flame.value().color();
+            float power = hearth.power();
             int seed = hearth.getBlockPos().hashCode() & 0x7F;
+            boolean covered = !hearth.getLevel().isEmptyBlock(hearth.getBlockPos().above());
             pose.pushPose();
             pose.translate(0.5, 0, 0.5);
-            Aura.draw(Aura.Effect.GLOW, pose, buffers, 0, BED, 0, 0.55f, 0, color, GLOW_STRENGTH, seed);
-            Aura.draw(Aura.Effect.FLAME, pose, buffers, 0, BED + TALL, 0, TALL, 0, color, TALL_STRENGTH, seed);
-            Aura.draw(Aura.Effect.SPARKS, pose, buffers, 0, 1.1f, 0, 0.5f, 0, color, 0.8f, seed);
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                Aura.draw(Aura.Effect.FLAME, pose, buffers, side.getStepX() * SIDE, BED + SMALL, side.getStepZ() * SIDE, SMALL,
-                        0, color, SMALL_STRENGTH, seed + 1 + side.get2DDataValue());
+            FlamePainter.burning(flame.value(), FlamePainter.upright(pose, buffers, 0, BED, 0), covered ? TALL_COVERED : TALL,
+                    power, 1, seed);
+            long now = hearth.getLevel().getGameTime();
+            float time = now % 72000 + partialTick;
+            FlameManifestation.render(pose, buffers, flame.value(), room(hearth, covered), power, age(hearth, now) + partialTick, time, seed);
+            for (int i = 0; i < SMALL_FLAMES; i++) {
+                float angle = Mth.TWO_PI * i / SMALL_FLAMES;
+                Aura.draw(Aura.Effect.FLAME, pose, buffers, Mth.cos(angle) * SPREAD, BED + SMALL, Mth.sin(angle) * SPREAD, SMALL,
+                        0, flame.value().color(), SMALL_STRENGTH * power, seed + 1 + i);
             }
             pose.popPose();
         });
     }
 
+    /** Ticks since it was lit, as far as this player saw it: one that was burning when they came is fully open. */
+    private float age(FlameHearthEntity hearth, long now) {
+        Long since = lit.computeIfPresent(hearth, (h, at) -> at == UNLIT ? now : at);
+        return since == null ? Float.MAX_VALUE : now - since;
+    }
+
+    private static float room(FlameHearthEntity hearth, boolean covered) {
+        if (hearth.getLevel().getBlockEntity(hearth.getBlockPos().above()) instanceof AlchemyCauldronEntity cauldron
+                && cauldron.structure() != null && cauldron.structure().isFormed()) {
+            return UNDER_STRUCTURE;
+        }
+        return covered ? UNDER_BLOCK : ALONE;
+    }
+
     @Override
     public AABB getRenderBoundingBox(FlameHearthEntity hearth) {
-        return new AABB(hearth.getBlockPos()).inflate(1);
+        boolean covered = !hearth.getLevel().isEmptyBlock(hearth.getBlockPos().above());
+        return hearth.flame().map(flame -> FlameManifestation.bounds(flame.value(), hearth.getBlockPos(), room(hearth, covered)))
+                .orElseGet(() -> new AABB(hearth.getBlockPos()));
     }
 }

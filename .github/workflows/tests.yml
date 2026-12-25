@@ -1,0 +1,52 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The protection of main requires this job by name: rename it there too.
+  gametest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run the in-game tests
+        shell: bash
+        run: ./gradlew runGameTestServer 2>&1 | tee gametest.log
+
+      # A server that stops before the tests also ends without an error.
+      - name: Check that the tests ran
+        run: grep -E "All [1-9][0-9]* required tests passed" gametest.log
+
+      - name: Report failures
+        if: failure()
+        run: |
+          { echo '### Failed tests'; echo '```'; grep -E "failed at|error:|required tests failed" gametest.log || tail -n 60 gametest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-logs
+          path: |
+            gametest.log
+            run/logs/
+            run/crash-reports/
+          if-no-files-found: ignore

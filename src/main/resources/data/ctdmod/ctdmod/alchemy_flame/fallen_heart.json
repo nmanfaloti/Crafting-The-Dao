@@ -1,0 +1,34 @@
+{
+  "max_rank": 4,
+  "color": "#C9B8E8",
+  "carried": {
+    "grade": "earthly",
+    "min_realm": 3,
+    "full_realm": 5,
+    "meditation_cost": 1.25,
+    "form": "serpent",
+    "accent": "#C9B8E8",
+    "passives": [
+      {
+        "type": "ctdmod:meditation",
+        "bonus": 0.25
+      }
+    ],
+    "attack": {
+      "type": "ctdmod:spirits",
+      "kind": "serpent",
+      "meditation_cost": 110,
+      "radius": 8,
+      "duration": 170,
+      "count": 1,
+      "following": true,
+      "speed": 0.5,
+      "rest": 26,
+      "hit": {
+        "damage": 5,
+        "knockback": 0.3,
+        "burning": 3
+      }
+    }
+  }
+}
