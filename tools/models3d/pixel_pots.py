@@ -364,8 +364,6 @@ def jade():
     p.sculpted("cauldron/jade", "gold", lambda x, y, z: z < 15 and math.hypot(x + .5, y + .5) > (belly[z - 10] - 1 if z >= 10 else 0), tones=(1.0, 5.4))
     for side in range(4):
         p.relief(SMALL_LION, side, 15, 19, GOLD_KEY)
-        for a, z in ((-2, 18), (-2, 17), (1, 18), (1, 17), (-1, 16), (0, 16)):
-            p.put(side, 16, a, z, colour("gold", 4.4))
     lid = Pot()
     lid.turned(0, [15.0], "gold", lambda k: 4.4)
     lid.turned(1, [14.0, 13.2, 12.0, 10.5, 8.7, 6.7], "jade", lambda k: 3.2 + 1.6 * k, (PETALS, 4, 0, "gold", 4.6), grain=1.2, size=4.5)
@@ -402,8 +400,6 @@ def dragon():
     p.sculpted("cauldron/dragon", "gold", lambda x, y, z: z < 20 and math.hypot(x + .5, y + .5) > (under[z - 12] - 1.5 if z >= 12 else 0), tones=(1.0, 5.4))
     for side in range(4):
         p.relief(LION, side, 28, 25, GOLD_KEY)
-        for a, z in ((-3, 24), (-3, 23), (-3, 22), (2, 24), (2, 23), (2, 22), (-2, 21), (-1, 20), (0, 20), (1, 21)):
-            p.put(side, 30, a, z, colour("gold", 4.8))
     lid = Pot()
     dome = [25.4, 24.8, 23.8, 22.4, 20.6, 18.4, 15.8, 13.0]
     lid.turned(0, dome[:1], "gold", lambda k: 4.6, grain=0.5)

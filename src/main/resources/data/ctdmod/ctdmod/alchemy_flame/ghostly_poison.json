@@ -33,6 +33,11 @@
             "id": "minecraft:poison",
             "amplifier": 1,
             "duration": 100
+          },
+          {
+            "id": "minecraft:nausea",
+            "amplifier": 0,
+            "duration": 140
           }
         ]
       }

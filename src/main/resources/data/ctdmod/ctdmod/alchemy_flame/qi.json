@@ -11,7 +11,7 @@
       "duration": 10,
       "hit": {
         "damage": 4,
-        "knockback": 0.7
+        "knockback": 1.2
       }
     }
   }

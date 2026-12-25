@@ -3,6 +3,7 @@ package net.ctd.ctdmod.alchemy.flame;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -12,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Frost runs over the ground and holds the enemies in ice, then huge crystals burst out of it and break them.
+ * Frost runs over the ground and holds the enemies in ice, where they cannot do anything; then huge crystals burst out of it and break them.
  *
  * @param spread ticks the frost takes to cover the ground
  * @param hold   ticks before the crystals burst
@@ -71,14 +72,16 @@ public record FrostBloom(float meditationCost, float radius, int spread, int hol
         if (age < burstAt()) {
             for (LivingEntity foe : FlameTargets.around(field, owner, centre, reach)) {
                 if (field.spared(foe, Integer.MAX_VALUE)) {
-                    field.strike(foe, hit, centre);
+                    field.strikeInPlace(foe, hit, centre);
+                    field.drag(foe, Vec3.ZERO);                                                // stopped short
                 }
                 foe.setTicksFrozen(foe.getTicksRequiredToFreeze() + burstAt() - age);          // the ice around it shows while it is frozen
-                field.drag(foe, Vec3.ZERO);
+                field.hold(foe, CTDMobEffects.STUNNED);
             }
         } else if (age == burstAt()) {
             for (LivingEntity foe : FlameTargets.around(field, owner, centre, reach)) {
                 foe.setTicksFrozen(0);
+                foe.removeEffect(CTDMobEffects.STUNNED);
                 field.strike(foe, burst, centre);
             }
             field.sound(SoundEvents.GLASS_BREAK, 2, 0.5f);

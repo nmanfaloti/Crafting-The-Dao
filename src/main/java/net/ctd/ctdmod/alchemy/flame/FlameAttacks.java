@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -142,8 +143,9 @@ public final class FlameAttacks {
     public record Bloom(float meditationCost, float radius, int unfold, int hold, int fold, FlameHit hit, FlameHit burst) implements FlameField.Attack {
         /** Ticks its ashes last. */
         private static final int ASHES = 18;
-        /** Speed at which it draws the enemies in, in blocks per tick. */
+        /** Speeds at which it draws the enemies in, in blocks per tick: fast enough for them to be there when it bursts. */
         private static final double PULL = 0.28;
+        private static final double FASTEST = 0.9;
         /** It draws nobody nearer than this. */
         private static final double HEART = 1.6;
 
@@ -197,13 +199,14 @@ public final class FlameAttacks {
             if (age <= unfold) {
                 for (LivingEntity foe : FlameTargets.around(field, owner, centre, radius * open(age))) {
                     if (field.spared(foe, Integer.MAX_VALUE)) {
-                        field.strike(foe, hit, centre);
+                        field.strikeInPlace(foe, hit, centre);                  // it must not push them out of its reach
                     }
                 }
             } else if (age > unfold + hold && age < burstAt()) {
                 for (LivingEntity foe : FlameTargets.around(field, owner, centre, radius)) {
                     Vec3 way = centre.subtract(foe.position()).multiply(1, 0, 1);
-                    field.drag(foe, way.length() < HEART ? Vec3.ZERO : way.normalize().scale(PULL * field.power()));
+                    double speed = Mth.clamp((way.length() - HEART) / (burstAt() - age), PULL, FASTEST);
+                    field.drag(foe, way.length() < HEART ? Vec3.ZERO : way.normalize().scale(speed * field.power()));
                 }
             } else if (age == burstAt()) {
                 FlameTargets.around(field, owner, centre, radius).forEach(foe -> field.strike(foe, burst, centre));
@@ -226,6 +229,9 @@ public final class FlameAttacks {
         /** Thickness of a wave before and behind its crest, in blocks. */
         private static final double AHEAD = 0.7;
         private static final double BEHIND = 1.1;
+        /** A player is thrown on the crest, this much faster than the wave and this high: they would slip through it. */
+        private static final double THROW = 1.2;
+        private static final double CREST = 0.36;
         /** A wave slows down by this share on its way. */
         private static final float SLOWS = 0.35f;
 
@@ -282,10 +288,15 @@ public final class FlameAttacks {
                     if (way.length() < reach - BEHIND) {
                         continue;
                     }
-                    if (field.spared(foe, interval)) {
+                    boolean struck = field.spared(foe, interval);
+                    if (struck) {
                         field.strike(foe, hit, centre);
                     }
-                    field.drag(foe, way.normalize().scale(speed));
+                    if (!(foe instanceof Player)) {
+                        field.drag(foe, way.normalize().scale(speed));
+                    } else if (struck) {
+                        field.pull(foe, way.normalize().scale(speed * THROW).add(0, CREST, 0));
+                    }
                 }
             }
         }

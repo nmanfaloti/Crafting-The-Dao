@@ -27,7 +27,8 @@
       "hit": {
         "damage": 5,
         "knockback": 0.3,
-        "burning": 3
+        "burning": 3,
+        "lift": 0.5
       }
     }
   }

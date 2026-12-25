@@ -76,7 +76,8 @@ public final class MeditationServerHandler {
         return new EtatMeditationPayload(player.getId(), active, depuis, royaume, active && VeinesSpirituelles.estProche(player));
     }
 
-    private static boolean peutMediter(ServerPlayer player) {
+    /** Vrai si le joueur peut être assis là où il est. */
+    public static boolean peutMediter(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && player.onGround() && !player.isPassenger()
             && player.getPose() == Pose.STANDING && !EpreuveTribulation.estEnCours(player);
     }

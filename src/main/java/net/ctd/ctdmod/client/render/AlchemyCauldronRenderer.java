@@ -3,26 +3,27 @@ package net.ctd.ctdmod.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
+import net.ctd.ctdmod.client.alchemy.CrackRenderer;
 import net.ctd.ctdmod.client.alchemy.FusionCircle;
 import net.ctd.ctdmod.client.alchemy.LidMotion;
 import net.ctd.ctdmod.client.alchemy.fx.AlchemyFx;
 import net.ctd.ctdmod.client.alchemy.fx.BrewFx;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import net.ctd.ctdmod.client.animation.CraftingAnimation;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
-import net.ctd.ctdmod.client.render.ItemPileRenderer.PileStyle;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.client.Minecraft;
 import net.ctd.ctdmod.client.mesh.Heat;
 import net.ctd.ctdmod.client.mesh.Meshes;
+import net.ctd.ctdmod.client.render.ItemPileRenderer.PileStyle;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
  * Renders the content of the alchemy cauldron with {@link ItemPileRenderer}: the inputs as piles
@@ -51,6 +52,7 @@ public class AlchemyCauldronRenderer implements BlockEntityRenderer<AlchemyCauld
             MultiBufferSource buffers, int light, int overlay) {
         renderStructure(be, partialTick, poseStack, buffers, light, overlay);
         renderHotBlock(be, partialTick, poseStack, buffers);
+        CrackRenderer.render(be, partialTick, poseStack, buffers);
         var recipe = be.getCurrentRecipe();
         CraftingAnimation<AlchemyCauldronEntity> animation = recipe == null ? null
                 : CraftingAnimations.get(recipe.value().animation(), AlchemyCauldronEntity.class);

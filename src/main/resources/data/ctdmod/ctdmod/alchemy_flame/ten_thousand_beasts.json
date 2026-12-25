@@ -21,7 +21,14 @@
       "rest": 22,
       "hit": {
         "damage": 3,
-        "knockback": 0.6
+        "knockback": 0.6,
+        "effects": [
+          {
+            "id": "minecraft:slowness",
+            "amplifier": 1,
+            "duration": 40
+          }
+        ]
       }
     }
   }
