@@ -75,6 +75,13 @@ def clear():
     return group
 
 
+def curves(thing):
+    action = thing.animation_data and thing.animation_data.action
+    if not action:
+        return []
+    return [c for layer in action.layers for strip in layer.strips for bag in strip.channelbags for c in bag.fcurves]
+
+
 def show(only=None):
     importlib.reload(rig)
     importlib.reload(anims)
@@ -89,9 +96,10 @@ def show(only=None):
         parts[bone] = thing
     scene, at, spans = bpy.context.scene, 1, {}
     scene.render.fps = anims.RATE
-    for name in only or anims.ANIMS:
+    shown = {**{name: anims.chained(names) for name, names in anims.COMBOS.items()}, **{name: anims.frames(name) for name in anims.ANIMS}}
+    for name in only or shown:
         scene.timeline_markers.new(name, frame=at)
-        poses = anims.frames(name)
+        poses = shown[name]
         for i, (rotations, shift) in enumerate(poses):
             for bone, q in rotations.items():
                 parts[bone].rotation_quaternion = Quaternion(q)
@@ -100,6 +108,10 @@ def show(only=None):
             parts["hips"].keyframe_insert("location", frame=at + i)
         spans[name] = (at, at + len(poses) - 1)
         at += len(poses) + GAP
+    for thing in parts.values():                                    # nothing in between: the next movement does not start from this one
+        for curve in curves(thing):
+            for key in curve.keyframe_points:
+                key.interpolation = "CONSTANT"
     scene.frame_start, scene.frame_end = 1, at - GAP
     return spans
 

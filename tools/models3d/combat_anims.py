@@ -37,6 +37,8 @@ def move(seconds, ease="smooth", **changes):
     return seconds, ease, changes
 
 
+COMBOS = {"sword/combo": ["sword/strike_1", "sword/strike_2", "sword/strike_3", "sword/strike_4"]}
+
 # name: (first pose, loops, moments). The length of a moment is the time it takes to reach it.
 ANIMS = {
     "sword/stance": (SWORD_STANCE, True, [
@@ -57,17 +59,17 @@ ANIMS = {
     # back up on the other side, on the way out of the first one
     "sword/strike_2": ({**SWORD_STANCE, "hips": (0, 0, 18), "torso": (21, -5, 32), "move": (-0.3, 2.6, -2.3), "hand_r": (-5.2, 5.4, 13.2),
                         "elbow_r": (0.5, 0.2, -0.9), "blade": (-0.9, -0.1, -0.45), "edge": (-0.7, -0.4, -0.6), "hand_l": (-8.8, -3.4, 16.4)}, False, [
-        move(0.11, "smooth", hips=(0, 0, 26), torso=(14, -6, 42), move=(-0.6, 1.8, -2.5), hand_r=(-6.0, 3.6, 15.0), blade=(-0.7, -0.7, -0.1), edge=(0.5, -0.5, 0.2)),
-        move(0.09, "in", hips=(0, 0, -4), torso=(6, 0, -2), move=(0, 2.2, -1.7), hand_r=(3.4, 8.6, 19.0), elbow_r=(0.9, -0.3, -0.6), blade=(-0.05, 1, 0.12),
-             edge=(0.9, 0.1, 0.35), hand_l=(-7, -1, 18), foot_r=(3.4, 0.6, 0, -40)),
-        move(0.07, "line", hips=(0, 0, -30), torso=(0, 4, -28), move=(0.4, 2.0, -1.4), hand_r=(11.2, 3.2, 23.5), elbow_r=(0.6, -0.9, -0.4), blade=(0.85, 0.15, 0.5),
-             edge=(0.4, -0.9, 0.4), hand_l=(-6, 3.5, 18.5)),
-        move(0.18, "out", hips=(0, 0, -36), torso=(-3, 5, -34), hand_r=(11.6, 0.4, 24.6), blade=(0.75, -0.45, 0.5), hand_l=(-5.4, 4.8, 19)),
+        move(0.12, "smooth", hips=(0, 0, 24), torso=(22, -6, 38), move=(-0.6, 2.0, -3.2), hand_r=(-6.0, 4.6, 12.4), blade=(-0.86, -0.12, -0.50), edge=(-0.45, -0.3, -0.85)),
+        move(0.09, "in", hips=(0, 0, 0), torso=(10, 0, 4), move=(0, 2.4, -2.0), hand_r=(2.6, 9.0, 16.6), elbow_r=(0.9, -0.3, -0.6), blade=(-0.12, 0.98, -0.10),
+             edge=(-0.75, -0.15, -0.65), hand_l=(-7, -1, 18), foot_r=(3.4, 0.6, 0, -40)),
+        move(0.07, "line", hips=(0, 0, -28), torso=(-4, 5, -26), move=(0.4, 2.0, -1.0), hand_r=(10.2, 4.2, 25.5), elbow_r=(0.7, -0.8, -0.4), blade=(0.62, 0.30, 0.72),
+             edge=(0.21, -0.93, 0.2), hand_l=(-6, 3.5, 18)),
+        move(0.18, "out", hips=(0, 0, -36), torso=(-7, 6, -32), hand_r=(11.0, 1.2, 27.0), blade=(0.62, -0.25, 0.74), edge=(0.2, -0.95, -0.5), hand_l=(-5.4, 4.8, 18.6)),
         move(0.34, "smooth", **SWORD_STANCE),
     ]),
     # the whole body turns, and the blade with it, flat
-    "sword/strike_3": ({**SWORD_STANCE, "hips": (0, 0, -36), "torso": (-3, 5, -34), "move": (0.4, 2.0, -1.4), "hand_r": (11.6, 0.4, 24.6),
-                        "elbow_r": (0.6, -0.9, -0.4), "blade": (0.75, -0.45, 0.5), "edge": (0.4, -0.9, 0.4), "hand_l": (-5.4, 4.8, 19)}, False, [
+    "sword/strike_3": ({**SWORD_STANCE, "hips": (0, 0, -36), "torso": (-7, 6, -32), "move": (0.4, 2.0, -1.0), "hand_r": (11.0, 1.2, 27.0),
+                        "elbow_r": (0.7, -0.8, -0.4), "blade": (0.62, -0.25, 0.74), "edge": (0.2, -0.95, -0.5), "hand_l": (-5.4, 4.8, 18.6)}, False, [
         move(0.13, "smooth", hips=(0, 0, -48), torso=(6, 2, -40), move=(0.4, 0.6, -2.4), hand_r=(8.6, -5.0, 19.5), elbow_r=(1, -0.2, -0.3), blade=(0.6, -0.8, 0.02),
              edge=(-0.8, -0.6, 0), hand_l=(-3.4, 6.2, 19.0), foot_r=(3.8, -3.6, 0, -60)),
         move(0.09, "in", hips=(0, 0, -5), torso=(10, 0, 4), move=(0, 2.4, -2.6), hand_r=(4.6, 8.4, 19.0), blade=(0.25, 0.97, 0.0), edge=(-1, 0.2, 0), hand_l=(-8, 1.5, 18.5)),
@@ -79,7 +81,9 @@ ANIMS = {
     # gathers behind the hip, then a long lunge
     "sword/strike_4": ({**SWORD_STANCE, "hips": (0, 0, 32), "torso": (9, -2, 48), "move": (-0.5, 2.8, -2.6), "hand_r": (-8.4, 3.6, 18.8),
                         "elbow_r": (0.3, 0.7, -0.7), "blade": (-0.75, -0.65, 0.1), "edge": (-0.2, -1, 0), "hand_l": (-7.4, -6.4, 20)}, False, [
-        move(0.20, "smooth", hips=(0, 0, -58), torso=(2, 0, -30), move=(0.5, -1.4, -2.2), hand_r=(6.2, -5.4, 17.5), elbow_r=(0.7, -0.9, 0.3), blade=(-0.18, 0.98, 0.06),
+        move(0.12, "smooth", hips=(0, 0, -6), torso=(6, 0, 6), move=(0, 0.8, -2.0), hand_r=(0.6, 8.0, 20.0), elbow_r=(0.8, -0.1, -0.7), blade=(-0.55, 0.45, 0.70), edge=(-0.6, -0.8, 0.05),
+             hand_l=(-6.5, 3.0, 19.0)),
+        move(0.14, "smooth", hips=(0, 0, -58), torso=(2, 0, -30), move=(0.5, -1.4, -2.2), hand_r=(6.2, -5.4, 17.5), elbow_r=(0.7, -0.9, 0.3), blade=(-0.18, 0.98, 0.06),
              edge=(0, 0, -1), hand_l=(-2.0, 7.6, 19.5), foot_l=(-1.6, 3.0, 1.2, 0)),
         move(0.08, "in", hips=(0, 0, -4), torso=(14, 0, 14), move=(0, 4.8, -3.4), hand_r=(3.6, 13.0, 19.6), elbow_r=(0.7, -0.3, -0.7), blade=(-0.06, 1, 0.02),
              hand_l=(-8.4, -0.5, 20.5), foot_l=(-1.8, 10.4, 0, 0), foot_r=(3.6, -4.4, 0, -60)),
@@ -106,13 +110,25 @@ ANIMS = {
     ]),
     # beats the blow away to the left, sharp, then holds an instant
     "sword/deflect_1": ({**SWORD_STANCE, "hand_r": (5.4, 6.4, 17.0), "blade": (-0.72, 0.16, 0.68), "edge": (0.3, 1, 0.1), "hand_l": (-3.0, 7.6, 23.2)}, False, [
-        move(0.05, "line", hips=(0, 0, -34), torso=(2, 0, -26), move=(0.2, -0.4, -1.8), hand_r=(8.4, 4.6, 18.4), elbow_r=(0.9, -0.5, -0.4), blade=(0.05, 0.35, 0.93), edge=(-1, 0.3, 0)),
-        move(0.07, "in", hips=(0, 0, 6), torso=(6, -4, 18), move=(-0.2, 0.9, -2.0), hand_r=(-1.0, 8.8, 20.0), elbow_r=(0.8, 0.1, -0.8), blade=(-0.62, 0.45, 0.64), edge=(-0.8, -0.4, -0.4),
+        move(0.05, "line", hips=(0, 0, -34), torso=(2, 0, -26), move=(0.2, -0.4, -1.8), hand_r=(8.4, 4.6, 18.4), elbow_r=(0.9, -0.5, -0.4), blade=(-0.10, 0.35, 0.93), edge=(0.15, 0.93, -0.33)),
+        move(0.07, "in", hips=(0, 0, 6), torso=(6, -4, 18), move=(-0.2, 0.9, -2.0), hand_r=(-1.0, 8.8, 20.0), elbow_r=(0.8, 0.1, -0.8), blade=(-0.62, 0.45, 0.64), edge=(0.45, 0.88, -0.15),
              hand_l=(-7.4, 1.0, 18.0)),
-        move(0.14, "out", torso=(6, -5, 24), hand_r=(-2.6, 8.4, 20.2), blade=(-0.78, 0.30, 0.55)),
+        move(0.14, "out", torso=(6, -5, 24), hand_r=(-2.6, 8.4, 20.2), blade=(-0.78, 0.30, 0.55), edge=(0.35, 0.93, 0)),
         move(0.26, "smooth", **SWORD_STANCE),
     ]),
 }
+
+
+def chained(names):
+    """
+    Blows that follow each other as in the game: each one starts before the one before goes back to rest. From one to the
+    next a sword may be turned by half a turn on itself: its two edges are the same, whoever mixes them must know it.
+    """
+    out = []
+    for name in names:
+        rest = moments(name)[-2][0] if name != names[-1] else moments(name)[-1][0]
+        out += frames(name)[:round(rest * RATE) + 1]
+    return out
 
 
 def moments(name):
