@@ -32,8 +32,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** A shadow someone left in the pose of a blow. It waits; once sent it goes through the one it was left for, in the time of a blink. */
 public final class ShadowFigure implements WorldEffect {
-    private static final int DARK = 0x0B0912;
-    private static final float SEEN = 0.8f;
+    private static final int DARK = 0x2A2440;
+    private static final float SEEN = 0.55f;
     /** Ticks to appear, to go through someone, and to fade behind them. */
     private static final float APPEARS = 4;
     private static final float DASH = 3;
@@ -42,7 +42,7 @@ public final class ShadowFigure implements WorldEffect {
     private static final int FORGOTTEN = 220;
     private static final int WAITING = Integer.MAX_VALUE;
     /** How far behind the one it cuts it stops, in blocks. */
-    private static final double BEYOND = 2.1;
+    private static final double BEYOND = 3.2;
     /** How long the cuts are, and how steep each may be: seen from the ground, level ones would all be the same. */
     private static final float CUTS = 1.7f;
     private static final float[] STEEP = {0, 0.5f, -0.5f, 0.25f, -0.3f, 0.8f, -0.75f};
@@ -94,6 +94,11 @@ public final class ShadowFigure implements WorldEffect {
     /** All those someone left strike together, this many ticks from now. */
     public static void send(int entity, int ticks) {
         STANDING.stream().filter(one -> one.owner.getId() == entity && one.falls == WAITING).forEach(one -> one.falls = Math.max(1, ticks));
+    }
+
+    /** Whether some of theirs still stand; or, once sent, are about to strike. */
+    static boolean stand(LivingEntity owner, boolean sent) {
+        return STANDING.stream().anyMatch(one -> one.owner == owner && !one.isOver() && (!sent || one.falls != WAITING));
     }
 
     /** The cuts of all those of the same one: they strike at this very tick. */
@@ -160,7 +165,7 @@ public final class ShadowFigure implements WorldEffect {
         LightBrush light = new LightBrush(new Matrix4f());
         for (int side : HANDS) {
             Matrix4f blade = new Matrix4f(there).mul(pose.weapon(side, slim));
-            light.line(LightBrush.Light.CUT, blade.transformPosition(new Vector3f()), blade.transformPosition(new Vector3f(0, edge.to(), 0)), 0.045f, rgb, 0.9f * shown, side + 2);
+            light.line(LightBrush.Light.CUT, blade.transformPosition(new Vector3f()), blade.transformPosition(new Vector3f(0, edge.to(), 0)), 0.09f, rgb, shown, side + 2);
             if (gone > 0 && end != null) {
                 Matrix4f before = frame(fx, at).mul(pose.weapon(side, slim));
                 for (int i = 0; i < THREADS; i++) {

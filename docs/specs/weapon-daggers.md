@@ -45,7 +45,7 @@ Garde presque à quatre pattes, une main au sol, l'autre lame en arrière.
 - Cinq fois 0,4 fois l'arme, puis 1 fois pour la chute. Repos 6,5 s, 3 % du Qi *(choix par défaut)*.
 
 ### Technique secrète (V maintenu) : Sept Ombres
-- Pendant 6 s, chaque coup qui touche laisse une ombre de soi, immobile dans la pose de ce coup, à un endroit différent autour de la cible. Sept au plus. Le jour baisse un peu à chacune.
+- Pendant 6 s, chaque coup qui touche laisse une ombre de soi, immobile dans la pose de ce coup, à un endroit différent autour de la cible. Sept au plus. Le jour baisse un peu à chacune, reste noir pendant leur ruée, et revient d'un coup quand elles frappent.
 - V maintenu de nouveau, ou la fin du temps : les lames se ferment, toutes les ombres traversent la cible en même temps, et toutes les coupes s'ouvrent au même instant.
 - Les sept ensemble : 3,5 fois l'arme et 45 de posture ; chacune en fait un septième *(choix par défaut)*. Repos 20 s, 8 % du Qi.
 - Une ombre dont la cible est morte prend l'ennemi le plus proche à moins de 12 blocs. S'il n'y a pas d'ombre, V ne fait rien et la fin du temps ne force aucun geste.

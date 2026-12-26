@@ -30,7 +30,7 @@ public final class Shadows extends Boon {
     /** Where each of them stands around the one it was left for, in degrees from who strikes: never before their eyes. */
     private static final int[] PLACES = {180, 90, -90, 135, -135, 45, -45};
     /** How far from them, in blocks. */
-    private static final double NEAR = 1.9;
+    private static final double NEAR = 3.0;
     private static final double SEEN = 64;
     /** Ticks a creature gathers its gesture for, to be seen. */
     private static final int ANNOUNCED = 10;

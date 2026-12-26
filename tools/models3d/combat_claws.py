@@ -134,7 +134,7 @@ CUTS = {STYLE + "/martial": (0.09, 0.14), STYLE + "/finale": (0.54, 0.64)}
 SWINGS = {
     STYLE + "/strike_5": [{"from": 0.62, "to": 0.73, "fists": "rl"}],
     STYLE + "/martial": [{"from": 0.185, "to": 0.225, "fists": "l"}, {"from": 0.275, "to": 0.315, "fists": "r"}, {"from": 0.365, "to": 0.405, "fists": "l"}, {"from": 0.455, "to": 0.495, "fists": "rl"},
-        {"from": 0.795, "to": 0.905, "fists": "rl"}]}
+        {"from": 0.82, "to": 0.905, "fists": "rl"}]}
 SHOCKS = {}
 FISTS = {f"{STYLE}/{name}": hands for name, hands in dict(strike_1="l", strike_2="r", strike_3="rl", strike_4="rl", strike_5="rl", heavy="l", martial="r", secret="rl", finale="rl").items()}
 PIERCES = {f"{STYLE}/{name}" for name in ("strike_1", "strike_5", "finale")}
