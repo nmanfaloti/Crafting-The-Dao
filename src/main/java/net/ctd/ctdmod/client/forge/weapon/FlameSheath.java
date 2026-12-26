@@ -99,7 +99,11 @@ final class FlameSheath {
 
     private FlameSheath(int code) {
         measured = code == PLAIN ? CompletableFuture.completedFuture(plain())
-                : CompletableFuture.supplyAsync(() -> WeaponLook.of(code).model().get().silhouette(WeaponLook.of(code).burns(), ROWS), WeaponMeshes.WORKSHOP);
+                : CompletableFuture.supplyAsync(() -> measure(code), WeaponMeshes.WORKSHOP);
+    }
+
+    private static Silhouette measure(int code) {
+        return BowShapes.has(code) ? BowShapes.burning(code, ROWS) : WeaponLook.of(code).model().get().silhouette(WeaponLook.of(code).burns(), ROWS);
     }
 
     private static Silhouette plain() {

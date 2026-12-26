@@ -19,6 +19,8 @@ final class FirstPersonPair {
     private static final Vector3f SHOULDER = new Vector3f(0.60f, -0.90f, -0.20f);
     /** An arm comes from its elbow, and this much of the way from under the screen. */
     private static final float UNSEEN = 0.5f;
+    /** How thick both arms are seen: see {@link CombatBodyLayer#drawArm}. */
+    private static final float THICK = 0.76f;
 
     private FirstPersonPair() {
     }
@@ -53,7 +55,7 @@ final class FirstPersonPair {
         FirstPersonFight.see(hand, blade, false);
         if (!player.isInvisible()) {
             // under the fist, the blade is on the side of the little finger
-            CombatBodyLayer.drawArm(stack, buffers, light, player, side, elbow, hand, side < 0 ? blade : new Vector3f(blade).negate());
+            CombatBodyLayer.drawArm(stack, buffers, light, player, side, elbow, hand, side < 0 ? blade : new Vector3f(blade).negate(), THICK);
         }
         HeldPair.draw(stack, buffers, light, player, pair, place.mul(CombatBodyLayer.fromFist(player, pair)));
     }

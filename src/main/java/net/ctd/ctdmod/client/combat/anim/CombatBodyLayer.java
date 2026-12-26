@@ -199,6 +199,11 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
      * @param blade    where the weapon goes from the fist, that turns with it
      */
     static void drawArm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, int side, Vector3f shoulder, Vector3f hand, Vector3f blade) {
+        drawArm(stack, buffers, light, player, side, shoulder, hand, blade, 1);
+    }
+
+    /** @param thick 1 for the arm of the model: two of them near the eyes would hide what they do */
+    static void drawArm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, int side, Vector3f shoulder, Vector3f hand, Vector3f blade, float thick) {
         CombatBodyLayer layer = LAYERS.get(player.getSkin().model());
         if (layer == null) {
             return;
@@ -207,7 +212,7 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         reset(model);
         stack.pushPose();
         toHand(stack, shoulder, hand, blade);
-        stack.scale(1, Math.max(1, hand.distance(shoulder) * 16 / TO_FIST), 1);
+        stack.scale(thick, Math.max(1, hand.distance(shoulder) * 16 / TO_FIST), thick);
         stack.translate(-side * (layer.slim ? 0.5f : 1) / 16, -TO_FIST / 16, 0);
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
         ModelPart arm = side < 0 ? model.rightArm : model.leftArm;

@@ -18,11 +18,14 @@ final class BowShapes {
     private static final int LOOSE = PULLS + 1 + HUMS;
     private static final int COUNT = LOOSE + HUMS + 1;
     private static final int ARROW = 1 << 21;
+    /** The fire around it follows one shape out of so many. */
+    private static final int BURNING = 2;
 
     private BowShapes() {
     }
 
-    static void draw(int code, Matrix4f pose, float light) {
+    /** Tells the code of what the fire goes around: see {@link FlameSheath}. */
+    static int draw(int code, Matrix4f pose, float light) {
         BowString.State string = BowString.take();
         VertexBuffer[] shapes = shapes();
         VertexBuffer shape = string.pull() < 0 ? shapes[LOOSE + Mth.clamp(Math.round(string.hum() / HUM), -HUMS, HUMS)] : nearest(shapes, Math.round(PULLS * Math.min(1, string.pull())));
@@ -30,6 +33,16 @@ final class BowShapes {
         if (shape != null) {
             WeaponMeshes.draw(shape, pose, code, light, 0, 0, WeaponMeshes.WHOLE);
         }
+        return KEYS + (string.pull() < 0 ? 0 : BURNING * Math.round((float) PULLS / BURNING * Math.min(1, string.pull())));
+    }
+
+    static boolean has(int code) {
+        return code >= KEYS && code <= KEYS + PULLS;
+    }
+
+    /** What burns of a bow whose limbs are bent so. */
+    static FlameSheath.Silhouette burning(int code, int rows) {
+        return new PlainBow((float) (code - KEYS) / PULLS).silhouette(0, rows);
     }
 
     /** All of them, so that none is missing in the middle of a blow; the one at rest is sculpted first. */

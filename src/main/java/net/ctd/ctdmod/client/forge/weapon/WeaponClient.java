@@ -270,13 +270,14 @@ public final class WeaponClient {
             if (context != ItemDisplayContext.GROUND) {
                 pose.translate(0, -look.grip(), 0);
             }
+            int burns = weapon.code();
             if (weapon.kind() == WeaponKind.BOW && worn) {
-                BowShapes.draw(weapon.code(), pose.last().pose(), bright);
+                burns = BowShapes.draw(weapon.code(), pose.last().pose(), bright);
             } else {
                 WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, WeaponMeshes.hidden);
             }
             if (worn) {
-                TemperFire.held(weapon.code(), pose.last().pose());
+                TemperFire.held(burns, pose.last().pose());
             } else if (context.firstPerson()) {                             // drawn by the game itself, which tells nobody when it is done
                 TemperFire.burnAtOnce(weapon.code(), pose.last().pose());
             }

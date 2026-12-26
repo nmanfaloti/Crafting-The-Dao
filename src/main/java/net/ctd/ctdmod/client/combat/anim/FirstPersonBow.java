@@ -32,6 +32,8 @@ public final class FirstPersonBow {
     /** Under the corners of the screen, and how much of the way an arm comes from there. */
     private static final Vector3f SHOULDER = new Vector3f(0.52f, -0.85f, -0.10f);
     private static final float UNSEEN = 0.55f;
+    /** How thick both arms are seen: see {@link CombatBodyLayer#drawArm}. */
+    private static final float THICK = 0.76f;
     /** A right hand that holds nothing is out of the way. */
     private static final Vector3f AWAY = new Vector3f(0.70f, -1.25f, -0.50f);
     /** Where a hand on guard pushes the upper limb, in blocks of the bow. */
@@ -104,9 +106,9 @@ public final class FirstPersonBow {
         other.lerp(place.transformPosition(new Vector3f(-0.06f, SIZE * SUPPORT, 0)), pushes);
         FirstPersonFight.see(hand, limb, false);
         if (!player.isInvisible()) {
-            CombatBodyLayer.drawArm(stack, buffers, light, player, FirstPersonFight.LEFT, elbow, hand, limb);
+            CombatBodyLayer.drawArm(stack, buffers, light, player, FirstPersonFight.LEFT, elbow, hand, limb, THICK);
             if (amount > 0) {
-                CombatBodyLayer.drawArm(stack, buffers, light, player, FirstPersonFight.RIGHT, otherElbow, other, limb);
+                CombatBodyLayer.drawArm(stack, buffers, light, player, FirstPersonFight.RIGHT, otherElbow, other, limb, THICK);
             }
         }
         BowString.show(string);

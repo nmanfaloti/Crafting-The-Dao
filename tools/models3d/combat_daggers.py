@@ -150,7 +150,7 @@ ANIMS = {
 BASES = [("gauntlets", PLAIN), *claws.BASES]
 GRIPS = {
     PLAIN + "/stance": dict(hand=[0.42, -0.42, -0.84], blade=[-0.26, 0.78, -0.58], edge=[-0.9, -0.2, -0.3], elbow=[0.80, -0.86, -0.20],
-        left=dict(hand=[-0.36, -0.40, -0.86], blade=[-0.62, 0.34, -0.70], edge=[-0.2, -0.9, -0.3], elbow=[-0.66, -1.00, -0.24])),
+        left=dict(hand=[-0.46, -0.36, -0.92], blade=[-0.30, 0.74, -0.60], edge=[-0.2, -0.9, -0.3], elbow=[-0.66, -1.00, -0.24])),
     PLAIN + "/guard": dict(hand=[0.36, -0.44, -0.84], blade=[-0.76, 0.65, 0.0], edge=[-0.65, -0.76, 0], elbow=[0.80, -0.90, -0.16],
         left=dict(hand=[-0.34, -0.14, -0.86], blade=[0.76, -0.64, 0.0], edge=[0.64, 0.76, 0], elbow=[-0.78, -0.70, -0.16]))}
 HOLDS = {PLAIN + "/heavy": 2, PLAIN + "/ender_rise": 2, PLAIN + "/ender_repel": 2, PLAIN + "/ender_sweep": 2}

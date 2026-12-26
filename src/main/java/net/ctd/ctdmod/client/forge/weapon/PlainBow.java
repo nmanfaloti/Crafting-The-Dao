@@ -17,6 +17,8 @@ final class PlainBow extends PlainWeapon {
     private static final float BEND = 0.62f, BEND_FROM = 0.14f, BEND_TO = 0.62f;
     private static final float STRING = 0.0036f;
     private static final float ARROW = 0.92f;
+    /** Half of the wood, for the fire around it. */
+    private static final float BURNS = 0.022f;
 
     private final Vector3f[] limb;
     private final float hum;
@@ -91,6 +93,19 @@ final class PlainBow extends PlainWeapon {
         end[end.length - 1] = new Vector3f(last).add(new Vector3f(last).sub(end[end.length - 2]).mul(0.4f));
         round(BRASS, end, PlainBow::forward, k -> 0.0165f * cap(k), k -> 0.0175f * cap(k), 16);
         bound(part(0.940f, 0.966f, 12), PlainBow::forward, 0.0165f, 0.0170f, 3, 0.0030f);
+    }
+
+    /** Both limbs burn, from one tip to the other. */
+    @Override
+    FlameSheath.Silhouette silhouette(float low, int rows) {
+        Vector3f[] back = ligne(2 * STEPS, k -> whole(k).sub(BURNS, 0, 0));
+        return FlameSheath.Silhouette.curved(back, ligne(2 * STEPS, k -> whole(k).add(BURNS, 0, 0)), BURNS, rows);
+    }
+
+    /** A place on the whole wood, from the lower tip to the upper one. */
+    private Vector3f whole(float k) {
+        Vector3f place = at(Math.abs(2 * k - 1));
+        return k < 0.5f ? place.mul(1, -1, 1) : place;
     }
 
     private static float cap(float k) {

@@ -133,7 +133,7 @@ ANIMS |= {
 
 BASES = [("daggers", STYLE)]
 GRIPS = {STYLE + "/stance": dict(hand=[0.40, -0.46, -0.84], blade=[0.52, 0.62, -0.50], edge=[-0.6, 0.2, -0.7], elbow=[0.74, -0.98, -0.20],
-    left=dict(hand=[-0.40, -0.44, -0.84], blade=[-0.76, 0.36, -0.50], edge=[-0.2, -0.9, -0.3], elbow=[-0.70, -1.00, -0.20]))}
+    left=dict(hand=[-0.48, -0.37, -0.92], blade=[-0.50, 0.68, -0.54], edge=[-0.2, -0.9, -0.3], elbow=[-0.70, -1.00, -0.20]))}
 HOLDS = {STYLE + "/heavy": 2, STYLE + "/martial": 1, STYLE + "/secret": 2, STYLE + "/finale": 1}
 CUTS = {STYLE + "/martial": (0.09, 0.14), STYLE + "/finale": (0.54, 0.64)}
 SWINGS = {
