@@ -32,6 +32,8 @@ public final class Shocks {
                 WorldEffects.add(new WaveShock(at, way, shock.size(), rgb));
             }
             case DRAGON -> WorldEffects.add(new SkyDragon(body, shock.size(), BladeTrail.hasLight(body) ? rgb : SkyDragon.JADE));
+            case MOON -> HarvestMoon.rise(body, at, shock.size());
+            case HARVEST -> HarvestMoon.reap(body, at, shock.size());
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

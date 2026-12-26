@@ -13,6 +13,7 @@ import net.ctd.ctdmod.client.forge.weapon.FistTrail;
 import net.ctd.ctdmod.client.forge.weapon.Shocks;
 import net.ctd.ctdmod.client.forge.weapon.SignalGlint;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
+import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.MeditationClient;
 import net.ctd.ctdmod.combat.CombatCue;
@@ -363,7 +364,7 @@ public final class CombatAnimator {
         if (time < BLEND) {
             towards.set(moving);
             moving.set(from);
-            moving.mix(towards, (float) Mth.smoothstep(time / BLEND));
+            moving.mix(towards, (float) Mth.smoothstep(time / BLEND), WeaponHold.edge(body.getMainHandItem()).isDouble());
         }
     }
 
@@ -438,7 +439,7 @@ public final class CombatAnimator {
             BodyPose fighting = new BodyPose();
             fighting.set(shown);
             shown.set(usual);
-            shown.mix(fighting, (float) Mth.smoothstep(amount));
+            shown.mix(fighting, (float) Mth.smoothstep(amount), WeaponHold.edge(body.getMainHandItem()).isDouble());
         }
         shown.apply(model);
         CombatBodyLayer.dress(model);

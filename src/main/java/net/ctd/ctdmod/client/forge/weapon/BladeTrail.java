@@ -148,6 +148,7 @@ public class BladeTrail implements WorldEffect {
         if (givenUp || time <= start) {
             return;
         }
+        Vector3f further = WeaponHold.further(player.getMainHandItem());
         boolean own = CombatAnimator.isOnlyHands(player);
         float head = Math.min(time, end);
         float shown = 1 - Mth.clamp((time - end) / FADE, 0, 1);
@@ -160,7 +161,7 @@ public class BladeTrail implements WorldEffect {
             Vector3f[] points = new Vector3f[STEPS + 1];
             for (int i = 0; i <= STEPS; i++) {
                 movement.sample(Mth.lerp((float) i / STEPS, tail, head), pose);
-                points[i] = place.at(body, own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching()));
+                points[i] = place.at(body, own ? FirstPersonFight.framed(pose, further) : pose.aimed(pitch, walk, player.isCrouching()));
             }
             return points;
         };
@@ -183,12 +184,15 @@ public class BladeTrail implements WorldEffect {
     }
 
     void draw(LightBrush light, Sampler sampler, boolean slim, int rgb, float shown) {
-        Vector3f[] outer = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(0, edge.to(), 0)));
-        Vector3f[] inner = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(0, edge.from(), 0)));
+        Vector3f[] outer = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(edge.aside(), edge.to(), 0)));
+        Vector3f[] inner = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(edge.fromAside(), edge.from(), 0)));
         for (int i = 0; i <= STEPS; i++) {
             inner[i].lerp(outer[i], 0.45f * (1 - (float) i / STEPS));
         }
-        light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown, 0);
+        light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown * (edge.isDouble() ? 1 : shown), 0);
+        if (!edge.isDouble()) {
+            Threads.draw(light, inner, outer, rgb, shown);
+        }
         // the same, turned to the viewer: seen by its edge, the trail would be but a line
         float lit = (0.22f + 0.05f * rank) * shown * shown;
         light.ribbon(LightBrush.Light.SLASH, outer, k -> (0.05f + 0.015f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, 3);

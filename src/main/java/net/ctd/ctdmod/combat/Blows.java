@@ -142,6 +142,18 @@ public final class Blows {
                 .stream().sorted(Comparator.comparingDouble(body::distanceToSqr)).toList();
     }
 
+    /** The enemies of someone that a place is this near to, if no wall hides them. */
+    public static List<LivingEntity> near(Fighter fighter, Vec3 at, double around) {
+        LivingEntity body = fighter.body();
+        return body.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 2 * around, 2 * around, 2 * around),
+                other -> other != body && other.isAlive() && mayHit(body, other) && other.getBoundingBox().distanceToSqr(at) <= around * around && body.hasLineOfSight(other));
+    }
+
+    /** Gives this speed to someone, as far as they let themselves be moved. */
+    public static void send(LivingEntity target, Vec3 speed) {
+        Aftermath.fling(target, speed);
+    }
+
     /** Sends away the enemies of someone who stand around them. */
     public static void repel(Fighter fighter, double around, double speed) {
         LivingEntity body = fighter.body();
