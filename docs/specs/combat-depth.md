@@ -50,7 +50,7 @@ Récompenser la lecture du combat, donner plus de choix au joueur et rendre chaq
 | 4 coups et plus | Balayage | tous ceux autour, renversés |
 
 - Se charge comme le coup lourd. La résistance au recul compte : le mannequin ne bouge pas.
-- Un ennemi du mod projeté ne peut rien faire jusqu'au sol ; un joueur garde la main.
+- Projeté en l'air, on ne peut ni frapper, ni se garder, ni esquiver : un ennemi du mod jusqu'au sol, un joueur jusqu'au sol aussi mais 1,5 s au plus. Un joueur ne l'est que par un vrai Envol, pas par les petits soulèvements.
 
 ### 6. Combat aérien
 - Après un Envol qui touche, **Espace** suit la cible en l'air (0,8 s pour appuyer).

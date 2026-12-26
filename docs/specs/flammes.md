@@ -106,7 +106,7 @@ Attaques des rangs Heavenly et Divine (QCM du 2026-12-24) :
 - **Entre joueurs**, la règle est celle de Minecraft : les membres d'une même équipe (`/team`) sont épargnés si elle interdit le tir allié (`/team modify <équipe> friendlyFire false`). Il est permis par défaut. Si le PvP du serveur est coupé, aucun joueur n'est touché.
 - Force = puissance libérée × charge. Le coût en Qi suit la force ; s'il manque du Qi, la force baisse d'autant.
 - **Contre les joueurs** (QCM du 2026-12-25), en plus des dégâts, inchangés jusqu'aux bonus de royaume :
-  - Paralysé : ni bouger, ni sauter, ni frapper, ni utiliser un objet ou sa flamme. Ce qui propulse déplace toujours. Après une paralysie par un coup, 1,5 s sans pouvoir être paralysé de nouveau.
+  - Paralysé : ni bouger, ni sauter, ni frapper, ni utiliser un objet ou sa flamme. Ce qui propulse déplace toujours. En combat, cela vaut aussi pour les coups, la garde, l'esquive et les techniques. Pris dans les racines, on frappe et on se garde encore, mais sans esquive, bond ni pas en avant. Après une paralysie par un coup, 1,5 s sans pouvoir être paralysé de nouveau.
   - Trou noir : il tire de plus en plus fort. Au bord on s'échappe en courant, dans le trou on reste collé jusqu'à l'explosion.
   - Neuf Dragons : un dragon paralyse 0,5 s. Trois Mille : les étoiles visent là où le joueur sera s'il continue tout droit.
   - Lotus Vert : ses pétales ralentissent en s'ouvrant, puis ramènent au centre avant l'explosion. Lotus Démoniaque : son rayon ralentit fort et ne repousse plus.

@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.combat;
 
+import net.ctd.ctdmod.alchemy.flame.Grip;
+
 import net.ctd.ctdmod.combat.action.LeapAction;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
@@ -34,6 +36,9 @@ public final class CombatEvents {
 
     public static void onInput(ServerPlayer player, CombatInput input) {
         Fighter fighter = Fighter.of(player);
+        if ((input == CombatInput.TEMPER || input == CombatInput.ART) && Grip.isStunned(player)) {
+            return;
+        }
         if (input == CombatInput.TEMPER) {
             WeaponTemper.light(player);
         } else if (input != CombatInput.ART) {

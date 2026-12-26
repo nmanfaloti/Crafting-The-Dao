@@ -452,6 +452,69 @@ public class CombatDepthGameTests {
         h.succeed();
     }
 
+    /** Thrown for good, a player can do nothing for a moment either; a lighter blow leaves them their hands. */
+    @GameTest(template = "empty")
+    public static void aThrownPlayerIsHelplessForAMoment(GameTestHelper h) {
+        ServerPlayer p = player(h), other = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
+        unprotected(other);
+        other.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+        other.setHealth(500);
+        Fighter f = Fighter.of(p), him = Fighter.of(other);
+        ticks(f, 1);
+        ticks(him, 1);
+        give(f, f.rules().ending(3));
+        check(h, other.getHealth() < 500 && !(him.action() instanceof TossedAction), "only pushed: " + him.action());
+        other.setPos(p.getX(), p.getY(), p.getZ() + 2);
+        other.invulnerableTime = 0;
+        give(f, f.rules().ending(2));
+        check(h, him.action() instanceof TossedAction, "thrown: " + him.action());
+        other.setOnGround(false);
+        check(h, !click(him) && !him.press(CombatInput.GUARD) && !him.press(CombatInput.DODGE_BACK), "helpless");
+        him.press(CombatInput.UNGUARD);
+        ticks(him, 29);
+        check(h, him.action() instanceof TossedAction, "still");
+        ticks(him, 1);
+        check(h, him.action() == null && click(him), "never for long");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ held by a flame
+
+    @GameTest(template = "empty")
+    public static void whoeverAFlameStunsCannotFight(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        ticks(f, 1);
+        click(f);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.ctd.ctdmod.core.definition.CTDMobEffects.STUNNED, 100));
+        ticks(f, 1);
+        check(h, f.action() == null, "the blow is cut short: " + f.action());
+        check(h, !click(f) && !f.press(CombatInput.DODGE_BACK) && !f.press(CombatInput.GUARD), "nothing works");
+        f.press(CombatInput.UNGUARD);
+        p.removeEffect(net.ctd.ctdmod.core.definition.CTDMobEffects.STUNNED);
+        ticks(f, 1);
+        check(h, click(f), "free again");
+        f.breakFor(20);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.ctd.ctdmod.core.definition.CTDMobEffects.STUNNED, 100));
+        ticks(f, 5);
+        check(h, f.isBroken() && f.posture().value() == 0, "a stun does not mend a broken posture");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void rootsTakeTheFeetNotTheHands(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.ctd.ctdmod.core.definition.CTDMobEffects.ROOTED, 100));
+        ticks(f, 1);
+        check(h, !f.press(CombatInput.DODGE_BACK) && f.action() == null, "no dodge");
+        check(h, click(f) && f.action() instanceof StrikeAction, "still strikes");
+        p.removeEffect(net.ctd.ctdmod.core.definition.CTDMobEffects.ROOTED);
+        ticks(f, 40);
+        check(h, f.press(CombatInput.DODGE_BACK), "dodges again");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ in the air
 
     @GameTest(template = "empty")

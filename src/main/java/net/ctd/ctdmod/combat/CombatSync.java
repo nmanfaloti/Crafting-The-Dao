@@ -7,6 +7,7 @@ import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.network.CombatCuePayload;
 import net.ctd.ctdmod.network.OpeningPayload;
 import net.ctd.ctdmod.network.PosturePayload;
+import net.ctd.ctdmod.network.TossedPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,6 +53,13 @@ public final class CombatSync {
         fighter.openings().grant(opening, 2 * fighter.late());
         if (fighter.body() instanceof ServerPlayer player && player.connection != null && player.connection.hasChannel(OpeningPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, new OpeningPayload(opening));
+        }
+    }
+
+    /** A player was thrown in the air, and is told so: their own client must let go of their body too. */
+    static void toss(Fighter fighter) {
+        if (fighter.body() instanceof ServerPlayer player && player.connection != null && player.connection.hasChannel(TossedPayload.TYPE)) {
+            PacketDistributor.sendToPlayer(player, TossedPayload.INSTANCE);
         }
     }
 
