@@ -24,6 +24,10 @@ public final class ForgeWeapons {
     public static final DeferredItem<SpiritWeaponItem> MORTAL_SWORD = weapon(WeaponRank.MORTAL, WeaponKind.SWORD);
     public static final DeferredItem<SpiritWeaponItem> MORTAL_SPEAR = weapon(WeaponRank.MORTAL, WeaponKind.SPEAR);
     public static final DeferredItem<SpiritWeaponItem> MORTAL_GAUNTLETS = weapon(WeaponRank.MORTAL, WeaponKind.GAUNTLETS);
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_KATANA = weapon(WeaponRank.MORTAL, WeaponKind.KATANA);
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_SCYTHE = weapon(WeaponRank.MORTAL, WeaponKind.SCYTHE);
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_DAGGERS = weapon(WeaponRank.MORTAL, WeaponKind.DAGGERS);
+    public static final DeferredItem<SpiritWeaponItem> MORTAL_BOW = weapon(WeaponRank.MORTAL, WeaponKind.BOW);
     /** The demon sword. */
     public static final DeferredItem<SpiritWeaponItem> PRIMORDIAL_SWORD = weapon(WeaponRank.PRIMORDIAL, WeaponKind.SWORD);
 

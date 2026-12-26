@@ -26,6 +26,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class CombatEvents {
     /** Above this, the game would not let whoever was just hurt be hurt again. */
     private static final int SPARED = 10;
+    /** Pieces of something that is cut as it flies. */
+    private static final int HALVES = 6;
 
     private CombatEvents() {
     }
@@ -64,7 +66,7 @@ public final class CombatEvents {
         if (!event.getEntity().level().isClientSide && event.getSource().getDirectEntity() == event.getSource().getEntity()) {
             Fighter giver = Fighter.of(event.getSource().getEntity());
             if (giver != null && giver.landing() != null) {
-                event.setAmount(event.getAmount() * giver.landing().profile().force());
+                event.setAmount(event.getAmount() * giver.landing().force());
             }
         }
         Fighter target = event.getEntity().level().isClientSide ? null : Fighter.of(event.getEntity());
@@ -139,6 +141,7 @@ public final class CombatEvents {
         if (target == null || event.getProjectile().getOwner() == target.body()) {
             return;
         }
+        LivingEntity shooter = event.getProjectile().getOwner() instanceof LivingEntity owner ? owner : null;
         Incoming blow = new Incoming(null, event.getProjectile().position(), Signal.NONE, 0, true, true);
         if (Defence.judge(target, blow) == Outcome.DEFLECTED) {
             Defence.receive(target, blow);
@@ -149,7 +152,7 @@ public final class CombatEvents {
             }, target.body(), target.body(), true);
             event.setCanceled(true);
         } else if (target.isUntouched()) {
-            Evasion.avoided(target, event.getProjectile().getOwner() instanceof LivingEntity shooter ? shooter : null);
+            Evasion.avoided(target, shooter);
             event.setCanceled(true);
         }
     }

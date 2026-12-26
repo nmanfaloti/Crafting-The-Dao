@@ -112,4 +112,5 @@ Tirés au sort, écrits dans le nom.
 
 ## Critères de validation
 - Un test automatique par règle ci-dessus ; les temps des JSON suivent ceux des animations.
+- En jeu : `/ctd dev bag [vie]` pose un ennemi qui n'attaque, ne se garde et ne se déplace jamais de lui-même, mais qui subit tout : recul, projection en l'air, posture brisée, exécution (1000 PV sans nombre, 1024 au plus).
 - En jeu : `/ctd dev foe <niveau> <style> [caractère]` (`aggressive`, `patient`, `cunning`), `/difficulty easy`, `/gamemode survival`.

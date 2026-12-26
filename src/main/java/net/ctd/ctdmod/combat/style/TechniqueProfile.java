@@ -13,7 +13,8 @@ import net.minecraft.util.ExtraCodecs;
 /**
  * The technique of a style: a rush that cuts all those on its way, and the blows that end it.
  *
- * @param blow     its times and what it does to a posture; the rush lasts as long as the weapon cuts
+ * @param blow     its times and what it does to a posture; the rush lasts as long as the weapon cuts. If it has to be gathered, it is
+ *                 all the technique, for as long as the button is held
  * @param distance how far it goes, in blocks
  * @param wide     how far aside of the way it still cuts, in blocks
  * @param through whether it goes through whoever is ahead, or stops against the first one

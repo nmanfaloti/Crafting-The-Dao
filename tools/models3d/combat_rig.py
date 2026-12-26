@@ -139,10 +139,11 @@ def mirrored(q):
     return (q[0], q[1], -q[2], -q[3])
 
 
-def fit(hand, blade=None, edge=None, start=None, fine=False):
+def fit(hand, blade=None, edge=None, start=None, fine=False, sharp=False):
     """
     The angles of an arm that best bring its hand there, its weapon pointing that way, and stay easy for a person. Everything is in
-    the frame of the chest, from the shoulder. `start`: the angles just before, that it would rather not leave.
+    the frame of the chest, from the shoulder. `start`: the angles just before, that it would rather not leave. `sharp`: the
+    weapon has one edge only.
     """
     def cost(a):
         upper, fore, weapon = joints(a)
@@ -152,7 +153,8 @@ def fit(hand, blade=None, edge=None, start=None, fine=False):
             held = qmul(qmul(upper, fore), weapon)
             total += 220 * (1 - dot(turn(held, (0, 0, 1)), blade))
             if edge:
-                total += 25 * (1 - abs(dot(turn(held, (0, 1, 0)), edge)))
+                facing = dot(turn(held, (0, 1, 0)), edge)
+                total += 25 * (1 - (facing if sharp else abs(facing)))
         for x, (easy, minds) in zip(a, EASY):
             total += minds * ((x - easy) / 10) ** 2
         if start:
@@ -230,6 +232,8 @@ def solve(p):
     out = {"hips": hips, "torso": qmul(conj(hips), torso), "head": qmul(conj(torso), euler(p["lean"] * 0.3 + p["nod"], 0, p["turn"] + look))}
     out["arm_r"], out["fore_r"], out["weapon"] = p["arm_r"], p["fore_r"], p["weapon"]
     out["arm_l"], out["fore_l"] = mirrored(p["arm_l"]), mirrored(p["fore_l"])
+    if "weapon_l" in p:
+        out["weapon_l"] = mirrored(p["weapon_l"])
     for side, x in (("r", HIP_X), ("l", -HIP_X)):
         foot, yaw = p["foot_" + side][:3], p["foot_" + side][3]
         # a knee goes where the foot points and where the hips look, half and half

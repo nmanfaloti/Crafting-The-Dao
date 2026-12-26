@@ -157,7 +157,7 @@ class Modele {
                 epais[rang] = Math.max(epais[rang], Math.abs(Mth.lerp(t, q.s[a + 2], q.s[b + 2])));
             }
         }
-        return new FlameSheath.Silhouette(bas, haut, large, epais);
+        return FlameSheath.Silhouette.straight(bas, haut, large, epais);
     }
 
     /** Nul s'il n'y a rien à tracer. */

@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat.action;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -41,8 +42,14 @@ public final class StrikeAction extends CombatAction {
     private int held;
     /** How much of the gathering counts, 0 to 1: as much as there was Qi for it. */
     private float charge;
+    /** The share of its strength it has, if it has to be gathered. */
+    private float share = 1;
     private boolean released;
     private boolean flows;
+    private boolean tremor;
+    private boolean shot;
+    private float postures = 1;
+    private float forces = 1;
     /** Whose guard it met. */
     private final Set<Entity> met = new HashSet<>();
 
@@ -82,9 +89,41 @@ public final class StrikeAction extends CombatAction {
         return signal;
     }
 
+    /** What it sets loose and touches from afar: the same blow, so many times what it takes from a posture and how much it hurts. */
+    public StrikeAction flying(float posture, float force) {
+        StrikeAction flying = new StrikeAction(profile, signal, Hold.NONE, fullCharge, chargeBonus);
+        flying.charge = charge;
+        flying.share = share;
+        flying.flows = flows;
+        flying.shot = true;
+        flying.postures = posture;
+        flying.forces = force;
+        return flying;
+    }
+
+    /** Whether it touches from afar: a weapon that turns it does not shake who gave it. */
+    public boolean isShot() {
+        return shot;
+    }
+
+    /** How long it was gathered, 0 to 1. */
+    public float charge() {
+        return charge;
+    }
+
+    /** How many times the damage of the weapon it does. */
+    public float force() {
+        return share * profile.force() * forces;
+    }
+
+    /** Someone was in the way of what it set loose. */
+    public void touch(Entity target) {
+        struck.add(target);
+    }
+
     /** What it takes from a posture: the longer it was gathered, the more. */
     public float posture() {
-        return profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
+        return share * postures * profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
     }
 
     /** Ticks it has waited so far, gathered. */
@@ -95,6 +134,27 @@ public final class StrikeAction extends CombatAction {
     /** Someone stopped it on their weapon. */
     public void meet(Entity guard) {
         met.add(guard);
+    }
+
+    /** Those it has touched so far. */
+    public Set<Entity> touched() {
+        return struck;
+    }
+
+    /** It has already touched these: what it sets loose is for them. */
+    StrikeAction touching(Collection<? extends Entity> others) {
+        struck.addAll(others);
+        return this;
+    }
+
+    /** It comes through the ground. */
+    public StrikeAction asTremor() {
+        tremor = true;
+        return this;
+    }
+
+    public boolean isTremor() {
+        return tremor;
     }
 
     /** Whether anyone was in its way, even if it did not go in. */
@@ -123,6 +183,7 @@ public final class StrikeAction extends CombatAction {
                 return;
             }
             released = true;
+            share = profile.gather().map(gather -> gather.share(held)).orElse(1f);
             charge = Math.min(1, (float) held / fullCharge);
             charge *= CombatQi.spend(fighter.body(), chargeQi * charge);
             fighter.show(CombatCue.release(fighter.style()), false);
@@ -137,7 +198,8 @@ public final class StrikeAction extends CombatAction {
                 fighter.plunge();
             }
         }
-        if (age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
+        profile.release(fighter, this, age);
+        if (profile.sweeps() && age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
             float into = age - profile.from();
             Blows.sweep(fighter, this, profile.sweepAt(into), profile.sweepAt(into + 1), struck);
         }
@@ -153,7 +215,7 @@ public final class StrikeAction extends CombatAction {
         return switch (wanted) {
             case STRIKE -> age >= profile.next();
             // still gathering, a light blow becomes a heavy one
-            case HEAVY -> age >= profile.next() || chargeBonus == 0 && age < profile.from();
+            case HEAVY -> age >= profile.next() || chargeBonus == 0 && profile.gather().isEmpty() && age < profile.from();
             default -> age > profile.to();
         };
     }

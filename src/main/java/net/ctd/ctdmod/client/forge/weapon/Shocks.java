@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.forge.weapon;
 
 import org.joml.Vector3f;
 
+import net.ctd.ctdmod.client.combat.MoonCut;
 import net.ctd.ctdmod.client.combat.anim.Shock;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,22 @@ public final class Shocks {
                 WorldEffects.add(new WaveShock(at, way, shock.size(), rgb));
             }
             case DRAGON -> WorldEffects.add(new SkyDragon(body, shock.size(), BladeTrail.hasLight(body) ? rgb : SkyDragon.JADE));
+            case MOON -> HarvestMoon.rise(body, at, shock.size());
+            case HARVEST -> HarvestMoon.reap(body, at, shock.size());
+            case SPARK -> WorldEffects.add(new GuardSpark(body, shock.size()));
+            case STILL_MOON -> WorldEffects.add(new StillMoon(body, shock.size(), false));
+            case MOON_CUT -> {
+                WorldEffects.add(new StillMoon(body, shock.size(), true));
+                MoonCut.seen(body);
+            }
+            case THREAD -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new ThreadShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD, rgb));
+            }
+            case GLINT -> WorldEffects.add(new ArrowGlint(body, shock.size()));
+            case RING -> WorldEffects.add(new ArrowRing(body, at, heading.toVector3f(), shock.size(), rgb));
+            case SHOT -> WorldEffects.add(ArrowFlight.seen(body, at, heading, shock.size()));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

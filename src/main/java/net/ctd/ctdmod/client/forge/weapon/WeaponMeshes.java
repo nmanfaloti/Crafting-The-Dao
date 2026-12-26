@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -45,19 +46,35 @@ final class WeaponMeshes {
         private long lastUse;
     }
 
+    /** Nothing of the next weapon is seen higher than this: the rest is in its scabbard. */
+    static float hidden = WHOLE;
+
     /** Draws a weapon standing on its handle, blade towards +y. The first time, it takes a few frames to appear. */
     static void drawWeapon(int code, Matrix4f pose, float light) {
+        drawWeapon(code, pose, light, WHOLE);
+    }
+
+    static void drawWeapon(int code, Matrix4f pose, float light, float born) {
         VertexBuffer buffer = ready(code);
         if (buffer != null) {
-            draw(buffer, pose, code, light, 0, 0, WHOLE);
+            draw(buffer, pose, code, light, 0, 0, born);
         }
     }
 
-    /** The model on the graphics card, or null while it is being sculpted. */
+    /** Has a weapon sculpted before it is needed, and keeps it. */
+    static void prepare(int code) {
+        ready(code);
+    }
+
     private static VertexBuffer ready(int code) {
+        return ready(code, () -> WeaponLook.of(code).model().get());
+    }
+
+    /** The model on the graphics card, or null while it is being sculpted. @param code or any other number for something that is no weapon */
+    static VertexBuffer ready(int code, Supplier<Relique> model) {
         Entry entry = MODELS.computeIfAbsent(code, any -> {
             Entry made = new Entry();
-            made.building = CompletableFuture.supplyAsync(() -> WeaponLook.of(code).model().get().maille(), WORKSHOP);
+            made.building = CompletableFuture.supplyAsync(() -> model.get().maille(), WORKSHOP);
             return made;
         });
         entry.lastUse = Util.getMillis();

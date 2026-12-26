@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.combat.anim.BowCarry;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.forge.weapon.PowerPayload;
@@ -138,7 +139,7 @@ public final class WeaponClient {
         return level == null ? 1 : light(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos), level);
     }
 
-    private static float light(int block, int sky, ClientLevel level) {
+    static float light(int block, int sky, ClientLevel level) {
         return Math.max(0.12f, Math.max(block, sky * level.getSkyDarken(1)) / 15f);
     }
 
@@ -153,6 +154,11 @@ public final class WeaponClient {
         PowerFx power = POWERS.isEmpty() ? null : POWERS.get(entity.getId());
         float[] pose = power == null ? null : power.pose();
         wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.SWORD ? carried(model) : WRIST;
+        if (pose == null && WeaponHold.isBow(entity.getMainHandItem())) {
+            wrist = BowCarry.pose(entity, model);
+            copyClothes(model);
+            return;
+        }
         if (pose == null) {
             Strike strike = power == null && entity.getMainArm() == HumanoidArm.RIGHT ? Strike.of(entity) : null;
             if (strike != null) {
@@ -234,6 +240,12 @@ public final class WeaponClient {
         }
     }
 
+    /** How bright a weapon is under a light of the game. */
+    static float brightness(int light) {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level == null ? 1 : light(LightTexture.block(light), LightTexture.sky(light), level);
+    }
+
     private static final class Renderer extends BlockEntityWithoutLevelRenderer {
         private Renderer() {
             super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -244,8 +256,7 @@ public final class WeaponClient {
             if (!(stack.getItem() instanceof SpiritWeaponItem weapon)) {
                 return;
             }
-            ClientLevel level = Minecraft.getInstance().level;
-            float bright = level == null ? 1 : light(LightTexture.block(light), LightTexture.sky(light), level);
+            float bright = brightness(light);
             pose.pushPose();
             pose.translate(0.5f, 0.5f, 0.5f);
             place(weapon.kind(), context, pose);
@@ -259,9 +270,14 @@ public final class WeaponClient {
             if (context != ItemDisplayContext.GROUND) {
                 pose.translate(0, -look.grip(), 0);
             }
-            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright);
+            int burns = weapon.code();
+            if (weapon.kind() == WeaponKind.BOW && worn) {
+                burns = BowShapes.draw(weapon.code(), pose.last().pose(), bright);
+            } else {
+                WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, WeaponMeshes.hidden);
+            }
             if (worn) {
-                TemperFire.held(weapon.code(), pose.last().pose());
+                TemperFire.held(burns, pose.last().pose());
             } else if (context.firstPerson()) {                             // drawn by the game itself, which tells nobody when it is done
                 TemperFire.burnAtOnce(weapon.code(), pose.last().pose());
             }

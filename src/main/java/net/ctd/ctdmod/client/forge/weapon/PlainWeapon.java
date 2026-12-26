@@ -9,7 +9,7 @@ import org.joml.Vector3f;
 abstract class PlainWeapon extends Relique {
     /** Their own kind of surface for the shader, with its own matters. */
     private static final int SURFACE = 12;
-    static final int STEEL = 0, EDGE = 1, IRON = 2, BRASS = 3, LEATHER = 4, WOOD = 5, CORD = 6, HAIR = 7;
+    static final int STEEL = 0, EDGE = 1, IRON = 2, BRASS = 3, LEATHER = 4, WOOD = 5, CORD = 6, HAIR = 7, LACQUER = 8;
     private static final int RANK = 0;
     /** Two faces that turn less than this from each other are one curved surface: cosine. */
     private static final float SMOOTH = 0.80f;
@@ -237,5 +237,74 @@ abstract class PlainWeapon extends Relique {
                 }), false);
             }
         }
+    }
+
+    /**
+     * A blade with one edge, from its back to its edge, both told by as many places from the handle to the point.
+     *
+     * @param ridge half of its thickness, @param ridgeAt where it is the thickest, from the back at 0 to the edge at 1
+     * @param sharpAt where the sharpened part begins, at each height, @param hollow what is left of the thickness there
+     */
+    void singleEdged(Vector3f[] back, Vector3f[] edge, float ridge, float ridgeAt, Function<Float, Float> sharpAt, float hollow) {
+        int rows = back.length - 1;
+        float whole = back[0].distance(edge[0]);
+        for (int part = 0; part < 4; part++) {
+            for (int front = -1; front <= 1; front += 2) {
+                int at = part;
+                int side = front;
+                surface(part == 3 ? EDGE : STEEL, grid(rows, 1, (k, across) -> {
+                    int row = Math.round(k * rows);
+                    float sharp = sharpAt.apply(k);
+                    float[] places = {0, 0.07f, ridgeAt, sharp, 1};
+                    float[] thick = {0, 0.72f, 1, hollow * (1 - sharp) / (1 - ridgeAt), 0};
+                    int point = at + Math.round(across);
+                    float thinner = Math.min(1, back[row].distance(edge[row]) / (0.6f * whole));
+                    return new Vector3f(back[row]).lerp(edge[row], places[point]).add(0, 0, side * ridge * thick[point] * thinner);
+                }), false);
+            }
+        }
+    }
+
+    /** Cord wound around any line, which goes through its turns. */
+    void bound(Vector3f[] line, Function<Vector3f, Vector3f> away, float wide, float deep, int turns, float relief) {
+        float[] along = new float[line.length];
+        for (int i = 0; i < along.length; i++) {
+            along[i] = (float) turns * i / (along.length - 1);
+        }
+        Function<Float, Float> turn = k -> relief * Mth.abs(Mth.sin(Mth.PI * k * turns));
+        surface(CORD, around(line, away, k -> wide + turn.apply(k), k -> deep + turn.apply(k), 16, Mth.PI), true, along);
+    }
+
+    /** Red threads held by a bead under a tie. */
+    void tassel(Vector3f tie, Vector3f knot, float length, int threads) {
+        thread(HAIR, 0.0042f, 6, line(8, tie, new Vector3f(tie).lerp(knot, 0.45f).add(0.004f, 0, 0), knot));
+        Function<Float, Float> bead = k -> 0.0125f * Mth.sqrt(Math.max(0, 1 - (2 * k - 1) * (2 * k - 1)));
+        round(HAIR, line(8, new Vector3f(knot).add(0, 0.012f, 0), new Vector3f(knot).add(0, -0.016f, 0)), at -> v(0, 0, 1), bead, bead, 10);
+        for (int i = 0; i < threads; i++) {
+            float angle = i * 2.4f;
+            Vector3f out = v(Mth.cos(angle), 0, Mth.sin(angle)).mul(Mth.sqrt((i + 0.5f) / threads));
+            float hangs = length * (1 + 0.13f * alea(i));
+            Vector3f top = new Vector3f(knot).add(0, -0.010f, 0);
+            round(HAIR, line(5, new Vector3f(top).add(new Vector3f(out).mul(0.005f)), new Vector3f(top).add(new Vector3f(out).mul(0.013f)).add(0, -0.4f * hangs, 0),
+                    new Vector3f(top).add(new Vector3f(out).mul(0.016f)).add(0, -hangs, 0)), at -> v(0.1, 0, 1), k -> 0.0032f * (1 - 0.5f * k), k -> 0.0032f * (1 - 0.5f * k), 4);
+        }
+    }
+
+    /** A bush of horsehair tied around a shaft of the given radius. */
+    void horsehair(float tie, float shaft, float length, int hairs) {
+        wound(CORD, tie - 0.014f, tie + 0.012f, 3, 18, 1, 0.003f, k -> shaft + 0.0080f);
+        for (int i = 0; i < hairs; i++) {
+            float angle = i * 2.39996f;
+            float inside = (float) (i % 3) / 2;                                    // three layers, the outer one shorter
+            float hangs = length * (1 - 0.16f * inside) * (0.90f + 0.16f * alea(i));
+            float swell = shaft + 0.0145f + 0.026f * inside + 0.006f * alea(i + 50);
+            float drift = angle + 0.35f * (alea(i + 90) - 0.5f);
+            Vector3f root = v((shaft + 0.0035f) * Mth.cos(angle), tie, (shaft + 0.0035f) * Mth.sin(angle));
+            Vector3f belly = v(swell * Mth.cos(angle), tie - 0.40 * hangs, swell * Mth.sin(angle));
+            Vector3f end = v(0.82 * swell * Mth.cos(drift), tie - hangs, 0.82 * swell * Mth.sin(drift));
+            tone = 0.65f + 0.7f * alea(i + 130);
+            round(HAIR, line(9, root, belly, end), at -> v(at.x, 0, at.z), k -> 0.0078f * (1 - 0.86f * k * k), k -> 0.0042f * (1 - 0.8f * k), 4);
+        }
+        tone = 1;
     }
 }

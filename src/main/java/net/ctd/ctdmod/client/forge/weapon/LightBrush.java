@@ -25,7 +25,7 @@ import org.joml.Vector3f;
  */
 final class LightBrush {
     /** The order is the number the shader knows them by. */
-    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL }
+    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL, HALF_MOON, FULLMOON }
 
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;

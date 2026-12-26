@@ -4,12 +4,15 @@ import java.util.Comparator;
 import net.minecraft.world.entity.Mob;
 import net.ctd.ctdmod.combat.action.LeapAction;
 import net.ctd.ctdmod.combat.boon.Boon;
+import net.ctd.ctdmod.combat.style.GatherProfile;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.action.ChaseAction;
 import net.ctd.ctdmod.combat.style.AerialProfile;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 
 import org.jetbrains.annotations.Nullable;
@@ -86,7 +89,14 @@ public final class Fighter {
     public record Shown(CombatCue cue, boolean forced) {
     }
 
+    /** Something a blow has left for later. */
+    public interface Awaited {
+        /** At each tick, whatever its author does by then. Tells whether there is more to come. */
+        boolean goesOn(Fighter fighter);
+    }
+
     private final LivingEntity body;
+    private final List<Awaited> awaited = new ArrayList<>();
     private final Posture posture = new Posture();
     private final DeflectWindow window = new DeflectWindow();
     private final DodgeSteps dodges = new DodgeSteps();
@@ -104,6 +114,7 @@ public final class Fighter {
     private StrikeAction landing;
     private boolean free;
     private boolean holdsAttack;
+    private boolean holdsArt;
     private boolean holdsGuard;
     private int combo;
     /** Light blows that followed each other so far. */
@@ -175,6 +186,11 @@ public final class Fighter {
         return holdsGuard;
     }
 
+    /** Whether the button of the techniques is still down, since the secret one was asked for. */
+    public boolean holdsArt() {
+        return holdsArt;
+    }
+
     public boolean holdsAttack() {
         return holdsAttack;
     }
@@ -221,6 +237,11 @@ public final class Fighter {
         }
     }
 
+    /** On the server only. */
+    public void await(Awaited later) {
+        awaited.add(later);
+    }
+
     public float pace() {
         return action == null ? 1 : action.pace();
     }
@@ -246,6 +267,8 @@ public final class Fighter {
                 wanted = wanted == CombatInput.GUARD ? null : wanted;
             }
             case HEAVY -> holdsAttack = true;
+            case SECRET -> holdsArt = true;
+            case LOOSE -> holdsArt = false;
             case GUARD -> {
                 holdsGuard = true;
                 if (rules() != null) {
@@ -255,7 +278,7 @@ public final class Fighter {
             default -> {
             }
         }
-        if (input == CombatInput.RELEASE || input == CombatInput.UNGUARD) {
+        if (input == CombatInput.RELEASE || input == CombatInput.UNGUARD || input == CombatInput.LOOSE) {
             return true;
         }
         if (!free) {
@@ -329,7 +352,9 @@ public final class Fighter {
                 }
                 StrikeProfile blow = rules.ending(givenBlows());
                 endCombo();
-                begin(new StrikeAction(blow, Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < CHARGE, CHARGE, CHARGE_BONUS, CHARGE_QI));
+                int full = blow.gather().map(GatherProfile::full).orElse(CHARGE);
+                int most = blow.gather().map(GatherProfile::most).orElse(CHARGE);
+                begin(new StrikeAction(blow, Signal.NONE, (fighter, held) -> fighter.holdsAttack && held < most, full, CHARGE_BONUS, CHARGE_QI));
             }
             case GUARD -> {
                 if (!(action instanceof GuardAction)) {
@@ -394,7 +419,13 @@ public final class Fighter {
     public void beginTechnique(TechniqueProfile technique, int announced) {
         endCombo();
         tired.put(name(technique), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest());
-        begin(technique.leap().<CombatAction>map(leap -> new LeapAction(technique, leap, announced)).orElseGet(() -> new TechniqueAction(technique, announced)));
+        begin(technique.leap().<CombatAction>map(leap -> new LeapAction(technique, leap, announced))
+                .or(() -> technique.blow().gather().map(gather -> gathered(technique.blow(), gather))).orElseGet(() -> new TechniqueAction(technique, announced)));
+    }
+
+    /** A player holds it as long as they like; the others until it is whole. */
+    private static StrikeAction gathered(StrikeProfile blow, GatherProfile gather) {
+        return new StrikeAction(blow, Signal.GOLD, (fighter, held) -> fighter.body instanceof Player ? fighter.holdsArt && held < gather.most() : held < gather.full(), gather.full(), 0);
     }
 
     /** Ticks before this technique is ready again, 0 when it is. */
@@ -421,6 +452,7 @@ public final class Fighter {
         if (slowed > 0 && --slowed % SLOWNESS != 0) {
             return;
         }
+        List.copyOf(awaited).stream().filter(one -> !one.goesOn(this)).forEach(awaited::remove);
         openings.tick();
         window.tick();
         dodges.tick();

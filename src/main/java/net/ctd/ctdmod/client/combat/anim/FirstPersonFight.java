@@ -14,7 +14,9 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.combat.WeaponTemper;
+import net.ctd.ctdmod.client.forge.weapon.Scabbard;
 import net.ctd.ctdmod.client.forge.weapon.TemperFire;
+import net.ctd.ctdmod.client.forge.weapon.ThrownWeapon;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
 import net.ctd.ctdmod.combat.SwordOnBack;
@@ -51,6 +53,11 @@ public final class FirstPersonFight {
     private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0, -0.72f);
     private static final float HIGHEST = 0.02f;
     private static final float FREE = -0.32f;
+    /** How much lower a high hand is seen, for each block that it is further away. */
+    private static final float LOWERED = 0.5f;
+    /** The same for the short blades of a pair: lower, nothing of them would be seen. */
+    private static final float LOWEST_PAIR = -0.50f;
+    private static final Vector3f NEAR = new Vector3f();
     private static final float PIXELS = 16;
     static final int RIGHT = -1;
     static final int LEFT = 1;
@@ -97,16 +104,37 @@ public final class FirstPersonFight {
 
     /** The movement as it is shown to the one who makes it. */
     public static BodyPose framed(BodyPose pose) {
+        return framed(pose, RIGHT, false, NEAR);
+    }
+
+    /** @param further how much further than usual the hands are shown, in blocks before the eyes */
+    public static BodyPose framed(BodyPose pose, Vector3f further) {
+        return framed(pose, RIGHT, false, further);
+    }
+
+    /** The same, for one hand of someone who holds a weapon in each. @param side -1 for the right one, 1 for the left one */
+    public static BodyPose framed(BodyPose pose, int side) {
+        return framed(pose, side, true, NEAR);
+    }
+
+    private static BodyPose framed(BodyPose pose, int side, boolean pair, Vector3f further) {
         FRAMED.set(pose);
         // the eyes stay on the enemy: a somersault is not seen from inside, and a spin takes the weapon around them
         FRAMED.steady();
         FRAMED.facing(STEADY);
         FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
-        Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
-        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
+        boolean bow = FRAMED.string() != null;
+        Vector3f hand = view().mul(pair ? FRAMED.weapon(side, false) : FRAMED.weapon(false)).getTranslation(new Vector3f());
+        Vector3f low = bow ? FirstPersonBow.SEEN_LOW : SEEN_LOW;
+        Vector3f top = bow ? FirstPersonBow.SEEN_HIGH : SEEN_HIGH;
+        float y = pair ? within(hand.y, LOWEST_PAIR, HIGHEST) : bow ? FirstPersonBow.under(hand.y) : under(hand.y);
+        Vector3f off = new Vector3f(-side * within(-side * hand.x, low.x, top.x), y, within(hand.z, low.z, top.z)).sub(hand).add(further)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
+        // further away; and the higher the hand, the lower
+        float high = Mth.clamp((hand.y + off.y * MODEL_SCALE / PIXELS - FREE) / (HIGHEST - FREE), 0, 1);
+        FRAMED.shift().add(0, FRAMED.away() * LOWERED * high * PIXELS / MODEL_SCALE, -FRAMED.away() * PIXELS / MODEL_SCALE);
         FRAMED.spinAgain();
         return FRAMED;
     }
@@ -137,13 +165,28 @@ public final class FirstPersonFight {
         float partialTick = event.getPartialTick();
         float amount = CombatAnimator.amount(player, partialTick);
         BodyPose pose = amount > 0 ? CombatAnimator.sampled(player, partialTick) : null;
-        if (WeaponHold.isWorn(held) && player.getMainArm() == HumanoidArm.RIGHT) {
+        if ((WeaponHold.isWorn(held) || WeaponHold.isPaired(held)) && player.getMainArm() == HumanoidArm.RIGHT) {
             event.setCanceled(true);
             PoseStack stack = event.getPoseStack();
             stack.pushPose();
             WeaponClient.raise(stack, player, partialTick);
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
-            FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
+            float blows = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
+            if (WeaponHold.isPaired(held)) {
+                FirstPersonPair.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount, blows, partialTick);
+            } else {
+                FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount, blows, partialTick);
+            }
+            stack.popPose();
+            burn(event, player);
+            return;
+        }
+        if (WeaponHold.isBow(held) && player.getMainArm() == HumanoidArm.RIGHT) {
+            event.setCanceled(true);
+            PoseStack stack = event.getPoseStack();
+            stack.pushPose();
+            work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
+            FirstPersonBow.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
                     pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
             stack.popPose();
             burn(event, player);
@@ -164,7 +207,8 @@ public final class FirstPersonFight {
         if (gripped) {
             grip = Grip.RELAXED.towards(grip, amount);
         }
-        Matrix4f place = grip.place().mul(fromFist);
+        WeaponHold.Seen seen = WeaponHold.ownEyes(held);
+        Matrix4f place = grip.place().scale(seen.size()).mul(fromFist);
         Vector3f hand = new Vector3f(grip.hand());
         Vector3f elbow = new Vector3f(grip.elbow());
         Vector3f blade = new Vector3f(grip.blade()).normalize();
@@ -174,7 +218,7 @@ public final class FirstPersonFight {
         }
         float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
         if (blow > 0) {
-            pose = framed(pose);
+            pose = framed(pose, WeaponHold.further(held));
             place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
             hand.lerp(view().mul(pose.weapon(slim)).getTranslation(new Vector3f()), blow);
             blade.lerp(view().mul(pose.weapon(slim)).transformDirection(new Vector3f(0, 1, 0)).normalize(), blow);
@@ -188,12 +232,12 @@ public final class FirstPersonFight {
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - amount);
         }
         if (!player.isInvisible()) {
-            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
+            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade, seen.arms());
             // a long weapon keeps both hands; a sword only takes the other one on guard
-            float guard = grip.apart() > 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
+            float guard = grip.apart() != 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
             if (blow > 0 || guard > 0) {
                 Vector3f from = new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z);
-                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() > 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() > 0 ? 0 : PALM);
+                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() != 0 ? grip.apart() * seen.size() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() != 0 ? 0 : PALM);
                 if (blow > 0) {
                     Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
                     // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
@@ -202,15 +246,23 @@ public final class FirstPersonFight {
                     from.lerp(view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(from, UNSEEN).sub(0, under, 0), blow);
                     other.lerp(fist.sub(0, under, 0), blow);
                 }
-                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade);
+                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade, seen.arms());
             }
         }
         if (!(held.getItem() instanceof SpiritWeaponItem)) {
             TemperFire.held(new Matrix4f(stack.last().pose()).translate(hand).rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), blade)));
         }
+        if (ThrownWeapon.isAway(player)) {
+            stack.popPose();
+            return;
+        }
+        if (Scabbard.has(held)) {
+            Scabbard.seen(stack.last().pose(), WeaponHold.drawn(place, player, held), held, pose == null ? 0 : pose.sheath(), pose != null && pose.draws(), event.getPackedLight());
+        }
         stack.mulPose(place);
-        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
-                stack, event.getMultiBufferSource(), event.getPackedLight());
+        float deep = pose == null ? 0 : pose.sheath();
+        Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
+                ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);
     }
@@ -240,7 +292,7 @@ public final class FirstPersonFight {
         stack.translate(-IDLE.x, -IDLE.y, -IDLE.z);
     }
 
-    private static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
+    static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
         Quaternionf turn = from.getNormalizedRotation(new Quaternionf()).slerp(to.getNormalizedRotation(new Quaternionf()), amount);
         return new Matrix4f().translation(from.getTranslation(new Vector3f()).lerp(to.getTranslation(new Vector3f()), amount)).rotate(turn)
                 .scale(from.getScale(new Vector3f()).lerp(to.getScale(new Vector3f()), amount));

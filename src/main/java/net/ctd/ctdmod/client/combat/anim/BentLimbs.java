@@ -23,8 +23,12 @@ public final class BentLimbs {
     }
 
     public void skin(HumanoidModel<?> model, BodyPose pose, PoseStack stack, VertexConsumer out, int light, int overlay) {
-        bend(legs, model, pose).renderToBuffer(stack, out, light, overlay, -1);
-        bend(arms, model, pose).renderToBuffer(stack, out, light, overlay, -1);
+        skin(model, pose, stack, out, light, overlay, -1);
+    }
+
+    void skin(HumanoidModel<?> model, BodyPose pose, PoseStack stack, VertexConsumer out, int light, int overlay, int color) {
+        bend(legs, model, pose).renderToBuffer(stack, out, light, overlay, color);
+        bend(arms, model, pose).renderToBuffer(stack, out, light, overlay, color);
     }
 
     /** @param worn whether a piece is shown */

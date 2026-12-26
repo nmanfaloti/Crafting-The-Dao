@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The light a blade leaves where it cuts, along the very path of the hand, and its sound. */
 public class BladeTrail implements WorldEffect {
-    private static final int STEPS = 18;
+    private static final int STEPS = 40;
     /** Seconds the light takes to die. */
     private static final float FADE = 0.28f;
     /** Seconds the blade still draws once it hurts no more: it goes on to where it stops. */
@@ -42,6 +42,8 @@ public class BladeTrail implements WorldEffect {
     private static final float MODEL_FOOT = 1.501f;
     private static final float CROUCH = 0.125f;
     private static final float FURTHER = 1.7f;
+    /** Half of the width of a thread, with its glow. */
+    private static final float THREAD = 0.075f;
 
     private final LivingEntity player;
     private final CombatAnimation movement;
@@ -85,6 +87,12 @@ public class BladeTrail implements WorldEffect {
     @Nullable
     private static SpiritWeaponItem weapon(LivingEntity player) {
         return player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
+    }
+
+    /** Whether all that is seen of its cut is a hair of light. */
+    private static boolean isThin(LivingEntity player) {
+        SpiritWeaponItem weapon = weapon(player);
+        return weapon != null && weapon.kind() == WeaponKind.KATANA;
     }
 
     /** The colour of the light the weapon of someone leaves. */
@@ -137,8 +145,13 @@ public class BladeTrail implements WorldEffect {
 
     /** The hands are drawn with a view of their own; the trail is drawn further than them, at the same place of the screen. */
     private static Matrix4f beforeEyes() {
+        return eyes().mul(FirstPersonFight.view());
+    }
+
+    /** The same from where the hands are drawn. */
+    static Matrix4f eyes() {
         float wide = 1 / RenderSystem.getProjectionMatrix().m11() / Strike.HAND_VIEW;
-        return new Matrix4f().scale(FURTHER * wide, FURTHER * wide, FURTHER).mul(FirstPersonFight.view());
+        return new Matrix4f().scale(FURTHER * wide, FURTHER * wide, FURTHER);
     }
 
     @Override
@@ -148,6 +161,7 @@ public class BladeTrail implements WorldEffect {
         if (givenUp || time <= start) {
             return;
         }
+        Vector3f further = WeaponHold.further(player.getMainHandItem());
         boolean own = CombatAnimator.isOnlyHands(player);
         float head = Math.min(time, end);
         float shown = 1 - Mth.clamp((time - end) / FADE, 0, 1);
@@ -160,13 +174,22 @@ public class BladeTrail implements WorldEffect {
             Vector3f[] points = new Vector3f[STEPS + 1];
             for (int i = 0; i <= STEPS; i++) {
                 movement.sample(Mth.lerp((float) i / STEPS, tail, head), pose);
-                points[i] = place.at(body, own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching()));
+                points[i] = place.at(body, own ? framed(pose, further) : pose.aimed(pitch, walk, player.isCrouching()));
             }
             return points;
         };
         LightBrush light = new LightBrush(own ? new Matrix4f().rotate(minecraft.gameRenderer.getMainCamera().rotation()) : new Matrix4f());
         draw(light, sampler, slim, rgb, shown);
         light.paint();
+    }
+
+    /** How the one who strikes sees their own body. @param further how much further than usual the weapon is shown */
+    protected BodyPose framed(BodyPose body, Vector3f further) {
+        return FirstPersonFight.framed(body, further);
+    }
+
+    protected WeaponHold.Edge edge() {
+        return edge;
     }
 
     protected CombatAnimation movement() {
@@ -183,12 +206,19 @@ public class BladeTrail implements WorldEffect {
     }
 
     void draw(LightBrush light, Sampler sampler, boolean slim, int rgb, float shown) {
-        Vector3f[] outer = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(0, edge.to(), 0)));
-        Vector3f[] inner = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(0, edge.from(), 0)));
+        Vector3f[] outer = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(edge.aside(), edge.to(), 0)));
+        Vector3f[] inner = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(edge.fromAside(), edge.from(), 0)));
         for (int i = 0; i <= STEPS; i++) {
             inner[i].lerp(outer[i], 0.45f * (1 - (float) i / STEPS));
         }
-        light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown, 0);
+        if (isThin(player)) {
+            Hairline.draw(light, outer, THREAD, rgb, shown);
+            return;
+        }
+        light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown * (edge.isDouble() ? 1 : shown), 0);
+        if (!edge.isDouble()) {
+            Threads.draw(light, inner, outer, rgb, shown);
+        }
         // the same, turned to the viewer: seen by its edge, the trail would be but a line
         float lit = (0.22f + 0.05f * rank) * shown * shown;
         light.ribbon(LightBrush.Light.SLASH, outer, k -> (0.05f + 0.015f * rank) * Mth.sin(Mth.PI * (0.08f + 0.84f * k)), rgb, k -> lit, true, 3);

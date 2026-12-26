@@ -67,9 +67,21 @@ public final class SlashMark implements WorldEffect {
             WorldEffects.add(new SlashesShock(target.position().add(0, target.getBbHeight() * MIDDLE, 0), animation.slashes(), BladeTrail.light(body)));
             return;
         }
+        if (animation.isPaired()) {
+            for (int side : animation.fists()) {
+                WorldEffects.add(new SlashMark(target, across(striker, animation.cutWay(side)), false, strong));
+            }
+            return;
+        }
         Vector2f way = animation.cutWay();
+        WorldEffects.add(new SlashMark(target, across(striker, way), animation.fists().length > 0, strong));
+    }
+
+    /** From the eyes of who strikes to the world. */
+    @Nullable
+    private static Vector3f across(Entity striker, @Nullable Vector2f way) {
         float yaw = striker.getYHeadRot() * Mth.DEG_TO_RAD;
-        WorldEffects.add(new SlashMark(target, way == null ? null : new Vector3f(-Mth.cos(yaw) * way.x, way.y, -Mth.sin(yaw) * way.x), animation.fists().length > 0, strong));
+        return way == null ? null : new Vector3f(-Mth.cos(yaw) * way.x, way.y, -Mth.sin(yaw) * way.x);
     }
 
     @Override

@@ -60,12 +60,14 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private static final EntityDataAccessor<Integer> SKILL = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> STYLE = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
     /** What they strike with, by weapon. */
-    private static final List<DeferredItem<SpiritWeaponItem>> WEAPONS = List.of(ForgeWeapons.MORTAL_SWORD, ForgeWeapons.MORTAL_SPEAR, ForgeWeapons.MORTAL_GAUNTLETS);
+    private static final List<DeferredItem<SpiritWeaponItem>> WEAPONS = List.of(ForgeWeapons.MORTAL_SWORD, ForgeWeapons.MORTAL_SPEAR, ForgeWeapons.MORTAL_GAUNTLETS,
+            ForgeWeapons.MORTAL_KATANA, ForgeWeapons.MORTAL_SCYTHE, ForgeWeapons.MORTAL_DAGGERS);
     /** Like the blow of a player, it does not depend on the difficulty. */
     private static final ResourceKey<DamageType> DUEL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "duel"));
     private static final EntityDataAccessor<Integer> TEMPERAMENT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
     private static final String TEMPERAMENT_TAG = "Temperament";
     private static final String ROUSED_TAG = "Roused";
+    private static final String IDLE_TAG = "Idle";
     /** A master who has lost this share of their health holds nothing back any more. */
     private static final float ROUSES = 0.5f;
     /** What their flame gives, as a share, and how long it burns if the fight lasts, in ticks. */
@@ -83,6 +85,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     @Nullable
     private DuelMind mind;
     private boolean roused;
+    private boolean idle;
 
     public WanderingCultivator(EntityType<? extends WanderingCultivator> type, Level level) {
         super(type, level);
@@ -119,6 +122,19 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     /** Whether they have already lit their weapon: that happens once. */
     public boolean isRoused() {
         return roused;
+    }
+
+    /** From now on they want nothing and only take blows. Unlike a creature without AI, they are still pushed, thrown up, broken and fall. */
+    public void makeIdle() {
+        idle = true;
+        goalSelector.removeAllGoals(goal -> !(goal instanceof FloatGoal));
+        targetSelector.removeAllGoals(goal -> true);
+        setTarget(null);
+        getNavigation().stop();
+    }
+
+    public boolean isIdle() {
+        return idle;
     }
 
     /** Makes them someone, with the weapon of this style. */
@@ -165,6 +181,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         tag.putString("Style", entityData.get(STYLE));
         tag.putString(TEMPERAMENT_TAG, temperament().getSerializedName());
         tag.putBoolean(ROUSED_TAG, roused);
+        tag.putBoolean(IDLE_TAG, idle);
     }
 
     @Override
@@ -179,6 +196,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
             setTemperament(temperament);
         }
         roused = tag.getBoolean(ROUSED_TAG);
+        if (tag.getBoolean(IDLE_TAG)) {
+            makeIdle();
+        }
         if (tag.contains("Style")) {
             entityData.set(STYLE, tag.getString("Style"));
         }

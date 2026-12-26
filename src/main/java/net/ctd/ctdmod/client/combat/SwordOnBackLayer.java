@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.anim.CombatBodyLayer;
+import net.ctd.ctdmod.client.forge.weapon.Scabbard;
 import net.ctd.ctdmod.combat.SwordOnBack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -76,8 +77,11 @@ public final class SwordOnBackLayer extends RenderLayer<AbstractClientPlayer, Pl
         float out = player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? 0 : ARMOUR;
         stack.pushPose();
         getParentModel().body.translateAndRotate(stack);
-        stack.mulPose(new Matrix4f().translation(HANDLE.x, HANDLE.y, HANDLE.z + out).rotate(new Quaternionf().setFromNormalized(turn)).scale(SIZE)
-                .mul(CombatBodyLayer.fromFist(player, sword)));
+        stack.mulPose(new Matrix4f().translation(HANDLE.x, HANDLE.y, HANDLE.z + out).rotate(new Quaternionf().setFromNormalized(turn)).scale(SIZE));
+        if (Scabbard.has(sword)) {
+            Scabbard.around(stack.last().pose(), sword, light);
+        }
+        stack.mulPose(CombatBodyLayer.fromFist(player, sword));
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, sword, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
                 stack, buffers, light);
         stack.popPose();

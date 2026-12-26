@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.minecraft.world.entity.LivingEntity;
 
 /** What a technique leaves on whoever did it: for a while, they do not fight as usual. Lives on both sides like the actions; only the server hurts. */
@@ -63,6 +64,10 @@ public abstract class Boon {
 
     /** A blow reached them, through a guard or not. On the server only. */
     public void struck(Fighter fighter) {
+    }
+
+    /** One of their blows went in. On the server only. */
+    public void landed(Fighter fighter, StrikeAction blow, LivingEntity target) {
     }
 
     /** Share of the damage they still feel. */
