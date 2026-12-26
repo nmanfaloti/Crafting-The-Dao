@@ -37,7 +37,7 @@ public final class MasteryScreen extends CTDScreen {
     private static final float FILLS = 0.92f;
     private static final int MIDDLE = WIDTH / 2;
 
-    private static final int ROW = 30;
+    private static final int ROW = 20;
     private static final int SIGN_Y = 153;
     private static final float SIGN_RADIUS = 44;
     private static final float SIGN_SIDE = 62;
