@@ -2,8 +2,12 @@ package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import com.mojang.serialization.MapCodec;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,6 +24,19 @@ public final class CTDParticles {
 
     /** Éclat bref, en étoile. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> QI_GLINT = simple("qi_glint");
+
+    /** A puff of mist, of any color. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = DR.register("mist", () -> new ParticleType<ColorParticleOption>(false) {
+        @Override
+        public MapCodec<ColorParticleOption> codec() {
+            return ColorParticleOption.codec(this);
+        }
+
+        @Override
+        public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+            return ColorParticleOption.streamCodec(this);
+        }
+    });
 
     private CTDParticles() {
     }

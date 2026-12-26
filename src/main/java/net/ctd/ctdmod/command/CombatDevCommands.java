@@ -3,11 +3,14 @@ package net.ctd.ctdmod.command;
 import net.ctd.ctdmod.combat.foe.Temperament;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
+import net.ctd.ctdmod.combat.foe.world.CultivatorArrivals;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.minecraft.world.phys.Vec3;
 import java.util.stream.Stream;
@@ -35,6 +38,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +51,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style|all>}: learns a style. {@code /ctd dev forget <style|all>}: forgets it, and its mastery. {@code /ctd dev foe <skill> <style> [temperament]}: a cultivator to fight. {@code /ctd dev bag [health]}: one that only takes blows. {@code /ctd dev mastery <style|all> <level> [points]}: learns a style up to a level. */
+/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style|all>}: learns a style. {@code /ctd dev forget <style|all>}: forgets it, and its mastery. {@code /ctd dev foe <skill> <style> [temperament] [path]}: a cultivator to fight. {@code /ctd dev arrival}: one comes near, as they do by themselves. {@code /ctd dev bag [health]}: one that only takes blows. {@code /ctd dev mastery <style|all> <level> [points]}: learns a style up to a level. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
@@ -79,6 +83,7 @@ public final class CombatDevCommands {
                                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(MasteryLevel.values()).map(MasteryLevel::getSerializedName), builder))
                                         .executes(context -> master(context, -1))
                                         .then(Commands.argument(POINTS, IntegerArgumentType.integer(0)).executes(context -> master(context, IntegerArgumentType.getInteger(context, POINTS)))))))
+                        .then(Commands.literal("arrival").executes(CombatDevCommands::arrive))
                         .then(Commands.literal("bag").executes(context -> hang(context, BAG))
                                 .then(Commands.argument(HEALTH, IntegerArgumentType.integer(1, MOST)).executes(context -> hang(context, IntegerArgumentType.getInteger(context, HEALTH)))))
                         .then(Commands.literal("foe").then(Commands.argument(SKILL, StringArgumentType.word())
@@ -92,9 +97,14 @@ public final class CombatDevCommands {
         return context.getSource().registryAccess().registryOrThrow(CTDRegistries.COMBAT_STYLE).keySet().stream().map(ResourceLocation::getPath);
     }
 
-    /** Each style, alone and with each temperament. */
+    /** Each style, alone, with each temperament and with each path. */
     private static Stream<String> opponents(CommandContext<CommandSourceStack> context) {
-        return styles(context).flatMap(style -> Stream.concat(Stream.of(style), Arrays.stream(Temperament.values()).map(one -> style + " " + one.getSerializedName())));
+        return styles(context).flatMap(style -> Stream.concat(Stream.of(style),
+                Stream.concat(Arrays.stream(Temperament.values()).map(Temperament::getSerializedName), paths(context).map(path -> path.key().location().getPath())).map(one -> style + " " + one)));
+    }
+
+    private static Stream<Holder.Reference<CultivatorPath>> paths(CommandContext<CommandSourceStack> context) {
+        return CultivatorPath.all(context.getSource().registryAccess()).stream();
     }
 
     /** Those that can be learned, and {@link #ALL}. */
@@ -154,19 +164,32 @@ public final class CombatDevCommands {
     private static int challenge(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         DuelSkill skill = DuelSkill.CODEC.byName(StringArgumentType.getString(context, SKILL));
-        String[] asked = StringArgumentType.getString(context, STYLE).split(" ", 2);
+        String[] asked = StringArgumentType.getString(context, STYLE).split(" ");
         String style = asked[0];
-        Temperament temperament = asked.length > 1 ? Temperament.CODEC.byName(asked[1]) : Temperament.EVEN;
         WanderingCultivator foe = CTDEntities.WANDERING_CULTIVATOR.get().create(player.serverLevel());
-        if (skill == null || temperament == null || foe == null || styles(context).noneMatch(style::equals)) {
+        if (skill == null || foe == null || styles(context).noneMatch(style::equals)) {
             return 0;
         }
         foe.moveTo(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(2 * DISTANCE)));
         foe.setYRot(player.getYRot() + 180);
         foe.become(skill, style);
-        foe.setTemperament(temperament);
+        for (String word : Arrays.asList(asked).subList(1, asked.length)) {
+            Temperament temperament = Temperament.CODEC.byName(word);
+            if (temperament != null) {
+                foe.setTemperament(temperament);
+            }
+            // one who may attack does
+            paths(context).filter(path -> path.key().location().getPath().equals(word)).forEach(path -> foe.take(path.key().location(), path.value().attacks() > 0));
+        }
         player.serverLevel().addFreshEntity(foe);
         return 1;
+    }
+
+    private static int arrive(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Optional<WanderingCultivator> one = CultivatorArrivals.arrive(context.getSource().getPlayerOrException());
+        one.ifPresentOrElse(who -> context.getSource().sendSuccess(() -> Component.translatable("message.ctdmod.cultivator.arrived", who.getDisplayName(), who.blockPosition().toShortString()), false),
+                () -> context.getSource().sendFailure(Component.translatable("message.ctdmod.cultivator.no_place")));
+        return one.isPresent() ? 1 : 0;
     }
 
     /** Sets before the player someone who wants nothing, but whom blows push, throw up and break as anyone. */

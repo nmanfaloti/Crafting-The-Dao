@@ -5,9 +5,13 @@ import net.ctd.ctdmod.combat.WeaponTemper;
 import net.ctd.ctdmod.combat.action.CombatAction;
 import net.ctd.ctdmod.combat.action.GuardAction;
 import net.ctd.ctdmod.combat.action.RouseAction;
+import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +20,8 @@ import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
+import net.ctd.ctdmod.combat.foe.world.Visit;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
@@ -23,6 +29,7 @@ import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,6 +38,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,14 +57,13 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-/** Someone who walks the world to measure themself with others: they fight by the rules, the movements and the styles of the players. */
+/** Someone who walks the world on their {@link CultivatorPath}, that tells whom they attack: they fight by the rules, the movements and the styles of the players. */
 public final class WanderingCultivator extends PathfinderMob implements CombatFoe {
     private static final EntityDataAccessor<Integer> SKILL = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> STYLE = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
@@ -65,6 +73,10 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     /** Like the blow of a player, it does not depend on the difficulty. */
     private static final ResourceKey<DamageType> DUEL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "duel"));
     private static final EntityDataAccessor<Integer> TEMPERAMENT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> PATH = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
+    private static final String PATH_TAG = "Path";
+    private static final String HOSTILE_TAG = "Hostile";
+    private static final String ELDER_TAG = "Elder";
     private static final String TEMPERAMENT_TAG = "Temperament";
     private static final String ROUSED_TAG = "Roused";
     private static final String IDLE_TAG = "Idle";
@@ -78,6 +90,11 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     /** The health and the speed of the hands of a player: the weapon does the rest. */
     private static final double BARE_HANDS = 1;
     private static final double STROLLS = 0.6;
+    private static final double FOLLOWS = 0.8;
+    /** The mist goes around them, from this near to this far, in blocks, and up to this share of their height. */
+    private static final float MIST_NEAR = 0.35f;
+    private static final float MIST_FAR = 0.75f;
+    private static final float MIST_HEIGHT = 0.9f;
     /** Chance to leave the manual of the style they fought in. */
     private static final float MANUAL = 0.25f;
     private static final float WEAPON = 0.05f;
@@ -86,6 +103,14 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private DuelMind mind;
     private boolean roused;
     private boolean idle;
+    /** Whether they attack players on sight: those from before there were paths did. */
+    private boolean hostile = true;
+    /** The one they walk with. */
+    @Nullable
+    private UUID elder;
+    /** Only for those who came by themselves. */
+    @Nullable
+    private Visit visit;
 
     public WanderingCultivator(EntityType<? extends WanderingCultivator> type, Level level) {
         super(type, level);
@@ -103,6 +128,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         builder.define(SKILL, DuelSkill.DISCIPLE.ordinal());
         builder.define(STYLE, CombatStyles.SWORD);
         builder.define(TEMPERAMENT, Temperament.EVEN.ordinal());
+        builder.define(PATH, CultivatorPath.UNORTHODOX.location().toString());
     }
 
     // ------------------------------------------------------------------ who they are
@@ -117,6 +143,43 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     public void setTemperament(Temperament temperament) {
         entityData.set(TEMPERAMENT, temperament.ordinal());
+    }
+
+    public ResourceLocation pathId() {
+        return ResourceLocation.parse(entityData.get(PATH));
+    }
+
+    /** Nothing if it is gone from the data of the world. */
+    public Optional<CultivatorPath> path() {
+        return registryAccess().registryOrThrow(CTDRegistries.CULTIVATOR_PATH).getOptional(pathId());
+    }
+
+    /** @param hostile whether they attack players on sight */
+    public void take(ResourceLocation path, boolean hostile) {
+        entityData.set(PATH, path.toString());
+        this.hostile = hostile;
+    }
+
+    public boolean isHostile() {
+        return hostile;
+    }
+
+    public void follow(WanderingCultivator elder) {
+        this.elder = elder.getUUID();
+    }
+
+    @Nullable
+    WanderingCultivator elder() {
+        return elder != null && level() instanceof ServerLevel level && level.getEntity(elder) instanceof WanderingCultivator one && one.isAlive() ? one : null;
+    }
+
+    boolean walksWith(WanderingCultivator other) {
+        return getUUID().equals(other.elder) || other.getUUID().equals(elder);
+    }
+
+    /** From now on they are only passing by. */
+    public void visit(Visit visit) {
+        this.visit = visit;
     }
 
     /** Whether they have already lit their weapon: that happens once. */
@@ -157,21 +220,33 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData group) {
         RandomSource random = level.getRandom();
-        DuelSkill skill = DuelSkill.values()[random.nextInt(DuelSkill.values().length)];
-        String weapon = CombatStyles.of(WEAPONS.get(random.nextInt(WEAPONS.size())).toStack()).orElse(CombatStyles.SWORD);
+        List<Holder.Reference<CultivatorPath>> paths = CultivatorPath.all(registryAccess());
+        beBorn(paths.get(random.nextInt(paths.size())), DuelSkill.values()[random.nextInt(DuelSkill.values().length)], random);
+        return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
+    /** Makes them someone on this path; chance gives the rest. */
+    public void beBorn(Holder.Reference<CultivatorPath> path, DuelSkill skill, RandomSource random) {
+        take(path.key().location(), random.nextFloat() < path.value().attacks());
+        String weapon = Odds.pick(WEAPONS.stream().flatMap(item -> CombatStyles.of(item.toStack()).stream()).toList(), path.value()::likes, random.nextFloat());
         List<String> learned = skill.learned ? CombatStyles.learnable(registryAccess()).filter(style -> CombatStyles.weapon(style).equals(weapon)).toList() : List.of();
         become(skill, learned.isEmpty() ? weapon : learned.get(random.nextInt(learned.size())));
         setTemperament(Temperament.MARKED.get(random.nextInt(Temperament.MARKED.size())));
-        SpawnGroupData together = super.finalizeSpawn(level, difficulty, reason, group);
-        setLeftHanded(false);                                                       // the movements are those of a right hand
-        return together;
+    }
+
+    /** The movements are those of a right hand. */
+    @Override
+    public boolean isLeftHanded() {
+        return false;
     }
 
     @Override
     protected Component getTypeName() {
         String key = getType().getDescriptionId() + ".";
-        Component name = Component.translatable(key + skill().getSerializedName());
-        return temperament() == Temperament.EVEN ? name : Component.translatable(key + "tempered", name, Component.translatable("temperament.ctdmod." + temperament().getSerializedName()));
+        MutableComponent name = Component.translatable(key + skill().getSerializedName(), CultivatorPath.title(pathId()));
+        MutableComponent whole = temperament() == Temperament.EVEN ? name
+                : Component.translatable(key + "tempered", name, Component.translatable("temperament.ctdmod." + temperament().getSerializedName()));
+        return path().map(path -> whole.withStyle(style -> style.withColor(path.color()))).orElse(whole);
     }
 
     @Override
@@ -182,6 +257,14 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         tag.putString(TEMPERAMENT_TAG, temperament().getSerializedName());
         tag.putBoolean(ROUSED_TAG, roused);
         tag.putBoolean(IDLE_TAG, idle);
+        tag.putString(PATH_TAG, entityData.get(PATH));
+        tag.putBoolean(HOSTILE_TAG, hostile);
+        if (elder != null) {
+            tag.putUUID(ELDER_TAG, elder);
+        }
+        if (visit != null) {
+            visit.save(tag);
+        }
     }
 
     @Override
@@ -199,6 +282,12 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         if (tag.getBoolean(IDLE_TAG)) {
             makeIdle();
         }
+        ResourceLocation path = ResourceLocation.tryParse(tag.getString(PATH_TAG));
+        if (tag.contains(PATH_TAG) && path != null) {
+            take(path, tag.getBoolean(HOSTILE_TAG));
+        }
+        elder = tag.hasUUID(ELDER_TAG) ? tag.getUUID(ELDER_TAG) : null;
+        visit = Visit.load(tag);
         if (tag.contains("Style")) {
             entityData.set(STYLE, tag.getString("Style"));
         }
@@ -209,6 +298,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(4, new FollowElderGoal(this, FOLLOWS));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, STROLLS) {
             @Override
             public boolean canUse() {
@@ -222,15 +312,23 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(1, new StrikeBackGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, this::seeksFight));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, WanderingCultivator.class, true, this::seeksFight));
         goalSelector.setControlFlag(Goal.Flag.JUMP, true);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || !isAlive()) {
+        if (level().isClientSide) {
+            breatheMist();
+            return;
+        }
+        if (visit != null && visit.ends(this)) {
+            discard();
+        }
+        if (!isAlive()) {
             return;
         }
         Fighter fighter = Fighter.of(this);
@@ -251,6 +349,23 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
         fighter.tick(true);
         CombatSync.send(fighter);
+    }
+
+    private void breatheMist() {
+        if (isAlive() && !isInvisible()) {
+            path().flatMap(CultivatorPath::mist).ifPresent(color -> {
+                float way = random.nextFloat() * Mth.TWO_PI;
+                float far = Mth.lerp(random.nextFloat(), MIST_NEAR, MIST_FAR);
+                level().addParticle(ColorParticleOption.create(CTDParticles.MIST.get(), FastColor.ARGB32.opaque(color.getValue())),
+                        getX() + Mth.cos(way) * far, getY() + random.nextFloat() * getBbHeight() * MIST_HEIGHT, getZ() + Mth.sin(way) * far, 0, 0, 0);
+            });
+        }
+    }
+
+    /** Whether they attack this one without having been struck. */
+    private boolean seeksFight(LivingEntity other) {
+        return other instanceof Player player ? hostile && !player.isSpectator()
+                : other instanceof WanderingCultivator one && !one.idle && path().filter(path -> path.enemies().contains(one.pathId())).isPresent();
     }
 
     /** The second half of a fight against a master is another one. */
@@ -277,7 +392,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     @Override
     public boolean threatens(LivingEntity target) {
-        return target == getTarget() || target instanceof Player player && !player.isSpectator();
+        return target == getTarget() || seeksFight(target);
     }
 
     @Override

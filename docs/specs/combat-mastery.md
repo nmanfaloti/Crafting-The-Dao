@@ -100,7 +100,7 @@ Un autre style : son signe, ses épreuves et son effet d'Unité dans son JSON, s
 Équilibrage des dégâts, pouvoirs des armes divines, maîtrise des Cultivateurs ennemis (un Maître garde sa technique secrète), récompenses en dehors du combat.
 
 ## À savoir
-Les Cultivateurs n'apparaissent pas encore d'eux-mêmes dans le monde : seulement par œuf ou commande. En survie, **le niveau Unité restera hors d'atteinte tant que leur apparition naturelle n'est pas faite.**
+Les Cultivateurs apparaissent d'eux-mêmes dans le monde (`wandering-cultivators.md`). L'épreuve d'Unité de la Moisson, qui en demande trois à la fois, restera très rare avant les camps.
 
 ## Critères de validation
 - Tests, sans hasard : points par action, moitié pour une répétition, plafonds par ennemi et par mannequin, rien entre joueurs, technique secrète refusée avant Maître sans rien dépenser, une épreuve réussie et une ratée par style, points gardés à la mort, anciennes sauvegardes lues.

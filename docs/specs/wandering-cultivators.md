@@ -1,6 +1,6 @@
 # Spec : Cultivateurs errants dans le monde
 
-Statut : **validée le 2026-12-26, pas encore codée.** Décisions prises par QCM le 2026-12-26. Complète `combat.md` et `combat-depth.md`.
+Statut : **validée et codée le 2026-12-26.** Décisions prises par QCM le 2026-12-26. Complète `combat.md` et `combat-depth.md`.
 
 ## Objectif
 Faire vivre le monde : on croise des Cultivateurs dans la nature, et on apprend à qui se fier. Un combat contre eux est un choix, sauf face à ceux qui cherchent le sang.
@@ -15,6 +15,7 @@ Faire vivre le monde : on croise des Cultivateurs dans la nature, et on apprend 
 | Où et quand | À la surface de l'Overworld. Orthodoxes surtout le jour, démoniaques surtout la nuit |
 | Rareté | Une vraie rencontre : un ou deux par journée de jeu et par joueur |
 | Force | Selon la meilleure maîtrise de style du joueur |
+| Armes | Démoniaques : la faux surtout, parfois les dagues. Les autres voies : toutes les armes. Pas de technique propre à une voie |
 | Groupes | Seuls, parfois un orthodoxe avec son disciple |
 | Entre eux | Orthodoxes et démoniaques se battent |
 | Camps et villages | Plus tard, dans une autre spec. Le système est prévu pour les recevoir |
@@ -57,20 +58,22 @@ Il s'en va s'il reste 5 minutes à plus de 128 blocs de tout joueur, ou après u
 
 ### Ce que voit le joueur
 - **Tenue** : clair et or pour l'orthodoxe, gris-vert pour le non orthodoxe, noir et rouge pour le démoniaque, toile brune et chapeau de paille pour l'ermite. Le niveau se lit aux ornements. **Des images seront montrées avant d'intégrer.**
-- **Nom** : la voie, le niveau et le caractère, dans la couleur de la voie. Par exemple « Expert démoniaque, fourbe ».
+- **Nom** : la voie, le niveau et le caractère, dans la couleur de la voie, visible à moins de 16 blocs. Par exemple « Expert démoniaque, fourbe ».
 - Le caractère « agressif » devient « fougueux » : il décrit sa façon de se battre, pas s'il attaque le premier.
 
 ## Découpage
 
 | Élément | Rôle |
 |---|---|
-| `data/ctdmod/ctdmod/cultivator_path/*.json` | Une voie : couleur, tenue, brume, agressivité, voies ennemies, chances de jour et de nuit, niveaux en plus |
+| `data/ctdmod/ctdmod/cultivator_path/*.json` | Une voie : couleur, tenue, brume, chance d'attaquer à vue, voies ennemies, chances de jour et de nuit, niveaux en plus, armes préférées |
 | `combat/foe/path/CultivatorPath` | Lit une voie, dans un registre |
-| `combat/foe/path/Hostility` | Qui il attaque de lui-même : toujours, selon sa naissance, jamais |
 | `combat/foe/WanderingCultivator` | Retient sa voie, son agressivité et son compagnon ; ses cibles viennent de sa voie |
-| `combat/foe/world/WanderingRules` | Lit un JSON : rythme, distances, plafond, chances de niveau, départ |
+| `combat/foe/StrikeBackGoal`, `FollowElderGoal` | Riposter puis abandonner, défendre son compagnon ; suivre son aîné |
+| `combat/foe/world/ArrivalRules` | Lit `cultivator_arrivals/default.json` : rythme, distances, plafond, chances de niveau, départ |
 | `combat/foe/world/CultivatorArrivals` | Choisit quand, où et qui |
-| `client/combat/foe/` | Tenue, couleur du nom, brume |
+| `combat/foe/world/Visit` | Le temps que reste un Cultivateur venu de lui-même |
+| `client/combat/foe/`, `client/particle/MistParticle` | Tenue, chapeau, nom ; brume |
+| `tools/outfits/cultivators.py` | Fabrique les tenues |
 
 `CultivatorArrivals` choisit, `WanderingCultivator` ne sait pas d'où il vient. Un camp ou un village pourra donc poser les siens, avec leur voie et leur niveau, sans rien y changer.
 

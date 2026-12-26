@@ -50,6 +50,11 @@ public enum DuelSkill implements StringRepresentable {
         this.learned = learned;
     }
 
+    /** This many levels above, as far as there are any. */
+    public DuelSkill better(int levels) {
+        return values()[Math.min(ordinal() + levels, values().length - 1)];
+    }
+
     /** How many blows an attack is made of. */
     int combo(RandomSource random) {
         return least + random.nextInt(most - least + 1);

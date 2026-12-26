@@ -2,6 +2,8 @@ package net.ctd.ctdmod.core.definition;
 
 import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
+import net.ctd.ctdmod.combat.foe.world.ArrivalRules;
 import net.ctd.ctdmod.combat.mastery.MasteryRules;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
@@ -86,6 +88,10 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<CombatStyle>> COMBAT_STYLE = key("combat_style");
     /** What the mastery of the styles asks for: one entry, {@code default}. */
     public static final ResourceKey<Registry<MasteryRules>> COMBAT_MASTERY = key("combat_mastery");
+    /** The ways the cultivators of the world follow. */
+    public static final ResourceKey<Registry<CultivatorPath>> CULTIVATOR_PATH = key("cultivator_path");
+    /** How they are met: one entry, {@code default}. */
+    public static final ResourceKey<Registry<ArrivalRules>> CULTIVATOR_ARRIVALS = key("cultivator_arrivals");
     public static final ResourceKey<Registry<MapCodec<? extends FlamePassive>>> FLAME_PASSIVE_TYPE_KEY = key("flame_passive_type");
     public static final ResourceKey<Registry<MapCodec<? extends FlameAttack>>> FLAME_ATTACK_TYPE_KEY = key("flame_attack_type");
 
@@ -134,7 +140,8 @@ public final class CTDRegistries {
 
     /**
      * All are sent to clients: flames and structures for the insight tooltip, tiers also for the
-     * model of formed cauldrons, formations for the creative tab, which lists their plans, and runes for their colours.
+     * model of formed cauldrons, formations for the creative tab, which lists their plans, runes for their colours,
+     * and paths for the looks of the cultivators.
      */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
@@ -148,5 +155,8 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
         event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
+        event.dataPackRegistry(CULTIVATOR_PATH, CultivatorPath.CODEC, CultivatorPath.CODEC);
+        // only the server brings them
+        event.dataPackRegistry(CULTIVATOR_ARRIVALS, ArrivalRules.CODEC);
     }
 }

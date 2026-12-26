@@ -1,0 +1,8 @@
+{
+  "color": "#F0CE78",
+  "attacks": 0.0,
+  "enemies": ["ctdmod:demonic"],
+  "day": 50,
+  "night": 15,
+  "companion": 0.25
+}
