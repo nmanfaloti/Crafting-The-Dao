@@ -30,7 +30,9 @@ Les formations qui attaquent ou piègent ont besoin de savoir qui viser.
   ses formations le grave au nom du propriétaire. Il vaut alors pour toutes ses formations. On peut en graver autant
   qu'on veut et les donner.
 - **Ennemi** : les monstres, et les joueurs qui ne sont pas amis si le serveur autorise le JcJ.
-- Les villageois, les animaux et les golems ne sont jamais visés.
+- Toute autre créature devient ennemie tant qu'elle attaque un ami, par exemple un loup que l'on a frappé ou un
+  Cultivateur errant.
+- Les villageois, et les animaux et golems qui n'attaquent aucun ami, ne sont jamais visés.
 
 ### Le reste
 

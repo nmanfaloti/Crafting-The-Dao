@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -22,8 +23,8 @@ import net.minecraft.world.scores.Team;
 
 /**
  * Tells the friends of a formation from its enemies, on the server. Friends are its owner, the players of their team,
- * their guests (see {@link GuestLists}), and the pets of all of them. Enemies are the monsters, and the other
- * players where players may fight. Anything else is left alone.
+ * their guests (see {@link GuestLists}), and the pets of all of them. Enemies are the monsters, whatever is
+ * attacking a friend, and the other players where players may fight. Anything else is left alone.
  */
 public final class FormationFriends {
     private FormationFriends() {
@@ -97,7 +98,13 @@ public final class FormationFriends {
         if (entity instanceof Player player) {
             return player.getServer().isPvpAllowed() && isStranger(formation, player);
         }
-        return entity instanceof Enemy && !isFriend(formation, entity);
+        return isHostile(formation, entity) && !isFriend(formation, entity);
+    }
+
+    /** Whether it is a monster, or attacks a friend now, like a wolf that was hit. */
+    private static boolean isHostile(ActiveFormation formation, LivingEntity entity) {
+        return entity instanceof Enemy
+                || entity instanceof Mob mob && mob.getTarget() != null && isFriend(formation, mob.getTarget());
     }
 
     /** The enemies in the zone of a formation. */
