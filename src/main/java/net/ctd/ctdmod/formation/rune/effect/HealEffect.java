@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationHealing;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.meditation.MeditationGainEvent;
@@ -23,15 +24,17 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * @param health     points given each time
  * @param seconds    between two times
  * @param meditating whether it is only for players meditating, at each of their Qi gains
+ * @param friends    whether it is only for the friends of the formation
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
-public record HealEffect(float health, int seconds, boolean meditating) implements RuneEffect {
+public record HealEffect(float health, int seconds, boolean meditating, boolean friends) implements RuneEffect {
     private static final int TICKS_PER_SECOND = 20;
 
     public static final MapCodec<HealEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("health").forGetter(HealEffect::health),
             ExtraCodecs.POSITIVE_INT.fieldOf("seconds").forGetter(HealEffect::seconds),
-            Codec.BOOL.optionalFieldOf("meditating", false).forGetter(HealEffect::meditating)
+            Codec.BOOL.optionalFieldOf("meditating", false).forGetter(HealEffect::meditating),
+            Codec.BOOL.optionalFieldOf("friends", false).forGetter(HealEffect::friends)
     ).apply(instance, HealEffect::new));
 
     @Override
@@ -41,7 +44,8 @@ public record HealEffect(float health, int seconds, boolean meditating) implemen
 
     @Override
     public Component describe(float strength) {
-        return RuneEffect.line(meditating ? "heal_meditating" : "heal", RuneEffect.number(health * strength), seconds);
+        return RuneEffect.line(meditating ? "heal_meditating" : friends ? "heal_friends" : "heal",
+                RuneEffect.number(health * strength), seconds);
     }
 
     /** All formations heal at the same moments, so that a player is healed by only one of them. */
@@ -52,6 +56,7 @@ public record HealEffect(float health, int seconds, boolean meditating) implemen
         }
         for (Player player : level.players()) {
             if (formation.shape().contains(player.position()) && player.isAlive()
+                    && (!friends || FormationFriends.isFriend(formation, player))
                     && FormationManager.isStrongestAt(formation, player.position(), one -> perSecond(one, false))) {
                 FormationHealing.heal(player, health * strength * formation.efficiency());
             }

@@ -19,6 +19,20 @@ public interface FormationHost {
     /** What to tell the player when {@link #planKey()} is {@code null}. */
     Component noPlanMessage();
 
+    /** Whether its plan is an item that is put inside, and not a drawing. Also called on the client. */
+    default boolean keepsPlan() {
+        return false;
+    }
+
+    /** Whether there is a plan to take back. Also called on the client. */
+    default boolean hasPlan() {
+        return false;
+    }
+
+    /** Gives a player the plan that is inside, which turns the formation off. */
+    default void takePlan(ServerPlayer player) {
+    }
+
     /** Why there is no energy to start with, or empty if there is some. Also called on the client. */
     Optional<Component> energyProblem();
 

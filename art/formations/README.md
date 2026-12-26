@@ -10,7 +10,10 @@ et icônes des effets), `spring_textures.py` (Printemps Éternel), `lotus_textur
 `blood_textures.py` (Sacrifice de Sang), `labyrinth_textures.py` (Labyrinthe des Huit Trigrammes), `mist_textures.py`
 (Brume d'Illusion), `prison_textures.py` (Prison des Cinq Éléments) `veil_textures.py` (Dissimulation),
 `extermination_textures.py` (Extermination des Immortels), `protection_textures.py` (Grande Protection de Secte),
-`source_textures.py` (Source Spirituelle) et `puppet_textures.py` (Armée de Marionnettes). Le guerrier est
+`source_textures.py` (Source Spirituelle), `puppet_textures.py` (Armée de Marionnettes), `phantom_textures.py`
+(Mur Fantôme) et `fusion_textures.py` (liens et sceaux des fusions, Épée du Jugement, Étoile Noire). Les autres fusions ont
+`storm_textures.py` (Tempête d'Épées, Phénix Gardien, Colosse Céleste) et `faces_textures.py` (Mille Visages, Armée de Sang),
+`seasons_textures.py` (Lotus du Dao, Quatre Saisons) et `grain_textures.py` (Monde dans un Grain de Sable). Le guerrier est
 sculpté par `tools/models3d/formation_puppet.py`. Le livre guide et la Pierre du Vide sont faits par `tools/models3d/formation_items.py`.
 Après une modification :
 

@@ -32,6 +32,7 @@ import net.ctd.ctdmod.village.AlchemistVillager;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import net.ctd.ctdmod.formation.fusion.FusionPowerTypes;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
@@ -80,6 +81,7 @@ public class CTDMod {
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
         FormationEffectTypes.register(modEventBus);
+        FusionPowerTypes.register(modEventBus);
         RuneEffectTypes.register(modEventBus);
         ExplosionReactions.register(modEventBus);
         net.ctd.ctdmod.alchemy.pill.PillEffects.register(modEventBus);
@@ -122,6 +124,10 @@ public class CTDMod {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.ALCHEMY_CAULDRON.get(),
                 (cauldron, side) -> cauldron.getInventory().automation());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.FORMATION_CORE.get(),
+                (core, side) -> core.runner().items(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.FORMATION_CENTER_RUNE.get(),
+                (center, side) -> center.runner().items(side));
     }
 
     /**

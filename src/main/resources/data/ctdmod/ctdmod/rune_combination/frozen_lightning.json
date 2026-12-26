@@ -2,5 +2,12 @@
   "runes": [
     "ctdmod:time",
     "ctdmod:lightning"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:hold_nearest",
+      "seconds": 2.0,
+      "every": 20
+    }
   ]
 }

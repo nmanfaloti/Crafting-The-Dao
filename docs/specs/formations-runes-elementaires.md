@@ -66,7 +66,7 @@ Valeurs pour une rune de force 1 (voir « Harmonie et conflit »).
 - Plusieurs effets sur la même valeur s'additionnent avant d'être appliqués. Terre et Métal ensemble ont une force de 1,25 :
   le bord garde 50 + 37,5 − 25 = 62,5 % du bonus.
 - Le Lien Mental affaiblit les runes comme le reste de la formation.
-- Le Stockage et la Téléportation n'ont pas encore d'effets de runes : elles y restent éteintes, et l'infobulle le dit.
+- Les effets sur le Stockage et la Téléportation sont dans les [douze améliorations](formations-douze-ameliorations.md), §5.
 
 ### Limites
 
@@ -207,7 +207,6 @@ couches au grand cercle.
 ## 5. Hors périmètre
 
 - Les runes Foudre, Vent, Ombre, Temps et Âme, chacune avec ses propres specs.
-- Les effets sur le Stockage et la Téléportation.
 - Tracer une rune élémentaire avec son Qi.
 - La formation du Printemps Éternel : la rune de Bois reste volontairement bien plus faible, et n'agit que sur les
   plantes du jeu de base.

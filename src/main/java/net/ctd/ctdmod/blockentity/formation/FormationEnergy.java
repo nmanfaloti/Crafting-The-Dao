@@ -37,6 +37,10 @@ final class FormationEnergy {
     private ItemGrade burnGrade = ItemGrade.min();
     /** Ticks left of the Qi given by players, used first. */
     private int qiTime;
+    // The crystals counted last, how many there were, and the ticks they give in all
+    private ItemStack counted = ItemStack.EMPTY;
+    private int countedSize;
+    private int countedTicks;
 
     /** @param slot where the crystals are in the items of the centre */
     FormationEnergy(FormationRunner runner, ItemStackHandler items, int slot) {
@@ -98,6 +102,9 @@ final class FormationEnergy {
 
     /** Takes the energy of this many ticks. Returns whether there is some left. */
     boolean use(int ticks) {
+        if (ticks == 0) {
+            return feed();
+        }
         int step = ticksLeft() / SYNC_STEP;
         int fromQi = Math.min(qiTime, ticks);
         qiTime -= fromQi;
@@ -133,7 +140,18 @@ final class FormationEnergy {
     }
 
     int ticksLeft() {
-        return qiTime + burnTime + crystals().getCount() * FormationFuel.durationOf(crystals());
+        return qiTime + burnTime + crystalTicks();
+    }
+
+    /** Asked several times per tick, while the crystals seldom change. */
+    private int crystalTicks() {
+        ItemStack stack = crystals();
+        if (stack != counted || stack.getCount() != countedSize) {
+            counted = stack;
+            countedSize = stack.getCount();
+            countedTicks = countedSize * FormationFuel.durationOf(stack);
+        }
+        return countedTicks;
     }
 
     /** How long the formation can run with what is inside, rounded up. */

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation.effect;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -20,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -60,8 +62,20 @@ public record TimeRiverEffect(Map<FormationLevel, Float> speeds, int maxMachines
         return 1 + (runes.limit(RuneValues.TIME_SPEED, speed) - 1) * formation.efficiency();
     }
 
+    /** What a formation of any kind multiplies the speed of a machine by, 0 if it does not. */
+    public static float speedOf(ActiveFormation formation, BlockEntity machine) {
+        return formation.formation().effect() instanceof TimeRiverEffect river
+                ? river.speedOf(formation, MachineKind.of(machine)) : 0;
+    }
+
+    /** The river that makes a machine work faster now, if any. */
+    public static Optional<ActiveFormation> riverOver(ServerLevel level, BlockEntity machine) {
+        return FormationManager.strongestAt(level, machine.getBlockPos().getCenter(),
+                formation -> speedOf(formation, machine));
+    }
+
     /** Share of the fuel that furnaces do not use. */
-    static float savedFuel(ActiveFormation formation) {
+    public static float savedFuel(ActiveFormation formation) {
         return FreeFuelEffect.isFree(formation) ? 1
                 : 1 - formation.runes().change(RuneValues.FURNACE_FUEL, 1, formation.efficiency());
     }

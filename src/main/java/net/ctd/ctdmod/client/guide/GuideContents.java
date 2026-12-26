@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.guide;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +16,15 @@ import net.minecraft.resources.ResourceLocation;
 
 /** All the pages of the guide, by chapter. There is one for each formation and each rune of the registries. */
 record GuideContents(List<Chapter> chapters) {
-    record Chapter(Component title, List<GuidePage> pages) {
+    /** @param name in the key of its title, also used to remember that it is folded */
+    record Chapter(String name, List<GuidePage> pages) {
+        Component title() {
+            return GuideWriter.text("chapter." + name);
+        }
+
+        boolean has(GuidePage page) {
+            return pages.contains(page);
+        }
     }
 
     static GuideContents of(RegistryAccess registries) {
@@ -28,12 +37,14 @@ record GuideContents(List<Chapter> chapters) {
                 .sorted(Comparator.comparing((Holder.Reference<FormationRune> rune) -> rune.value().rare())
                         .thenComparing(rune -> rune.value().order()))
                 .toList();
+        List<GuidePage> basics = new ArrayList<>(BasicsPages.of(formations, runes, BreachRules.of(registries)));
+        basics.add(SecretsPage.combinations(registries));
+        basics.add(SecretsPage.fusions(registries));
         return new GuideContents(List.of(
-                new Chapter(GuideWriter.text("chapter.basics"), BasicsPages.of(formations, runes,
-                        BreachRules.of(registries))),
-                new Chapter(GuideWriter.text("chapter.formations"), formations.stream().<GuidePage>map(
+                new Chapter("basics", basics),
+                new Chapter("formations", formations.stream().<GuidePage>map(
                         formation -> new FormationPage(formation.key(), formation.value(), runes)).toList()),
-                new Chapter(GuideWriter.text("chapter.runes"), runes.stream().<GuidePage>map(
+                new Chapter("runes", runes.stream().<GuidePage>map(
                         rune -> new RunePage(rune.key(), rune.value(), runes, formations)).toList())));
     }
 

@@ -12,8 +12,10 @@ import net.ctd.ctdmod.formation.FormationAction;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.guest.Guest;
 import net.ctd.ctdmod.formation.guest.GuestActions;
 import net.ctd.ctdmod.formation.guest.GuestLists;
+import net.ctd.ctdmod.formation.guest.GuestRight;
 import net.ctd.ctdmod.network.FormationStatusPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -69,7 +71,7 @@ public class FormationMenu extends CTDMenu {
         }
         BlockPos core = formation.core();
         player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new FormationMenu(id, user, core, formation),
-                formation.title()), buf -> buf.writeBlockPos(core));
+                formation.titleFor(player)), buf -> buf.writeBlockPos(core));
     }
 
     public BlockPos core() {
@@ -108,7 +110,7 @@ public class FormationMenu extends CTDMenu {
     }
 
     private FormationStatus look(ServerPlayer viewer) {
-        Map<UUID, String> guests = formation.canBeUsedBy(viewer)
+        Map<UUID, Guest> guests = formation.canBeUsedBy(viewer)
                 ? GuestLists.of(viewer.server).guestsOf(viewer.getUUID()) : Map.of();
         return new FormationStatus(formation.isPaused(), formation.journal().hasAlerts(),
                 formation.isActive() || formation.isBreached() ? Optional.empty() : formation.problem(), guests,
@@ -125,7 +127,7 @@ public class FormationMenu extends CTDMenu {
     public void handle(FormationAction action) {
         if (canAct()) {
             tell(Component.empty());
-            action.run(formation, (ServerPlayer) player);
+            action.run(formation, (ServerPlayer) player).ifPresent(this::tell);
             broadcastChanges();
         }
     }
@@ -135,6 +137,14 @@ public class FormationMenu extends CTDMenu {
         if (canAct() && formation.canBeUsedBy(player)) {
             ServerPlayer owner = (ServerPlayer) player;
             tell(guest.map(name -> GuestActions.add(owner, name), id -> GuestActions.remove(owner, id)));
+            broadcastChanges();
+        }
+    }
+
+    /** Gives a right to a guest, or takes it back. */
+    public void toggleRight(UUID guest, GuestRight right) {
+        if (canAct() && formation.canBeUsedBy(player)) {
+            tell(GuestActions.toggle((ServerPlayer) player, guest, right));
             broadcastChanges();
         }
     }

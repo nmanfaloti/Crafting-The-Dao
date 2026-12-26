@@ -3,7 +3,10 @@ package net.ctd.ctdmod.blockentity.formation;
 import net.ctd.ctdmod.blockentity.component.Transition;
 import net.ctd.ctdmod.formation.FormationLook;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.FormationSight;
+import net.ctd.ctdmod.formation.Zone;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
 /**
@@ -29,8 +32,7 @@ public final class FormationAnimation {
     private int hitAge = HIT_TICKS;
     private int shatterAge = SHATTER_TICKS;
     // Of the last formation that ran, still needed while it closes
-    private int radius;
-    private int height;
+    private FormationShape zone = new FormationShape(BlockPos.ZERO, 0);
     private FormationLook look = FormationLook.DEFAULT;
     private FormationSight sight = FormationSight.ALL;
     private float swordDistance = Float.POSITIVE_INFINITY;
@@ -42,8 +44,7 @@ public final class FormationAnimation {
         }
         breached = runner.isBreached();
         if (active || breached) {
-            radius = runner.shape().radius();
-            height = runner.shape().height();
+            zone = runner.shape();
             look = runner.look();
         }
         hitAge = Math.min(hitAge + 1, HIT_TICKS);
@@ -72,14 +73,19 @@ public final class FormationAnimation {
         return true;
     }
 
+    /** Where it acts. */
+    public Zone zone() {
+        return zone;
+    }
+
     /** Distance from the centre to the corners along each axis. */
     public int radius() {
-        return radius;
+        return zone.radius();
     }
 
     /** How many blocks over the centre the zone goes up to. */
     public int height() {
-        return height;
+        return zone.height();
     }
 
     public boolean isBreached() {

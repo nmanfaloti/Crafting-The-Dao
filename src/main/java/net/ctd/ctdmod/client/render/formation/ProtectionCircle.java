@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.render.formation;
 
-
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
@@ -33,8 +32,8 @@ final class ProtectionCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + 1;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, TEAL);
     }
 
     @Override
@@ -54,6 +53,6 @@ final class ProtectionCircle implements FormationCircle {
         float ring = CirclePainter.part(activation, 0.4f, 1);
         painter.ring(LINES, GOLD, outside, ring);
         painter.ring(LINES, TEAL, outside - RING_WIDTH, ring);
-        painter.light(WISPS, outside, WISPS_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, WISPS_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 }

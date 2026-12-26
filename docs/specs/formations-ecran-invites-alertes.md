@@ -24,9 +24,11 @@ Clic droit, main vide, sur le cœur ou la rune centrale. Il **remplace** l'allum
 
 | Bouton | Qui peut | Effet |
 |---|---|---|
-| Allumer / Éteindre | Propriétaire | Comme le clic d'aujourd'hui |
+| Allumer / Éteindre | Propriétaire, et invités qui ont le droit « Commander » | Comme le clic d'aujourd'hui |
 | Reprendre les cristaux | Propriétaire | Comme le clic accroupi, le plan reste dans le cœur |
+| Reprendre le plan | Propriétaire | Éteint la formation ; les cristaux restent dans le cœur. Absent d'une rune centrale, grisé pendant une percée |
 | Voir l'emplacement | Propriétaire | Ferme l'écran et montre l'aperçu, s'il manque des coins |
+| Poser les coins | Propriétaire | Pose les coins qui manquent là où l'aperçu les montre, depuis l'inventaire |
 | Masquer / Afficher | Propriétaire, équipe, invités | Comme la touche J |
 | Rappeler une épée | Propriétaire | Extermination seulement, avec son coût en Qi |
 | Alertes : oui / non | Propriétaire | Pour cette formation |
@@ -45,7 +47,7 @@ Clic droit, main vide, sur le cœur ou la rune centrale. Il **remplace** l'allum
 - **Retirer :** un bouton par invité, même s'il est hors ligne.
 - L'invité reçoit un message dans les deux cas. S'il est retiré, il a 10 s pour partir avant de devenir un ennemi (5 s
   aujourd'hui quand on perd le jade).
-- Les droits d'un invité restent les mêmes. L'équipe et les animaux des amis restent amis sans être dans la liste.
+- Chaque invité a 3 droits, que le propriétaire règle (voir [les douze améliorations](formations-douze-ameliorations.md)). L'équipe et les animaux des amis restent amis sans être dans la liste.
 
 ### Retrait du jade
 
@@ -107,7 +109,7 @@ Les invitations sont aussi envoyées au client de l'invité, pour qu'il voie les
 
 ## 8. Hors périmètre
 
-- Des droits différents par invité, ou une liste par formation.
+- Une liste d'invités par formation.
 - Gérer une formation à distance.
 - Inviter un joueur hors ligne.
 

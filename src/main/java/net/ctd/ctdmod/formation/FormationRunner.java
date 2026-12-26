@@ -9,6 +9,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.Codec;
+import net.ctd.ctdmod.CTDMod;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
@@ -17,18 +18,25 @@ import net.ctd.ctdmod.formation.breach.FormationEye;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.OwnerAlert;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
+import net.ctd.ctdmod.formation.guest.GuestRight;
 import net.ctd.ctdmod.formation.journal.FormationEventKind;
 import net.ctd.ctdmod.formation.journal.FormationJournal;
 import net.ctd.ctdmod.formation.journal.LowEnergyWatch;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
+import net.ctd.ctdmod.formation.rune.RuneCombination;
 import net.ctd.ctdmod.formation.rune.RuneValues;
+import net.ctd.ctdmod.formation.sect.SectRegistry;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.ctd.ctdmod.menu.FormationMenu;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -39,12 +47,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * Runs the formation of a block entity standing at its centre: knows its owner, starts it, checks its corners and
@@ -53,15 +63,20 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * The block of the centre must have the {@code LIT} state, which shows whether the formation runs.
  */
 public final class FormationRunner implements ActiveFormation {
+    /** Dimensions where no formation runs. */
+    private static final TagKey<DimensionType> NO_FORMATIONS = TagKey.create(Registries.DIMENSION_TYPE,
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "no_formations"));
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
     private static final String TAG_RADIUS = "Radius";
     private static final String TAG_HEIGHT = "Height";
     private static final String TAG_ZONE = "Zone";
+    private static final String TAG_MARGIN = "ZoneMargin";
     private static final String TAG_CORNER_LOST = "CornerLost";
     private static final String TAG_BREACHED = "Breached";
     private static final String TAG_EFFECT_DATA = "EffectData";
+    private static final String TAG_GIVEN_NAME = "GivenName";
     private static final String TAG_DISPLAY_CHOICES = "DisplayChoices";
     private static final Codec<Map<UUID, DisplayChoice>> DISPLAY_CHOICES_CODEC =
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, DisplayChoice.CODEC);
@@ -73,6 +88,8 @@ public final class FormationRunner implements ActiveFormation {
     /** Ticks between two checks of the corners and the owner's level. */
     private static final int CHECK_INTERVAL = 20;
     private static final int TICKS_PER_MINUTE = 1200;
+    /** Ticks between two times the list of its owner is told about it. */
+    private static final int SECT_INTERVAL = 100;
     private static final long NEVER = -1;
     private static final int XP_PER_USE = 1;
 
@@ -94,6 +111,8 @@ public final class FormationRunner implements ActiveFormation {
     private Formation formation;
     private long lastUse = Long.MIN_VALUE;
     private CompoundTag effectData = new CompoundTag();
+    /** The name its owner gave it, or an empty text. */
+    private String givenName = "";
     /** The players who chose whether to see it. */
     private final Map<UUID, DisplayChoice> displayChoices = new HashMap<>();
     private final ActiveRunes runes = new ActiveRunes();
@@ -107,6 +126,7 @@ public final class FormationRunner implements ActiveFormation {
     private long startOrder;
     private final FormationProtector protector = new FormationProtector(this);
     private final SharedEnergy sharedEnergy = new SharedEnergy(this);
+    private final FusionLink fusion = new FusionLink(this);
     private final FormationJournal journal;
     private final LowEnergyWatch lowEnergy = new LowEnergyWatch();
     /** When it lost a corner, if some rune lets it go on without. */
@@ -135,7 +155,7 @@ public final class FormationRunner implements ActiveFormation {
         return center.getBlockPos();
     }
 
-    /** Position of its centre, also while it is off. */
+    @Override
     public BlockPos core() {
         return pos();
     }
@@ -145,12 +165,23 @@ public final class FormationRunner implements ActiveFormation {
         return protector;
     }
 
+    /** What it does with another formation, if they are merged. */
+    public FusionLink fusion() {
+        return fusion;
+    }
+
     // OWNER
 
     public void setOwner(Player player) {
         owner = player.getUUID();
         refreshOwner();
         sync();
+        tellSect();
+    }
+
+    /** Lets its owner find it in their list, also once it is not loaded any more. */
+    private void tellSect() {
+        SectRegistry.of(((ServerLevel) level()).getServer()).update(this);
     }
 
     @Override
@@ -222,7 +253,10 @@ public final class FormationRunner implements ActiveFormation {
     /** Turns the formation on or off, and tells the player the result. */
     @Override
     public void toggle(ServerPlayer player) {
-        if (!checkOwner(player)) {
+        if (owner == null) {
+            setOwner(player);
+        }
+        if (!FormationFriends.checkRight(this, player, GuestRight.COMMAND)) {
             return;
         }
         if (isBreached()) {
@@ -236,10 +270,14 @@ public final class FormationRunner implements ActiveFormation {
         }
     }
 
-    /** Lets the effect of a running formation use a click on the centre. Returns whether it did, on both sides. */
+    /**
+     * Lets the effect use a click on the centre: always for a Void Stone, else only while it runs. Returns whether it
+     * did, on both sides.
+     */
     public boolean useCenter(Player player) {
-        FormationEffect running = isActive() ? effect() : null;
-        return running != null && running.useCenter(this, player);
+        boolean canUse = isActive() || player.getMainHandItem().getItem() instanceof VoidStoneItem;
+        FormationEffect used = canUse ? effect() : null;
+        return used != null && used.useCenter(this, player);
     }
 
     /** Whether a sneaking player opens the screen, instead of taking back what is inside. Also works on the client. */
@@ -274,6 +312,17 @@ public final class FormationRunner implements ActiveFormation {
         }
     }
 
+    /** The order given to what guards it, if its effect takes some. Also works on the client. */
+    public Optional<CenterAction> order() {
+        FormationEffect running = isActive() ? effect() : null;
+        return running == null ? Optional.empty() : running.order(this);
+    }
+
+    /** Gives the next order, if there are some. Returns why it is not the one the player expects, if so. */
+    Optional<Component> changeOrder(ServerPlayer player) {
+        return order().isPresent() ? effect().changeOrder(this, player) : Optional.empty();
+    }
+
     /** Whether there are crystals to take back. Also works on the client. */
     public boolean hasCrystals() {
         return host.hasCrystals();
@@ -281,6 +330,22 @@ public final class FormationRunner implements ActiveFormation {
 
     void takeCrystals(ServerPlayer player) {
         host.takeCrystals(player);
+    }
+
+    /** Whether its plan is an item that is put inside. Also works on the client. */
+    public boolean keepsPlan() {
+        return host.keepsPlan();
+    }
+
+    /** Whether there is a plan to take back now: a breach has to end first. Also works on the client. */
+    public boolean canTakePlan() {
+        return host.hasPlan() && !isBreached();
+    }
+
+    void takePlan(ServerPlayer player) {
+        if (canTakePlan()) {
+            host.takePlan(player);
+        }
     }
 
     /** Whether the formation runs and its effect has all it needs. Also works on the client. */
@@ -315,6 +380,9 @@ public final class FormationRunner implements ActiveFormation {
         if (owner != null && !support.allows(ownerLevel)) {
             return Optional.of(Component.translatable("message.ctdmod.formation.level_too_low",
                     support.minLevel().displayName()));
+        }
+        if (level().dimensionTypeRegistration().is(NO_FORMATIONS)) {
+            return Optional.of(Component.translatable("message.ctdmod.formation.no_formations_here"));
         }
         if (host.planKey() == null) {
             return Optional.of(host.noPlanMessage());
@@ -368,17 +436,19 @@ public final class FormationRunner implements ActiveFormation {
         cornerLost = NEVER;
         FormationManager.add(level(), this);
         FormationGuard.add(this);
+        fusion.enter();
         showActive(true);
         lightCorners();
         refreshRunes(formation);
         if (ticker == FormationTicker.NONE) { // Else it only waited for the end of a breach
-            ticker = formation.effect().start(this);
+            startTicker();
         }
         playSound(SoundEvents.BEACON_ACTIVATE);
     }
 
     /** It does nothing any more, but keeps its shape. */
     private void halt() {
+        fusion.leave();
         FormationManager.remove(level(), this);
         FormationGuard.remove(this);
         putOutCorners();
@@ -463,6 +533,9 @@ public final class FormationRunner implements ActiveFormation {
         if (check) {
             refreshOwner();
         }
+        if (Math.floorMod(level().getGameTime() + pos().hashCode(), SECT_INTERVAL) == 0) {
+            tellSect(); // Not all of them in the same tick
+        }
         if (shape == null) {
             return;
         }
@@ -501,8 +574,10 @@ public final class FormationRunner implements ActiveFormation {
             }
             lightCorners(); // Another formation sharing a corner may have put it out
             refreshRunes(formation);
+            RuneCombination.discover(this);
             runes.tick(this, (ServerLevel) level());
         }
+        fusion.tick((ServerLevel) level());
         ticker.tick((ServerLevel) level()); // Last, as it may stop the formation
     }
 
@@ -518,6 +593,11 @@ public final class FormationRunner implements ActiveFormation {
         return host.ticksLeft() / energyRate();
     }
 
+    /** How many minutes it can run with its own energy, rounded up. */
+    public int minutesLeft() {
+        return Mth.positiveCeilDiv((int) timeLeft(), TICKS_PER_MINUTE);
+    }
+
     /** It has no energy left: stops it, or waits if the formation that feeds it is not in the world. */
     private void runOut() {
         if (!protector.isAway() && !sharedEnergy.isAwaited()) {
@@ -525,6 +605,8 @@ public final class FormationRunner implements ActiveFormation {
             deactivate();
         } else if (!paused) {
             paused = true;
+            fusion.leave();
+            sync();
             FormationManager.remove(level(), this);
             stopTicker();
         }
@@ -539,7 +621,8 @@ public final class FormationRunner implements ActiveFormation {
         if (paused) {
             paused = false;
             FormationManager.add(level(), this);
-            ticker = formation.effect().start(this);
+            fusion.enter();
+            startTicker();
         }
     }
 
@@ -575,7 +658,7 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     /** Whether the Qi collected by another formation feeds it before its own energy. Also works on the client. */
-    boolean isFedBySource() {
+    public boolean isFedBySource() {
         return sharedEnergy.hasSource();
     }
 
@@ -611,6 +694,7 @@ public final class FormationRunner implements ActiveFormation {
 
     private float energyRateOf(Formation planned) {
         return planned.energyUse() * runes.energyRate() * protector.change(RuneValues.LINKED_ENERGY, 1)
+                * fusion.energyUse()
                 / planned.crystalTime(powerLevel());
     }
 
@@ -633,7 +717,7 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     private void refreshRunes(Formation running) {
-        runes.refresh(level(), shape, running.runes(), powerLevel());
+        runes.refresh(level(), shape, running.runes(), powerLevel(), running.look());
     }
 
     private boolean canGoOn() {
@@ -667,7 +751,7 @@ public final class FormationRunner implements ActiveFormation {
 
     private Optional<FormationShape> findShape(Formation of) {
         return FormationShape.find(level(), pos(), maxRadius(of), of.height(powerLevel()), of.zone(),
-                support);
+                of.zoneMargin(), support);
     }
 
     /**
@@ -683,9 +767,30 @@ public final class FormationRunner implements ActiveFormation {
         return Optional.of(planned.largestZone(pos(), powerLevel()).begun(level(), support));
     }
 
+    /**
+     * The zone it has, or would have once turned on or built. Empty without a plan its owner can use. Also works on the
+     * client.
+     */
+    public Optional<FormationShape> expectedShape() {
+        return shape != null ? Optional.of(shape)
+                : missingShape().or(() -> Optional.ofNullable(plannedFormation()).flatMap(this::findShape));
+    }
+
+    /** How many runes can act at once in it, 0 if it has no use for any. Also works on the client. */
+    public int runeSlotCount() {
+        Formation planned = plannedFormation();
+        return planned == null || planned.runes().effects().isEmpty() ? 0 : planned.runes().slotsAt(powerLevel());
+    }
+
     /** What its corners are made of. */
     public FormationSupport support() {
         return support;
+    }
+
+    /** The plan, or {@code null} if there is none. Also works on the client. */
+    @Nullable
+    public ResourceKey<Formation> planKey() {
+        return host.planKey();
     }
 
     /** The formation of the plan, or {@code null} if there is none or no datapack has it. */
@@ -703,6 +808,7 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     /** How the formation of the plan looks. Also works on the client. */
+    @Override
     public FormationLook look() {
         Formation planned = plannedFormation();
         return planned == null ? FormationLook.DEFAULT : planned.look();
@@ -714,26 +820,44 @@ public final class FormationRunner implements ActiveFormation {
         return Formation.displayName(host.planKey());
     }
 
-    /** Its name, or a general one while there is no plan. */
-    public Component title() {
-        return effect() == null ? Component.translatable("gui.ctdmod.formation.title") : displayName();
+    @Override
+    public Component givenName() {
+        return givenName.isEmpty() ? displayName() : Component.literal(givenName);
+    }
+
+    /** Its name as a player sees it. */
+    public Component nameFor(Player viewer) {
+        return FormationFriends.isFriend(this, viewer) ? givenName() : displayName();
+    }
+
+    /** @param name empty for its usual one */
+    public void setGivenName(String name) {
+        if (!name.equals(givenName)) {
+            givenName = name;
+            sync();
+        }
+    }
+
+    /** Its name as a player sees it, or a general one while there is no plan. */
+    public Component titleFor(Player viewer) {
+        return effect() == null ? Component.translatable("gui.ctdmod.formation.title") : nameFor(viewer);
     }
 
     private void showActive(boolean active) {
-        level().setBlockAndUpdate(pos(), center.getBlockState().setValue(BlockStateProperties.LIT, active));
+        level().setBlockAndUpdate(pos(), FormationSupport.lit(center.getBlockState(), active, look()));
     }
 
     private void lightCorners() {
         for (BlockPos corner : shape.corners()) {
             if (level().isLoaded(corner)) {
-                support.setLit(level(), corner, true);
+                support.setLit(level(), corner, true, look());
             }
         }
     }
 
     /** Also reaches corners in unloaded chunks, which would otherwise stay lit for ever. */
     private void putOutCorners() {
-        shape.corners().forEach(corner -> support.setLit(level(), corner, false));
+        shape.corners().forEach(corner -> support.setLit(level(), corner, false, look()));
     }
 
     private void playSound(SoundEvent sound) {
@@ -867,14 +991,15 @@ public final class FormationRunner implements ActiveFormation {
         }
         formation = plannedFormation();
         if (formation != null) {
-            shape = shape.as(formation.zone()); // It may have been saved before the zones had a form
+            shape = shape.as(formation.zone(), formation.zoneMargin()); // It may have been saved with older ones
             startOrder = starts++;
             if (breachedTicks > 0) {
                 return;
             }
             FormationManager.add(level(), this);
             FormationGuard.add(this);
-            ticker = formation.effect().start(this);
+            fusion.enter();
+            startTicker();
         }
     }
 
@@ -885,14 +1010,21 @@ public final class FormationRunner implements ActiveFormation {
         }
         FormationGuard.remove(this);
         if (!level().isClientSide()) {
+            fusion.leave();
             FormationManager.remove(level(), this);
             stopTicker();
         }
     }
 
+    private void startTicker() {
+        ticker = formation.effect().start(this);
+        level().invalidateCapabilities(pos());
+    }
+
     private void stopTicker() {
         ticker.stop();
         ticker = FormationTicker.NONE;
+        level().invalidateCapabilities(pos());
         sharedEnergy.forget();
     }
 
@@ -904,6 +1036,12 @@ public final class FormationRunner implements ActiveFormation {
         }
     }
 
+    /** What hoppers and pipes can use from a side of its centre, or {@code null} if there is nothing. */
+    @Nullable
+    public IItemHandler items(@Nullable Direction side) {
+        return isActive() ? ticker.items(side) : null;
+    }
+
     /** What the running formation does by itself, on the server. */
     public FormationTicker ticker() {
         return ticker;
@@ -911,6 +1049,7 @@ public final class FormationRunner implements ActiveFormation {
 
     /** The block of the centre was broken. */
     public void onBroken() {
+        SectRegistry.of(((ServerLevel) level()).getServer()).remove(this);
         if (shape != null) {
             putOutCorners();
             runes.stop(level(), shape);
@@ -918,8 +1057,13 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     /** Saves the block entity and sends it to the clients that see it. */
-    public void sync() {
+    /** Something changed that players do not see. */
+    public void saveLater() {
         center.setChanged();
+    }
+
+    public void sync() {
+        saveLater();
         if (level() != null && !level().isClientSide()) {
             level().sendBlockUpdated(pos(), center.getBlockState(), center.getBlockState(), Block.UPDATE_CLIENTS);
         }
@@ -937,8 +1081,12 @@ public final class FormationRunner implements ActiveFormation {
             tag.putInt(TAG_RADIUS, shape.radius());
             tag.putInt(TAG_HEIGHT, shape.height());
             tag.putString(TAG_ZONE, shape.form().getSerializedName());
+            tag.putInt(TAG_MARGIN, shape.margin());
             tag.putLong(TAG_CORNER_LOST, cornerLost);
             tag.putInt(TAG_BREACHED, breachedTicks);
+        }
+        if (!givenName.isEmpty()) {
+            tag.putString(TAG_GIVEN_NAME, givenName);
         }
         if (!effectData.isEmpty()) {
             tag.put(TAG_EFFECT_DATA, effectData.copy());
@@ -951,6 +1099,7 @@ public final class FormationRunner implements ActiveFormation {
         lowEnergy.save(tag);
         protector.save(tag);
         sharedEnergy.save(tag);
+        fusion.save(tag);
     }
 
     public void load(CompoundTag tag) {
@@ -960,7 +1109,12 @@ public final class FormationRunner implements ActiveFormation {
         shape = tag.contains(TAG_RADIUS) ? loadShape(tag) : null;
         cornerLost = tag.contains(TAG_CORNER_LOST) ? tag.getLong(TAG_CORNER_LOST) : NEVER;
         breachedTicks = tag.getInt(TAG_BREACHED);
-        effectData = tag.getCompound(TAG_EFFECT_DATA);
+        givenName = tag.getString(TAG_GIVEN_NAME);
+        CompoundTag data = tag.getCompound(TAG_EFFECT_DATA);
+        // What was found from the same data stays known
+        if (!data.equals(effectData)) {
+            effectData = data;
+        }
         displayChoices.clear();
         DISPLAY_CHOICES_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(TAG_DISPLAY_CHOICES)).result()
                 .ifPresent(displayChoices::putAll);
@@ -968,11 +1122,12 @@ public final class FormationRunner implements ActiveFormation {
         lowEnergy.load(tag);
         protector.load(tag);
         sharedEnergy.load(tag);
+        fusion.load(tag);
     }
 
     private FormationShape loadShape(CompoundTag tag) {
         int height = tag.contains(TAG_HEIGHT) ? tag.getInt(TAG_HEIGHT) : FormationShape.LOWEST_HEIGHT;
         ZoneForm form = ZoneForm.CODEC.byName(tag.getString(TAG_ZONE), ZoneForm.ROUND);
-        return new FormationShape(pos(), tag.getInt(TAG_RADIUS), height, form);
+        return new FormationShape(pos(), tag.getInt(TAG_RADIUS), height, form, tag.getInt(TAG_MARGIN));
     }
 }

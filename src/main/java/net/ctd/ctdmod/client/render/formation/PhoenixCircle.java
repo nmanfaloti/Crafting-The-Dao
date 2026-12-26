@@ -35,7 +35,6 @@ final class PhoenixCircle implements FormationCircle {
     /** Turns between two feathers that leave one after the other. */
     private static final float EMBER_STEP = 0.382f;
 
-    private static final float LIGHT_OFFSET = 0.35f;
     private static final int LIGHT_TURN = 400;
     // Rows of the picture of the lines
     private static final int THICK = 0;
@@ -44,6 +43,11 @@ final class PhoenixCircle implements FormationCircle {
     @Override
     public RunePicture centerRune() {
         return CENTER_RUNE;
+    }
+
+    @Override
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, GOLD);
     }
 
     @Override
@@ -60,8 +64,8 @@ final class PhoenixCircle implements FormationCircle {
         painter.ring(LINES, GOLD, runes, ring);
         drawFlames(painter, runes, ring);
         float light = CirclePainter.part(activation, 0.7f, 1);
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, light);
-        painter.light(WISPS, runes, -LIGHT_TURN, light);
+        painter.light(WISPS, LIGHT_TURN, light);
+        painter.light(WISPS, -LIGHT_TURN, light);
         for (int i = 0; i < EMBERS; i++) {
             drawEmber(painter, runes, i, light);
         }

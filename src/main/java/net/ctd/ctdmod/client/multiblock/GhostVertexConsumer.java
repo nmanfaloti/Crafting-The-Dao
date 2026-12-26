@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.multiblock;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.FastColor;
 
 /** Passes vertices on with their colour tinted and made see-through (hologram blocks). */
 public final class GhostVertexConsumer implements VertexConsumer {
@@ -16,6 +17,16 @@ public final class GhostVertexConsumer implements VertexConsumer {
         this.green = green;
         this.blue = blue;
         this.alpha = alpha;
+    }
+
+    /** All at once: the game has a much faster way for it. */
+    @Override
+    public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light,
+            float normalX, float normalY, float normalZ) {
+        int tinted = FastColor.ARGB32.color(Math.round(FastColor.ARGB32.alpha(color) * alpha),
+                Math.round(FastColor.ARGB32.red(color) * red), Math.round(FastColor.ARGB32.green(color) * green),
+                Math.round(FastColor.ARGB32.blue(color) * blue));
+        delegate.addVertex(x, y, z, tinted, u, v, overlay, light, normalX, normalY, normalZ);
     }
 
     @Override

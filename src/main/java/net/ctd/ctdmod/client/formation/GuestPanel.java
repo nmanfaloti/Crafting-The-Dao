@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.formation;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,11 +18,13 @@ import net.ctd.ctdmod.client.ui.widget.UiLink;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.ctd.ctdmod.client.ui.widget.UiTextField;
+import net.ctd.ctdmod.formation.guest.Guest;
+import net.ctd.ctdmod.formation.guest.GuestRight;
 import net.ctd.ctdmod.menu.FormationMenu;
 import net.ctd.ctdmod.network.FormationGuestPayload;
+import net.ctd.ctdmod.network.GuestRightPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -47,8 +50,8 @@ final class GuestPanel {
     }
 
     /** Where the name of a new guest is written. */
-    EditBox nameBox() {
-        return name.box();
+    UiTextField nameField() {
+        return name;
     }
 
     /** @param listHeight for the players, who can be scrolled */
@@ -83,22 +86,38 @@ final class GuestPanel {
 
     // LISTS
 
-    private UiElement showGuests(Map<UUID, String> guests) {
+    private UiElement showGuests(Map<UUID, Guest> guests) {
         UiContainer list = UiContainer.column(GAP);
         if (guests.isEmpty()) {
             list.add(UiLabel.of(FormationScreen.text("guests.none")).color(UiTheme.TEXT_HINT)
                     .wrap(width - SCROLLBAR_ROOM));
         }
-        guests.entrySet().stream().sorted(Map.Entry.comparingByValue(String.CASE_INSENSITIVE_ORDER))
+        guests.entrySet().stream().sorted(Map.Entry.comparingByValue(
+                        Comparator.comparing(Guest::name, String.CASE_INSENSITIVE_ORDER)))
                 .forEach(guest -> list.add(showGuest(guest.getKey(), guest.getValue())));
         return list;
     }
 
-    private UiElement showGuest(UUID id, String guest) {
-        return UiContainer.row(GAP,
+    private UiElement showGuest(UUID id, Guest guest) {
+        UiContainer row = UiContainer.row(GAP,
                 new UiButton(REMOVE_SIZE, REMOVE_SIZE, Component.literal("×"), () -> send(Either.right(id)))
-                        .color(UiTheme.DANGER_TEXT).tooltip(FormationScreen.text("guests.remove", guest)),
-                UiLabel.of(Component.literal(guest))).align(UiContainer.Align.CENTER);
+                        .color(UiTheme.DANGER_TEXT).tooltip(FormationScreen.text("guests.remove", guest.name())));
+        for (GuestRight right : GuestRight.values()) {
+            row.add(showRight(id, right, guest.rights().contains(right)));
+        }
+        return row.add(UiLabel.of(Component.literal(guest.name()))).align(UiContainer.Align.CENTER);
+    }
+
+    /** A button with the first letter of a right, crossed out without it. */
+    private UiElement showRight(UUID guest, GuestRight right, boolean given) {
+        String key = "guests.right." + right.getSerializedName();
+        Component letter = FormationScreen.text(key + ".letter").copy()
+                .withStyle(style -> style.withStrikethrough(!given));
+        return new UiButton(REMOVE_SIZE, REMOVE_SIZE, letter,
+                () -> PacketDistributor.sendToServer(new GuestRightPayload(menu.containerId, guest, right)))
+                .color(given ? UiTheme.GOOD_TEXT : UiTheme.TEXT_HINT)
+                .tooltip(() -> List.of(FormationScreen.text(given ? "guests.right.yes" : "guests.right.no",
+                        FormationScreen.text(key)), FormationScreen.text(key + ".tip")));
     }
 
     /** The other players who are online and not invited, whose name contains what is written. */

@@ -97,8 +97,8 @@ Une 21e formation qui anime des guerriers de pierre. Ils patrouillent dans la se
 
 ## 8. Hors périmètre
 
-- Donner des ordres, des armes ou une armure aux marionnettes.
-- Les faire suivre un joueur hors de la secte.
+- Donner des armes ou une armure aux marionnettes. Les ordres sont dans les
+  [douze améliorations](formations-douze-ameliorations.md), § 6.
 - Des marionnettes à distance (arc, sorts).
 
 ## 9. Critères de validation

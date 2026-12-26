@@ -1,6 +1,6 @@
 package net.ctd.ctdmod.formation.teleportation;
 
-import java.util.Optional;
+import java.util.List;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationInsight;
@@ -21,13 +21,19 @@ public final class TeleportationInsight {
     }
 
     public static void fill(ActiveFormation formation, TeleportationEffect effect, InsightTooltip tooltip) {
-        Optional<SpatialLink> link = SpatialLink.of(formation);
-        if (link.isEmpty()) {
+        List<SpatialLink> links = SpatialLinks.of(formation).all();
+        if (links.isEmpty()) {
             tooltip.nextStep(Component.translatable(KEY + "link"));
             return;
         }
+        if (links.size() > 1) {
+            tooltip.status(Component.translatable(KEY + "destinations", links.size(), effect.powerOf(formation)
+                    .destinations()));
+            tooltip.nextStep(Component.translatable(KEY + "choose"));
+            return;
+        }
         GlobalPos here = GlobalPos.of(formation.level().dimension(), formation.shape().core());
-        GlobalPos other = link.get().other();
+        GlobalPos other = links.getFirst().other();
         tooltip.status(Component.translatable(KEY + "destination", placeName(other)));
         if (here.dimension().equals(other.dimension())) {
             tooltip.status(Component.translatable(KEY + "distance",
@@ -36,12 +42,12 @@ public final class TeleportationInsight {
         if (effect.reaches(formation, here, other)) {
             tooltip.nextStep(Component.translatable(KEY + "open"));
         } else {
-            tooltip.problem(tooFar(effect, here, other));
+            tooltip.problem(tooFar(formation, effect, here, other));
         }
     }
 
-    static Component tooFar(TeleportationEffect effect, GlobalPos from, GlobalPos to) {
-        return effect.gradeFor(from, to).map(ItemGrade::displayName)
+    static Component tooFar(ActiveFormation formation, TeleportationEffect effect, GlobalPos from, GlobalPos to) {
+        return effect.gradeFor(formation, from, to).map(ItemGrade::displayName)
                 .map(grade -> SpatialLinker.message("too_far", grade))
                 .orElseGet(() -> SpatialLinker.message("unreachable"));
     }

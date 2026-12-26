@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.RenderType;
  */
 final class TeleportationCircle implements FormationCircle {
     private static final RunePicture CENTER_RUNE = RunePicture.of("rune_teleportation", 1);
+    private static final RenderType LINES = CirclePainter.glow("teleportation_lines");
     private static final RenderType WHIRL = CirclePainter.glow("teleportation_whirl");
     private static final RenderType STARS = CirclePainter.glow("teleportation_stars");
     private static final RenderType MANSIONS = CirclePainter.glow("teleportation_mansions");
@@ -19,6 +20,9 @@ final class TeleportationCircle implements FormationCircle {
     private static final float SMALL_WHIRL_RADIUS = 1.3f;
     private static final float STARS_RADIUS = 2.53f;
     private static final float MANSIONS_RADIUS = 3.45f;
+
+    /** Row of the picture of the lines. */
+    private static final int LIMIT_LINE = 2;
 
     // Ticks for a full turn
     private static final int WHIRL_TURN = 160;
@@ -33,6 +37,11 @@ final class TeleportationCircle implements FormationCircle {
     @Override
     public RunePicture centerRune() {
         return CENTER_RUNE;
+    }
+
+    @Override
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, LIMIT_LINE);
     }
 
     @Override

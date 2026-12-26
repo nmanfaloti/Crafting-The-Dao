@@ -23,7 +23,6 @@ final class StorageCircle implements FormationCircle {
     private static final float INNER_LINE = -0.36f;
     private static final float OUTER_LINE = 0.36f;
     private static final float OUTER_EDGE = 0.48f;
-    private static final float LIGHT_OFFSET = 0.6f;
     // The outer line stops at these distances from its corners and from the elements
     private static final float RUNE_GAP = 0.78f;
     private static final float ELEMENT_GAP = 0.2f;
@@ -62,8 +61,8 @@ final class StorageCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return (radius + LIGHT_OFFSET) * Mth.SQRT_OF_TWO;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, THIN_RED);
     }
 
     @Override
@@ -77,7 +76,7 @@ final class StorageCircle implements FormationCircle {
         painter.picture(BEADS, BEADS_RADIUS, BEADS_TURN, CirclePainter.part(activation, 0.25f, 0.55f));
         drawElements(painter, radius, CirclePainter.part(activation, 0.1f, 0.4f));
         drawBorder(painter, radius, CirclePainter.part(activation, 0.35f, 0.85f));
-        painter.squareLight(WISPS, radius + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.squareLight(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     /** Draws the four double lines, growing from their middle. */
@@ -122,8 +121,11 @@ final class StorageCircle implements FormationCircle {
                 float halfShown = Mth.clamp(shown * 2 - half, 0, 1);
                 drawHalf(painter, side, half, inner, 0, halfShown);
                 drawHalf(painter, side, half, outer, RUNE_GAP, halfShown);
-                drawCoins(painter, side, half, radius, halfShown);
             }
+        }
+        // Apart from the lines: the same picture several times in a row is sent only once
+        for (int half = 0; half < SIDES * 2; half++) {
+            drawCoins(painter, half / 2, half % 2, radius, Mth.clamp(progress * SIDES * 2 - half, 0, 1));
         }
     }
 

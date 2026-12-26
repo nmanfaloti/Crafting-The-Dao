@@ -1,0 +1,18 @@
+{
+  "type": "ctdmod:grain_of_sand",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ctdmod:grain_of_sand",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

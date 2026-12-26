@@ -30,7 +30,9 @@ Les formations qui attaquent ou piègent ont besoin de savoir qui viser.
   ses formations le grave au nom du propriétaire. Il vaut alors pour toutes ses formations. On peut en graver autant
   qu'on veut et les donner.
 - **Ennemi** : les monstres, et les joueurs qui ne sont pas amis si le serveur autorise le JcJ.
-- Les villageois, les animaux et les golems ne sont jamais visés.
+- Toute autre créature devient ennemie tant qu'elle attaque un ami, par exemple un loup que l'on a frappé ou un
+  Cultivateur errant.
+- Les villageois, et les animaux et golems qui n'attaquent aucun ami, ne sont jamais visés.
 
 ### Le reste
 
@@ -265,8 +267,8 @@ Avancé au moins. Elle relie les autres formations du même propriétaire.
 - Les formations reliées puisent dans le cristal de la Protection quand elles n'en ont plus.
 - Elles gardent leur pleine force tant que le propriétaire est près de l'une d'elles.
 - Quand la Protection s'éteint, les autres continuent seules. Des lignes de lumière montrent les liens. Plan : balise.
-- La Pierre de Vide se grave sur le centre de toute formation active, comme pour la Téléportation. Elle est utilisée par
-  le lien. Un second clic avec une pierre gravée sur la même formation retire le lien, et la pierre est gardée.
+- La Pierre de Vide se grave sur le centre de toute formation, allumée ou éteinte, comme pour la Téléportation. Elle est
+  utilisée par le lien, qui peut aussi se faire quand la Protection est éteinte. Un second clic avec une pierre gravée sur la même formation retire le lien, et la pierre est gardée.
 - Une formation n'a qu'une Protection, et une Protection ne se relie pas à une autre.
 - Si le chunk de la Protection n'est pas chargé, une formation reliée sans cristal attend au lieu de s'éteindre.
 - Seul le propriétaire voit les lignes, sinon elles mèneraient un étranger à une base cachée.

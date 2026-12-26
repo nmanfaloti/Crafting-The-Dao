@@ -2,7 +2,9 @@ package net.ctd.ctdmod.formation.journal;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 
@@ -30,14 +32,33 @@ public final class FormationJournal {
     }
 
     public void add(FormationEvent event) {
-        if (!events.isEmpty() && events.getFirst().goesOnWith(event)) {
+        add(event, MAX_EVENTS);
+    }
+
+    /** @param most how many events of this kind to keep, so that they leave room for the others */
+    public void add(FormationEvent event, int most) {
+        Optional<FormationEvent> together = events.isEmpty() ? Optional.empty() : events.getFirst().with(event);
+        if (together.isPresent()) {
             events.removeFirst();
         }
-        events.addFirst(event);
+        events.addFirst(together.orElse(event));
+        if (events.stream().filter(one -> one.kind() == event.kind()).count() > most) {
+            removeOldest(event.kind());
+        }
         if (events.size() > MAX_EVENTS) {
             events.removeLast();
         }
         onChange.run();
+    }
+
+    private void removeOldest(FormationEventKind kind) {
+        Iterator<FormationEvent> oldestFirst = events.descendingIterator();
+        while (oldestFirst.hasNext()) {
+            if (oldestFirst.next().kind() == kind) {
+                oldestFirst.remove();
+                return;
+            }
+        }
     }
 
     /** The newest first. */

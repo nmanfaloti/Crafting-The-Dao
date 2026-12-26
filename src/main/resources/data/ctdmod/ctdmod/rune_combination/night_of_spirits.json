@@ -2,5 +2,14 @@
   "runes": [
     "ctdmod:shadow",
     "ctdmod:soul"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:release_spirit",
+      "damage": 4.0,
+      "blocks": 8.0,
+      "slow": 0.3,
+      "seconds": 2.0
+    }
   ]
 }

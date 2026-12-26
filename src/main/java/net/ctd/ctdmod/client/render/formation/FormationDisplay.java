@@ -20,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 final class FormationDisplay {
     private static final float BREACHED_LIGHT = 0.6f;
     private static final float BREACHED_ALPHA = 0.85f;
+    /** The edge of the zone appears from this share of the activation on. */
+    private static final float LIMIT_START = 0.5f;
 
     private FormationDisplay() {}
 
@@ -30,20 +32,31 @@ final class FormationDisplay {
         if (animation.isClosed()) {
             return;
         }
+        PoseStack place = new PoseStack(); // The other one will have moved
+        place.last().pose().set(poseStack.last().pose());
+        place.last().normal().set(poseStack.last().normal());
+        FormationBatches.drawLight(buffers, () -> drawLight(center, animation, partialTick, place, buffers));
+    }
+
+    private static void drawLight(BlockEntity center, FormationAnimation animation, float partialTick,
+            PoseStack poseStack, MultiBufferSource buffers) {
         CirclePainter painter = painter(center, animation, partialTick, poseStack, buffers);
         FormationCircle circle = FormationCircles.of(animation.look());
         RuneLayers runes = new RuneLayers(painter, animation.runes(), animation.radius(), center.getLevel());
         if (animation.isShown()) {
             circle.draw(painter, animation.radius(), animation.circle(partialTick));
+            painter.limitLine(circle.limitLine(), animation.zone().form(),
+                    CirclePainter.part(animation.circle(partialTick), LIMIT_START, 1), FusionRibbon.holeIn(center));
             runes.draw();
             LinkLayer.draw(painter, center, animation.circle(partialTick));
+            FusionRibbon.draw(painter, center, animation.circle(partialTick));
             if (animation.isBreached()) {
                 CrackLayer.draw(painter, animation.radius(), center.getBlockPos());
             }
         }
         if (animation.isVisible()) {
             circle.drawDangers(painter, animation.radius(), animation.height(), animation.circle(partialTick));
-            DoorLayer.draw(painter, center, animation.radius(), animation.circle(partialTick));
+            DoorLayer.draw(painter, center, animation.zone().form(), animation.circle(partialTick));
             WarningLayer.draw(painter, animation.warnings(), center.getBlockPos(), warningAlpha(center));
         }
         SwordSight swords = SwordSight.from(Vec3.atBottomCenterOf(center.getBlockPos()), animation.swordDistance());
@@ -62,10 +75,11 @@ final class FormationDisplay {
     private static CirclePainter painter(BlockEntity center, FormationAnimation animation, float partialTick,
             PoseStack poseStack, MultiBufferSource buffers) {
         long time = animation.time(center.getLevel().getGameTime());
+        float limit = (float) animation.zone().reach();
         return animation.isBreached()
                 ? new CirclePainter(poseStack, type -> new GhostVertexConsumer(buffers.getBuffer(type), BREACHED_LIGHT,
-                        BREACHED_LIGHT, BREACHED_LIGHT, BREACHED_ALPHA), time, 0, 0)
-                : new CirclePainter(poseStack, buffers, time, partialTick, animation.ready(partialTick));
+                        BREACHED_LIGHT, BREACHED_LIGHT, BREACHED_ALPHA), time, 0, 0, limit)
+                : new CirclePainter(poseStack, buffers, time, partialTick, animation.ready(partialTick), limit);
     }
 
     /** Runes may make the warnings harder to see. */
@@ -89,15 +103,15 @@ final class FormationDisplay {
      * must not vanish in front of someone who stands near its edge.
      */
     static boolean isNear(BlockEntity center, FormationAnimation animation, Vec3 camera, int viewDistance) {
-        return center.getBlockPos().getCenter().closerThan(camera, viewDistance + animation.radius());
+        return center.getBlockPos().getCenter().closerThan(camera, viewDistance + animation.zone().reach());
     }
 
-    /** Space taken by the circle and the dome. */
+    /** Space taken by the circle, the edge of the zone and the dome. */
     static AABB bounds(BlockEntity center, FormationAnimation animation) {
-        int radius = animation.radius();
-        DomeShape dome = DomeShape.of(radius);
+        DomeShape dome = DomeShape.of(animation.zone());
         boolean hasDome = animation.look().dome();
-        float circle = FormationCircles.of(animation.look()).reach(radius);
+        float circle = Math.max(FormationCircles.of(animation.look()).reach(animation.radius()),
+                (float) animation.zone().reach() + CirclePainter.LIMIT_WIDTH / 2);
         float reach = hasDome ? Math.max(circle, dome.reach()) : circle;
         float height = hasDome ? dome.height() : FormationCircles.of(animation.look()).height(animation.height());
         if (animation.swords().count() > 0) {
@@ -106,7 +120,7 @@ final class FormationDisplay {
         if (!animation.runes().runes().isEmpty()) {
             height = Math.max(height, RuneLayers.TOP);
         }
-        return LinkLayer.extend(new AABB(center.getBlockPos()).inflate(reach, 0, reach)
-                .expandTowards(0, height, 0), center);
+        return FusionRibbon.extend(LinkLayer.extend(new AABB(center.getBlockPos()).inflate(reach, 0, reach)
+                .expandTowards(0, height, 0), center), center);
     }
 }

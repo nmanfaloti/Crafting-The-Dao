@@ -108,7 +108,8 @@ final class Prison implements FormationTicker {
 
     private static void hold(ActiveFormation formation, LivingEntity enemy) {
         FormationShape zone = formation.shape();
-        enemy.setData(CTDAttachments.CONFINEMENT, new Confinement(zone.core(), zone.radius(), zone.height()));
+        enemy.setData(CTDAttachments.CONFINEMENT, new Confinement(zone.core(), zone.blockReach(),
+                zone.height()));
     }
 
     // HOLDING

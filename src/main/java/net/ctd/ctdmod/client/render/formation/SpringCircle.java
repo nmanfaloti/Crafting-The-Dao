@@ -37,7 +37,6 @@ final class SpringCircle implements FormationCircle {
     /** Share of its way during which a petal appears, and then disappears. */
     private static final float FADING = 0.2f;
 
-    private static final float LIGHT_OFFSET = 0.55f;
     private static final int LIGHT_TURN = 2400;
 
     // Rows of the picture of the lines
@@ -50,8 +49,8 @@ final class SpringCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, THIN);
     }
 
     @Override
@@ -62,7 +61,7 @@ final class SpringCircle implements FormationCircle {
         painter.ring(LINES, THIN, runes, CirclePainter.part(activation, 0.3f, 0.8f));
         drawGarland(painter, runes, CirclePainter.part(activation, 0.4f, 0.9f));
         drawPetals(painter, flower / 2, runes, CirclePainter.part(activation, 0.7f, 1));
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     private static void drawGarland(CirclePainter painter, float distance, float shown) {

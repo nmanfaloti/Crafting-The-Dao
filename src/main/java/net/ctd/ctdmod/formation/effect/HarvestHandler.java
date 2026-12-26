@@ -1,6 +1,6 @@
 package net.ctd.ctdmod.formation.effect;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,9 +23,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
@@ -35,11 +36,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class HarvestHandler {
     /** Plants that give more once they are grown. Those that can be put back at once would give items for ever. */
-    private static final TagKey<Block> HARVESTED = TagKey.create(Registries.BLOCK,
+    static final TagKey<Block> HARVESTED = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "harvested_crops"));
 
-    /** Name of the property of the plants of the game that tells how grown they are. */
-    private static final String AGE = "age";
 
     private HarvestHandler() {
     }
@@ -72,7 +71,7 @@ public final class HarvestHandler {
     private static void replant(BlockDropsEvent event) {
         ServerLevel level = event.getLevel();
         BlockPos pos = event.getPos();
-        BlockState young = youngOf(event.getState());
+        BlockState young = PlantAge.youngest(event.getState());
         Item seed = young.getBlock().getCloneItemStack(level, pos, young).getItem();
         Optional<ItemEntity> seeds = event.getDrops().stream().filter(drop -> drop.getItem().is(seed)).findFirst();
         if (seeds.isPresent() && level.isEmptyBlock(pos) && young.canSurvive(level, pos)) {
@@ -82,14 +81,38 @@ public final class HarvestHandler {
         }
     }
 
-    /** The same plant, on the same side of its support, when it starts to grow. */
-    private static BlockState youngOf(BlockState grown) {
-        for (Property<?> property : grown.getProperties()) {
-            if (property instanceof IntegerProperty age && age.getName().equals(AGE)) {
-                return grown.setValue(age, Collections.min(age.getPossibleValues()));
-            }
+    /** Whether a plant can give a full harvest. The lower half of a tall one counts for both. */
+    public static boolean isRipe(BlockState plant) {
+        return plant.is(HARVESTED) && !plant.isRandomlyTicking() && !isUpperHalf(plant);
+    }
+
+    private static boolean isUpperHalf(BlockState plant) {
+        return plant.getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                .filter(half -> half == DoubleBlockHalf.UPPER).isPresent();
+    }
+
+    /**
+     * Harvests a ripe plant without anyone, and puts it back with one of its seeds. The harvest falls on the ground.
+     *
+     * @param times what the harvest is multiplied by
+     */
+    public static void harvest(ServerLevel level, BlockPos pos, int times) {
+        BlockState plant = level.getBlockState(pos);
+        List<ItemStack> drops = new ArrayList<>(Block.getDrops(plant, level, pos, null));
+        drops.forEach(drop -> drop.setCount(drop.getCount() * times));
+        RandomSource random = level.getRandom();
+        if (!drops.isEmpty() && random.nextFloat() < chance(level, pos, RuneValues.HARVEST_CHANCE)) {
+            Util.getRandom(drops, random).grow(1);
         }
-        return grown;
+        BlockState young = PlantAge.youngest(plant);
+        Item seed = young.getBlock().getCloneItemStack(level, pos, young).getItem();
+        drops.stream().filter(drop -> drop.is(seed)).findFirst().ifPresent(drop -> drop.shrink(1));
+        if (plant.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) { // Or both halves would break
+            level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        level.setBlockAndUpdate(pos, young);
+        drops.forEach(drop -> Block.popResource(level, pos, drop));
     }
 
     private static boolean goesToInventory(BlockDropsEvent event) {

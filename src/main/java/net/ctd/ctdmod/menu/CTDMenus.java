@@ -27,6 +27,10 @@ public final class CTDMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<FormationMenu>> FORMATION =
             register("formation", FormationMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<DestinationMenu>> DESTINATIONS =
+            register("destinations", DestinationMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<SecretRoomMenu>> SECRET_ROOMS =
+            register("secret_rooms", SecretRoomMenu::new);
 
     private CTDMenus() {
     }

@@ -61,7 +61,7 @@ final class BasicsPages {
         return page("first_formation",
                 section("first_formation.brush", 5),
                 section("first_formation.qi", 2, QiRuneCost.MIN_LEVEL.displayName(), QiRuneCost.QI_PER_RUNE),
-                section("first_formation.flags", 4, FormationSupport.FLAGS.minLevel().displayName()));
+                section("first_formation.flags", 6, FormationSupport.FLAGS.minLevel().displayName()));
     }
 
     private static GuidePage energy() {
@@ -96,7 +96,8 @@ final class BasicsPages {
                 new Section(GuideWriter.text("protection.time"), Arrays.stream(FormationLevel.values())
                         .map(level -> GuideWriter.text("protection.seconds", level.displayName(),
                                 FormationGuard.breakSeconds(level))).toList()),
-                section("protection.guests", 3, Invitations.GRACE_SECONDS),
+                section("protection.guests", 4, Invitations.GRACE_SECONDS),
+                section("protection.sect", 2, Component.keybind(FormationKeys.SECT.getName())),
                 section("protection.alerts", 3, LowEnergyWatch.LOW_MINUTES),
                 section("protection.mask", 3, Component.keybind(FormationKeys.MASK.getName())));
     }
@@ -130,8 +131,7 @@ final class BasicsPages {
         bad.add(GuideWriter.text("harmony.bad.settled"));
         return page("harmony",
                 new Section(GuideWriter.text("harmony.good"), good),
-                new Section(GuideWriter.text("harmony.bad"), bad),
-                section("harmony.secret", 1));
+                new Section(GuideWriter.text("harmony.bad"), bad));
     }
 
     /** The runes that nourish each other, one line for each chain. */

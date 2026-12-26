@@ -98,9 +98,14 @@ public final class RuneDrawing {
         }
         finish.accept(level.getBlockEntity(pos), player);
         cost.pay(player);
-        level.blockEvent(pos, block, AnimatedRune.EVENT_DRAWN, 0);
-        level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 1f, 1f);
+        showDrawn(level, pos);
         return Optional.empty();
+    }
+
+    /** Plays the animation and the sound of a rune that was just drawn. */
+    public static void showDrawn(Level level, BlockPos pos) {
+        level.blockEvent(pos, level.getBlockState(pos).getBlock(), AnimatedRune.EVENT_DRAWN, 0);
+        level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 1f, 1f);
     }
 
     private static boolean isKnown(Level level, @Nullable ResourceKey<Formation> formation) {

@@ -1,9 +1,12 @@
 package net.ctd.ctdmod.formation.journal;
 
+import java.util.Optional;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.netty.buffer.ByteBuf;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,7 +31,16 @@ public record FormationEvent(FormationEventKind kind, String detail, long time) 
         return kind.describe(detail);
     }
 
-    boolean goesOnWith(FormationEvent next) {
-        return kind.isLasting() && kind == next.kind && detail.equals(next.detail);
+    /** Both as only one event, if the next one is the same thing that goes on. */
+    Optional<FormationEvent> with(FormationEvent next) {
+        if (kind != next.kind) {
+            return Optional.empty();
+        }
+        if (kind == FormationEventKind.TAKEN) {
+            return next.time - time > SharedConstants.TICKS_PER_MINUTE ? Optional.empty()
+                    : Taking.parse(detail).plus(Taking.parse(next.detail))
+                            .map(taking -> new FormationEvent(kind, taking.toDetail(), next.time));
+        }
+        return kind.isLasting() && detail.equals(next.detail) ? Optional.of(next) : Optional.empty();
     }
 }

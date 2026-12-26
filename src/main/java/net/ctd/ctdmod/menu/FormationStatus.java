@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import net.ctd.ctdmod.formation.guest.Guest;
 import net.ctd.ctdmod.formation.journal.FormationEvent;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,11 +21,11 @@ import net.minecraft.network.codec.StreamCodec;
  * @param paused  whether it waits for the energy of a formation that is not in the world now
  * @param alerts  whether its owner is told about what happens to it
  * @param problem what keeps it from starting
- * @param guests  name of each guest of its owner, empty for the others
+ * @param guests  those of its owner, empty for the others
  * @param events  the last ones, the newest first
  * @param notice  what the player was told last, or an empty text
  */
-public record FormationStatus(boolean paused, boolean alerts, Optional<Component> problem, Map<UUID, String> guests,
+public record FormationStatus(boolean paused, boolean alerts, Optional<Component> problem, Map<UUID, Guest> guests,
         List<FormationEvent> events, Component notice) {
     static final FormationStatus UNKNOWN =
             new FormationStatus(false, true, Optional.empty(), Map.of(), List.of(), Component.empty());
@@ -33,7 +34,7 @@ public record FormationStatus(boolean paused, boolean alerts, Optional<Component
             ByteBufCodecs.BOOL, FormationStatus::paused,
             ByteBufCodecs.BOOL, FormationStatus::alerts,
             ComponentSerialization.OPTIONAL_STREAM_CODEC, FormationStatus::problem,
-            ByteBufCodecs.map(LinkedHashMap::new, UUIDUtil.STREAM_CODEC, ByteBufCodecs.STRING_UTF8),
+            ByteBufCodecs.map(LinkedHashMap::new, UUIDUtil.STREAM_CODEC, Guest.STREAM_CODEC),
             FormationStatus::guests,
             FormationEvent.STREAM_CODEC.apply(ByteBufCodecs.list()), FormationStatus::events,
             ComponentSerialization.STREAM_CODEC, FormationStatus::notice,

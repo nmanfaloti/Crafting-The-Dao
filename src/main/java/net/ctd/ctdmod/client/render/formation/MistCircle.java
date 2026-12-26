@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.render.formation;
 
-
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
@@ -24,7 +23,6 @@ final class MistCircle implements FormationCircle {
     private static final int WAVES = 12;
     private static final float WAVE = 0.18f;
     private static final int WAVE_POINTS = 72;
-    private static final float LIGHT_OFFSET = 0.8f;
     private static final int LIGHT_TURN = 900;
 
     @Override
@@ -33,8 +31,8 @@ final class MistCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, 0);
     }
 
     @Override
@@ -44,7 +42,7 @@ final class MistCircle implements FormationCircle {
         drawClouds(painter, runes * INNER_CLOUDS, CLOUD_TURN, CirclePainter.part(activation, 0.2f, 0.7f));
         drawClouds(painter, runes, -CLOUD_TURN, CirclePainter.part(activation, 0.4f, 0.9f));
         drawWave(painter, runes * (INNER_CLOUDS + 1) / 2, CirclePainter.part(activation, 0.3f, 1));
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     private static void drawClouds(CirclePainter painter, float distance, int turnTicks, float shown) {

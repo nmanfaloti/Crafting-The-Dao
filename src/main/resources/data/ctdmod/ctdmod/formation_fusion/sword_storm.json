@@ -1,0 +1,27 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:ten_thousand_swords",
+      "color": "#CEE2FF"
+    },
+    {
+      "formation": "ctdmod:immortal_extermination",
+      "color": "#E83434"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:sword_storm",
+    "damage": 8.0,
+    "height": 3.6,
+    "opening": 4.0,
+    "passage": 2.5
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#FFB0A8"
+}

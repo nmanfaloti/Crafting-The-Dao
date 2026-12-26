@@ -41,7 +41,8 @@ public interface FormationEffect {
     }
 
     /**
-     * Called when a player right-clicks the centre of a running formation, on both sides; only act on the server.
+     * Called when a player right-clicks the centre of a running formation, on both sides; only act on the server. Also
+     * called while the formation is off if the player holds a Void Stone: it then has no shape and no runes.
      * Returns whether the effect used the click, which then does not open the screen of the formation.
      */
     default boolean useCenter(ActiveFormation formation, Player player) {
@@ -72,6 +73,19 @@ public interface FormationEffect {
 
     /** Takes the next choice of the {@link #setting}, which there is. */
     default void changeSetting(ActiveFormation formation) {
+    }
+
+    /** The order the owner gave to what guards a running formation. Also called on the client. */
+    default Optional<CenterAction> order(ActiveFormation formation) {
+        return Optional.empty();
+    }
+
+    /**
+     * Gives the order after the {@link #order}, which there is. The owner may be anywhere: the order can depend on it.
+     * Returns why it is not the one they expect, if so.
+     */
+    default Optional<Component> changeOrder(ActiveFormation formation, ServerPlayer owner) {
+        return Optional.empty();
     }
 
     /**

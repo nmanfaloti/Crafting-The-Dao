@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation;
 
 import java.util.function.Supplier;
 
+import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -62,11 +63,17 @@ public enum FormationSupport {
         return isCorner(state) && !state.getValue(BlockStateProperties.LIT);
     }
 
+    /** A block of a formation, lit or not. It gives no light if strangers must not see it. */
+    public static BlockState lit(BlockState part, boolean lit, FormationLook look) {
+        return part.setValue(BlockStateProperties.LIT, lit)
+                .trySetValue(FormationRuneBlock.DIM, lit && look.hidesParts());
+    }
+
     /** Lights or puts out the corner at a position. Does nothing if there is none. */
-    public void setLit(Level level, BlockPos pos, boolean lit) {
+    public void setLit(Level level, BlockPos pos, boolean lit, FormationLook look) {
         BlockState state = level.getBlockState(pos);
         if (isCorner(state) && state.getValue(BlockStateProperties.LIT) != lit) {
-            level.setBlock(pos, state.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_CLIENTS);
+            level.setBlock(pos, lit(state, lit, look), Block.UPDATE_CLIENTS);
         }
     }
 }

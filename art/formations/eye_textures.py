@@ -11,9 +11,10 @@ GOLD, SUN, PALE = (255, 200, 40), (255, 236, 120), (255, 250, 215)
 RAYS = 48
 
 
-# Icons of 18 x 18: a foot in chains, a weight and the wind
+# Icons of 18 x 18: a foot in chains, a weight, the wind and a shield
 ICON_COLORS = {'.': (0, 0, 0, 0), 'o': (120, 52, 10, 255), 'a': (255, 150, 50, 255), 'l': (255, 214, 150, 255),
-               'b': (20, 70, 140, 255), 'c': (90, 180, 255, 255), 'w': (225, 245, 255, 255)}
+               'b': (20, 70, 140, 255), 'c': (90, 180, 255, 255), 'w': (225, 245, 255, 255),
+               'd': (60, 66, 78, 255), 'm': (150, 160, 175, 255), 's': (232, 238, 245, 255)}
 SLOWED = ('..................',
           '....ooooo.........',
           '....oalao.........',
@@ -68,6 +69,25 @@ HASTENED = ('..................',
             '..........bbb.....',
             '..................',
             '..................')
+HARDENED = ('..................',
+            '..................',
+            '...dddd....dddd...',
+            '...dssmddddmmmd...',
+            '...dsmmmmmmmmmd...',
+            '...dsmmssmmmmmd...',
+            '...dsmsmmmmmmmd...',
+            '...dsmsmmmmmmmd...',
+            '...dsmmmmmmmmmd...',
+            '...dsmmmmmmmmmd...',
+            '....dsmmmmmmmd....',
+            '....dsmmmmmmmd....',
+            '.....dsmmmmmd.....',
+            '......dsmmmd......',
+            '.......dsmd.......',
+            '........dd........',
+            '..................',
+            '..................')
+
 
 
 def rune():
@@ -148,5 +168,6 @@ if __name__ == '__main__':
     ray()
     lines('eye_lines', ((GOLD, 5, 1), (SUN, 3, 1), (GOLD, 2, .8), (PALE, 2, .5)), .3)
     wisps('eye_wisps', GOLD)
-    for name, rows in (('slowed', SLOWED), ('weighed_down', WEIGHED), ('hastened', HASTENED)):
+    for name, rows in (('slowed', SLOWED), ('weighed_down', WEIGHED), ('hastened', HASTENED),
+                       ('hardened', HARDENED)):
         pixel_art(rows, ICON_COLORS, 'mob_effect', f'{name}.png')

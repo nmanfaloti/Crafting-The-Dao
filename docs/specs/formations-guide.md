@@ -20,7 +20,9 @@ Aujourd'hui, un joueur doit tracer une rune puis la regarder avec le lorgnon pou
 ### L'écran
 
 - À gauche, le sommaire défilant. À droite, la page choisie, défilante aussi. Style bois et or du mod.
-- Le sommaire a trois parties : **Bien débuter**, **Formations**, **Runes**.
+- Le sommaire a trois parties : **Bien débuter**, **Formations**, **Runes**. Leurs titres sont plus grands que les pages.
+- Un clic sur un titre plie ou déplie sa partie ; une flèche montre son état. Tout est déplié au départ, et le livre
+  retient ce qui est plié jusqu'à ce que le joueur quitte le monde. Ouvrir une page déplie sa partie.
 - Un clic sur le nom d'une rune ou d'une formation ouvre sa page. Un bouton « Retour » revient à la page précédente.
 - Échap ou la touche d'inventaire ferme le livre.
 
@@ -44,7 +46,7 @@ Dans cet ordre :
 4. Sa taille maximale, son nombre de runes et ses effets chiffrés : ceux de tous les niveaux d'abord, puis
    niveau par niveau. Le niveau du joueur est mis en avant. Les niveaux sous la maîtrise minimale ne sont
    pas affichés.
-5. Les 10 runes, avec leur couleur et leur effet dans cette formation. Le Stockage et la Téléportation affichent
+5. Les 10 runes, avec leur couleur et leur effet dans cette formation. Une formation sans effets de runes affiche
    « N'accepte pas de rune ».
 
 ### Page d'une rune (10 pages)
@@ -59,7 +61,7 @@ Dans cet ordre :
 - Les effets des runes sont donnés pour une rune de force 1. Une phrase le rappelle.
 - Les valeurs viennent des données du jeu : si un datapack change une formation, le livre suit.
 - Une formation ou une rune ajoutée par un datapack apparaît seule, même sans texte de présentation.
-- Les 10 combinaisons nommées restent secrètes : le livre dit qu'elles existent, sans donner leur nom ni leurs runes.
+- Les 10 combinaisons nommées ont leur page. Celles que le joueur n'a pas trouvées restent secrètes : « ??? ».
 - Tout est lisible dès le début, même ce que la maîtrise du joueur ne permet pas encore.
 - Textes en français et en anglais.
 

@@ -1,0 +1,27 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:qi_gathering",
+      "color": "#78FFD6"
+    },
+    {
+      "formation": "ctdmod:serene_heart",
+      "color": "#B0A0FF"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:dao_lotus",
+    "grow_seconds": 1200,
+    "qi": 0.5,
+    "trample_reach": 2.5,
+    "trample_seconds": 60
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#D6C8FF"
+}

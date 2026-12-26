@@ -37,8 +37,8 @@ final class PuppetCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + 1;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, JADE);
     }
 
     @Override
@@ -55,15 +55,18 @@ final class PuppetCircle implements FormationCircle {
                 painter.line(LINES, JADE, new CirclePainter.End(outside * KNOTS_DISTANCE, shifted, 0),
                         new CirclePainter.End(outside * SEAL_EDGE, shifted, 0), shown);
             }
-            drawSeal(painter, outside, turn, shown);
             float between = (i + 0.5f) / COUNT;
             painter.line(LINES, COPPER, new CirclePainter.End(outside * GEAR_RADIUS, between, 0),
                     new CirclePainter.End(outside - RING_WIDTH, between, 0), shown);
         }
+        // Apart from the lines: the same picture several times in a row is sent only once
+        for (int i = 0; i < COUNT; i++) {
+            drawSeal(painter, outside, (float) i / COUNT, Mth.clamp(seals - i, 0, 1));
+        }
         float ring = CirclePainter.part(activation, 0.4f, 1);
         painter.ring(LINES, COPPER, outside, ring);
         painter.ring(LINES, JADE, outside - RING_WIDTH, ring);
-        painter.light(WISPS, outside, WISPS_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, WISPS_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     /** The warrior of a seal has its feet towards the centre. */

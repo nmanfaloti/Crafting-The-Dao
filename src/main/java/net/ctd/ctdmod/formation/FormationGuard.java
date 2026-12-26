@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -73,6 +74,16 @@ public final class FormationGuard {
 
     private static Stream<BlockPos> placesOf(FormationShape shape) {
         return Stream.of(List.of(shape.core()), shape.corners(), shape.runeSlots()).flatMap(List::stream);
+    }
+
+    /** The running formations of a dimension, on both sides. */
+    public static Set<ActiveFormation> in(Level level) {
+        return Collections.unmodifiableSet(of(level).shapes.keySet());
+    }
+
+    /** The running formations that have a place for one of their blocks at a position. */
+    static Set<ActiveFormation> withPartAt(Level level, BlockPos pos) {
+        return of(level).byPlace.getOrDefault(pos, Set.of());
     }
 
     private static boolean isPart(BlockState state) {

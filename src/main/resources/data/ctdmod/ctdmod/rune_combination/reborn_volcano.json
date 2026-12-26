@@ -3,5 +3,15 @@
     "ctdmod:wood",
     "ctdmod:fire",
     "ctdmod:earth"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:burst_when_low",
+      "threshold": 0.3,
+      "damage": 6.0,
+      "burning": 4.0,
+      "blocks": 5.0,
+      "cooldown": 60
+    }
   ]
 }

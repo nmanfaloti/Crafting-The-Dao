@@ -45,7 +45,6 @@ final class CelestialShieldCircle implements FormationCircle {
 
     /** Distance between the two lines of the squares. */
     private static final float DOUBLE_LINE = 0.2f;
-    private static final float LIGHT_OFFSET = 0.6f;
 
     // Rows of the picture of the lines
     private static final int WHITE = 0;
@@ -64,8 +63,8 @@ final class CelestialShieldCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, THIN_AZURE);
     }
 
     @Override
@@ -77,7 +76,7 @@ final class CelestialShieldCircle implements FormationCircle {
                 CirclePainter.part(activation, 0.2f, 0.6f));
         drawRampart(painter, runes, CirclePainter.part(activation, 0.35f, 0.85f));
         painter.picture(TICKS, TICKS_RADIUS, TICKS_TURN, CirclePainter.part(activation, 0.5f, 0.8f));
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     private static boolean isRune(int point) {
@@ -106,6 +105,10 @@ final class CelestialShieldCircle implements FormationCircle {
             painter.line(LINES, AZURE, point(runes, i, OUTER_WALL), point(runes, i + 1, OUTER_WALL), side);
             painter.line(LINES, AZURE, point(runes, i, INNER_WALL), point(runes, i + 1, INNER_WALL), side);
             painter.line(LINES, THIN_AZURE, point(runes, i, OUTER_EDGE), point(runes, i + 1, OUTER_EDGE), side);
+        }
+        // Apart from the lines: the same picture several times in a row is sent only once
+        for (int i = 0; i < POINTS; i++) {
+            float side = Mth.clamp(progress * POINTS - i, 0, 1);
             painter.strip(MEANDER, new End(runes, (float) i / POINTS, MEANDER_GAP),
                     new End(runes, (float) (i + 1) / POINTS, MEANDER_GAP), side, MEANDER_WIDTH, 0,
                     (float) spirals / PICTURE_SPIRALS, 0, 1);

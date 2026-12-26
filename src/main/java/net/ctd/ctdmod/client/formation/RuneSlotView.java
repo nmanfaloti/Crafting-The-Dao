@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 /** One of the places for runes of a formation, with the sign of its rune if it has one. */
-final class RuneSlotView extends UiElement {
+public final class RuneSlotView extends UiElement {
     static final int SIZE = 20;
 
     @Nullable
@@ -24,12 +24,12 @@ final class RuneSlotView extends UiElement {
         size(SIZE, SIZE);
     }
 
-    static RuneSlotView empty() {
+    public static RuneSlotView empty() {
         return new RuneSlotView(null);
     }
 
     /** @param works whether the formation uses the rune, which is then lit */
-    static RuneSlotView of(ResourceKey<FormationRune> rune, boolean works) {
+    public static RuneSlotView of(ResourceKey<FormationRune> rune, boolean works) {
         return new RuneSlotView(FormationVertices.formationTexture(
                 rune.location().withPath(path -> "rune_" + path + (works ? "_lit" : "_ink"))));
     }

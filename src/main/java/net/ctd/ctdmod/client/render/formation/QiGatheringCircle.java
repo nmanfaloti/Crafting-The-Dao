@@ -33,7 +33,6 @@ final class QiGatheringCircle implements FormationCircle {
     private static final float BAND_OUTSIDE = 0.9f;
     /** Inner edge of the band, where the star touches it. */
     private static final float BAND_EDGE = 0.32f;
-    private static final float LIGHT_OFFSET = 0.42f;
 
     /** Characters in the picture of the band, and the space for each. */
     private static final int BAND_CHARACTERS = 32;
@@ -58,8 +57,8 @@ final class QiGatheringCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + BAND_OUTSIDE;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, JADE);
     }
 
     @Override
@@ -70,7 +69,7 @@ final class QiGatheringCircle implements FormationCircle {
         drawBand(painter, runes, CirclePainter.part(activation, 0.35f, 0.8f));
         painter.picture(TRIGRAMS, TRIGRAMS_RADIUS * scale, TRIGRAMS_TURN, CirclePainter.part(activation, 0.2f, 0.6f));
         painter.picture(STAR, STAR_RADIUS * scale, STAR_TURN, CirclePainter.part(activation, 0.4f, 0.7f));
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     private static void drawLines(CirclePainter painter, float runes, float scale, float progress) {

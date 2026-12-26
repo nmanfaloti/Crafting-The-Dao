@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.network.BoltPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.FastColor;
@@ -81,25 +80,10 @@ public final class BoltRenderer {
         for (int layer = 0; layer < WIDTHS.length; layer++) {
             int color = FastColor.ARGB32.color(Math.round(Mth.clamp(alpha, 0, 1) * 255), COLORS[layer]);
             for (int i = 1; i < bolt.points().size(); i++) {
-                addPart(buffer, poseStack.last(), bolt.points().get(i - 1), bolt.points().get(i), eye, WIDTHS[layer],
-                        color);
+                FormationVertices.addLine(buffer, poseStack.last(), bolt.points().get(i - 1), bolt.points().get(i), eye,
+                        WIDTHS[layer], color);
             }
         }
         poseStack.popPose();
-    }
-
-    /** One straight part of the line, turned to the eye. */
-    private static void addPart(VertexConsumer buffer, PoseStack.Pose pose, Vector3f from, Vector3f to, Vector3f eye,
-            float width, int color) {
-        Vector3f side = new Vector3f(to).sub(from).cross(new Vector3f(eye).sub(from)).normalize(width / 2);
-        add(buffer, pose, from.x + side.x, from.y + side.y, from.z + side.z, 0, color);
-        add(buffer, pose, from.x - side.x, from.y - side.y, from.z - side.z, 1, color);
-        add(buffer, pose, to.x - side.x, to.y - side.y, to.z - side.z, 1, color);
-        add(buffer, pose, to.x + side.x, to.y + side.y, to.z + side.z, 0, color);
-    }
-
-    private static void add(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float across,
-            int color) {
-        FormationVertices.addColored(buffer, pose, x, y, z, 0.5f, across, color, LightTexture.FULL_BRIGHT);
     }
 }

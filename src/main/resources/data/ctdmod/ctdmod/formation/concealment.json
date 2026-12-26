@@ -19,7 +19,8 @@
   "one_per_owner": true,
   "look": {
     "circle": "ctdmod:concealment",
-    "circle_with_flags": true
+    "circle_with_flags": true,
+    "hides_parts": true
   },
   "runes": {
     "slots": {

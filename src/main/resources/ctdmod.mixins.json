@@ -2,12 +2,13 @@
   "required": true,
   "package": "net.ctd.ctdmod.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["AbstractFurnaceAccessor", "BaseContainerAccessor", "BlockBreakingMixin", "BrewingStandAccessor", "ChunkMapAccessor",
+  "mixins": ["AbstractFurnaceAccessor", "BaseContainerAccessor", "BlockBreakingMixin", "BlockItemAccessor", "BrewingStandAccessor", "ChunkMapAccessor",
     "CropBlockMixin", "EntityCollisionMixin", "FloatingAccessor", "FlowingFluidMixin", "FurnaceExperienceMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor",
     "LivingEntityAccessor", "MapItemMixin", "MobEffectInstanceAccessor", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
-    "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],
-  "client": ["CameraMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin",
+    "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin", "WorldDimensionsMixin"],
+  "client": ["CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
+    "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
     "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

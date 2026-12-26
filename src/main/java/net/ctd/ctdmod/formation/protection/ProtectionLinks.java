@@ -3,8 +3,10 @@ package net.ctd.ctdmod.formation.protection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import com.google.common.collect.MapMaker;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -18,11 +20,15 @@ final class ProtectionLinks {
     /** Ticks between two looks at the linked formations. */
     private static final int CHECK_INTERVAL = 20;
 
+    /** What was read, for as long as the data it comes from is there. It is never changed, only replaced. */
+    private static final Map<CompoundTag, List<BlockPos>> KNOWN = new MapMaker().weakKeys().makeMap();
+
     private ProtectionLinks() {
     }
 
     static List<BlockPos> of(ActiveFormation protection) {
-        return Arrays.stream(protection.effectData().getLongArray(TAG)).mapToObj(BlockPos::of).toList();
+        return KNOWN.computeIfAbsent(protection.effectData(),
+                data -> Arrays.stream(data.getLongArray(TAG)).mapToObj(BlockPos::of).toList());
     }
 
     private static void save(ActiveFormation protection, List<BlockPos> links) {
@@ -35,7 +41,7 @@ final class ProtectionLinks {
         List<BlockPos> links = new ArrayList<>(of(protection));
         links.add(linked.core());
         save(protection, links);
-        linked.protector().linkTo(protection.shape().core());
+        linked.protector().linkTo(protection.core());
     }
 
     static void remove(ActiveFormation protection, FormationRunner linked) {
@@ -43,12 +49,16 @@ final class ProtectionLinks {
         linked.protector().linkTo(null);
     }
 
+    /** Looks from time to time for formations to forget. To call at each tick. */
+    static void checkLost(ActiveFormation protection, ServerLevel level) {
+        if (level.getGameTime() % CHECK_INTERVAL == 0) {
+            removeLost(protection, level);
+        }
+    }
+
     /** Forgets the formations that were broken, or linked to another one since. */
     static void removeLost(ActiveFormation protection, ServerLevel level) {
-        if (level.getGameTime() % CHECK_INTERVAL != 0) {
-            return;
-        }
-        BlockPos core = protection.shape().core();
+        BlockPos core = protection.core();
         List<BlockPos> links = of(protection);
         List<BlockPos> kept = links.stream().filter(link -> !level.isLoaded(link) || isKept(level, link, core))
                 .toList();

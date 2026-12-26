@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.render.formation;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -22,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public class FormationCoreRenderer implements BlockEntityRenderer<FormationCoreEntity> {
     private static final RenderType TAIJI = FormationVertices.renderType("entity/formation/taiji_on");
     private static final RenderType RING = FormationVertices.renderType("entity/formation/ring");
+    static final List<RenderType> TYPES = List.of(TAIJI, RING);
     private static final float TAIJI_SIZE = 13;
     private static final float TAIJI_HEIGHT = 12.3f;
     private static final float RING_SIZE = 48;
@@ -35,7 +38,8 @@ public class FormationCoreRenderer implements BlockEntityRenderer<FormationCoreE
     public void render(FormationCoreEntity core, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
             int packedLight, int packedOverlay) {
         float angle = 360f * (core.getLevel().getGameTime() % TURN_TICKS + partialTick) / TURN_TICKS;
-        if (core.getBlockState().getValue(CTDMultiBlockControllerBlock.ACTIVE) && !AttackBlink.isOut(core)) {
+        if (core.getBlockState().getValue(CTDMultiBlockControllerBlock.ACTIVE) && !AttackBlink.isOut(core)
+                && !HiddenPartsView.isHidden(core)) {
             drawFlat(TAIJI, TAIJI_SIZE, TAIJI_HEIGHT, angle, poseStack, buffers);
         }
         if (core.formationAnimation().look().circleWithFlags()) {

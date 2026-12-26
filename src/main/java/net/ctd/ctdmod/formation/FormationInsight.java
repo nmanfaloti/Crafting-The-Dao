@@ -20,14 +20,19 @@ public final class FormationInsight {
 
     public static void fill(FormationRunner runner, FormationHost host, InsightTooltip tooltip,
             InsightContext context) {
+        if (runner.isActive() && HiddenParts.areHiddenFrom(runner, context.player())) {
+            return;
+        }
         if (runner.isActive()) {
             FormationShape shape = runner.shape();
-            tooltip.status(Component.translatable(KEY + "active", runner.displayName(), shape.describe(),
+            tooltip.status(Component.translatable(KEY + "active", runner.nameFor(context.player()), shape.describe(),
                     shape.height()));
             runner.addEffectInsight(tooltip);
+            runner.fusion().addInsight(tooltip, context.player());
             RuneInsight.addFormation(runner.runes(), context.level(), tooltip);
         } else if (runner.isBreached()) {
-            tooltip.status(Component.translatable(KEY + "breached", runner.displayName(), runner.breachedSeconds()));
+            tooltip.status(Component.translatable(KEY + "breached", runner.nameFor(context.player()),
+                    runner.breachedSeconds()));
         } else {
             addStopped(runner, tooltip, context);
         }

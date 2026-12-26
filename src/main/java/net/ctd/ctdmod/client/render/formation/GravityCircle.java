@@ -26,7 +26,6 @@ final class GravityCircle implements FormationCircle {
     private static final int WEIGHTS_TURN = -1600;
 
     private static final float FRAME_WIDTH = 0.36f;
-    private static final float LIGHT_OFFSET = 0.6f;
     private static final int LIGHT_TURN = -1600;
 
     // Rows of the picture of the lines
@@ -39,8 +38,8 @@ final class GravityCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return (radius + LIGHT_OFFSET) * Mth.SQRT_OF_TWO;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, THIN);
     }
 
     @Override
@@ -57,7 +56,7 @@ final class GravityCircle implements FormationCircle {
             float distance = Mth.lerp(way * way, radius - FRAME_WIDTH, SMALLEST_SQUARE);
             drawSquare(painter, THIN, distance / Mth.lerp(way, 1, Mth.SQRT_OF_TWO), way / 8, shown);
         }
-        painter.squareLight(WISPS, radius + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.squareLight(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     /** Draws the sides from their middle. */

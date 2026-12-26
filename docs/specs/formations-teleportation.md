@@ -17,7 +17,8 @@ même d'une dimension à l'autre.
 
 ### Lier deux formations
 
-1. Construire et activer une formation de Téléportation à chaque endroit.
+1. Construire une formation de Téléportation à chaque endroit. Elles peuvent être allumées ou éteintes : il faut
+   seulement leur plan.
 2. Clic droit sur le premier centre avec une Pierre de Vide : la pierre se grave. Elle brille, et son infobulle donne le
    lieu.
 3. Clic droit sur le second centre avec la pierre gravée : les deux formations reçoivent la même « Fréquence de Qi » et
@@ -26,12 +27,24 @@ même d'une dimension à l'autre.
 - Le lien marche dans les deux sens et reste tant que les deux centres existent, même si on les éteint.
 - Il faut être propriétaire de la formation sur laquelle on clique. Deux amis peuvent donc lier les leurs en se passant
   la pierre.
-- Une formation n'a qu'un lien : un nouveau lien remplace l'ancien.
+- Nombre de destinations : 1 en Débutant et Intermédiaire, 4 en Avancé, 8 en Grand Maître. Chaque lien prend une place
+  des deux côtés.
+- Avec une seule place, un nouveau lien remplace l'ancien. Sinon, sans place d'un côté, le lien est refusé avec un
+  message et la pierre est gardée.
+- Si la formation perd un niveau, les liens en trop sont gris et reviennent avec le niveau.
+
+### Choisir la destination
+
+- Avec plusieurs destinations, le clic droit ouvre une liste : nom, lieu, distance, et ce qui empêche de partir. Un
+  clic sur « Ouvrir » ouvre la faille. Une seule faille à la fois par formation.
+- Le propriétaire peut y renommer une destination, ou supprimer un lien des deux côtés. Il ouvre aussi cette liste par
+  le bouton « Destinations » de l'écran de la formation, même avec un seul lien.
 
 ### Ouvrir la faille et voyager
 
 - Clic droit main vide sur le centre d'une formation active et liée : une faille s'ouvre en 1 s derrière le centre, et
-  une autre à l'arrivée. Tout le monde peut l'ouvrir, pas seulement le propriétaire.
+  une autre à l'arrivée. Le propriétaire, son équipe et ses invités qui en ont le droit peuvent l'ouvrir et la
+  traverser (voir [les douze améliorations](formations-douze-ameliorations.md)).
 - La faille est debout, large de 4 blocs et haute de 4. Elle fait face au joueur qui a créé le lien, et se tient derrière
   le centre, avec un bloc de libre entre les deux.
 - On voyage en marchant dedans, d'un côté comme de l'autre. On ressort devant l'autre faille, avec la même direction.
@@ -59,7 +72,7 @@ même d'une dimension à l'autre.
 
 | Action sur le centre | Active, sans lien | Active et liée |
 |---|---|---|
-| Clic droit main vide | Éteint, comme avant | Ouvre la faille |
+| Clic droit main vide | Éteint, comme avant | Ouvre la faille, ou la liste s'il y a plusieurs destinations |
 | Accroupi + clic droit main vide (rune) | Éteint | Éteint |
 | Accroupi + clic droit main vide (cœur) | Rend les cristaux, puis le plan | Rend les cristaux, puis le plan |
 
@@ -94,7 +107,8 @@ La formation où l'on ouvre la faille décide de tout. L'autre doit seulement ê
 
 ### XP et Lien Mental
 
-- Une ouverture qui a servi donne 5 XP au propriétaire connecté, quel que soit le nombre de voyageurs.
+- Une ouverture qui a servi donne 5 XP au propriétaire connecté, quel que soit le nombre de voyageurs. Pas plus
+  d'une fois par minute : ouvrir des failles sans arrêt ne rapporte jamais plus que méditer.
 - Le Lien Mental n'a pas d'effet : le propriétaire est forcément loin d'une des deux formations.
 
 ### Apparence
@@ -115,12 +129,13 @@ Recette : papier, perle de l'Ender et cristal spirituel.
 
 | Situation | Résultat |
 |---|---|
-| Arrivée éteinte, détruite, ou liée depuis à une autre | La faille ne s'ouvre pas, et un message dit pourquoi |
+| Arrivée éteinte, détruite, ou liée depuis à une autre | La faille ne s'ouvre pas, et un message ou sa ligne dans la liste dit pourquoi |
 | Arrivée loin de tout joueur | L'endroit est chargé tant que la faille est ouverte |
 | Arrivée entièrement bouchée | La faille ne s'ouvre pas |
 | Trop loin pour le cristal ou les runes | La faille ne s'ouvre pas, un message donne la qualité nécessaire |
 | Une des deux formations s'éteint | Les deux failles se ferment, personne n'est bloqué entre les deux |
 | Pierre gravée utilisée sur la formation où elle a été gravée | Refus, la pierre est gardée |
+| Pierre utilisée sur un cœur sans plan | Refus, avec un message |
 | Première formation cassée avant la fin du lien | Refus, la pierre redevient vierge |
 | Joueur en pleine Tribulation | La faille l'arrête : on ne fuit pas l'épreuve |
 | Joueur qui vient d'arriver | Il doit s'éloigner de la faille avant de pouvoir la reprendre |
@@ -136,6 +151,8 @@ Recette : papier, perle de l'Ender et cristal spirituel.
 | `items/formation/VoidStoneItem` (nouveau), `CTDItems` | La pierre, vierge ou gravée |
 | `effect/TeleportationEffect` (nouveau) | Réglages par niveau et distances ; réagit au clic sur le centre |
 | `formation/teleportation/SpatialLink`, `VoidMark`, `SpatialLinker` (nouveaux) | Le lien gardé par chaque centre, la gravure de la pierre, et la création du lien |
+| `formation/teleportation/SpatialLinks`, `Destination` (nouveaux) | Les liens d'une formation ; ce que la liste montre de chacun |
+| `menu/DestinationMenu`, `client/formation/DestinationScreen` (nouveaux) | La liste des destinations |
 | `formation/teleportation/SpatialRifts`, `SpatialRift` (nouveaux) | Les failles ouvertes sur le serveur et leur délai ; une ouverture : durée, voyageurs, fermeture |
 | `formation/teleportation/RiftSide`, `RiftPlane` (nouveaux) | Un des deux côtés : chargement, qui le touche, qui le voit ; sa géométrie |
 | `formation/teleportation/RiftPassage`, `RiftArrival` (nouveaux) | Qui passe, à quel coût ; où arriver sans danger |
@@ -150,9 +167,12 @@ Recette : papier, perle de l'Ender et cristal spirituel.
 | `client/render/formation/TeleportationCircle` (nouveau) | Dessin du cercle |
 | `teleportation.json`, recette, textes FR et EN, images | Données |
 
+Effets des runes : voir les [douze améliorations](formations-douze-ameliorations.md), §5. « Près de l'arrivée » veut dire à 6 blocs, et ne vise que les
+joueurs étrangers, si le JcJ est permis.
+
 ## 4. Extensibilité
 
-- Voyageurs, Qi, contrecoup et distances sont dans `teleportation.json`.
+- Voyageurs, Qi, contrecoup, distances et nombre de destinations sont dans `teleportation.json`.
 - Quand l'équipe aura décidé comment trouver la Pierre de Vide, il suffira d'ajouter une recette ou un minerai.
 
 ## 5. Hors périmètre
@@ -162,7 +182,6 @@ Recette : papier, perle de l'Ender et cristal spirituel.
   formations.
 - Voir les joueurs et les créatures de l'autre côté. Possible plus tard, si les performances le permettent.
 - Tirer ou frapper à travers la faille.
-- Les réseaux de plus de deux formations, avec choix de la destination.
 
 ## 6. Critères de validation
 

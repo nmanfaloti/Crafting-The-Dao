@@ -47,6 +47,11 @@ public final class FormationProtector {
         runner.sync();
     }
 
+    /** Centre of the formation it is linked to, running or not. */
+    public Optional<BlockPos> center() {
+        return Optional.ofNullable(center);
+    }
+
     public boolean isLinkedTo(BlockPos protector) {
         return protector.equals(center);
     }

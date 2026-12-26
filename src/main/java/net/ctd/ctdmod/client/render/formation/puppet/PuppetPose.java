@@ -11,9 +11,15 @@ record PuppetPose(float waistLean, float waistTurn, float headLean, float headTu
         float rightLegLean, float leftLegLean) {
     static final PuppetPose IDLE = new PuppetPose(0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0);
     private static final PuppetPose BOWED = new PuppetPose(0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    /** Just before it hits, and when it does. */
-    private static final PuppetPose RAISED = new PuppetPose(-6, -24, 0, 16, -130, 0, -95, 26, -25, 0, -12, 14);
-    private static final PuppetPose STRUCK = new PuppetPose(10, 28, 0, -18, -88, -16, -70, 26, 72, 22, 24, -26);
+    /** A way to hit: just before it hurts, and when it does. */
+    record Blow(PuppetPose raised, PuppetPose struck) {
+    }
+
+    /** With the weapon, and the one of a giant: both fists on the ground. */
+    static final Blow CUT = new Blow(new PuppetPose(-6, -24, 0, 16, -130, 0, -95, 26, -25, 0, -12, 14),
+            new PuppetPose(10, 28, 0, -18, -88, -16, -70, 26, 72, 22, 24, -26));
+    static final Blow SLAM = new Blow(new PuppetPose(-14, 0, 6, 0, -165, 8, -165, -8, 0, 0, -10, 12),
+            new PuppetPose(40, 0, -30, 0, -62, 6, -62, -6, 0, 0, 22, -24));
     /** Share of the time before the hit when the weapon is the highest. */
     private static final float RAISED_AT = 0.6f;
 
@@ -43,19 +49,20 @@ record PuppetPose(float waistLean, float waistTurn, float headLean, float headTu
     /**
      * This pose during a hit.
      *
+     * @param blow   the way it hits
      * @param time   since it began
      * @param impact when it hurts
      * @param end    when it is over
      */
-    PuppetPose hitting(float time, float impact, float end) {
+    PuppetPose hitting(Blow blow, float time, float impact, float end) {
         float raised = impact * RAISED_AT;
         if (time < raised) {
-            return towards(RAISED, time / raised);
+            return towards(blow.raised, time / raised);
         }
         if (time < impact) {
-            return RAISED.towards(STRUCK, (time - raised) / (impact - raised));
+            return blow.raised.towards(blow.struck, (time - raised) / (impact - raised));
         }
-        return STRUCK.towards(this, Mth.clamp((time - impact) / (end - impact), 0, 1));
+        return blow.struck.towards(this, Mth.clamp((time - impact) / (end - impact), 0, 1));
     }
 
     PuppetPose towards(PuppetPose other, float progress) {
