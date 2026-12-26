@@ -484,6 +484,7 @@ def export(name):
             **({"shocks": SHOCKS[name]} if name in SHOCKS else {}),
             **({"slashes": SLASHES[name]} if name in SLASHES else {}),
             **({"swings": SWINGS[name]} if name in SWINGS else {}),
+            **({"legs": True} if name in bow.LEGS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name), bow.SHOTS.get(name, ()))]} if any(p["along"] for _, _, p in moments(name)) else {}),
             **({"left": True, "pull": [round(p, 3) for p in left.let_go(pulls, bow.SHOTS.get(name, ()), RATE)], "shots": bow.SHOTS.get(name, [])} if name in LEFT else {}),
             **({key: [round(-p[key] if name in LEFT and key == "spin" else p[key], 1) for p in softened(moments(name), bow.SHOTS.get(name, ()))] for key in ("spin", "flip") if any(p[key] for _, _, p in moments(name))}),

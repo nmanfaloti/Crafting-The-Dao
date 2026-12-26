@@ -8,7 +8,7 @@ Une arme de distance qui se bat comme les autres : mêmes touches, même posture
 ## Tenue
 - L'arc est dans la main gauche, la droite tire la corde jusqu'à la joue avec une flèche dessus. La corde suit la main, puis tremble après le tir.
 - Hors combat, il pend bas sur le côté gauche.
-- À la première personne, il penche à gauche pour laisser la visée libre.
+- À la première personne, au moment de tirer, l'arc s'avance presque à plat sous la visée : on voit la flèche, la corde en V et la main droite. La cible reste dégagée.
 
 ## Flèches
 - Sans munitions *(choix par défaut)*. Chaque flèche vole vraiment : 64 blocs par seconde, arrêtée par les murs, 24 blocs de portée au plus *(choix par défaut)*.
@@ -25,10 +25,10 @@ Une arme de distance qui se bat comme les autres : mêmes touches, même posture
 
 | Coup | Geste | Dégâts (× l'arme) |
 |---|---|---|
-| 1 | Tir vif à demi-corde | 0,8 |
-| 2 | Pas de côté à droite et tir | 0,85 |
-| 3 | Arc à plat, trois flèches en éventail, léger recul | 0,6 par flèche |
-| Lourd | Corde tenue en trois crans, un éclat à chacun, puis grand tir | 1,1 à 1,75 |
+| 1 | Fente basse, tir vif aux trois quarts de la corde ; le bras droit reste jeté en arrière | 0,8 |
+| 2 | Grand pas de côté au ras du sol, buste couché, et tir | 0,85 |
+| 3 | Arc à plat, trois flèches en éventail, le corps rejeté en arrière | 0,6 par flèche |
+| Lourd | Corde tenue en trois crans, un éclat à chacun, puis grand tir ; un seul anneau fin, à côté de la visée | 1,1 à 1,75 |
 | Contre | Tir à bout portant, un pas en arrière | 0,9 |
 | Envol | Le bois remonte sous l'ennemi | 1, projette en l'air |
 | Rejet | Coup de bois, puis tir à bout portant | 0,7 puis 1,3, repousse loin |
@@ -66,6 +66,7 @@ Royaume 2. Les coups du style :
 - `ArrowFeat`, `StepFeat` et `SkyfallFeat` se déclarent dans les données d'un coup, liste `feats` : d'autres armes peuvent s'en servir.
 - Un coup sans `sweep` ne touche personne par lui-même : seules ses flèches touchent.
 - `ahead` négatif dans un saut (`leap`) : il part en arrière.
+- `legs` dans un geste : les jambes font le geste même si le corps se déplace (pas, saut), au lieu de marcher.
 - Les gestes disent où en est la corde (`pull`) et quand elle est lâchée (`shots`).
 
 ## Limites

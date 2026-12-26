@@ -1,15 +1,15 @@
 {
   "strikes": [
-    {"movement": "strike_1", "from": 4, "to": 5, "next": 9, "length": 17, "posture": 10, "reach": 9.0, "feats": [{"kind": "arrow", "at": 4, "force": 0.8}]},
-    {"movement": "strike_2", "from": 5, "to": 6, "next": 10, "length": 19, "posture": 11, "reach": 9.0, "feats": [{"kind": "step", "at": 2, "angle": 90, "speed": 0.42}, {"kind": "arrow", "at": 5, "force": 0.85}]},
-    {"movement": "strike_3", "from": 6, "to": 7, "next": 12, "length": 22, "posture": 10, "step": -0.25, "reach": 9.0, "feats": [{"kind": "arrow", "at": 6, "count": 3, "spread": 9.0, "force": 0.6}]}
+    {"movement": "strike_1", "from": 6, "to": 7, "next": 14, "length": 23, "posture": 10, "reach": 9.0, "feats": [{"kind": "arrow", "at": 6, "force": 0.8}]},
+    {"movement": "strike_2", "from": 7, "to": 8, "next": 15, "length": 24, "posture": 11, "reach": 9.0, "feats": [{"kind": "step", "at": 2, "angle": 90, "speed": 0.42}, {"kind": "arrow", "at": 7, "force": 0.85}]},
+    {"movement": "strike_3", "from": 8, "to": 9, "next": 17, "length": 27, "posture": 10, "step": -0.25, "reach": 9.0, "feats": [{"kind": "arrow", "at": 8, "count": 3, "spread": 9.0, "force": 0.6}]}
   ],
   "heavy": {
     "movement": "heavy",
     "from": 8,
     "to": 9,
-    "next": 16,
-    "length": 26,
+    "next": 18,
+    "length": 28,
     "posture": 40,
     "push": 0.5,
     "step": -0.3,

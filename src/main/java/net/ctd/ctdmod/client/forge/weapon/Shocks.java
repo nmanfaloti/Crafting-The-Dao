@@ -33,6 +33,7 @@ public final class Shocks {
             }
             case DRAGON -> WorldEffects.add(new SkyDragon(body, shock.size(), BladeTrail.hasLight(body) ? rgb : SkyDragon.JADE));
             case GLINT -> WorldEffects.add(new ArrowGlint(body, shock.size()));
+            case RING -> WorldEffects.add(new ArrowRing(body, at, heading.toVector3f(), shock.size(), rgb));
             case SHOT -> WorldEffects.add(ArrowFlight.seen(body, at, heading, shock.size()));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;

@@ -34,11 +34,13 @@ def loose(hand=(9.4, -3.4, 2.0)):
     return dict(both=0.0, hand_r=hand)
 
 
+# the same arm at its full length, a moment held
+FLUNG = (14.0, -1.6, 3.8)
 FEET = dict(foot_r=(3.2, -4.6, 0, -70), foot_l=(-1.6, 4.6, 0, -10))
 # en garde: side on, an arrow already on the string, the bow low ahead
-STANCE = dict(held(-58, 8, 0, (-0.6, 9.4, -6.0), pitch=-34, cant=30, pull=0.0), nod=0, move=(0, -0.4, -2.2), hand_r=(3.6, 5.0, -5.0), seen=0.0, exact=True, apart=0.0, **FEET)
+STANCE = dict(held(-58, 8, 0, (-0.6, 9.4, -6.0), pitch=-34, cant=30, pull=0.2), nod=0, move=(0, -0.4, -2.2), hand_r=(3.6, 5.0, -5.0), seen=0.0, exact=True, apart=0.0, **FEET)
 # low on the back leg, the other one stretched out ahead, the bow lying as a moon on the horizon
-LOW = dict(held(-76, 12, 4, (0.6, 9.2, -5.0), pitch=-16, cant=62, pull=0.12), nod=0, move=(0.8, -3.0, -5.0), hand_r=(3.6, 5.0, -5.0), seen=0.0, exact=True, apart=0.0,
+LOW = dict(held(-76, 12, 4, (0.6, 9.2, -5.0), pitch=-16, cant=62, pull=0.2), nod=0, move=(0.8, -3.0, -5.0), hand_r=(3.6, 5.0, -5.0), seen=0.0, exact=True, apart=0.0,
            foot_r=(3.6, -5.4, 0, -80), foot_l=(-1.4, 7.4, 0, -5))
 ACROSS = dict(held(-34, 4, 0, (-1.4, 8.6, -2.6), pitch=0, cant=-52), both=1.0, pull=0.0, apart=6.0, move=(0, -0.8, -2.2))
 UP = dict(foot_r=(2.8, -4.0, 5.0, -30), foot_l=(-2.0, 3.6, 8.0, 0))
@@ -46,34 +48,37 @@ FALLS = dict(foot_r=(2.6, -2.0, 7.0, -30), foot_l=(-2.0, 4.0, 9.0, 0))
 
 ANIMS = {
     PLAIN + "/stance": (STANCE, True, [move(1.0, lean=9.5, move=(0, -0.4, -2.6)), rest(1.0)]),
-    # 1 a quick one: up from the hip and gone at half draw, the front knee in it
+    # 1 a quick one: a lunge under it, half drawn, a blink of silence, and the arm that let go stays flung out behind
     PLAIN + "/strike_1": (STANCE, False, [
-        move(0.09, "smooth", **held(-74, 4, 4, (3.6, 9.4, -0.6), cant=18, pull=0.12), move=(0.6, -1.6, -2.6), foot_l=(-1.8, 5.0, 1.0, -5)),
-        move(0.11, "in", **held(-84, 10, 0, (4.6, 10.4, 1.8), cant=16, pull=0.58), move=(0, 1.0, -4.0), foot_l=(-2.0, 8.0, 0, -5), foot_r=(3.6, -4.8, 0, -75)),
-        move(0.05, "out", **held(-92, 9, -3, (4.0, 11.2, 1.4), pitch=-4, cant=30), **loose(), move=(0, 1.8, -4.4)),
-        move(0.22, "smooth", **held(-92, 9, -3, (3.6, 11.0, 0.6), pitch=-8, cant=36), **loose((9.0, -3.8, 1.4))),
-        rest(0.40)]),
-    # 2 a long step aside, the chest leaning out of the way, and the arrow leaves while it slides
-    PLAIN + "/strike_2": (PLAIN + "/strike_1", False, [
-        move(0.13, "smooth", **held(-70, 10, 12, (3.4, 9.2, -2.0), pitch=-6, cant=34, pull=0.10), move=(3.4, 0, -4.2), foot_r=(9.0, -4.0, 0, -80), foot_l=(-2.6, 5.4, 0.8, 5)),
-        move(0.12, "in", **held(-86, 12, 24, (4.4, 10.4, 2.4), pitch=2, cant=44, pull=0.72), move=(4.4, 0.4, -5.6), foot_r=(10.4, -3.6, 0, -85), foot_l=(-5.0, 6.2, 0, 10)),
-        move(0.05, "out", **held(-94, 13, 26, (4.0, 11.0, 2.0), cant=54), **loose(), move=(4.6, 1.0, -6.0)),
-        move(0.22, "smooth", **held(-94, 13, 26, (3.6, 10.8, 1.4), pitch=-4, cant=60), **loose((9.0, -3.8, 1.4))),
+        move(0.11, "smooth", **held(-70, -6, 6, (3.0, 8.8, 1.6), pitch=8, cant=16, pull=0.25), move=(0.6, -2.6, -3.4), foot_l=(-1.8, 5.0, 2.4, -5), foot_r=(3.6, -6.4, 0, -80)),
+        move(0.12, "in", **held(-86, 8, 0, (4.6, 10.8, 1.8), cant=16, pull=0.78), move=(0, 0.6, -5.8), foot_l=(-2.2, 10.4, 0, -5), foot_r=(3.8, -7.4, 0, -80)),
+        move(0.07, "smooth", lean=6, move=(0, 0.2, -6.2)),
+        move(0.05, "out", **held(-102, 16, -4, (3.6, 11.8, 1.2), pitch=-4, cant=36), **loose(FLUNG), move=(0, 1.8, -6.8), foot_l=(-2.2, 10.8, 0, -5), foot_r=(3.8, -8.4, 0, -85)),
+        move(0.36, "smooth", **held(-103, 17, -4, (3.2, 11.6, 0.4), pitch=-8, cant=44), **loose((13.8, -2.4, 3.0)), move=(0, 1.8, -7.0)),
         rest(0.42)]),
-    # 3 the bow flat, three arrows on it: gathered low, let go in a wide fan, and the whole body goes back from it
+    # 2 a long step aside down to the ground, the chest lying out of the way, and the arrow leaves while it slides
+    PLAIN + "/strike_2": (PLAIN + "/strike_1", False, [
+        move(0.13, "smooth", **held(-66, 14, 16, (3.0, 9.2, -2.0), pitch=-6, cant=34, pull=0.22), move=(3.6, 0, -5.0), foot_r=(9.6, -4.0, 0, -80), foot_l=(-2.6, 5.4, 1.0, 5)),
+        move(0.14, "in", **held(-86, 10, 32, (4.4, 10.4, 2.4), pitch=2, cant=48, pull=0.88), move=(5.0, 0.2, -7.0), foot_r=(12.0, -3.6, 0, -88), foot_l=(-6.4, 6.0, 0, 10)),
+        move(0.08, "smooth", side=33, move=(5.2, 0.0, -7.4)),
+        move(0.05, "out", **held(-100, 12, 36, (3.8, 11.4, 2.0), cant=60), **loose(FLUNG), move=(5.4, 0.8, -7.8)),
+        move(0.36, "smooth", **held(-101, 12, 36, (3.4, 11.2, 1.4), pitch=-4, cant=68), **loose((13.8, -2.4, 3.0)), move=(5.6, 0.8, -8.0)),
+        rest(0.44)]),
+    # 3 the bow flat, three arrows on it: gathered down over the front knee, let go in a wide fan, and the whole body is thrown back open
     PLAIN + "/strike_3": (PLAIN + "/strike_2", False, [
-        move(0.16, "smooth", **held(-66, 20, 0, (1.6, 9.0, -5.0), pitch=-10, cant=80, pull=0.15), move=(0, 1.6, -5.4), foot_l=(-2.4, 7.4, 0, 0), foot_r=(3.6, -4.2, 0, -70)),
-        move(0.14, "in", **held(-80, 2, 0, (3.6, 10.8, -0.6), cant=90, pull=0.92), move=(0, -0.8, -3.8)),
-        move(0.05, "out", **held(-90, -8, -2, (3.0, 11.2, -0.8), pitch=4, cant=96), **loose((10.6, -2.4, 3.0)), move=(0, -3.2, -4.4), foot_r=(3.8, -7.4, 0, -80), foot_l=(-2.2, 5.0, 0, 0)),
-        move(0.27, "smooth", **held(-90, -9, -2, (3.0, 11.0, -1.4), pitch=2, cant=100), **loose((10.6, -2.8, 2.6)), move=(0, -3.6, -4.8)),
-        rest(0.46)]),
+        move(0.15, "smooth", **held(-60, 32, 0, (1.0, 8.8, -5.6), pitch=-10, cant=80, pull=0.22), move=(0, 2.2, -7.0), foot_l=(-2.6, 9.0, 0, 0), foot_r=(3.6, -4.6, 0, -70)),
+        move(0.16, "in", **held(-84, -2, 0, (3.8, 10.8, -0.4), cant=90, pull=1.0), move=(0, -1.0, -5.6), foot_r=(3.8, -6.0, 0, -80)),
+        move(0.09, "smooth", lean=-6, move=(0, -1.6, -6.0)),
+        move(0.05, "out", **held(-98, -18, -2, (2.8, 11.6, -0.6), pitch=6, cant=98), **loose((13.8, 0.4, 5.0)), move=(0, -4.6, -6.4), foot_r=(4.0, -10.6, 0, -85), foot_l=(-2.4, 5.4, 0, 0)),
+        move(0.40, "smooth", **held(-99, -19, -2, (2.8, 11.4, -1.2), pitch=4, cant=102), **loose((13.6, -0.4, 4.4)), move=(0, -5.0, -6.8)),
+        rest(0.48)]),
     # the great shot: it waits half drawn, then the draw goes on by itself as long as it is held (see heavy_held)
     PLAIN + "/heavy": (STANCE, False, [
         move(0.20, "smooth", **held(-70, -6, 4, (3.0, 8.6, 4.6), pitch=26, cant=10, pull=0.10), move=(0.4, -2.4, -2.4), foot_l=(-1.8, 6.0, 2.0, -5), foot_r=(3.6, -5.4, 0, -80)),
         move(0.15, "smooth", **held(-84, 0, 2, (4.6, 10.4, 2.6), pitch=2, cant=12, pull=0.55), move=(0.2, -1.6, -4.4), foot_l=(-1.8, 7.8, 0, -5)),
         move(0.05, "in", **held(-86, -2, 2, (4.6, 11.0, 2.2), cant=12, pull=1.0), move=(0.2, -2.2, -5.2)),
-        move(0.06, "out", **held(-100, 8, -8, (3.4, 11.8, 1.2), pitch=-6, cant=40), **loose((11.4, -1.4, 2.4)), move=(0, 0.4, -5.6), foot_r=(3.8, -7.0, 0, -85)),
-        move(0.33, "smooth", **held(-101, 8, -8, (2.8, 11.6, 0.4), pitch=-12, cant=52), **loose((11.4, -2.0, 1.6)), move=(0, 0.2, -5.8)),
+        move(0.06, "out", **held(-100, 8, -8, (3.4, 11.8, 1.2), pitch=-6, cant=40), **loose(FLUNG), move=(0, 0.8, -6.8), foot_l=(-1.8, 9.4, 0, -5), foot_r=(3.8, -9.4, 0, -88)),
+        move(0.42, "smooth", **held(-102, 14, -8, (2.8, 11.6, 0.4), pitch=-12, cant=52), **loose((13.8, -2.4, 3.0)), move=(0, 0.6, -7.1)),
         rest(0.50)]),
     # three pulls, a silence after each: the body sinks and bends as the bow does
     PLAIN + "/heavy_held": ((PLAIN + "/heavy", 2), False, [
@@ -103,8 +108,8 @@ ANIMS = {
     PLAIN + "/counter": (STANCE, False, [
         move(0.09, "in", **held(-66, 16, 0, (2.4, 8.2, -1.0), cant=30, pull=0.45), move=(0, 2.6, -4.0), foot_l=(-1.8, 8.6, 0.6, 0)),
         move(0.06, "line", **held(-88, 16, -2, (4.0, 10.8, 0.6), cant=22, pull=0.80), move=(0, 4.2, -5.0), foot_l=(-2.0, 10.0, 0, 0), foot_r=(3.6, -3.4, 0, -70)),
-        move(0.06, "out", **held(-98, 10, -6, (3.4, 11.4, 0.6), cant=44), **loose((11.0, -1.6, 2.6)), move=(0, 2.6, -5.0)),
-        move(0.24, "smooth", **held(-98, 9, -6, (3.0, 11.2, 0.0), pitch=-5, cant=52), **loose((10.8, -2.4, 2.0)), move=(0, 2.2, -5.2)),
+        move(0.06, "out", **held(-98, 10, -6, (3.4, 11.4, 0.6), cant=44), **loose(FLUNG), move=(0, 2.4, -5.8)),
+        move(0.24, "smooth", **held(-98, 9, -6, (3.0, 11.2, 0.0), pitch=-5, cant=52), **loose((13.6, -2.4, 3.0)), move=(0, 2.0, -6.1)),
         rest(0.44)]),
     # after two: the lower limb comes up from the ground and throws them in the air, the bow ends above the head
     PLAIN + "/ender_rise": (STANCE, False, [
@@ -205,14 +210,14 @@ ANIMS |= {
     STYLE + "/strike_4": (STYLE + "/strike_3", False, [
         move(0.15, "smooth", **held(-60, 30, 0, (0.6, 8.6, -6.0), pitch=-8, cant=88, pull=0.10), move=(0, 2.6, -6.4), foot_l=(-2.6, 8.8, 0, 0), foot_r=(3.6, -3.4, 0, -70), seen=3.0),
         move(0.15, "in", **held(-84, 0, 0, (4.0, 10.8, -0.4), cant=90, pull=1.0), move=(0, -0.4, -5.2)),
-        move(0.05, "out", **held(-96, -12, -2, (2.8, 11.4, -0.6), pitch=6, cant=98), **loose((11.6, -1.2, 3.4)), move=(0, -4.0, -5.8), foot_r=(4.0, -9.4, 0, -80), foot_l=(-2.2, 4.4, 0, 0)),
-        move(0.25, "smooth", **held(-96, -12, -2, (2.8, 11.2, -1.2), pitch=4, cant=102), **loose((11.4, -2.0, 2.8)), move=(0, -4.6, -6.2)), rest(0.46)]),
+        move(0.05, "out", **held(-98, -22, -2, (2.8, 11.4, -0.6), pitch=6, cant=98), **loose((13.8, 0.6, 5.4)), move=(0, -4.8, -7.6), foot_r=(4.2, -11.0, 0, -85), foot_l=(-2.4, 6.4, 0, 0)),
+        move(0.34, "smooth", **held(-98, -23, -2, (2.8, 11.2, -1.2), pitch=4, cant=102), **loose((13.6, -0.2, 4.8)), move=(0, -5.2, -8.0)), rest(0.46)]),
     # 5 a somersault backwards: an arrow as the feet leave the ground, another one as they find it again
     STYLE + "/strike_5": (STYLE + "/strike_4", False, [
         move(0.11, "smooth", **held(-74, 22, 0, (2.8, 9.6, -2.0), pitch=-10, cant=30, pull=0.25), move=(0, -0.6, -6.4), foot_l=(-1.8, 5.0, 0, 0), foot_r=(3.0, -3.6, 0, -70)),
         move(0.09, "in", flip=-34, **held(-84, 6, 0, (4.4, 10.2, -0.6), pitch=-34, cant=18, pull=0.80), move=(0, 0, 5.0), foot_l=(-1.8, 6.4, 9.0, 0), foot_r=(2.8, 1.0, 6.0, -40)),
-        move(0.05, "out", flip=-80, **held(-90, 6, 0, (3.8, 10.8, -0.6), pitch=-30, cant=30), **loose(), move=(0, -0.6, 15.0)),
-        move(0.17, "line", flip=-270, **held(-78, 20, 0, (3.0, 9.0, -1.0), pitch=-10, cant=20, pull=0.20), move=(0, -1.6, 22.0), foot_l=(-1.8, 4.0, 27.0, 0), foot_r=(2.8, 0.0, 26.0, -40)),
+        move(0.05, "out", flip=-80, **held(-90, 6, 0, (3.8, 10.8, -0.6), pitch=-30, cant=30), **loose(), move=(0, -0.6, 11.0)),
+        move(0.17, "line", flip=-270, **held(-78, 20, 0, (3.0, 9.0, -1.0), pitch=-10, cant=20, pull=0.20), move=(0, -1.6, 15.0), foot_l=(-1.8, 4.0, 20.0, 0), foot_r=(2.8, 0.0, 19.0, -40)),
         move(0.13, "in", flip=-360, **held(-86, 16, 0, (4.6, 10.6, 1.2), pitch=-2, cant=16, pull=0.95), move=(0, -2.0, -5.6), foot_l=(-2.0, 6.6, 0, 0), foot_r=(3.4, -6.6, 0, -75)),
         move(0.05, "out", **held(-98, 20, -4, (3.6, 11.4, 0.8), pitch=-4, cant=44), **loose(), move=(0, -2.8, -6.6)),
         move(0.24, "smooth", **held(-98, 20, -4, (3.2, 11.2, 0.0), pitch=-8, cant=56), **loose((9.8, -3.0, 1.6))), rest(0.48)]),
@@ -221,8 +226,8 @@ ANIMS |= {
         move(0.20, "smooth", **held(-70, -8, 4, (2.4, 8.0, 5.0), pitch=66, cant=8, pull=0.15), move=(0.6, -2.0, -1.0), foot_l=(-1.6, 3.6, 5.0, 0), foot_r=(2.4, -2.0, 0, -70), seen=-1.0),
         move(0.15, "smooth", **held(-84, -10, 4, (4.4, 8.8, 5.4), pitch=48, cant=10, pull=0.60), move=(0.8, -2.0, -0.6), foot_l=(-1.6, 4.4, 6.4, 0)),
         move(0.05, "in", **held(-88, 0, 2, (4.6, 11.0, 2.0), cant=12, pull=1.0), move=(0.2, -0.6, -4.8), foot_l=(-2.0, 9.4, 0, 0), foot_r=(3.4, -4.0, 0, -75), seen=0.0),
-        move(0.06, "out", **held(-102, 12, -8, (3.4, 11.8, 1.2), pitch=-6, cant=44), **loose((11.6, -1.2, 2.8)), move=(0, 0.6, -6.4), foot_r=(3.8, -7.4, 0, -85)),
-        move(0.34, "smooth", **held(-103, 13, -8, (2.8, 11.6, 0.4), pitch=-12, cant=60), **loose((11.4, -2.0, 2.0)), move=(0, 0.2, -6.7)), rest(0.50)]),
+        move(0.06, "out", **held(-102, 12, -8, (3.4, 11.8, 1.2), pitch=-6, cant=44), **loose(FLUNG), move=(0, 0.6, -6.4), foot_r=(3.8, -7.4, 0, -85)),
+        move(0.34, "smooth", **held(-103, 13, -8, (2.8, 11.6, 0.4), pitch=-12, cant=60), **loose((13.8, -2.4, 3.0)), move=(0, 0.2, -7.2)), rest(0.50)]),
     STYLE + "/heavy_held": ((STYLE + "/heavy", 2), False, [
         move(0.10, "out", **held(-85, -10, 4, (4.4, 9.2, 5.0), pitch=40, cant=11, pull=0.68), move=(0.8, -2.0, -0.8), foot_l=(-1.6, 4.6, 7.0, 0)),
         move(0.22, "smooth", move=(0.8, -2.0, -0.9)),
@@ -244,8 +249,8 @@ ANIMS |= {
         move(0.10, "out", **held(-78, 34, 0, (2.8, 9.0, -4.0), pitch=-10, cant=40, pull=0.10), move=(0, 0, -7.6), foot_l=(-2.2, 8.0, 0, 0), foot_r=(3.4, -4.6, 0, -50), seen=4.0),
         move(0.30, "smooth", **held(-86, 4, 2, (4.6, 10.8, 1.4), cant=12, pull=0.96), move=(0, -1.0, -7.4), foot_l=(-2.2, 9.0, 0, 0), foot_r=(3.4, -5.6, 0, -50), seen=2.0),
         move(0.15, "smooth", **held(-87, -2, 2, (4.6, 11.0, 1.6), cant=12, pull=1.0), move=(0, -1.6, -7.6)),
-        move(0.05, "out", **held(-104, 14, -8, (3.4, 11.8, 1.2), pitch=-2, cant=40), **loose((11.8, -0.8, 3.0)), move=(0, 0.6, -7.8), foot_r=(3.8, -8.0, 0, -60)),
-        move(0.50, "smooth", **held(-104, 15, -8, (3.0, 11.6, 0.6), pitch=-6, cant=52), **loose((11.6, -1.6, 2.4))), rest(0.50)]),
+        move(0.05, "out", **held(-104, 14, -8, (3.4, 11.8, 1.2), pitch=-2, cant=40), **loose(FLUNG), move=(0, 0.6, -7.8), foot_r=(3.8, -8.0, 0, -60)),
+        move(0.50, "smooth", **held(-104, 15, -8, (3.0, 11.6, 0.6), pitch=-6, cant=52), **loose((13.8, -2.2, 3.2))), rest(0.50)]),
     # V held, the rain of the ninth heaven: gathered from the ground, the whole body opens under the bow aimed at the zenith, a silence, the arrow
     # goes; and the bow comes down, the eyes with it, long before what was sent up there
     STYLE + "/secret": (LOW, False, [
@@ -263,7 +268,7 @@ BASES = [("sword", PLAIN), (PLAIN, STYLE)]
 # when an arrow leaves the string, in seconds
 RAIN = [0.65, 0.75, 0.85, 0.95, 1.05, 1.15]
 SHOTS = {
-    PLAIN + "/strike_1": [0.20], PLAIN + "/strike_2": [0.25], PLAIN + "/strike_3": [0.30], PLAIN + "/heavy": [0.40], PLAIN + "/counter": [0.15], PLAIN + "/ender_repel": [0.60],
+    PLAIN + "/strike_1": [0.30], PLAIN + "/strike_2": [0.35], PLAIN + "/strike_3": [0.40], PLAIN + "/heavy": [0.40], PLAIN + "/counter": [0.15], PLAIN + "/ender_repel": [0.60],
     PLAIN + "/air_1": [0.15], PLAIN + "/air_2": [0.15], PLAIN + "/air_slam": [0.25], PLAIN + "/execution": [0.30],
     STYLE + "/strike_1": [0.25], STYLE + "/strike_2": [0.50], STYLE + "/strike_3": [0.25, 0.45], STYLE + "/strike_4": [0.30], STYLE + "/strike_5": [0.20, 0.55], STYLE + "/heavy": [0.40],
     STYLE + "/martial": [*RAIN, 1.95], STYLE + "/secret": [1.10],
@@ -279,6 +284,8 @@ WOOD = {PLAIN + "/ender_rise": (0.32, 0.48), PLAIN + "/ender_repel": (0.19, 0.33
 WOOD |= {STYLE + "/" + name: WOOD[PLAIN + "/" + name] for name in ("ender_rise", "ender_repel", "ender_sweep")}
 CUTS |= {name: when for name, when in WOOD.items() if "deflect" not in name} | {STYLE + "/martial": (1.40, 1.45)}
 SWINGS = {name: [{"from": when[0], "to": when[1]}] for name, when in WOOD.items() if "deflect" not in name}
+# a step or a leap that belongs to the movement: the legs do not walk
+LEGS = {PLAIN + "/strike_2", PLAIN + "/strike_3", PLAIN + "/counter", STYLE + "/counter", *(STYLE + "/strike_%d" % n for n in range(1, 6)), STYLE + "/martial"}
 # a string has no edge: nothing turns in the fist, and it goes in by its point
 PIERCES = set(ANIMS)
 
@@ -288,12 +295,12 @@ def gleams(*times):
     return [{"at": at, "kind": "glint", "size": size} for at, size in times]
 
 
-GREAT = {"at": 0.40, "kind": "wave", "size": 1.5, "ahead": 1.3, "up": 1.25}
+GREAT = {"at": 0.40, "kind": "ring", "size": 1.5, "ahead": 1.3, "up": 1.25}
 STAGES = gleams((0.05, 0.7), (0.40, 1.0), (0.72, 1.5))
 SHOCKS = {
     PLAIN + "/heavy": [GREAT], PLAIN + "/heavy_held": STAGES, STYLE + "/heavy": [GREAT], STYLE + "/heavy_held": STAGES,
-    PLAIN + "/execution": [*gleams((0.22, 1.0)), {"at": 0.30, "kind": "wave", "size": 1.7, "ahead": 1.6, "up": 1.3}, {"at": 0.30, "kind": "shot", "size": 14, "up": 1.35}],
-    STYLE + "/martial": [*gleams((1.82, 1.5)), {"at": 1.95, "kind": "wave", "size": 2.0, "ahead": 1.4, "up": 1.0}],
+    PLAIN + "/execution": [*gleams((0.22, 1.0)), {"at": 0.30, "kind": "ring", "size": 1.6, "ahead": 1.6, "up": 1.3}, {"at": 0.30, "kind": "shot", "size": 14, "up": 1.35}],
+    STYLE + "/martial": [*gleams((1.82, 1.5)), {"at": 1.95, "kind": "ring", "size": 2.0, "ahead": 1.4, "up": 1.0}],
     STYLE + "/secret": [*gleams((0.95, 1.8)), {"at": 1.10, "kind": "wave", "size": 2.2, "up": 2.6, "climb": 85}],
 }
 SHOCKS[STYLE + "/execution"] = SHOCKS[PLAIN + "/execution"]

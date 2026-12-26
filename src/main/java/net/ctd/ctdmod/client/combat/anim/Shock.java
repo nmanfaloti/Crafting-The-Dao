@@ -30,7 +30,9 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** The point of the arrow on the string shines. */
         GLINT("glint"),
         /** An arrow leaves straight ahead: only seen, the server knows nothing of it. */
-        SHOT("shot");
+        SHOT("shot"),
+        /** One thin ring where a great arrow leaves. */
+        RING("ring");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

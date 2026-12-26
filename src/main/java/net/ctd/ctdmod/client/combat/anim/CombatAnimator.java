@@ -461,7 +461,7 @@ public final class CombatAnimator {
         sample(now, partialTick);
         shown.set(moving);
         shown.look(yaw, pitch);
-        shown.walk(model, walking(walk), Mth.lerp(partialTick, wayBefore, way));
+        shown.walk(model, walking(walk) * (now.legs() ? (float) Mth.smoothstep(Mth.lerp(partialTick, poiseBefore, poise)) : 1), Mth.lerp(partialTick, wayBefore, way));
         shown.crouch((float) Mth.smoothstep(Mth.lerp(partialTick, lowBefore, low)));
         if (amount < 1) {
             BodyPose fighting = new BodyPose();
