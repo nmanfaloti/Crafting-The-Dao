@@ -10,7 +10,7 @@ import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
-import net.ctd.ctdmod.combat.style.StyleKnowledge;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -33,7 +33,7 @@ public class KatanaGameTests {
     private static ServerPlayer swordsman(GameTestHelper h) {
         ServerPlayer p = player(h, 4.5, 4.5, 0, GameType.SURVIVAL);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ctdmod", "mortal_katana"))));
-        StyleKnowledge.set(p, StyleKnowledge.of(p).with(STYLE));
+        MasteryGameTests.master(p, STYLE, MasteryLevel.MASTER);
         unprotected(p);
         ticks(Fighter.of(p), 1);
         return p;

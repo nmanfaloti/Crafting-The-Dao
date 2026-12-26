@@ -26,6 +26,9 @@ import net.ctd.ctdmod.combat.action.GuardAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
+import net.ctd.ctdmod.combat.mastery.StyleMastery;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
@@ -358,6 +361,7 @@ public final class Fighter {
             }
             case GUARD -> {
                 if (!(action instanceof GuardAction)) {
+                    Deeds.tell(body, Deed.GUARD, null);
                     begin(new GuardAction());
                 }
             }
@@ -365,13 +369,14 @@ public final class Fighter {
                 if (!body.onGround() || !dodges.take()) {
                     return false;
                 }
+                Deeds.tell(body, Deed.EVADE, null);
                 begin(DodgeAction.to(input));
             }
             case TECHNIQUE -> {
                 return startTechnique(rules.technique().orElse(null));
             }
             case SECRET -> {
-                return startTechnique(rules.secret().orElse(null));
+                return StyleMastery.opensSecret(body, style) && startTechnique(StyleMastery.secret(body, style, rules).orElse(null));
             }
             case CHASE -> {
                 if (rules.aerial().isEmpty() || !openings.take(Opening.CHASE)) {
@@ -418,7 +423,7 @@ public final class Fighter {
     /** @param announced ticks it is held for, for the opponent to see it come */
     public void beginTechnique(TechniqueProfile technique, int announced) {
         endCombo();
-        tired.put(name(technique), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest());
+        tired.put(name(technique), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : StyleMastery.rest(body, style, rules(), technique));
         begin(technique.leap().<CombatAction>map(leap -> new LeapAction(technique, leap, announced))
                 .or(() -> technique.blow().gather().map(gather -> gathered(technique.blow(), gather))).orElseGet(() -> new TechniqueAction(technique, announced)));
     }
@@ -734,7 +739,7 @@ public final class Fighter {
         return heading(0);
     }
 
-    Vec3 heading(float angle) {
+    public Vec3 heading(float angle) {
         float yaw = (body.getYRot() + angle) * Mth.DEG_TO_RAD;
         return new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
     }

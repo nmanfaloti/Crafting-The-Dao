@@ -14,6 +14,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 
 /**
  * Habillage discret du mod : pan de ciel nocturne aux bords fondus, étoiles, fine jauge lumineuse et polices.
@@ -60,7 +61,7 @@ public final class UiSkin {
 
     /** Signes blancs, teintés au dessin. */
     public enum Motif implements Pointe {
-        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT, SHIELD, TOXIC_PILL, DANGER;
+        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT, SHIELD, TOXIC_PILL, DANGER, LOCK;
 
         private final ResourceLocation texture = texture(name().toLowerCase(Locale.ROOT));
 
@@ -76,6 +77,8 @@ public final class UiSkin {
      */
     private static final ResourceLocation[] POLICE_TITRE = polices("hud_title");
     private static final ResourceLocation[] POLICE_GRAND_TITRE = polices("hud_heading");
+    private static final ResourceLocation[] POLICE_PAGE = polices("hud_page");
+    private static final ResourceLocation[] POLICE_NOTE_DE_PAGE = polices("hud_page_note");
     private static final ResourceLocation[] POLICE_TEXTE = polices("hud_text");
     private static final ResourceLocation[] POLICE_NOTE = polices("hud_note");
     private static final ResourceLocation[] POLICE_NOMBRE = polices("hud_value");
@@ -84,6 +87,8 @@ public final class UiSkin {
 
     /** Opacité de tout ce qui se dessine dans {@link #avecOpacite}. */
     private static float opacite = 1;
+    /** Agrandissement de ce qui se dessine dans {@link #avecEchelle}. */
+    private static float agrandissement = 1;
 
     private UiSkin() {
     }
@@ -101,7 +106,7 @@ public final class UiSkin {
     }
 
     private static ResourceLocation selonEchelle(ResourceLocation[] polices) {
-        int echelle = (int) Math.ceil(Minecraft.getInstance().getWindow().getGuiScale());
+        int echelle = (int) Math.ceil(Minecraft.getInstance().getWindow().getGuiScale() * agrandissement - .01);
         return polices[Mth.clamp(echelle, 1, polices.length) - 1];
     }
 
@@ -117,6 +122,16 @@ public final class UiSkin {
     /** Met un texte dans la police des titres, en plus grand. */
     public static MutableComponent grandTitre(Component texte) {
         return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_GRAND_TITRE)));
+    }
+
+    /** Met un texte dans la police des titres, pour le nom de toute une page. */
+    public static MutableComponent titreDePage(Component texte) {
+        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_PAGE)));
+    }
+
+    /** Met un texte dans la police courante, pour les explications de toute une page. */
+    public static MutableComponent noteDePage(Component texte) {
+        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOTE_DE_PAGE)));
     }
 
     /** Met un texte dans la police courante, en petit. */
@@ -147,6 +162,20 @@ public final class UiSkin {
     /** Opacité du fondu en cours, pour ce qui se dessine sans passer par ici. */
     public static float opacite() {
         return opacite;
+    }
+
+    /** Dessine une page agrandie, d'un facteur qui peut ne pas être entier : ses lettres restent nettes. */
+    public static void avecEchelle(GuiGraphics graphics, float facteur, Runnable dessin) {
+        graphics.flush();
+        graphics.pose().pushPose();
+        graphics.pose().scale(facteur, facteur, 1);
+        agrandissement = facteur;
+        NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;
+        dessin.run();
+        graphics.flush();
+        NeoForgeRenderTypes.enableTextTextureLinearFiltering = false;
+        agrandissement = 1;
+        graphics.pose().popPose();
     }
 
     /** Dessine des éléments avec une opacité commune, pour un fondu ; peut s'imbriquer. */

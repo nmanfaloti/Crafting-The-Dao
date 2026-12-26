@@ -24,7 +24,7 @@ import net.ctd.ctdmod.combat.action.StaggerAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
-import net.ctd.ctdmod.combat.style.StyleKnowledge;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +45,7 @@ public class CombatDepthGameTests {
         return foe;
     }
 
-    private static void learn(ServerPlayer p, String style) { StyleKnowledge.set(p, StyleKnowledge.of(p).with(style)); }
+    private static void learn(ServerPlayer p, String style) { MasteryGameTests.master(p, style, MasteryLevel.MASTER); }
 
     // ------------------------------------------------------------------ the counter
 

@@ -2,6 +2,10 @@ package net.ctd.ctdmod.command;
 
 import net.ctd.ctdmod.combat.foe.Temperament;
 import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.core.definition.CTDEntities;
@@ -12,8 +16,13 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
+import net.ctd.ctdmod.combat.mastery.MasteryRules;
+import net.ctd.ctdmod.combat.mastery.StyleProgress;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.PlayerStyles;
 import net.ctd.ctdmod.combat.style.StyleKnowledge;
@@ -24,6 +33,7 @@ import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,13 +47,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style>}: learns a style. {@code /ctd dev foe <skill> <style> [temperament]}: a cultivator to fight. {@code /ctd dev bag [health]}: one that only takes blows. */
+/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style|all>}: learns a style. {@code /ctd dev forget <style|all>}: forgets it, and its mastery. {@code /ctd dev foe <skill> <style> [temperament]}: a cultivator to fight. {@code /ctd dev bag [health]}: one that only takes blows. {@code /ctd dev mastery <style|all> <level> [points]}: learns a style up to a level. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
     private static final String STYLE = "style";
+    /** Stands for every style that can be learned. */
+    private static final String ALL = "all";
     private static final String SKILL = "skill";
     private static final String HEALTH = "health";
+    private static final String LEVEL = "level";
+    private static final String POINTS = "points";
     private static final int BAG = 1000;
     /** The game lets nobody have more. */
     private static final int MOST = 1024;
@@ -56,7 +70,15 @@ public final class CombatDevCommands {
         event.getDispatcher().register(Commands.literal("ctd").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("dev").then(Commands.literal("combat").executes(CombatDevCommands::prepare))
                         .then(Commands.literal("style").then(Commands.argument(STYLE, StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(styles(context), builder)).executes(CombatDevCommands::learn)))
+                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(Stream.concat(Stream.of(ALL), styles(context)), builder)).executes(CombatDevCommands::learn)))
+                        .then(Commands.literal("forget").then(Commands.argument(STYLE, StringArgumentType.greedyString())
+                                .suggests(CombatDevCommands::suggestLearnable).executes(CombatDevCommands::forget)))
+                        .then(Commands.literal("mastery").then(Commands.argument(STYLE, ResourceLocationArgument.id())
+                                .suggests(CombatDevCommands::suggestLearnable)
+                                .then(Commands.argument(LEVEL, StringArgumentType.word())
+                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(MasteryLevel.values()).map(MasteryLevel::getSerializedName), builder))
+                                        .executes(context -> master(context, -1))
+                                        .then(Commands.argument(POINTS, IntegerArgumentType.integer(0)).executes(context -> master(context, IntegerArgumentType.getInteger(context, POINTS)))))))
                         .then(Commands.literal("bag").executes(context -> hang(context, BAG))
                                 .then(Commands.argument(HEALTH, IntegerArgumentType.integer(1, MOST)).executes(context -> hang(context, IntegerArgumentType.getInteger(context, HEALTH)))))
                         .then(Commands.literal("foe").then(Commands.argument(SKILL, StringArgumentType.word())
@@ -75,17 +97,57 @@ public final class CombatDevCommands {
         return styles(context).flatMap(style -> Stream.concat(Stream.of(style), Arrays.stream(Temperament.values()).map(one -> style + " " + one.getSerializedName())));
     }
 
-    /** Learns a style and takes it. */
+    /** Those that can be learned, and {@link #ALL}. */
+    private static CompletableFuture<Suggestions> suggestLearnable(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(Stream.concat(Stream.of(ALL), CombatStyles.learnable(context.getSource().registryAccess())), builder);
+    }
+
+    /** The learnable styles this name stands for: none if there is no such style. */
+    private static List<String> named(CommandContext<CommandSourceStack> context, String name) {
+        return CombatStyles.learnable(context.getSource().registryAccess()).filter(style -> name.equals(ALL) || name.equals(style)).toList();
+    }
+
+    /** Learns a style, or all of them, and takes it; the name of a weapon alone is its plain fight. */
     private static int learn(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        ServerPlayer player = context.getSource().getPlayerOrException();
-        String style = StringArgumentType.getString(context, STYLE);
-        if (styles(context).noneMatch(style::equals)) {
+        String name = StringArgumentType.getString(context, STYLE);
+        if (!name.equals(ALL) && CombatStyles.weapon(name).equals(name) && styles(context).anyMatch(name::equals)) {
+            return change(context, List.of(name), PlayerStyles::using, CombatStyles::title);
+        }
+        return change(context, named(context, name), PlayerStyles::with, CombatStyles::title);
+    }
+
+    /** Forgets a style, or all of them, and what was made of it. */
+    private static int forget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        PlayerStyles known = StyleKnowledge.of(context.getSource().getPlayerOrException());
+        List<String> styles = named(context, StringArgumentType.getString(context, STYLE)).stream().filter(known::knows).toList();
+        return change(context, styles, PlayerStyles::without, style -> Component.translatable("message.ctdmod.style.forgotten", CombatStyles.title(style)));
+    }
+
+    /** Gives a style, or all of them, a level in it, and as many points as it asks for unless told otherwise. */
+    private static int master(CommandContext<CommandSourceStack> context, int points) throws CommandSyntaxException {
+        MasteryLevel level = MasteryLevel.CODEC.byName(StringArgumentType.getString(context, LEVEL));
+        if (level == null) {
             return 0;
         }
+        StyleProgress progress = new StyleProgress(level, points < 0 ? MasteryRules.of(context.getSource().registryAccess()).asks(level) : points);
+        return change(context, named(context, ResourceLocationArgument.getId(context, STYLE).getPath()), (known, style) -> known.with(style).with(style, progress),
+                style -> CombatStyles.title(style).copy().append(" : ").append(level.title()));
+    }
+
+    /** Changes what the player knows, style by style, and tells each; gives how many there were. */
+    private static int change(CommandContext<CommandSourceStack> context, List<String> styles, BiFunction<PlayerStyles, String, PlayerStyles> how, Function<String, Component> tells) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
         PlayerStyles known = StyleKnowledge.of(player);
-        StyleKnowledge.set(player, CombatStyles.weapon(style).equals(style) ? known.using(style) : known.with(style));
-        context.getSource().sendSuccess(() -> CombatStyles.title(style), false);
-        return 1;
+        for (String style : styles) {
+            known = how.apply(known, style);
+        }
+        if (styles.isEmpty()) {
+            context.getSource().sendFailure(Component.translatable("message.ctdmod.style.none"));
+            return 0;
+        }
+        StyleKnowledge.set(player, known);
+        styles.forEach(style -> context.getSource().sendSuccess(() -> tells.apply(style), false));
+        return styles.size();
     }
 
     /** Sets a cultivator of this skill before the player. */

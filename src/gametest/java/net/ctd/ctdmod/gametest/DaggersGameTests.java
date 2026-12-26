@@ -12,7 +12,7 @@ import net.ctd.ctdmod.combat.boon.ShadowsProfile;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
-import net.ctd.ctdmod.combat.style.StyleKnowledge;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -40,7 +40,7 @@ public class DaggersGameTests {
     private static ServerPlayer armed(GameTestHelper h) {
         ServerPlayer p = player(h);
         p.setItemInHand(InteractionHand.MAIN_HAND, daggers());
-        StyleKnowledge.set(p, StyleKnowledge.of(p).with(CLAWS));
+        MasteryGameTests.master(p, CLAWS, MasteryLevel.MASTER);
         ticks(Fighter.of(p), 1);
         check(h, Fighter.of(p).style().equals(CLAWS), "the style is " + Fighter.of(p).style());
         return p;

@@ -9,6 +9,8 @@ import net.ctd.ctdmod.combat.action.DodgeAction;
 import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
 import net.ctd.ctdmod.combat.style.ExecutionProfile;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.mixin.LivingEntityAccessor;
@@ -242,6 +244,7 @@ public final class Blows {
 
     private static void follow(Fighter striker, StrikeAction blow, LivingEntity target) {
         if ((target.hurtTime > 0 || !target.isAlive()) && !blow.hasMet(target) && !(striker.action() instanceof ExecutionAction)) {
+            Deeds.tell(striker.body(), Deed.LAND, target, blow);
             Aftermath.of(striker, blow, target);
             if (striker.boon() != null) {
                 striker.boon().landed(striker, blow, target);
@@ -269,6 +272,8 @@ public final class Blows {
             return;
         }
         victim.invulnerableTime = 0;
+        // before the blow: the fall it may bring is that of an execution
+        Deeds.tell(body, Deed.EXECUTE, victim);
         land(fighter, new StrikeAction(fighter.rules().heavy(), Signal.GOLD, StrikeAction.Hold.NONE, 1, 0), profile.movement(), victim);
         Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.65, 0);
         Impact.EXECUTION.tell(body, victim);

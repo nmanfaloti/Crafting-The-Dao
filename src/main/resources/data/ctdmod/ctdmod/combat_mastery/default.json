@@ -1,0 +1,13 @@
+{
+  "levels": { "adept": 300, "master": 1200, "unity": 3000 },
+  "deeds": {
+    "defeat": 2, "defeat_disciple": 15, "defeat_expert": 30, "defeat_master": 60,
+    "deflect": 4, "counter": 4, "dodge": 4,
+    "break": 6, "execute": 6
+  },
+  "repeated": 0.5,
+  "remembers": 3,
+  "most_per_foe": 40,
+  "dummies_to": "adept",
+  "rest": 0.8
+}

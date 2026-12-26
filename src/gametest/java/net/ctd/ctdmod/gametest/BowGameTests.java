@@ -11,6 +11,7 @@ import net.ctd.ctdmod.combat.action.LeapAction;
 import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.style.StyleKnowledge;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.minecraft.core.BlockPos;
@@ -193,7 +194,7 @@ public class BowGameTests {
     @GameTest(template = "empty", timeoutTicks = 120)
     public static void theSecretFallsLongAfter(GameTestHelper h) {
         ServerPlayer p = archer(h);
-        StyleKnowledge.set(p, StyleKnowledge.of(p).with(MOON));
+        MasteryGameTests.master(p, MOON, MasteryLevel.MASTER);
         Fighter f = Fighter.of(p);
         ticks(f, 1);
         Husk under = husk(h, p, 0, 4), aside = husk(h, p, 3.5, 4);

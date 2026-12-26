@@ -109,5 +109,46 @@
     "wide": 0.1,
     "rest": 400,
     "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "arrow", "count": 8, "far": 12, "breaks": ["miss"]},
+      "unity": {"kind": "duel", "skill": "master", "without": ["wounded"]}
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret",
+        "from": 22,
+        "to": 23,
+        "next": 40,
+        "length": 48,
+        "posture": 45,
+        "force": 3.0,
+        "push": 0.4,
+        "lift": 0.8,
+        "reach": 9.0,
+        "feats": [
+          {
+            "kind": "skyfall",
+            "at": 22,
+            "delay": 40,
+            "locks": 12,
+            "range": 24.0,
+            "radius": 2.6,
+            "rains": 4,
+            "every": 6,
+            "rain": 7.0,
+            "posture": 0.18,
+            "force": 0.09,
+            "columns": 3,
+            "apart": 5.0
+          }
+        ]
+      },
+      "distance": 0.1,
+      "wide": 0.1,
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }

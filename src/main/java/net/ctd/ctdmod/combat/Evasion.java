@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.combat.action.DodgeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.PerfectDodgePayload;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +38,7 @@ public final class Evasion {
         LivingEntity body = fighter.body();
         ServerLevel level = (ServerLevel) body.level();
         CombatSync.open(fighter, Opening.FLOW);
+        Deeds.tell(body, Deed.DODGE, attacker);
         if (fighter.boon() != null) {
             fighter.boon().avoided(fighter, attacker);
         }

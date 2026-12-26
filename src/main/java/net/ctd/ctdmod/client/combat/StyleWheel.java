@@ -2,10 +2,12 @@ package net.ctd.ctdmod.client.combat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.combat.hud.Signs;
 import net.ctd.ctdmod.client.ui.RoundPainter;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
@@ -51,6 +53,10 @@ public final class StyleWheel {
     private static final int NIGHT = 0xD00A0E26;
     private static final int AIMED = 0xE0344284;
     private static final int LINE_ROOM = 6;
+    /** The sign of a style over its name, and the level under it. */
+    private static final int SIGN = 16;
+    private static final int SIGN_OVER = 10;
+    private static final int NAME_UNDER = 4;
 
     private static List<String> styles = List.of();
     private static float aimX;
@@ -206,11 +212,16 @@ public final class StyleWheel {
         for (int i = 0; i < count; i++) {
             float at = TOP + (float) i / count;
             int x = Math.round(painter.x((INNER + OUTER) / 2f, at));
-            int y = Math.round(painter.y((INNER + OUTER) / 2f, at)) - UiTheme.LINE_HEIGHT / 2;
+            boolean learned = StyleKnowledge.of(player).knows(styles.get(i));
+            int y = Math.round(painter.y((INNER + OUTER) / 2f, at)) - UiTheme.LINE_HEIGHT / 2 + (learned ? NAME_UNDER : 0);
             int color = i == aimed ? UiTheme.HIGHLIGHT : styles.get(i).equals(current) ? UiTheme.TEXT_TITLE : UiTheme.TEXT;
-            graphics.drawCenteredString(font, CombatStyles.title(styles.get(i)), x, y, color);
+            graphics.drawCenteredString(font, UiSkin.titre(CombatStyles.title(styles.get(i))), x, y, color);
+            if (learned) {
+                Signs.draw(graphics, Signs.of(Optional.of(styles.get(i))), x, y - SIGN_OVER, SIGN, color);
+                graphics.drawCenteredString(font, UiSkin.note(StyleKnowledge.of(player).progress(styles.get(i)).level().title()), x, y + UiTheme.LINE_HEIGHT + 1, UiTheme.TEXT_HINT);
+            }
         }
         Component hint = aimed < 0 ? Component.translatable("combat.ctdmod.style_wheel.hint") : Component.translatable("combat.ctdmod.style_wheel.take", CombatStyles.title(styles.get(aimed)));
-        graphics.drawCenteredString(font, hint, width / 2, height / 2 - OUTER - LINE_ROOM - UiTheme.LINE_HEIGHT, UiTheme.TEXT_HINT);
+        graphics.drawCenteredString(font, UiSkin.texte(hint), width / 2, height / 2 - OUTER - LINE_ROOM - UiTheme.LINE_HEIGHT, UiTheme.TEXT_HINT);
     }
 }

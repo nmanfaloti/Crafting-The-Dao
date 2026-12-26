@@ -8,6 +8,9 @@ import net.minecraft.world.phys.Vec3;
 import net.ctd.ctdmod.combat.action.StaggerAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
+import net.ctd.ctdmod.combat.style.AerialProfile;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -29,6 +32,10 @@ final class Aftermath {
         }
         if (rules.counter().filter(blow.profile()::equals).isPresent()) {
             interrupt(target);
+            Deeds.tell(striker.body(), Deed.COUNTER, target);
+        }
+        if (!target.onGround() && rules.aerial().map(AerialProfile::slam).filter(blow.profile()::equals).isPresent()) {
+            Deeds.tell(striker.body(), Deed.SLAM, target);
         }
         move(striker, blow.profile(), target);
     }

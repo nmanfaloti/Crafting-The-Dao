@@ -48,5 +48,67 @@
       ]}
     ],
     "rest": 400, "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "land", "count": 3, "together": 4},
+      "unity": {"kind": "duel", "skill": "master", "company": 2}
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret_unity",
+        "from": 35,
+        "to": 38,
+        "next": 50,
+        "length": 62,
+        "sweep": [
+          0,
+          0
+        ],
+        "reach": 17.0,
+        "posture": 0,
+        "feats": [
+          {
+            "kind": "pull",
+            "at": 9,
+            "ticks": 26,
+            "ahead": 3.5,
+            "around": 12.0,
+            "speed": 0.5
+          }
+        ]
+      },
+      "distance": 0.01,
+      "wide": 0.01,
+      "through": false,
+      "then": [
+        {
+          "movement": "secret_unity",
+          "from": 35,
+          "to": 38,
+          "next": 50,
+          "length": 62,
+          "sweep": [
+            145,
+            -145
+          ],
+          "reach": 12.0,
+          "posture": 45,
+          "push": 0.6,
+          "lift": 0.5,
+          "force": 3,
+          "feats": [
+            {
+              "kind": "reap",
+              "at": 39,
+              "around": 13.0,
+              "under": 0.2
+            }
+          ]
+        }
+      ],
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }
