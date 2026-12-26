@@ -11,9 +11,9 @@ public final class PosturePart implements HudPart {
     private static final int HALF = 90;
     private static final int HEIGHT = 3;
     private static final int TOP = 28;
-    /** Alone, over the bars of Qi and toxicity. */
-    private static final int ALONE_HALF = 50;
-    private static final int ALONE_TOP = 74;
+    /** Alone, between the bar of Qi and the messages. */
+    private static final int ALONE_HALF = 45;
+    private static final int ALONE_TOP = 62;
 
     @Override
     public void draw(Frame frame) {

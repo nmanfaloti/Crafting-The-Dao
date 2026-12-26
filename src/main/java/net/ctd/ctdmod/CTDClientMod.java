@@ -172,6 +172,10 @@ public class CTDClientMod {
         int width = mc.getWindow().getGuiScaledWidth();
         int height = mc.getWindow().getGuiScaledHeight();
 
+        // Each layer of the game is drawn nearer than the one before: without this, they would hide what comes now, messages included
+        event.getGuiGraphics().flush();
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+
         CombatHud.render(event.getGuiGraphics(), width, height, mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
