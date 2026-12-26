@@ -3,6 +3,7 @@ package net.ctd.ctdmod.gametest;
 import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import com.mojang.serialization.JsonOps;
 
@@ -15,11 +16,13 @@ import net.ctd.ctdmod.skill.effect.InnerCores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.*;
@@ -31,6 +34,8 @@ public class SkillGameTests {
     static final ResourceLocation FIST = ResourceLocation.fromNamespaceAndPath("ctdmod", "inner_fist");
     static final ResourceLocation OTHER = ResourceLocation.fromNamespaceAndPath("ctdmod", "gone");
     static final float ALL = 10000;
+    /** How far from its caster a test may put someone, in blocks. */
+    private static final int AROUND = 20;
     /** First levels of the second and third realms. */
     static final int REFINING = 5, GATHERING = 9;
     /** Of its JSON. */
@@ -42,11 +47,29 @@ public class SkillGameTests {
     /** Bare hands, someone who knows the fist and has it in the first slot. */
     static ServerPlayer caster(GameTestHelper h) {
         ServerPlayer p = player(h);
+        loadAround(h, p.blockPosition());
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Fighter.of(p).tick(true);
         p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, GATHERING));
         SkillKnowledge.set(p, PlayerSkills.NONE.with(FIST));
         return p;
+    }
+
+    /**
+     * Waits for the world where a test may put someone. The game only loads what is under the structure, and finds nobody in the
+     * rest: whether a test goes that far depends on where its chunks begin.
+     */
+    static void loadAround(GameTestHelper h, BlockPos at) {
+        ServerLevel level = h.getLevel();
+        List<ChunkPos> around = ChunkPos.rangeClosed(new ChunkPos(at.offset(-AROUND, 0, -AROUND)), new ChunkPos(at.offset(AROUND, 0, AROUND))).toList();
+        around.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        long end = System.nanoTime() + TimeUnit.MINUTES.toNanos(1);
+        while (!around.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()))) {
+            check(h, System.nanoTime() < end, "chunks are loading");
+            if (!level.getChunkSource().pollTask()) {
+                Thread.onSpinWait();
+            }
+        }
     }
 
     static float qi(ServerPlayer p) { return p.getData(CTDAttachments.CULTIVATION).qi(); }
