@@ -56,6 +56,11 @@ public final class WeaponHold {
                 : display(holder, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
     }
 
+    /** The weapon itself, its blade along y and in its usual size, once the game has been told to draw it there. */
+    public static Matrix4f drawn(Matrix4f place, LivingEntity holder, ItemStack stack) {
+        return new Matrix4f(place).mul(inFist(holder, stack)).scale(1 / SIZE);
+    }
+
     private static Matrix4f display(LivingEntity holder, ItemStack stack, ItemDisplayContext context) {
         PoseStack pose = new PoseStack();
         Minecraft.getInstance().getItemRenderer().getModel(stack, holder.level(), holder, 0).getTransforms().getTransform(context).apply(false, pose);

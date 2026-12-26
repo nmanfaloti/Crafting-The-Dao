@@ -93,7 +93,9 @@ WEAPONS = (katana, scythe, daggers, bow)
 RESTS, ONE_EDGE = {}, set()
 # where only the head turns
 STILL = set()
-TABLES = ("RESTS", "ONE_EDGE", "STILL", "HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
+# how much further than usual the hands are for who makes the movement, in blocks, by the beginning of its name
+AWAY = {}
+TABLES = ("RESTS", "ONE_EDGE", "STILL", "AWAY", "HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
 for weapon in WEAPONS:
     for table in TABLES:
         globals()[table].update(getattr(weapon, table, ()))
@@ -483,6 +485,7 @@ def export(name):
             **({"grip": GRIPS[name]} if name in GRIPS else {}),
             **({"pierces": True} if name in PIERCES else {}),
             **({"still": True} if name in STILL else {}),
+            **{"away": far for start, far in AWAY.items() if name.startswith(start)},
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
             **({"impact": IMPACTS[name]} if name in IMPACTS else {}),

@@ -6,7 +6,7 @@ import org.joml.Vector3f;
 /** What the {@link PlainKatana} sleeps in: dark lacquered wood that follows the curve of its blade, brass at both ends, and a cord tied under its mouth. */
 final class PlainScabbard extends PlainWeapon {
     private static final float MOUTH = 0.003f, END = 1.262f;
-    private static final float WIDE = 0.0520f, DEEP = 0.0285f;
+    private static final float WIDE = 0.0520f, DEEP = 0.0310f;
     /** The blade gets narrower on the side of its edge: the wood is a little nearer to its back. */
     private static final float ASIDE = -0.006f;
     /** How square its section is: 1 would be an ellipse. */

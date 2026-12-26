@@ -7,7 +7,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
+import net.ctd.ctdmod.client.combat.anim.CombatBodyLayer;
 import net.ctd.ctdmod.client.forge.weapon.Scabbard;
+import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -57,7 +59,7 @@ public final class ScabbardLayer<T extends LivingEntity> extends RenderLayer<T, 
         if (pose == null) {
             Scabbard.empty(chest, held, light);
         } else {
-            Scabbard.draw(chest, model.mul(pose.held(slim)), held, pose.sheath(), light);
+            Scabbard.draw(chest, WeaponHold.drawn(model.mul(pose.held(slim)).mul(CombatBodyLayer.fromFist(entity, held)), entity, held), held, pose.sheath(), light);
         }
     }
 }

@@ -41,6 +41,7 @@ public final class BodyPose {
     private float along;
     /** How far in its scabbard the blade is, 0 to 1. */
     private float sheath;
+    private float away;
     /** How much higher the hands are shown to the one who has this body, in pixels. */
     private float seen;
 
@@ -72,6 +73,15 @@ public final class BodyPose {
 
     public float sheath() {
         return sheath;
+    }
+
+    /** How much further than usual the one who moves sees their hands, in blocks. */
+    float away() {
+        return away;
+    }
+
+    void away(float blocks) {
+        away = blocks;
     }
 
     void sheath(float deep) {
@@ -107,6 +117,7 @@ public final class BodyPose {
         seen = other.seen;
         along = other.along;
         sheath = other.sheath;
+        away = other.away;
         spin = other.spin;
         flip = other.flip;
     }
@@ -127,6 +138,7 @@ public final class BodyPose {
         seen = Mth.lerp(amount, seen, to.seen);
         along = Mth.lerp(amount, along, to.along);
         sheath = Mth.lerp(amount, sheath, to.sheath);
+        away = Mth.lerp(amount, away, to.away);
         spin = Mth.rotLerp(amount, spin, to.spin);
         flip = Mth.rotLerp(amount, flip, to.flip);
     }
@@ -158,6 +170,7 @@ public final class BodyPose {
         seen = 0;
         along = 0;
         sheath = 0;
+        away = 0;
         spin = 0;
         flip = 0;
     }

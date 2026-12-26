@@ -107,7 +107,7 @@ vec3 plainWeapon(int m, vec3 n, vec3 v, vec3 soleil) {
     if (m == 8) {                                                          // lacquer: almost black, a little red in the light, and deep reflections
         n = normalize(n + g * 0.02);
         r = reflect(v, n);
-        return vec3(0.060, 0.010, 0.014) * (0.8 + 0.5 * g.r) * lum * jour * 1.6 + reflet(r, 1.1) * (0.10 + 0.34 * side) + vec3(1.0, 0.95, 0.92) * pow(max(dot(r, soleil), 0.0), 60.0) * 0.55 * Clarte;
+        return vec3(0.060, 0.010, 0.014) * (0.8 + 0.5 * g.r) * lum * jour * 1.6 + reflet(r, 0.6) * (0.04 + 0.22 * side) + vec3(1.0, 0.95, 0.92) * pow(max(dot(r, soleil), 0.0), 160.0) * 0.30 * Clarte;
     }
     float strand = grain(vec2(uv.x * 9.0 + g.g, uv.y * 0.6)).b;
     return vec3(0.400, 0.026, 0.026) * (0.55 + 0.45 * tone) * (0.60 + 0.7 * strand) * lum * jour * 1.25 + vec3(0.75, 0.25, 0.20) * shine * 0.18;

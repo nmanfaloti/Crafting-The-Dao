@@ -52,6 +52,8 @@ public final class FirstPersonFight {
     private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0, -0.72f);
     private static final float HIGHEST = 0.02f;
     private static final float FREE = -0.32f;
+    /** How much lower a high hand is seen, for each block that it is further away. */
+    private static final float LOWERED = 0.5f;
     private static final float PIXELS = 16;
     static final int RIGHT = -1;
     static final int LEFT = 1;
@@ -108,6 +110,9 @@ public final class FirstPersonFight {
         Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
+        // further away; and the higher the hand, the lower
+        float high = Mth.clamp((hand.y + off.y * MODEL_SCALE / PIXELS - FREE) / (HIGHEST - FREE), 0, 1);
+        FRAMED.shift().add(0, FRAMED.away() * LOWERED * high * PIXELS / MODEL_SCALE, -FRAMED.away() * PIXELS / MODEL_SCALE);
         FRAMED.spinAgain();
         return FRAMED;
     }
@@ -211,7 +216,7 @@ public final class FirstPersonFight {
         }
         if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
             Matrix4f eyes = new Matrix4f(stack.last().pose());
-            Scabbard.draw(new Matrix4f(eyes).mul(view()).mul(pose.chest()), eyes.mul(place).mul(new Matrix4f(fromFist).invert()), held, pose.sheath(), event.getPackedLight());
+            Scabbard.draw(new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), event.getPackedLight());
         }
         stack.mulPose(place);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,

@@ -352,6 +352,7 @@ SHOCKS = {
     STYLE + "/secret": [spark(0.16, 0.4), {"at": 0.05, "kind": "moon", "size": 5.0}],
     STYLE + "/finale": [{"at": 0.06, "kind": "moon_cut", "size": 5.0}, thread(0.10, 4.6, 30, arc=230), spark(1.46, 0.3)],
 }
+AWAY = {PLAIN + "/": 0.28}
 STILL = {STYLE + "/secret"}
 CUTS = {STYLE + "/secret": (0.2, 1.7)}           # when a blow is answered: the blade does not move
 SLASHES = {STYLE + "/martial": 1.5, STYLE + "/finale": 2.2}
@@ -360,8 +361,8 @@ SLASHES = {STYLE + "/martial": 1.5, STYLE + "/finale": 2.2}
 
 # both fists before the right shoulder, the blade up and across a corner of the view; then a roof above it
 HELD = dict(hand=[0.34, -0.46, -0.76], blade=[-0.20, 0.92, -0.34], edge=[-0.15, 0, -1], elbow=[0.74, -0.78, -0.02], apart=-0.17)
-ROOFED = dict(hand=[0.36, -0.30, -0.80], blade=[-0.92, 0.36, -0.12], edge=[0.36, 0.92, 0], elbow=[0.84, -0.76, -0.02], apart=-0.17)
+ROOFED = dict(hand=[0.40, -0.38, -1.05], blade=[-0.92, 0.36, -0.12], edge=[0.36, 0.92, 0], elbow=[0.84, -0.76, -0.02], apart=-0.17)
 # the handle alone, low before the belly, with the mouth of the scabbard and the hand that holds it
 READY = dict(hand=[0.10, -0.47, -0.80], blade=[-0.74, -0.24, 0.62], edge=[0, 1, 0], elbow=[0.70, -0.80, -0.02], apart=0.26)
-HALF_DRAWN = dict(hand=[0.36, -0.28, -0.84], blade=[-0.92, -0.34, 0.08], edge=[-0.34, 0.92, 0], elbow=[0.84, -0.74, -0.02], apart=0.66)
+HALF_DRAWN = dict(hand=[0.42, -0.36, -1.08], blade=[-0.92, -0.34, 0.08], edge=[-0.34, 0.92, 0], elbow=[0.84, -0.74, -0.02], apart=0.66)
 GRIPS = {PLAIN + "/stance": HELD, PLAIN + "/guard": ROOFED, STYLE + "/stance": READY, STYLE + "/guard": HALF_DRAWN}
