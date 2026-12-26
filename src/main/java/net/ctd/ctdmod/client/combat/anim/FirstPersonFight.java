@@ -51,6 +51,8 @@ public final class FirstPersonFight {
     private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0, -0.72f);
     private static final float HIGHEST = 0.02f;
     private static final float FREE = -0.32f;
+    /** The same for the short blades of a pair: lower, nothing of them would be seen. */
+    private static final float LOWEST_PAIR = -0.50f;
     private static final float PIXELS = 16;
     static final int RIGHT = -1;
     static final int LEFT = 1;
@@ -97,14 +99,23 @@ public final class FirstPersonFight {
 
     /** The movement as it is shown to the one who makes it. */
     public static BodyPose framed(BodyPose pose) {
+        return framed(pose, RIGHT, false);
+    }
+
+    /** The same, for one hand of someone who holds a weapon in each. @param side -1 for the right one, 1 for the left one */
+    public static BodyPose framed(BodyPose pose, int side) {
+        return framed(pose, side, true);
+    }
+
+    private static BodyPose framed(BodyPose pose, int side, boolean pair) {
         FRAMED.set(pose);
         // the eyes stay on the enemy: a somersault is not seen from inside, and a spin takes the weapon around them
         FRAMED.steady();
         FRAMED.facing(STEADY);
         FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
-        Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
-        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
+        Vector3f hand = view().mul(FRAMED.weapon(side, false)).getTranslation(new Vector3f());
+        Vector3f off = new Vector3f(-side * within(-side * hand.x, SEEN_LOW.x, SEEN_HIGH.x), pair ? within(hand.y, LOWEST_PAIR, HIGHEST) : under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
         FRAMED.spinAgain();
@@ -137,14 +148,18 @@ public final class FirstPersonFight {
         float partialTick = event.getPartialTick();
         float amount = CombatAnimator.amount(player, partialTick);
         BodyPose pose = amount > 0 ? CombatAnimator.sampled(player, partialTick) : null;
-        if (WeaponHold.isWorn(held) && player.getMainArm() == HumanoidArm.RIGHT) {
+        if ((WeaponHold.isWorn(held) || WeaponHold.isPaired(held)) && player.getMainArm() == HumanoidArm.RIGHT) {
             event.setCanceled(true);
             PoseStack stack = event.getPoseStack();
             stack.pushPose();
             WeaponClient.raise(stack, player, partialTick);
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
-            FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
-                    pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
+            float blows = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
+            if (WeaponHold.isPaired(held)) {
+                FirstPersonPair.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount, blows, partialTick);
+            } else {
+                FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount, blows, partialTick);
+            }
             stack.popPose();
             burn(event, player);
             return;
@@ -240,7 +255,7 @@ public final class FirstPersonFight {
         stack.translate(-IDLE.x, -IDLE.y, -IDLE.z);
     }
 
-    private static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
+    static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
         Quaternionf turn = from.getNormalizedRotation(new Quaternionf()).slerp(to.getNormalizedRotation(new Quaternionf()), amount);
         return new Matrix4f().translation(from.getTranslation(new Vector3f()).lerp(to.getTranslation(new Vector3f()), amount)).rotate(turn)
                 .scale(from.getScale(new Vector3f()).lerp(to.getScale(new Vector3f()), amount));

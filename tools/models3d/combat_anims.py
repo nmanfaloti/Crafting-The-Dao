@@ -33,6 +33,7 @@ import combat_bow as bow  # noqa: E402
 import combat_daggers as daggers  # noqa: E402
 import combat_katana as katana  # noqa: E402
 import combat_scythe as scythe  # noqa: E402
+import combat_pair as pair  # noqa: E402
 from combat_inherit import inherit  # noqa: E402
 from combat_moments import move, rest  # noqa: E402
 
@@ -274,9 +275,12 @@ def bent(p, before=None):
     """The same moment with the joints of its arms."""
     out = dict(p)
     out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]) if p["blade"] else None, in_chest(p, p["edge"]) if p["edge"] else None, before and before["angles_r"])
-    out["angles_l"] = rig.fit(left_hand(*p["hand_l"]), start=before and before["angles_l"])
+    left = [pair.left_way(p, in_chest(p, p[way])) if pair.is_paired(p) and p.get(way) else None for way in ("blade_l", "edge_l")]
+    out["angles_l"] = rig.fit(left_hand(*p["hand_l"]), *left, before and before["angles_l"])
     out["arm_r"], out["fore_r"], out["weapon"] = rig.joints(out["angles_r"])
-    out["arm_l"], out["fore_l"], _ = rig.joints(out["angles_l"])
+    out["arm_l"], out["fore_l"], weapon = rig.joints(out["angles_l"])
+    if pair.is_paired(p):
+        out["weapon_l"] = pair.left_weapon(p, weapon)
     if p["exact"]:
         blade, edge, _ = held_blade(out)
         way = rig.square(p["edge"], blade)
@@ -319,6 +323,8 @@ def between(a, b, ease, k):
     for key in ("arm_r", "fore_r", "arm_l", "fore_l"):
         out[key] = rig.slerp(a[key], b[key], arm)
     out["weapon"] = rig.slerp(a["weapon"], b["weapon"], wrist)
+    if "weapon_l" in a:
+        out["weapon_l"] = rig.slerp(a["weapon_l"], b["weapon_l"], wrist)
     out["angles_l"] = tuple(x + (y - x) * arm for x, y in zip(a["angles_l"], b["angles_l"]))
     return out
 
@@ -349,7 +355,7 @@ def blended(poses, weights):
     """The mean of some poses."""
     out, total = {}, sum(weights)
     for key, first in poses[0].items():
-        if key in ("arm_r", "fore_r", "arm_l", "fore_l", "weapon"):
+        if key in ("arm_r", "fore_r", "arm_l", "fore_l", "weapon", "weapon_l"):
             out[key] = rig.unit(tuple(sum(w * p[key][i] * (1 if rig.dot(p[key], first) >= 0 else -1) for p, w in zip(poses, weights)) for i in range(4)))
         elif isinstance(first, tuple):
             out[key] = tuple(sum(w * p[key][i] for p, w in zip(poses, weights)) / total for i in range(len(first)))
@@ -424,10 +430,18 @@ def edge_turns(name, poses):
     KNOWN_TURNS[name] = out
     return out
 
+def pair_turns(name, poses, hand):
+    """The same as edge_turns for one hand of a pair, in all the blows of the movement that are its own."""
+    windows = [cut(name)] if hand in FISTS.get(name, "") else []
+    windows += [(swing["from"], swing["to"]) for swing in SWINGS.get(name, []) if hand in swing["fists"]]
+    return pair.edge_turns(poses, [tuple(round(t * RATE) for t in window) for window in sorted(windows)], hand, round(moments(name)[-2][0] * RATE), RATE, SOFT, CUTS_AT)
+
 def frames(name):
     """Each frame: the rotation of each bone in its parent, and the shift of the hips."""
     out, held = [], None
     poses = softened(moments(name))
+    if "weapon_l" in poses[0]:
+        return [rig.solve(pair.turned(pose, *turns)) for pose, *turns in zip(poses, *(pair_turns(name, poses, hand) for hand in pair.HANDS))]
     for pose, turned in zip(poses, edge_turns(name, poses)):
         pose = {**pose, "weapon": rig.qmul(pose["weapon"], rig.about((0, 0, 1), turned))}
         if pose["both"] > 0:
@@ -454,7 +468,7 @@ def export(name):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     poses = frames(name)
     bones, last = {}, {}
-    for bone in rig.BONES:
+    for bone in [bone for bone in (*rig.BONES, "weapon_l") if bone in poses[0][0]]:
         row = []
         for rotations, _ in poses:
             q = rotations[bone]
@@ -466,7 +480,9 @@ def export(name):
     data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
             "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
             **({"grip": GRIPS[name]} if name in GRIPS else {}),
+            **({"grip_left": GRIPS[name]["left"]} if "left" in GRIPS.get(name, {}) else {}),
             **({"pierces": True} if name in PIERCES else {}),
+            **({"circles": True} if name in daggers.CIRCLES else {}),
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
             **({"impact": IMPACTS[name]} if name in IMPACTS else {}),

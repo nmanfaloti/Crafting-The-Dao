@@ -160,13 +160,22 @@ public class BladeTrail implements WorldEffect {
             Vector3f[] points = new Vector3f[STEPS + 1];
             for (int i = 0; i <= STEPS; i++) {
                 movement.sample(Mth.lerp((float) i / STEPS, tail, head), pose);
-                points[i] = place.at(body, own ? FirstPersonFight.framed(pose) : pose.aimed(pitch, walk, player.isCrouching()));
+                points[i] = place.at(body, own ? framed(pose) : pose.aimed(pitch, walk, player.isCrouching()));
             }
             return points;
         };
         LightBrush light = new LightBrush(own ? new Matrix4f().rotate(minecraft.gameRenderer.getMainCamera().rotation()) : new Matrix4f());
         draw(light, sampler, slim, rgb, shown);
         light.paint();
+    }
+
+    /** How the one who strikes sees their own body. */
+    protected BodyPose framed(BodyPose body) {
+        return FirstPersonFight.framed(body);
+    }
+
+    protected WeaponHold.Edge edge() {
+        return edge;
     }
 
     protected CombatAnimation movement() {

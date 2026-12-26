@@ -39,6 +39,11 @@ public final class WeaponHold {
         return stack.getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.GAUNTLETS;
     }
 
+    /** Whether it is two weapons, one in each hand. */
+    public static boolean isPaired(ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.DAGGERS;
+    }
+
     public static Edge edge(ItemStack stack) {
         return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : EDGES.getOrDefault(weapon.kind(), FORGED);
     }
