@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.Map;
 
@@ -18,8 +19,16 @@ import net.minecraft.world.item.ItemStack;
 public final class WeaponHold {
     private static final float SIZE = 1.2f;
 
-    /** The part of a weapon that cuts, from the middle of its handle, in blocks. The swords of the forge are longer; a spear only has its head. */
-    public record Edge(float from, float to) {
+    /** The part of a weapon that cuts, from the middle of its handle, in blocks. The swords of the forge are longer; a spear only has its head. {@code fromAside} and {@code aside}: how far beside the handle, for a blade that sticks out of it. */
+    public record Edge(float from, float to, float fromAside, float aside) {
+        public Edge(float from, float to) {
+            this(from, to, 0, 0);
+        }
+
+        /** Whether it cuts the same on both sides. */
+        public boolean isDouble() {
+            return aside == 0;
+        }
     }
 
     private static final Edge PLAIN = new Edge(0.3f, 0.95f);
@@ -28,8 +37,12 @@ public final class WeaponHold {
     private static final Map<WeaponKind, Edge> EDGES = Map.of(
             WeaponKind.SPEAR, new Edge(0.55f, 1.45f),
             WeaponKind.KATANA, new Edge(0.3f, 1.6f),
-            WeaponKind.SCYTHE, new Edge(0.8f, 1.45f),
+            WeaponKind.SCYTHE, new Edge(0.72f, 1.06f, 0.95f, 1.51f),
             WeaponKind.DAGGERS, new Edge(0.2f, 0.8f));
+
+    private static final Vector3f NEAR = new Vector3f();
+    /** By kind, for the weapons too great to be seen from near. */
+    private static final Map<WeaponKind, Vector3f> FURTHER = Map.of(WeaponKind.SCYTHE, new Vector3f(0.05f, -0.30f, -0.65f));
 
     private WeaponHold() {
     }
@@ -41,6 +54,11 @@ public final class WeaponHold {
 
     public static Edge edge(ItemStack stack) {
         return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : EDGES.getOrDefault(weapon.kind(), FORGED);
+    }
+
+    /** How much further than usual the hands are shown to the one who strikes with it, in blocks: x to the right, y up, z back. */
+    public static Vector3f further(ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon ? FURTHER.getOrDefault(weapon.kind(), NEAR) : NEAR;
     }
 
     /** From where the hand is before the eyes of the player to the item, for a forged weapon as for those of the game. */

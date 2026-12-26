@@ -13,7 +13,7 @@ import net.ctd.ctdmod.combat.action.StrikeAction;
  * the blow, and a new kind only has to be added to {@link #KINDS}.
  */
 public interface Feat {
-    Map<String, MapCodec<? extends Feat>> KINDS = Map.of();
+    Map<String, MapCodec<? extends Feat>> KINDS = Map.of(PullFeat.KEY, PullFeat.CODEC, ThrowFeat.KEY, ThrowFeat.CODEC, ReapFeat.KEY, ReapFeat.CODEC);
 
     Codec<Feat> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown feat: " + kind), kind -> kind)
             .dispatch("kind", Feat::kind, KINDS::get);

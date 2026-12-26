@@ -9,7 +9,7 @@ A moment only tells what changes from the one before. The body leads: a moment s
 leans ahead (`lean`), where the fists are IN FRONT OF THE CHEST, from the middle of the shoulders, and where the blade points for
 someone who watches. combat_rig.py finds how the joints of a person get there, and between two moments it is the joints that move:
 an arm cannot take a shape that nobody could. `exact` turns the handle in the fist until the
-edge is right where it is told. `seen` is for the one who makes the movement: how much higher they see their hands, when the
+edge is right where it is told; "free" for a weapon with a single edge, always told, that its style holds so in all it does. `seen` is for the one who makes the movement: how much higher they see their hands, when the
 body goes down so low that they would be under the screen. `spin` and `flip` turn the whole body as one piece, feet and weapon too: all the
 rest is told as if it did not turn. A movement ends them on a whole turn. Frame: x right, y ahead, z up, pixels.
 """
@@ -273,7 +273,7 @@ def left_hand(x, y, z):
 def bent(p, before=None):
     """The same moment with the joints of its arms."""
     out = dict(p)
-    out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]) if p["blade"] else None, in_chest(p, p["edge"]) if p["edge"] else None, before and before["angles_r"])
+    out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]) if p["blade"] else None, in_chest(p, p["edge"]) if p["edge"] and p["exact"] != "free" else None, before and before["angles_r"])
     out["angles_l"] = rig.fit(left_hand(*p["hand_l"]), start=before and before["angles_l"])
     out["arm_r"], out["fore_r"], out["weapon"] = rig.joints(out["angles_r"])
     out["arm_l"], out["fore_l"], _ = rig.joints(out["angles_l"])
@@ -390,6 +390,8 @@ def edge_turns(name, poses):
     """
     if name in KNOWN_TURNS:
         return KNOWN_TURNS[name]
+    if ANIMS[style_of(name) + "/stance"][0]["exact"] == "free":
+        return [0.0] * len(poses)
     start, end = (round(t * RATE) for t in cut(name))
     if end <= start:
         return [0.0] * len(poses)

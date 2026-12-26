@@ -102,9 +102,14 @@ public final class BodyPose {
 
     /** Goes towards another pose, 0 to 1. */
     public void mix(BodyPose to, float amount) {
+        mix(to, amount, true);
+    }
+
+    /** @param twoEdges whether the weapon is the same once turned over in the hand */
+    void mix(BodyPose to, float amount, boolean twoEdges) {
         for (Bone bone : Bone.ALL) {
             Quaternionf target = new Quaternionf(to.turn(bone));
-            if (bone == Bone.WEAPON) {
+            if (bone == Bone.WEAPON && twoEdges) {
                 Quaternionf other = new Quaternionf(target).mul(HALF_TURN);
                 if (Math.abs(other.dot(turn(bone))) > Math.abs(target.dot(turn(bone)))) {
                     target = other;

@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.combat.WeaponTemper;
 import net.ctd.ctdmod.client.forge.weapon.TemperFire;
+import net.ctd.ctdmod.client.forge.weapon.ThrownWeapon;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
 import net.ctd.ctdmod.combat.SwordOnBack;
@@ -97,6 +98,11 @@ public final class FirstPersonFight {
 
     /** The movement as it is shown to the one who makes it. */
     public static BodyPose framed(BodyPose pose) {
+        return framed(pose, new Vector3f());
+    }
+
+    /** @param further how much further than usual the hands are shown, in blocks before the eyes */
+    public static BodyPose framed(BodyPose pose, Vector3f further) {
         FRAMED.set(pose);
         // the eyes stay on the enemy: a somersault is not seen from inside, and a spin takes the weapon around them
         FRAMED.steady();
@@ -104,7 +110,7 @@ public final class FirstPersonFight {
         FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
         Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
-        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
+        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand).add(further)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
         FRAMED.spinAgain();
@@ -174,7 +180,7 @@ public final class FirstPersonFight {
         }
         float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
         if (blow > 0) {
-            pose = framed(pose);
+            pose = framed(pose, WeaponHold.further(held));
             place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
             hand.lerp(view().mul(pose.weapon(slim)).getTranslation(new Vector3f()), blow);
             blade.lerp(view().mul(pose.weapon(slim)).transformDirection(new Vector3f(0, 1, 0)).normalize(), blow);
@@ -207,6 +213,10 @@ public final class FirstPersonFight {
         }
         if (!(held.getItem() instanceof SpiritWeaponItem)) {
             TemperFire.held(new Matrix4f(stack.last().pose()).translate(hand).rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), blade)));
+        }
+        if (ThrownWeapon.isAway(player)) {
+            stack.popPose();
+            return;
         }
         stack.mulPose(place);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
