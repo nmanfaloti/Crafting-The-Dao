@@ -31,6 +31,8 @@ public final class ThrownWeapon implements WorldEffect {
     /** Where the point of the blade is on the wheel, and how much of a turn its light covers. In radians. */
     private static final float POINT = 0.35f;
     private static final float TRAIL = 2.5f;
+    /** As in the hands. */
+    private static final float SIZE = 1.2f;
     private static final int HUM = 3;
     private static final float CLEAR = 2.2f;
 
@@ -110,7 +112,7 @@ public final class ThrownWeapon implements WorldEffect {
         WeaponLook look = WeaponLook.of(code);
         // the model stands along y with its blade to x: x goes ahead, and the top rolls forward
         Matrix4f pose = new Matrix4f(fx.pose().last().pose()).translate(middle).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ(-turn)
-                .translate(0, -MIDDLE, 0).scale(look.size()).translate(0, -look.grip(), 0);
+                .translate(0, -MIDDLE, 0).scale(SIZE * look.size()).translate(0, -look.grip(), 0);
         WeaponMeshes.drawWeapon(code, pose, WeaponClient.light(at));
         LightBrush light = new LightBrush(new Matrix4f());
         float strength = Math.min(1, time / 2) * light.away(middle, CLEAR);

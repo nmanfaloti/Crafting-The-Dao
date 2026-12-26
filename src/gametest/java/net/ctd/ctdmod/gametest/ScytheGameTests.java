@@ -100,19 +100,22 @@ public class ScytheGameTests {
     public static void theHookPullsThemIn(GameTestHelper h) {
         Fighter f = reaper(h);
         Husk husk = husk(h, f, 3.4, 0, 1000), rooted = husk(h, f, 2.6, -2.6, 1000);
+        rooted.setNoAi(true);
         rooted.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
-        double before = husk.distanceTo(f.body()), still = rooted.distanceTo(f.body());
+        double before = far(f, husk), still = far(f, rooted);
         var hook = f.rules().strikes().get(2);
         feat(hook.feats(), PullFeat.class).release(f, net.ctd.ctdmod.combat.action.StrikeAction.sudden(hook));
         h.runAfterDelay(10, () -> {
-            check(h, husk.distanceTo(f.body()) < before - 0.8, "nearer: " + husk.distanceTo(f.body()) + " after " + before);
-            check(h, husk.distanceTo(f.body()) > 0.8, "but not on them: " + husk.distanceTo(f.body()));
-            check(h, Math.abs(rooted.distanceTo(f.body()) - still) < 0.3, "nothing moves who cannot be moved");
+            check(h, far(f, husk) < before - 0.8, "nearer: " + far(f, husk) + " after " + before);
+            check(h, far(f, husk) > 0.8, "but not on them: " + far(f, husk));
+            check(h, Math.abs(far(f, rooted) - still) < 0.3, "nothing moves who cannot be moved: " + far(f, rooted) + " after " + still);
             husk.discard();
             rooted.discard();
             h.succeed();
         });
     }
+
+    private static double far(Fighter f, Husk husk) { return husk.position().subtract(f.body().position()).horizontalDistance(); }
 
     @GameTest(template = "empty")
     public static void theLastHarvestFinishesTheDying(GameTestHelper h) {

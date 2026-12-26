@@ -30,7 +30,7 @@ final class HarvestMoon implements WorldEffect {
     private static final float GROWS = 6;
     private static final float LEANS = 7;
     private static final float LEANT = 15;
-    private static final float REAP = 3.2f;
+    private static final float REAP = 5;
     private static final float LEFT = 15;
     private static final int WAITS = 100;
     /** Where the scythe starts, to the right, in degrees, and how high it is above the ground. */
@@ -38,8 +38,11 @@ final class HarvestMoon implements WorldEffect {
     private static final float RAISED = 82;
     private static final float READY = 24;
     private static final float LOW = 3;
-    /** How much its point goes down, in degrees: flat, it would not be seen from its own height. */
-    private static final float DIP = 9;
+    /** Where the shaft is, to the right, when the blade passes right ahead: it is far beside it. In degrees. */
+    private static final float ASTRIDE = 38;
+    /** How much higher it is then, and how much its point goes down, in degrees: flat, it would not be seen from its own height. */
+    private static final float HILL = 22;
+    private static final float DIP = 26;
     private static final float HANDS = 1.15f;
     private static final int STEPS = 34;
     /** Of the moon: how far, how high, how great, in blocks. */
@@ -150,8 +153,18 @@ final class HarvestMoon implements WorldEffect {
 
     /** Where the point goes when the shaft is there: to the left. */
     private Vector3f ahead(float bearing) {
-        float dip = DIP * Mth.DEG_TO_RAD;
+        float dip = DIP * hill(bearing) * Mth.DEG_TO_RAD;
         return towards(bearing - 90).mul(Mth.cos(dip)).add(0, -Mth.sin(dip), 0);
+    }
+
+    /** 1 when the blade is right ahead, 0 at the sides and behind. */
+    private static float hill(float bearing) {
+        return Math.max(0, Mth.cos((bearing - ASTRIDE) * Mth.DEG_TO_RAD));
+    }
+
+    /** During the reap. */
+    private static float height(float bearing) {
+        return LOW + HILL * hill(bearing);
     }
 
     private Vector3f shaft(float bearing, float raised) {
@@ -173,7 +186,7 @@ final class HarvestMoon implements WorldEffect {
         float grown = LightArt.ramp(time, 0, GROWS);
         float raised = Mth.lerp((float) Mth.smoothstep(Mth.clamp((time - LEANS) / (LEANT - LEANS), 0, 1)), RAISED, READY);
         if (reaps >= 0) {
-            raised = Mth.lerp(Mth.clamp(since / (REAP * 0.4f), 0, 1), raised, LOW);
+            raised = Mth.lerp(Mth.clamp(since / (REAP * 0.4f), 0, 1), raised, height(bearing(since)));
             trail(light, foot, since, left);
         }
         float bearing = bearing(since);
@@ -212,7 +225,7 @@ final class HarvestMoon implements WorldEffect {
         Vector3f[] inner = new Vector3f[STEPS + 1];
         for (int i = 0; i <= STEPS; i++) {
             float bearing = bearing(head * i / STEPS);
-            Vector3f out = shaft(bearing, LOW);
+            Vector3f out = shaft(bearing, height(bearing));
             Vector3f way = ahead(bearing);
             outer[i] = SpectralScythe.at(SpectralScythe.POINT, foot, out, way, size);
             inner[i] = SpectralScythe.at(SpectralScythe.INNER, foot, out, way, size);

@@ -26,15 +26,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** The ground a wheel ploughs: pieces of it rise at both sides of its way as it passes, lean outwards, then sink back. No block changes. */
 final class Furrow implements WorldEffect {
     /** Blocks between two stones of a side. */
-    private static final float EVERY = 0.42f;
-    private static final float ASIDE = 0.42f;
-    private static final float SMALL = 0.22f;
-    private static final float BIG = 0.52f;
+    private static final float EVERY = 0.5f;
+    private static final float ASIDE = 0.5f;
+    private static final float SMALL = 0.32f;
+    private static final float BIG = 0.8f;
     /** Ticks: to rise, to stay, to sink. */
     private static final float RISE = 2.5f;
     private static final int STAY = 26;
     private static final float SINK = 12;
-    private static final int DUST = 5;
+    private static final int DUST = 3;
     /** How far above and below the feet the ground is looked for, in blocks. */
     private static final int STEP = 2;
 

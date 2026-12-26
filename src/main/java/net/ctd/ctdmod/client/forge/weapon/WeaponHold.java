@@ -42,7 +42,7 @@ public final class WeaponHold {
 
     private static final Vector3f NEAR = new Vector3f();
     /** By kind, for the weapons too great to be seen from near. */
-    private static final Map<WeaponKind, Vector3f> FURTHER = Map.of(WeaponKind.SCYTHE, new Vector3f(0.04f, -0.20f, -0.55f));
+    private static final Map<WeaponKind, Vector3f> FURTHER = Map.of(WeaponKind.SCYTHE, new Vector3f(0.05f, -0.30f, -0.65f));
 
     private WeaponHold() {
     }

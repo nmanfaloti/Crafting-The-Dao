@@ -7,7 +7,8 @@ import net.minecraft.util.Mth;
 /** What is left of a wide trail when it comes apart: fine threads along the way of the blade, that go out one after the other. */
 final class Threads {
     private static final int COUNT = 8;
-    private static final float WIDTH = 0.012f;
+    /** Half of it, as a share of the width of the trail. */
+    private static final float WIDTH = 0.014f;
     /** The first one goes out this far before the last one, as a share of the time they have. */
     private static final float SPREAD = 0.45f;
     /** How far they drift apart, in blocks. */
@@ -26,6 +27,7 @@ final class Threads {
         if (loose <= 0) {
             return;
         }
+        float width = WIDTH * inner[inner.length - 1].distance(outer[outer.length - 1]);
         for (int i = 0; i < COUNT; i++) {
             float across = (i + Modele.alea(i, 0.15f, 0.85f)) / COUNT;
             float life = 1 - SPREAD * Modele.alea(i + 20, 0, 1);
@@ -38,7 +40,7 @@ final class Threads {
             for (int n = 0; n < thread.length; n++) {
                 thread[n] = new Vector3f(inner[n]).lerp(outer[n], across + off);
             }
-            light.ribbon(LightBrush.Light.CUT, thread, k -> WIDTH * (0.5f + across) * Mth.sin(Mth.PI * (0.05f + 0.9f * k)), rgb, k -> STRENGTH * left * k, true, i);
+            light.ribbon(LightBrush.Light.CUT, thread, k -> width * (0.5f + across) * Mth.sin(Mth.PI * (0.05f + 0.9f * k)), rgb, k -> STRENGTH * left * k, true, i);
         }
     }
 }

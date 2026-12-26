@@ -261,8 +261,8 @@ SHOCKS = {
     STYLE + "/secret": [{"at": 0.36, "kind": "moon", "size": 9.0, "ahead": 3.5}, {"at": 1.76, "kind": "harvest", "size": 9.0, "ahead": 3.5}],
 }
 # the shaft along the right side, the blade above, its point towards the enemy; on guard the wood goes across the view, the blade out of it
-READY = dict(hand=[0.46, -0.52, -0.62], blade=[0.38, 0.54, -0.75], edge=[-0.9, 0.3, -0.2], elbow=[0.80, -0.75, 0.05], along=0.7, apart=0.45)
-ACROSS = dict(hand=[0.42, -0.62, -0.86], blade=[-0.84, 0.54, 0.0], edge=[-0.54, -0.84, 0.0], elbow=[0.86, -0.80, -0.05], along=0.62, apart=0.66)
+READY = dict(hand=[0.48, -0.62, -0.74], blade=[0.36, 0.54, -0.76], edge=[-0.9, 0.3, -0.2], elbow=[0.80, -0.75, 0.05], along=0.7, apart=0.45)
+ACROSS = dict(hand=[0.42, -0.72, -0.98], blade=[-0.84, 0.54, 0.0], edge=[-0.54, -0.84, 0.0], elbow=[0.86, -0.80, -0.05], along=0.62, apart=0.66)
 GRIPS = {PLAIN + "/stance": READY, PLAIN + "/guard": ACROSS, STYLE + "/guard": ACROSS,
-         STYLE + "/stance": dict(READY, hand=[0.48, -0.56, -0.64], blade=[0.40, 0.42, -0.81])}
+         STYLE + "/stance": dict(READY, hand=[0.50, -0.64, -0.76], blade=[0.40, 0.42, -0.81])}
 PIERCES = {PLAIN + "/ender_repel"}

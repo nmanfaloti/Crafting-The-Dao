@@ -11,7 +11,7 @@ final class SpectralScythe {
     /** Along the way of the point, then along the shaft; the head of the shaft is at 1. */
     private static final float[][] BACK = {{-0.10f, 1.0f}, {0.00f, 0.96f}, {0.26f, 0.985f}, {0.55f, 0.91f}, {0.80f, 0.72f}, {0.90f, 0.61f}};
     private static final float[][] EDGE = {{-0.02f, 0.86f}, {0.06f, 0.875f}, {0.32f, 0.885f}, {0.52f, 0.85f}, {0.74f, 0.73f}, {0.90f, 0.61f}};
-    private static final float[][] SHAFT = {{0, -0.12f}, {0, 0.45f}, {-0.03f, 0.70f}, {-0.10f, 1.0f}};
+    private static final float[][] SHAFT = {{0, 0.06f}, {0, 0.45f}, {-0.03f, 0.70f}, {-0.10f, 1.0f}};
     private static final int FINE = 5;
     /** Where the light of its blade begins and ends, on the way of the point and along the shaft. */
     static final float[] INNER = {0.32f, 0.70f};
@@ -29,7 +29,7 @@ final class SpectralScythe {
         Vector3f[] back = line(BACK, foot, out, way, size);
         Vector3f[] edge = line(EDGE, foot, out, way, size);
         Vector3f[] shaft = line(SHAFT, foot, out, way, size);
-        light.ribbon(LightBrush.Light.CUT, shaft, k -> 0.035f * size, rgb, k -> 0.75f * strength * (0.25f + 0.75f * k), false, 1);
+        light.ribbon(LightBrush.Light.CUT, shaft, k -> 0.035f * size, rgb, k -> 0.9f * strength, true, 1);
         light.trail(LightBrush.Light.VEIL, back, edge, rgb, 0.9f * strength, 2);
         light.trail(LightBrush.Light.SLASH, back, edge, rgb, 0.8f * strength, 6);
         // the edge itself, the brightest of all, thinner towards its point
