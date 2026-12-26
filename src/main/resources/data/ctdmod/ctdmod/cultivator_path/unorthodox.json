@@ -2,5 +2,6 @@
   "color": "#9CC08E",
   "attacks": 0.5,
   "day": 30,
-  "night": 30
+  "night": 30,
+  "weapons": { "gauntlets": 5, "sword": 1, "spear": 1, "katana": 1, "scythe": 1, "daggers": 1 }
 }

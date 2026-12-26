@@ -15,7 +15,7 @@ Faire vivre le monde : on croise des Cultivateurs dans la nature, et on apprend 
 | Où et quand | À la surface de l'Overworld. Orthodoxes surtout le jour, démoniaques surtout la nuit |
 | Rareté | Une vraie rencontre : un ou deux par journée de jeu et par joueur |
 | Force | Selon la meilleure maîtrise de style du joueur |
-| Armes | Démoniaques : la faux surtout, parfois les dagues. Les autres voies : toutes les armes. Pas de technique propre à une voie |
+| Armes | Démoniaques : la faux surtout, parfois les dagues. Non orthodoxes : les gantelets une fois sur deux, sinon n'importe quelle arme. Orthodoxes et ermites : toutes les armes. Pas de technique propre à une voie |
 | Groupes | Seuls, parfois un orthodoxe avec son disciple |
 | Entre eux | Orthodoxes et démoniaques se battent |
 | Camps et villages | Plus tard, dans une autre spec. Le système est prévu pour les recevoir |

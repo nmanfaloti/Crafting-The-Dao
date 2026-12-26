@@ -142,7 +142,8 @@ public class WandererGameTests {
                     check(h, attack == 100, "always");
                     check(h, weapons.size() == 2 && weapons.get("scythe") > 60 && weapons.containsKey("daggers"), "the scythe above all, not " + weapons);
                 }
-                case "unorthodox" -> { hostile = attack; check(h, attack > 30 && attack < 70, "some of them, not " + attack); }
+                case "unorthodox" -> { hostile = attack; check(h, attack > 30 && attack < 70, "some of them, not " + attack);
+                    check(h, weapons.size() == 6 && weapons.get("gauntlets") > 35, "their fists more than the rest, not " + weapons); }
                 default -> check(h, attack == 0 && weapons.size() == 6, "never, and with any weapon: " + weapons);
             }
         }
