@@ -78,6 +78,10 @@ public final class FirstPersonFight {
     /** Same for a left arm that is not on the weapon, wherever it goes. */
     private static final float AWAY = 1.3f;
 
+    /** A blade this deep in its scabbard is held as between two blows: the body takes it behind the eyes. First on its way in, then on its way out. */
+    private static final float[] PUTS_AWAY = {0.05f, 0.5f};
+    private static final float[] DRAWS = {0.5f, 0.9f};
+
     private static final BodyPose FRAMED = new BodyPose();
     /** What the hands held in the last picture. */
     private static final List<Seen> SEEN = new ArrayList<>();
@@ -215,7 +219,9 @@ public final class FirstPersonFight {
             place = between(new Matrix4f().translation(IDLE).mul(WeaponHold.beforeEyes(player, held)).mul(WeaponHold.inFist(player, held).invert()), place, amount);
             hand.sub(0, BELOW * (1 - amount), 0);
         }
-        float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
+        boolean draws = pose != null && pose.draws();
+        float deep = pose == null ? 0 : pose.sheath() * (draws ? 1 : amount);
+        float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)) * (1 - calm(deep, draws ? DRAWS : PUTS_AWAY));
         if (blow > 0) {
             pose = framed(pose, WeaponHold.further(held));
             place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
@@ -255,13 +261,18 @@ public final class FirstPersonFight {
             stack.popPose();
             return;
         }
-        // the scabbard is not shown: before the eyes nothing seems to hold it
+        if (Scabbard.has(held)) {
+            Scabbard.seen(stack.last().pose(), WeaponHold.drawn(place, player, held), held, deep, draws, event.getPackedLight());
+        }
         stack.mulPose(place);
-        float deep = pose == null ? 0 : pose.sheath();
         Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
                 ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);
+    }
+
+    private static float calm(float deep, float[] bounds) {
+        return (float) Mth.smoothstep(Mth.clamp((deep - bounds[0]) / (bounds[1] - bounds[0]), 0, 1));
     }
 
     /** The flame on what has just been drawn; all of it must be there already, or it would be drawn over the flame. */

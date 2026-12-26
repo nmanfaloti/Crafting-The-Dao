@@ -349,7 +349,7 @@ SLASHES = {STYLE + "/martial": 1.5, STYLE + "/finale": 2.2}
 # both fists before the right shoulder, the blade up and across a corner of the view; then a roof above it
 HELD = dict(hand=[0.34, -0.46, -0.76], blade=[-0.20, 0.92, -0.34], edge=[-0.15, 0, -1], elbow=[0.74, -0.78, -0.02], apart=-0.17)
 ROOFED = dict(hand=[0.40, -0.38, -1.05], blade=[-0.92, 0.36, -0.12], edge=[0.36, 0.92, 0], elbow=[0.84, -0.76, -0.02], apart=-0.17)
-# the handle alone, low before the belly, with the mouth of the scabbard and the hand that holds it
-READY = dict(hand=[0.10, -0.47, -0.80], blade=[-0.74, -0.24, 0.62], edge=[0, 1, 0], elbow=[0.70, -0.80, -0.02], apart=0.26)
-HALF_DRAWN = dict(hand=[0.42, -0.36, -1.08], blade=[-0.92, -0.34, 0.08], edge=[-0.34, 0.92, 0], elbow=[0.84, -0.74, -0.02], apart=0.66)
+# the scabbard across the foot of the view, the handle offered to the right hand, the left one under the mouth
+READY = dict(hand=[0.46, -0.32, -1.08], blade=[-0.93, -0.16, 0.16], edge=[0, 1, 0], elbow=[0.90, -0.80, -0.06], apart=0.62)
+HALF_DRAWN = dict(hand=[0.44, -0.26, -1.05], blade=[-0.94, -0.20, 0.12], edge=[-0.34, 0.92, 0], elbow=[0.84, -0.74, -0.02], apart=0.66)
 GRIPS = {PLAIN + "/stance": HELD, PLAIN + "/guard": ROOFED, STYLE + "/stance": READY, STYLE + "/guard": HALF_DRAWN}

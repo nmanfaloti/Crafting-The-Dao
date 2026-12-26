@@ -38,11 +38,14 @@ public final class Scabbard {
     /** From here on the blade holds it, wherever it goes. */
     private static final float HELD = 0.7f;
     /** From here on the blade is home; what is left of it stays under the mouth. Blocks for the second one. */
-    private static final float HOME = 0.93f;
+    static final float HOME = 0.93f;
     private static final float INSIDE = 0.24f;
     /** A blade that is this far from the hip has left it there, and further it does so for sure. Blocks. */
     private static final float NEAR = 9 / 16f;
     private static final float FAR = 17 / 16f;
+
+    /** The one the player sees of themself. */
+    private static final ShownScabbard OWN = new ShownScabbard();
 
     private Scabbard() {
     }
@@ -107,6 +110,17 @@ public final class Scabbard {
             place = between(place, sliding, follows);
         }
         draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer).place(place, draws)), light);
+    }
+
+    /** Before the eyes of the one who wears it. @param held the weapon in the fist, from {@code eyes}; the rest is told in the other {@link #draw} */
+    public static void seen(Matrix4f eyes, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
+        int code = ((SpiritWeaponItem) stack.getItem()).code();
+        // it must be there at the first blow
+        WeaponMeshes.prepare(code(code));
+        Matrix4f place = OWN.place(model(held, WeaponLook.of(code)), deep, draws);
+        if (place != null) {
+            draw(code, new Matrix4f(eyes).mul(place), light);
+        }
     }
 
     private static void draw(int weapon, Matrix4f place, int light) {
