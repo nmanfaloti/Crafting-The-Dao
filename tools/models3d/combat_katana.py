@@ -332,7 +332,6 @@ def spark(at, size=0.5):
 
 SHOCKS = {
     PLAIN + "/strike_3": [thread(0.36, 2.9, 270, arc=150)],
-    PLAIN + "/heavy": [thread(0.50, 3.6, 180, up=0.95, arc=210)],
     PLAIN + "/counter": [thread(0.12, 3.0, 180)],
     PLAIN + "/execution": [thread(0.27, 3.4, 176)],
     PLAIN + "/ender_rise": [thread(0.41, 3.2, 90, arc=170)],
@@ -340,7 +339,7 @@ SHOCKS = {
     PLAIN + "/ender_sweep": [thread(0.46, 3.4, 180, up=0.4, arc=350)],
     PLAIN + "/air_slam": [thread(0.24, 3.2, 270, arc=170)],
     STYLE + "/strike_4": [spark(0.28, 0.35), thread(0.44, 3.6, 4, up=0.85, arc=210)],
-    STYLE + "/heavy": [spark(0.42), thread(0.50, 4.2, 28, arc=220)],
+    STYLE + "/heavy": [spark(0.42)],
     STYLE + "/counter": [thread(0.12, 3.2, 0)],
     STYLE + "/execution": [thread(0.27, 3.6, 12), spark(1.33, 0.3)],
     STYLE + "/ender_rise": [thread(0.41, 3.4, 90, arc=180)],
@@ -350,7 +349,7 @@ SHOCKS = {
     # the only thing seen of it is the line it leaves behind; then the click, and the wounds
     STYLE + "/martial": [spark(0.52), thread(0.74, 9.8, 0, up=1.0, arc=0, ahead=-9.4), spark(1.23, 0.4)],
     STYLE + "/finale_held": [{"at": 0.05, "kind": "still_moon", "size": 5.0}, spark(0.06, 0.4), spark(1.50, 1.1)],
-    STYLE + "/finale": [{"at": 0.36, "kind": "moon_cut", "size": 5.0}, thread(0.40, 7.6, 30, arc=230), spark(1.76, 0.3)],
+    STYLE + "/finale": [{"at": 0.36, "kind": "moon_cut", "size": 5.0}, spark(1.76, 0.3)],
 }
 AWAY = {PLAIN + "/": 0.28}
 HOLDS = {STYLE + "/finale": 2}

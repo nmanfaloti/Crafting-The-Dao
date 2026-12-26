@@ -41,8 +41,57 @@ final class FlameSheath {
     private static final Map<Integer, FlameSheath> ALL = new HashMap<>();
     private static ShaderInstance shader;
 
-    /** Half the width and half the thickness of a weapon, at heights evenly spread between two. */
-    record Silhouette(float from, float to, float[] wide, float[] thick) {
+    /** What burns of a weapon, in rows from its foot to its point: the middle of each, which way it is wide, half its width and half its thickness. */
+    record Silhouette(Vector3f[] middle, Vector3f[] across, float[] wide, float[] thick) {
+        /** Of a straight weapon, as wide on both sides of its axis. */
+        static Silhouette straight(float from, float to, float[] wide, float[] thick) {
+            int rows = wide.length - 1;
+            Vector3f[] middle = new Vector3f[rows + 1];
+            Vector3f[] across = new Vector3f[rows + 1];
+            for (int i = 0; i <= rows; i++) {
+                middle[i] = new Vector3f(0, Mth.lerp((float) i / rows, from, to), 0);
+                across[i] = new Vector3f(1, 0, 0);
+            }
+            return new Silhouette(middle, across, wide, thick);
+        }
+
+        /** Of a curved blade, that follows it. @param back and {@code edge} its two sides, from its foot to its point, @param half of its thickness */
+        static Silhouette curved(Vector3f[] back, Vector3f[] edge, float half, int rows) {
+            int last = back.length - 1;
+            float[] gone = new float[last + 1];
+            for (int i = 1; i <= last; i++) {
+                gone[i] = gone[i - 1] + middle(back[i], edge[i]).distance(middle(back[i - 1], edge[i - 1]));
+            }
+            Vector3f[] middle = new Vector3f[rows + 1];
+            Vector3f[] across = new Vector3f[rows + 1];
+            float[] wide = new float[rows + 1];
+            float[] thick = new float[rows + 1];
+            int at = 0;
+            for (int row = 0; row <= rows; row++) {
+                float far = gone[last] * row / rows;
+                while (at < last - 1 && gone[at + 1] < far) {
+                    at++;
+                }
+                float part = Mth.clamp((far - gone[at]) / Math.max(1e-6f, gone[at + 1] - gone[at]), 0, 1);
+                Vector3f one = new Vector3f(back[at]).lerp(back[at + 1], part);
+                Vector3f other = new Vector3f(edge[at]).lerp(edge[at + 1], part);
+                Vector3f along = middle(back[at + 1], edge[at + 1]).sub(middle(back[at], edge[at])).normalize();
+                middle[row] = middle(one, other);
+                across[row] = new Vector3f(along.y, -along.x, 0).normalize();
+                wide[row] = Math.abs(other.sub(one).dot(across[row])) / 2;
+                thick[row] = half * Math.min(1, 4 * (1 - (float) row / rows) + 0.2f);
+            }
+            return new Silhouette(middle, across, wide, thick);
+        }
+
+        private static Vector3f middle(Vector3f one, Vector3f other) {
+            return new Vector3f(one).add(other).mul(0.5f);
+        }
+
+        /** Which way the weapon goes on there. */
+        Vector3f along(int row) {
+            return new Vector3f(0, 0, 1).cross(across[row]);
+        }
     }
 
     private final CompletableFuture<Silhouette> measured;
@@ -54,7 +103,7 @@ final class FlameSheath {
     }
 
     private static Silhouette plain() {
-        return new Silhouette(PLAIN_EDGE.from(), PLAIN_EDGE.to(), Modele.larges(ROWS, k -> PLAIN_WIDE * (1 - k * k * k)), Modele.larges(ROWS, k -> PLAIN_THICK));
+        return Silhouette.straight(PLAIN_EDGE.from(), PLAIN_EDGE.to(), Modele.larges(ROWS, k -> PLAIN_WIDE * (1 - k * k * k)), Modele.larges(ROWS, k -> PLAIN_THICK));
     }
 
     static void registerShader(RegisterShadersEvent event) {
@@ -125,13 +174,16 @@ final class FlameSheath {
         boolean closed = row > ROWS;
         int at = Math.min(row, ROWS);
         float turn = Mth.TWO_PI * side / SIDES;
+        Vector3f across = shape.across[at];
+        Vector3f way = shape.along(at);
         float x = closed ? 0 : squared(Mth.cos(turn)) * shape.wide[at];
         float z = closed ? 0 : squared(Mth.sin(turn)) * shape.thick[at];
         float along = (float) at / ROWS;
         // around the end, the fire goes on ahead of it
         float ahead = Mth.clamp((along - 0.85f) / 0.15f, 0, 1);
-        Vector3f out_ = closed ? new Vector3f(0, 1, 0) : new Vector3f(Mth.cos(turn) * (1 - 0.6f * ahead), 0.8f * ahead, Mth.sin(turn) * (1 - 0.6f * ahead)).normalize();
-        out.addVertex(x, Mth.lerp(along, shape.from, shape.to), z).setUv((float) side / SIDES, along).setColor(layer, 0, 0, 1).setNormal(out_.x, out_.y, out_.z);
+        Vector3f out_ = closed ? way : new Vector3f(0, 0, Mth.sin(turn) * (1 - 0.6f * ahead)).fma(Mth.cos(turn) * (1 - 0.6f * ahead), across).fma(0.8f * ahead, way).normalize();
+        Vector3f place = new Vector3f(shape.middle[at]).fma(x, across).add(0, 0, z);
+        out.addVertex(place.x, place.y, place.z).setUv((float) side / SIDES, along).setColor(layer, 0, 0, 1).setNormal(out_.x, out_.y, out_.z);
     }
 
     private static float squared(float value) {

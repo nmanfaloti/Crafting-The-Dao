@@ -93,10 +93,14 @@ public class DaggersGameTests {
     /** Planted, still, then torn out: one blow, two wounds. */
     @GameTest(template = "empty")
     public static void plantedBladesAreTornOut(GameTestHelper h) {
+        tornOut(h, false);
+    }
+
+    private static void tornOut(GameTestHelper h, boolean heavy) {
         ServerPlayer p = armed(h);
         Fighter f = Fighter.of(p);
         Husk husk = post(h, p, 2);
-        StrikeProfile last = f.rules().strikes().getLast();
+        StrikeProfile last = heavy ? f.rules().heavy() : f.rules().strikes().getLast();
         int out = last.feats().getFirst().at();
         f.begin(StrikeAction.sudden(last));
         ticks(f, last.to());
@@ -110,29 +114,10 @@ public class DaggersGameTests {
         h.succeed();
     }
 
-    /** The heavy blow of the claws ends behind the one it cuts. */
+    /** The heavy blow of the claws bites, then tears: two wounds, and who gives it stays before the one it cuts. */
     @GameTest(template = "empty")
-    public static void theHeavyBlowSlidesBehind(GameTestHelper h) {
-        WanderingCultivator foe = armedFoe(h);
-        Fighter f = Fighter.of(foe);
-        ticks(f, 1);
-        StrikeProfile heavy = f.rules().heavy();
-        f.begin(StrikeAction.sudden(heavy));
-        double gone = 0, aside = 0, most = 0;
-        for (int i = 0; i < heavy.length(); i++) {
-            ticks(f, 1);
-            int since = f.action() == null ? -1 : f.action().age() - heavy.from();
-            if (since >= 0 && since < 4) {
-                gone += foe.getDeltaMovement().dot(f.ahead());
-                aside += foe.getDeltaMovement().dot(new net.minecraft.world.phys.Vec3(-f.ahead().z, 0, f.ahead().x));
-                most = Math.max(most, aside);
-            } else if (since == 4) {
-                check(h, foe.getDeltaMovement().horizontalDistance() < 1e-3, "then it stops");
-            }
-        }
-        check(h, gone > 4 && gone < 5, "past whoever stands two blocks ahead: " + gone);
-        check(h, most > 0.5 && Math.abs(aside) < 1e-3, "around them, and back on the line: " + most + ", " + aside);
-        h.succeed();
+    public static void theHeavyBlowBitesThenTears(GameTestHelper h) {
+        tornOut(h, true);
     }
 
     @GameTest(template = "empty")

@@ -72,11 +72,6 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
         return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, otherPosture, push, lift, otherForce, feats, gather);
     }
 
-    /** Where its feats take who strikes at this age of the movement. */
-    public void carry(Fighter fighter, int age) {
-        feats.forEach(feat -> feat.carry(fighter, age));
-    }
-
     /** What is set loose at this age of the movement. */
     public void release(Fighter fighter, StrikeAction blow, int age) {
         for (Feat feat : feats) {

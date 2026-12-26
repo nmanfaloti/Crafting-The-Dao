@@ -67,14 +67,19 @@ ANIMS = {
         move(0.05, "line", seen=1, lean=-8, nod=-6, move=(0, 11.0, -5.2), edge=(0.2, -0.9, 0.2), edge_l=(-0.4, -0.9, 0), foot_l=(-3.8, 17.0, 0, 5), **TORN),
         move(0.06, "out", seen=1, lean=-14, move=(0, 10.4, -5.4), edge=None, edge_l=None),
         move(0.16, "smooth", seen=1, lean=-13), rest(0.42)]),
-    # flat on the ground, then it slides past the legs of the prey, that the left blade opens, and it is behind, back to back, both arms open
+    # jaws: low on its legs, one blade raised over the head and the other near the ground, both points at the prey; it leaps, they close on it from
+    # above and from below, nothing moves for a breath, then both are torn out to the sides, still ahead
     STYLE + "/heavy": (STANCE, False, [
-        move(0.30, "smooth", seen=5, turn=20, lean=64, nod=-24, move=(1.0, -4.0, -9.4), hand_r=(9.6, -3.6, -3.0), blade=(0.44, -0.72, 0.54), hand_l=(-4.4, 7.4, 0.0), blade_l=(-0.20, 0.80, -0.56), foot_r=(4.8, -10.0, 0, -45), foot_l=(-4.4, 0.0, 0, 10)),
-        move(0.10, "smooth", lean=67, move=(1.0, -4.8, -9.9)),
-        move(0.05, "in", seen=6, turn=20, lean=10, nod=0, side=14, move=(0, 0.0, -9.4), hand_l=(-8.4, 6.4, -4.4), blade_l=(-0.70, 0.70, -0.14), edge_l=(-0.7, -0.7, 0), hand_r=(8.0, 1.0, -5.0), blade=(0.40, 0.80, 0.44), foot_l=(-2.0, 11.0, 0.6, 0), foot_r=(4.0, 3.0, 0, -50)),
-        move(0.08, "line", seen=6, turn=-30, lean=8, side=18, move=(0, 1.0, -9.8), hand_l=(-12.6, 2.4, -4.4), blade_l=(-0.99, -0.10, -0.06), edge_l=(0.1, -0.99, 0), hand_r=(9.0, -2.6, -4.0), blade=(0.70, -0.40, 0.60)),
-        move(0.09, "out", seen=4, turn=-10, lean=38, side=0, nod=-10, move=(0, 1.0, -8.4), hand_l=(-12.8, -1.6, 2.0), blade_l=(-0.88, -0.44, 0.14), edge_l=None, hand_r=(12.8, -1.6, 2.0), blade=(0.80, -0.58, 0.14), foot_l=(-4.0, 6.4, 0, 0), foot_r=(4.4, -5.0, 0, -45)),
-        move(0.30, "smooth", seen=4, lean=42, move=(0, 1.0, -8.8)), rest(0.46)]),
+        move(0.30, "smooth", seen=2, turn=-8, lean=26, nod=-6, move=(0, -3.0, -8.6), hand_r=(5.4, 5.6, 8.0), blade=(-0.20, 0.88, 0.43), hand_l=(-5.0, 6.6, -4.6), blade_l=(0.18, 0.95, -0.26), foot_r=(4.8, -9.0, 0, -45), foot_l=(-4.2, 3.0, 0, 5)),
+        move(0.10, "smooth", lean=30, move=(0, -3.8, -9.4)),
+        move(0.05, "in", seen=4, turn=-4, lean=24, nod=0, move=(0, 7.0, -3.0), hand_r=(3.6, 8.4, 6.0), blade=(-0.12, 0.97, 0.20), edge=(0, 0.2, -1), hand_l=(-3.6, 8.2, -3.2), blade_l=(0.12, 0.98, -0.16), edge_l=(0, 0.16, 1), foot_l=(-3.4, 13.0, 2.4, 0), foot_r=(3.8, -2.0, 2.0, -30)),
+        move(0.05, "line", seen=6, turn=0, lean=38, nod=-8, move=(0, 14.0, -6.6), hand_r=(1.4, 8.6, 0.6), blade=(-0.10, 0.92, -0.38), edge=(0, -0.38, -0.92), hand_l=(-1.4, 8.4, -0.8), blade_l=(0.10, 0.92, 0.38), edge_l=(0, -0.38, 0.92), foot_l=(-3.8, 20.0, 0, 5), foot_r=(4.2, 2.0, 0, -35)),
+        move(0.06, "out", seen=6, lean=42, move=(0, 14.6, -7.6), edge=None, edge_l=None),
+        move(0.14, "smooth", seen=6, lean=46, move=(0, 14.8, -8.2), hand_r=(1.2, 7.8, 0.4), hand_l=(-1.2, 7.6, -0.8)),
+        move(0.05, "in", seen=4, lean=28, nod=0, move=(0, 14.0, -6.8), hand_r=(6.6, 7.8, 1.8), blade=(0.30, 0.95, 0.05), edge=(1, 0, 0), hand_l=(-6.6, 7.6, 1.0), blade_l=(-0.30, 0.95, 0.0), edge_l=(-1, 0, 0)),
+        move(0.05, "line", seen=3, lean=14, nod=-4, move=(0, 12.6, -6.0), hand_r=(11.0, 5.6, 3.0), blade=(0.72, 0.68, 0.14), edge=(0.7, -0.7, 0), hand_l=(-11.0, 5.4, 2.4), blade_l=(-0.72, 0.68, 0.10), edge_l=(-0.7, -0.7, 0), foot_l=(-4.0, 18.0, 0, 5)),
+        move(0.07, "out", seen=3, lean=10, move=(0, 12.2, -6.0), hand_r=(11.6, 4.8, 3.2), blade=(0.80, 0.58, 0.14), hand_l=(-11.6, 4.6, 2.6), blade_l=(-0.80, 0.58, 0.10), edge=None, edge_l=None),
+        move(0.18, "smooth", seen=3, lean=11), rest(0.50)]),
 }
 
 LEFT, BEHIND, RIGHT, FRONT = (-AROUND, PREY), (0, PREY + AROUND), (AROUND, PREY), (0, PREY - AROUND)
@@ -133,10 +138,11 @@ HOLDS = {STYLE + "/heavy": 2, STYLE + "/martial": 1, STYLE + "/secret": 2, STYLE
 CUTS = {STYLE + "/martial": (0.09, 0.14), STYLE + "/finale": (0.54, 0.64)}
 SWINGS = {
     STYLE + "/strike_5": [{"from": 0.62, "to": 0.73, "fists": "rl"}],
+    STYLE + "/heavy": [{"from": 0.70, "to": 0.82, "fists": "rl"}],
     STYLE + "/martial": [{"from": 0.185, "to": 0.225, "fists": "l"}, {"from": 0.275, "to": 0.315, "fists": "r"}, {"from": 0.365, "to": 0.405, "fists": "l"}, {"from": 0.455, "to": 0.495, "fists": "rl"},
         {"from": 0.82, "to": 0.905, "fists": "rl"}]}
 SHOCKS = {}
-FISTS = {f"{STYLE}/{name}": hands for name, hands in dict(strike_1="l", strike_2="r", strike_3="rl", strike_4="rl", strike_5="rl", heavy="l", martial="r", secret="rl", finale="rl").items()}
+FISTS = {f"{STYLE}/{name}": hands for name, hands in dict(strike_1="l", strike_2="r", strike_3="rl", strike_4="rl", strike_5="rl", heavy="rl", martial="r", secret="rl", finale="rl").items()}
 PIERCES = {f"{STYLE}/{name}" for name in ("strike_1", "strike_5", "finale")}
 # the whole body turns around the enemy, who stays ahead of the eyes
 CIRCLES = {STYLE + "/martial"}

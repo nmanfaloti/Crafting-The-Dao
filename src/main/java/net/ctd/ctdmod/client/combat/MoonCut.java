@@ -1,8 +1,5 @@
 package net.ctd.ctdmod.client.combat;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -15,15 +12,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
-/** The instant the moon is cut, for those who are near: the world goes dark and a white line crosses it. As strong as the setting of the screen effects allows. */
+/** The instant the moon is cut, for those who are near: the world goes dark, and only the light of the cut is seen. As strong as the setting of the screen effects allows. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class MoonCut {
     private static final float SECONDS = 0.32f;
     private static final float DARK = 0.82f;
-    /** Shares of the time: for the line to cross the view, and when it all starts to go. */
-    private static final float CROSSED = 0.25f;
+    /** The share of the time after which it starts to go. */
     private static final float GOES = 0.55f;
-    private static final float SLANT = -24;
 
     /** In blocks. */
     private static final double NEAR = 12;
@@ -50,19 +45,6 @@ public final class MoonCut {
         }
         float left = strength * (1 - (float) Mth.smoothstep(Mth.clamp((time - GOES) / (1 - GOES), 0, 1)));
         GuiGraphics graphics = event.getGuiGraphics();
-        int wide = graphics.guiWidth();
-        int high = graphics.guiHeight();
-        graphics.fill(0, 0, wide, high, Math.round(255 * DARK * left) << 24 | 0x04060C);
-        PoseStack pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(wide / 2f, high / 2f, 0);
-        pose.mulPose(Axis.ZP.rotationDegrees(SLANT));
-        int reach = wide;
-        int head = Math.round(Mth.lerp(Math.min(1, time / CROSSED), -reach, reach));
-        // a hair, and a faint light on both sides of it
-        pose.scale(1, 0.5f, 1);
-        graphics.fill(-reach, -3, head, 4, Math.round(60 * left) << 24 | 0xDCE8FF);
-        graphics.fill(-reach, -1, head, 1, Math.round(255 * left) << 24 | 0xFFFFFF);
-        pose.popPose();
+        graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), Math.round(255 * DARK * left) << 24 | 0x04060C);
     }
 }

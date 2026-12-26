@@ -14,7 +14,7 @@ import net.ctd.ctdmod.combat.action.StrikeAction;
  */
 public interface Feat {
     Map<String, MapCodec<? extends Feat>> KINDS = Map.ofEntries(Map.entry(PullFeat.KEY, PullFeat.CODEC), Map.entry(ThrowFeat.KEY, ThrowFeat.CODEC), Map.entry(ReapFeat.KEY, ReapFeat.CODEC),
-            Map.entry(LateWounds.KIND, LateWounds.CODEC), Map.entry(Slip.KEY, Slip.CODEC), Map.entry(Tear.KEY, Tear.CODEC),
+            Map.entry(LateWounds.KIND, LateWounds.CODEC), Map.entry(Tear.KEY, Tear.CODEC),
             Map.entry("arrow", ArrowFeat.CODEC), Map.entry("step", StepFeat.CODEC), Map.entry("skyfall", SkyfallFeat.CODEC));
 
     Codec<Feat> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown feat: " + kind), kind -> kind)
@@ -31,8 +31,4 @@ public interface Feat {
 
     /** On the server only. @param blow the one that sets it loose: what it does to those it reaches */
     void release(Fighter fighter, StrikeAction blow);
-
-    /** Where it takes who strikes, at each tick of a blow that is not a technique. On both sides: players move on their own client. */
-    default void carry(Fighter fighter, int age) {
-    }
 }

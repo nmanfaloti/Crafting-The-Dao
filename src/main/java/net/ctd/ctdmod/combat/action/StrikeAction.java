@@ -198,7 +198,6 @@ public final class StrikeAction extends CombatAction {
                 fighter.plunge();
             }
         }
-        profile.carry(fighter, age);
         profile.release(fighter, this, age);
         if (profile.sweeps() && age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
             float into = age - profile.from();

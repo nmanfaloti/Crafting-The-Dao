@@ -13,6 +13,7 @@ import net.ctd.ctdmod.forge.weapon.WeaponRank;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -31,8 +32,9 @@ public final class Scabbard {
     private static final Vector3f HIP = new Vector3f(5.2f, 10.2f, -2.0f).div(16);
     private static final Vector3f ALONG = new Vector3f(0.15f, 0.46f, 0.87f).normalize();
 
-    /** Below this it already hangs at the hip. */
-    private static final float LEAVES = 0.2f;
+    /** A blade that goes back in: until the first it hangs at the hip, from the second on it has come to meet the point. */
+    private static final float ENTERS = 0.1f;
+    private static final float LEAVES = 0.3f;
     /** From here on the blade holds it, wherever it goes. */
     private static final float HELD = 0.7f;
     /** From here on the blade is home; what is left of it stays under the mouth. Blocks for the second one. */
@@ -89,24 +91,30 @@ public final class Scabbard {
         draw(((SpiritWeaponItem) stack.getItem()).code(), worn(chest), light);
     }
 
-    /** @param held the weapon in the fist, @param deep how far in the blade is */
-    public static void draw(Matrix4f chest, Matrix4f held, ItemStack stack, float deep, int light) {
+    /**
+     * @param ownEyes whether the wearer looks at it themself
+     * @param held    the weapon in the fist
+     * @param deep    how far in the blade is, and {@code draws} whether it is on its way out
+     */
+    public static void draw(LivingEntity wearer, boolean ownEyes, Matrix4f chest, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
         int code = ((SpiritWeaponItem) stack.getItem()).code();
-        Matrix4f place = worn(chest);
-        if (deep > 0) {
-            Matrix4f sliding = model(held, WeaponLook.of(code)).mul(PlainKatana.slid(1 - deep));
+        Matrix4f fromChest = new Matrix4f(chest).invert();
+        Matrix4f place = worn(new Matrix4f());
+        if (deep > 0 && !draws) {
+            Matrix4f sliding = fromChest.mul(model(held, WeaponLook.of(code)).mul(PlainKatana.slid(1 - deep)));
             float gap = sliding.getTranslation(new Vector3f()).distance(place.getTranslation(new Vector3f())) / place.getScale(new Vector3f()).x * SIZE;
-            float follows = (float) (Mth.smoothstep(Math.min(1, deep / LEAVES)) * Math.max(Mth.smoothstep(Mth.clamp((deep - HELD) / (1 - HELD) * 2, 0, 1)), 1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
+            float meets = (float) Mth.smoothstep(Mth.clamp((deep - ENTERS) / (LEAVES - ENTERS), 0, 1));
+            float follows = (float) (meets * Math.max(Mth.smoothstep(Mth.clamp((deep - HELD) / (1 - HELD) * 2, 0, 1)), 1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
             place = between(place, sliding, follows);
         }
-        draw(code, place, light);
+        draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer, ownEyes).place(place, draws)), light);
     }
 
     private static void draw(int weapon, Matrix4f place, int light) {
         WeaponMeshes.drawWeapon(code(weapon), place, WeaponClient.light(LightTexture.block(light), LightTexture.sky(light), Minecraft.getInstance().level));
     }
 
-    private static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
+    static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
         Quaternionf turn = from.getNormalizedRotation(new Quaternionf()).slerp(to.getNormalizedRotation(new Quaternionf()), amount);
         return new Matrix4f().translation(from.getTranslation(new Vector3f()).lerp(to.getTranslation(new Vector3f()), amount)).rotate(turn)
                 .scale(from.getScale(new Vector3f()).lerp(to.getScale(new Vector3f()), amount));

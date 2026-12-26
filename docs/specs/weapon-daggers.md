@@ -37,7 +37,7 @@ Garde presque à quatre pattes, une main au sol, l'autre lame en arrière.
 | 4 | les deux lames côte à côte, comme une patte, du sol au ciel |
 | 5 | lames plantées, 0,4 s sans bouger, puis arrachées en ouvrant les bras : une seconde blessure, et les coupes s'ouvrent toutes ensemble |
 
-- Coup lourd : glissade à côté de la cible, coupe aux jambes, on finit **derrière elle**, dos à dos. On traverse 4,4 blocs, même sans cible *(choix par défaut)*.
+- Coup lourd : une **mâchoire**. Une lame levée, l'autre au ras du sol, pointes vers la cible ; on bondit, elles se referment sur elle d'en haut et d'en bas, un souffle sans bouger, puis on les arrache sur les côtés. Deux blessures de 0,8 fois l'arme, les lames toujours devant soi *(choix par défaut)*.
 
 ### Technique (V) : Cent Griffes
 - Cinq coupes des quatre côtés de la cible, un pied sur elle, un salto par-dessus, et la chute les deux lames devant, en 0,9 s.
@@ -52,7 +52,7 @@ Garde presque à quatre pattes, une main au sol, l'autre lame en arrière.
 - Un cultivateur s'en sert aussi : son geste final est annoncé par l'éclat doré, 0,5 s avant.
 
 ## Dans les données
-- Un coup peut faire glisser (`slip`) ou arracher (`tear`) : ce sont des `feats`, réutilisables par une autre arme.
+- Un coup peut arracher (`tear`) : c'est un `feat`, réutilisable par une autre arme.
 - Les ombres sont un `boon` (`shadows`).
 
 ## Limites

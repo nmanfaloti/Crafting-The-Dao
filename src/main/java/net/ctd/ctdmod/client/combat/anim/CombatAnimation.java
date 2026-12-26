@@ -151,11 +151,20 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         out.shift().set(Mth.lerp(part, a[0], b[0]), Mth.lerp(part, a[1], b[1]), Mth.lerp(part, a[2], b[2]));
         out.seen(at(seen, before, after, part));
         out.along(at(along, before, after, part));
-        out.sheath(at(sheath, before, after, part));
+        out.sheath(at(sheath, before, after, part), leavesSheath(before));
         out.away(away);
         out.string(string == null ? null : string.at(time, before, after, part));
         out.tumble(at(spin, before, after, part), at(flip, before, after, part));
         out.circles(circles);
+    }
+
+    /** Whether the blade is being drawn there, until nothing of it is left inside: a guard only shows half of it. */
+    private boolean leavesSheath(int from) {
+        int i = from;
+        while (i + 1 < sheath.length && sheath[i + 1] < sheath[i]) {
+            i++;
+        }
+        return i > from && sheath[i] <= 0;
     }
 
     private static float at(float[] values, int before, int after, float part) {

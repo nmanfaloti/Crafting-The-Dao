@@ -42,6 +42,8 @@ public final class BodyPose {
     private float along;
     /** How far in its scabbard the blade is, 0 to 1. */
     private float sheath;
+    /** Whether the blade is on its way out of it, all of it. */
+    private boolean draws;
     private float away;
     /** How much higher the hands are shown to the one who has this body, in pixels. */
     private float seen;
@@ -91,8 +93,13 @@ public final class BodyPose {
         away = blocks;
     }
 
-    void sheath(float deep) {
+    void sheath(float deep, boolean out) {
         sheath = deep;
+        draws = out;
+    }
+
+    public boolean draws() {
+        return draws;
     }
 
     float along() {
@@ -144,6 +151,7 @@ public final class BodyPose {
         seen = other.seen;
         along = other.along;
         sheath = other.sheath;
+        draws = other.draws;
         away = other.away;
         string = other.string;
         spin = other.spin;
@@ -172,6 +180,7 @@ public final class BodyPose {
         seen = Mth.lerp(amount, seen, to.seen);
         along = Mth.lerp(amount, along, to.along);
         sheath = Mth.lerp(amount, sheath, to.sheath);
+        draws = to.draws;
         away = Mth.lerp(amount, away, to.away);
         string = BowString.mix(string, to.string, amount);
         spin = Mth.rotLerp(amount, spin, to.spin);
@@ -207,6 +216,7 @@ public final class BodyPose {
         seen = 0;
         along = 0;
         sheath = 0;
+        draws = false;
         away = 0;
         string = null;
         spin = 0;

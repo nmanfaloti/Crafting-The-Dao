@@ -29,6 +29,9 @@ final class PlainScythe extends PlainWeapon {
     private static final Vector3f[] BORDER = {v(0.111, 0.855, 0), v(0.121, 0.883, 0), v(0.171, 0.905, 0), v(0.238, 0.893, 0), v(0.302, 0.868, 0), v(0.390, 0.828, 0), v(0.500, 0.769, 0), v(0.644, 0.670, 0), v(0.773, 0.548, 0), v(0.890, 0.396, 0), v(0.991, 0.211, 0), v(1.071, 0.006, 0)};
     private static final Vector3f[] EDGE_LINE = {v(0.111, 0.849, 0), v(0.136, 0.850, 0), v(0.191, 0.851, 0), v(0.256, 0.828, 0), v(0.324, 0.798, 0), v(0.406, 0.760, 0), v(0.521, 0.701, 0), v(0.642, 0.623, 0), v(0.754, 0.526, 0), v(0.853, 0.406, 0), v(0.955, 0.237, 0), v(1.071, 0.006, 0)};
 
+    /** The two sides of what burns: the whole blade, from the shaft to its point. */
+    private Vector3f[] burningBack, burningEdge;
+
     PlainScythe() {
         longueur = 1.14f;
         largeur = 1.21f;
@@ -90,6 +93,24 @@ final class PlainScythe extends PlainWeapon {
         Vector3f[] edge = through(EDGE_LINE, 9);
         body(back, border, edge);
         strips(EDGE, back, edge, border, edge, i -> 0f, i -> 1f, HOLLOW, 0);
+        burningBack = burning(FOOT_BACK[0][0], back);
+        burningEdge = burning(new Vector3f(FOOT_BACK[0][0]).sub(0, back[0].distance(edge[0]), 0), edge);
+    }
+
+    /** One side of the blade, from the shaft on, where the head holds it. */
+    private Vector3f[] burning(Vector3f foot, Vector3f[] side) {
+        Vector3f[] out = new Vector3f[side.length + 1];
+        out[0] = repere.transformPosition(new Vector3f(foot));
+        for (int i = 0; i < side.length; i++) {
+            out[i + 1] = repere.transformPosition(new Vector3f(side[i]));
+        }
+        return out;
+    }
+
+    /** The blade burns, not the shaft. */
+    @Override
+    FlameSheath.Silhouette silhouette(float low, int rows) {
+        return FlameSheath.Silhouette.curved(burningBack, burningEdge, RIDGE, rows);
     }
 
     /** The body of the blade, from a thin back over a ridge to where something else begins. */

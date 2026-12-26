@@ -47,6 +47,14 @@ final class PlainKatana extends PlainWeapon {
         return v(lean(y) - WIDE / 2, y, 0);
     }
 
+    /** The fire leans with the blade. */
+    @Override
+    FlameSheath.Silhouette silhouette(float low, int rows) {
+        float from = (low - LOW) / (TIP - LOW);
+        Vector3f[] back = ligne(ROWS, k -> back(Mth.lerp(k, from, 1)));
+        return FlameSheath.Silhouette.curved(back, ligne(ROWS, k -> back(Mth.lerp(k, from, 1)).add(width(Mth.lerp(k, from, 1)), 0, 0)), RIDGE, rows);
+    }
+
     private void blade() {
         singleEdged(ligne(ROWS, PlainKatana::back), ligne(ROWS, k -> back(k).add(width(k), 0, 0)), RIDGE, RIDGE_AT, PlainKatana::temper, 1);
     }

@@ -257,7 +257,7 @@ public final class FirstPersonFight {
         }
         if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
             Matrix4f eyes = new Matrix4f(stack.last().pose());
-            Scabbard.draw(new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), event.getPackedLight());
+            Scabbard.draw(player, true, new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), pose.draws(), event.getPackedLight());
         }
         stack.mulPose(place);
         float deep = pose == null ? 0 : pose.sheath();

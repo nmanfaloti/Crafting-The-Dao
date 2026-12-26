@@ -44,7 +44,7 @@ Accroupi, lame au fourreau, main sur la poignée.
 
 ### Technique secrète (V maintenu) : Lune Immobile
 - On garde V enfoncé : la lame rentre, une grande lune pâle monte derrière soi en **1,5 s**. Une étincelle à la garde dit qu'elle est pleine.
-- On relâche V : une seule coupe, immense, jusqu'à 8 blocs devant soi. La lune est tranchée en deux, la vue s'assombrit 0,3 s pour ceux qui sont à moins de 12 blocs (suit l'option d'accessibilité sur les effets d'écran).
+- On relâche V : une seule coupe, immense, jusqu'à 8 blocs devant soi. La lune est tranchée en deux, un seul trait de lumière, celui de la lame ; la vue s'assombrit 0,3 s pour ceux qui sont à moins de 12 blocs (suit l'option d'accessibilité sur les effets d'écran).
 - La force vient de la charge : 20 % sans attendre, tout à 1,5 s. Au bout de 4 s le coup part seul.
 - Ne se garde pas. Pleine : posture 60, 3,5 fois l'arme. Pendant la charge, on peut être touché.
 - Repos 400 ticks, 8 % du Qi *(choix par défaut)*, même relâchée trop tôt.
