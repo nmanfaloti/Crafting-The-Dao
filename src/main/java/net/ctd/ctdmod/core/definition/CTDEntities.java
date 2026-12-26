@@ -4,6 +4,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
 import net.ctd.ctdmod.formation.extermination.GateSword;
+import net.ctd.ctdmod.formation.fusion.BloodWarrior;
 import net.ctd.ctdmod.formation.puppet.StonePuppet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -38,12 +39,19 @@ public final class CTDEntities {
                     .sized(StonePuppet.WIDTH, StonePuppet.HEIGHT).clientTrackingRange(10).noSave().noSummon()
                     .build(CTDMod.MODID + ":stone_puppet"));
 
+    /** Only lives for a while, and never without its formation. */
+    public static final DeferredHolder<EntityType<?>, EntityType<BloodWarrior>> BLOOD_WARRIOR =
+            DR.register("blood_warrior", () -> EntityType.Builder.<BloodWarrior>of(BloodWarrior::new, MobCategory.MISC)
+                    .clientTrackingRange(10).noSave().noSummon().build(CTDMod.MODID + ":blood_warrior"));
+
     private CTDEntities() {
     }
 
     public static void register(IEventBus modEventBus) {
         DR.register(modEventBus);
-        modEventBus.addListener((EntityAttributeCreationEvent event) ->
-                event.put(STONE_PUPPET.get(), StonePuppet.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(STONE_PUPPET.get(), StonePuppet.createAttributes().build());
+            event.put(BLOOD_WARRIOR.get(), BloodWarrior.createAttributes().build());
+        });
     }
 }

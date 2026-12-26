@@ -1,0 +1,30 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:eternal_spring",
+      "color": "#FFB2D0"
+    },
+    {
+      "formation": "ctdmod:time_river",
+      "color": "#14D6CE"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:four_seasons",
+    "season_seconds": 300,
+    "wave_seconds": 60,
+    "machine_speed": 2.0,
+    "max_machines": 64,
+    "harvest": 2,
+    "freeze_seconds": 8,
+    "frozen_seconds": 3
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#E2DEFF"
+}

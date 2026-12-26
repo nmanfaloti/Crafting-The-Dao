@@ -1,0 +1,32 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:celestial_shield",
+      "color": "#60B0FF"
+    },
+    {
+      "formation": "ctdmod:phoenix_nirvana",
+      "color": "#FF8232"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:guardian_phoenix",
+    "hits": 10,
+    "stay": 20,
+    "height": 7.0,
+    "every": 3,
+    "damage": 10.0,
+    "reach": 3.0,
+    "burn": 5,
+    "heal": 2.0,
+    "shade": 6.0
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#FFC882"
+}

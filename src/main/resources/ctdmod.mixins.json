@@ -6,7 +6,7 @@
     "CropBlockMixin", "EntityCollisionMixin", "FloatingAccessor", "FlowingFluidMixin", "FurnaceExperienceMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor",
     "MapItemMixin", "MobEffectInstanceAccessor", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
-    "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin"],
+    "ShulkerBulletAccessor", "TrackedEntityAccessor", "TrackedEntityMixin", "WorldDimensionsMixin"],
   "client": ["ClientLevelMixin", "EntityMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
     "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }

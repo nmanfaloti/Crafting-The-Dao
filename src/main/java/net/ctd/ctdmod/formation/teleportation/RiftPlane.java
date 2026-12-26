@@ -66,6 +66,11 @@ public record RiftPlane(BlockPos center, Direction facing) {
                 WIDTH / 2 + distance);
     }
 
+    /** The same opening, with its front on the other side. */
+    public RiftPlane turned() {
+        return new RiftPlane(center.relative(facing, -(int) (2 * BEHIND_CENTER)), facing.getOpposite());
+    }
+
     /** Angle around the vertical axis from this rift to another one, in degrees, as entities count it. */
     public float turnTo(RiftPlane other) {
         return Mth.wrapDegrees(other.facing.toYRot() - facing.toYRot());

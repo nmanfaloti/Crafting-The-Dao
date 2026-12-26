@@ -2,6 +2,8 @@ package net.ctd.ctdmod.client.render.formation.rift;
 
 import java.io.IOException;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -24,6 +26,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.formation.teleportation.RiftPlane;
+import net.ctd.ctdmod.formation.teleportation.RiftStyle;
 import net.ctd.ctdmod.formation.teleportation.RiftView;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -51,14 +54,6 @@ public final class RiftRenderer {
     /** ...and appears little by little over this many blocks. */
     private static final double VIEW_FADE = 3;
 
-    /** Drawn a little over the floor. */
-    private static final float LIFT = 0.1f;
-    // The opening and the space for the halo around it, in blocks
-    private static final float HALF_WIDTH = (float) RiftPlane.WIDTH * 0.7f;
-    private static final float HALO_HEIGHT = (float) RiftPlane.HEIGHT * 0.18f;
-    private static final float BOTTOM = LIFT - HALO_HEIGHT;
-    private static final float TOP = LIFT + (float) RiftPlane.HEIGHT + HALO_HEIGHT;
-
     // Where the mist starts and hides everything, from the other rift
     private static final float MIST_START = RiftView.RADIUS / 2f;
     private static final float MIST_END = RiftView.RADIUS - 0.5f;
@@ -75,7 +70,7 @@ public final class RiftRenderer {
         }
     }
 
-    private static ShaderInstance shader;
+    private static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     /** The picture of the other side. */
     @Nullable
     private static TextureTarget picture;
@@ -90,9 +85,12 @@ public final class RiftRenderer {
 
         @SubscribeEvent
         static void onRegisterShaders(RegisterShadersEvent event) throws IOException {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_rift"),
-                    DefaultVertexFormat.POSITION_TEX), loaded -> shader = loaded);
+            for (RiftStyle style : RiftStyle.values()) {
+                String name = RiftLook.of(style).shader();
+                event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                        ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name),
+                        DefaultVertexFormat.POSITION_TEX), loaded -> SHADERS.put(name, loaded));
+            }
         }
     }
 
@@ -122,7 +120,7 @@ public final class RiftRenderer {
         if (showsView) {
             rift.prepareView(Minecraft.getInstance().level);
         }
-        ScreenArea area = findArea(rift.plane(), camera, new Matrix4f(projection).mul(modelView));
+        ScreenArea area = findArea(rift, camera, new Matrix4f(projection).mul(modelView));
         if (area.isEmpty()) {
             return;
         }
@@ -131,21 +129,26 @@ public final class RiftRenderer {
             seen = rift.viewing() * (float) Mth.clamp((VIEW_DISTANCE - distance) / VIEW_FADE, 0, 1);
             drawOtherSide(rift, camera, (float) distance, area, modelView, projection, partialTick);
         }
+        if (Minecraft.getInstance().level.effects() instanceof GrainSky) {
+            RoomEdges.draw(Minecraft.getInstance().level, rift.plane(), camera, modelView);
+        }
         drawRift(rift, camera, seen, modelView);
+        rift.look().frame().draw(rift, camera, modelView);
     }
 
     private static Vector3f corner(RiftPlane plane, Vec3 camera, float aside, float up) {
         return plane.at(0, aside, up).subtract(camera).toVector3f();
     }
 
-    private static ScreenArea findArea(RiftPlane plane, Vec3 camera, Matrix4f toScreen) {
+    private static ScreenArea findArea(ClientRift rift, Vec3 camera, Matrix4f toScreen) {
+        RiftLook look = rift.look();
         float left = 1;
         float bottom = 1;
         float right = -1;
         float top = -1;
-        for (float aside : new float[] {-HALF_WIDTH, HALF_WIDTH}) {
-            for (float up : new float[] {BOTTOM, TOP}) {
-                Vector4f point = toScreen.transform(new Vector4f(corner(plane, camera, aside, up), 1));
+        for (float aside : new float[] {-look.right(), look.right()}) {
+            for (float up : new float[] {look.bottom(), look.top()}) {
+                Vector4f point = toScreen.transform(new Vector4f(corner(rift.plane(), camera, aside, up), 1));
                 if (point.w < GameRenderer.PROJECTION_Z_NEAR) {
                     // Partly behind the camera: it may be anywhere
                     return new ScreenArea(-1, -1, 1, 1);
@@ -190,11 +193,15 @@ public final class RiftRenderer {
         RenderSystem.depthMask(true);
         RenderSystem.clearColor((float) mist.x, (float) mist.y, (float) mist.z, 1);
         RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        drawSky(rift.sky(), otherModelView);
-
+        boolean isStarry = rift.sky().isStarry();
+        if (isStarry) {
+            GrainSky.draw(otherModelView, projection);
+        } else {
+            drawSky(rift.sky(), otherModelView);
+        }
         RenderSystem.setShaderFogColor((float) mist.x, (float) mist.y, (float) mist.z, 1);
-        RenderSystem.setShaderFogStart(distance + MIST_START);
-        RenderSystem.setShaderFogEnd(distance + MIST_END);
+        RenderSystem.setShaderFogStart(isStarry ? Float.MAX_VALUE : distance + MIST_START);
+        RenderSystem.setShaderFogEnd(isStarry ? Float.MAX_VALUE : distance + MIST_END);
         RenderSystem.setShaderFogShape(FogShape.SPHERE);
         Vector3f offset = Vec3.atLowerCornerOf(rift.viewOrigin()).subtract(otherCamera).toVector3f();
         for (RenderType layer : RenderType.chunkBufferLayers()) {
@@ -214,6 +221,9 @@ public final class RiftRenderer {
         }
         VertexBuffer.unbind();
 
+        if (isStarry) {
+            RoomEdges.draw(rift.world(), there.turned(), otherCamera, otherModelView);
+        }
         RenderSystem.disableScissor();
         RenderSystem.setShaderFogColor(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
         RenderSystem.setShaderFogStart(fogStart);
@@ -297,6 +307,8 @@ public final class RiftRenderer {
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
         RenderSystem.setShaderTexture(0, picture == null ? 0 : picture.getColorTextureId());
+        RiftLook look = rift.look();
+        ShaderInstance shader = SHADERS.get(look.shader());
         RenderSystem.setShader(() -> shader);
         shader.safeGetUniform("Seconds").set(Util.getMillis() % 1_000_000 / 1000f);
         // The opening hides what is behind it. Its halo must not
@@ -305,10 +317,10 @@ public final class RiftRenderer {
             RenderSystem.setShaderColor(rift.opening(), seen, rift.flashing(), halo);
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                     DefaultVertexFormat.POSITION_TEX);
-            addCorner(buffer, rift.plane(), camera, -HALF_WIDTH, BOTTOM);
-            addCorner(buffer, rift.plane(), camera, HALF_WIDTH, BOTTOM);
-            addCorner(buffer, rift.plane(), camera, HALF_WIDTH, TOP);
-            addCorner(buffer, rift.plane(), camera, -HALF_WIDTH, TOP);
+            addCorner(buffer, rift, camera, -look.right(), look.bottom());
+            addCorner(buffer, rift, camera, look.right(), look.bottom());
+            addCorner(buffer, rift, camera, look.right(), look.top());
+            addCorner(buffer, rift, camera, -look.right(), look.top());
             drawWith(modelView, buffer);
         }
         RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -318,13 +330,13 @@ public final class RiftRenderer {
     }
 
     /** The shader gets positions from the middle of the rift, where 1 is its edge. */
-    private static void addCorner(BufferBuilder buffer, RiftPlane plane, Vec3 camera, float aside, float up) {
-        float halfHeight = (float) RiftPlane.HEIGHT / 2;
-        buffer.addVertex(corner(plane, camera, aside, up)).setUv(aside / ((float) RiftPlane.WIDTH / 2),
-                (up - LIFT - halfHeight) / halfHeight);
+    private static void addCorner(BufferBuilder buffer, ClientRift rift, Vec3 camera, float aside, float up) {
+        RiftLook look = rift.look();
+        buffer.addVertex(corner(rift.plane(), camera, aside, up)).setUv(aside / look.halfWidth(),
+                (up - look.middle()) / look.halfHeight());
     }
 
-    private static void drawWith(Matrix4f modelView, BufferBuilder buffer) {
+    static void drawWith(Matrix4f modelView, BufferBuilder buffer) {
         RenderSystem.getModelViewStack().pushMatrix().set(modelView);
         RenderSystem.applyModelViewMatrix();
         BufferUploader.drawWithShader(buffer.buildOrThrow());

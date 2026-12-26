@@ -6,6 +6,7 @@ import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.formation.FormationKeys;
 import net.ctd.ctdmod.client.formation.FormationScreen;
+import net.ctd.ctdmod.client.formation.SecretRoomScreen;
 import net.ctd.ctdmod.client.formation.StorageScreen;
 import net.ctd.ctdmod.client.hud.QiHudOverlay;
 import net.ctd.ctdmod.client.insight.InsightOverlay;
@@ -30,6 +31,8 @@ import net.ctd.ctdmod.client.render.formation.FormationFlagRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.HiddenPartsView;
 import net.ctd.ctdmod.client.render.formation.RuneSlotHighlight;
+import net.ctd.ctdmod.client.render.formation.fusion.BloodWarriorRenderer;
+import net.ctd.ctdmod.client.render.formation.fusion.ThousandFacesSight;
 import net.ctd.ctdmod.client.render.formation.phantom.PhantomPlacer;
 import net.ctd.ctdmod.client.render.formation.puppet.StonePuppetRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
@@ -83,6 +86,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(RuneSlotHighlight::registerLayer);
         container.getEventBus().addListener(Meshes::register);
         container.getEventBus().addListener(FormationBatches::register);
+        container.getEventBus().addListener(ThousandFacesSight::onRenderersReady);
         container.getEventBus().addListener(HiddenPartsView::onModelsBaked);
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(ItemLooks::registerItems);
@@ -116,6 +120,7 @@ public class CTDClientMod {
         event.register(CTDMenus.STORAGE.get(), StorageScreen::new);
         event.register(CTDMenus.FORMATION.get(), FormationScreen::new);
         event.register(CTDMenus.DESTINATIONS.get(), DestinationScreen::new);
+        event.register(CTDMenus.SECRET_ROOMS.get(), SecretRoomScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -128,6 +133,7 @@ public class CTDClientMod {
         // Drawn with the circle of its formation
         event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
+        event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);

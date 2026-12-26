@@ -38,7 +38,8 @@ record GuideContents(List<Chapter> chapters) {
                         .thenComparing(rune -> rune.value().order()))
                 .toList();
         List<GuidePage> basics = new ArrayList<>(BasicsPages.of(formations, runes, BreachRules.of(registries)));
-        basics.add(new CombinationsPage(registries));
+        basics.add(SecretsPage.combinations(registries));
+        basics.add(SecretsPage.fusions(registries));
         return new GuideContents(List.of(
                 new Chapter("basics", basics),
                 new Chapter("formations", formations.stream().<GuidePage>map(

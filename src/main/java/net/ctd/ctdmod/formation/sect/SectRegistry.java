@@ -182,7 +182,7 @@ public final class SectRegistry extends SavedData {
         /** Does something with the name that was written, unless it cannot be kept. */
         Optional<Component> withName(SectEdit.Args asked, boolean canBeEmpty,
                 Function<String, Optional<Component>> action) {
-            Optional<String> name = SectNotes.clean(asked.name()).filter(clean -> canBeEmpty || !clean.isEmpty());
+            Optional<String> name = SectEdit.cleanName(asked.name()).filter(clean -> canBeEmpty || !clean.isEmpty());
             return name.isPresent() ? action.apply(name.get()) : Optional.of(SectEdit.text("bad_name"));
         }
 

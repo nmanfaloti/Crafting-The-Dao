@@ -28,6 +28,7 @@ public final class FormationInsight {
             tooltip.status(Component.translatable(KEY + "active", runner.nameFor(context.player()), shape.describe(),
                     shape.height()));
             runner.addEffectInsight(tooltip);
+            runner.fusion().addInsight(tooltip, context.player());
             RuneInsight.addFormation(runner.runes(), context.level(), tooltip);
         } else if (runner.isBreached()) {
             tooltip.status(Component.translatable(KEY + "breached", runner.nameFor(context.player()),

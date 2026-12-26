@@ -4,6 +4,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,6 +60,8 @@ public final class CelestialShieldHandler {
         CelestialShieldEffect effect = (CelestialShieldEffect) formation.formation().effect();
         CelestialShieldEffect.Power power = effect.powerOf(formation);
         formation.showHit();
+        FusionLink.tell(formation, (fusion, level) ->
+                fusion.onAbsorbed(level, player.position().add(0, player.getBbHeight(), 0)));
         // Storms give nothing: anyone can call lightning again and again
         if (isTribulation) {
             formation.teachOwner(effect.xpPerHit());

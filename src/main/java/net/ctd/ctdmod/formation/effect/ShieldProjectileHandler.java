@@ -9,6 +9,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.DomeShape;
 import net.ctd.ctdmod.formation.FormationManager;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.BurnShooterEffect;
 import net.ctd.ctdmod.formation.rune.effect.ReturnToShooterEffect;
@@ -198,6 +199,7 @@ public final class ShieldProjectileHandler {
         CompoundTag data = projectile.getPersistentData();
         if (!data.getBoolean(TAG_PAID)) {
             data.putBoolean(TAG_PAID, true);
+            FusionLink.tell(shield, (power, level) -> power.onAbsorbed(level, projectile.position()));
             shield.useEnergy(((CelestialShieldEffect) shield.formation().effect()).projectileCostOf(shield));
         }
     }

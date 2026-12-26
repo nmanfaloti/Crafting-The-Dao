@@ -27,6 +27,9 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
     /** How many runes can be added to a formation, see {@link #runeSlots()}. */
     public static final int RUNE_SLOTS = 4;
 
+    /** Two zones with less than this between them touch. */
+    private static final double TOUCH = 0.5;
+
     /** For when only the corners matter. */
     public FormationShape(BlockPos core, int radius) {
         this(core, radius, LOWEST_HEIGHT, ZoneForm.SQUARE, 0);
@@ -114,6 +117,13 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
     /** The same, going some blocks higher. */
     public FormationShape higher(int blocks) {
         return blocks == 0 ? this : new FormationShape(core, radius, height + blocks, form, margin);
+    }
+
+    /** Whether both zones share a place, or have nothing between them. */
+    public boolean touches(FormationShape other) {
+        boolean near = form != ZoneForm.ROUND || other.form != ZoneForm.ROUND || form.distance(
+                other.core.getX() - core.getX(), other.core.getZ() - core.getZ()) < reach() + other.reach() + TOUCH;
+        return near && isNear(other.bounds(), TOUCH) && other.isNear(bounds(), TOUCH);
     }
 
     /** Whether both zones share a place. For zones of different forms, whether their boxes do. */

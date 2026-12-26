@@ -45,8 +45,8 @@ public class FormationScreen extends CTDMenuScreen<FormationMenu> {
     private static final int BUTTON_HEIGHT = 16;
     private static final int ROW_HEIGHT = BUTTON_HEIGHT + LINE_GAP;
     private static final int BUTTON_ROWS = 2;
-    /** What the effect of a running formation can add: its order, its setting and its action. */
-    private static final int MOST_EXTRA_ROWS = 3;
+    /** What a running formation can add: its fusion, and the order, setting and action of its effect. */
+    private static final int MOST_EXTRA_ROWS = 4;
     /** Title and state. */
     private static final int HEADER_HEIGHT = 24;
     /** Room kept under the buttons for what the player was told last. */
@@ -62,6 +62,10 @@ public class FormationScreen extends CTDMenuScreen<FormationMenu> {
             new UiPerTick<>(() -> menu.formation().flatMap(FormationRunner::setting));
     private final Supplier<Optional<CenterAction>> order =
             new UiPerTick<>(() -> menu.formation().flatMap(FormationRunner::order));
+    private final UiPerTick<Optional<CenterAction>> fusion =
+            new UiPerTick<>(() -> menu.formation().flatMap(formation -> formation.fusion().setting()));
+    private final Supplier<Optional<CenterAction>> fusionPower =
+            new UiPerTick<>(() -> menu.formation().flatMap(formation -> formation.fusion().powerAction()));
 
     public FormationScreen(FormationMenu menu, Inventory inventory, Component title) {
         super(menu, title);
@@ -167,6 +171,14 @@ public class FormationScreen extends CTDMenuScreen<FormationMenu> {
                 FormationAction.SETTING);
         settings.tooltip(() -> setting.get().map(choice -> List.of(choice.description())).orElse(List.of()));
         settings.visibleWhen(this::canSet);
+        UiButton fusions = button(width, () -> fusion.get().map(CenterAction::name).orElse(Component.empty()),
+                FormationAction.FUSION);
+        fusions.tooltip(() -> fusion.get().map(choice -> List.of(choice.description())).orElse(List.of()));
+        fusions.visibleWhen(this::canMerge);
+        UiButton powers = button(width, () -> fusionPower.get().map(CenterAction::name).orElse(Component.empty()),
+                FormationAction.FUSION_POWER);
+        powers.tooltip(() -> fusionPower.get().map(action -> List.of(action.description())).orElse(List.of()));
+        powers.visibleWhen(this::canUsePower);
         UiButton preview = new UiButton(buttonWidth, BUTTON_HEIGHT,
                 () -> text(FormationPreview.isShown(menu.core()) ? "preview.hide" : "preview"), this::togglePreview);
         preview.tooltip(text("preview.tip"));
@@ -181,17 +193,27 @@ public class FormationScreen extends CTDMenuScreen<FormationMenu> {
             top.add(plan);
         }
         return UiContainer.column(LINE_GAP, top,
-                UiContainer.row(LINE_GAP, mask, alerts), build, orders, settings, effect, repair);
+                UiContainer.row(LINE_GAP, mask, alerts), build, fusions, powers, orders, settings, effect,
+                repair);
     }
 
     /** A formation lacks corners, runs or is breached: only the buttons of its effect can be there together. */
     private int extraRows() {
-        return (int) Stream.of(canPreview(), canOrder(), canSet(), canAct(), canRepair())
+        return (int) Stream.of(canPreview(), canMerge(), canUsePower(), canOrder(), canSet(), canAct(),
+                canRepair())
                 .filter(shown -> shown).count();
     }
 
     private boolean canSet() {
         return isOwner() && setting.get().isPresent();
+    }
+
+    private boolean canMerge() {
+        return isOwner() && fusion.get().isPresent();
+    }
+
+    private boolean canUsePower() {
+        return isOwner() && fusionPower.get().isPresent();
     }
 
     private boolean canOrder() {

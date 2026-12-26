@@ -32,6 +32,7 @@ import net.ctd.ctdmod.village.AlchemistVillager;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import net.ctd.ctdmod.formation.fusion.FusionPowerTypes;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
@@ -79,6 +80,7 @@ public class CTDMod {
         CTDRegistries.register(modEventBus);
         CompletionEffects.register(modEventBus);
         FormationEffectTypes.register(modEventBus);
+        FusionPowerTypes.register(modEventBus);
         RuneEffectTypes.register(modEventBus);
         ExplosionReactions.register(modEventBus);
         net.ctd.ctdmod.alchemy.pill.PillEffects.register(modEventBus);

@@ -13,6 +13,7 @@ import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.SafePlace;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.GravityFieldEffect;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
 import net.ctd.ctdmod.formation.rune.effect.ReturnEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -119,6 +120,7 @@ final class Labyrinth implements FormationTicker {
         }
         formation.runes().effects(ReturnEffect.class)
                 .forEach(applied -> applied.effect().onReturn(formation, enemy, applied.strength()));
+        FusionLink.tell(formation, (power, world) -> power.onReturned(world, enemy));
         formation.onUsed();
         formation.useEnergy(effect.energyPerReturn());
     }

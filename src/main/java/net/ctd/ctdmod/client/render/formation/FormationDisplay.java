@@ -46,9 +46,10 @@ final class FormationDisplay {
         if (animation.isShown()) {
             circle.draw(painter, animation.radius(), animation.circle(partialTick));
             painter.limitLine(circle.limitLine(), animation.zone().form(),
-                    CirclePainter.part(animation.circle(partialTick), LIMIT_START, 1));
+                    CirclePainter.part(animation.circle(partialTick), LIMIT_START, 1), FusionRibbon.holeIn(center));
             runes.draw();
             LinkLayer.draw(painter, center, animation.circle(partialTick));
+            FusionRibbon.draw(painter, center, animation.circle(partialTick));
             if (animation.isBreached()) {
                 CrackLayer.draw(painter, animation.radius(), center.getBlockPos());
             }
@@ -119,7 +120,7 @@ final class FormationDisplay {
         if (!animation.runes().runes().isEmpty()) {
             height = Math.max(height, RuneLayers.TOP);
         }
-        return LinkLayer.extend(new AABB(center.getBlockPos()).inflate(reach, 0, reach)
-                .expandTowards(0, height, 0), center);
+        return FusionRibbon.extend(LinkLayer.extend(new AABB(center.getBlockPos()).inflate(reach, 0, reach)
+                .expandTowards(0, height, 0), center), center);
     }
 }

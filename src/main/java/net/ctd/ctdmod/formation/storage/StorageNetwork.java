@@ -80,6 +80,28 @@ public final class StorageNetwork {
         return find(level, shape, chest -> !isAmong(open, chest));
     }
 
+    /** Where the containers of an annex are, nearest to its entrance first. */
+    static List<BlockPos> placesIn(StorageAnnex annex) {
+        return ZoneBlocks.findIn(annex.level(), annex.zone(), annex.entrance(), StorageNetwork::isContainer).stream()
+                .map(BlockEntity::getBlockPos).toList();
+    }
+
+    /** The items of the chest at a place, if it can be used now. A double chest is only found at one of its halves. */
+    static Optional<IItemHandler> itemsAt(ServerLevel level, BlockPos pos) {
+        BlockEntity chest = level.isLoaded(pos) ? level.getBlockEntity(pos) : null;
+        if (chest == null || !isContainer(chest)) {
+            return Optional.empty();
+        }
+        Optional<BlockPos> otherHalf = otherHalf(level, chest);
+        boolean isSecondHalf = otherHalf.filter(other -> other.compareTo(pos) < 0).isPresent();
+        return isSecondHalf || !isUsable(level, chest, otherHalf) ? Optional.empty() : itemsOf(level, chest);
+    }
+
+    private static Optional<IItemHandler> itemsOf(ServerLevel level, BlockEntity chest) {
+        return Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, chest.getBlockPos(),
+                chest.getBlockState(), chest, ACCESS_SIDE));
+    }
+
     private static List<IItemHandler> find(ServerLevel level, FormationShape shape, Predicate<BlockEntity> filter) {
         Set<BlockPos> linked = new HashSet<>();
         List<IItemHandler> chests = new ArrayList<>();
@@ -88,19 +110,21 @@ public final class StorageNetwork {
             if (linked.contains(chest.getBlockPos()) || !isUsable(level, chest, otherHalf) || !filter.test(chest)) {
                 continue;
             }
-            IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, chest.getBlockPos(),
-                    chest.getBlockState(), chest, ACCESS_SIDE);
-            if (items != null) {
+            itemsOf(level, chest).ifPresent(items -> {
                 chests.add(items);
                 linked.add(chest.getBlockPos());
                 otherHalf.ifPresent(linked::add);
-            }
+            });
         }
         return chests;
     }
 
     private static List<BlockEntity> containersIn(ServerLevel level, FormationShape shape) {
-        return ZoneBlocks.find(level, shape, entity -> entity.getBlockState().is(CONTAINERS));
+        return ZoneBlocks.find(level, shape, StorageNetwork::isContainer);
+    }
+
+    private static boolean isContainer(BlockEntity entity) {
+        return entity.getBlockState().is(CONTAINERS);
     }
 
     /** Whether the whole chest is loaded and can be opened. */

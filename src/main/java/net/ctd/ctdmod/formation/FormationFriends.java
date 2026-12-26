@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.formation;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -40,6 +41,18 @@ public final class FormationFriends {
     public static boolean hasRight(ActiveFormation formation, Player player, GuestRight right) {
         return formation.canBeUsedBy(player) || Invitations.rightsFrom(player, formation.owner())
                 .orElseGet(() -> isTeammate(formation, player) ? GuestRight.USUAL : Set.of()).contains(right);
+    }
+
+    /** The same for what belongs to someone, away from their formations. On the server. */
+    public static boolean hasRight(UUID owner, ServerPlayer player, GuestRight right) {
+        return owner.equals(player.getUUID()) || Invitations.rightsFrom(player, owner)
+                .orElseGet(() -> isTeammate(owner, player) ? GuestRight.USUAL : Set.of()).contains(right);
+    }
+
+    private static boolean isTeammate(UUID owner, ServerPlayer player) {
+        Team team = player.getTeam();
+        return team != null && Optional.ofNullable(player.server.getProfileCache()).flatMap(cache -> cache.get(owner))
+                .filter(profile -> team.getPlayers().contains(profile.getName())).isPresent();
     }
 
     /** The same, telling the player if they may not. */

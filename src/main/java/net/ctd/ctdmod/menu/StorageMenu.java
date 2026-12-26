@@ -11,6 +11,7 @@ import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.guest.GuestRight;
 import net.ctd.ctdmod.formation.rune.effect.LogTakingsEffect;
+import net.ctd.ctdmod.formation.storage.AnnexStorage;
 import net.ctd.ctdmod.formation.storage.StorageAction;
 import net.ctd.ctdmod.formation.storage.StorageContents;
 import net.ctd.ctdmod.formation.storage.StorageExports;
@@ -60,11 +61,16 @@ public class StorageMenu extends CTDMenu {
 
     /** Ticks between two looks at what others change in the chests. */
     private static final int REFRESH_INTERVAL = 20;
+    /** The same when the annexes changed, as while they load. */
+    private static final int ANNEX_INTERVAL = 5;
 
     private final Player player;
     /** {@code null} on the client. */
     @Nullable
     private final ActiveFormation formation;
+    /** {@code null} on the client. */
+    @Nullable
+    private final AnnexStorage annexes;
     private final boolean canTurnOff;
     private final boolean isOwner;
     /** Shows the models of the {@link StorageExports}. */
@@ -82,6 +88,7 @@ public class StorageMenu extends CTDMenu {
     // Server only, in game time
     private long lastRefresh = -1;
     private long nextRefresh;
+    private long lastTick = -1;
 
     /** On the client. */
     public StorageMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -95,6 +102,7 @@ public class StorageMenu extends CTDMenu {
                         : inventory.player.level().getBlockState(formation.shape().core()).getBlock());
         this.player = inventory.player;
         this.formation = formation;
+        annexes = formation == null ? null : new AnnexStorage(formation);
         this.canTurnOff = canTurnOff;
         this.isOwner = isOwner;
         addBlockSlot(crafting.resultSlot(player, RESULT_X, RESULT_Y));
@@ -130,7 +138,7 @@ public class StorageMenu extends CTDMenu {
     @Nullable
     StorageContents contents() {
         return formation != null && formation.isActive() && player.level() instanceof ServerLevel
-                ? StorageContents.of(formation) : null;
+                ? StorageContents.of(formation).with(annexes) : null;
     }
 
     /** To call when the player used the chests: the owner learns from it, and the list is sent again. */
@@ -149,6 +157,12 @@ public class StorageMenu extends CTDMenu {
     public void broadcastChanges() {
         super.broadcastChanges();
         long time = player.level().getGameTime();
+        if (annexes != null && time != lastTick) {
+            lastTick = time;
+            if (annexes.tick()) {
+                nextRefresh = Math.min(nextRefresh, lastRefresh + ANNEX_INTERVAL);
+            }
+        }
         if (player instanceof ServerPlayer serverPlayer && time >= nextRefresh && time != lastRefresh) {
             lastRefresh = time;
             nextRefresh = time + REFRESH_INTERVAL;

@@ -49,6 +49,12 @@ public final class CTDNetwork {
         registrar.playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
+        registrar.playToServer(RoomActionPayload.TYPE, RoomActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(SecretRoomsPayload.TYPE, SecretRoomsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
         registrar.playToServer(SectRequestPayload.TYPE, SectRequestPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
@@ -91,6 +97,14 @@ public final class CTDNetwork {
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.render.formation.BoltRenderer.handle(payload,
                                 context.player().level())));
+
+        registrar.playToClient(FusionScenePayload.TYPE, FusionScenePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.render.formation.fusion.FusionScenes.handle(payload,
+                                context.player().level())));
+
+        registrar.playToServer(FusionUsePayload.TYPE, FusionUsePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
 
         registrar.playToClient(SightPayload.TYPE, SightPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(

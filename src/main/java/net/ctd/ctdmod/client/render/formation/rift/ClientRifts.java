@@ -13,7 +13,6 @@ import net.ctd.ctdmod.network.RiftPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -45,8 +44,9 @@ public final class ClientRifts {
         BlockPos center = message.center();
         if (message.event() == RiftPayload.Event.OPEN) {
             // Where the other rift stands comes with its view
-            ClientRift replaced = RIFTS.put(center, new ClientRift(new RiftPlane(center, message.facing()),
-                    new RiftPlane(center, message.otherFacing()), message.age()));
+            ClientRift replaced = RIFTS.put(center, new ClientRift(RiftLook.of(message.style()),
+                    new RiftPlane(center, message.facing()), new RiftPlane(center, message.otherFacing()),
+                    message.age()));
             if (replaced != null) {
                 replaced.close();
             }
@@ -109,14 +109,15 @@ public final class ClientRifts {
 
     /** Adds a shard floating along the edge of a rift. */
     private static void addShard(ClientRift rift) {
+        RiftLook look = rift.look();
         Level level = Minecraft.getInstance().level;
         RandomSource random = level.getRandom();
         double angle = random.nextDouble() * 2 * Math.PI;
         double spread = 1 + random.nextDouble() * SHARD_SPREAD;
         Vec3 place = rift.plane().at(random.nextGaussian() * SHARD_SPREAD,
-                Math.cos(angle) * spread * RiftPlane.WIDTH / 2 * rift.opening(),
-                RiftPlane.HEIGHT / 2 * (1 + Math.sin(angle) * spread));
-        level.addParticle(ParticleTypes.REVERSE_PORTAL, place.x, place.y, place.z, 0, 0.02, 0);
+                Math.cos(angle) * spread * look.halfWidth() * rift.opening(),
+                look.middle() + Math.sin(angle) * spread * look.halfHeight());
+        level.addParticle(look.shard(), place.x, place.y, place.z, 0, 0.02, 0);
     }
 
     /** The rifts of a world go away with it, also when the player changes dimension. */

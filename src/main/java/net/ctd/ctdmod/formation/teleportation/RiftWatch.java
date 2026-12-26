@@ -26,7 +26,7 @@ import net.minecraft.world.level.lighting.LightEngine;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Shows the place around a rift, as it is now, to the players in front of the other rift. */
-final class RiftWatch {
+public final class RiftWatch {
     /** Ticks between two full checks, for what changes without a message. */
     private static final int CHECK_INTERVAL = 100;
     /** When a block changes, the light around is read this many ticks later. */
@@ -42,6 +42,7 @@ final class RiftWatch {
     private final BlockPos center;
     private final BlockPos shownAt;
     private final BoundingBox zone;
+    private final BoundingBox checked;
     private final RiftEntityFeed entities;
     /** The players who have the view, and only need to know what changes. */
     private final Set<ServerPlayer> viewers = new HashSet<>();
@@ -68,16 +69,20 @@ final class RiftWatch {
     private CompletableFuture<?> settled = CompletableFuture.completedFuture(null);
     private int nextCheck;
 
-    /** @param shownAt centre of the rift through which the place is seen */
-    RiftWatch(ServerLevel level, BlockPos center, BlockPos shownAt, int maxCreatures) {
+    /**
+     * @param shownAt centre of the rift through which the place is seen
+     * @param checked where something may change without a message, inside the zone of the view
+     */
+    public RiftWatch(ServerLevel level, BlockPos center, BlockPos shownAt, BoundingBox checked, int maxCreatures) {
         this.level = level;
         this.center = center;
         this.shownAt = shownAt;
         this.zone = RiftView.box(center);
+        this.checked = checked;
         this.entities = new RiftEntityFeed(level, center, shownAt, maxCreatures);
     }
 
-    void onBlockChanged(ServerLevel where, BlockPos pos) {
+    public void onBlockChanged(ServerLevel where, BlockPos pos) {
         if (where == level && (view != null || capture != null) && zone.isInside(pos)) {
             changed.add(pos.immutable());
         }
@@ -87,7 +92,7 @@ final class RiftWatch {
      * @param nearby   the players who must see it
      * @param sendView sends the whole view to a player
      */
-    void tick(Collection<ServerPlayer> nearby, BiConsumer<ServerPlayer, RiftView> sendView) {
+    public void tick(Collection<ServerPlayer> nearby, BiConsumer<ServerPlayer, RiftView> sendView) {
         viewers.removeIf(player -> {
             boolean left = !nearby.contains(player);
             if (left) {
@@ -177,7 +182,7 @@ final class RiftWatch {
             }
             return;
         }
-        if (capture == null || view != null && capture.covers(zone)) {
+        if (capture == null || view != null && capture.covers(checked)) {
             begin(); // Light does not wait for the end of a full check
         }
         if (capture == null || !capture.step(COPY_TIME)) {
@@ -207,7 +212,7 @@ final class RiftWatch {
             settling = null;
             sentSince.clear();
         } else if (capture == null && nextCheck-- <= 0) {
-            capture = new RiftViewCapture(level, center, zone, view);
+            capture = new RiftViewCapture(level, center, view == null ? zone : checked, view);
             sentSince.clear();
         }
     }
@@ -219,7 +224,7 @@ final class RiftWatch {
     }
 
     /** Stops everything until someone looks again. */
-    void clear() {
+    public void clear() {
         entities.clear();
         viewers.clear();
         changed.clear();

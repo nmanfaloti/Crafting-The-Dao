@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.core.definition.CTDEntities;
+import net.ctd.ctdmod.formation.FormationServant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,11 +20,9 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -39,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  * A warrior of stone and clay that guards a formation. It belongs to its {@link PuppetArmy}, which makes it again when
  * needed: it is never saved.
  */
-public final class StonePuppet extends PathfinderMob {
+public final class StonePuppet extends FormationServant {
     /** What it does now, apart from walking and fighting. */
     public enum State {
         RISING, AWAKE, STATUE, SINKING
@@ -56,6 +55,10 @@ public final class StonePuppet extends PathfinderMob {
     public static final int IMPACT_TICK = 5;
     private static final byte EVENT_SWING = 4;
 
+    /** A giant takes this many times longer to hit. */
+    private static final int GIANT_SLOWNESS = 2;
+    private static final double GIANT_STEP = 2;
+
     private static final double SPEED = 0.28;
     private static final double VIEW = 48;
     /** After the last hit given or taken, in ticks. */
@@ -69,6 +72,8 @@ public final class StonePuppet extends PathfinderMob {
             SynchedEntityData.defineId(StonePuppet.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<BlockPos> CORE =
             SynchedEntityData.defineId(StonePuppet.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Boolean> GIANT =
+            SynchedEntityData.defineId(StonePuppet.class, EntityDataSerializers.BOOLEAN);
 
     /** On the server. */
     @Nullable
@@ -81,8 +86,8 @@ public final class StonePuppet extends PathfinderMob {
 
     /** Ticks since its state changed. */
     private int stateTicks;
-    /** Ticks since it began to hit, or {@link #SWING_TICKS} when it does not. */
-    private int swingTicks = SWING_TICKS;
+    /** Ticks since it began to hit, or more than a hit lasts when it does not. */
+    private int swingTicks = SWING_TICKS * GIANT_SLOWNESS;
 
     public StonePuppet(EntityType<? extends StonePuppet> type, Level level) {
         super(type, level);
@@ -92,11 +97,15 @@ public final class StonePuppet extends PathfinderMob {
         }
     }
 
-    StonePuppet(ServerLevel level, PuppetArmy army, int index, Vec3 place) {
+    StonePuppet(ServerLevel level, PuppetArmy army, int index, boolean giant, Vec3 place) {
         this(CTDEntities.STONE_PUPPET.get(), level);
         this.army = army;
         this.index = index;
         entityData.set(CORE, army.core());
+        entityData.set(GIANT, giant);
+        if (giant) {
+            getAttribute(Attributes.STEP_HEIGHT).setBaseValue(GIANT_STEP);
+        }
         riseAt(place);
     }
 
@@ -110,6 +119,7 @@ public final class StonePuppet extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(STATE, (byte) State.RISING.ordinal());
         builder.define(CORE, BlockPos.ZERO);
+        builder.define(GIANT, false);
     }
 
     @Override
@@ -155,7 +165,16 @@ public final class StonePuppet extends PathfinderMob {
 
     /** Ticks since it began to hit, or {@link #SWING_TICKS} when it does not. */
     public float swingTime(float partialTick) {
-        return Math.min(SWING_TICKS, swingTicks + partialTick);
+        return Math.min(SWING_TICKS, (swingTicks + partialTick) / swingSlowness());
+    }
+
+    private int swingSlowness() {
+        return isGiant() ? GIANT_SLOWNESS : 1;
+    }
+
+    /** Whether it is made of all the puppets of its army. */
+    public boolean isGiant() {
+        return entityData.get(GIANT);
     }
 
     private void riseAt(Vec3 place) {
@@ -192,7 +211,7 @@ public final class StonePuppet extends PathfinderMob {
     public void tick() {
         super.tick();
         stateTicks++;
-        if (swingTicks < SWING_TICKS) {
+        if (swingTicks < SWING_TICKS * GIANT_SLOWNESS) {
             swingTicks++;
         }
         if (level() instanceof ServerLevel level) {
@@ -205,7 +224,7 @@ public final class StonePuppet extends PathfinderMob {
             discard();
             return;
         }
-        if (swingTicks == IMPACT_TICK && getTarget() != null && canHit(getTarget())) {
+        if (swingTicks == IMPACT_TICK * swingSlowness() && getTarget() != null && canHit(getTarget())) {
             lastFight = level.getGameTime();
             army.strike(this, getTarget());
         }
@@ -354,52 +373,6 @@ public final class StonePuppet extends PathfinderMob {
     @Override
     public boolean isPushable() {
         return state() == State.AWAKE && super.isPushable();
-    }
-
-    @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return false;
-    }
-
-    /** It does not breathe. */
-    @Override
-    protected int decreaseAirSupply(int air) {
-        return air;
-    }
-
-    @Override
-    public boolean canTrample(BlockState state, BlockPos pos, float fallDistance) {
-        return false;
-    }
-
-    @Override
-    public boolean canUsePortal(boolean allowPassengers) {
-        return false;
-    }
-
-    @Override
-    protected boolean canRide(Entity vehicle) {
-        return false;
-    }
-
-    @Override
-    public boolean canBeLeashed() {
-        return false;
-    }
-
-    @Override
-    public boolean removeWhenFarAway(double distance) {
-        return false;
-    }
-
-    @Override
-    protected boolean shouldDropLoot() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldDropExperience() {
-        return false;
     }
 
     /** Its weapon goes out of its box. */

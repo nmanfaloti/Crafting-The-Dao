@@ -12,6 +12,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.util.StringUtil;
 
 /** What a player can change in the list of their formations. */
 public enum SectEdit {
@@ -44,6 +45,12 @@ public enum SectEdit {
 
     public static final int MAX_GROUPS = 20;
     public static final int MAX_NAME_LENGTH = 24;
+
+    /** A name as it can be kept, or nothing if it is too long. It is empty if nothing is written in it. */
+    public static Optional<String> cleanName(String written) {
+        String name = StringUtil.filterText(written).strip();
+        return name.length() > MAX_NAME_LENGTH ? Optional.empty() : Optional.of(name);
+    }
 
     /**
      * What a change is about. Each kind of change only reads what it needs.

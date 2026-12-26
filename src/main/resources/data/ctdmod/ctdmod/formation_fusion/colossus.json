@@ -1,0 +1,30 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:celestial_eye",
+      "color": "#FFD646"
+    },
+    {
+      "formation": "ctdmod:puppet_army",
+      "color": "#4BE3AB"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:colossus",
+    "size": 6.0,
+    "damage": 14.0,
+    "reach": 4.0,
+    "ray_damage": 8.0,
+    "ray_every": 3,
+    "ray_range": 28.0,
+    "calm": 5
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#BEFFDC"
+}

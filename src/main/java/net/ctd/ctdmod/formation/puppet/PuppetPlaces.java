@@ -1,8 +1,8 @@
 package net.ctd.ctdmod.formation.puppet;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
-import javax.annotation.Nullable;
 import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.SafePlace;
 import net.minecraft.core.BlockPos;
@@ -30,10 +30,10 @@ final class PuppetPlaces {
      * A free place near the centre of a formation, or near what they guard.
      *
      * @param turn where to start looking around it, from 0 to 1
-     * @param self who looks for it, if it is already there
+     * @param ignored those that will not be in the way
      */
     static Optional<Vec3> around(ServerLevel level, BlockPos center, float turn, float size,
-            @Nullable StonePuppet self) {
+            Predicate<StonePuppet> ignored) {
         for (int distance = NEAREST; distance <= FARTHEST; distance++) {
             for (int i = 0; i < DIRECTIONS; i++) {
                 float angle = (turn + (float) i / DIRECTIONS) * Mth.TWO_PI;
@@ -41,7 +41,7 @@ final class PuppetPlaces {
                         Math.round(distance * Mth.sin(angle)));
                 for (int height : HEIGHTS) {
                     Vec3 place = Vec3.atBottomCenterOf(column.above(height));
-                    if (isFree(level, place, size, self)) {
+                    if (isFree(level, place, size, ignored)) {
                         return Optional.of(place);
                     }
                 }
@@ -50,7 +50,7 @@ final class PuppetPlaces {
         return Optional.empty();
     }
 
-    private static boolean isFree(ServerLevel level, Vec3 place, float size, @Nullable StonePuppet self) {
+    private static boolean isFree(ServerLevel level, Vec3 place, float size, Predicate<StonePuppet> ignored) {
         BlockPos feet = BlockPos.containing(place);
         if (!level.isPositionEntityTicking(feet) || level.getBlockState(feet).isCollisionShapeFullBlock(level, feet)) {
             return false;
@@ -58,7 +58,7 @@ final class PuppetPlaces {
         AABB box = StonePuppet.boxAt(place, size);
         AABB floor = new AABB(box.minX, box.minY - FLOOR, box.minZ, box.maxX, box.minY, box.maxZ);
         return !level.noBlockCollision(null, floor) && SafePlace.isFree(level, box) // The quickest to know first
-                && level.getEntitiesOfClass(StonePuppet.class, box, other -> other != self).isEmpty();
+                && level.getEntitiesOfClass(StonePuppet.class, box, ignored.negate()).isEmpty();
     }
 
     /** Where one would fall from a place of a zone. */

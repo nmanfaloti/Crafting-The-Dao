@@ -28,6 +28,10 @@ public enum FormationAction {
     EFFECT(FormationRunner::act),
     /** The next choice of its effect, see {@link FormationRunner#setting}. */
     SETTING((formation, player) -> formation.changeSetting()),
+    /** Lets it merge with others or not, see {@link net.ctd.ctdmod.formation.fusion.FusionLink}. */
+    FUSION((formation, player) -> formation.fusion().toggle()),
+    /** What the power of its fusion offers. */
+    FUSION_POWER((formation, player) -> formation.fusion().actOnPower(player)),
     /** The next order, which may depend on where the owner is, see {@link FormationRunner#order}. */
     ORDER(FormationRunner::canBeUsedBy, FormationRunner::changeOrder),
     ALERTS((formation, player) -> formation.journal().setAlerts(!formation.journal().hasAlerts())),

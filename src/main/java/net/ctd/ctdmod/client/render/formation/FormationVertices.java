@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.CTDMod;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -67,6 +68,16 @@ public final class FormationVertices {
         Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
         // All at once: the game has a much faster way for it
         buffer.addVertex(place.x, place.y, place.z, color, u, v, OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
+    }
+
+    /** Draws a straight line of light turned to the eye. */
+    public static void addLine(VertexConsumer buffer, PoseStack.Pose pose, Vector3f from, Vector3f to, Vector3f eye,
+            float width, int color) {
+        Vector3f side = new Vector3f(to).sub(from).cross(new Vector3f(eye).sub(from)).normalize(width / 2);
+        addColored(buffer, pose, from.x + side.x, from.y + side.y, from.z + side.z, 0.5f, 0, color, LightTexture.FULL_BRIGHT);
+        addColored(buffer, pose, from.x - side.x, from.y - side.y, from.z - side.z, 0.5f, 1, color, LightTexture.FULL_BRIGHT);
+        addColored(buffer, pose, to.x - side.x, to.y - side.y, to.z - side.z, 0.5f, 1, color, LightTexture.FULL_BRIGHT);
+        addColored(buffer, pose, to.x + side.x, to.y + side.y, to.z + side.z, 0.5f, 0, color, LightTexture.FULL_BRIGHT);
     }
 
     /**

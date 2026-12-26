@@ -12,6 +12,8 @@ import net.ctd.ctdmod.alchemy.pill.PillEffect;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
+import net.ctd.ctdmod.formation.fusion.FormationFusion;
+import net.ctd.ctdmod.formation.fusion.FusionPower;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneCombination;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
@@ -51,6 +53,9 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * synced);</li>
  * <li>{@link #RUNE_COMBINATION}: runes that have a name together (datapack JSON in
  * {@code data/<namespace>/ctdmod/rune_combination/}, synced);</li>
+ * <li>{@link #FUSION_POWER_TYPES}: kinds of powers of merged formations (code);</li>
+ * <li>{@link #FORMATION_FUSION}: formations that merge, and what they do then (datapack JSON in
+ * {@code data/<namespace>/ctdmod/formation_fusion/}, synced);</li>
  * <li>{@link #FORMATION_BREACH}: the numbers of breaching a formation (datapack JSON in
  * {@code data/<namespace>/ctdmod/formation_breach/}, synced).</li>
  * </ul>
@@ -66,6 +71,9 @@ public final class CTDRegistries {
             key("rune_effect_type");
     public static final ResourceKey<Registry<FormationRune>> FORMATION_RUNE = key("formation_rune");
     public static final ResourceKey<Registry<RuneCombination>> RUNE_COMBINATION = key("rune_combination");
+    public static final ResourceKey<Registry<MapCodec<? extends FusionPower>>> FUSION_POWER_TYPE_KEY =
+            key("fusion_power_type");
+    public static final ResourceKey<Registry<FormationFusion>> FORMATION_FUSION = key("formation_fusion");
     public static final ResourceKey<Registry<BreachRules>> FORMATION_BREACH = key("formation_breach");
     public static final ResourceKey<Registry<ExplosionReaction>> EXPLOSION_REACTION_KEY = key("explosion_reaction");
     public static final ResourceKey<Registry<MultiblockPattern>> MULTIBLOCK_PATTERN = key("multiblock");
@@ -83,6 +91,8 @@ public final class CTDRegistries {
             new RegistryBuilder<>(FORMATION_EFFECT_TYPE_KEY).create();
     public static final Registry<MapCodec<? extends RuneEffect>> RUNE_EFFECT_TYPES =
             new RegistryBuilder<>(RUNE_EFFECT_TYPE_KEY).create();
+    public static final Registry<MapCodec<? extends FusionPower>> FUSION_POWER_TYPES =
+            new RegistryBuilder<>(FUSION_POWER_TYPE_KEY).create();
     public static final Registry<ExplosionReaction> EXPLOSION_REACTIONS =
             new RegistryBuilder<>(EXPLOSION_REACTION_KEY).sync(true).create();
     public static final Registry<MapCodec<? extends PillEffect>> PILL_EFFECT_TYPES =
@@ -113,6 +123,7 @@ public final class CTDRegistries {
         event.register(FLAME_ATTACK_TYPES);
         event.register(FORMATION_EFFECT_TYPES);
         event.register(RUNE_EFFECT_TYPES);
+        event.register(FUSION_POWER_TYPES);
     }
 
     /**
@@ -127,6 +138,7 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION, Formation.CODEC, Formation.CODEC);
         event.dataPackRegistry(FORMATION_RUNE, FormationRune.CODEC, FormationRune.CODEC);
         event.dataPackRegistry(RUNE_COMBINATION, RuneCombination.CODEC, RuneCombination.CODEC);
+        event.dataPackRegistry(FORMATION_FUSION, FormationFusion.CODEC, FormationFusion.CODEC);
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
     }
 }

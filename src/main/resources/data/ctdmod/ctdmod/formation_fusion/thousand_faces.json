@@ -1,0 +1,25 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:illusion_mist",
+      "color": "#C4B4F0"
+    },
+    {
+      "formation": "ctdmod:labyrinth",
+      "color": "#E0A078"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:thousand_faces",
+    "doubles": 6,
+    "double_seconds": 8
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#E2CCF0"
+}

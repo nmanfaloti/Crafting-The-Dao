@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.render.formation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.ctd.ctdmod.formation.ZoneForm;
 
 import net.minecraft.client.renderer.LightTexture;
@@ -63,6 +64,13 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         }
     }
 
+    /** A round place, from the centre, where the edge of the zone is not drawn. */
+    record Hole(float x, float z, float radius) {
+        private boolean has(float atX, float atZ) {
+            return Mth.square(atX - x) + Mth.square(atZ - z) < radius * radius;
+        }
+    }
+
     static RenderType glow(String name) {
         return FormationRenderTypes.glow(FormationVertices.texture("entity/formation/" + name));
     }
@@ -110,10 +118,10 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
 
     /** Draws a round line around the centre, growing clockwise from the east. */
     void ring(RenderType lines, int row, float distance, float progress) {
-        ring(lines, row, distance, progress, LINE_WIDTH);
+        ring(lines, row, distance, progress, LINE_WIDTH, null);
     }
 
-    private void ring(RenderType lines, int row, float distance, float progress, float width) {
+    private void ring(RenderType lines, int row, float distance, float progress, float width, @Nullable Hole hole) {
         if (progress <= 0 || distance <= 0) {
             return;
         }
@@ -121,6 +129,9 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         float v0 = lineTop(row);
         float v1 = lineBottom(row);
         for (int i = 0; i < RING_SEGMENTS && i < progress * RING_SEGMENTS; i++) {
+            if (hole != null && hole.has(distance * RING_MIDDLE_X[i], distance * RING_MIDDLE_Z[i])) {
+                continue;
+            }
             float grown = Math.min(1, progress * RING_SEGMENTS - i);
             float startX = distance * RING_X[i];
             float startZ = distance * RING_Z[i];
@@ -195,17 +206,61 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         poseStack.popPose();
     }
 
-    /** Draws the edge of the zone. */
-    void limitLine(Line line, ZoneForm form, float progress) {
+    /** The same in a colour that multiplies its picture. */
+    void coloredPicture(RenderType type, float radius, int turnTicks, float progress, int color) {
+        VertexConsumer buffer = buffers.getBuffer(type);
+        float turn = turn(turnTicks);
+        float reach = radius * Mth.lerp(progress, 0.5f, 1) * Mth.SQRT_OF_TWO;
+        for (int corner = 0; corner < 4; corner++) {
+            float at = turn + corner / 4f + 0.125f;
+            point(buffer, x(reach, at), 0, z(reach, at), corner == 0 || corner == 3 ? 1 : 0, corner < 2 ? 1 : 0, color,
+                    progress);
+        }
+    }
+
+    /**
+     * Draws the edge of the zone.
+     *
+     * @param hole where it is not drawn, if there is one
+     */
+    void limitLine(Line line, ZoneForm form, float progress, @Nullable Hole hole) {
         switch (form) {
-            case ROUND -> ring(line.lines, line.row, limit, progress, LIMIT_WIDTH);
+            case ROUND -> ring(line.lines, line.row, limit, progress, LIMIT_WIDTH, hole);
             case SQUARE -> {
                 float corners = limit * Mth.SQRT_OF_TWO;
                 for (int side = 0; side < 4; side++) {
-                    line(line.lines, line.row, new End(corners, side / 4f + 0.125f, 0),
-                            new End(corners, side / 4f + 0.375f, 0), progress, LIMIT_WIDTH);
+                    limitSide(line, new End(corners, side / 4f + 0.125f, 0), new End(corners, side / 4f + 0.375f, 0),
+                            progress, hole);
                 }
             }
+        }
+    }
+
+    /** One side of a square edge, cut in two by the hole if it goes through it. */
+    private void limitSide(Line line, End from, End to, float progress, @Nullable Hole hole) {
+        float fromX = x(from.distance, from.turn);
+        float fromZ = z(from.distance, from.turn);
+        float length = from.distance * Mth.SQRT_OF_TWO;
+        float wayX = (x(to.distance, to.turn) - fromX) / length;
+        float wayZ = (z(to.distance, to.turn) - fromZ) / length;
+        float half = 0;
+        float along = 0;
+        if (hole != null) {
+            along = (hole.x - fromX) * wayX + (hole.z - fromZ) * wayZ;
+            float aside = (hole.x - fromX) * wayZ - (hole.z - fromZ) * wayX;
+            half = Mth.sqrt(Math.max(0, hole.radius * hole.radius - aside * aside));
+        }
+        if (half == 0 || along + half <= 0 || along - half >= length) {
+            line(line.lines, line.row, from, to, progress, LIMIT_WIDTH);
+            return;
+        }
+        if (along > half) {
+            line(line.lines, line.row, from, End.at(fromX + wayX * (along - half), fromZ + wayZ * (along - half), 0),
+                    progress, LIMIT_WIDTH);
+        }
+        if (along + half < length) {
+            line(line.lines, line.row, End.at(fromX + wayX * (along + half), fromZ + wayZ * (along + half), 0), to,
+                    progress, LIMIT_WIDTH);
         }
     }
 

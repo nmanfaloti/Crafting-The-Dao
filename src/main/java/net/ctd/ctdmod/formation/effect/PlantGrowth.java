@@ -13,6 +13,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
@@ -47,10 +50,33 @@ public final class PlantGrowth {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
-            if (state.is(PLANTS) && state.isRandomlyTicking()
+            if (canGrow(state)
                     && FormationManager.isStrongestAt(formation, pos.getCenter(), PlantGrowth::addedSpeedOf)) {
                 state.randomTick(level, pos, random);
             }
+        }
+    }
+
+    /** Whether it is a plant that can still grow. */
+    public static boolean canGrow(BlockState state) {
+        return state.is(PLANTS) && state.isRandomlyTicking();
+    }
+
+    /** Makes a plant that can still grow one stage larger, or one block higher if it has no stages. */
+    public static void growOneStage(ServerLevel level, BlockPos pos) {
+        BlockState plant = level.getBlockState(pos);
+        RandomSource random = level.getRandom();
+        if (plant.getBlock() instanceof CropBlock crop) {
+            level.setBlock(pos, crop.getStateForAge(crop.getAge(plant) + 1), Block.UPDATE_CLIENTS);
+        } else if (plant.getBlock() instanceof BonemealableBlock block && !(block instanceof StemBlock)) {
+            if (block.isValidBonemealTarget(level, pos, plant)) {
+                block.performBonemeal(level, random, pos, plant);
+            }
+        } else if (plant.is(HarvestHandler.HARVESTED)) {
+            PlantAge.next(plant).ifPresentOrElse(next -> level.setBlock(pos, next, Block.UPDATE_CLIENTS),
+                    () -> plant.randomTick(level, pos, random)); // A stem may give its fruit
+        } else {
+            PlantAge.oldest(plant).randomTick(level, pos, random); // Sugar canes and cacti count the ticks this way
         }
     }
 

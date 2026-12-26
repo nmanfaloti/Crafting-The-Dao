@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 /** Render types of the formations that Minecraft does not have. */
 public final class FormationRenderTypes extends RenderStateShard {
     private static final int BUFFER_SIZE = 1536;
+    private static final int SMOOTH_BUFFER_SIZE = 1 << 18;
 
     private FormationRenderTypes() {
         super("", () -> {}, () -> {});
@@ -23,6 +24,34 @@ public final class FormationRenderTypes extends RenderStateShard {
                         .setTextureState(new TextureStateShard(texture, true, false))
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                         .setCullState(NO_CULL)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+    }
+
+    /**
+     * Both sides of something of any shape cut in a picture. It ignores the light level.
+     *
+     * @param texture with mipmaps
+     */
+    public static RenderType cut(ResourceLocation texture) {
+        return RenderType.create("ctdmod_formation_cut", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS,
+                SMOOTH_BUFFER_SIZE, false, false, RenderType.CompositeState.builder()
+                        .setShaderState(RENDERTYPE_CUTOUT_MIPPED_SHADER)
+                        .setTextureState(new TextureStateShard(texture, true, true))
+                        .setCullState(NO_CULL)
+                        .setLightmapState(LIGHTMAP)
+                        .createCompositeState(false));
+    }
+
+    /** The soft edges of what {@link #cut} draws, to draw again after it. */
+    public static RenderType softEdges(ResourceLocation texture) {
+        return RenderType.create("ctdmod_formation_edges", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS,
+                SMOOTH_BUFFER_SIZE, false, false, RenderType.CompositeState.builder()
+                        .setShaderState(RENDERTYPE_TRANSLUCENT_SHADER)
+                        .setTextureState(new TextureStateShard(texture, true, true))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .setLightmapState(LIGHTMAP)
                         .setWriteMaskState(COLOR_WRITE)
                         .createCompositeState(false));
     }

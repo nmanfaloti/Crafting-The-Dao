@@ -32,9 +32,6 @@ final class SpatialRift {
     private static final int WIDENING_TICKS = 20;
     /** How long the arrival may take to load. */
     private static final int MAX_LOADING_TICKS = 20 * 30;
-    /** Strength of the push that keeps someone out. */
-    private static final double PUSH = 0.45;
-    private static final double PUSH_UP = 0.1;
 
     private final UUID frequency;
     private final ServerPlayer opener;
@@ -179,13 +176,13 @@ final class SpatialRift {
                 return;
             }
             Entity traveler = entering.getKey();
-            int players = RiftPassage.playersOf(traveler).size();
+            int players = RiftCrossing.playersOf(traveler).size();
             Optional<Component> refusal = passage.refusal(traveler, from.formation().orElseThrow());
             if (refusal.isEmpty() && !passage.travel(traveler, entering.getValue(), from, to)) {
                 refusal = Optional.of(SpatialLinker.message("arrival_blocked"));
             }
             if (refusal.isPresent()) {
-                pushBack(traveler, entering.getValue(), from.plane(), refusal.get());
+                RiftCrossing.pushBack(traveler, entering.getValue(), from.plane(), refusal.get());
             } else {
                 onTravel(players);
             }
@@ -209,14 +206,6 @@ final class SpatialRift {
     private void teachOwner(FormationRunner formation) {
         formation.onlineOwner().filter(owner -> Cooldowns.start(owner, LESSON, effect.xpIntervalTicks()))
                 .ifPresent(owner -> formation.teachOwner(effect.xpPerOpening()));
-    }
-
-    private static void pushBack(Entity traveler, Vec3 previous, RiftPlane rift, Component reason) {
-        double side = rift.ahead(previous) > 0 ? 1 : -1;
-        Vec3 push = Vec3.atLowerCornerOf(rift.facing().getNormal()).scale(side * PUSH);
-        traveler.setDeltaMovement(push.x, PUSH_UP, push.z);
-        traveler.hurtMarked = true;
-        RiftPassage.playersOf(traveler).forEach(player -> FormationRunner.tell(player, reason));
     }
 
     // CLOSING

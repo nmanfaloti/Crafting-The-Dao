@@ -9,6 +9,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.Codec;
+import net.ctd.ctdmod.CTDMod;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
@@ -17,12 +18,13 @@ import net.ctd.ctdmod.formation.breach.FormationEye;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.OwnerAlert;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
 import net.ctd.ctdmod.formation.guest.GuestRight;
 import net.ctd.ctdmod.formation.journal.FormationEventKind;
 import net.ctd.ctdmod.formation.journal.FormationJournal;
 import net.ctd.ctdmod.formation.journal.LowEnergyWatch;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
-import net.ctd.ctdmod.formation.rune.Discoveries;
+import net.ctd.ctdmod.formation.rune.RuneCombination;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.sect.SectRegistry;
 import net.ctd.ctdmod.insight.InsightTooltip;
@@ -34,6 +36,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -44,11 +47,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
@@ -58,6 +63,9 @@ import net.neoforged.neoforge.items.IItemHandler;
  * The block of the centre must have the {@code LIT} state, which shows whether the formation runs.
  */
 public final class FormationRunner implements ActiveFormation {
+    /** Dimensions where no formation runs. */
+    private static final TagKey<DimensionType> NO_FORMATIONS = TagKey.create(Registries.DIMENSION_TYPE,
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "no_formations"));
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
@@ -118,6 +126,7 @@ public final class FormationRunner implements ActiveFormation {
     private long startOrder;
     private final FormationProtector protector = new FormationProtector(this);
     private final SharedEnergy sharedEnergy = new SharedEnergy(this);
+    private final FusionLink fusion = new FusionLink(this);
     private final FormationJournal journal;
     private final LowEnergyWatch lowEnergy = new LowEnergyWatch();
     /** When it lost a corner, if some rune lets it go on without. */
@@ -154,6 +163,11 @@ public final class FormationRunner implements ActiveFormation {
     /** The formation helping this one, if any. */
     public FormationProtector protector() {
         return protector;
+    }
+
+    /** What it does with another formation, if they are merged. */
+    public FusionLink fusion() {
+        return fusion;
     }
 
     // OWNER
@@ -367,6 +381,9 @@ public final class FormationRunner implements ActiveFormation {
             return Optional.of(Component.translatable("message.ctdmod.formation.level_too_low",
                     support.minLevel().displayName()));
         }
+        if (level().dimensionTypeRegistration().is(NO_FORMATIONS)) {
+            return Optional.of(Component.translatable("message.ctdmod.formation.no_formations_here"));
+        }
         if (host.planKey() == null) {
             return Optional.of(host.noPlanMessage());
         }
@@ -419,6 +436,7 @@ public final class FormationRunner implements ActiveFormation {
         cornerLost = NEVER;
         FormationManager.add(level(), this);
         FormationGuard.add(this);
+        fusion.enter();
         showActive(true);
         lightCorners();
         refreshRunes(formation);
@@ -430,6 +448,7 @@ public final class FormationRunner implements ActiveFormation {
 
     /** It does nothing any more, but keeps its shape. */
     private void halt() {
+        fusion.leave();
         FormationManager.remove(level(), this);
         FormationGuard.remove(this);
         putOutCorners();
@@ -555,9 +574,10 @@ public final class FormationRunner implements ActiveFormation {
             }
             lightCorners(); // Another formation sharing a corner may have put it out
             refreshRunes(formation);
-            Discoveries.look(this);
+            RuneCombination.discover(this);
             runes.tick(this, (ServerLevel) level());
         }
+        fusion.tick((ServerLevel) level());
         ticker.tick((ServerLevel) level()); // Last, as it may stop the formation
     }
 
@@ -585,6 +605,8 @@ public final class FormationRunner implements ActiveFormation {
             deactivate();
         } else if (!paused) {
             paused = true;
+            fusion.leave();
+            sync();
             FormationManager.remove(level(), this);
             stopTicker();
         }
@@ -599,6 +621,7 @@ public final class FormationRunner implements ActiveFormation {
         if (paused) {
             paused = false;
             FormationManager.add(level(), this);
+            fusion.enter();
             startTicker();
         }
     }
@@ -671,6 +694,7 @@ public final class FormationRunner implements ActiveFormation {
 
     private float energyRateOf(Formation planned) {
         return planned.energyUse() * runes.energyRate() * protector.change(RuneValues.LINKED_ENERGY, 1)
+                * fusion.energyUse()
                 / planned.crystalTime(powerLevel());
     }
 
@@ -761,6 +785,12 @@ public final class FormationRunner implements ActiveFormation {
     /** What its corners are made of. */
     public FormationSupport support() {
         return support;
+    }
+
+    /** The plan, or {@code null} if there is none. Also works on the client. */
+    @Nullable
+    public ResourceKey<Formation> planKey() {
+        return host.planKey();
     }
 
     /** The formation of the plan, or {@code null} if there is none or no datapack has it. */
@@ -968,6 +998,7 @@ public final class FormationRunner implements ActiveFormation {
             }
             FormationManager.add(level(), this);
             FormationGuard.add(this);
+            fusion.enter();
             startTicker();
         }
     }
@@ -979,6 +1010,7 @@ public final class FormationRunner implements ActiveFormation {
         }
         FormationGuard.remove(this);
         if (!level().isClientSide()) {
+            fusion.leave();
             FormationManager.remove(level(), this);
             stopTicker();
         }
@@ -1025,8 +1057,13 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     /** Saves the block entity and sends it to the clients that see it. */
-    public void sync() {
+    /** Something changed that players do not see. */
+    public void saveLater() {
         center.setChanged();
+    }
+
+    public void sync() {
+        saveLater();
         if (level() != null && !level().isClientSide()) {
             level().sendBlockUpdated(pos(), center.getBlockState(), center.getBlockState(), Block.UPDATE_CLIENTS);
         }
@@ -1062,6 +1099,7 @@ public final class FormationRunner implements ActiveFormation {
         lowEnergy.save(tag);
         protector.save(tag);
         sharedEnergy.save(tag);
+        fusion.save(tag);
     }
 
     public void load(CompoundTag tag) {
@@ -1084,6 +1122,7 @@ public final class FormationRunner implements ActiveFormation {
         lowEnergy.load(tag);
         protector.load(tag);
         sharedEnergy.load(tag);
+        fusion.load(tag);
     }
 
     private FormationShape loadShape(CompoundTag tag) {

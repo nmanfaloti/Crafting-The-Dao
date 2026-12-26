@@ -4,14 +4,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.GlobalPos;
 import net.minecraft.util.Mth;
-import net.minecraft.util.StringUtil;
 
 /** What a player wrote about their formations: the names they gave them, and the groups they sorted them in. */
 final class SectNotes {
@@ -43,12 +41,6 @@ final class SectNotes {
         this.groups = new ArrayList<>(groups);
         this.nextGroup = nextGroup;
         formations.forEach(note -> this.formations.put(note.core(), note));
-    }
-
-    /** A name as it can be kept, or nothing if it is too long. It is empty if nothing is written in it. */
-    static Optional<String> clean(String written) {
-        String name = StringUtil.filterText(written).strip();
-        return name.length() > SectEdit.MAX_NAME_LENGTH ? Optional.empty() : Optional.of(name);
     }
 
     // FORMATIONS

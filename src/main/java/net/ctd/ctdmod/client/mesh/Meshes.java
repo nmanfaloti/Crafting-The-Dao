@@ -16,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
@@ -155,12 +154,20 @@ public final class Meshes {
 
     private static RenderType type(java.util.function.Function<MeshRenderTypes.Skin, RenderType> kind, ResourceLocation id) {
         ResourceLocation file = texture(id);
-        TextureManager textures = Minecraft.getInstance().getTextureManager();
-        AbstractTexture known = textures.getTexture(file, null);
         boolean smooth = !PIXELATED.contains(file);
-        if (!(known instanceof MeshTexture)) {
+        load(file, smooth);
+        return kind.apply(new MeshRenderTypes.Skin(file, smooth));
+    }
+
+    private static void load(ResourceLocation file, boolean smooth) {
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        if (!(textures.getTexture(file, null) instanceof MeshTexture)) {
             textures.register(file, new MeshTexture(file, smooth));
         }
-        return kind.apply(new MeshRenderTypes.Skin(file, smooth));
+    }
+
+    /** Gives mipmaps to a smooth picture that a model made elsewhere uses. To call before drawing it. */
+    public static void loadSmooth(ResourceLocation file) {
+        load(file, true);
     }
 }

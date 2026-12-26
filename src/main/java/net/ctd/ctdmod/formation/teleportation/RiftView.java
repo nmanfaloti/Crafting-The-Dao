@@ -13,6 +13,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.level.Level;
@@ -86,8 +87,13 @@ public record RiftView(BlockPos center, ResourceKey<Level> level, Holder<Dimensi
     }
 
     /** The space of the copy around a centre. */
-    static BoundingBox box(BlockPos center) {
+    public static BoundingBox box(BlockPos center) {
         return BoundingBox.fromCorners(origin(center), origin(center).offset(WIDTH - 1, HEIGHT - 1, WIDTH - 1));
+    }
+
+    /** Whether the game has all of it. */
+    public static boolean isLoaded(ServerLevel level, BlockPos center) {
+        return RiftSide.isLoaded(level, center);
     }
 
     // BY POSITION IN THE DIMENSION
