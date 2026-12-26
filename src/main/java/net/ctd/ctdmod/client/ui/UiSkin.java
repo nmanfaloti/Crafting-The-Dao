@@ -60,7 +60,7 @@ public final class UiSkin {
 
     /** Signes blancs, teintés au dessin. */
     public enum Motif implements Pointe {
-        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT, SHIELD;
+        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT, SHIELD, TOXIC_PILL, DANGER;
 
         private final ResourceLocation texture = texture(name().toLowerCase(Locale.ROOT));
 
@@ -77,6 +77,7 @@ public final class UiSkin {
     private static final ResourceLocation[] POLICE_TITRE = polices("hud_title");
     private static final ResourceLocation[] POLICE_GRAND_TITRE = polices("hud_heading");
     private static final ResourceLocation[] POLICE_TEXTE = polices("hud_text");
+    private static final ResourceLocation[] POLICE_NOTE = polices("hud_note");
     private static final ResourceLocation[] POLICE_NOMBRE = polices("hud_value");
     private static final ResourceLocation[] POLICE_NOMBRE_MOYEN = polices("hud_medium");
     private static final ResourceLocation[] POLICE_PETIT_NOMBRE = polices("hud_small");
@@ -116,6 +117,11 @@ public final class UiSkin {
     /** Met un texte dans la police des titres, en plus grand. */
     public static MutableComponent grandTitre(Component texte) {
         return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_GRAND_TITRE)));
+    }
+
+    /** Met un texte dans la police courante, en petit. */
+    public static MutableComponent note(Component texte) {
+        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOTE)));
     }
 
     /** Met un nombre dans la police des titres, pour une valeur à lire d'un coup d'œil. */

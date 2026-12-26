@@ -41,7 +41,8 @@ final class HungerNotches {
     private HungerNotches() {
     }
 
-    static void draw(GuiGraphics graphics, LocalPlayer player, float x, float y, float width, float height) {
+    /** @return where the number begins: what is before it over the notches is free */
+    static float draw(GuiGraphics graphics, LocalPlayer player, float x, float y, float width, float height) {
         int food = player.getFoodData().getFoodLevel();
         boolean sick = player.hasEffect(MobEffects.HUNGER);
         SlantPainter.Look look = sick ? SICK : food <= LOW ? HUNGRY : FED;
@@ -60,6 +61,8 @@ final class HungerNotches {
         RenderSystem.disableBlend();
         Font font = Minecraft.getInstance().font;
         Component number = UiSkin.nombre(Component.literal(Integer.toString(food)));
-        graphics.drawString(font, number.getVisualOrderText(), right - NUMBER_RIGHT - font.width(number), y - NUMBER_UP, food <= LOW ? UiTheme.DANGER_TEXT : UiTheme.TEXT, true);
+        float from = right - NUMBER_RIGHT - font.width(number);
+        graphics.drawString(font, number.getVisualOrderText(), from, y - NUMBER_UP, food <= LOW ? UiTheme.DANGER_TEXT : UiTheme.TEXT, true);
+        return from;
     }
 }

@@ -27,6 +27,8 @@ public final class BodyBars {
     private static final int UNDER = 5;
     /** Room they take. */
     private static final int ROOM = 13;
+    /** From the notches up to the middle of the toxicity, level with the number and the icon of the hunger. */
+    private static final float TOXICITY_UP = 6.5f;
     private static final int VEIL_X = 14;
     private static final int VEIL_UP = 17;
     private static final int VEIL_HEIGHT = 28;
@@ -72,7 +74,8 @@ public final class BodyBars {
         float x = graphics.guiWidth() / 2 + FAR - WIDTH;
         float y = graphics.guiHeight() - gui.rightHeight + UNDER;
         veil(graphics, x, y);
-        HungerNotches.draw(graphics, player, x, y, WIDTH, HEIGHT);
+        float free = HungerNotches.draw(graphics, player, x, y, WIDTH, HEIGHT);
+        ToxicityHud.drawOverHunger(graphics, x, free, y - TOXICITY_UP);
         gui.rightHeight += ROOM;
     }
 

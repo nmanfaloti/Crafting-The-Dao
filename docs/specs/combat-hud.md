@@ -52,7 +52,8 @@ Toute barre de boss du jeu prend l'habillage du mod, en grand, en haut au centre
 ### Apparition
 - Fondu de 0,3 s, sans déplacement de la barre d'objets.
 - Petit écran : V et V maintenu passent au-dessus de la barre de Qi, et le nom du style disparaît.
-- La toxicité et l'annonce des messages restent, remontées pour ne rien chevaucher.
+- L'annonce des messages reste, remontée pour ne rien chevaucher.
+- **Toxicité** (dès qu'il y en a) : une petite pilule et une jauge courte avec un trait à chaque seuil, au-dessus du Qi en combat et de la faim hors combat. Verte, jaune à 50, orange à 80, rose si le Qi est dévié ; à partir de 50 un panneau de danger se pose sur la pilule. Au passage d'un seuil, son effet s'écrit 4 s à la place de la jauge.
 - Cachée comme le reste avec F1, en spectateur, et pendant la méditation.
 - Réglages du client *(choix par défaut)* : couper l'interface, garder les barres de Minecraft, durée avant de s'effacer.
 

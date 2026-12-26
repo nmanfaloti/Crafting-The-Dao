@@ -30,7 +30,7 @@ Avant le chantier 1 : une branche séparée corrige les problèmes déjà signal
   - ≥ 50 : effet des pilules -50 % ; ≥ 80 : méditation ÷ 2 ;
   - 100 = Déviation du Qi : -20 % de Qi, pilules bloquées jusqu'à < 50, nausée et 1 PV de dégât toutes les 10 s tant qu'on est au-dessus de 80 ;
   - baisse : -1 / min naturellement, -5 / min en méditant, -20 en dormant ;
-  - affichée dans une barre près de la barre de Qi, dès qu'elle est > 0.
+  - affichée par une petite pilule et sa jauge dès qu'elle est > 0 (voir `combat-hud.md`).
 
 ## 2. Fusion et Ouverture
 - **Fusion** : ~~clic droit sur le chaudron avec l'ingrédient suivant en main~~ (voir plus bas : on clique sur les ingrédients qui flottent).
