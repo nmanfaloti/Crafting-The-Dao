@@ -1359,5 +1359,7 @@
   "weapon.ctdmod.daggers": "Daggers",
   "weapon.ctdmod.bow": "Bow",
   "forge.ctdmod.weapon.flame": "Tempered in: %s",
-  "forge.ctdmod.element.rivals": "Defeats: %s · Fears: %s"
+  "forge.ctdmod.element.rivals": "Defeats: %s · Fears: %s",
+  "commands.ctdmod.dev.lan.open": "World open to the games launched from the project, port %s. Accounts are no longer checked: give the address to friends only",
+  "commands.ctdmod.dev.lan.failed": "Could not open the world on port %s: try another one with /ctd dev lan <port>"
 }

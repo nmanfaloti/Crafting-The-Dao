@@ -19,6 +19,11 @@ group = mod_group_id
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
+    // e4mc only: nothing else is looked for there.
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 base {
@@ -34,6 +39,10 @@ sourceSets {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
+    // What only the client run gets (e4mc). No code: never on the server, the tests or the published jar.
+    multiplayer {
+        runtimeClasspath += sourceSets.main.output
+    }
 }
 
 neoForge {
@@ -46,6 +55,7 @@ neoForge {
     }
 
     addModdingDependenciesTo(sourceSets.gametest)
+    addModdingDependenciesTo(sourceSets.multiplayer)
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
@@ -55,9 +65,18 @@ neoForge {
     runs {
         client {
             client()
+            // with e4mc: a world opened to the network gets a public address
+            sourceSet = sourceSets.multiplayer
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // The game of a friend who joins: ./gradlew runFriend -Ppseudo=Bob
+        // Another name than the host, or the game takes both for the same player.
+        friend {
+            client()
+            programArguments.addAll '--username', providers.gradleProperty('pseudo').getOrElse(friend_name)
         }
 
         server {
@@ -96,7 +115,8 @@ neoForge {
             // Recommended logging level for the console
             // You can set various levels here.
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            logLevel = org.slf4j.event.Level.DEBUG
+            // Not for the client run: e4mc would write down every packet, thousands of lines a second.
+            logLevel = name == 'client' ? org.slf4j.event.Level.INFO : org.slf4j.event.Level.DEBUG
         }
     }
 
@@ -120,6 +140,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    multiplayerRuntimeOnly.extendsFrom runtimeOnly, localRuntime
 }
 
 dependencies {
@@ -132,6 +153,9 @@ dependencies {
 
     // Photon + LDLib2 : dépendance requise pour les VFX en jeu (JARs dans ./libs)
     runtimeOnly fileTree(dir: 'libs', include: '*.jar')
+
+    // e4mc: opens a tunnel for any server that starts, hence the client run alone
+    multiplayerRuntimeOnly "maven.modrinth:e4mc:${e4mc_version}"
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

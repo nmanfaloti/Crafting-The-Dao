@@ -1357,5 +1357,7 @@
   "weapon.ctdmod.daggers": "Dagues",
   "weapon.ctdmod.bow": "Arc",
   "forge.ctdmod.weapon.flame": "Trempée dans : %s",
-  "forge.ctdmod.element.rivals": "Vainc : %s · Craint : %s"
+  "forge.ctdmod.element.rivals": "Vainc : %s · Craint : %s",
+  "commands.ctdmod.dev.lan.open": "Monde ouvert aux jeux lancés depuis le projet, port %s. Les comptes ne sont plus vérifiés : ne donne l'adresse qu'à tes amis",
+  "commands.ctdmod.dev.lan.failed": "Impossible d'ouvrir le monde sur le port %s : essaie-en un autre avec /ctd dev lan <port>"
 }
