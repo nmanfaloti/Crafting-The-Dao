@@ -25,6 +25,7 @@ import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.combat.action.GuardAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.action.TechniqueAction;
+import net.ctd.ctdmod.alchemy.flame.Grip;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
 import net.ctd.ctdmod.combat.mastery.Deed;
 import net.ctd.ctdmod.combat.mastery.Deeds;
@@ -229,7 +230,7 @@ public final class Fighter {
             return;
         }
         Boon now = boon;
-        if (!free) {
+        if (!free && !Grip.isStunned(body)) {
             boon = null;
             CombatSync.lose(this, now);
             return;
@@ -366,7 +367,7 @@ public final class Fighter {
                 }
             }
             case DODGE_FRONT, DODGE_BACK, DODGE_LEFT, DODGE_RIGHT -> {
-                if (!body.onGround() || !dodges.take()) {
+                if (!body.onGround() || Grip.isHeld(body) || !dodges.take()) {
                     return false;
                 }
                 Deeds.tell(body, Deed.EVADE, null);
@@ -379,7 +380,7 @@ public final class Fighter {
                 return StyleMastery.opensSecret(body, style) && startTechnique(StyleMastery.secret(body, style, rules).orElse(null));
             }
             case CHASE -> {
-                if (rules.aerial().isEmpty() || !openings.take(Opening.CHASE)) {
+                if (rules.aerial().isEmpty() || Grip.isHeld(body) || !openings.take(Opening.CHASE)) {
                     return false;
                 }
                 endCombo();
@@ -412,7 +413,7 @@ public final class Fighter {
     }
 
     private boolean startTechnique(@Nullable TechniqueProfile technique) {
-        if (technique == null || !body.onGround() || tired(technique) > (body.level().isClientSide ? 0 : LATEST) || !CombatQi.canPay(body, technique.qi())) {
+        if (technique == null || !body.onGround() || technique.leap().isPresent() && Grip.isHeld(body) || tired(technique) > (body.level().isClientSide ? 0 : LATEST) || !CombatQi.canPay(body, technique.qi())) {
             return false;
         }
         CombatQi.spend(body, technique.qi());
@@ -465,8 +466,10 @@ public final class Fighter {
         tired.replaceAll((technique, ticks) -> ticks - 1);
         tired.values().removeIf(ticks -> ticks <= 0);
         flight.tick(body);
-        free = idle && canFight(body);
-        if (!free || action != null && weapon != body.getMainHandItem().getItem()) {
+        boolean stunned = Grip.isStunned(body);
+        free = idle && !stunned && canFight(body);
+        // stunned, whoever is broken stays so: it must not give them their posture back
+        if (!free && !(stunned && isBroken()) || action != null && weapon != body.getMainHandItem().getItem()) {
             stop();
         }
         if (free) {
@@ -622,9 +625,9 @@ public final class Fighter {
         return true;
     }
 
-    /** Players move on their own client, the others on the server. */
+    /** Players move on their own client, the others on the server; whoever a flame holds does not move by themselves. */
     private boolean movesHere() {
-        return body instanceof Player player ? player.isLocalPlayer() : !body.level().isClientSide;
+        return !Grip.isHeld(body) && (body instanceof Player player ? player.isLocalPlayer() : !body.level().isClientSide);
     }
 
     /** Slides towards where one looks, and stops at a good distance of whoever is there; or slides back. */

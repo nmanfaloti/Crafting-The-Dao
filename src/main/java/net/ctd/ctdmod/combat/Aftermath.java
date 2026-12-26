@@ -50,9 +50,11 @@ final class Aftermath {
         if (!fling(target, away.add(0, blow.lift() == 0 ? aloft ? Flight.HOVER : target.getDeltaMovement().y : blow.lift(), 0)) || blow.lift() == 0) {
             return;
         }
-        Fighter fighter = target instanceof CombatFoe && target.isAlive() ? Fighter.of(target) : null;
+        // a player only loses hold of their body when they really leave the ground
+        Fighter fighter = target.isAlive() && (target instanceof CombatFoe || blow.lift() >= HIGH) ? Fighter.of(target) : null;
         if (fighter != null && fighter.isFree() && !fighter.isBroken()) {
             fighter.begin(new TossedAction());
+            CombatSync.toss(fighter);
         }
         if (blow.lift() >= HIGH && target.isAlive() && striker.rules().aerial().isPresent()) {
             striker.flight().aim(target);
