@@ -327,11 +327,62 @@ public class CombatDepthGameTests {
     @GameTest(template = "empty")
     public static void aBagOnlyTakesBlows(GameTestHelper h) {
         ServerPlayer p = player(h);
-        h.getLevel().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "ctd dev bag 300");
-        java.util.List<WanderingCultivator> all = h.getLevel().getEntitiesOfClass(WanderingCultivator.class, p.getBoundingBox().inflate(4));
-        check(h, all.size() == 1 && all.getFirst().isNoAi() && all.getFirst().getHealth() == 300, "there it hangs");
+        java.util.List<WanderingCultivator> all = bags(h, p);
+        check(h, all.size() == 1 && all.getFirst().isIdle() && all.getFirst().getHealth() == 300, "there it hangs");
         all.getFirst().hurt(h.getLevel().damageSources().playerAttack(p), 10);
         check(h, all.getFirst().getHealth() == 290, "it takes them");
+        h.succeed();
+    }
+
+    private static java.util.List<WanderingCultivator> bags(GameTestHelper h, ServerPlayer p) {
+        h.getLevel().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "ctd dev bag 300");
+        return h.getLevel().getEntitiesOfClass(WanderingCultivator.class, p.getBoundingBox().inflate(4));
+    }
+
+    /** Pushed and thrown up as anyone, it comes down and still wants nothing. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aBagIsThrownAsAnyone(GameTestHelper h) {
+        for (int i = 0; i < 9; i++) for (int j = 0; j < 9; j++) h.setBlock(new net.minecraft.core.BlockPos(i, 1, j), net.minecraft.world.level.block.Blocks.STONE);
+        ServerPlayer p = player(h);
+        WanderingCultivator bag = bags(h, p).getFirst();
+        net.minecraft.world.phys.Vec3 from = bag.position();
+        double[] top = {from.y};
+        h.onEachTick(() -> top[0] = Math.max(top[0], bag.getY()));
+        h.runAfterDelay(10, () -> {
+            // near enough: this player does not walk
+            p.setPos(from.x, from.y, from.z - 1.5);
+            Fighter f = Fighter.of(p);
+            ticks(f, 1);
+            StrikeProfile rise = end(h, f, 2);
+            check(h, rise.lift() > 0, "this one throws up: " + rise.movement());
+            ticks(f, rise.length());
+            check(h, Fighter.of(bag).action() instanceof TossedAction, "thrown: " + Fighter.of(bag).action());
+        });
+        h.runAfterDelay(80, () -> {
+            check(h, top[0] > from.y + 1, "up: " + (top[0] - from.y));
+            check(h, bag.onGround() && bag.getTarget() == null && Fighter.of(bag).action() == null, "down, and it does not answer");
+            p.setPos(from.x, from.y, from.z - 1.5);
+            give(Fighter.of(p), Fighter.of(p).rules().ending(3));
+        });
+        h.runAfterDelay(120, () -> {
+            check(h, bag.getZ() > from.z + 1, "sent away: " + bag.position().subtract(from));
+            Fighter.of(bag).posture().set(1);
+            p.setPos(bag.getX(), bag.getY(), bag.getZ() - 1.5);
+            give(Fighter.of(p), Fighter.of(p).rules().heavy());
+            check(h, Fighter.of(bag).isBroken(), "broken: " + Fighter.of(bag).posture().value());
+            bag.discard();
+            h.succeed();
+        });
+    }
+
+    /** It is still a bag once the world is opened again. */
+    @GameTest(template = "empty")
+    public static void aBagStaysOne(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        WanderingCultivator bag = bags(h, p).getFirst(), again = net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
+        again.load(bag.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        check(h, again.isIdle(), "idle");
+        bag.discard();
         h.succeed();
     }
 

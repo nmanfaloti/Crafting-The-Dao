@@ -107,7 +107,7 @@ public final class CombatDevCommands {
         return 1;
     }
 
-    /** Sets before the player someone who neither moves nor strikes. */
+    /** Sets before the player someone who wants nothing, but whom blows push, throw up and break as anyone. */
     private static int hang(CommandContext<CommandSourceStack> context, int health) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         WanderingCultivator bag = CTDEntities.WANDERING_CULTIVATOR.get().create(player.serverLevel());
@@ -117,7 +117,9 @@ public final class CombatDevCommands {
         bag.moveTo(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(DISTANCE)));
         bag.setYRot(player.getYRot() + 180);
         bag.setYHeadRot(bag.getYRot());
-        bag.setNoAi(true);
+        // without a weapon they would not count as a fighter: neither thrown nor broken
+        bag.become(DuelSkill.DISCIPLE, CombatStyles.SWORD);
+        bag.makeIdle();
         bag.setPersistenceRequired();
         bag.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         bag.setHealth(health);
