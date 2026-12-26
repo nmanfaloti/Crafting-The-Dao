@@ -70,6 +70,17 @@ public record PlayerStyles(List<String> learned, Map<String, String> chosen, Map
         return new PlayerStyles(more, chosen, made).using(style);
     }
 
+    /** Never having learned this style: what was made of it goes too. */
+    public PlayerStyles without(String style) {
+        List<String> fewer = new ArrayList<>(learned);
+        fewer.remove(style);
+        Map<String, String> now = new HashMap<>(chosen);
+        now.values().removeIf(style::equals);
+        Map<String, StyleProgress> left = new HashMap<>(made);
+        left.remove(style);
+        return new PlayerStyles(fewer, now, left);
+    }
+
     /** Fighting in this style, if it is known; the name of a weapon alone is its plain fight. */
     public PlayerStyles using(String style) {
         String weapon = CombatStyles.weapon(style);

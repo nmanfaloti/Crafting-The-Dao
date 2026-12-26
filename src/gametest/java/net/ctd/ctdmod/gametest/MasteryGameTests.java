@@ -310,6 +310,32 @@ public class MasteryGameTests {
         h.succeed();
     }
 
+    // ------------------------------------------------------------------ the commands
+
+    private static void command(ServerPlayer p, String command) { p.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "ctd dev " + command); }
+
+    @GameTest(template = "empty")
+    public static void commandsTeachAndForget(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        List<String> all = CombatStyles.learnable(p.registryAccess()).toList();
+        command(p, "style all");
+        check(h, StyleKnowledge.of(p).learned().containsAll(all), "all are learned");
+        command(p, "mastery all master");
+        check(h, all.stream().allMatch(style -> StyleMastery.level(p, style) == MasteryLevel.MASTER), "and mastered");
+        command(p, "forget " + SWALLOW);
+        PlayerStyles left = StyleKnowledge.of(p);
+        check(h, !left.knows(SWALLOW) && left.of("sword").equals("sword") && left.progress(SWALLOW).equals(StyleProgress.NONE), "one is forgotten, with its mastery");
+        check(h, left.learned().size() == all.size() - 1, "and only that one");
+        command(p, "forget nothing");
+        check(h, StyleKnowledge.of(p).equals(left), "an unknown name changes nothing");
+        command(p, "forget all");
+        check(h, StyleKnowledge.of(p).equals(PlayerStyles.NONE), "nothing is left");
+        command(p, "style " + SWALLOW);
+        command(p, "style sword");
+        check(h, StyleKnowledge.of(p).knows(SWALLOW) && StyleKnowledge.of(p).of("sword").equals("sword"), "plain fight, the style still known");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ what is kept
 
     @GameTest(template = "empty")

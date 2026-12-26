@@ -104,5 +104,5 @@ Les Cultivateurs n'apparaissent pas encore d'eux-mêmes dans le monde : seulemen
 
 ## Critères de validation
 - Tests, sans hasard : points par action, moitié pour une répétition, plafonds par ennemi et par mannequin, rien entre joueurs, technique secrète refusée avant Maître sans rien dépenser, une épreuve réussie et une ratée par style, points gardés à la mort, anciennes sauvegardes lues.
-- Commande : `/ctd dev mastery <style> <niveau>` pour essayer chaque niveau.
+- Commandes, où `all` vaut pour tous les styles : `/ctd dev style <style|all>` apprend, `/ctd dev forget <style|all>` retire le style et sa maîtrise, `/ctd dev mastery <style|all> <niveau> [points]` donne un niveau.
 - En jeu : on comprend sans explication pourquoi V maintenu ne marche pas encore, et comment y arriver.

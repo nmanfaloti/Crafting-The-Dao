@@ -1360,6 +1360,8 @@
   "combat_style.ctdmod.bow.moon.trial.master": "8 arrows in a row on target, from 12 blocks or more",
   "combat_style.ctdmod.bow.moon.trial.unity": "Defeat a Master cultivator without being hurt once",
   "combat_style.ctdmod.bow.moon.unity": "Three columns of light",
+  "message.ctdmod.style.forgotten": "Style forgotten: %s",
+  "message.ctdmod.style.none": "No such style",
   "message.ctdmod.combat.no_technique": "Learn a combat style to have a technique",
   "domain.ctdmod": "Domain",
   "domain.ctdmod.sword": "Tomb of Ten Thousand Swords",

@@ -1358,6 +1358,8 @@
   "combat_style.ctdmod.bow.moon.trial.master": "8 flèches de suite au but, à 12 blocs ou plus",
   "combat_style.ctdmod.bow.moon.trial.unity": "Vaincre un Cultivateur Maître sans être blessé une seule fois",
   "combat_style.ctdmod.bow.moon.unity": "Trois colonnes de lumière",
+  "message.ctdmod.style.forgotten": "Style oublié : %s",
+  "message.ctdmod.style.none": "Aucun style ne correspond",
   "message.ctdmod.combat.no_technique": "Apprenez un style de combat pour avoir une technique",
   "domain.ctdmod": "Domaine",
   "domain.ctdmod.sword": "Tombe des Dix Mille Épées",
