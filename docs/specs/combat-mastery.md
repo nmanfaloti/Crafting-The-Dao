@@ -40,7 +40,7 @@ Chaque style appris a sa maîtrise. Elle ne baisse jamais et reste à la mort. L
 - Entre joueurs : rien, pour ne pas pousser à se laisser battre par un ami.
 
 ### Épreuves *(choix par défaut)*
-- Elle s'ouvre quand la barre est pleine : un message l'annonce, et la page du style la décrit. Les points en trop attendent.
+- Elle s'ouvre toute seule quand la barre est pleine, sans rien à lancer *(choix par défaut)* : un message l'annonce, et la page du style la décrit. Les points en trop attendent.
 - Elle se tente autant de fois qu'on veut, sans rien perdre. Un compteur s'affiche pendant l'essai.
 - **Maître** : faisable contre n'importe quel ennemi. **Unité** : contre un Cultivateur Maître.
 
@@ -69,9 +69,12 @@ Chaque style appris a sa maîtrise. Elle ne baisse jamais et reste à la mort. L
 ### Ce que voit le joueur
 - **Signe** : chaque style a le sien, entouré de quatre arcs. Un arc doré par niveau atteint ; celui du niveau en cours se remplit.
 - **Roue des styles (X)** : le signe, le nom et le niveau de chaque style.
-- **Page du style** : touche N (libre aujourd’hui, modifiable), ou onglet du guide. Le chemin des quatre niveaux, les techniques, l'épreuve en cours, ce qui rapporte.
+- **Page du style** : touche N (libre aujourd’hui, modifiable), ou onglet du guide.
+  - En haut, le menu des armes : icône, nom et petite barre de niveau. Il s'ouvre sur l'arme en main ; une arme sans style appris est grisée. Des flèches près du nom passent d'un style à l'autre quand une arme en a plusieurs.
+  - Au centre, le signe en grand, ses quatre arcs et les noms des niveaux ; dessous, le nom du style, son niveau et ses points.
+  - À gauche, les deux techniques. À droite, l'épreuve et ce qui rapporte.
 - **Points gagnés** : un petit texte près du signe, par exemple « +6 Posture brisée ».
-- **Nouveau niveau** : une annonce de 3 s, un son, un éclat sur l'arme. Pour Maître, elle donne le nom de la technique et sa touche.
+- **Nouveau niveau** : en haut au centre pendant 3 s, le signe s'illumine et son arc se ferme, avec le nom du niveau ; un son, un éclat sur l'arme. Pour Maître, elle donne le nom de la technique et sa touche.
 - **V maintenu trop tôt** : un cadenas sur l'icône et un message ; ni Qi ni repos dépensés.
 
 ## Découpage
