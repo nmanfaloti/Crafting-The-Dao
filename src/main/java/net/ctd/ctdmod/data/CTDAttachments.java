@@ -242,6 +242,20 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** Skills a player has learned, and those they have at hand; kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.PlayerSkills>> SKILLS =
+        DR.register("skills", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.skill.PlayerSkills.NONE)
+                .serialize(net.ctd.ctdmod.skill.PlayerSkills.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** The skill a player is casting. Forgotten with them. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.SkillCaster>> SKILL_CASTER =
+        DR.register("skill_caster", () -> AttachmentType.builder(holder ->
+                new net.ctd.ctdmod.skill.SkillCaster((net.minecraft.world.entity.player.Player) holder)).build());
+
     /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =
         DR.register("tribulation_blessing", () ->

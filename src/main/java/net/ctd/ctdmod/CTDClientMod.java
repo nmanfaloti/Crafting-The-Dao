@@ -103,6 +103,8 @@ public class CTDClientMod {
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         container.getEventBus().addListener(StyleManualTab::onBuildTab);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.skill.SkillManualTab::onBuildTab);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.skill.SoulBannerRenderer::register);
         container.getEventBus().addListener(FlameSeedRenderer::register);
         container.getEventBus().addListener(FlameSeedRenderer::onBuildTab);
         NeoForge.EVENT_BUS.register(this);
@@ -121,6 +123,7 @@ public class CTDClientMod {
         StyleWheel.register(event);
         net.ctd.ctdmod.client.combat.mastery.MasteryKeys.register(event);
         FormationKeys.register(event);
+        net.ctd.ctdmod.client.skill.SkillKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
 
@@ -153,6 +156,11 @@ public class CTDClientMod {
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), net.ctd.ctdmod.client.combat.foe.CultivatorRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLYING_SWORD.get(), net.ctd.ctdmod.client.skill.FlyingSwordRenderer::new);
+        event.registerEntityRenderer(CTDEntities.PLANTED_BANNER.get(), net.ctd.ctdmod.client.skill.PlantedBannerRenderer::new);
+        // drawn with the light it leaves
+        event.registerEntityRenderer(CTDEntities.LOOSE_SOUL.get(), NoopRenderer::new);
+        event.registerEntityRenderer(CTDEntities.LIGHTNING_IMAGE.get(), net.ctd.ctdmod.client.skill.LightningImageRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
     }

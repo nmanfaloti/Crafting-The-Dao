@@ -17,13 +17,13 @@ import net.minecraft.util.RandomSource;
  * The mini-game to breach a formation, "Le Sceau aux anneaux". A spark of Qi turns around a seal and must get to its
  * middle.
  * <ul>
- * <li>The main control makes it jump over the next {@link SealRing}, through its true opening: the one whose glow beats
- * with the heart of the seal. In a wall it falls back one ring; in a false opening, to the edge.</li>
+ * <li>The main control makes it jump over the next {@link SealRing}, through its true opening: the only one that glows,
+ * with each beat of the heart of the seal. In a wall it falls back one ring; in a false opening, to the edge.</li>
  * <li>The second control makes it turn the other way.</li>
  * <li>In the middle, a {@link SealMemory} shows some elements, to choose again when they pass in front of the
  * spark.</li>
  * </ul>
- * Too many mistakes, or no time left, are a failure.
+ * Too many mistakes are a failure. There is no hurry.
  */
 public final class BreachGame implements MiniGame<SealView> {
     /** Length of a beat of the heart, in ticks. */
@@ -72,11 +72,7 @@ public final class BreachGame implements MiniGame<SealView> {
         if (isInMiddle() && memory.isComplete()) {
             return MiniGameStatus.COMPLETED;
         }
-        return mistakes >= maxMistakes || age >= totalTicks() ? MiniGameStatus.FAILED : MiniGameStatus.RUNNING;
-    }
-
-    private int totalTicks() {
-        return difficulty.seconds() * SharedConstants.TICKS_PER_SECOND;
+        return mistakes >= maxMistakes ? MiniGameStatus.FAILED : MiniGameStatus.RUNNING;
     }
 
     private boolean isInMiddle() {
@@ -151,8 +147,7 @@ public final class BreachGame implements MiniGame<SealView> {
     public SealView state() {
         List<SealView.Ring> seen = rings.stream().map(ring -> new SealView.Ring(ring.orbit().angle(),
                 ring.openings())).toList();
-        return new SealView(age, Math.max(0, totalTicks() - age), totalTicks(), mistakes, maxMistakes, crossed,
-                spark.angle(), difficulty.opening(), seen, wheel.angle(),
+        return new SealView(age, mistakes, maxMistakes, crossed, spark.angle(), difficulty.opening(), seen, wheel.angle(),
                 new SealView.Memory(isInMiddle() && memory.isShowing(), isInMiddle() ? memory.shown()
                         : SealMemory.NOTHING, memory.found(), memory.length()), lastMove, moveTick);
     }

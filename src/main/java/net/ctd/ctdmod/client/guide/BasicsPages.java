@@ -96,7 +96,8 @@ final class BasicsPages {
                 new Section(GuideWriter.text("protection.time"), Arrays.stream(FormationLevel.values())
                         .map(level -> GuideWriter.text("protection.seconds", level.displayName(),
                                 FormationGuard.breakSeconds(level))).toList()),
-                section("protection.guests", 4, Invitations.GRACE_SECONDS),
+                section("protection.guests", 4, Invitations.GRACE_SECONDS,
+                        Component.keybind(FormationKeys.SECT.getName())),
                 section("protection.sect", 2, Component.keybind(FormationKeys.SECT.getName())),
                 section("protection.alerts", 3, LowEnergyWatch.LOW_MINUTES),
                 section("protection.mask", 3, Component.keybind(FormationKeys.MASK.getName())));

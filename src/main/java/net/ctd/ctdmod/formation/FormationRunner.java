@@ -124,6 +124,11 @@ public final class FormationRunner implements ActiveFormation {
     private boolean knowsRunes;
     /** Grows with each formation that starts or is loaded. */
     private long startOrder;
+    /** The last plan looked for, and its formation. */
+    @Nullable
+    private ResourceKey<Formation> plannedKey;
+    @Nullable
+    private Formation planned;
     private final FormationProtector protector = new FormationProtector(this);
     private final SharedEnergy sharedEnergy = new SharedEnergy(this);
     private final FusionLink fusion = new FusionLink(this);
@@ -797,7 +802,11 @@ public final class FormationRunner implements ActiveFormation {
     @Nullable
     private Formation plannedFormation() {
         ResourceKey<Formation> key = host.planKey();
-        return key == null ? null : level().registryAccess().registryOrThrow(CTDRegistries.FORMATION).get(key);
+        if (key != plannedKey) { // Asked many times for each image, but it hardly ever changes
+            planned = key == null ? null : level().registryAccess().registryOrThrow(CTDRegistries.FORMATION).get(key);
+            plannedKey = key;
+        }
+        return planned;
     }
 
     /** What the formation of the plan does, or {@code null} if there is none. Also works on the client. */

@@ -1,0 +1,33 @@
+{
+  "realm": 4,
+  "qi": 0.05,
+  "gesture": {
+    "movement": "inside_outside_palm",
+    "strike": 2,
+    "length": 11,
+    "pace": 0.3,
+    "hold": {
+      "limit": 30,
+      "release": 2
+    }
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:inside_outside",
+    "arc": 120.0,
+    "room": 5,
+    "one_more_every": 2,
+    "cost": 0.03,
+    "moment": 5,
+    "power": 1.5,
+    "passes": 3
+  }
+}

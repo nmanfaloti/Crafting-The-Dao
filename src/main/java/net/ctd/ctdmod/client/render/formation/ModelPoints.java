@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.render.formation;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.Map;
 
 import com.google.common.collect.MapMaker;
@@ -7,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import net.ctd.ctdmod.client.render.formation.rift.ShaderPacks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -23,6 +26,8 @@ final class ModelPoints {
     /** For each point: its place, the place in the picture and the normal. */
     private static final int VALUES = 8;
     private static final int POINTS_PER_SIDE = 4;
+    /** How far behind a side the eyes must be for it to look away, in blocks: they move a little with the steps. */
+    private static final float AWAY = 0.2f;
     /** The models are made again when the resources are loaded again. */
     private static final Map<BakedModel, ModelPoints> KNOWN = new MapMaker().weakKeys().makeMap();
 
@@ -44,17 +49,29 @@ final class ModelPoints {
         return new ModelPoints(reader.values.toFloatArray());
     }
 
+    /** The sides that look away are left out: the game would sort them, then not show them. */
     void draw(PoseStack.Pose pose, VertexConsumer buffer, int color, int light, int overlay) {
+        boolean fromEyes = isSeenFromEyes();
         Vector3f place = new Vector3f();
         Vector3f normal = new Vector3f();
         for (int i = 0; i < values.length; i += VALUES) {
             if (i % (VALUES * POINTS_PER_SIDE) == 0) {
                 pose.transformNormal(values[i + 5], values[i + 6], values[i + 7], normal);
+                pose.pose().transformPosition(values[i], values[i + 1], values[i + 2], place);
+                if (fromEyes && normal.dot(place) > AWAY) {
+                    i += VALUES * (POINTS_PER_SIDE - 1);
+                    continue;
+                }
             }
             pose.pose().transformPosition(values[i], values[i + 1], values[i + 2], place);
             buffer.addVertex(place.x, place.y, place.z, color, values[i + 3], values[i + 4], overlay, light, normal.x,
                     normal.y, normal.z);
         }
+    }
+
+    /** Whether the eyes are at the origin of the pose: not in the shadows of a shader pack, nor on a flat screen. */
+    private static boolean isSeenFromEyes() {
+        return !ShaderPacks.isInUse() && RenderSystem.getVertexSorting() != VertexSorting.ORTHOGRAPHIC_Z;
     }
 
     /** Keeps the points instead of drawing them. The game gives them all at once. */

@@ -4,18 +4,18 @@ import java.util.stream.IntStream;
 
 import net.ctd.ctdmod.client.minigame.MiniGameKeys;
 import net.ctd.ctdmod.client.minigame.MiniGameScreen;
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.ui.UiContainer;
-import net.ctd.ctdmod.client.ui.UiContainer.Align;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiGlyph;
 import net.ctd.ctdmod.client.ui.widget.UiKeyCap;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.formation.breach.BreachGame;
 import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.breach.SealView;
 import net.ctd.ctdmod.minigame.MiniGameInput;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -25,6 +25,13 @@ import net.minecraft.sounds.SoundEvents;
 public class BreachScreen extends MiniGameScreen<SealView> {
     private static final String KEY = "minigame.ctdmod.formation_breach";
     private static final int GAP = 6;
+    private static final int GLYPH_GAP = 2;
+    /** Between the seal and what is beside it. */
+    private static final int SIDE_GAP = 12;
+    /** With less room beside the seal, the counters have no title. */
+    private static final int MIN_TITLE_WIDTH = 84;
+    /** How far the keys are from the top of the page. */
+    private static final int KEYS_TOP = 40;
     /** Room for the hotbar and the bars above it. */
     private static final int HOTBAR_HEIGHT = 62;
     private static final int LARGEST_SEAL = 280;
@@ -46,23 +53,36 @@ public class BreachScreen extends MiniGameScreen<SealView> {
         UiSeal seal = new UiSeal(side, this::state, this::previousState, this::lerp,
                 BreachRules.of(minecraft.level).elements());
         int middle = (height - HOTBAR_HEIGHT + GAP) / 2;
+        int beside = (width - side) / 2 - SIDE_GAP - Page.MARGIN;
         add(seal, (element, screenWidth, screenHeight) -> element.setPosition((screenWidth - side) / 2,
                 middle - side / 2));
-        add(counters(), (element, screenWidth, screenHeight) -> element.setPosition(
-                (screenWidth - side) / 2 - GAP * 2 - element.width(), middle - element.height() / 2));
+        add(beside < MIN_TITLE_WIDTH ? UiContainer.column(GAP, mistakes(), found()) : page(beside),
+                (element, screenWidth, screenHeight) -> element.setPosition(Page.MARGIN, Page.MARGIN));
         add(keys(), (element, screenWidth, screenHeight) -> element.setPosition(
-                (screenWidth + side) / 2 + GAP * 2, middle - element.height() / 2));
+                (screenWidth + side) / 2 + SIDE_GAP, Page.MARGIN + KEYS_TOP));
     }
 
-    /** The mistakes that are left on the way, then the elements found in the middle. */
-    private UiElement counters() {
-        UiContainer lives = UiContainer.row(2);
+    private UiElement page(int width) {
+        return UiContainer.column(GAP * 2, Page.heading(Page.bigTitle(title).wrap(width), width),
+                Page.section(Component.translatable(KEY + ".mistakes"), width, mistakes()),
+                Page.section(Component.translatable(KEY + ".found"), width, found())
+                        .visibleWhen(() -> state().isInMiddle()));
+    }
+
+    /** Those that can still be made. */
+    private UiElement mistakes() {
+        UiContainer lives = UiContainer.row(GLYPH_GAP);
         IntStream.range(0, state().maxMistakes()).forEach(i -> lives.add(new UiGlyph(UiSkin.Motif.STAR, GLYPH_SIDE,
                 UiTheme.PROGRESS, () -> i < state().maxMistakes() - state().mistakes())));
-        UiContainer found = UiContainer.row(2);
+        return lives;
+    }
+
+    /** The elements found in the middle. */
+    private UiElement found() {
+        UiContainer found = UiContainer.row(GLYPH_GAP);
         IntStream.range(0, state().memory().length()).forEach(i -> found.add(new UiGlyph(UiSkin.Motif.ESSENCES,
                 GLYPH_SIDE, UiTheme.COLD_TEXT, () -> i < state().memory().found())));
-        return UiContainer.column(GAP, lives, found.visibleWhen(() -> state().isInMiddle())).align(Align.END);
+        return found.visibleWhen(() -> state().isInMiddle());
     }
 
     private UiElement keys() {
@@ -72,13 +92,19 @@ public class BreachScreen extends MiniGameScreen<SealView> {
     }
 
     private UiElement key(int channel, Component name) {
-        return UiContainer.column(2, new UiKeyCap(() -> name, () -> false, () -> isHeld(channel)),
-                UiLabel.of(() -> Component.translatable(KEY + "." + useOf(channel))).color(UiTheme.TEXT).shadow())
-                .align(Align.CENTER);
+        return UiContainer.column(GLYPH_GAP, new UiKeyCap(() -> name, () -> false, () -> isHeld(channel)),
+                Page.note(() -> Component.translatable(KEY + "." + useOf(channel))));
     }
 
     private String useOf(int channel) {
         return channel == MiniGameInput.SECONDARY ? "turn" : state().isInMiddle() ? "choose" : "jump";
+    }
+
+    /** The night, but the world stays sharp under it and the health clear: enemies may come. */
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        Page.fadingNight(graphics, width, height - HOTBAR_HEIGHT);
     }
 
     // INPUT

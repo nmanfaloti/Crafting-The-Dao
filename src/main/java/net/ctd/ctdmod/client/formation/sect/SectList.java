@@ -7,8 +7,13 @@ import java.util.Optional;
 import net.ctd.ctdmod.client.formation.sect.SectView.Block;
 import net.ctd.ctdmod.client.formation.sect.SectView.Choice;
 import net.ctd.ctdmod.client.formation.sect.SectView.Row;
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageRow;
+import net.ctd.ctdmod.client.page.PageRule;
+import net.ctd.ctdmod.client.page.PageSign;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
@@ -29,9 +34,13 @@ final class SectList {
     private static final int UNDER_INDENT = 10;
     /** A click there folds the group. */
     private static final int ARROW_WIDTH = 12;
-    private static final String FOLDED = "▶ ";
-    private static final String UNFOLDED = "▼ ";
-    private static final String PROBLEM = "! ";
+    private static final int SIGN = 9;
+    private static final int SIGN_GAP = 4;
+    /** The arrow, and the warning when there is a problem. */
+    private static final int SIGNS = 2;
+    private static final int COUNT_WIDTH = 20;
+    private static final String DOT = "•";
+    private static final int DOT_WIDTH = 8;
 
     /** A group as it is on the screen now. */
     private record Shown(Block block, UiElement element) {
@@ -51,7 +60,7 @@ final class SectList {
         this.width = width - SCROLLBAR_ROOM;
         panel = new UiScrollPanel(height, GAP, new UiLive<>(view::blocks, this::showAll),
                 new UiSpacer(this.width, 0),
-                UiLabel.of(this::remark).color(UiTheme.TEXT_HINT).wrap(this.width)
+                Page.note(this::remark).color(UiTheme.TEXT_HINT).wrap(this.width)
                         .visibleWhen(() -> !remark().getString().isEmpty()));
     }
 
@@ -86,36 +95,41 @@ final class SectList {
 
     private UiElement title(Block block) {
         Choice choice = Choice.of(block.group());
-        Component name = SectScreen.text("group.count", block.group().name(), block.count());
-        String signs = (block.isFolded() ? FOLDED : UNFOLDED) + (block.hasProblem() ? PROBLEM : "");
-        int room = width - SectRow.PADDING * 2 - font.width(signs);
-        SectRow row = new SectRow(width, () -> view.isChosen(choice), (mouseX, mouseY) -> {
+        PageSign.Drawing arrow = block.isFolded() ? PageSign.Sign.ARROW : PageSign.Sign.ARROW.down();
+        UiLabel count = Page.title(Component.literal(Integer.toString(block.count()))).color(UiTheme.TEXT_HINT);
+        int room = width - PageRow.PADDING * 2 - (SIGN + SIGN_GAP) * SIGNS - COUNT_WIDTH;
+        UiContainer line = UiContainer.row(SIGN_GAP, new PageSign(arrow, SIGN, UiTheme.TEXT_TITLE),
+                Page.title(Page.fit(font, Component.literal(block.group().name()), room, UiSkin::titre)), count);
+        if (block.hasProblem()) {
+            line.add(new PageSign(PageSign.Drawing.of(UiSkin.Motif.DANGER), SIGN, UiTheme.DANGER_TEXT));
+        }
+        return UiContainer.column(0, new PageRow(width, () -> view.isChosen(choice), (mouseX, mouseY) -> {
             if (mouseX < panel.x() + ARROW_WIDTH) {
                 view.toggleFold(block.group().id());
             } else {
                 view.choose(choice);
                 drag.hold(block.group(), mouseX, mouseY);
             }
-        }, UiLabel.of(Component.literal(signs).append(SectRow.fit(font, name, room)))
-                .color(block.hasProblem() ? UiTheme.DANGER_TEXT : UiTheme.TEXT_TITLE));
-        return row;
+        }, line), new PageRule(width, UiTheme.PANEL_BORDER));
     }
 
     private UiElement show(Row row) {
         SectLine line = row.line();
         int indent = INDENT + (row.isUnder() ? UNDER_INDENT : 0);
         int rowWidth = width - indent;
-        int room = rowWidth - SectRow.PADDING * 2;
+        UiLabel dot = Page.bigTitle(Component.literal(DOT)).color(colorOf(line.entry().state()));
+        int room = rowWidth - PageRow.PADDING * 2 - DOT_WIDTH;
         Component state = line.entry().state().label();
         Component energy = SectScreen.text("energy", line.entry().energy());
         return UiContainer.row(0, new UiSpacer(indent, 0),
-                new SectRow(rowWidth, () -> view.isChosen(Choice.of(line)), (mouseX, mouseY) -> {
+                new PageRow(rowWidth, () -> view.isChosen(Choice.of(line)), (mouseX, mouseY) -> {
                     view.choose(Choice.of(line));
                     drag.hold(line, mouseX, mouseY);
-                }, UiLabel.of(SectRow.fit(font, line.name(), room)),
-                        UiContainer.row(0, UiLabel.of(state).color(colorOf(line.entry().state())),
-                                UiLabel.of(SectRow.fit(font, energy, room - font.width(state)))
-                                        .color(UiTheme.TEXT_HINT))));
+                }, UiContainer.row(0, UiContainer.column(0, dot, new UiSpacer(DOT_WIDTH, 0)),
+                        UiContainer.column(1, Page.note(Page.fit(font, line.name(), room)),
+                                UiContainer.row(0, Page.note(state).color(colorOf(line.entry().state())),
+                                        Page.hint(Page.fit(font, energy,
+                                                room - font.width(UiSkin.noteDePage(state)))))))));
     }
 
     static int colorOf(SectState state) {

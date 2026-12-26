@@ -27,8 +27,8 @@ même d'une dimension à l'autre.
 - Le lien marche dans les deux sens et reste tant que les deux centres existent, même si on les éteint.
 - Il faut être propriétaire de la formation sur laquelle on clique. Deux amis peuvent donc lier les leurs en se passant
   la pierre.
-- Nombre de destinations : 1 en Débutant et Intermédiaire, 4 en Avancé, 8 en Grand Maître. Chaque lien prend une place
-  des deux côtés.
+- Nombre de destinations : 1 en Débutant, 2 en Intermédiaire, 4 en Avancé, sans limite en Grand Maître. Chaque lien
+  prend une place des deux côtés.
 - Avec une seule place, un nouveau lien remplace l'ancien. Sinon, sans place d'un côté, le lien est refusé avec un
   message et la pierre est gardée.
 - Si la formation perd un niveau, les liens en trop sont gris et reviennent avec le niveau.

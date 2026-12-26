@@ -4,10 +4,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiItem;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.FormationLevel;
@@ -74,7 +74,7 @@ record FormationPage(ResourceKey<Formation> key, Formation formation, List<Holde
         }
         Stream<UiElement> items = ingredients.stream()
                 .map(ingredient -> new UiItem(() -> shownItem(ingredient)).framed());
-        Stream<UiElement> result = Stream.of(UiLabel.of(Component.literal("→")).color(UiTheme.BORDER),
+        Stream<UiElement> result = Stream.of(Page.note(Component.literal("→")).color(UiTheme.BORDER),
                 UiItem.of(FormationPlanItem.planOf(key)).framed());
         writer.row(RECIPE_GAP, Stream.concat(items, result).toArray(UiElement[]::new));
     }

@@ -347,6 +347,9 @@ public final class CombatAnimator {
         if (!(body instanceof Player player)) {
             return body.isAlive();
         }
+        if (style.equals(net.ctd.ctdmod.skill.SkillGesture.STYLE)) {
+            return player.isAlive() && (!isPose() || SwordGuide.holds(player));
+        }
         return canFight(player) && !(isPose() && player.swinging) && CombatStyles.of(player.getMainHandItem()).filter(CombatStyles.weapon(style)::equals).isPresent();
     }
 

@@ -1,0 +1,38 @@
+{
+  "realm": 5,
+  "qi": 0.1,
+  "gesture": {
+    "movement": "soul_banner",
+    "strike": 8,
+    "length": 18,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:soul_banner",
+    "released": 8,
+    "more_each_rank": 2,
+    "range": 16.0,
+    "damage": 3.0,
+    "together": 3,
+    "life": 120,
+    "flight": {
+      "speed": 0.8,
+      "steer": 0.2,
+      "rise": 8
+    },
+    "banner": {
+      "capacity": 32,
+      "boss": 8,
+      "lost_on_death": 0.5
+    }
+  }
+}

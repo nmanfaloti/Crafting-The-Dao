@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiTheme;
@@ -34,7 +35,9 @@ final class StorageGrid extends UiElement {
     private static final int CELL = CTDMenu.SLOT_SIZE;
     private static final int ITEM_SIZE = 16;
     private static final int BAR_X = COLUMNS * CELL + 4;
+    /** What can be grabbed, wider than what shows. */
     private static final int BAR_WIDTH = 10;
+    private static final int BAR_SHOWN = 4;
     private static final int MIN_THUMB = 8;
     private static final int HOVER = 0x80FFFFFF;
 
@@ -97,7 +100,7 @@ final class StorageGrid extends UiElement {
         int messageY = y() + (ROWS / 2 - 1) * CELL;
         UiTheme.drawFrame(context.graphics(), x(), messageY, COLUMNS * CELL, 2 * CELL, UiTheme.SLOT_BORDER,
                 UiTheme.SLOT_BACKGROUND);
-        context.graphics().drawCenteredString(context.font(), emptyMessage.get(), x() + COLUMNS * CELL / 2,
+        context.graphics().drawCenteredString(context.font(), Page.small(emptyMessage.get()), x() + COLUMNS * CELL / 2,
                 messageY + CELL - UiTheme.LINE_HEIGHT / 2, UiTheme.TEXT_HINT);
     }
 
@@ -132,11 +135,11 @@ final class StorageGrid extends UiElement {
     }
 
     private void drawBar(GuiGraphics graphics) {
-        int barX = x() + BAR_X;
-        UiTheme.drawFrame(graphics, barX, y(), BAR_WIDTH, height, UiTheme.SLOT_BORDER, UiTheme.SLOT_BACKGROUND);
         if (maxFirstRow() > 0) {
-            int thumbY = y() + 1 + (height - 2 - thumbHeight()) * firstRow / maxFirstRow();
-            graphics.fill(barX + 1, thumbY, barX + BAR_WIDTH - 1, thumbY + thumbHeight(), UiTheme.BORDER);
+            int barX = x() + BAR_X;
+            int thumbY = y() + (height - thumbHeight()) * firstRow / maxFirstRow();
+            graphics.fill(barX, y(), barX + BAR_SHOWN, y() + height, UiTheme.FRAME);
+            graphics.fill(barX, thumbY, barX + BAR_SHOWN, thumbY + thumbHeight(), UiTheme.BORDER);
         }
     }
 
@@ -151,12 +154,12 @@ final class StorageGrid extends UiElement {
     }
 
     private int thumbHeight() {
-        return Math.max(MIN_THUMB, (height - 2) * ROWS / Math.max(ROWS, rowCount()));
+        return Math.max(MIN_THUMB, height * ROWS / Math.max(ROWS, rowCount()));
     }
 
     /** Puts the middle of the thumb under the mouse. */
     private void dragBar(double mouseY) {
-        double progress = (mouseY - y() - 1 - thumbHeight() / 2.0) / (height - 2 - thumbHeight());
+        double progress = (mouseY - y() - thumbHeight() / 2.0) / (height - thumbHeight());
         firstRow = (int) Math.round(Mth.clamp(progress, 0, 1) * maxFirstRow());
     }
 

@@ -1,18 +1,26 @@
 package net.ctd.ctdmod.client.formation;
 
 import java.util.Optional;
-import net.ctd.ctdmod.client.ui.CTDMenuScreen;
+
+import javax.annotation.Nullable;
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageMenuScreen;
+import net.ctd.ctdmod.client.page.PageNaming;
+import net.ctd.ctdmod.client.page.PageRow;
+import net.ctd.ctdmod.client.page.PageRule;
+import net.ctd.ctdmod.client.page.PageSides;
+import net.ctd.ctdmod.client.page.PageSign;
+import net.ctd.ctdmod.client.page.PageSignButton;
 import net.ctd.ctdmod.client.ui.UiAnchor;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiButton;
 import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
-import net.ctd.ctdmod.client.ui.widget.UiPanel;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.ctd.ctdmod.client.ui.widget.UiSpacer;
-import net.ctd.ctdmod.client.ui.widget.UiTextField;
 import net.ctd.ctdmod.formation.fusion.room.RoomAction;
 import net.ctd.ctdmod.formation.fusion.room.RoomList;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
@@ -24,30 +32,23 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The secret rooms of a player: which one the gate leads to, their names, and which ones are closed. */
-public class SecretRoomScreen extends CTDMenuScreen<SecretRoomMenu> {
-    private static final int MARGIN = 8;
-    private static final int PADDING = 8;
-    private static final int MAX_WIDTH = 380;
-    private static final int MAX_HEIGHT = 230;
-    private static final int GAP = 7;
-    private static final int LINE_GAP = 2;
+public class SecretRoomScreen extends PageMenuScreen<SecretRoomMenu> {
+    private static final int MAX_WIDTH = 364;
+    private static final int MAX_HEIGHT = 223;
+    private static final int GAP = 6;
+    private static final int LINE_GAP = 1;
+    private static final int NAME_GAP = 4;
     private static final int BUTTON_GAP = 3;
-    private static final int BUTTON_HEIGHT = 14;
     private static final int CHOOSE_WIDTH = 50;
-    private static final int RENAME_WIDTH = 58;
-    private static final int CLOSE_WIDTH = 50;
+    private static final int CLOSE_WIDTH = 55;
+    private static final int BUTTONS_WIDTH = CHOOSE_WIDTH + CLOSE_WIDTH + Page.BUTTON_HEIGHT + BUTTON_GAP * 2;
     private static final int LINE_HEIGHT = 9;
+    private static final int LOCK = 9;
     /** Room kept by a scroll panel for its bar. */
     private static final int SCROLLBAR_ROOM = 6;
-    private static final int NONE = -1;
 
-    /** What the list shows. */
-    private record Shown(Optional<RoomList> list, int renaming) {
-    }
-
-    private UiTextField name;
-    /** The room whose name is written, or {@link #NONE}. */
-    private int renaming = NONE;
+    @Nullable
+    private PageNaming<Integer> naming;
 
     public SecretRoomScreen(SecretRoomMenu menu, Inventory inventory, Component title) {
         super(menu, title);
@@ -61,27 +62,22 @@ public class SecretRoomScreen extends CTDMenuScreen<SecretRoomMenu> {
 
     @Override
     protected void build() {
-        int innerWidth = Math.min(width - MARGIN * 2, MAX_WIDTH) - PADDING * 2;
-        int innerHeight = Math.min(height - MARGIN * 2, MAX_HEIGHT) - PADDING * 2;
-        int listHeight = innerHeight - LINE_HEIGHT * 2 - LINE_GAP - BUTTON_HEIGHT - GAP * 2;
-        name = new UiTextField(font, innerWidth - CHOOSE_WIDTH - BUTTON_GAP, BUTTON_HEIGHT, text("name"),
-                SectEdit.MAX_NAME_LENGTH);
-        addField(name, this::rename);
-        showNameField();
-        UiButton create = new UiButton(innerWidth, BUTTON_HEIGHT, text("new"), () -> send(RoomAction.CREATE, 0, ""));
+        int pageWidth = pageWidth(MAX_WIDTH);
+        int listHeight = pageHeight(MAX_HEIGHT) - Page.HEADING_HEIGHT - LINE_HEIGHT - Page.BUTTON_HEIGHT - GAP * 3;
+        naming = new PageNaming<>(font, pageWidth, SectEdit.MAX_NAME_LENGTH,
+                new PageNaming.Texts(text("name"), text("rename")),
+                (room, name) -> send(RoomAction.RENAME, room, name), this::setFocused, naming);
+        addField(naming.field(), naming::apply);
+        UiButton create = Page.button(pageWidth, text("new"), () -> send(RoomAction.CREATE, 0, ""));
         create.tooltip(text("new.tip", FormationEffect.percent(menu.energyPerRoom())));
-        add(UiPanel.column(GAP,
-                UiContainer.column(LINE_GAP,
-                        UiLabel.of(() -> text("title", count(), countOpen())).color(UiTheme.TEXT_TITLE),
-                        UiLabel.of(() -> text("energy",
-                                        FormationEffect.percent(menu.energyPerRoom() * (countOpen() - 1))))
-                                .color(UiTheme.TEXT_HINT)),
-                new UiScrollPanel(listHeight, GAP, new UiLive<>(() -> new Shown(menu.list(), renaming),
-                        shown -> showAll(shown, innerWidth - SCROLLBAR_ROOM))),
-                UiContainer.row(BUTTON_GAP, name,
-                        new UiButton(CHOOSE_WIDTH, BUTTON_HEIGHT, text("rename.done"), this::rename))
-                        .visibleWhen(this::isRenaming),
-                create.visibleWhen(() -> !isRenaming())), UiAnchor.CENTER, 0);
+        add(UiContainer.column(GAP,
+                Page.heading(new PageSides(pageWidth, Page.bigTitle(text("title")),
+                        Page.note(() -> text("count", count(), countOpen())).color(UiTheme.TEXT_HINT)), pageWidth),
+                Page.note(() -> text("energy", FormationEffect.percent(menu.energyPerRoom() * (countOpen() - 1))))
+                        .color(UiTheme.TEXT_HINT),
+                new UiScrollPanel(listHeight, 0, new UiLive<>(menu::list,
+                        list -> showAll(list, pageWidth - SCROLLBAR_ROOM))),
+                naming.element(), create.visibleWhen(() -> !naming.isWriting())), UiAnchor.CENTER, 0);
     }
 
     private int count() {
@@ -92,11 +88,11 @@ public class SecretRoomScreen extends CTDMenuScreen<SecretRoomMenu> {
         return menu.list().map(RoomList::countOpen).orElse(1);
     }
 
-    private UiElement showAll(Shown shown, int width) {
-        UiContainer all = UiContainer.column(GAP, new UiSpacer(width, 0));
-        shown.list().ifPresent(list -> {
+    private UiElement showAll(Optional<RoomList> known, int width) {
+        UiContainer all = UiContainer.column(LINE_GAP, new UiSpacer(width, 0));
+        known.ifPresent(list -> {
             for (int i = 0; i < list.rooms().size(); i++) {
-                all.add(show(list, i, width));
+                all.add(show(list, i, width), new PageRule(width, UiTheme.SLOT_BORDER));
             }
         });
         return all;
@@ -105,29 +101,47 @@ public class SecretRoomScreen extends CTDMenuScreen<SecretRoomMenu> {
     private UiElement show(RoomList list, int index, int width) {
         RoomList.Entry room = list.rooms().get(index);
         boolean isChosen = index == list.chosen();
+        int inner = width - PageRow.PADDING * 2;
+        return new PageRow(width, () -> naming.isWriting() ? naming.isAbout(index) : isChosen, null,
+                new PageSides(inner, describe(room, index, inner - BUTTONS_WIDTH - GAP),
+                        buttons(list, index, isChosen)));
+    }
+
+    private UiElement describe(RoomList.Entry room, int index, int width) {
+        Component whole = room.name().isEmpty() ? text("room", index + 1) : Component.literal(room.name());
+        Component fitting = Page.fit(font, whole, width - LOCK - NAME_GAP - NAME_GAP);
+        UiLabel label = Page.note(fitting).color(() -> colorOf(room, index));
+        UiContainer name = UiContainer.row(NAME_GAP, fitting == whole ? label : label.tooltip(whole));
+        if (!room.isOpen()) {
+            name.add(new PageSign(PageSign.Drawing.of(UiSkin.Motif.LOCK), LOCK, UiTheme.TEXT_HINT));
+        }
+        return UiContainer.row(0, new UiSpacer(NAME_GAP, 0),
+                UiContainer.column(LINE_GAP, name, Page.hint(stateOf(room)).wrap(width - NAME_GAP)));
+    }
+
+    private UiElement buttons(RoomList list, int index, boolean isChosen) {
+        RoomList.Entry room = list.rooms().get(index);
         boolean canClose = list.countOpen() > 1;
-        int textWidth = width - CHOOSE_WIDTH - RENAME_WIDTH - CLOSE_WIDTH - BUTTON_GAP * 3;
-        UiContainer texts = UiContainer.column(LINE_GAP, new UiSpacer(textWidth, 0),
-                UiLabel.of(room.name().isEmpty() ? text("room", index + 1) : Component.literal(room.name()))
-                        .color(colorOf(room, index)).wrap(textWidth),
-                UiLabel.of(stateOf(room)).color(UiTheme.TEXT_HINT).wrap(textWidth));
-        UiButton choose = new UiButton(CHOOSE_WIDTH, BUTTON_HEIGHT, text(isChosen ? "chosen" : "choose"),
-                () -> send(RoomAction.CHOOSE, index, ""));
-        choose.enabledWhen(() -> room.isOpen() && !isChosen).tooltip(text("choose.tip"));
-        UiButton close = new UiButton(CLOSE_WIDTH, BUTTON_HEIGHT, text(room.isOpen() ? "close" : "open"),
+        // The chosen one is not a button any more, but stays easy to read
+        UiButton choose = Page.button(CHOOSE_WIDTH, text(isChosen ? "chosen" : "choose"), () -> {
+            if (!isChosen) {
+                send(RoomAction.CHOOSE, index, "");
+            }
+        }).color(isChosen ? UiTheme.GOOD_TEXT : UiTheme.TEXT);
+        choose.enabledWhen(room::isOpen).tooltip(text("choose.tip"));
+        UiButton close = Page.button(CLOSE_WIDTH, text(room.isOpen() ? "close" : "open"),
                 () -> send(room.isOpen() ? RoomAction.CLOSE : RoomAction.OPEN, index, ""));
         close.enabledWhen(() -> !room.isOpen() || canClose);
         close.tooltip(room.isOpen() ? text("close.tip") : text("open.tip"));
-        return UiContainer.row(BUTTON_GAP, texts, choose,
-                new UiButton(RENAME_WIDTH, BUTTON_HEIGHT, text("rename"), () -> startRenaming(index, room.name())),
-                close);
+        return UiContainer.row(BUTTON_GAP, choose, new PageSignButton(PageSign.Sign.PENCIL,
+                () -> naming.start(index, room.name())).tooltip(text("rename")), close);
     }
 
     private int colorOf(RoomList.Entry room, int index) {
-        if (index == renaming) {
+        if (naming.isAbout(index)) {
             return UiTheme.TEXT_TITLE;
         }
-        return room.isOpen() ? UiTheme.TEXT : UiTheme.TEXT_HINT;
+        return room.isOpen() ? UiTheme.TEXT : Page.OFF;
     }
 
     private static Component stateOf(RoomList.Entry room) {
@@ -136,31 +150,6 @@ public class SecretRoomScreen extends CTDMenuScreen<SecretRoomMenu> {
     }
 
     // ACTIONS
-
-    private boolean isRenaming() {
-        return renaming != NONE;
-    }
-
-    private void startRenaming(int index, String before) {
-        renaming = index;
-        name.box().setValue(before);
-        showNameField();
-        setFocused(name.box());
-    }
-
-    private void rename() {
-        if (isRenaming()) {
-            send(RoomAction.RENAME, renaming, name.box().getValue());
-            renaming = NONE;
-            showNameField();
-            setFocused(null);
-        }
-    }
-
-    /** A hidden field must not take the clicks. */
-    private void showNameField() {
-        name.box().setVisible(isRenaming());
-    }
 
     private void send(RoomAction action, int room, String newName) {
         PacketDistributor.sendToServer(new RoomActionPayload(menu.containerId, action, room, newName));

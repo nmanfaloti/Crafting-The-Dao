@@ -1,6 +1,8 @@
 {
   "values": [
     "ctdmod:formation_echo",
-    "ctdmod:training"
+    "ctdmod:training",
+    "ctdmod:inner_blast",
+    "ctdmod:soul_strike"
   ]
 }

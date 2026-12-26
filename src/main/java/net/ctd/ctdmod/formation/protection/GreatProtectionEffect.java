@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.protection;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,6 +33,9 @@ import net.minecraft.world.item.ItemStack;
  * @param range how far they can be, in blocks
  */
 public record GreatProtectionEffect(Map<FormationLevel, Integer> links, int range) implements ProtectorEffect {
+    /** How many links its tooltip names, so that it stays on the screen. */
+    private static final int MAX_NAMED_LINKS = 8;
+
     public static final MapCodec<GreatProtectionEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             FormationLevel.perLevelCodec(ExtraCodecs.NON_NEGATIVE_INT).fieldOf("links")
                     .forGetter(GreatProtectionEffect::links),
@@ -105,7 +109,9 @@ public record GreatProtectionEffect(Map<FormationLevel, Integer> links, int rang
         tooltip.detail(Component.translatable(FormationInsight.KEY + "links", links.size(), maxLinksOf(formation),
                 rangeOf(formation)));
         List<BlockPos> active = protectedBy(formation);
-        for (BlockPos link : links) {
+        List<BlockPos> named = links.stream().sorted(Comparator.comparing(active::contains)) // Problems first
+                .limit(MAX_NAMED_LINKS).toList();
+        for (BlockPos link : named) {
             Optional<FormationRunner> linked = FormationCenter.runnerAt(formation.level(), link)
                     .filter(runner -> runner.effect() != null);
             Component place = Component.translatable(FormationInsight.KEY + "link_place", link.getX(), link.getY(),
@@ -113,6 +119,9 @@ public record GreatProtectionEffect(Map<FormationLevel, Integer> links, int rang
             tooltip.detail(Component.translatable(FormationInsight.KEY
                             + (active.contains(link) ? "link" : "link_too_far"),
                     linked.map(FormationRunner::displayName).orElse(place)));
+        }
+        if (links.size() > named.size()) {
+            tooltip.detail(Component.translatable(FormationInsight.KEY + "links_more", links.size() - named.size()));
         }
         if (links.isEmpty()) {
             tooltip.nextStep(Component.translatable(FormationInsight.KEY + "link_first"));
