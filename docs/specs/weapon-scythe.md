@@ -41,7 +41,7 @@ Royaume 2, comme les autres styles appris.
 
 ### Technique secrète (V maintenu) : Dernière Moisson
 - Un croissant de lune se lève. Pendant 1,3 s, les ennemis à moins de 9 blocs du centre sont attirés vers lui, 3,5 blocs devant.
-- Une faux de lumière de 9 blocs passe alors une seule fois sur tout le champ : 3 fois l'arme, 45 de posture.
+- Une faux de lumière de 9 blocs se dresse au-delà du champ, lame au-dessus des ennemis, puis balaie tout le champ une seule fois, de droite à gauche : 3 fois l'arme, 45 de posture.
 - Ceux que ce coup laisse à 20 % de leur vie ou moins meurent. Pas les boss.
 - La résistance au recul compte : qui ne recule pas n'est pas attiré. Le coup s'esquive.
 - Repos 20 s, 8 % du Qi *(choix par défaut)*.

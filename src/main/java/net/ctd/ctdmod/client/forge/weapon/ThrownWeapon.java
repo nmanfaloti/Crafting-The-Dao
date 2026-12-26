@@ -12,6 +12,7 @@ import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.combat.feat.ThrowFeat;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.network.ThrownWeaponPayload;
+import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,6 +34,8 @@ public final class ThrownWeapon implements WorldEffect {
     private static final float TRAIL = 2.5f;
     /** As in the hands. */
     private static final float SIZE = 1.2f;
+    /** Seen by who threw it, it is turned aside this much, in radians: right behind it, a wheel is only a line. */
+    private static final float ASIDE = 0.6f;
     private static final int HUM = 3;
     private static final float CLEAR = 2.2f;
 
@@ -108,12 +111,20 @@ public final class ThrownWeapon implements WorldEffect {
         Vec3 at = place(time, partialTick);
         Vector3f middle = fx.local(at);
         Vector3f way = end.subtract(start).toVector3f().mul(1, 0, 1).normalize();
+        Minecraft game = Minecraft.getInstance();
+        boolean own = game.getCameraEntity() == body && game.options.getCameraType().isFirstPerson();
+        if (own) {
+            way.rotateY(ASIDE);
+        }
         float turn = SPIN * time;
         WeaponLook look = WeaponLook.of(code);
         // the model stands along y with its blade to x: x goes ahead, and the top rolls forward
         Matrix4f pose = new Matrix4f(fx.pose().last().pose()).translate(middle).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ(-turn)
                 .translate(0, -MIDDLE, 0).scale(SIZE * look.size()).translate(0, -look.grip(), 0);
-        WeaponMeshes.drawWeapon(code, pose, WeaponClient.light(at));
+        // so near the eyes, the handle would fill the view
+        if (!own || middle.length() > CLEAR) {
+            WeaponMeshes.drawWeapon(code, pose, WeaponClient.light(at));
+        }
         LightBrush light = new LightBrush(new Matrix4f());
         float strength = Math.min(1, time / 2) * light.away(middle, CLEAR);
         float head = POINT - turn;

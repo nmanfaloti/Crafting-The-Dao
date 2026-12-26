@@ -20,35 +20,45 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The last harvest: a crescent moon rises over the field, the ground runs towards one place, and a giant scythe of light waits behind who
- * calls it, above their own. Then it goes over the field, once.
+ * The last harvest: a crescent moon rises over the field, the ground runs towards one place, and a giant scythe of light stands beyond it,
+ * its blade over them all. Then it is swung over the field, once.
  */
 final class HarvestMoon implements WorldEffect {
     private static final Map<Integer, HarvestMoon> RISEN = new HashMap<>();
     private static final int GOLD = 0xFFD890;
-    /** Ticks: the scythe grows, then goes back behind them; the reap; what is left of it; and the longest the moon waits. */
+    /** The scythe itself, whiter. */
+    private static final int PALE = 0xFFEFC8;
+    /** Ticks: the scythe grows, is held, then goes back; the reap; what is left of it; and the longest the moon waits. */
     private static final float GROWS = 6;
-    private static final float LEANS = 7;
-    private static final float LEANT = 15;
-    private static final float REAP = 5;
-    private static final float LEFT = 15;
+    private static final float LEANS = 25;
+    private static final float LEANT = 34;
+    private static final float REAP = 6;
+    private static final float LEFT = 12;
     private static final int WAITS = 100;
-    /** Where the scythe starts, to the right, in degrees, and how high it is above the ground. */
-    private static final float BEHIND = 145;
+    /** Before the reap: beyond the field, its blade hanging over it. Of the foot of the shaft, in blocks from who calls it. */
+    private static final Vector3f STANDS = new Vector3f(1.5f, -0.8f, 10);
+    private static final float STANDING = 0.85f;
+    /** Where the shaft goes then: to the right, and up, in degrees. */
+    private static final float TURNED = -40;
     private static final float RAISED = 82;
-    private static final float READY = 24;
-    private static final float LOW = 3;
-    /** Where the shaft is, to the right, when the blade passes right ahead: it is far beside it. In degrees. */
-    private static final float ASTRIDE = 38;
-    /** How much higher it is then, and how much its point goes down, in degrees: flat, it would not be seen from its own height. */
-    private static final float HILL = 22;
-    private static final float DIP = 26;
-    private static final float HANDS = 1.15f;
-    private static final int STEPS = 34;
+    /** During the reap it hangs from above the field, so that its flat side is seen; it is carried from here to there. */
+    private static final Vector3f HELD = new Vector3f(3.5f, 8.7f, 2.5f);
+    private static final Vector3f CARRIED = new Vector3f(-2.5f, 8.7f, 2.5f);
+    /** From the right to the left: the blade itself is well to the left of the shaft. */
+    private static final float FROM = 115;
+    private static final float TO = -42;
+    private static final float READY = -30;
+    private static final float LOW = -64;
+    /** How much its point goes down, and how much of the turn its trail covers, in degrees. */
+    private static final float DIP = 10;
+    private static final float TRAIL = 85;
+    private static final int STEPS = 48;
     /** Of the moon: how far, how high, how great, in blocks. */
     private static final float MOON_AWAY = 34;
-    private static final float MOON_HIGH = 17;
-    private static final float MOON_SIZE = 13;
+    private static final float MOON_HIGH = 13;
+    private static final float MOON_SIZE = 9;
+    /** To the right of the field, in degrees: the scythe stands beside it. */
+    private static final float MOON_ASIDE = 27;
     private static final int THREADS = 30;
     private static final int THREAD = 9;
     private static final float GLOOM = 0.7f;
@@ -102,10 +112,6 @@ final class HarvestMoon implements WorldEffect {
         } else if (age - reaps <= REAP) {
             mow();
         }
-        if (reaps >= 0 && age - reaps == 2) {
-            Vec3 from = body.position().add(0, HANDS, 0);
-            WorldEffects.add(new CrescentShock(from, heading, new Vector3f(right).negate(), size * 1.15f, 210 * Mth.DEG_TO_RAD, GOLD));
-        }
     }
 
     /** Grass and dust run to the middle. */
@@ -143,7 +149,16 @@ final class HarvestMoon implements WorldEffect {
 
     /** Where the shaft is this long after the reap began, in degrees to the right. */
     private static float bearing(float since) {
-        return Mth.lerp((float) Mth.smoothstep(Mth.clamp(since / REAP, 0, 1)), BEHIND, -BEHIND);
+        return Mth.lerp((float) Mth.smoothstep(Mth.clamp(since / REAP, 0, 1)), FROM, TO);
+    }
+
+    private static Vector3f hands(float since) {
+        return new Vector3f(HELD).lerp(CARRIED, (float) Mth.smoothstep(Mth.clamp(since / REAP, 0, 1)));
+    }
+
+    /** How high the shaft goes then, in degrees: it falls first. */
+    private static float height(float since) {
+        return Mth.lerp((float) Mth.smoothstep(Mth.clamp(since / (REAP * 0.45f), 0, 1)), READY, LOW);
     }
 
     private Vector3f towards(float bearing) {
@@ -153,18 +168,8 @@ final class HarvestMoon implements WorldEffect {
 
     /** Where the point goes when the shaft is there: to the left. */
     private Vector3f ahead(float bearing) {
-        float dip = DIP * hill(bearing) * Mth.DEG_TO_RAD;
+        float dip = DIP * Mth.DEG_TO_RAD;
         return towards(bearing - 90).mul(Mth.cos(dip)).add(0, -Mth.sin(dip), 0);
-    }
-
-    /** 1 when the blade is right ahead, 0 at the sides and behind. */
-    private static float hill(float bearing) {
-        return Math.max(0, Mth.cos((bearing - ASTRIDE) * Mth.DEG_TO_RAD));
-    }
-
-    /** During the reap. */
-    private static float height(float bearing) {
-        return LOW + HILL * hill(bearing);
     }
 
     private Vector3f shaft(float bearing, float raised) {
@@ -182,22 +187,29 @@ final class HarvestMoon implements WorldEffect {
         if (reaps < 0 || since < REAP) {
             field(light, fx.local(at), time, 1 - since / REAP);
         }
-        Vector3f foot = fx.local(body.getPosition(partialTick)).add(0, HANDS, 0);
+        Vector3f feet = fx.local(body.getPosition(partialTick));
         float grown = LightArt.ramp(time, 0, GROWS);
-        float raised = Mth.lerp((float) Mth.smoothstep(Mth.clamp((time - LEANS) / (LEANT - LEANS), 0, 1)), RAISED, READY);
         if (reaps >= 0) {
-            raised = Mth.lerp(Mth.clamp(since / (REAP * 0.4f), 0, 1), raised, height(bearing(since)));
-            trail(light, foot, since, left);
+            trail(light, feet, since, left);
         }
-        float bearing = bearing(since);
-        SpectralScythe.draw(light, foot, shaft(bearing, raised), ahead(bearing), size * (0.4f + 0.6f * grown), GOLD, grown * left * left);
+        // from where it stands to where it is swung
+        float back = reaps >= 0 ? 1 : (float) Mth.smoothstep(Mth.clamp((time - LEANS) / (LEANT - LEANS), 0, 1));
+        float bearing = reaps >= 0 ? bearing(since) : Mth.lerp(back, TURNED, FROM);
+        float raised = reaps >= 0 ? height(since) : Mth.lerp(back, RAISED, READY);
+        float great = size * (0.5f + 0.5f * grown) * Mth.lerp(back, STANDING, 1);
+        SpectralScythe.draw(light, place(feet, reaps >= 0 ? hands(since) : new Vector3f(STANDS).lerp(HELD, back)), shaft(bearing, raised), ahead(bearing), great, PALE, grown * left * left);
         light.paint();
+    }
+
+    /** @param from to the right, up and ahead */
+    private Vector3f place(Vector3f feet, Vector3f from) {
+        return new Vector3f(feet).fma(from.x, right).add(0, from.y, 0).fma(from.z, heading);
     }
 
     private void moon(LightBrush light, float time, float left) {
         float up = LightArt.ramp(time, 0, 16);
         Vector3f place = body.position().subtract(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()).toVector3f()
-                .fma(MOON_AWAY, heading).add(0, MOON_HIGH * (0.35f + 0.65f * up), 0);
+                .fma(MOON_AWAY, towards(MOON_ASIDE)).add(0, MOON_HIGH * (0.35f + 0.65f * up), 0);
         light.facing(LightBrush.Light.MOON, place, MOON_SIZE, 0.5f, GOLD, up * left, 2);
     }
 
@@ -218,15 +230,22 @@ final class HarvestMoon implements WorldEffect {
         }
     }
 
-    /** All that it has gone through, then threads of it. */
-    private void trail(LightBrush light, Vector3f foot, float since, float left) {
+    /** What it has just gone through, then threads of it. */
+    private void trail(LightBrush light, Vector3f feet, float since, float left) {
         float head = Math.min(since, REAP);
+        float tail = head;
+        while (tail > 0 && bearing(tail) - bearing(head) < TRAIL) {
+            tail -= 0.05f;
+        }
+        tail = Math.max(0, tail);
         Vector3f[] outer = new Vector3f[STEPS + 1];
         Vector3f[] inner = new Vector3f[STEPS + 1];
         for (int i = 0; i <= STEPS; i++) {
-            float bearing = bearing(head * i / STEPS);
-            Vector3f out = shaft(bearing, height(bearing));
+            float when = Mth.lerp((float) i / STEPS, tail, head);
+            float bearing = bearing(when);
+            Vector3f out = shaft(bearing, height(when));
             Vector3f way = ahead(bearing);
+            Vector3f foot = place(feet, hands(when));
             outer[i] = SpectralScythe.at(SpectralScythe.POINT, foot, out, way, size);
             inner[i] = SpectralScythe.at(SpectralScythe.INNER, foot, out, way, size);
         }

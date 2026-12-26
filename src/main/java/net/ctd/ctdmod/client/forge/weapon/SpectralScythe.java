@@ -11,11 +11,11 @@ final class SpectralScythe {
     /** Along the way of the point, then along the shaft; the head of the shaft is at 1. */
     private static final float[][] BACK = {{-0.10f, 1.0f}, {0.00f, 0.96f}, {0.26f, 0.985f}, {0.55f, 0.91f}, {0.80f, 0.72f}, {0.90f, 0.61f}};
     private static final float[][] EDGE = {{-0.02f, 0.86f}, {0.06f, 0.875f}, {0.32f, 0.885f}, {0.52f, 0.85f}, {0.74f, 0.73f}, {0.90f, 0.61f}};
-    private static final float[][] SHAFT = {{0, 0.06f}, {0, 0.45f}, {-0.03f, 0.70f}, {-0.10f, 1.0f}};
+    private static final float[][] SHAFT = {{0, 0.30f}, {0, 0.50f}, {-0.03f, 0.70f}, {-0.11f, 1.05f}};
     private static final int FINE = 5;
     /** Where the light of its blade begins and ends, on the way of the point and along the shaft. */
-    static final float[] INNER = {0.32f, 0.70f};
-    static final float[] POINT = {0.90f, 0.72f};
+    static final float[] INNER = {0.45f, 0.90f};
+    static final float[] POINT = {0.90f, 0.61f};
 
     private SpectralScythe() {
     }
@@ -29,12 +29,19 @@ final class SpectralScythe {
         Vector3f[] back = line(BACK, foot, out, way, size);
         Vector3f[] edge = line(EDGE, foot, out, way, size);
         Vector3f[] shaft = line(SHAFT, foot, out, way, size);
-        light.ribbon(LightBrush.Light.CUT, shaft, k -> 0.035f * size, rgb, k -> 0.9f * strength, true, 1);
+        // it comes out of nothing: no hand holds it
+        light.ribbon(LightBrush.Light.CUT, shaft, k -> 0.075f * size, rgb, k -> strength * k, true, 1);
         light.trail(LightBrush.Light.VEIL, back, edge, rgb, 0.9f * strength, 2);
+        // and from its point: that light goes out towards its beginning
+        light.trail(LightBrush.Light.VEIL, turned(edge), turned(back), rgb, 0.9f * strength, 2);
         light.trail(LightBrush.Light.SLASH, back, edge, rgb, 0.8f * strength, 6);
         // the edge itself, the brightest of all, thinner towards its point
         light.ribbon(LightBrush.Light.CUT, edge, k -> 0.05f * size * (1 - 0.6f * k), rgb, k -> strength, true, 3);
         light.ribbon(LightBrush.Light.CUT, back, k -> 0.022f * size, rgb, k -> 0.6f * strength, true, 4);
+    }
+
+    private static Vector3f[] turned(Vector3f[] line) {
+        return IntStream.range(0, line.length).mapToObj(i -> line[line.length - 1 - i]).toArray(Vector3f[]::new);
     }
 
     static Vector3f at(float[] place, Vector3f foot, Vector3f out, Vector3f way, float size) {
