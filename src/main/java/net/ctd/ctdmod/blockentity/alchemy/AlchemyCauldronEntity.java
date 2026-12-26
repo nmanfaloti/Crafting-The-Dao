@@ -839,7 +839,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         }
         tag.putBoolean(LID_SHUT_TAG, lidShut);
         tag.putInt(WEAR_TAG, wear);
-        if (structure != null) {
+        if (structure() != null) {
             structure.save(tag);
         }
         return tag;
