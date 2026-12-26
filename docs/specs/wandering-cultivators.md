@@ -1,6 +1,6 @@
 # Spec : Cultivateurs errants dans le monde
 
-Statut : **à valider.** Décisions prises par QCM le 2026-12-26. Complète `combat.md` et `combat-depth.md`.
+Statut : **validée le 2026-12-26, pas encore codée.** Décisions prises par QCM le 2026-12-26. Complète `combat.md` et `combat-depth.md`.
 
 ## Objectif
 Faire vivre le monde : on croise des Cultivateurs dans la nature, et on apprend à qui se fier. Un combat contre eux est un choix, sauf face à ceux qui cherchent le sang.
