@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import java.util.Map;
 import java.util.function.Function;
 
 import net.minecraft.util.Mth;
@@ -9,12 +10,12 @@ import org.joml.Vector3f;
  * The mortal gauntlet: a leather glove closed in a fist, under plates of steel. A right hand, its knuckles towards +y and its back towards +z;
  * the left one is its mirror. It wraps the arm of a player, a box half {@link #ARM} wide that ends at {@link #ARM_END}.
  */
-final class PlainGauntlet extends PlainWeapon {
+class PlainGauntlet extends PlainWeapon {
     /** The arm with its sleeve, seen from the model. */
     static final float ARM = 0.1172f, ARM_END = 0.1297f;
 
     /** It ends just before the elbow: longer, it would go through a bent arm. */
-    private static final float CUFF = -0.34f, WRIST = -0.135f, FIST = 0.134f;
+    static final float CUFF = -0.34f, WRIST = -0.135f, FIST = 0.134f;
     /** Half widths of the leather at the cuff and at the hand, and how round its corners are. */
     private static final float CUFF_WIDE = 0.146f, HAND_WIDE = 0.1295f, CORNER = 0.036f;
     private static final int CORNER_STEPS = 4;
@@ -30,11 +31,19 @@ final class PlainGauntlet extends PlainWeapon {
     private static final float[] REACH = {0.000f, 0.007f, 0.003f, -0.007f};
 
     PlainGauntlet() {
+        this(Map.of(), true);
+    }
+
+    /** The same one, made of other matters, with a plate on its forearm or not. */
+    PlainGauntlet(Map<Integer, Integer> instead, boolean plated) {
+        super(instead);
         longueur = 0.17f;
         largeur = 2 * CUFF_WIDE;
         glove();
-        straps();
-        forearmPlate();
+        if (plated) {
+            straps();
+            forearmPlate();
+        }
         handPlates();
         for (int i = 0; i < FINGERS; i++) {
             finger((i - (FINGERS - 1) / 2f) * FINGER_GAP, REACH[i]);
@@ -51,7 +60,7 @@ final class PlainGauntlet extends PlainWeapon {
     }
 
     /** Point of a box with round corners, {@code lift} outside the leather; {@code turn} goes once around, 0 being the middle of the palm. */
-    private static Vector3f box(float y, float turn, float lift) {
+    static Vector3f box(float y, float turn, float lift) {
         float half = wide(y) + lift;
         float corner = CORNER + lift;
         float straight = half - corner;
@@ -81,7 +90,7 @@ final class PlainGauntlet extends PlainWeapon {
         return larges(Math.round((to - from) * cuts), k -> Mth.lerp(k, from, to));
     }
 
-    private Vector3f[][] wrap(float[] heights, float[] lifts, float from, float to) {
+    Vector3f[][] wrap(float[] heights, float[] lifts, float from, float to) {
         float[] turns = turns(from, to);
         Vector3f[][] points = new Vector3f[heights.length][turns.length];
         for (int i = 0; i < heights.length; i++) {
@@ -117,7 +126,7 @@ final class PlainGauntlet extends PlainWeapon {
     }
 
     /** A roll all around the box. */
-    private void ring(int matter, float y, float lift, float radius) {
+    void ring(int matter, float y, float lift, float radius) {
         float[] turns = turns(0, 1);
         roll(matter, larges(turns.length - 1, k -> y), turns, lift, radius);
     }

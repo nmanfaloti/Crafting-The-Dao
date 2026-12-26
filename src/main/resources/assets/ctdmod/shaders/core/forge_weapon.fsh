@@ -76,11 +76,60 @@ vec3 demonSword(int m, float back, float seed, vec3 n, vec3 v, vec3 soleil) {
 }
 
 // ---- plain weapons of the lowest rank: 0 steel, 1 sharpened steel, 2 darker steel, 3 brass, 4 leather, 5 varnished wood, 6 cord, 7 horsehair, 8 lacquer
+// of any colour: 9 varnish, 10 wound silk, 11 loose threads, 12 metal, 13 jade, 14 light, 15 cloth, 16 clear stone, 17 wood, 18 clear stone where Qi moves; the colour is in matiere.ga, on 16 bits
 // uv : across and along, in blocks; along a cord, in turns. matiere.g : tone of leather and hair
+vec3 dyed(int m, vec3 n, vec3 v, vec3 soleil) {
+    int told = int(matiere.g * 255.0 + 0.5) * 256 + 255 - int(matiere.a * 255.0 + 0.5);
+    vec3 dye = vec3(float(told / 2048) / 31.0, float((told / 32) % 64) / 63.0, float(told % 32) / 31.0);
+    float jour = mix(0.35, 1.0, Clarte), near = smoothstep(0.020, 0.004, max(length(dFdx(uv)), length(dFdy(uv))));
+    vec3 g = grain(uv * vec2(1.7, 0.9) + 0.13) - 0.5;
+    float side = pow(1.0 - clamp(-dot(n, v), 0.0, 1.0), 3.0);
+    if (m == 14) return dye * (1.0 + 0.22 * sin(Temps * 2.2 + uv.y * 7.0 + g.r * 9.0)) + dye * dye * 0.35;
+    float lum = 0.40 + 0.60 * max(dot(n, soleil), 0.0);
+    if (m == 12) {
+        float brushed = (grain(vec2(uv.x * 11.0, uv.y * 0.7)).b - 0.5) * near;
+        n = normalize(n + g * 0.06 + brushed * 0.05);
+        vec3 r = reflect(v, n), tint = dye * 1.12;
+        return (reflet(r, 1.2) * 0.52 + vec3(0.50) * lum * jour) * tint * (1.0 + 0.20 * brushed + 0.14 * g.r) + mix(vec3(1.0), tint, 0.5) * pow(max(dot(r, soleil), 0.0), 40.0) * 0.35 * Clarte;
+    }
+    vec3 r = reflect(v, n);
+    float shine = max(dot(r, soleil), 0.0);
+    if (m == 9) return dye * (1.0 + 0.22 * g.r) * lum * jour * 1.12 + reflet(r, 0.7) * (0.03 + 0.16 * side) + vec3(1.0, 0.97, 0.94) * pow(shine, 60.0) * 0.22 * Clarte;
+    if (m == 10) {
+        float turn = abs(sin(3.1416 * uv.y)), strand = 0.5 + 0.5 * sin(uv.x * 900.0 + uv.y * 7.0);
+        return dye * mix(0.72, mix(0.34, 1.12, turn), near) * mix(1.0, 0.84 + 0.26 * strand, near * 0.8) * lum * jour * 1.2 + mix(dye, vec3(1.0), 0.4) * pow(shine, 14.0) * 0.14 * turn * Clarte;
+    }
+    if (m == 11) return dye * (0.72 + 0.55 * grain(vec2(uv.x * 9.0 + g.g, uv.y * 0.6)).b) * lum * jour * 1.2 + mix(dye, vec3(1.0), 0.3) * pow(shine, 14.0) * 0.16 * Clarte;
+    if (m == 16 || m == 18) {
+        vec3 cut = normalize(floor(n * 2.6 + 0.5) + n * 0.35);
+        vec3 back = reflect(v, cut);
+        float through = 0.5 - 0.5 * dot(cut, soleil);
+        vec3 inside = dye * (0.22 + 1.25 * through * through + 0.45 * pow(max(-dot(cut, v), 0.0), 6.0));
+        if (m == 18) {
+            vec2 deep = uv * 2.6 + v.xy * 0.05;                                       // seen through the stone, it slides behind its face
+            float smoke = grain(deep + vec2(Temps * 0.008, -Temps * 0.013)).r * 0.6 + grain(deep * 1.4 - vec2(Temps * 0.011, Temps * 0.006)).r * 0.4;
+            float beat = 0.72 + 0.28 * sin(Temps * 1.6 - uv.y * 22.0);                // a slow breath, that runs along the long ones
+            vec3 light = mix(dye, vec3(1.0), 0.16);
+            inside = inside * 0.62 + light * smoothstep(0.42, 0.70, smoke) * 0.95 * beat + dye * 0.12 * beat;
+            float sweep = fract(Temps * 0.19) * 5.0 - 1.0;                            // now and then a gleam crosses it
+            inside += vec3(1.0, 0.97, 0.94) * exp(-pow((dot(cut, normalize(vec3(0.7, 0.6, 0.35))) - sweep) * 5.0, 2.0)) * 0.45;
+            return inside * mix(0.85, 1.0, Clarte) + reflet(back, 0.35) * (0.12 + 0.35 * side) + vec3(1.0) * pow(max(dot(back, soleil), 0.0), 24.0) * 0.9 * Clarte;
+        }
+        return inside * mix(0.55, 1.0, Clarte) + reflet(back, 0.35) * (0.12 + 0.35 * side) + vec3(1.0) * pow(max(dot(back, soleil), 0.0), 24.0) * 0.9 * Clarte;
+    }
+    if (m == 17) {
+        float fibre = grain(vec2(uv.x * 7.0 + g.r * 0.15, uv.y * 0.35)).b, pore = grain(vec2(uv.x * 26.0, uv.y * 1.1)).g;
+        return dye * (0.68 + 0.52 * fibre) * (1.0 - 0.30 * smoothstep(0.58, 0.75, pore) * near) * lum * jour * 1.2 + reflet(r, 0.8) * (0.02 + 0.10 * side) + vec3(1.0, 0.95, 0.88) * pow(shine, 26.0) * 0.14 * Clarte;
+    }
+    if (m == 13) return dye * (0.62 + 0.45 * lum + 0.35 * g.r) * jour + mix(dye, vec3(1.0), 0.6) * side * 0.30 * jour + vec3(1.0) * pow(shine, 90.0) * 0.55 * Clarte;
+    return dye * (1.0 + 0.05 * sin(uv.x * 1900.0) * near + 0.05 * sin(uv.y * 1900.0) * near + 0.16 * g.r) * lum * jour * 1.12;
+}
+
 vec3 plainWeapon(int m, vec3 n, vec3 v, vec3 soleil) {
     float jour = mix(0.35, 1.0, Clarte), near = smoothstep(0.020, 0.004, max(length(dFdx(uv)), length(dFdy(uv))));
     vec3 g = grain(uv * vec2(1.7, 0.9) + 0.13) - 0.5, fine = (grain(uv * vec2(7.0, 5.0) + 0.37) - 0.5) * near;
     float lum = 0.40 + 0.60 * max(dot(n, soleil), 0.0), tone = matiere.g * 2.0;
+    if (m >= 9) return dyed(m, n, v, soleil);
     if (m <= 3) {
         float brushed = (grain(vec2(uv.x * 11.0, uv.y * 0.7)).b - 0.5) * near;
         n = normalize(n + g * (m == 1 ? 0.03 : 0.07) + brushed * 0.05);
