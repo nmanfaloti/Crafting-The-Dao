@@ -35,8 +35,8 @@ final class HungerNotches {
     private static final int ICON_SIDE = 9;
     private static final int ICON_UP = 11;
     private static final int NUMBER_RIGHT = 11;
-    /** From the top of a line to the foot of its letters, and that foot over the notches. */
-    private static final int NUMBER_UP = 8;
+    /** From the top of a line to the notches, for the number to be level with the icon. */
+    private static final int NUMBER_UP = 11;
 
     private HungerNotches() {
     }

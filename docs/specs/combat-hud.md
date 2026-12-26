@@ -33,7 +33,8 @@ Lire un combat d'un coup d'œil : sa vie, son Qi, sa posture, ses techniques et 
 En permanence, quelle que soit la vie maximale, à la place des icônes :
 - **Vie** : une barre fine à gauche, la valeur en grand au-dessus et le maximum en petit à l'autre bout.
 - **Faim** : dix crans dorés cerclés d'or à droite, un par cuisse de Minecraft, qui se vident à moitié puis en entier ; le nombre et l'icône au-dessus. Rouge à 6 ou moins, verdâtre avec l'effet Faim.
-- Armure, air et expérience ne changent pas. Sur une monture, sa vie s'affiche comme dans Minecraft à la place de la faim. La petite barre de Qi monte pour ne plus toucher l'armure.
+- **Armure** : un petit bouclier lisse, crème, et son nombre, sur la ligne des nombres de la vie. Il se décale si la vie en bonus prend la place ; rien sans armure.
+- Air et expérience ne changent pas. Sur une monture, sa vie s'affiche comme dans Minecraft à la place de la faim. La petite barre de Qi monte quand une rangée d'icônes s'ajoute au-dessus.
 - Réglage du client pour revenir aux icônes. Choisi sur maquettes le 2026-12-26.
 
 Partout, le bout d'une barre s'éclaircit, sans boule de lumière, et les nombres suivent la même écriture : dans la barre en combat, au-dessus hors combat.
@@ -65,7 +66,7 @@ Toute barre de boss du jeu prend l'habillage du mod, en grand, en haut au centre
 | `client/combat/hud/FoeBars` | Au-dessus des ennemis ; remplace ce que dessine `TargetHud` |
 | `client/combat/hud/FightWatch` | Voit les coups donnés et reçus, et retient contre qui on se bat |
 | `client/combat/hud/Signs` | Le signe de chaque style et technique : une image par style, faite par `tools/ui/signs.py` |
-| `client/hud/BodyBars` | Vie et faim (`HungerNotches`) hors combat, à la place des icônes ; `LifeBar` est la même barre de vie qu'en combat |
+| `client/hud/BodyBars` | Vie, armure (`ArmorSign`, image faite par `tools/ui/shield.py`) et faim (`HungerNotches`) hors combat, à la place des icônes ; `LifeBar` est la même barre de vie qu'en combat |
 | `client/combat/hud/BossBar` | L'habillage des barres de boss |
 | `client/combat/hud/VanillaBars` | Cache et rend les barres de Minecraft |
 

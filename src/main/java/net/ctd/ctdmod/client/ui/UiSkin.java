@@ -60,7 +60,7 @@ public final class UiSkin {
 
     /** Signes blancs, teintés au dessin. */
     public enum Motif implements Pointe {
-        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT;
+        STAR, GLOW, CAPSULE, CAPSULE_FILL, LEAF, ESSENCES, PILL, CAULDRON, FROST, POT, SHIELD;
 
         private final ResourceLocation texture = texture(name().toLowerCase(Locale.ROOT));
 

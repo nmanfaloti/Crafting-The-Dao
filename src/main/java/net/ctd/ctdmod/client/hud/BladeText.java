@@ -37,6 +37,16 @@ public final class BladeText {
         write(graphics, place, numbers, 0, place.y() - 1, UiTheme.TEXT_HINT, alpha);
     }
 
+    /** What the large number and what is beside it take. */
+    static float widthOfNow(Numbers numbers) {
+        float now = width(UiSkin.nombre(Component.literal(numbers.now)));
+        return numbers.beside.isEmpty() ? now : now + APART + width(UiSkin.petitNombre(Component.literal(numbers.beside)));
+    }
+
+    static float widthOfMost(Numbers numbers) {
+        return width(UiSkin.petitNombre(Component.literal(numbers.most)));
+    }
+
     private static void write(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float from, float foot, int most, float alpha) {
         if (alpha <= READABLE) {
             return;

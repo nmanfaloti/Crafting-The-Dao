@@ -16,7 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Life as a bar and hunger as notches in place of the hearts and the food: these would pile up as the player gains life. */
+/** Life as a bar with the armour over it, and hunger as notches, in place of the icons of the game: these would pile up as the player gains life. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class BodyBars {
     /** As wide as the ten hearts, and as far from the middle. */
@@ -48,6 +48,9 @@ public final class BodyBars {
         if (layer.equals(VanillaGuiLayers.PLAYER_HEALTH)) {
             event.setCanceled(true);
             life(event.getGuiGraphics(), minecraft.gui, player);
+        } else if (layer.equals(VanillaGuiLayers.ARMOR_LEVEL)) {
+            // Drawn with the life
+            event.setCanceled(true);
         } else if (layer.equals(VanillaGuiLayers.FOOD_LEVEL) && !(player.getVehicle() instanceof LivingEntity)) {
             // On a mount the game shows its life there instead
             event.setCanceled(true);
@@ -59,7 +62,9 @@ public final class BodyBars {
         UiBlade.Place place = new UiBlade.Place(graphics.guiWidth() / 2 - FAR, graphics.guiHeight() - gui.leftHeight + UNDER, WIDTH, HEIGHT, false);
         veil(graphics, place.x(), place.y());
         LifeBar.draw(graphics, player, place, 1);
-        BladeText.above(graphics, place, LifeBar.numbers(player), 1);
+        BladeText.Numbers numbers = LifeBar.numbers(player);
+        BladeText.above(graphics, place, numbers, 1);
+        ArmorSign.draw(graphics, player, place, numbers);
         gui.leftHeight += ROOM;
     }
 
