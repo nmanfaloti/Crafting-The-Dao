@@ -56,8 +56,15 @@ public final class Scabbard {
 
     /** Draws the weapon in the hand; once it is home, without the blade: it would show through the wood at some angles. */
     public static void holding(ItemStack stack, float deep, Runnable draw) {
+        holding(stack, deep, 1, draw);
+    }
+
+    /** @param longer how many times longer than its model its blade is shown */
+    public static void holding(ItemStack stack, float deep, float longer, Runnable draw) {
+        WeaponMeshes.longer = longer;
         WeaponMeshes.hidden = deep > HOME && has(stack) ? INSIDE : WeaponMeshes.WHOLE;
         draw.run();
+        WeaponMeshes.longer = 1;
         WeaponMeshes.hidden = WeaponMeshes.WHOLE;
     }
 
@@ -112,14 +119,16 @@ public final class Scabbard {
         draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer).place(place, draws)), light);
     }
 
-    /** Before the eyes of the one who wears it. @param held the weapon in the fist, from {@code eyes}; the rest is told in the other {@link #draw} */
-    public static void seen(Matrix4f eyes, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
+    /** Before the eyes of the one who wears it. @param held the weapon in the fist, from {@code eyes}  @param longer as in {@link #holding}; the rest is told in the other {@link #draw} */
+    public static void seen(Matrix4f eyes, Matrix4f held, ItemStack stack, float longer, float deep, boolean draws, int light) {
         int code = ((SpiritWeaponItem) stack.getItem()).code();
         // it must be there at the first blow
         WeaponMeshes.prepare(code(code));
-        Matrix4f place = OWN.place(model(held, WeaponLook.of(code)), deep, draws);
+        Matrix4f place = OWN.place(model(held, WeaponLook.of(code)), longer, deep, draws);
         if (place != null) {
+            WeaponMeshes.longer = longer;
             draw(code, new Matrix4f(eyes).mul(place), light);
+            WeaponMeshes.longer = 1;
         }
     }
 

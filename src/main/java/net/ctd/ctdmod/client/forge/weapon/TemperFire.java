@@ -46,8 +46,8 @@ public final class TemperFire implements WorldEffect {
     /** Its skins are seen closer to each other. */
     private static final float SHARE_FROM_AFAR = 0.6f;
 
-    /** Where a weapon has been drawn in this picture. */
-    private record Held(LivingEntity body, int code, Matrix4f at) {
+    /** Where a weapon has been drawn in this picture. @param longer how many times longer than its model its blade was */
+    private record Held(LivingEntity body, int code, Matrix4f at, float longer) {
     }
 
     private static final List<Held> HELD = new ArrayList<>();
@@ -128,7 +128,7 @@ public final class TemperFire implements WorldEffect {
     /** A weapon of the forge has just been drawn there: its flame comes with everything that is seen through. */
     static void held(int code, Matrix4f at) {
         if (LIT.containsKey(holder)) {
-            HELD.add(new Held(holder, code, new Matrix4f(at)));
+            HELD.add(new Held(holder, code, new Matrix4f(at), WeaponMeshes.longer));
         }
     }
 
@@ -169,7 +169,7 @@ public final class TemperFire implements WorldEffect {
         if (pose != null && !(body.getMainHandItem().getItem() instanceof SpiritWeaponItem)) {
             boolean slim = body instanceof AbstractClientPlayer client && client.getSkin().model() == PlayerSkin.Model.SLIM;
             Matrix4f weapon = BladeTrail.body(body, fx.camera(), partialTick).mul(pose.held(slim));
-            HELD.add(new Held(body, FlameSheath.PLAIN, weapon));
+            HELD.add(new Held(body, FlameSheath.PLAIN, weapon, 1));
         }
         burn(partialTick, SHARE_FROM_AFAR);
     }
@@ -182,7 +182,7 @@ public final class TemperFire implements WorldEffect {
         boolean worn = WeaponHold.isWorn(body.getMainHandItem());
         for (Held held : HELD) {
             if (held.body == body) {
-                FlameSheath.draw(held.code, held.at, color(temper), strength, worn ? AROUND_FIST : AROUND_BLADE, worn ? OVER_FIST : OVER_BLADE);
+                FlameSheath.draw(held.code, held.at, held.longer, color(temper), strength, worn ? AROUND_FIST : AROUND_BLADE, worn ? OVER_FIST : OVER_BLADE);
             }
         }
     }

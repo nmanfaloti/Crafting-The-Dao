@@ -121,9 +121,10 @@ final class FlameSheath {
 
     /**
      * @param at    where the weapon is drawn, the vertical of the world upright
+     * @param longer how many times longer than its model the blade is
      * @param thick how far the fire goes from the weapon, and {@code tall} how high it rises, in blocks
      */
-    static void draw(int code, Matrix4f at, int rgb, float strength, float thick, float tall) {
+    static void draw(int code, Matrix4f at, float longer, int rgb, float strength, float thick, float tall) {
         FlameSheath sheath = ALL.computeIfAbsent(code, FlameSheath::new);
         if (shader == null || !sheath.isReady()) {
             return;
@@ -134,6 +135,7 @@ final class FlameSheath {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         shader.safeGetUniform("Place").set(at);
+        shader.safeGetUniform("Blade").set(WeaponMeshes.FOOT, longer);
         shader.safeGetUniform("Time").set((Util.getMillis() % 1_000_000) / 1000f);
         shader.safeGetUniform("Tint").set((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
         shader.safeGetUniform("Strength").set(strength);

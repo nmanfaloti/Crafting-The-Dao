@@ -60,4 +60,5 @@ Accroupi, lame au fourreau, main sur la poignée.
 ## Limites
 - Un ennemi du mod charge toujours la Lune Immobile jusqu'au bout.
 - À la première personne, la lame au fourreau est surtout cachée sous la barre d’objets : on voit le poing et la poignée. Le fourreau reste à sa place quand la lame en sort, quitte l’écran pendant le coup, et revient le long de la lame quand elle rentre.
+- À la première personne seulement, la lame est montrée 1,25 fois plus longue hors combat et en blocage, où elle paraissait courte ; la poignée ne change pas. En position de combat et pendant un coup, elle a sa vraie longueur. Fourreau et flamme la suivent.
 - Les dégâts ne sont pas équilibrés.

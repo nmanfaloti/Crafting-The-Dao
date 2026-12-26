@@ -8,6 +8,7 @@ in vec3 Normal;
 uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
 uniform mat4 Place;                                                         // from the weapon to the camera, the vertical of the world upright
+uniform vec2 Blade;                                                         // where the blade begins, how many times longer it is
 uniform float Time;
 uniform vec2 Size;                                                          // how far from the weapon, how high
 
@@ -21,7 +22,8 @@ void main() {
     layer = Color.r;
     along = UV0.y;
     outwards = normalize(mat3(Place) * Normal);
-    vec3 foot = (Place * vec4(Position, 1.0)).xyz;
+    float y = Position.y + max(0.0, Position.y - Blade.x) * (Blade.y - 1.0);
+    vec3 foot = (Place * vec4(Position.x, y, Position.z, 1.0)).xyz;
     at = foot - Place[3].xyz;
     float rise = Size.y * pow(layer, 1.35);
     vec3 p = foot + outwards * Size.x * sqrt(layer);

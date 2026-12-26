@@ -80,6 +80,15 @@
    ]
   },
   {
+   "name": "Lame",
+   "type": "float",
+   "count": 2,
+   "values": [
+    0.0,
+    1.0
+   ]
+  },
+  {
    "name": "Temps",
    "type": "float",
    "count": 1,

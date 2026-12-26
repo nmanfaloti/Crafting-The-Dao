@@ -45,12 +45,12 @@ public final class WeaponHold {
     /** By kind, for the weapons too great to be seen from near. */
     private static final Map<WeaponKind, Vector3f> FURTHER = Map.of(WeaponKind.SCYTHE, new Vector3f(0.05f, -0.30f, -0.65f));
 
-    /** By kind, how a weapon is seen by the one who holds it, when it is not as the others: its own size, and that of the arms. */
-    private static final Map<WeaponKind, Seen> OWN_EYES = Map.of(WeaponKind.KATANA, new Seen(1.2f, 0.76f));
-    private static final Seen USUAL = new Seen(1, 1);
+    /** By kind, how a weapon is seen by the one who holds it, when it is not as the others. */
+    private static final Map<WeaponKind, Seen> OWN_EYES = Map.of(WeaponKind.KATANA, new Seen(1.2f, 0.76f, 1.25f));
+    private static final Seen USUAL = new Seen(1, 1, 1);
 
-    /** @param size how much greater than usual it is between the blows  @param arms how thick the arms are, 1 for those of the model */
-    public record Seen(float size, float arms) {
+    /** @param size how much greater than usual it is between the blows  @param arms how thick the arms are, 1 for those of the model  @param blade how many times longer its blade is out of a fight and on guard: pointing away or held far, it looks short */
+    public record Seen(float size, float arms, float blade) {
     }
 
     private WeaponHold() {
