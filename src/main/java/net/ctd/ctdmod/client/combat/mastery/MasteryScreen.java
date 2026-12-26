@@ -38,7 +38,7 @@ public final class MasteryScreen extends CTDScreen {
     private static final int MIDDLE = WIDTH / 2;
 
     private static final int ROW = 30;
-    private static final int SIGN_Y = 168;
+    private static final int SIGN_Y = 153;
     private static final float SIGN_RADIUS = 44;
     private static final float SIGN_SIDE = 62;
     private static final float RING = 54;
@@ -52,14 +52,14 @@ public final class MasteryScreen extends CTDScreen {
     /** What is not reached yet. */
     private static final int OFF = 0xFF8C8471;
 
-    private static final int NAME_Y = 240;
-    private static final int POINTS_Y = 262;
+    private static final int NAME_Y = 225;
+    private static final int POINTS_Y = 247;
     private static final int STYLE_ARROWS = 14;
 
     private static final int LEFT = 16;
     private static final int RIGHT = 410;
     private static final int COLUMN = 134;
-    private static final int TOP = 106;
+    private static final int TOP = 91;
     private static final int RULE = 17;
     private static final int LINE = 11;
     private static final int WORTH_LINE = 14;
