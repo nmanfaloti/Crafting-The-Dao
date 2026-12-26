@@ -35,6 +35,9 @@ public final class Scabbard {
     private static final float LEAVES = 0.2f;
     /** From here on the blade holds it, wherever it goes. */
     private static final float HELD = 0.7f;
+    /** From here on the blade is home; what is left of it stays under the mouth. Blocks for the second one. */
+    private static final float HOME = 0.93f;
+    private static final float INSIDE = 0.24f;
     /** A blade that is this far from the hip has left it there, and further it does so for sure. Blocks. */
     private static final float NEAR = 9 / 16f;
     private static final float FAR = 17 / 16f;
@@ -44,6 +47,13 @@ public final class Scabbard {
 
     public static boolean has(ItemStack stack) {
         return stack.getItem() instanceof SpiritWeaponItem weapon && LOOKS.containsKey(weapon.code());
+    }
+
+    /** Draws the weapon in the hand; once it is home, without the blade: it would show through the wood at some angles. */
+    public static void holding(ItemStack stack, float deep, Runnable draw) {
+        WeaponMeshes.hidden = deep > HOME && has(stack) ? INSIDE : WeaponMeshes.WHOLE;
+        draw.run();
+        WeaponMeshes.hidden = WeaponMeshes.WHOLE;
     }
 
     /** Its look is asked with the code of its weapon turned over: it is not a weapon. */

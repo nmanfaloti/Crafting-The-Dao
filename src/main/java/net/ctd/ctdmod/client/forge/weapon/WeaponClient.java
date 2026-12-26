@@ -259,7 +259,7 @@ public final class WeaponClient {
             if (context != ItemDisplayContext.GROUND) {
                 pose.translate(0, -look.grip(), 0);
             }
-            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright);
+            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, WeaponMeshes.hidden);
             if (worn) {
                 TemperFire.held(weapon.code(), pose.last().pose());
             } else if (context.firstPerson()) {                             // drawn by the game itself, which tells nobody when it is done

@@ -48,7 +48,7 @@ Accroupi, lame au fourreau, main sur la poignée.
 - Un projectile est coupé en deux. Le tireur n'est coupé que s'il est à moins de 5 blocs ; sinon l'attente continue *(choix par défaut)*.
 - N'arrête pas les explosions, le feu, les chutes ni les secousses du sol.
 - La riposte ne se garde pas : posture 45, 3 fois l'arme. Rien ne touche son auteur jusqu'à la coupe.
-- La vue s'assombrit 0,3 s et une ligne blanche la traverse, seulement pour les deux concernés. Suit l'option « effets de distorsion » du jeu.
+- La vue s'assombrit 0,3 s et une ligne blanche la traverse, seulement pour les deux concernés. Suit l’option d’accessibilité du jeu sur les effets d’écran.
 - Personne n'attaque : pas de coup, 0,5 s vulnérable, Qi et repos perdus.
 - Repos 400 ticks, 8 % du Qi *(choix par défaut)*.
 
@@ -63,4 +63,5 @@ Accroupi, lame au fourreau, main sur la poignée.
 ## Limites
 - Un ennemi du mod se sert du style comme un joueur, mais il ne choisit pas encore la Lune Immobile au moment où il va être frappé.
 - Il ne se méfie pas non plus d'un joueur immobile : il attaque.
+- À la première personne, la lame au fourreau est surtout cachée sous la barre d’objets : on voit le poing et la poignée.
 - Les dégâts ne sont pas équilibrés.

@@ -219,8 +219,9 @@ public final class FirstPersonFight {
             Scabbard.draw(new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), event.getPackedLight());
         }
         stack.mulPose(place);
-        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
-                stack, event.getMultiBufferSource(), event.getPackedLight());
+        float deep = pose == null ? 0 : pose.sheath();
+        Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
+                ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);
     }
