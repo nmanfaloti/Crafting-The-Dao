@@ -409,6 +409,30 @@ public class CombatGameTests {
         check(h, p.getHealth() == 20 && f.posture().value() < Posture.MAX, "felt in creative too");
     }
 
+    /** What a player sees of their posture comes back when the real one does, neither before nor in jerks. */
+    @GameTest(template = "empty")
+    public static void postureShownFollowsTheRealOne(GameTestHelper h) {
+        Posture real = new Posture();
+        Posture shown = new Posture();
+        for (int i = 0; i < 60; i++) {
+            real.tick(1);
+            shown.tick(1);
+        }
+        real.lose(30);
+        shown.follow(real.value());
+        for (int i = 0; i < 60; i++) {
+            real.tick(1);
+            shown.tick(1);
+            check(h, real.value() == shown.value(), "at " + i + ": " + shown.value() + " for " + real.value());
+        }
+        shown.tick(1);
+        shown.follow(real.value());
+        float before = shown.value();
+        shown.tick(1);
+        check(h, shown.value() > before, "a tick ahead, it still comes back");
+        h.succeed();
+    }
+
     /** Without redstone it does nothing, and only someone near changes what it does. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void dummySleepsWithoutRedstone(GameTestHelper h) {

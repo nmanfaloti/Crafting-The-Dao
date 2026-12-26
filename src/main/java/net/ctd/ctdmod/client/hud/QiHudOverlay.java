@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.client.CTDClientState;
+import net.ctd.ctdmod.client.combat.hud.CombatHud;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.data.CTDAttachments;
@@ -131,7 +132,7 @@ public class QiHudOverlay
     panel.render(guiGraphics, screenWidth, player);
 
     boolean showBar = lastChangeTimeMs != 0L && elapsedSinceChange <= CultivationSettings.HUD_DISPLAY_DURATION_MS
-        && !CultivationPanel.estActif(player);
+        && !CultivationPanel.estActif(player) && !CombatHud.isShown();
     if (showBar) {
       // Fade-in / fade-out alpha
       float alpha = 1.0F;

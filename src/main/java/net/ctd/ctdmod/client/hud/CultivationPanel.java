@@ -255,7 +255,7 @@ public final class CultivationPanel {
     }
 
     /** Nombre court : 950, 12.3k, 4.5M... Tronqué, jamais arrondi : un Qi presque plein ne s'affiche pas plein. */
-    static String abreger(float valeur) {
+    public static String abreger(float valeur) {
         String[] unites = {"", "k", "M", "G", "T", "P", "E"};
         double v = valeur;
         int i = 0;

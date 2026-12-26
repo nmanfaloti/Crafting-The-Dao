@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.client.CTDClientState;
+import net.ctd.ctdmod.client.combat.hud.CombatHud;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,7 +30,7 @@ public final class ToxicityHud {
             return;
         }
         int x = screenWidth / 2 - WIDTH / 2;
-        int y = screenHeight - BOTTOM_OFFSET;
+        int y = screenHeight - BOTTOM_OFFSET - CombatHud.raise();
         UiSkin.trait(graphics, UiSkin.Motif.STAR, x, y, WIDTH, HEIGHT, toxicity / ToxicitySettings.MAX, color(toxicity));
         UiSkin.legende(graphics, Component.translatable("hud.ctdmod.toxicity"), effect(toxicity), x, y, WIDTH, color(toxicity), 1f);
     }

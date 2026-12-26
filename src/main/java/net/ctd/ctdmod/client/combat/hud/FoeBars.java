@@ -1,36 +1,57 @@
-package net.ctd.ctdmod.client.combat;
+package net.ctd.ctdmod.client.combat.hud;
 
-import java.util.Map;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.ClientConfig;
+import net.ctd.ctdmod.client.combat.LockOn;
+import net.ctd.ctdmod.client.ui.UiSkin;
+import net.ctd.ctdmod.client.ui.widget.UiBlade;
 import net.ctd.ctdmod.combat.Executions;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Posture;
+import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.combat.foe.TrainingDummy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.Tags;
 
-/** What the player reads over their enemies: how firmly they stand, which one is locked, and which one can be executed. */
+/** What the player reads over their enemies: their life, how firmly they stand, which one is locked, and which one can be executed. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
-public final class TargetHud {
+public final class FoeBars {
     private static final double SEEN = 24;
     /** Over the head, higher than a name, in blocks. */
     private static final double ABOVE = 0.85;
     private static final double CHEST = 0.65;
     private static final int HALF = 24;
     private static final int HEIGHT = 2;
+    private static final int LOCKED_HALF = 40;
+    private static final int LIFE_HEIGHT = 3;
+    private static final int LOCKED_LIFE_HEIGHT = 4;
+    /** Between life, posture and name. */
+    private static final int GAP = 3;
+    private static final int NAME_HEIGHT = 11;
+    private static final int VEIL_X = 16;
+    private static final int VEIL_Y = 7;
+    private static final int NAME = 0xFFFFC4A8;
     private static final int LOCKED = 0xFFE8C860;
     private static final int OPEN = 0xFFFF3020;
     private static final int EDGE = 0xC0100C08;
@@ -43,8 +64,9 @@ public final class TargetHud {
     private static Vec3 camera = Vec3.ZERO;
     private static final Map<Integer, Boolean> SEEN_NOW = new HashMap<>();
     private static int seenAt;
+    private static final Map<LivingEntity, UiBlade> LIVES = new WeakHashMap<>();
 
-    private TargetHud() {
+    private FoeBars() {
     }
 
     @SubscribeEvent
@@ -65,16 +87,14 @@ public final class TargetHud {
             }
             Fighter fighter = Fighter.of(body);
             boolean worn = fighter != null && (body == locked || fighter.posture().value() < Posture.MAX);
-            if (!worn && body != locked || !isSeen(player, body)) {
+            boolean living = showsLife(body, locked);
+            if (!worn && !living && body != locked || !isSeen(player, body)) {
                 continue;
             }
             Vec3 feet = body.getPosition(partialTick);
-            if (worn) {
-                Vector4f at = onScreen(feet.add(0, body.getBbHeight() + ABOVE, 0), width, height);
-                if (at != null) {
-                    float posture = fighter.posture().value();
-                    PostureBar.draw(graphics, Math.round(at.x), Math.round(at.y), HALF, HEIGHT, posture / Posture.MAX, posture <= 0);
-                }
+            Vector4f at = worn || living ? onScreen(feet.add(0, body.getBbHeight() + ABOVE, 0), width, height) : null;
+            if (at != null) {
+                over(graphics, body, worn ? fighter : null, living, body == locked, at);
             }
             boolean executable = open != null && open.body() == body;
             Vector4f chest = executable || body == locked ? onScreen(feet.add(0, body.getBbHeight() * CHEST, 0), width, height) : null;
@@ -82,6 +102,37 @@ public final class TargetHud {
                 int grown = executable ? Math.round(Mth.sin((player.tickCount + partialTick) * PULSE)) : 0;
                 diamond(graphics, Math.round(chest.x), Math.round(chest.y), (executable ? OPEN_SIZE : LOCK_SIZE) + grown, executable ? OPEN : LOCKED);
             }
+        }
+    }
+
+    /** Those the player fights. A boss has its own bar at the top of the screen, and the dummy never dies. */
+    private static boolean showsLife(LivingEntity body, @Nullable LivingEntity locked) {
+        return ClientConfig.COMBAT_HUD.get() && (body == locked || FightWatch.isFoe(body)) && !(body instanceof TrainingDummy) && !body.getType().is(Tags.EntityTypes.BOSSES)
+                && (body instanceof CombatFoe || body instanceof Enemy || body instanceof Player || body instanceof NeutralMob);
+    }
+
+    private static void over(GuiGraphics graphics, LivingEntity body, @Nullable Fighter worn, boolean living, boolean locked, Vector4f at) {
+        int half = locked ? LOCKED_HALF : HALF;
+        int y = Math.round(at.y);
+        if (living) {
+            int high = locked ? LOCKED_LIFE_HEIGHT : LIFE_HEIGHT;
+            // The game already writes the name of a player
+            boolean named = locked && !(body instanceof Player);
+            int top = y - GAP - high;
+            if (locked) {
+                int up = named ? NAME_HEIGHT : 0;
+                UiSkin.voile(graphics, Math.round(at.x) - half - VEIL_X, top - up - VEIL_Y, 2 * (half + VEIL_X), high + GAP + HEIGHT + up + 2 * VEIL_Y, 1);
+            }
+            LIVES.computeIfAbsent(body, now -> new UiBlade()).draw(graphics, new UiBlade.Place(at.x - half, at.y - GAP - high, 2 * half, high, false), body.getHealth() / body.getMaxHealth(), LifePart.LIFE, 1);
+            if (named) {
+                var font = Minecraft.getInstance().font;
+                var name = UiSkin.titre(body.getDisplayName());
+                graphics.drawString(font, name.getVisualOrderText(), at.x - font.width(name) / 2f, at.y - GAP - high - NAME_HEIGHT, NAME, true);
+            }
+        }
+        if (worn != null) {
+            float posture = worn.posture().value();
+            PostureBar.draw(graphics, Math.round(at.x), y, living ? half * 3 / 4 : half, HEIGHT, posture / Posture.MAX, posture <= 0, 1);
         }
     }
 

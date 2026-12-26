@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.hud;
 
 import java.util.List;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.combat.hud.CombatHud;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.minecraft.Util;
@@ -91,7 +92,7 @@ public final class MessageHud {
 
         graphics.pose().pushPose();
         // Il monte à sa place.
-        graphics.pose().translate(screenWidth / 2F, screenHeight - BAS - hauteur + 4 * (1 - entree), 0);
+        graphics.pose().translate(screenWidth / 2F, screenHeight - BAS - CombatHud.raise() - hauteur + 4 * (1 - entree), 0);
         UiSkin.voile(graphics, -largeur / 2 - VOILE_X, -VOILE_Y, largeur + 2 * VOILE_X, hauteur + 2 * VOILE_Y, alpha);
         float trait = Math.min(largeur, 90) / 2F * entree;
         if (trait > 1) {
