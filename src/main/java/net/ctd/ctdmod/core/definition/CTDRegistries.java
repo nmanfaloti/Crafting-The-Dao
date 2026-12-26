@@ -2,6 +2,7 @@ package net.ctd.ctdmod.core.definition;
 
 import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.mastery.MasteryRules;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.CauldronTier;
@@ -83,6 +84,8 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<Pill>> PILL = key("pill");
     /** How each kind of weapon fights. */
     public static final ResourceKey<Registry<CombatStyle>> COMBAT_STYLE = key("combat_style");
+    /** What the mastery of the styles asks for: one entry, {@code default}. */
+    public static final ResourceKey<Registry<MasteryRules>> COMBAT_MASTERY = key("combat_mastery");
     public static final ResourceKey<Registry<MapCodec<? extends FlamePassive>>> FLAME_PASSIVE_TYPE_KEY = key("flame_passive_type");
     public static final ResourceKey<Registry<MapCodec<? extends FlameAttack>>> FLAME_ATTACK_TYPE_KEY = key("flame_attack_type");
 
@@ -144,5 +147,6 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION_FUSION, FormationFusion.CODEC, FormationFusion.CODEC);
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
+        event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
     }
 }

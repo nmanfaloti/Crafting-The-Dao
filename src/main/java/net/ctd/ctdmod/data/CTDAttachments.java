@@ -229,6 +229,10 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** What a player has done lately with their style; forgotten when they leave. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.combat.mastery.MasteryJournal>> MASTERY_JOURNAL =
+        DR.register("mastery_journal", () -> AttachmentType.builder(net.ctd.ctdmod.combat.mastery.MasteryJournal::new).build());
+
     /** Styles of fight a player has learned, and those they use; kept on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.combat.style.PlayerStyles>> COMBAT_STYLES =
         DR.register("combat_styles", () ->

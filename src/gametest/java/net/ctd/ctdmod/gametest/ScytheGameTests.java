@@ -10,7 +10,7 @@ import net.ctd.ctdmod.combat.feat.ReapFeat;
 import net.ctd.ctdmod.combat.feat.ThrowFeat;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
-import net.ctd.ctdmod.combat.style.StyleKnowledge;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -37,7 +37,7 @@ public class ScytheGameTests {
         ServerPlayer p = player(h);
         unprotected(p);
         p.setItemInHand(InteractionHand.MAIN_HAND, scythe());
-        StyleKnowledge.set(p, StyleKnowledge.of(p).with(HARVEST));
+        MasteryGameTests.master(p, HARVEST, MasteryLevel.MASTER);
         Fighter f = Fighter.of(p);
         ticks(f, 1);
         check(h, f.style().equals(HARVEST), "the harvest, not " + f.style());

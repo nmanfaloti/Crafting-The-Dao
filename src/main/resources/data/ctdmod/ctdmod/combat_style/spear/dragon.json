@@ -52,5 +52,58 @@
       { "at": 26, "ahead": 1.0, "size": 7.0, "posture": 28, "force": 1.5 }
     ],
     "rest": 400, "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "slam", "count": 3, "within": 2400},
+      "unity": {"kind": "duel", "skill": "master", "with": ["slam"], "count": 3}
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret_unity",
+        "from": 25,
+        "to": 27,
+        "next": 37,
+        "length": 46,
+        "sweep": [
+          0,
+          0
+        ],
+        "reach": 5.0,
+        "posture": 45,
+        "push": 0.5,
+        "lift": 0.8,
+        "force": 3
+      },
+      "distance": 1.0,
+      "wide": 0.8,
+      "through": false,
+      "leap": {
+        "from": 6,
+        "top": 14,
+        "dive": 20,
+        "height": 15,
+        "reach": 14,
+        "ahead": 6
+      },
+      "tremors": [
+        {
+          "at": 25,
+          "ahead": 1.2,
+          "size": 3.0,
+          "posture": 45,
+          "force": 3
+        },
+        {
+          "at": 26,
+          "ahead": 1.0,
+          "size": 10.0,
+          "posture": 28,
+          "force": 1.5
+        }
+      ],
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }

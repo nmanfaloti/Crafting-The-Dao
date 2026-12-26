@@ -43,7 +43,7 @@ public final class MoonFall implements WorldEffect {
     private static final int DROPS = 5;
     private static final int LEAVES = 14;
 
-    private static final Map<Integer, MoonFall> LAST = new HashMap<>();
+    private static final Map<String, MoonFall> LAST = new HashMap<>();
 
     private final Level level;
     @Nullable
@@ -66,15 +66,19 @@ public final class MoonFall implements WorldEffect {
         before = place;
     }
 
+    private static String key(SkyfallPayload fall) {
+        return fall.shooter() + "/" + fall.column();
+    }
+
     public static void tell(Level level, SkyfallPayload fall) {
-        MoonFall last = LAST.get(fall.shooter());
+        MoonFall last = LAST.get(key(fall));
         if (last != null && !last.isOver() && fall.left() <= fall.locks()) {
             last.place = fall.place();
             last.locked = true;
             return;
         }
         MoonFall next = new MoonFall(level, fall);
-        LAST.put(fall.shooter(), next);
+        LAST.put(key(fall), next);
         WorldEffects.add(next);
     }
 
@@ -83,7 +87,7 @@ public final class MoonFall implements WorldEffect {
         age++;
         before = place;
         if (!locked && age < fall.left() - fall.locks() && target != null && target.isAlive()) {
-            place = new Vec3(target.getX(), target.onGround() ? target.getY() : place.y, target.getZ());
+            place = new Vec3(target.getX() + fall.aside().x, target.onGround() && fall.column() == 0 ? target.getY() : place.y, target.getZ() + fall.aside().z);
         }
         if (age == Math.round(OPENS * 0.6f)) {
             WorldEffects.sound(place, SoundEvents.BEACON_ACTIVATE, 3, 0.55f);
@@ -99,7 +103,7 @@ public final class MoonFall implements WorldEffect {
             WorldEffects.sound(drop(age * DROPS), SoundEvents.TRIDENT_HIT_GROUND, 0.6f, 1.4f + 0.05f * (age % 5));
         }
         if (isOver()) {
-            LAST.remove(fall.shooter(), this);
+            LAST.remove(key(fall), this);
         }
     }
 

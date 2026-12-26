@@ -1,6 +1,6 @@
 # Spec : Maîtrise des styles
 
-Statut : **validée le 2026-12-26, pas encore codée.** Décisions prises par QCM le 2026-12-26. Complète `combat-styles.md` et `combat-depth.md`. L'affichage en combat est dans `combat-hud.md`.
+Statut : **validée et codée le 2026-12-26.** Décisions prises par QCM le 2026-12-26. Complète `combat-styles.md` et `combat-depth.md`. L'affichage en combat est dans `combat-hud.md`.
 
 ## Objectif
 Donner une raison de rester fidèle à un style : plus on s'en sert bien, plus il s'ouvre. La technique secrète se mérite.
@@ -69,10 +69,10 @@ Chaque style appris a sa maîtrise. Elle ne baisse jamais et reste à la mort. L
 ### Ce que voit le joueur
 - **Signe** : chaque style a le sien, entouré de quatre arcs. Un arc doré par niveau atteint ; celui du niveau en cours se remplit.
 - **Roue des styles (X)** : le signe, le nom et le niveau de chaque style.
-- **Page du style** : touche N (libre aujourd’hui, modifiable), ou onglet du guide.
-  - En haut, le menu des armes : icône, nom et petite barre de niveau. Il s'ouvre sur l'arme en main ; une arme sans style appris est grisée. Des flèches près du nom passent d'un style à l'autre quand une arme en a plusieurs.
+- **Page du style** : touche N, modifiable.
+  - En haut, le menu des armes, un carrousel : l'arme choisie est toujours au milieu, dans son anneau doré ; ce sont les autres qui glissent, avec leur nom et leur petite barre de niveau. On clique une arme, une flèche, ou on tourne la molette ; il boucle. Il s'ouvre sur l'arme en main ; une arme sans style appris est grisée. Des flèches près du nom passent d'un style à l'autre quand une arme en a plusieurs.
   - Au centre, le signe en grand, ses quatre arcs et les noms des niveaux ; dessous, le nom du style, son niveau et ses points.
-  - À gauche, les deux techniques. À droite, l'épreuve et ce qui rapporte.
+  - À gauche, les deux techniques et l'effet d'Unité. À droite, l'épreuve et ce qui rapporte.
 - **Points gagnés** : un petit texte près du signe, par exemple « +6 Posture brisée ».
 - **Nouveau niveau** : en haut au centre pendant 3 s, le signe s'illumine et son arc se ferme, avec le nom du niveau ; un son, un éclat sur l'arme. Pour Maître, elle donne le nom de la technique et sa touche.
 - **V maintenu trop tôt** : un cadenas sur l'icône et un message ; ni Qi ni repos dépensés.
@@ -82,10 +82,11 @@ Chaque style appris a sa maîtrise. Elle ne baisse jamais et reste à la mort. L
 | Élément | Rôle |
 |---|---|
 | `combat/mastery/MasteryLevel` | Les niveaux et ce qu'ils ouvrent |
-| `combat/mastery/MasteryRules` | Lit `data/ctdmod/ctdmod/combat_mastery.json` : points, plafonds, seuils |
-| `combat/mastery/Deed` | Une action réussie : parade, contre, esquive, posture, exécution, écrasement, défaite. Registre ouvert |
+| `combat/mastery/MasteryRules` | Lit `data/ctdmod/ctdmod/combat_mastery/default.json` : points, plafonds, seuils |
+| `combat/mastery/Deed` | Le nom d'une action : parade, contre, esquive, posture, exécution, écrasement, défaite… |
+| `combat/mastery/Deeds`, `DeedEvent` | Ce que le combat appelle pour signaler une action, et l'événement que la maîtrise écoute |
 | `combat/mastery/StyleMastery` | Reçoit les actions, donne les points, fait passer les niveaux |
-| `combat/mastery/Trial` | Une épreuve : quelle action, combien, en combien de temps, sous quelle condition |
+| `combat/mastery/Trial` | Une épreuve. Deux sortes : `streak` (une action tant de fois, en tant de temps) et `duel` (vaincre un Cultivateur, sous conditions) |
 | `combat/style/PlayerStyles` | Retient aussi les points et le niveau de chaque style |
 | Le JSON de chaque style | Son signe, ses deux épreuves, sa technique secrète d'Unité |
 | `client/combat/mastery/` | Signe, page du style, annonce |

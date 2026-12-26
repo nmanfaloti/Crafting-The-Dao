@@ -46,5 +46,85 @@
       "dive": { "movement": "strike_1", "from": 1, "to": 1, "next": 1, "length": 1, "sweep": [0, 0], "reach": 14, "posture": 9, "force": 0.6 }
     },
     "rest": 400, "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "dodge", "count": 3, "breaks": ["wounded"]},
+      "unity": {"kind": "duel", "skill": "master", "without": ["guard"]}
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret",
+        "from": 5,
+        "to": 8,
+        "next": 15,
+        "length": 25,
+        "sweep": [
+          0,
+          0
+        ],
+        "reach": 4.2,
+        "posture": 20,
+        "force": 1.5
+      },
+      "distance": 0.1,
+      "wide": 0.4,
+      "through": false,
+      "then": [
+        {
+          "movement": "strike_2",
+          "from": 5,
+          "to": 8,
+          "next": 15,
+          "length": 25,
+          "sweep": [
+            180,
+            -180
+          ],
+          "reach": 4.2,
+          "posture": 22,
+          "push": 0.7,
+          "lift": 0.25,
+          "force": 1.5
+        }
+      ],
+      "boon": {
+        "kind": "swallows",
+        "ticks": 120,
+        "flock": 12,
+        "volley": 3,
+        "reach": 14,
+        "cut": {
+          "movement": "strike_1",
+          "from": 1,
+          "to": 1,
+          "next": 1,
+          "length": 1,
+          "sweep": [
+            0,
+            0
+          ],
+          "reach": 14,
+          "posture": 14,
+          "force": 0.8
+        },
+        "dive": {
+          "movement": "strike_1",
+          "from": 1,
+          "to": 1,
+          "next": 1,
+          "length": 1,
+          "sweep": [
+            0,
+            0
+          ],
+          "reach": 14,
+          "posture": 9,
+          "force": 0.6
+        }
+      },
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }

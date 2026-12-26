@@ -21,7 +21,7 @@ public final class CombatHud {
     private static final int VEIL_HEIGHT = 62;
     private static final int VEIL_TOP = 74;
 
-    private static final List<HudPart> PARTS = List.of(new LifePart(), new QiPart(), new PosturePart(), new SignPart(), new TechniquesPart(), new NeedsPart(), new ToxicityPart());
+    private static final List<HudPart> PARTS = List.of(new LifePart(), new QiPart(), new PosturePart(), new SignPart(), new TechniquesPart(), new NeedsPart(), new ToxicityPart(), new MasteryPart());
 
     private static float shown;
     private static long last;

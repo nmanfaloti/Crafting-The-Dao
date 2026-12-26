@@ -54,5 +54,73 @@
       }
     },
     "rest": 400, "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "land", "count": 20, "within": 400, "breaks": ["wounded"]},
+      "unity": {"kind": "duel", "skill": "master", "with": ["execute", "break"], "count": 3}
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret",
+        "from": 5,
+        "to": 7,
+        "next": 14,
+        "length": 21,
+        "sweep": [
+          0,
+          0
+        ],
+        "reach": 3.0,
+        "posture": 8,
+        "force": 0.5
+      },
+      "distance": 1.5,
+      "wide": 0.8,
+      "through": false,
+      "boon": {
+        "kind": "shadows",
+        "ticks": 180,
+        "most": 7,
+        "reach": 12,
+        "cut": {
+          "movement": "finale",
+          "from": 11,
+          "to": 12,
+          "next": 22,
+          "length": 31,
+          "sweep": [
+            0,
+            0
+          ],
+          "reach": 12,
+          "posture": 45,
+          "push": 0.6,
+          "force": 3.5
+        },
+        "finale": {
+          "blow": {
+            "movement": "finale",
+            "from": 11,
+            "to": 12,
+            "next": 22,
+            "length": 31,
+            "sweep": [
+              0,
+              0
+            ],
+            "reach": 3.0,
+            "posture": 0,
+            "force": 0.1
+          },
+          "distance": 0.1,
+          "wide": 0.1,
+          "through": false,
+          "rest": 1
+        }
+      },
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }

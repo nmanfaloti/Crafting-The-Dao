@@ -4,6 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import net.ctd.ctdmod.combat.mastery.MasteryProfile;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -17,10 +19,11 @@ import net.minecraft.util.ExtraCodecs;
  * @param enders  what a heavy blow becomes after so many light ones
  * @param aerial  what it does off the ground
  * @param counter what answers a blow that was just turned away
+ * @param mastery what those who go far in it have to do, and get
  * @param realm   the realm needed to learn it, 1 for anyone
  */
 public record CombatStyle(List<StrikeProfile> strikes, StrikeProfile heavy, GuardProfile guard, ExecutionProfile execution, Optional<TechniqueProfile> technique,
-                          Optional<TechniqueProfile> secret, List<Ender> enders, Optional<AerialProfile> aerial, Optional<StrikeProfile> counter, int realm) {
+                          Optional<TechniqueProfile> secret, List<Ender> enders, Optional<AerialProfile> aerial, Optional<StrikeProfile> counter, MasteryProfile mastery, int realm) {
     public static final Codec<CombatStyle> CODEC = RecordCodecBuilder.create(in -> in.group(
             ExtraCodecs.nonEmptyList(StrikeProfile.CODEC.listOf()).fieldOf("strikes").forGetter(CombatStyle::strikes),
             StrikeProfile.CODEC.fieldOf("heavy").forGetter(CombatStyle::heavy),
@@ -31,6 +34,7 @@ public record CombatStyle(List<StrikeProfile> strikes, StrikeProfile heavy, Guar
             Ender.CODEC.listOf().optionalFieldOf("enders", List.of()).forGetter(CombatStyle::enders),
             AerialProfile.CODEC.optionalFieldOf("aerial").forGetter(CombatStyle::aerial),
             StrikeProfile.CODEC.optionalFieldOf("counter").forGetter(CombatStyle::counter),
+            MasteryProfile.CODEC.optionalFieldOf("mastery", MasteryProfile.NONE).forGetter(CombatStyle::mastery),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("realm", 1).forGetter(CombatStyle::realm)).apply(in, CombatStyle::new));
 
     /** Whether a blow is one of those that are felt. */

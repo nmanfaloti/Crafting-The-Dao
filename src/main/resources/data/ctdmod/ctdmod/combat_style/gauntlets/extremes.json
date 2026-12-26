@@ -53,5 +53,92 @@
       }
     },
     "rest": 400, "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "break", "count": 3, "within": 1200},
+      "unity": {"kind": "duel", "skill": "master", "without": ["evade", "dodge"]}
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret",
+        "from": 5,
+        "to": 7,
+        "next": 16,
+        "length": 24,
+        "sweep": [
+          0,
+          0
+        ],
+        "reach": 3.0,
+        "posture": 16,
+        "push": 0.6
+      },
+      "distance": 0.1,
+      "wide": 0.4,
+      "through": false,
+      "tremors": [
+        {
+          "at": 6,
+          "ahead": 0.0,
+          "size": 3.6,
+          "posture": 16
+        }
+      ],
+      "boon": {
+        "kind": "mountain",
+        "ticks": 100,
+        "suffers": 0.5,
+        "most": 8,
+        "gives": 0.25,
+        "finale": {
+          "blow": {
+            "movement": "finale",
+            "from": 12,
+            "to": 14,
+            "next": 26,
+            "length": 36,
+            "sweep": [
+              0,
+              0
+            ],
+            "reach": 3.6,
+            "posture": 45,
+            "push": 1.6,
+            "lift": 0.4,
+            "force": 2
+          },
+          "distance": 2.5,
+          "wide": 1.2,
+          "through": false,
+          "tremors": [
+            {
+              "at": 14,
+              "ahead": 2.0,
+              "size": 2.6,
+              "posture": 20,
+              "force": 1.5
+            },
+            {
+              "at": 16,
+              "ahead": 4.8,
+              "size": 3.0,
+              "posture": 20,
+              "force": 1.5
+            },
+            {
+              "at": 18,
+              "ahead": 8.0,
+              "size": 3.4,
+              "posture": 20,
+              "force": 1.5
+            }
+          ],
+          "rest": 1
+        }
+      },
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }

@@ -23,17 +23,24 @@ final class Skyfall implements Loose.Thing {
     private final ServerLevel level;
     @Nullable
     private final LivingEntity target;
+    /** Which one it is, and how far from the one in the middle. */
+    private final int column;
+    private final Vec3 aside;
+    private final int rains;
     private Vec3 place;
     private int age;
 
-    Skyfall(Fighter fighter, StrikeAction blow, SkyfallFeat feat) {
+    Skyfall(Fighter fighter, StrikeAction blow, SkyfallFeat feat, int column) {
         this.fighter = fighter;
         this.blow = blow;
         this.feat = feat;
         level = (ServerLevel) fighter.body().level();
+        this.column = column;
+        aside = fighter.heading(90).scale((column % 2 == 0 ? -1 : 1) * ((column + 1) / 2) * feat.apart());
+        rains = column == 0 ? feat.rains() : 0;
         LivingEntity seen = Aim.target(fighter, feat.range());
         target = seen != null ? seen : fighter.sighted(feat.range());
-        place = Aim.ground(fighter, feat.range());
+        place = beside(Aim.ground(fighter, feat.range()));
         tell();
     }
 
@@ -48,21 +55,25 @@ final class Skyfall implements Loose.Thing {
             return false;
         }
         if (age < feat.delay() - feat.locks() && target != null && target.isAlive() && target.level() == level) {
-            place = Aim.floor(target, target.position().add(0, 0.5, 0));
+            place = beside(Aim.floor(target, target.position().add(0, 0.5, 0)));
         } else if (age == feat.delay() - feat.locks()) {
             tell();
         }
         int since = age++ - feat.delay();
         if (since == 0) {
             Blows.around(fighter, place, feat.radius(), HIGH).forEach(enemy -> Blows.shoot(fighter, blow.flying(1, 1), enemy));
-        } else if (since > 0 && since % feat.every() == 0) {
+        } else if (since > 0 && rains > 0 && since % feat.every() == 0) {
             Blows.around(fighter, place, feat.rain(), HIGH).forEach(enemy -> Blows.shoot(fighter, blow.flying(feat.posture(), feat.force()), enemy));
         }
-        return since < feat.rains() * feat.every();
+        return since < rains * feat.every();
+    }
+
+    private Vec3 beside(Vec3 middle) {
+        return column == 0 ? middle : Aim.floor(fighter.body(), middle.add(aside).add(0, 0.5, 0));
     }
 
     private void tell() {
         CTDNetworking.sendNear(level, place, SEEN, new SkyfallPayload(fighter.body().getId(), target == null ? SkyfallPayload.NOBODY : target.getId(), place, feat.delay() - age, feat.locks(), feat.radius(),
-                feat.rain(), feat.rains() * feat.every()));
+                rains > 0 ? feat.rain() : feat.radius(), rains * feat.every(), column, aside));
     }
 }

@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.client.combat;
 
 import net.ctd.ctdmod.combat.Opening;
-import java.util.function.Function;
 import java.util.Optional;
 
 import net.ctd.ctdmod.combat.CombatQi;
@@ -15,6 +14,8 @@ import net.ctd.ctdmod.client.combat.hud.QiShortage;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Fighter.Shown;
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
+import net.ctd.ctdmod.combat.mastery.StyleMastery;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
@@ -198,9 +199,9 @@ public final class CombatControls {
     /** A press is the technique, a longer one the secret of those who have one. */
     private static void holdArt(LocalPlayer player, boolean playing) {
         if (artFor >= 0 && playing) {
-            boolean waits = ART.isDown() && !player.isShiftKeyDown() && technique(player, CombatStyle::secret).isPresent();
+            boolean waits = ART.isDown() && !player.isShiftKeyDown() && secret(player).isPresent();
             if (!waits || ++artFor >= SECRET) {
-                useArt(player, waits ? CombatInput.SECRET : CombatInput.TECHNIQUE, waits ? CombatStyle::secret : CombatStyle::technique);
+                useArt(player, waits ? CombatInput.SECRET : CombatInput.TECHNIQUE, waits ? secret(player) : rules(player).flatMap(CombatStyle::technique));
                 artFor = DONE;
             }
         }
@@ -212,20 +213,25 @@ public final class CombatControls {
         }
     }
 
-    private static Optional<TechniqueProfile> technique(LocalPlayer player, Function<CombatStyle, Optional<TechniqueProfile>> which) {
-        return CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style)).flatMap(which);
+    private static Optional<CombatStyle> rules(LocalPlayer player) {
+        return CombatStyles.of(player).map(style -> CombatStyles.get(player.registryAccess(), style));
+    }
+
+    private static Optional<TechniqueProfile> secret(LocalPlayer player) {
+        return rules(player).flatMap(rules -> StyleMastery.secret(player, CombatStyles.of(player).orElseThrow(), rules));
     }
 
     /** The technique of the style; the power of a weapon that has one, for someone who sneaks or fights plainly. */
-    private static void useArt(LocalPlayer player, CombatInput input, Function<CombatStyle, Optional<TechniqueProfile>> which) {
+    private static void useArt(LocalPlayer player, CombatInput input, Optional<TechniqueProfile> technique) {
         Fighter fighter = Fighter.of(player);
-        Optional<TechniqueProfile> technique = technique(player, which);
         if (technique.isEmpty() || player.isShiftKeyDown()) {
             if (player.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && WeaponPowers.of(weapon.code()).isPresent()) {
                 PacketDistributor.sendToServer(new CombatInputPayload(CombatInput.ART));
             } else if (!player.isShiftKeyDown() && CombatStyles.of(player).isPresent()) {
                 player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_technique"), true);
             }
+        } else if (input == CombatInput.SECRET && !StyleMastery.opensSecret(player, CombatStyles.of(player).orElseThrow())) {
+            player.displayClientMessage(Component.translatable("message.ctdmod.mastery.locked", MasteryLevel.MASTER.title()), true);
         } else if (input == CombatInput.SECRET && fighter.boon() != null && fighter.boon().takes(fighter, input)) {
             PacketDistributor.sendToServer(new CombatInputPayload(input));              // it ends what it began
         } else if (fighter.tired(technique.get()) > 0) {

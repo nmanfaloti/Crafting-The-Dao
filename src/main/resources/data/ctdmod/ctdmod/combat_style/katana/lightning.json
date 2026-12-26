@@ -37,5 +37,38 @@
     "wide": 0.4,
     "rest": 400,
     "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {"kind": "streak", "deed": "counter", "count": 3, "breaks": ["wounded"]},
+      "unity": {"kind": "duel", "skill": "master", "executed": true, "within": 1800}
+    },
+    "secret": {
+      "blow": {
+        "movement": "finale",
+        "from": 8,
+        "to": 10,
+        "next": 24,
+        "length": 45,
+        "sweep": [
+          -80,
+          85
+        ],
+        "wide": 30,
+        "reach": 8.0,
+        "step": 0.5,
+        "posture": 60,
+        "force": 3.5,
+        "gather": {
+          "full": 20,
+          "most": 80,
+          "least": 0.2
+        }
+      },
+      "distance": 0.1,
+      "wide": 0.4,
+      "rest": 400,
+      "qi": 0.08
+    }
   }
 }

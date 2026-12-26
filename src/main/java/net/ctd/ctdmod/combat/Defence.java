@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.combat;
 
 import net.ctd.ctdmod.combat.action.GuardAction;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.DeflectFlashPayload;
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,11 +68,14 @@ public final class Defence {
         switch (outcome) {
             case RECEIVED -> broken = target.losePosture(blow.posture() * OPEN);
             case GUARDED -> {
+                Deeds.tell(target.body(), Deed.GUARD, blow.attacker());
                 target.received(false);
                 broken = target.losePosture(blow.posture() * red);
                 feel(target.body(), SoundEvents.SHIELD_BLOCK, 0.8f, 1.35f, 6);
             }
             case DEFLECTED -> {
+                Deeds.tell(target.body(), Deed.GUARD, blow.attacker());
+                Deeds.tell(target.body(), Deed.DEFLECT, blow.attacker());
                 target.received(true);
                 target.posture().regain(REGAINED);
                 CombatSync.open(target, Opening.COUNTER);
@@ -84,6 +89,7 @@ public final class Defence {
             case DODGED -> Evasion.avoided(target, blow.attacker());
         }
         if (broken) {
+            Deeds.tell(blow.attacker(), Deed.BREAK, target.body());
             Impact.BREAK.tell(blow.attacker(), target.body());
             feel(target.body(), SoundEvents.SHIELD_BREAK, 1, 0.7f, 24);
         }
@@ -95,6 +101,7 @@ public final class Defence {
         Fighter fighter = Fighter.of(attacker);
         if (fighter != null) {
             if (fighter.losePosture(cost)) {
+                Deeds.tell(from, Deed.BREAK, attacker);
                 Impact.BREAK.tell(from, attacker);
                 feel(attacker, SoundEvents.SHIELD_BREAK, 1, 0.7f, 24);
             }

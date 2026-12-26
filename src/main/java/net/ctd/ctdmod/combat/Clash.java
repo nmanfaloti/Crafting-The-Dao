@@ -2,6 +2,8 @@ package net.ctd.ctdmod.combat;
 
 import net.ctd.ctdmod.combat.action.ClashAction;
 import net.ctd.ctdmod.combat.action.StaggerAction;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.network.ClashPayload;
@@ -129,6 +131,7 @@ public final class Clash {
     private void giveWay(Fighter loser, Fighter winner, boolean lost) {
         LivingEntity body = loser.body();
         if (lost && loser.losePosture(COST)) {
+            Deeds.tell(winner.body(), Deed.BREAK, body);
             Impact.BREAK.tell(winner.body(), body);
         }
         Vec3 way = body.position().subtract(winner.body().position()).multiply(1, 0, 1).normalize();

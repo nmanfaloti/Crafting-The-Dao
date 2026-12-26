@@ -118,6 +118,7 @@ public class CTDClientMod {
         CombatControls.register(event);
         LockOn.register(event);
         StyleWheel.register(event);
+        net.ctd.ctdmod.client.combat.mastery.MasteryKeys.register(event);
         FormationKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
@@ -184,6 +185,7 @@ public class CTDClientMod {
         net.ctd.ctdmod.client.combat.ClashHud.render(event.getGuiGraphics(), width, height, mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         PosturePart.drawAlone(event.getGuiGraphics(), width, height, mc.player);
         StyleWheel.render(event.getGuiGraphics(), width, height, event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        net.ctd.ctdmod.client.combat.mastery.MasteryAnnouncement.render(event.getGuiGraphics(), width);
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }
 }

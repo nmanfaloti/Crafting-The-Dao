@@ -9,6 +9,8 @@ import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.Defence;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.mastery.Deed;
+import net.ctd.ctdmod.combat.mastery.Deeds;
 import net.ctd.ctdmod.network.ArrowEndPayload;
 import net.ctd.ctdmod.network.ArrowPayload;
 import net.ctd.ctdmod.network.CTDNetworking;
@@ -42,6 +44,7 @@ final class FlyingArrow implements Loose.Thing {
     private Vec3 at;
     private Vec3 speed;
     private double gone;
+    private boolean hits;
 
     /** @param from the blow that set it loose, @param blow what it does itself */
     FlyingArrow(Fighter fighter, StrikeAction from, StrikeAction blow, ArrowFeat arrow, Vec3 at, Vec3 way) {
@@ -79,6 +82,10 @@ final class FlyingArrow implements Loose.Thing {
             }
             from.touch(target);
             boolean turned = outcome == Defence.Outcome.DEFLECTED;
+            if (!turned) {
+                hits = true;
+                Deeds.tell(fighter.body(), Deed.ARROW, target, this);
+            }
             if (turned || !arrow.pierce()) {
                 end(turned ? ArrowEndPayload.End.TURNED : ArrowEndPayload.End.FLESH, touched(target, at, to));
                 return false;
@@ -115,6 +122,9 @@ final class FlyingArrow implements Loose.Thing {
     }
 
     private void end(ArrowEndPayload.End how, Vec3 where) {
+        if (!hits) {
+            Deeds.tell(fighter.body(), Deed.MISS, null);
+        }
         CTDNetworking.sendNear(level, where, SEEN + arrow.range(), new ArrowEndPayload(id, where, how));
     }
 }
