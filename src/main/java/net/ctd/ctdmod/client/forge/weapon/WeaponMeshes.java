@@ -61,11 +61,6 @@ final class WeaponMeshes {
         }
     }
 
-    /** Has a weapon sculpted before it is needed, and keeps it. */
-    static void prepare(int code) {
-        ready(code);
-    }
-
     private static VertexBuffer ready(int code) {
         return ready(code, () -> WeaponLook.of(code).model().get());
     }

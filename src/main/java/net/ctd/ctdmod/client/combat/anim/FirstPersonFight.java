@@ -78,9 +78,11 @@ public final class FirstPersonFight {
     /** Same for a left arm that is not on the weapon, wherever it goes. */
     private static final float AWAY = 1.3f;
 
-    /** A blade this deep in its scabbard is held as between two blows: the body takes it behind the eyes. First on its way in, then on its way out. */
-    private static final float[] PUTS_AWAY = {0.05f, 0.5f};
-    private static final float[] DRAWS = {0.5f, 0.9f};
+    /** The scabbard is only before the eyes with the blade in it. It is out of the view at the first depth and there at the second, for a blade put away, then for one drawn. */
+    private static final float[] TAKES = {0.15f, 0.35f};
+    private static final float[] LETS_GO = {0.5f, 0.9f};
+    /** How far under the screen the empty one is, in blocks. */
+    private static final float SCABBARD_BELOW = 1.1f;
 
     private static final BodyPose FRAMED = new BodyPose();
     /** What the hands held in the last picture. */
@@ -219,9 +221,7 @@ public final class FirstPersonFight {
             place = between(new Matrix4f().translation(IDLE).mul(WeaponHold.beforeEyes(player, held)).mul(WeaponHold.inFist(player, held).invert()), place, amount);
             hand.sub(0, BELOW * (1 - amount), 0);
         }
-        boolean draws = pose != null && pose.draws();
-        float deep = pose == null ? 0 : pose.sheath() * (draws ? 1 : amount);
-        float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)) * (1 - calm(deep, draws ? DRAWS : PUTS_AWAY));
+        float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
         if (blow > 0) {
             pose = framed(pose, WeaponHold.further(held));
             place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
@@ -261,18 +261,22 @@ public final class FirstPersonFight {
             stack.popPose();
             return;
         }
-        if (Scabbard.has(held)) {
-            Scabbard.seen(stack.last().pose(), WeaponHold.drawn(place, player, held), held, deep, draws, event.getPackedLight());
+        if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
+            Matrix4f eyes = new Matrix4f(stack.last().pose()).translate(0, -SCABBARD_BELOW * empty(pose), 0);
+            Scabbard.draw(player, true, new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), pose.draws(), event.getPackedLight());
         }
         stack.mulPose(place);
+        float deep = pose == null ? 0 : pose.sheath();
         Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
                 ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);
     }
 
-    private static float calm(float deep, float[] bounds) {
-        return (float) Mth.smoothstep(Mth.clamp((deep - bounds[0]) / (bounds[1] - bounds[0]), 0, 1));
+    /** From 0, a scabbard with its blade, to 1, one that is not seen. */
+    private static float empty(BodyPose pose) {
+        float[] bounds = pose.draws() ? LETS_GO : TAKES;
+        return 1 - (float) Mth.smoothstep(Mth.clamp((pose.sheath() - bounds[0]) / (bounds[1] - bounds[0]), 0, 1));
     }
 
     /** The flame on what has just been drawn; all of it must be there already, or it would be drawn over the flame. */

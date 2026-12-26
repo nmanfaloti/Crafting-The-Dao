@@ -59,7 +59,7 @@ public final class ScabbardLayer<T extends LivingEntity> extends RenderLayer<T, 
         if (pose == null) {
             Scabbard.empty(chest, held, light);
         } else {
-            Scabbard.draw(entity, chest, WeaponHold.drawn(model.mul(pose.held(slim)).mul(CombatBodyLayer.fromFist(entity, held)), entity, held), held, pose.sheath(), pose.draws(), light);
+            Scabbard.draw(entity, false, chest, WeaponHold.drawn(model.mul(pose.held(slim)).mul(CombatBodyLayer.fromFist(entity, held)), entity, held), held, pose.sheath(), pose.draws(), light);
         }
     }
 }
