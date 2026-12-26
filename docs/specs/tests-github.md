@@ -17,5 +17,11 @@ Rien n'arrive dans `main` sans compiler et sans passer les tests en jeu.
 - Les données propres aux tests vont dans `src/gametest/resources`. Rien de ce dossier n'entre dans le `.jar` du mod.
 - En local : `./gradlew runGameTestServer`.
 
+## Aucun hasard
+Un test donne toujours le même résultat pour le même code : ni tirage libre, ni relance en espérant que ça passe.
+- `FixedDraws` donne une graine fixe à chaque créature qui apparaît, et place toujours les tests au même endroit du monde.
+- Un test qui fait tirer le monde au sort (butin, cultures, apparition…) appelle `FixedDraws.fix(h)` juste avant, dans le même tick.
+- Une créature dont on teste les décisions se crée avec `FixedDraws.inStep` : sinon elle réfléchit un tick plus tôt ou plus tard selon son numéro.
+
 ## Limites
 Les effets visuels (shaders, modèles, écrans) ne sont pas testés : il n'y a pas d'écran sur GitHub.

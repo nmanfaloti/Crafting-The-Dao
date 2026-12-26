@@ -295,6 +295,7 @@ public class HighFlameGameTests {
             h.setBlock(new BlockPos(x, 0, z), Blocks.FARMLAND);
             h.setBlock(new BlockPos(x, 1, z), Blocks.WHEAT);
         }
+        FixedDraws.fix(h);
         for (int i = 1; i <= 160; i++) {
             burning.tickCount = i;
             gardener.tickCount = i;

@@ -909,11 +909,12 @@ public class CombatGameTests {
 
     static WanderingCultivator cultivator(GameTestHelper h, double x, double z, DuelSkill skill, String style) {
         for (int i = 0; i < 9; i++) for (int j = 0; j < 9; j++) h.setBlock(new BlockPos(i, 1, j), net.minecraft.world.level.block.Blocks.STONE);
-        WanderingCultivator foe = net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
+        WanderingCultivator foe = FixedDraws.inStep(h, net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get());
         Vec3 at = h.absoluteVec(new Vec3(x, 2, z));
         foe.moveTo(at.x, at.y, at.z, 180, 0);
         foe.become(skill, style);
         h.getLevel().addFreshEntity(foe);
+        FixedDraws.fix(foe, x, z, skill.getSerializedName(), style);
         return foe;
     }
 
@@ -932,6 +933,7 @@ public class CombatGameTests {
             check(h, again.getMainHandItem().is(foe.getMainHandItem().getItem()) && foe.getMaxHealth() == again.getMaxHealth(), "and their weapon");
             foe.discard();
         }
+        FixedDraws.fix(h);
         for (int i = 0; i < 30; i++) {
             WanderingCultivator foe = net.ctd.ctdmod.core.definition.CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
             foe.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(h.absolutePos(BlockPos.ZERO)), MobSpawnType.SPAWN_EGG, null);

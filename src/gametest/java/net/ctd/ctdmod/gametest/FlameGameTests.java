@@ -304,6 +304,7 @@ public class FlameGameTests {
         net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity pot = h.getBlockEntity(HearthGameTests.AT.above());
         h.runAfterDelay(5, () -> {
             int saved = 0, tries = 400;
+            FixedDraws.fix(h);
             var lose = java.util.Arrays.stream(pot.getClass().getDeclaredMethods()).filter(m -> m.getName().equals("loseIngredients")).findFirst().get();
             lose.setAccessible(true);
             try {
