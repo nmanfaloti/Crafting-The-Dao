@@ -33,15 +33,17 @@ public final class MasteryScreen extends CTDScreen {
     /** What it is drawn in, then made as large as the screen, whatever the scale of the interface. */
     private static final int WIDTH = 560;
     private static final int HEIGHT = 306;
+    /** Share of the screen it takes: some air is left around. */
+    private static final float FILLS = 0.92f;
     private static final int MIDDLE = WIDTH / 2;
 
     private static final int ROW = 30;
-    private static final int SIGN_Y = 170;
-    private static final float SIGN_RADIUS = 58;
-    private static final float SIGN_SIDE = 84;
-    private static final float RING = 70;
-    private static final float RING_WIDTH = 4;
-    private static final int LEVELS_FROM = 82;
+    private static final int SIGN_Y = 168;
+    private static final float SIGN_RADIUS = 44;
+    private static final float SIGN_SIDE = 62;
+    private static final float RING = 54;
+    private static final float RING_WIDTH = 3;
+    private static final int LEVELS_FROM = 65;
     private static final int GROUND = 0xE10A0E26;
     private static final int HALO = 0xFF5078E6;
     /** The night over the world behind, above and below. */
@@ -50,8 +52,8 @@ public final class MasteryScreen extends CTDScreen {
     /** What is not reached yet. */
     private static final int OFF = 0xFF8C8471;
 
-    private static final int NAME_Y = 254;
-    private static final int POINTS_Y = 277;
+    private static final int NAME_Y = 240;
+    private static final int POINTS_Y = 262;
     private static final int STYLE_ARROWS = 14;
 
     private static final int LEFT = 16;
@@ -120,7 +122,7 @@ public final class MasteryScreen extends CTDScreen {
     // ------------------------------------------------------------------ what is asked
 
     private float fit() {
-        return Math.min((float) width / WIDTH, (float) height / HEIGHT);
+        return FILLS * Math.min((float) width / WIDTH, (float) height / HEIGHT);
     }
 
     private double pageX(double mouseX) {

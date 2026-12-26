@@ -69,7 +69,7 @@ Chaque style appris a sa maîtrise. Elle ne baisse jamais et reste à la mort. L
 ### Ce que voit le joueur
 - **Signe** : chaque style a le sien, entouré de quatre arcs. Un arc doré par niveau atteint ; celui du niveau en cours se remplit.
 - **Roue des styles (X)** : le signe, le nom et le niveau de chaque style.
-- **Page du style** : touche N, modifiable. Elle prend tout l'écran, quelle que soit l'échelle de l'interface.
+- **Page du style** : touche N, modifiable. Elle occupe presque tout l'écran (92 %), quelle que soit l'échelle de l'interface.
   - En haut, le menu des armes, un carrousel : l'arme choisie est toujours au milieu, dans son anneau doré ; ce sont les autres qui glissent, avec leur nom et leur petite barre de niveau. On clique une arme, une flèche, ou on tourne la molette ; il boucle. Il s'ouvre sur l'arme en main ; une arme sans style appris est grisée. Des flèches près du nom passent d'un style à l'autre quand une arme en a plusieurs.
   - Au centre, le signe en grand, ses quatre arcs et les noms des niveaux ; dessous, le nom du style, son niveau et ses points.
   - À gauche, les deux techniques et l'effet d'Unité. À droite, l'épreuve et ce qui rapporte.
