@@ -3,9 +3,12 @@ package net.ctd.ctdmod.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
+import net.ctd.ctdmod.client.combat.anim.BowCarry;
 import net.ctd.ctdmod.client.combat.anim.CombatBodyLayer;
 import net.ctd.ctdmod.client.forge.weapon.Scabbard;
 import net.ctd.ctdmod.client.forge.weapon.ThrownWeapon;
+import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.ctd.ctdmod.client.vfx.MeditationClient;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -49,6 +52,12 @@ abstract class ItemInHandLayerMixin {
             if (arm != entity.getMainArm() || !ThrownWeapon.isAway(entity)) {
                 Scabbard.holding(stack, body.sheath(), () -> itemInHandRenderer.renderItem(entity, stack, context, arm == HumanoidArm.LEFT, pose, buffers, light));
             }
+            pose.popPose();
+            ci.cancel();
+        } else if (arm == HumanoidArm.RIGHT && WeaponHold.isBow(stack) && stack == entity.getMainHandItem()) {
+            pose.pushPose();
+            BowCarry.toLeftHand(((RenderLayer<?, ?>) (Object) this).getParentModel(), pose);
+            itemInHandRenderer.renderItem(entity, stack, context, false, pose, buffers, light);
             pose.popPose();
             ci.cancel();
         }

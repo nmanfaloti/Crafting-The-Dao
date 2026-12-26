@@ -54,6 +54,13 @@ void main() {
         float lip = cut ? exp(-y * 55.0) * 1.3 * disc : 0.0;
         float l = disc * (0.62 - 0.38 * seas) + limb + halo * (1.0 - disc) + lip;
         fragColor = vec4(hot(l) * a * above, disc * 0.80 * a * above);
+    } else if (effect == 24) {                                              // FULLMOON: a pale disc with its seas, its halo around
+        float disc = smoothstep(0.56, 0.54, r);
+        float seas = smoothstep(0.42, 0.66, grain(p * 0.22).r) * 0.45 + smoothstep(0.50, 0.75, grain(p * 0.55).g) * 0.16;
+        float round_ = 0.80 + 0.25 * sqrt(max(0.0, 1.0 - r * r / 0.314));
+        float halo = exp(-max(r - 0.55, 0.0) * 6.0) * 0.38 + exp(-abs(r - 0.80) * 38.0) * 0.16;
+        vec3 face = mix(vec3(1.0), tint.rgb, 0.30 + seas) * round_ * (1.0 - 0.45 * seas);
+        fragColor = vec4((face * disc + tint.rgb * halo * (1.0 - disc) * smoothstep(1.0, 0.75, r)) * a, disc * 0.92 * a);
     } else if (effect == 1) {                                               // CUT: a line of light, x across, thin at both ends
         float thin = pow(max(1.0 - y * y, 0.0), 0.6);
         float d = ax / max(thin, 0.02);

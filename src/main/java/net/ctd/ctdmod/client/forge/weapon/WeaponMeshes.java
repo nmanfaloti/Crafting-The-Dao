@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -60,11 +61,15 @@ final class WeaponMeshes {
         }
     }
 
-    /** The model on the graphics card, or null while it is being sculpted. */
     private static VertexBuffer ready(int code) {
+        return ready(code, () -> WeaponLook.of(code).model().get());
+    }
+
+    /** The model on the graphics card, or null while it is being sculpted. @param code or any other number for something that is no weapon */
+    static VertexBuffer ready(int code, Supplier<Relique> model) {
         Entry entry = MODELS.computeIfAbsent(code, any -> {
             Entry made = new Entry();
-            made.building = CompletableFuture.supplyAsync(() -> WeaponLook.of(code).model().get().maille(), WORKSHOP);
+            made.building = CompletableFuture.supplyAsync(() -> model.get().maille(), WORKSHOP);
             return made;
         });
         entry.lastUse = Util.getMillis();

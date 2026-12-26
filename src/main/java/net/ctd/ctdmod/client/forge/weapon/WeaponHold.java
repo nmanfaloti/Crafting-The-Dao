@@ -37,6 +37,7 @@ public final class WeaponHold {
     private static final Map<WeaponKind, Edge> EDGES = Map.of(
             WeaponKind.SPEAR, new Edge(0.55f, 1.45f),
             WeaponKind.KATANA, new Edge(0.3f, 1.6f),
+            WeaponKind.BOW, new Edge(0.25f, 1.0f),
             WeaponKind.SCYTHE, new Edge(0.72f, 1.06f, 0.95f, 1.51f),
             WeaponKind.DAGGERS, new Edge(0.2f, 0.8f));
 
@@ -55,6 +56,11 @@ public final class WeaponHold {
     /** Whether it is two weapons, one in each hand. */
     public static boolean isPaired(ItemStack stack) {
         return stack.getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.DAGGERS;
+    }
+
+    /** Whether it is held in the left hand, the right one drawing its string. */
+    public static boolean isBow(ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.BOW;
     }
 
     public static Edge edge(ItemStack stack) {

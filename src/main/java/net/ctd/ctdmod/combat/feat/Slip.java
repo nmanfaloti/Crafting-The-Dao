@@ -34,7 +34,7 @@ public record Slip(int at, int ticks, float far, float aside) implements Feat {
     }
 
     @Override
-    public void moves(Fighter fighter, int age) {
+    public void carry(Fighter fighter, int age) {
         int gone = age - at;
         if (gone < 0 || gone > ticks) {
             return;

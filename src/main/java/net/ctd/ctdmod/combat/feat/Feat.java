@@ -13,7 +13,9 @@ import net.ctd.ctdmod.combat.action.StrikeAction;
  * the blow, and a new kind only has to be added to {@link #KINDS}.
  */
 public interface Feat {
-    Map<String, MapCodec<? extends Feat>> KINDS = Map.of(PullFeat.KEY, PullFeat.CODEC, ThrowFeat.KEY, ThrowFeat.CODEC, ReapFeat.KEY, ReapFeat.CODEC, LateWounds.KIND, LateWounds.CODEC, Slip.KEY, Slip.CODEC, Tear.KEY, Tear.CODEC);
+    Map<String, MapCodec<? extends Feat>> KINDS = Map.ofEntries(Map.entry(PullFeat.KEY, PullFeat.CODEC), Map.entry(ThrowFeat.KEY, ThrowFeat.CODEC), Map.entry(ReapFeat.KEY, ReapFeat.CODEC),
+            Map.entry(LateWounds.KIND, LateWounds.CODEC), Map.entry(Slip.KEY, Slip.CODEC), Map.entry(Tear.KEY, Tear.CODEC),
+            Map.entry("arrow", ArrowFeat.CODEC), Map.entry("step", StepFeat.CODEC), Map.entry("skyfall", SkyfallFeat.CODEC));
 
     Codec<Feat> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown feat: " + kind), kind -> kind)
             .dispatch("kind", Feat::kind, KINDS::get);
@@ -23,10 +25,14 @@ public interface Feat {
     /** Ticks after the start of the movement; for a technique, from the start of the technique. */
     int at();
 
+    /** The same moment, on both sides: what it does to the body of who strikes. */
+    default void move(Fighter fighter) {
+    }
+
     /** On the server only. @param blow the one that sets it loose: what it does to those it reaches */
     void release(Fighter fighter, StrikeAction blow);
 
     /** Where it takes who strikes, at each tick of a blow that is not a technique. On both sides: players move on their own client. */
-    default void moves(Fighter fighter, int age) {
+    default void carry(Fighter fighter, int age) {
     }
 }

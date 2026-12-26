@@ -124,8 +124,12 @@ public final class FirstPersonFight {
         FRAMED.facing(STEADY);
         FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
-        Vector3f hand = view().mul(FRAMED.weapon(side, false)).getTranslation(new Vector3f());
-        Vector3f off = new Vector3f(-side * within(-side * hand.x, SEEN_LOW.x, SEEN_HIGH.x), pair ? within(hand.y, LOWEST_PAIR, HIGHEST) : under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand).add(further)
+        boolean bow = FRAMED.string() != null;
+        Vector3f hand = view().mul(pair ? FRAMED.weapon(side, false) : FRAMED.weapon(false)).getTranslation(new Vector3f());
+        Vector3f low = bow ? FirstPersonBow.SEEN_LOW : SEEN_LOW;
+        Vector3f top = bow ? FirstPersonBow.SEEN_HIGH : SEEN_HIGH;
+        float y = pair ? within(hand.y, LOWEST_PAIR, HIGHEST) : bow ? FirstPersonBow.under(hand.y) : under(hand.y);
+        Vector3f off = new Vector3f(-side * within(-side * hand.x, low.x, top.x), y, within(hand.z, low.z, top.z)).sub(hand).add(further)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
         // further away; and the higher the hand, the lower
@@ -173,6 +177,17 @@ public final class FirstPersonFight {
             } else {
                 FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount, blows, partialTick);
             }
+            stack.popPose();
+            burn(event, player);
+            return;
+        }
+        if (WeaponHold.isBow(held) && player.getMainArm() == HumanoidArm.RIGHT) {
+            event.setCanceled(true);
+            PoseStack stack = event.getPoseStack();
+            stack.pushPose();
+            work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
+            FirstPersonBow.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
+                    pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
             stack.popPose();
             burn(event, player);
             return;

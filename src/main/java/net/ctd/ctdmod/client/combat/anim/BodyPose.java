@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.combat.anim;
 
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -44,6 +45,10 @@ public final class BodyPose {
     private float away;
     /** How much higher the hands are shown to the one who has this body, in pixels. */
     private float seen;
+
+    /** The string of the bow in their left hand; nothing for who holds another weapon, in the right one. */
+    @Nullable
+    private BowString.State string;
 
     /** How far the whole body has turned to its left and rolled ahead, as one piece. The hips are already turned so. Degrees. */
     private float spin;
@@ -98,6 +103,15 @@ public final class BodyPose {
         along = pixels;
     }
 
+    void string(@Nullable BowString.State now) {
+        string = now;
+    }
+
+    @Nullable
+    public BowString.State string() {
+        return string;
+    }
+
     void tumble(float toLeft, float ahead) {
         spin = Mth.wrapDegrees(toLeft);
         flip = Mth.wrapDegrees(ahead);
@@ -131,6 +145,7 @@ public final class BodyPose {
         along = other.along;
         sheath = other.sheath;
         away = other.away;
+        string = other.string;
         spin = other.spin;
         flip = other.flip;
         circles = other.circles;
@@ -145,7 +160,7 @@ public final class BodyPose {
     void mix(BodyPose to, float amount, boolean twoEdges) {
         for (Bone bone : Bone.ALL) {
             Quaternionf target = new Quaternionf(to.turn(bone));
-            if (twoEdges && (bone == Bone.WEAPON || bone == Bone.WEAPON_L)) {
+            if (twoEdges && string == null && (bone == Bone.WEAPON || bone == Bone.WEAPON_L)) {
                 Quaternionf other = new Quaternionf(target).mul(HALF_TURN);
                 if (Math.abs(other.dot(turn(bone))) > Math.abs(target.dot(turn(bone)))) {
                     target = other;
@@ -158,6 +173,7 @@ public final class BodyPose {
         along = Mth.lerp(amount, along, to.along);
         sheath = Mth.lerp(amount, sheath, to.sheath);
         away = Mth.lerp(amount, away, to.away);
+        string = BowString.mix(string, to.string, amount);
         spin = Mth.rotLerp(amount, spin, to.spin);
         flip = Mth.rotLerp(amount, flip, to.flip);
         circles = to.circles;
@@ -192,6 +208,7 @@ public final class BodyPose {
         along = 0;
         sheath = 0;
         away = 0;
+        string = null;
         spin = 0;
         flip = 0;
         circles = false;
@@ -310,13 +327,16 @@ public final class BodyPose {
      * @param slim arms of three pixels
      */
     public Matrix4f weapon(boolean slim) {
-        return weapon(-1, slim);
+        return string == null ? weapon(-1, slim) : fist(1, slim).rotate(turn(Bone.WEAPON)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
     }
 
     /** The same for either weapon of a pair. @param side -1 for the right hand, 1 for the left one */
     public Matrix4f weapon(int side, boolean slim) {
-        return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).rotate(turn(side < 0 ? Bone.FORE_R : Bone.FORE_L)).translate(0, FOREARM, 0)
-                .rotate(turn(side < 0 ? Bone.WEAPON : Bone.WEAPON_L)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
+        return fist(side, slim).rotate(turn(side < 0 ? Bone.WEAPON : Bone.WEAPON_L)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
+    }
+
+    private Matrix4f fist(int side, boolean slim) {
+        return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).rotate(turn(side < 0 ? Bone.FORE_R : Bone.FORE_L)).translate(0, FOREARM, 0);
     }
 
     /** The chest, in blocks, in the frame of the model: from the neck, y down. */

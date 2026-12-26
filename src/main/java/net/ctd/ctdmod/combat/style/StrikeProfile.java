@@ -17,7 +17,7 @@ import net.minecraft.util.ExtraCodecs;
  * @param from    when the weapon starts to cut, and {@code to} when it stops: until then, whoever strikes is committed
  * @param next    when another blow may follow
  * @param length  when the body is back at rest
- * @param sweep   from where to where the weapon goes, in degrees to the right of where the striker looks
+ * @param sweep   from where to where the weapon goes, in degrees to the right of where the striker looks; nowhere if not told
  * @param wide    how far aside of the weapon it still touches, in degrees
  * @param reach   in blocks, from the eyes
  * @param step    how fast the striker goes ahead as they strike, in blocks per tick; back if negative
@@ -30,6 +30,8 @@ import net.minecraft.util.ExtraCodecs;
  */
 public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture, float push, float lift, float force, List<Feat> feats) {
     private static final float WIDE = 14;
+    /** Of a weapon that touches nobody itself: only what it sets loose does. */
+    private static final Pair<Float, Float> NOWHERE = Pair.of(Float.NaN, Float.NaN);
     private static final float FASTEST = 3;
     private static final Codec<Pair<Float, Float>> SWEEP = Codec.FLOAT.listOf(2, 2).xmap(ends -> Pair.of(ends.get(0), ends.get(1)),
             ends -> List.of(ends.getFirst(), ends.getSecond()));
@@ -40,7 +42,7 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
             ExtraCodecs.POSITIVE_INT.fieldOf("to").forGetter(StrikeProfile::to),
             ExtraCodecs.POSITIVE_INT.fieldOf("next").forGetter(StrikeProfile::next),
             ExtraCodecs.POSITIVE_INT.fieldOf("length").forGetter(StrikeProfile::length),
-            SWEEP.fieldOf("sweep").forGetter(StrikeProfile::sweep),
+            SWEEP.optionalFieldOf("sweep", NOWHERE).forGetter(StrikeProfile::sweep),
             ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("wide", WIDE).forGetter(StrikeProfile::wide),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("reach").forGetter(StrikeProfile::reach),
             Codec.FLOAT.optionalFieldOf("step", 0f).forGetter(StrikeProfile::step),
@@ -50,6 +52,11 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
             Codec.floatRange(-FASTEST, FASTEST).optionalFieldOf("lift", 0f).forGetter(StrikeProfile::lift),
             ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("force", 1f).forGetter(StrikeProfile::force),
             Feat.CODEC.listOf().optionalFieldOf("feats", List.of()).forGetter(StrikeProfile::feats)).apply(in, StrikeProfile::new));
+
+    /** Whether the weapon itself touches anyone. */
+    public boolean sweeps() {
+        return !sweep.equals(NOWHERE);
+    }
 
     /** Where the weapon is, in degrees to the right, this long after it started to cut. */
     public float sweepAt(float ticks) {
@@ -63,15 +70,18 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
     }
 
     /** Where its feats take who strikes at this age of the movement. */
-    public void moves(Fighter fighter, int age) {
-        feats.forEach(feat -> feat.moves(fighter, age));
+    public void carry(Fighter fighter, int age) {
+        feats.forEach(feat -> feat.carry(fighter, age));
     }
 
-    /** What is set loose at this age of the movement. On the server only. */
+    /** What is set loose at this age of the movement. */
     public void release(Fighter fighter, StrikeAction blow, int age) {
         for (Feat feat : feats) {
             if (feat.at() == age) {
-                feat.release(fighter, blow);
+                feat.move(fighter);
+                if (!fighter.body().level().isClientSide) {
+                    feat.release(fighter, blow);
+                }
             }
         }
     }

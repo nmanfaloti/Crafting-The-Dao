@@ -45,6 +45,9 @@ public final class StrikeAction extends CombatAction {
     private boolean released;
     private boolean flows;
     private boolean tremor;
+    private boolean shot;
+    private float postures = 1;
+    private float forces = 1;
     /** Whose guard it met. */
     private final Set<Entity> met = new HashSet<>();
 
@@ -84,9 +87,40 @@ public final class StrikeAction extends CombatAction {
         return signal;
     }
 
+    /** What it sets loose and touches from afar: the same blow, so many times what it takes from a posture and how much it hurts. */
+    public StrikeAction flying(float posture, float force) {
+        StrikeAction flying = new StrikeAction(profile, signal, Hold.NONE, fullCharge, chargeBonus);
+        flying.charge = charge;
+        flying.flows = flows;
+        flying.shot = true;
+        flying.postures = posture;
+        flying.forces = force;
+        return flying;
+    }
+
+    /** Whether it touches from afar: a weapon that turns it does not shake who gave it. */
+    public boolean isShot() {
+        return shot;
+    }
+
+    /** How long it was gathered, 0 to 1. */
+    public float charge() {
+        return charge;
+    }
+
+    /** How many times the damage of the weapon it does. */
+    public float force() {
+        return profile.force() * forces;
+    }
+
+    /** Someone was in the way of what it set loose. */
+    public void touch(Entity target) {
+        struck.add(target);
+    }
+
     /** What it takes from a posture: the longer it was gathered, the more. */
     public float posture() {
-        return profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
+        return postures * profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
     }
 
     /** Ticks it has waited so far, gathered. */
@@ -160,11 +194,9 @@ public final class StrikeAction extends CombatAction {
                 fighter.plunge();
             }
         }
-        profile.moves(fighter, age);
-        if (!fighter.body().level().isClientSide) {
-            profile.release(fighter, this, age);
-        }
-        if (age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
+        profile.carry(fighter, age);
+        profile.release(fighter, this, age);
+        if (profile.sweeps() && age >= profile.from() && age <= profile.to() && !fighter.body().level().isClientSide) {
             float into = age - profile.from();
             Blows.sweep(fighter, this, profile.sweepAt(into), profile.sweepAt(into + 1), struck);
         }

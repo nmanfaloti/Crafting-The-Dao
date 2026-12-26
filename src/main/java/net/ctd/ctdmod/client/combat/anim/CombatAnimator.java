@@ -51,6 +51,8 @@ public final class CombatAnimator {
     private static final float LEAVE = 10;
     /** Seconds to go from any pose to the first one of a movement. */
     private static final float BLEND = 0.1f;
+    /** The same from a blow that was held back to the blow itself. */
+    private static final float LET_FLY = 0.05f;
     /** The body turns to where the player looks, this much of the way at each tick. */
     private static final float FACE = 0.6f;
     private static final float WALK = 1.6f;
@@ -89,6 +91,8 @@ public final class CombatAnimator {
     /** How long it has been waiting, 0 to 1: the body tightens. */
     private float strain;
     private float strainBefore;
+    /** Ticks it has been waiting: some movements go on meanwhile, see {@link #tense}. */
+    private float heldFor;
     /** Ticks of the movement that have gone by. */
     private float age;
     private final Pace pace = new Pace();
@@ -213,6 +217,7 @@ public final class CombatAnimator {
         pace.renew();
         skipped = 0;
         waiting = false;
+        heldFor = 0;
         alert = ALERT;
         trails.forEach(BladeTrail::replace);
         trails.clear();
@@ -221,7 +226,9 @@ public final class CombatAnimator {
             if (WeaponHold.isPaired(body.getMainHandItem())) {
                 trails.addAll(DaggerTrail.of(body, started));
             } else {
-                trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
+                if (started.string() == null) {
+                    trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
+                }
                 started.swings().forEach(swing -> trails.add(swing.fists().length > 0 ? new FistTrail(body, started, swing) : new BladeTrail(body, started, swing)));
             }
             trails.forEach(WorldEffects::add);
@@ -231,6 +238,12 @@ public final class CombatAnimator {
     @Nullable
     private CombatAnimation current() {
         return CombatAnimations.get(style + "/" + name);
+    }
+
+    /** What the body does while it holds a blow back, if it does not stay still: the movement of the same name, held. */
+    @Nullable
+    private CombatAnimation tense() {
+        return CombatAnimations.get(style + "/" + name + "_held");
     }
 
     private boolean isPose() {
@@ -256,6 +269,13 @@ public final class CombatAnimator {
         waiting = held && (age + step) / 20f > now.hold();
         strainBefore = strain;
         strain = Mth.clamp(strain + (waiting ? 1 / TIGHTEN : -1 / LOOSEN), 0, 1);
+        if (waiting) {
+            CombatAnimation tense = tense();
+            heldFor += step;
+            if (tense != null) {
+                tense.shocks().stream().filter(shock -> shock.at() * 20 > heldFor - step && shock.at() * 20 <= heldFor).forEach(shock -> Shocks.show(body, shock));
+            }
+        }
         if (!waiting) {
             age += step;
             if (step != 1) {
@@ -371,6 +391,15 @@ public final class CombatAnimator {
             time = Math.min(time, Math.max(now.hold(), age / 20f));
         }
         now.sample(time + skipped, moving);
+        CombatAnimation tense = heldFor > 0 || waiting ? tense() : null;
+        float since = time - now.hold();
+        if (tense != null && since < LET_FLY) {
+            towards.set(moving);
+            tense.sample((heldFor + (waiting ? partialTick * pace.step() : 0)) / 20, moving);
+            if (!waiting) {
+                moving.mix(towards, Mth.clamp(since / LET_FLY, 0, 1));
+            }
+        }
         moving.strain((float) Mth.smoothstep(Mth.lerp(partialTick, strainBefore, strain)));
         if (time < BLEND) {
             towards.set(moving);
@@ -437,6 +466,7 @@ public final class CombatAnimator {
         CombatAnimation now = current();
         float amount = Mth.lerp(partialTick, before, weight);
         usual.read(model, CombatBodyLayer.lean(body, body.getMainHandItem()));
+        usual.string(WeaponHold.isBow(body.getMainHandItem()) ? BowString.LOOSE : null);
         visible = now != null && amount > 0 && !isOnlyHands(body);
         if (!visible) {
             return false;
@@ -444,7 +474,7 @@ public final class CombatAnimator {
         sample(now, partialTick);
         shown.set(moving);
         shown.look(yaw, pitch);
-        shown.walk(model, walking(walk), Mth.lerp(partialTick, wayBefore, way));
+        shown.walk(model, walking(walk) * (now.legs() ? (float) Mth.smoothstep(Mth.lerp(partialTick, poiseBefore, poise)) : 1), Mth.lerp(partialTick, wayBefore, way));
         shown.crouch((float) Mth.smoothstep(Mth.lerp(partialTick, lowBefore, low)));
         if (amount < 1) {
             BodyPose fighting = new BodyPose();

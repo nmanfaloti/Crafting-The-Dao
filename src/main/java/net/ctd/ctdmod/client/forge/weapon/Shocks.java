@@ -41,6 +41,9 @@ public final class Shocks {
                 Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
                 WorldEffects.add(new ThreadShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD, rgb));
             }
+            case GLINT -> WorldEffects.add(new ArrowGlint(body, shock.size()));
+            case RING -> WorldEffects.add(new ArrowRing(body, at, heading.toVector3f(), shock.size(), rgb));
+            case SHOT -> WorldEffects.add(ArrowFlight.seen(body, at, heading, shock.size()));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

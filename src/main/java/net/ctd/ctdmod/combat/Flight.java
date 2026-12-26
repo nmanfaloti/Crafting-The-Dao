@@ -38,6 +38,12 @@ public final class Flight {
         target = thrown;
     }
 
+    /** Whom they went up there for, on the server only. */
+    @Nullable
+    public LivingEntity target() {
+        return on && target != null && target.isAlive() ? target : null;
+    }
+
     /** @param late ticks before what their client does is seen here */
     void start(int late) {
         on = true;
