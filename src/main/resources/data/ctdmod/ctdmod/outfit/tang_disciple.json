@@ -1,0 +1,9 @@
+{
+  "protection": {
+    "chestplate": 7,
+    "leggings": 4,
+    "boots": 1
+  },
+  "durability": 15,
+  "drops": 0.15
+}

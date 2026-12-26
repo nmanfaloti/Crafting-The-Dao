@@ -77,6 +77,13 @@ public class CTDDataComponents {
             .networkSynchronized(ByteBufCodecs.STRING_UTF8)
             .build());
 
+    /** The outfit a piece of clothing comes from. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> OUTFIT =
+        DR.register("outfit", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()
+            .persistent(net.minecraft.resources.ResourceLocation.CODEC)
+            .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
+            .build());
+
     /** The flame in a flame seed. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> FLAME =
         DR.register("flame", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()

@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.vfx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.sect.OutfitClient;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -63,9 +64,9 @@ public final class CoucheMeditation extends RenderLayer<AbstractClientPlayer, Pl
         VertexConsumer tampon = source.getBuffer(RenderType.entityTranslucent(texture));
         peau.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
         bras.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
-        manches.montrer(joueur.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), joueur.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+        manches.montrer(OutfitClient.shows(joueur, PlayerModelPart.RIGHT_SLEEVE), OutfitClient.shows(joueur, PlayerModelPart.LEFT_SLEEVE));
         manches.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
-        pantalon.montrer(joueur.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG), joueur.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG));
+        pantalon.montrer(OutfitClient.shows(joueur, PlayerModelPart.RIGHT_PANTS_LEG), OutfitClient.shows(joueur, PlayerModelPart.LEFT_PANTS_LEG));
         pantalon.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
 
         Corps.paupieres(modele.head, Yeux.de(texture), pile.last(), source.getBuffer(RenderType.entityCutoutNoCull(texture)), lumiere, superposition,

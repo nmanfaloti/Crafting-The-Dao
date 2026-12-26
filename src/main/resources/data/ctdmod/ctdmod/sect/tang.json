@@ -1,0 +1,21 @@
+{
+  "color": "#3FA36B",
+  "path": "ctdmod:unorthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "daggers/claws",
+      "outfit": "ctdmod:tang_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "daggers/claws",
+      "outfit": "ctdmod:tang_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "daggers/claws",
+      "outfit": "ctdmod:tang_master"
+    }
+  }
+}

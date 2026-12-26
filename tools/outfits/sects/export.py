@@ -1,0 +1,94 @@
+"""
+Puts the outfits in the game: for each one the volumes of its pieces, their picture, and the skin of the one who is born in it.
+
+    python tools/outfits/sects/export.py [sect...]
+
+Volumes are outfits/<sect>_<rank>.json: for each piece a list of faces, each one as
+[part, glows, x, y, z of the four corners from the top left clockwise, u, v, width, height in the picture].
+"""
+import importlib
+import json
+import os
+import struct
+import sys
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pieces import BARE, CHEST, LEGS, PERSON, PIECES, is_bare, piece
+from tailor import PIVOTS, Box, sheet
+
+SECTS = ("mont_hua", "demon_celeste", "tang", "shaolin", "wudang", "peng", "yang", "taoistes", "namgung")
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../src/main/resources/assets/ctdmod")
+PARTS = list(PIVOTS)
+# where the skins of the game keep each part
+SKIN = {"head": (0, 0), "body": (16, 16), "right_arm": (40, 16), "left_arm": (32, 48), "right_leg": (0, 16), "left_leg": (16, 48)}
+# what is worn right on the skin stands this far from it, in pixels
+OFF = 0.1
+
+
+def png(path, picture):
+    rows = b"".join(b"\0" + b"".join(bytes((*c, 255)) if c else b"\0\0\0\0" for c in row) for row in picture)
+    chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    head = struct.pack(">IIBBBBB", len(picture[0]), len(picture), 8, 6, 0, 0, 0)
+    with open(path, "wb") as out:
+        out.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+def skin(boxes):
+    picture = [[None] * 64 for _ in range(64)]
+    for box in boxes:
+        u, v = SKIN[box.part]
+        w, h, d = (int(s) for s in box.size)
+        places = {"right": (0, d), "front": (d, d), "left": (d + w, d), "back": (2 * d + w, d), "top": (d, 0), "bottom": (d + w, 0)}
+        for side, _, (wide, high) in box.faces():
+            x, y = places[side]
+            for j in range(int(high)):
+                for i in range(int(wide)):
+                    picture[v + y + j][u + x + i] = box.paint(i + 0.5, j + 0.5, wide, high, side)
+    return picture
+
+
+def lining(box):
+    """What is worn under everything else: for a wearer who has another skin."""
+    return Box(box.part, tuple(c - OFF for c in box.low), tuple(s + 2 * OFF for s in box.size), box.paint)
+
+
+def sorted_boxes(boxes, name):
+    """Every box by piece, and those of the bare body."""
+    pieces, bare = {p: [] for p in PIECES}, []
+    for box in boxes:
+        if is_bare(box):
+            bare.append(box)
+            if box.part == "body":
+                pieces[CHEST].append(lining(box))
+            elif box.part.endswith("leg"):
+                pieces[LEGS].append(lining(box))
+        else:
+            pieces[piece(box, name)].append(box)
+    assert len(bare) == len(BARE), f"a body has {len(BARE)} parts, not {len(bare)}"
+    return pieces, bare
+
+
+def export(name, boxes):
+    pieces, bare = sorted_boxes(boxes, name)
+    size, picture, faces = sheet([box for p in PIECES for box in pieces[p]])
+    # the sheet gives the faces in the order of the boxes, without the empty ones
+    model, left = {"size": size}, iter(faces)
+    for p in PIECES:
+        count = len(sheet(pieces[p])[2]) if pieces[p] else 0
+        model[p] = [[PARTS.index(part), int(glow), *(round(c, 3) for corner in corners for c in corner), *place] for part, corners, place, glow in (next(left) for _ in range(count))]
+    assert next(left, None) is None
+    with open(f"{ASSETS}/outfits/{name}.json", "w", newline="\n") as out:
+        rows = [f'  "size": {size}'] + [f'  "{p}": [\n' + ",\n".join("    " + json.dumps(f, separators=(",", ":")) for f in model[p]) + "\n  ]" for p in PIECES if model[p]]
+        out.write("{\n" + ",\n".join(rows) + "\n}\n")
+    png(f"{ASSETS}/textures/entity/outfit/{name}.png", picture)
+    png(f"{ASSETS}/textures/entity/outfit/{name}_skin.png", skin(bare))
+    print(name, {p: len(model[p]) for p in PIECES})
+
+
+if __name__ == "__main__":
+    for folder in ("outfits", "textures/entity/outfit"):
+        os.makedirs(f"{ASSETS}/{folder}", exist_ok=True)
+    for sect in sys.argv[1:] or SECTS:
+        for rank, make in importlib.import_module(sect).OUTFITS.items():
+            export(f"{sect}_{rank}", make())

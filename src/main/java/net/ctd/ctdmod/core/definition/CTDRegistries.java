@@ -24,6 +24,8 @@ import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.recipe.CompletionEffect;
+import net.ctd.ctdmod.sect.Sect;
+import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -92,6 +94,10 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<CultivatorPath>> CULTIVATOR_PATH = key("cultivator_path");
     /** How they are met: one entry, {@code default}. */
     public static final ResourceKey<Registry<ArrivalRules>> CULTIVATOR_ARRIVALS = key("cultivator_arrivals");
+    /** The sects, with who is met there. */
+    public static final ResourceKey<Registry<Sect>> SECT = key("sect");
+    /** What their members wear. */
+    public static final ResourceKey<Registry<Outfit>> OUTFIT = key("outfit");
     public static final ResourceKey<Registry<MapCodec<? extends FlamePassive>>> FLAME_PASSIVE_TYPE_KEY = key("flame_passive_type");
     public static final ResourceKey<Registry<MapCodec<? extends FlameAttack>>> FLAME_ATTACK_TYPE_KEY = key("flame_attack_type");
 
@@ -141,7 +147,7 @@ public final class CTDRegistries {
     /**
      * All are sent to clients: flames and structures for the insight tooltip, tiers also for the
      * model of formed cauldrons, formations for the creative tab, which lists their plans, runes for their colours,
-     * and paths for the looks of the cultivators.
+     * paths and sects for the looks and the names of the cultivators, and outfits for the creative tab.
      */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
@@ -156,6 +162,8 @@ public final class CTDRegistries {
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
         event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
         event.dataPackRegistry(CULTIVATOR_PATH, CultivatorPath.CODEC, CultivatorPath.CODEC);
+        event.dataPackRegistry(SECT, Sect.CODEC, Sect.CODEC);
+        event.dataPackRegistry(OUTFIT, Outfit.CODEC, Outfit.CODEC);
         // only the server brings them
         event.dataPackRegistry(CULTIVATOR_ARRIVALS, ArrivalRules.CODEC);
     }

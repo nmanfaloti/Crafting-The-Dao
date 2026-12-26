@@ -26,10 +26,15 @@ import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.sect.Sect;
+import net.ctd.ctdmod.sect.SectMember;
+import net.ctd.ctdmod.sect.outfit.Outfit;
+import net.ctd.ctdmod.sect.outfit.OutfitItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -74,6 +79,8 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private static final ResourceKey<DamageType> DUEL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "duel"));
     private static final EntityDataAccessor<Integer> TEMPERAMENT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> PATH = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
+    /** Their place in a sect, as {@link SectMember#told}: nothing for those who wander. */
+    private static final EntityDataAccessor<String> SECT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
     private static final String PATH_TAG = "Path";
     private static final String HOSTILE_TAG = "Hostile";
     private static final String ELDER_TAG = "Elder";
@@ -129,6 +136,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         builder.define(STYLE, CombatStyles.SWORD);
         builder.define(TEMPERAMENT, Temperament.EVEN.ordinal());
         builder.define(PATH, CultivatorPath.UNORTHODOX.location().toString());
+        builder.define(SECT, "");
     }
 
     // ------------------------------------------------------------------ who they are
@@ -158,6 +166,15 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     public void take(ResourceLocation path, boolean hostile) {
         entityData.set(PATH, path.toString());
         this.hostile = hostile;
+    }
+
+    /** Their place in a sect, if they have one: see {@link Sect#enlist}. */
+    public Optional<SectMember> member() {
+        return SectMember.heard(entityData.get(SECT));
+    }
+
+    public void join(SectMember place) {
+        entityData.set(SECT, place.told());
     }
 
     public boolean isHostile() {
@@ -243,10 +260,12 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     @Override
     protected Component getTypeName() {
         String key = getType().getDescriptionId() + ".";
-        MutableComponent name = Component.translatable(key + skill().getSerializedName(), CultivatorPath.title(pathId()));
-        MutableComponent whole = temperament() == Temperament.EVEN ? name
+        Component name = member().map(place -> Sect.title(place.sect(), place.rank()))
+                .orElseGet(() -> Component.translatable(key + skill().getSerializedName(), CultivatorPath.title(pathId())));
+        MutableComponent whole = temperament() == Temperament.EVEN ? name.copy()
                 : Component.translatable(key + "tempered", name, Component.translatable("temperament.ctdmod." + temperament().getSerializedName()));
-        return path().map(path -> whole.withStyle(style -> style.withColor(path.color()))).orElse(whole);
+        Optional<TextColor> sect = member().flatMap(place -> registryAccess().registryOrThrow(CTDRegistries.SECT).getOptional(place.sect())).map(Sect::color);
+        return sect.or(() -> path().map(CultivatorPath::color)).map(color -> whole.withStyle(style -> style.withColor(color))).orElse(whole);
     }
 
     @Override
@@ -259,6 +278,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         tag.putBoolean(IDLE_TAG, idle);
         tag.putString(PATH_TAG, entityData.get(PATH));
         tag.putBoolean(HOSTILE_TAG, hostile);
+        member().ifPresent(place -> place.save(tag));
         if (elder != null) {
             tag.putUUID(ELDER_TAG, elder);
         }
@@ -291,6 +311,12 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         if (tag.contains("Style")) {
             entityData.set(STYLE, tag.getString("Style"));
         }
+        SectMember.load(tag).ifPresent(place -> {
+            join(place);
+            if (SectMember.isBorn(tag)) {
+                registryAccess().registryOrThrow(CTDRegistries.SECT).getHolder(Sect.key(place.sect())).ifPresent(sect -> Sect.enlist(this, sect, place.rank()));
+            }
+        });
     }
 
     // ------------------------------------------------------------------ what they do
@@ -409,6 +435,14 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         if (byPlayer && !CombatStyles.weapon(style).equals(style) && random.nextFloat() < MANUAL) {
             spawnAtLocation(StyleManualItem.of(style));
         }
+        if (byPlayer) {
+            leaveClothes();
+        }
+    }
+
+    private void leaveClothes() {
+        member().flatMap(place -> place.rules(registryAccess())).flatMap(rules -> registryAccess().registryOrThrow(CTDRegistries.OUTFIT).getHolder(Outfit.key(rules.outfit())))
+                .flatMap(outfit -> OutfitItem.left(outfit, random.nextFloat(), random.nextFloat())).ifPresent(this::spawnAtLocation);
     }
 
     @Override

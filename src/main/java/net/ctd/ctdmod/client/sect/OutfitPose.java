@@ -1,0 +1,68 @@
+package net.ctd.ctdmod.client.sect;
+
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
+import net.ctd.ctdmod.client.combat.anim.BodyPose;
+import net.ctd.ctdmod.client.combat.anim.Bone;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
+import net.ctd.ctdmod.client.vfx.MeditationClient;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.LivingEntity;
+
+/** Where each {@link Joint} of a body has gone from where it is at rest, in blocks. */
+final class OutfitPose {
+    /** A body at rest. */
+    static final OutfitPose STILL = new OutfitPose();
+
+    /** From this angle on, in radians, a limb is bent all the way. */
+    private static final float BENT = 0.6f;
+
+    private final Matrix4f[] moves = new Matrix4f[Joint.ALL.length];
+    private final float[] bends = new float[Joint.ALL.length];
+
+    private OutfitPose() {
+        for (int i = 0; i < moves.length; i++) {
+            moves[i] = new Matrix4f();
+        }
+    }
+
+    Matrix4f of(Joint joint) {
+        return moves[joint.ordinal()];
+    }
+
+    /** How bent this limb is, from 0 to 1. */
+    float bent(Joint limb) {
+        return bends[limb.ordinal()];
+    }
+
+    /** The pose the body of this one has just taken: their model tells it, but for elbows and knees, that it does not have. */
+    static OutfitPose of(LivingEntity entity, HumanoidModel<?> model) {
+        OutfitPose pose = new OutfitPose();
+        pose.read(Joint.HEAD, model.head);
+        pose.read(Joint.CHEST, model.body);
+        pose.read(Joint.ARM_R, model.rightArm);
+        pose.read(Joint.ARM_L, model.leftArm);
+        pose.read(Joint.LEG_R, model.rightLeg);
+        pose.read(Joint.LEG_L, model.leftLeg);
+        BodyPose fight = CombatAnimator.shown(entity);
+        float seated = fight == null ? MeditationClient.assise(entity) : 0;
+        pose.bend(Joint.ARM_R, fight != null ? fight.turn(Bone.FORE_R) : MeditationClient.coude(-1, seated));
+        pose.bend(Joint.ARM_L, fight != null ? fight.turn(Bone.FORE_L) : MeditationClient.coude(1, seated));
+        pose.bend(Joint.LEG_R, fight != null ? fight.turn(Bone.SHIN_R) : MeditationClient.genou(-1, seated));
+        pose.bend(Joint.LEG_L, fight != null ? fight.turn(Bone.SHIN_L) : MeditationClient.genou(1, seated));
+        return pose;
+    }
+
+    private void read(Joint joint, ModelPart part) {
+        of(joint).translation(part.x / 16, part.y / 16, part.z / 16).rotateZYX(part.zRot, part.yRot, part.xRot).scale(part.xScale, part.yScale, part.zScale)
+                .translate(-joint.x / 16, -joint.y / 16, 0);
+    }
+
+    private void bend(Joint limb, Quaternionf turn) {
+        Joint end = limb.end();
+        bends[limb.ordinal()] = Math.min(1, 2 * (float) Math.acos(Math.min(1, Math.abs(turn.w))) / BENT);
+        of(end).set(of(limb)).translate(end.x / 16, end.y / 16, 0).rotate(turn).translate(-end.x / 16, -end.y / 16, 0);
+    }
+}

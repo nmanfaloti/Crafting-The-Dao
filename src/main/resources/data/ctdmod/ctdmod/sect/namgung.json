@@ -1,0 +1,21 @@
+{
+  "color": "#5C9BE0",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:namgung_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:namgung_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:namgung_master"
+    }
+  }
+}

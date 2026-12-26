@@ -1,0 +1,26 @@
+{
+  "color": "#C2263A",
+  "path": "ctdmod:demonic",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:demon_celeste_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:demon_celeste_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:demon_celeste_master"
+    },
+    "reaper": {
+      "skill": "master",
+      "style": "scythe/harvest",
+      "outfit": "ctdmod:demon_celeste_reaper"
+    }
+  }
+}
