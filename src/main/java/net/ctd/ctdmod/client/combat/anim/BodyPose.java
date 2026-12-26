@@ -48,6 +48,8 @@ public final class BodyPose {
     /** How far the whole body has turned to its left and rolled ahead, as one piece. The hips are already turned so. Degrees. */
     private float spin;
     private float flip;
+    /** Whether it turned so around someone who stays ahead of it, and not on itself. */
+    private boolean circles;
 
     public BodyPose() {
         for (int i = 0; i < turns.length; i++) {
@@ -88,6 +90,10 @@ public final class BodyPose {
         sheath = deep;
     }
 
+    float along() {
+        return along;
+    }
+
     void along(float pixels) {
         along = pixels;
     }
@@ -97,6 +103,10 @@ public final class BodyPose {
         flip = Mth.wrapDegrees(ahead);
     }
 
+    void circles(boolean aroundSomeone) {
+        circles = aroundSomeone;
+    }
+
     /** The body as if it did not turn as one piece. */
     void steady() {
         turn(Bone.HIPS).premul(new Quaternionf().rotationY(-spin * Mth.DEG_TO_RAD).rotateX(flip * Mth.DEG_TO_RAD).conjugate());
@@ -104,6 +114,9 @@ public final class BodyPose {
 
     /** Only its spin again, around its own middle. */
     void spinAgain() {
+        if (circles) {
+            return;
+        }
         Quaternionf around = new Quaternionf().rotationY(-spin * Mth.DEG_TO_RAD);
         turn(Bone.HIPS).premul(around);
         around.transform(shift);
@@ -120,6 +133,7 @@ public final class BodyPose {
         away = other.away;
         spin = other.spin;
         flip = other.flip;
+        circles = other.circles;
     }
 
     /** Goes towards another pose, 0 to 1. */
@@ -131,7 +145,7 @@ public final class BodyPose {
     void mix(BodyPose to, float amount, boolean twoEdges) {
         for (Bone bone : Bone.ALL) {
             Quaternionf target = new Quaternionf(to.turn(bone));
-            if (bone == Bone.WEAPON && twoEdges) {
+            if (twoEdges && (bone == Bone.WEAPON || bone == Bone.WEAPON_L)) {
                 Quaternionf other = new Quaternionf(target).mul(HALF_TURN);
                 if (Math.abs(other.dot(turn(bone))) > Math.abs(target.dot(turn(bone)))) {
                     target = other;
@@ -146,6 +160,7 @@ public final class BodyPose {
         away = Mth.lerp(amount, away, to.away);
         spin = Mth.rotLerp(amount, spin, to.spin);
         flip = Mth.rotLerp(amount, flip, to.flip);
+        circles = to.circles;
     }
 
     private static Quaternionf turnOf(ModelPart part) {
@@ -170,7 +185,8 @@ public final class BodyPose {
         for (Bone straight : new Bone[] {Bone.FORE_R, Bone.FORE_L, Bone.SHIN_R, Bone.SHIN_L}) {
             turn(straight).identity();
         }
-        turn(Bone.WEAPON).rotationX(-Mth.HALF_PI).rotateY(Mth.PI).rotateX(lean * Mth.DEG_TO_RAD).rotateZ(-Mth.PI);
+        turn(Bone.WEAPON).set(carried(lean));
+        turn(Bone.WEAPON_L).set(carried(lean)).rotateX(Mth.PI);
         shift.zero();
         seen = 0;
         along = 0;
@@ -178,6 +194,17 @@ public final class BodyPose {
         away = 0;
         spin = 0;
         flip = 0;
+        circles = false;
+    }
+
+    /** How a fist holds a handle out of a fight. @param lean how the game leans it, in degrees */
+    private static Quaternionf carried(float lean) {
+        return new Quaternionf().rotationX(-Mth.HALF_PI).rotateY(Mth.PI).rotateX(lean * Mth.DEG_TO_RAD).rotateZ(-Mth.PI);
+    }
+
+    /** From the middle of a left fist at the end of an arm along y to the second weapon of a pair, its blade under the fist, out of a fight. */
+    static Matrix4f carriedLeft(float lean) {
+        return new Matrix4f().rotate(carried(lean).rotateX(Mth.PI)).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
     }
 
     /** The chest turned less than it is, by this share: the eyes do not turn with it, and would lose sight of the hands. */
@@ -283,7 +310,13 @@ public final class BodyPose {
      * @param slim arms of three pixels
      */
     public Matrix4f weapon(boolean slim) {
-        return elbow(-1, turn(Bone.ARM_R), slim).rotate(turn(Bone.FORE_R)).translate(0, FOREARM, 0).rotate(turn(Bone.WEAPON)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
+        return weapon(-1, slim);
+    }
+
+    /** The same for either weapon of a pair. @param side -1 for the right hand, 1 for the left one */
+    public Matrix4f weapon(int side, boolean slim) {
+        return elbow(side, turn(side < 0 ? Bone.ARM_R : Bone.ARM_L), slim).rotate(turn(side < 0 ? Bone.FORE_R : Bone.FORE_L)).translate(0, FOREARM, 0)
+                .rotate(turn(side < 0 ? Bone.WEAPON : Bone.WEAPON_L)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
     }
 
     /** The chest, in blocks, in the frame of the model: from the neck, y down. */

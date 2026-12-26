@@ -232,6 +232,8 @@ def solve(p):
     out = {"hips": hips, "torso": qmul(conj(hips), torso), "head": qmul(conj(torso), euler(p["lean"] * 0.3 + p["nod"], 0, p["turn"] + look))}
     out["arm_r"], out["fore_r"], out["weapon"] = p["arm_r"], p["fore_r"], p["weapon"]
     out["arm_l"], out["fore_l"] = mirrored(p["arm_l"]), mirrored(p["fore_l"])
+    if "weapon_l" in p:
+        out["weapon_l"] = mirrored(p["weapon_l"])
     for side, x in (("r", HIP_X), ("l", -HIP_X)):
         foot, yaw = p["foot_" + side][:3], p["foot_" + side][3]
         # a knee goes where the foot points and where the hips look, half and half

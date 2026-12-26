@@ -160,6 +160,7 @@ public final class StrikeAction extends CombatAction {
                 fighter.plunge();
             }
         }
+        profile.moves(fighter, age);
         if (!fighter.body().level().isClientSide) {
             profile.release(fighter, this, age);
         }

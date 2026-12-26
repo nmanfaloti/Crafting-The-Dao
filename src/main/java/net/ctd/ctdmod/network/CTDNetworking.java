@@ -124,6 +124,9 @@ public final class CTDNetworking {
         registrar.playToClient(RipostePayload.TYPE, RipostePayload.STREAM_CODEC, RipostePayload.Handler::handle);
         registrar.playToClient(SwallowPayload.TYPE, SwallowPayload.STREAM_CODEC, SwallowPayload.Handler::handle);
         registrar.playToClient(ThrownWeaponPayload.TYPE, ThrownWeaponPayload.STREAM_CODEC, ThrownWeaponPayload.Handler::handle);
+        registrar.playToClient(ClawsPayload.TYPE, ClawsPayload.STREAM_CODEC, ClawsPayload.Handler::handle);
+        registrar.playToClient(ShadowPayload.TYPE, ShadowPayload.STREAM_CODEC, ShadowPayload.Handler::handle);
+        registrar.playToClient(ShadowsFallPayload.TYPE, ShadowsFallPayload.STREAM_CODEC, ShadowsFallPayload.Handler::handle);
         registrar.playToServer(ChooseStylePayload.TYPE, ChooseStylePayload.STREAM_CODEC, ChooseStylePayload.Handler::handle);
         registrar.playToClient(WeaponTemperPayload.TYPE, WeaponTemperPayload.STREAM_CODEC, WeaponTemperPayload.Handler::handle);
         registrar.playToClient(PosturePayload.TYPE, PosturePayload.STREAM_CODEC, PosturePayload.Handler::handle);

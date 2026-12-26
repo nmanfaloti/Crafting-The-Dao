@@ -132,6 +132,10 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
     /** Gauntlets are one item, but a pair: the left hand wears the same as the right one. */
     public static void otherGlove(PoseStack stack, MultiBufferSource buffers, int light, LivingEntity player, PlayerModel<?> model, @Nullable BodyPose pose, boolean slim) {
         ItemStack gloves = player.getMainHandItem();
+        if (WeaponHold.isPaired(gloves)) {
+            HeldPair.left(stack, buffers, light, player, gloves, model, pose, slim);
+            return;
+        }
         if (!WeaponHold.isWorn(gloves) || player.getMainArm() != HumanoidArm.RIGHT) {
             return;
         }

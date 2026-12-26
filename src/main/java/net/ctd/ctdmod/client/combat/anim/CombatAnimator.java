@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.BladeTrail;
+import net.ctd.ctdmod.client.forge.weapon.DaggerTrail;
 import net.ctd.ctdmod.client.forge.weapon.FistTrail;
 import net.ctd.ctdmod.client.forge.weapon.Shocks;
 import net.ctd.ctdmod.client.forge.weapon.SignalGlint;
@@ -217,8 +218,12 @@ public final class CombatAnimator {
         trails.clear();
         CombatAnimation started = current();
         if (started != null && started.draws()) {
-            trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
-            started.swings().forEach(swing -> trails.add(swing.fists().length > 0 ? new FistTrail(body, started, swing) : new BladeTrail(body, started, swing)));
+            if (WeaponHold.isPaired(body.getMainHandItem())) {
+                trails.addAll(DaggerTrail.of(body, started));
+            } else {
+                trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
+                started.swings().forEach(swing -> trails.add(swing.fists().length > 0 ? new FistTrail(body, started, swing) : new BladeTrail(body, started, swing)));
+            }
             trails.forEach(WorldEffects::add);
         }
     }

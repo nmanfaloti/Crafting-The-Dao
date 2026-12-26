@@ -26,6 +26,7 @@ import net.minecraft.util.Mth;
  * @param seen    how much higher the hands are shown to the one who makes the movement, in pixels; empty if they are not
  * @param spin    how far the whole body has turned to the left as one piece, in degrees, and {@code flip} how far it rolled ahead; empty if it does not
  * @param along   how far behind the middle of the weapon the right fist is, in pixels; empty if it is there
+ * @param circles whether it turns so around the one it strikes: they stay ahead of the eyes
  * @param sheath how far in its scabbard the blade is, from 0 to 1; empty if it stays out
  * @param still  whether only the head turns to where they look
  * @param away   how much further than usual the one who moves sees their hands, in blocks
@@ -35,7 +36,7 @@ import net.minecraft.util.Mth;
  * @param slashes how far go the many cuts that open on whoever it cuts, in blocks; 0 for a mere gash
  * @param swings  the other blows, before or after the one from {@code cutFrom} to {@code cutTo}
  */
-public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, float[] sheath, boolean still, float away, float[] stomps, float impact, List<Shock> shocks, float slashes, List<Swing> swings, float[][] hips, float[][][] bones) {
+public record CombatAnimation(float rate, boolean loop, float cutFrom, float cutTo, float rest, float hold, boolean pierces, @Nullable Grip grip, @Nullable Grip left, int[] fists, float[] seen, float[] along, float[] spin, float[] flip, boolean circles, float[] sheath, boolean still, float away, float[] stomps, float impact, List<Shock> shocks, float slashes, List<Swing> swings, float[][] hips, float[][][] bones) {
     private static final int STEPS = 24;
     /** From the hand to the part of the blade that cuts, in blocks. */
     private static final float TIP = 1;
@@ -44,13 +45,13 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         JsonObject bones = GsonHelper.getAsJsonObject(json, "bones");
         float[][][] turns = new float[Bone.ALL.length][][];
         for (Bone bone : Bone.ALL) {
-            turns[bone.ordinal()] = rows(GsonHelper.getAsJsonArray(bones, bone.key()));
+            turns[bone.ordinal()] = bone == Bone.WEAPON_L && !bones.has(bone.key()) ? null : rows(GsonHelper.getAsJsonArray(bones, bone.key()));
         }
         return new CombatAnimation(GsonHelper.getAsFloat(json, "rate"), GsonHelper.getAsBoolean(json, "loop"), GsonHelper.getAsFloat(json, "cut_from"),
                 GsonHelper.getAsFloat(json, "cut_to"), GsonHelper.getAsFloat(json, "rest"), GsonHelper.getAsFloat(json, "hold"), GsonHelper.getAsBoolean(json, "pierces", false),
                 json.has("grip") ? grip(GsonHelper.getAsJsonObject(json, "grip")) : null,
                 json.has("grip_left") ? grip(GsonHelper.getAsJsonObject(json, "grip_left")) : null, fists(GsonHelper.getAsString(json, "fists", "")), row(GsonHelper.getAsJsonArray(json, "seen", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "along", new JsonArray())),
-                row(GsonHelper.getAsJsonArray(json, "spin", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "flip", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "sheath", new JsonArray())), GsonHelper.getAsBoolean(json, "still", false), GsonHelper.getAsFloat(json, "away", 0),
+                row(GsonHelper.getAsJsonArray(json, "spin", new JsonArray())), row(GsonHelper.getAsJsonArray(json, "flip", new JsonArray())), GsonHelper.getAsBoolean(json, "circles", false), row(GsonHelper.getAsJsonArray(json, "sheath", new JsonArray())), GsonHelper.getAsBoolean(json, "still", false), GsonHelper.getAsFloat(json, "away", 0),
                 row(GsonHelper.getAsJsonArray(json, "stomps", new JsonArray())), GsonHelper.getAsFloat(json, "impact", 0), all(json, "shocks", Shock::read), GsonHelper.getAsFloat(json, "slashes", 0), all(json, "swings", Swing::read), rows(GsonHelper.getAsJsonArray(json, "hips")), turns);
     }
 
@@ -100,9 +101,20 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         return cutTo > 0 && (sheath.length == 0 || sheath[Math.min(sheath.length - 1, Math.round(cutTo * rate))] < 0.5f);
     }
 
+    /** Whether each hand holds a weapon of its own. */
+    public boolean isPaired() {
+        return bones[Bone.WEAPON_L.ordinal()] != null;
+    }
+
     /** Which way the weapon passes before who strikes, for their own eyes: x to the right, y up. Nothing if it does not cut: it pierces. */
     @Nullable
     public Vector2f cutWay() {
+        return cutWay(FirstPersonFight.RIGHT);
+    }
+
+    /** The same for either weapon of a pair. @param side -1 for the right one, 1 for the left one */
+    @Nullable
+    public Vector2f cutWay(int side) {
         if (cutTo <= 0 || pierces) {
             return null;
         }
@@ -111,7 +123,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         int front = 1;
         for (int i = 0; i <= STEPS; i++) {
             sample(Mth.lerp((float) i / STEPS, cutFrom, cutTo), pose);
-            tips[i] = pose.held(false).transformPosition(new Vector3f(0, TIP, 0));
+            tips[i] = pose.weapon(side, false).translate(0, pose.along() / 16, 0).transformPosition(new Vector3f(0, TIP, 0));
             // the enemy is ahead, at -z: they are cut when the tip is the furthest there
             front = i > 0 && i < STEPS && tips[i].z < tips[front].z ? i : front;
         }
@@ -125,6 +137,10 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         int after = Math.min(before + 1, hips.length - 1);
         float part = at - before;
         for (Bone bone : Bone.ALL) {
+            if (bones[bone.ordinal()] == null) {
+                out.turn(bone).identity();
+                continue;
+            }
             float[] a = bones[bone.ordinal()][before];
             float[] b = bones[bone.ordinal()][after];
             out.turn(bone).set(Mth.lerp(part, a[0], b[0]), Mth.lerp(part, a[1], b[1]), Mth.lerp(part, a[2], b[2]), Mth.lerp(part, a[3], b[3])).normalize();
@@ -137,6 +153,7 @@ public record CombatAnimation(float rate, boolean loop, float cutFrom, float cut
         out.sheath(at(sheath, before, after, part));
         out.away(away);
         out.tumble(at(spin, before, after, part), at(flip, before, after, part));
+        out.circles(circles);
     }
 
     private static float at(float[] values, int before, int after, float part) {

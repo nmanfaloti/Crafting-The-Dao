@@ -8,7 +8,7 @@ import com.mojang.serialization.MapCodec;
 
 /** What a technique tells of the {@link Boon} it leaves. A new kind only has to be added to {@link #KINDS}. */
 public interface BoonProfile {
-    Map<String, MapCodec<? extends BoonProfile>> KINDS = Map.of(Swallows.KEY, SwallowsProfile.CODEC, Mountain.KEY, MountainProfile.CODEC);
+    Map<String, MapCodec<? extends BoonProfile>> KINDS = Map.of(Swallows.KEY, SwallowsProfile.CODEC, Mountain.KEY, MountainProfile.CODEC, Shadows.KEY, ShadowsProfile.CODEC);
 
     Codec<BoonProfile> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown boon: " + kind), kind -> kind)
             .dispatch("kind", BoonProfile::kind, KINDS::get);
