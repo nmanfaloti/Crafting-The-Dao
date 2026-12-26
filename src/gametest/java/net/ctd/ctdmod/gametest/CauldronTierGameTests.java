@@ -93,6 +93,20 @@ public class CauldronTierGameTests {
         });
     }
 
+    /** A chunk can be sent before the first tick of the cauldrons it has just loaded. */
+    @GameTest(template = "empty")
+    public static void formedIsSentBeforeTheFirstTick(GameTestHelper h) {
+        AlchemyCauldronEntity be = core(h, CTDBlocks.BRONZE_CAULDRON.block());
+        bronzeLegs(h, 4);
+        check(h, be.structure().tryAssemble(h.getLevel(), h.absolutePos(CORE)), "forms");
+        var registries = h.getLevel().registryAccess();
+        AlchemyCauldronEntity loaded = new AlchemyCauldronEntity(be.getBlockPos(), be.getBlockState());
+        loaded.loadWithComponents(be.saveWithoutMetadata(registries), registries);
+        loaded.setLevel(h.getLevel());
+        check(h, loaded.getUpdateTag(registries).getBoolean("Formed"), "formed state sent without any tick");
+        h.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void breakingAPartUndoesTheStructure(GameTestHelper h) {
         AlchemyCauldronEntity be = core(h, CTDBlocks.BRONZE_CAULDRON.block());
