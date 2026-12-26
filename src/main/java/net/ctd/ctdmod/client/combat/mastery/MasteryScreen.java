@@ -30,9 +30,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** The page of the styles: a weapon above, the sign of its style in the middle, its techniques on the left, and what is to be done on the right. */
 public final class MasteryScreen extends CTDScreen {
-    /** What it is drawn in, then fitted to the screen. */
-    private static final int WIDTH = 640;
-    private static final int HEIGHT = 340;
+    /** What it is drawn in, then made as large as the screen, whatever the scale of the interface. */
+    private static final int WIDTH = 560;
+    private static final int HEIGHT = 306;
     private static final int MIDDLE = WIDTH / 2;
 
     private static final int ROW = 30;
@@ -54,18 +54,18 @@ public final class MasteryScreen extends CTDScreen {
     private static final int POINTS_Y = 277;
     private static final int STYLE_ARROWS = 14;
 
-    private static final int LEFT = 56;
-    private static final int RIGHT = 450;
+    private static final int LEFT = 16;
+    private static final int RIGHT = 410;
     private static final int COLUMN = 134;
     private static final int TOP = 106;
     private static final int RULE = 17;
     private static final int LINE = 11;
-    private static final int WORTH_LINE = 13;
+    private static final int WORTH_LINE = 14;
     private static final int TECHNIQUE = 43;
     private static final float TECHNIQUE_RADIUS = 14;
     private static final float TECHNIQUE_SIDE = 19;
     private static final float LOCK = 9;
-    private static final int KEY_HEIGHT = 11;
+    private static final int KEY_HEIGHT = 13;
     private static final int KEY_MARGIN = 3;
     private static final int KEY_GROUND = 0xC0202A58;
 
@@ -120,7 +120,7 @@ public final class MasteryScreen extends CTDScreen {
     // ------------------------------------------------------------------ what is asked
 
     private float fit() {
-        return Math.min(1, Math.min((float) width / WIDTH, (float) height / HEIGHT));
+        return Math.min((float) width / WIDTH, (float) height / HEIGHT);
     }
 
     private double pageX(double mouseX) {
@@ -191,12 +191,13 @@ public final class MasteryScreen extends CTDScreen {
         boolean learned = known.knows(style);
         graphics.pose().pushPose();
         graphics.pose().translate((width - WIDTH * fit()) / 2, (height - HEIGHT * fit()) / 2, 0);
-        graphics.pose().scale(fit(), fit(), 1);
-        drawSign(graphics, rules, style, progress, learned);
-        drawTechniques(graphics, style, progress, learned);
-        drawTrial(graphics, rules, style, progress, learned);
-        drawWorth(graphics, rules);
-        carousel.render(graphics, rules);
+        UiSkin.avecEchelle(graphics, fit(), () -> {
+            drawSign(graphics, rules, style, progress, learned);
+            drawTechniques(graphics, style, progress, learned);
+            drawTrial(graphics, rules, style, progress, learned);
+            drawWorth(graphics, rules);
+            carousel.render(graphics, rules);
+        });
         graphics.pose().popPose();
     }
 
@@ -260,16 +261,16 @@ public final class MasteryScreen extends CTDScreen {
         int text = LEFT + 2 * (int) TECHNIQUE_RADIUS + 9;
         write(graphics, UiSkin.titre(name), text, y - 10, open ? UiTheme.TEXT : OFF);
         int after = key(graphics, MasteryWords.button(), text, y + 2);
-        write(graphics, UiSkin.note(how), after + KEY_MARGIN + 1, y + 4, UiTheme.TEXT_HINT);
+        write(graphics, UiSkin.noteDePage(how), after + KEY_MARGIN + 1, y + 4, UiTheme.TEXT_HINT);
     }
 
     /** A key as it is on a keyboard; tells where it ends. */
     private int key(GuiGraphics graphics, Component name, int x, int y) {
-        Component text = UiSkin.note(name);
+        Component text = UiSkin.noteDePage(name);
         int end = x + Math.max(KEY_HEIGHT, font.width(text) + 2 * KEY_MARGIN);
         graphics.fill(x, y, end, y + KEY_HEIGHT, KEY_GROUND);
         graphics.renderOutline(x, y, end - x, KEY_HEIGHT, UiTheme.BORDER_FAINT);
-        middle(graphics, text, (x + end) / 2f, y + 2, UiTheme.TEXT);
+        middle(graphics, text, (x + end) / 2f, y + 3, UiTheme.TEXT);
         return end;
     }
 
@@ -288,7 +289,7 @@ public final class MasteryScreen extends CTDScreen {
         y = paragraph(graphics, trial == null ? MasteryWords.opens(style, next) : MasteryWords.trial(style, next), RIGHT, y, UiTheme.TEXT) + 2;
         boolean waits = StyleMastery.trial(player, style).isPresent();
         Component how = waits ? MasteryWords.of("trial.open", MasteryNews.done(style), trial.count()) : MasteryWords.of("from", rules.asks(next));
-        write(graphics, UiSkin.note(how), RIGHT, y, waits ? LevelRing.LIT : UiTheme.TEXT_HINT);
+        write(graphics, UiSkin.noteDePage(how), RIGHT, y, waits ? LevelRing.LIT : UiTheme.TEXT_HINT);
     }
 
     private void drawWorth(GuiGraphics graphics, MasteryRules rules) {
@@ -297,7 +298,7 @@ public final class MasteryScreen extends CTDScreen {
             int least = deeds.stream().mapToInt(rules::worth).min().orElse(0);
             int most = deeds.stream().mapToInt(rules::worth).max().orElse(0);
             Component points = UiSkin.nombreMoyen(least == most ? MasteryWords.of("worth.points", most) : MasteryWords.of("worth.between", least, most));
-            write(graphics, UiSkin.note(MasteryWords.of("worth." + deeds.getFirst())), RIGHT, y, UiTheme.TEXT);
+            write(graphics, UiSkin.noteDePage(MasteryWords.of("worth." + deeds.getFirst())), RIGHT, y, UiTheme.TEXT);
             write(graphics, points, RIGHT + COLUMN - font.width(points), y, LevelRing.LIT);
             y += WORTH_LINE;
         }
@@ -314,9 +315,9 @@ public final class MasteryScreen extends CTDScreen {
     }
 
     private int paragraph(GuiGraphics graphics, Component text, int x, int y, int color) {
-        for (FormattedCharSequence line : font.split(UiSkin.note(text), COLUMN)) {
+        for (FormattedCharSequence line : font.split(UiSkin.noteDePage(text), COLUMN)) {
             graphics.drawString(font, line, x, y, color, true);
-            y += LINE - 1;
+            y += LINE;
         }
         return y;
     }
