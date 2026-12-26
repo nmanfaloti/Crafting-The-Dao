@@ -588,6 +588,7 @@ public class CombatDepthGameTests {
         again.readAdditionalSaveData(tag);
         check(h, again.temperament() == Temperament.CUNNING, "kept");
         java.util.Set<Temperament> seen = new java.util.HashSet<>();
+        FixedDraws.fix(h);
         for (int i = 0; i < 60; i++) {
             again.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(again.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null);
             seen.add(again.temperament());

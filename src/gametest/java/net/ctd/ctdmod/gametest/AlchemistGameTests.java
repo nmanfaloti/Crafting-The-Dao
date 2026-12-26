@@ -63,6 +63,7 @@ public class AlchemistGameTests {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         Object[][] cases = {{"minecraft:entities/wither", 3, 4, 40, 40}, {"minecraft:entities/warden", 3, 4, 40, 40}, {"minecraft:entities/elder_guardian", 2, 3, 8, 32},
                 {"ctdmod:bosses/ender_dragon", 4, 4, 40, 40}, {"ctdmod:chests/alchemist_house", 1, 1, 40, 40}, {"minecraft:entities/zombie", 1, 1, 0, 0}};
+        FixedDraws.fix(h);
         for (Object[] c : cases) {
             int n = 0;
             for (int i = 0; i < 40; i++) for (ItemStack s : roll(h, (String) c[0], p, ((String) c[0]).startsWith("minecraft"))) {
