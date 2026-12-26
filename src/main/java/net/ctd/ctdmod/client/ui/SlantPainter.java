@@ -63,8 +63,13 @@ public record SlantPainter(GuiGraphics graphics, float x, float y, float width, 
 
     /** A thin line around. */
     public void frame(int color) {
-        float across = EDGE / (width - lean);
-        float down = EDGE / height;
+        frame(color, EDGE);
+    }
+
+    /** @param thick in pixels; its ends are twice as thick */
+    public void frame(int color, float thick) {
+        float across = thick / (width - lean);
+        float down = thick / height;
         slab(-across, 1 + across, -down, 0, color, color);
         slab(-across, 1 + across, 1, 1 + down, color, color);
         slab(-2 * across, 0, 0, 1, color, color);

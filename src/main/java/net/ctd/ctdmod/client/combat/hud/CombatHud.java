@@ -55,6 +55,6 @@ public final class CombatHud {
     }
 
     private static boolean wanted(LocalPlayer player) {
-        return ClientConfig.COMBAT_HUD.get() && FightWatch.isFighting() && player.isAlive() && !player.isSpectator() && !CTDClientState.isMeditating();
+        return ClientConfig.COMBAT_HUD.get() && (FightWatch.isFighting() || QiShortage.isTold()) && player.isAlive() && !player.isSpectator() && !CTDClientState.isMeditating();
     }
 }

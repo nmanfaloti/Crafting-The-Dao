@@ -35,7 +35,7 @@ public final class LifeBar {
 
     public static BladeText.Numbers numbers(LocalPlayer player) {
         float added = player.getAbsorptionAmount();
-        return new BladeText.Numbers(Integer.toString(Mth.ceil(Math.max(0, player.getHealth()))), added > 0 ? "+" + Mth.ceil(added) : "", Integer.toString(Mth.ceil(player.getMaxHealth())));
+        return new BladeText.Numbers(Integer.toString(Mth.ceil(Math.max(0, player.getHealth()))), added > 0 ? "+" + Mth.ceil(added) : "", ADDED.light(), Integer.toString(Mth.ceil(player.getMaxHealth())));
     }
 
     /** The same troubles as those that change the hearts of the game. */

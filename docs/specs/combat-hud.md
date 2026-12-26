@@ -22,6 +22,7 @@ Lire un combat d'un coup d'œil : sa vie, son Qi, sa posture, ses techniques et 
 - **Qi** à droite, avec le nombre. Bleu. Il remplace alors la petite barre de Qi.
 - **Posture** au-dessus : elle se referme sur son milieu, comme aujourd'hui.
 - **Signe du style** au milieu, avec l'anneau de maîtrise. Sans style : le signe de l'arme, sans anneau.
+- **Pas assez de Qi** : pendant 2 s, la barre montre en rouge ce que la technique demande, avec son coût en Qi, et le rond de la technique rougit. Hors combat, l'interface apparaît pour le montrer.
 - **V et V maintenu** à droite : prêt, secondes restantes, ou cadenas si la technique secrète n'est pas encore ouverte.
 - Ce qui vient d'être perdu reste clair un instant, puis se vide.
 - L'absorption prolonge la vie en or. Poison, flétrissement et gel changent la couleur de la barre, comme les cœurs.
@@ -29,7 +30,7 @@ Lire un combat d'un coup d'œil : sa vie, son Qi, sa posture, ses techniques et 
 - Faim à 6 ou moins, et air sous l'eau : une petite icône et son nombre reviennent, pour ne pas mourir sans comprendre.
 
 ### Hors combat
-Dès que la vie maximale dépasse les 10 cœurs de base, à la place des icônes :
+En permanence, quelle que soit la vie maximale, à la place des icônes :
 - **Vie** : une barre fine à gauche, la valeur en grand au-dessus et le maximum en petit à l'autre bout.
 - **Faim** : dix crans dorés cerclés d'or à droite, un par cuisse de Minecraft, qui se vident à moitié puis en entier ; le nombre et l'icône au-dessus. Rouge à 6 ou moins, verdâtre avec l'effet Faim.
 - Armure, air et expérience ne changent pas. Sur une monture, sa vie s'affiche comme dans Minecraft à la place de la faim. La petite barre de Qi monte pour ne plus toucher l'armure.

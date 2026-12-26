@@ -16,11 +16,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Life as a bar and hunger as notches in place of the hearts and the food, once the player has more life than a mortal: hearts would pile up. */
+/** Life as a bar and hunger as notches in place of the hearts and the food: these would pile up as the player gains life. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class BodyBars {
-    /** The life the game gives to everyone. */
-    private static final float MORTAL = 20;
     /** As wide as the ten hearts, and as far from the middle. */
     private static final int WIDTH = 81;
     private static final int FAR = 91;
@@ -43,7 +41,7 @@ public final class BodyBars {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (event.isCanceled() || player == null || minecraft.getCameraEntity() != player || minecraft.options.hideGui || !minecraft.gameMode.canHurtPlayer()
-                || !ClientConfig.BODY_BARS.get() || player.getMaxHealth() <= MORTAL) {
+                || !ClientConfig.BODY_BARS.get()) {
             return;
         }
         ResourceLocation layer = event.getName();

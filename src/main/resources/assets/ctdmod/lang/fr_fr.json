@@ -1253,7 +1253,7 @@
   "ctdmod.configuration.keepVanillaBars": "Garder les barres de Minecraft",
   "ctdmod.configuration.keepVanillaBars.tooltip": "Les cœurs, l'armure, la faim et l'expérience restent affichés en combat",
   "ctdmod.configuration.bodyBars": "Barres de vie et de faim",
-  "ctdmod.configuration.bodyBars.tooltip": "Au-delà de dix cœurs, la vie et la faim deviennent deux barres à la place des icônes",
+  "ctdmod.configuration.bodyBars.tooltip": "La vie et la faim sont montrées par deux barres à la place des icônes",
   "combat.ctdmod.hud.held": "maintenu",
   "ctdmod.configuration.deflectFlash": "Éclat des parades réussies",
   "ctdmod.configuration.deflectFlash.tooltip": "Si désactivé, une parade réussie ne fait que des étincelles et un son",

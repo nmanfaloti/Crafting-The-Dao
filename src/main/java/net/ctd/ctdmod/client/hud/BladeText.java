@@ -16,14 +16,13 @@ public final class BladeText {
     private static final float TALL = 6;
     private static final float INSIDE = 8;
     private static final float APART = 2;
-    private static final int ADDED = 0xFFFFE08A;
     /** Under this opacity the game draws a text opaque. */
     private static final float READABLE = 0.05f;
 
-    /** @param added what is given on top for a while, or nothing */
-    public record Numbers(String now, String added, String most) {
+    /** @param beside what is said next to it for a while, or nothing */
+    public record Numbers(String now, String beside, int besideColor, String most) {
         public Numbers(String now, String most) {
-            this(now, "", most);
+            this(now, "", 0, most);
         }
     }
 
@@ -44,8 +43,8 @@ public final class BladeText {
         }
         Component now = UiSkin.nombre(Component.literal(numbers.now));
         put(graphics, now, place, from, foot, UiSkin.fade(UiTheme.TEXT, alpha), place.mirrored());
-        if (!numbers.added.isEmpty()) {
-            put(graphics, UiSkin.petitNombre(Component.literal(numbers.added)), place, from + width(now) + APART, foot, UiSkin.fade(ADDED, alpha), place.mirrored());
+        if (!numbers.beside.isEmpty()) {
+            put(graphics, UiSkin.petitNombre(Component.literal(numbers.beside)), place, from + width(now) + APART, foot, UiSkin.fade(numbers.besideColor, alpha), place.mirrored());
         }
         put(graphics, UiSkin.petitNombre(Component.literal(numbers.most)), place, from, foot, UiSkin.fade(most, alpha), !place.mirrored());
     }

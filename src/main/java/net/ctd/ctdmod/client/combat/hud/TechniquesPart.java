@@ -57,7 +57,8 @@ final class TechniquesPart implements HudPart {
         }
         RoundPainter painter = new RoundPainter(frame.graphics(), x, y);
         painter.disc(RADIUS, UiSkin.fade(SignPart.GROUND, alpha), UiSkin.fade(SignPart.GROUND, alpha));
-        int edge = UiSkin.fade(ready ? UiTheme.BORDER : UiTheme.BORDER_FAINT, alpha);
+        boolean lacks = !ready && !rests && QiShortage.isTold() && QiShortage.needed() == technique.qi();
+        int edge = lacks ? UiSkin.fade(UiTheme.DANGER_TEXT, QiShortage.light() * alpha) : UiSkin.fade(ready ? UiTheme.BORDER : UiTheme.BORDER_FAINT, alpha);
         painter.band(RADIUS, RADIUS + 0.7f, 0, 1, edge, edge);
         if (rests) {
             int color = UiSkin.fade(RESTS, alpha);

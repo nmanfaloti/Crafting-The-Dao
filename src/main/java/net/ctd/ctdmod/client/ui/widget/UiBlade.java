@@ -39,7 +39,7 @@ public final class UiBlade {
         float first = Mth.clamp(share, 0, 1);
         float all = Mth.clamp(share + more, 0, 1);
         follow(all);
-        SlantPainter painter = new SlantPainter(graphics, place.x, place.y, place.width, place.height, LEAN * place.height, place.mirrored);
+        SlantPainter painter = painter(graphics, place);
         painter.frame(UiSkin.fade(UiTheme.BORDER, alpha));
         painter.slab(0, 1, 0, 1, UiSkin.fade(EMPTY, alpha), UiSkin.fade(EMPTY, alpha));
         painter.slab(all, Math.max(all, pale), 0, 1, UiSkin.fade(LOST, alpha), UiSkin.fade(LOST, alpha));
@@ -50,6 +50,11 @@ public final class UiBlade {
         }
         // what follows is drawn at once, over these
         graphics.flush();
+    }
+
+    /** To draw something more in that bar. */
+    public static SlantPainter painter(GuiGraphics graphics, Place place) {
+        return new SlantPainter(graphics, place.x, place.y, place.width, place.height, LEAN * place.height, place.mirrored);
     }
 
     private void follow(float share) {

@@ -28,7 +28,9 @@ final class HungerNotches {
     private static final int COUNT = 10;
     private static final int WORTH = FoodConstants.MAX_FOOD / COUNT;
     /** Half of what is between two notches. */
-    private static final float GAP = 1.1f;
+    private static final float GAP = 1.3f;
+    /** Thinner than around a bar, or it would fill what is between them. */
+    private static final float EDGE = 0.25f;
     private static final float LEAN = 1.7f;
     private static final int ICON_SIDE = 9;
     private static final int ICON_UP = 11;
@@ -47,7 +49,7 @@ final class HungerNotches {
         float step = (width - LEAN) / COUNT;
         for (int i = 0; i < COUNT; i++) {
             SlantPainter notch = new SlantPainter(graphics, x + width - LEAN - (i + 1) * step + 2 * GAP, y, step - 2 * GAP + LEAN, height, LEAN, true);
-            notch.frame(UiTheme.BORDER);
+            notch.frame(UiTheme.BORDER, EDGE);
             notch.slab(0, 1, 0, 1, UiBlade.EMPTY, UiBlade.EMPTY);
             notch.fill(0, Mth.clamp((float) (food - i * WORTH) / WORTH, 0, 1), look, 1);
         }

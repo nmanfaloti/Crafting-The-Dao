@@ -1255,7 +1255,7 @@
   "ctdmod.configuration.keepVanillaBars": "Keep the bars of Minecraft",
   "ctdmod.configuration.keepVanillaBars.tooltip": "Hearts, armour, hunger and experience stay on the screen during a fight",
   "ctdmod.configuration.bodyBars": "Life and hunger bars",
-  "ctdmod.configuration.bodyBars.tooltip": "Beyond ten hearts, life and hunger become two bars in place of the icons",
+  "ctdmod.configuration.bodyBars.tooltip": "Life and hunger are shown by two bars in place of the icons",
   "combat.ctdmod.hud.held": "held",
   "ctdmod.configuration.deflectFlash": "Star of the deflections",
   "ctdmod.configuration.deflectFlash.tooltip": "If off, a deflection only makes sparks and a sound",
