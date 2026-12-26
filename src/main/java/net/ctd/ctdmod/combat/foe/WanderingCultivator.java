@@ -60,7 +60,8 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private static final EntityDataAccessor<Integer> SKILL = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> STYLE = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
     /** What they strike with, by weapon. */
-    private static final List<DeferredItem<SpiritWeaponItem>> WEAPONS = List.of(ForgeWeapons.MORTAL_SWORD, ForgeWeapons.MORTAL_SPEAR, ForgeWeapons.MORTAL_GAUNTLETS);
+    private static final List<DeferredItem<SpiritWeaponItem>> WEAPONS = List.of(ForgeWeapons.MORTAL_SWORD, ForgeWeapons.MORTAL_SPEAR, ForgeWeapons.MORTAL_GAUNTLETS,
+            ForgeWeapons.MORTAL_KATANA, ForgeWeapons.MORTAL_SCYTHE, ForgeWeapons.MORTAL_DAGGERS);
     /** Like the blow of a player, it does not depend on the difficulty. */
     private static final ResourceKey<DamageType> DUEL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "duel"));
     private static final EntityDataAccessor<Integer> TEMPERAMENT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
