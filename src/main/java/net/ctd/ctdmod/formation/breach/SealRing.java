@@ -11,8 +11,6 @@ import net.minecraft.util.RandomSource;
 final class SealRing {
     private static final float MIN_TURNS_PER_SECOND = 0.05f;
     private static final float MAX_TURNS_PER_SECOND = 0.13f;
-    /** The glow of a false opening is late by at least this share of a beat, and at most by the rest. */
-    private static final float MIN_LATE = 0.35f;
 
     private final RandomSource random;
     private final float turnTicks;
@@ -33,8 +31,7 @@ final class SealRing {
         int trueOne = random.nextInt(count);
         List<SealView.Opening> placed = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            float late = i == trueOne ? 0 : Mth.lerp(random.nextFloat(), MIN_LATE, 1 - MIN_LATE);
-            placed.add(new SealView.Opening((i + 0.5f) / count + free * (random.nextFloat() - 0.5f), late));
+            placed.add(new SealView.Opening((i + 0.5f) / count + free * (random.nextFloat() - 0.5f), i == trueOne));
         }
         return List.copyOf(placed);
     }

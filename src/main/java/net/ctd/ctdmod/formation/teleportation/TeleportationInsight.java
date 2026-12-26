@@ -27,8 +27,9 @@ public final class TeleportationInsight {
             return;
         }
         if (links.size() > 1) {
-            tooltip.status(Component.translatable(KEY + "destinations", links.size(), effect.powerOf(formation)
-                    .destinations()));
+            tooltip.status(effect.powerOf(formation).destinations()
+                    .map(places -> Component.translatable(KEY + "destinations", links.size(), places))
+                    .orElseGet(() -> Component.translatable(KEY + "destinations.no_limit", links.size())));
             tooltip.nextStep(Component.translatable(KEY + "choose"));
             return;
         }

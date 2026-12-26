@@ -262,8 +262,8 @@ Le jeu n'a pas de « chance de percée » aujourd'hui. La formation aide donc à
 
 Avancé au moins. Elle relie les autres formations du même propriétaire.
 
-- Un clic au centre avec une Pierre de Vide gravée sur une autre formation la relie : 4 en Avancé, 8 en Grand Maître, à
-  128 blocs au plus.
+- Un clic au centre avec une Pierre de Vide gravée sur une autre formation la relie : 16 en Avancé, 32 en Grand Maître,
+  à 128 blocs au plus.
 - Les formations reliées puisent dans le cristal de la Protection quand elles n'en ont plus.
 - Elles gardent leur pleine force tant que le propriétaire est près de l'une d'elles.
 - Quand la Protection s'éteint, les autres continuent seules. Des lignes de lumière montrent les liens. Plan : balise.

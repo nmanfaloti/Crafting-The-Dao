@@ -1,0 +1,29 @@
+{
+  "launch": {
+    "movement": "flying_katana",
+    "aside": 0.5,
+    "above": -0.5,
+    "rise": 0.0
+  },
+  "flight": {
+    "slow": 0.5,
+    "fast": 1.5,
+    "turn": 16.0,
+    "past": 3.0
+  },
+  "pass": {
+    "wide": 0.6,
+    "again": 16,
+    "force": 0.8,
+    "posture": 10.0
+  },
+  "spin": {
+    "axis": "flat",
+    "speed": -72.0,
+    "passing": true
+  },
+  "trace": {
+    "ticks": 5,
+    "circle": 1.2
+  }
+}

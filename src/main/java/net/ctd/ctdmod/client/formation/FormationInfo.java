@@ -5,13 +5,11 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.render.formation.RuneSlotHighlight;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiPerTick;
-import net.ctd.ctdmod.client.ui.UiTheme;
-import net.ctd.ctdmod.client.ui.widget.UiButton;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationShape;
@@ -30,7 +28,9 @@ final class FormationInfo {
     private static final int LINE_GAP = 2;
     private static final int SECTION_GAP = 6;
     private static final int RUNE_GAP = 4;
-    private static final int BUTTON_HEIGHT = 14;
+    private static final int SLOTS_WIDTH = (RuneSlotView.SIZE + RUNE_GAP) * FormationShape.RUNE_SLOTS - RUNE_GAP;
+    /** What the text of the button for the places needs. */
+    private static final int PLACES_WIDTH = 124;
 
     /** A rune in its slot, or empty. */
     private record Slot(Optional<ResourceKey<FormationRune>> rune, Optional<RuneUse> use) {
@@ -51,16 +51,14 @@ final class FormationInfo {
         return UiContainer.column(SECTION_GAP,
                 info.lines(FormationInfo::addState),
                 info.section("energy", info.lines(FormationRunner::addEnergyInsight)),
-                info.section("runes", UiContainer.column(LINE_GAP,
-                        new UiLive<>(info::slots, info::showSlots).visibleWhen(info::isActive),
-                        info.lines(FormationInfo::addRunes), info.placesButton(close)))
+                info.section("runes", UiContainer.column(LINE_GAP * 2, info.slotsAndPlaces(close),
+                        info.lines(FormationInfo::addRunes)))
                         .visibleWhen(() -> menu.formation().filter(FormationRunner::isBreached).isEmpty()),
                 info.section("effect", info.lines(effect)).visibleWhen(() -> !effect.get().isEmpty()));
     }
 
-    private UiContainer section(String name, UiElement content) {
-        return UiContainer.column(LINE_GAP,
-                UiLabel.of(FormationScreen.text(name)).color(UiTheme.TEXT_TITLE).wrap(width), content);
+    private UiElement section(String name, UiElement content) {
+        return Page.section(FormationScreen.text(name), width, content);
     }
 
     private boolean isActive() {
@@ -94,7 +92,7 @@ final class FormationInfo {
 
     private UiElement showLines(List<Line> lines) {
         UiContainer column = UiContainer.column(LINE_GAP);
-        lines.forEach(line -> column.add(UiLabel.of(line.text()).color(line.kind().color()).wrap(width)));
+        lines.forEach(line -> column.add(Page.note(line.text()).color(line.kind().color()).wrap(width)));
         return column;
     }
 
@@ -117,11 +115,20 @@ final class FormationInfo {
 
     // SLOTS OF THE RUNES
 
+    /** The button goes at the end of the slots if there is room. */
+    private UiElement slotsAndPlaces(Runnable close) {
+        UiElement slots = new UiLive<>(this::slots, this::showSlots).visibleWhen(this::isActive);
+        int left = width - SLOTS_WIDTH - SECTION_GAP;
+        return left >= PLACES_WIDTH
+                ? UiContainer.row(SECTION_GAP, slots, placesButton(left, close)).align(UiContainer.Align.CENTER)
+                : UiContainer.column(LINE_GAP * 2, slots, placesButton(width, close));
+    }
+
     /** Lights up the places for runes in the world, which the screen would hide. */
-    private UiElement placesButton(Runnable close) {
+    private UiElement placesButton(int width, Runnable close) {
         UiPerTick<Boolean> canShow = new UiPerTick<>(() -> menu.formation()
                 .filter(formation -> RuneSlotHighlight.canShow(formation, Minecraft.getInstance().player)).isPresent());
-        return new UiButton(width, BUTTON_HEIGHT,
+        return Page.button(width,
                 () -> FormationScreen.text(RuneSlotHighlight.isShown(menu.core()) ? "rune_places.hide" : "rune_places"),
                 () -> {
                     RuneSlotHighlight.toggle(Minecraft.getInstance().level, menu.core());

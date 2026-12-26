@@ -101,7 +101,7 @@ public class UiLabel extends UiElement {
     @Override
     public void measure(Font font) {
         Component wanted = text.get();
-        if (wanted == measured) {
+        if (wanted == measured || wanted.equals(measured)) {
             return;
         }
         measured = wanted;

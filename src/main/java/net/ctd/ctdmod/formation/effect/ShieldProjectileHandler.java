@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -73,7 +74,7 @@ public final class ShieldProjectileHandler {
         }
         Vec3 from = projectile.position();
         Vec3 to = from.add(projectile.getDeltaMovement());
-        Optional<Contact> contact = findContact(projectile, from, to);
+        Optional<Contact> contact = findContact(projectile.level(), from, to);
         if (contact.isPresent()
                 && from.distanceToSqr(contact.get().position()) < distanceToHit(event.getRayTraceResult(), from, to)) {
             event.setCanceled(true);
@@ -87,7 +88,7 @@ public final class ShieldProjectileHandler {
             if (from.equals(projectile.position())) {
                 return; // Arrows can stay in a block for a long time
             }
-            findContact(projectile, from, projectile.position()).ifPresent(contact -> repel(projectile, contact));
+            findContact(projectile.level(), from, projectile.position()).ifPresent(contact -> repel(projectile, contact));
         }
     }
 
@@ -101,9 +102,14 @@ public final class ShieldProjectileHandler {
         return projectile instanceof AbstractArrow arrow && arrow.isNoPhysics();
     }
 
+    /** Where something else that flies is stopped by a shield, just outside its dome, or empty if none is on its way. */
+    public static Optional<Vec3> stop(Level level, Vec3 from, Vec3 to) {
+        return findContact(level, from, to).map(contact -> contact.position().add(contact.normal().scale(GAP)));
+    }
+
     /** The first shield met on the way. */
-    private static Optional<Contact> findContact(Projectile projectile, Vec3 from, Vec3 to) {
-        return FormationManager.onTheWay(projectile.level(), from, to).stream()
+    private static Optional<Contact> findContact(Level level, Vec3 from, Vec3 to) {
+        return FormationManager.onTheWay(level, from, to).stream()
                 .filter(formation -> formation.formation().effect() instanceof CelestialShieldEffect)
                 .flatMap(shield -> contactWith(shield, from, to).stream())
                 .min(Comparator.comparingDouble(contact -> from.distanceToSqr(contact.position())));

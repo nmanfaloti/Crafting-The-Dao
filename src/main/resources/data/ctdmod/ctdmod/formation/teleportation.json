@@ -5,11 +5,13 @@
       "novice": {
         "travelers": 1,
         "qi_cost": 0.2,
-        "backlash_chance": 0.25
+        "backlash_chance": 0.25,
+        "destinations": 1
       },
       "intermediate": {
         "travelers": 3,
-        "qi_cost": 0.15
+        "qi_cost": 0.15,
+        "destinations": 2
       },
       "advanced": {
         "travelers": 8,
@@ -18,8 +20,7 @@
       },
       "grandmaster": {
         "qi_cost": 0.05,
-        "animals": true,
-        "destinations": 8
+        "animals": true
       }
     },
     "rune_ranges": {

@@ -6,14 +6,14 @@ import net.ctd.ctdmod.CTDMod;
 import net.neoforged.fml.ModList;
 
 /** Knows whether a shader pack replaces how the game draws the world, which only Iris can say. */
-final class ShaderPacks {
+public final class ShaderPacks {
     private static final String IRIS = "iris";
     private static final BooleanSupplier IN_USE = find();
 
     private ShaderPacks() {
     }
 
-    static boolean isInUse() {
+    public static boolean isInUse() {
         return IN_USE.getAsBoolean();
     }
 

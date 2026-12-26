@@ -23,8 +23,8 @@ réussit un mini-jeu. Casser les runes à la main reste possible, mais plus lent
 Le sceau est fait d'anneaux qui tournent les uns dans les autres. L'ennemi guide une étincelle de Qi du bord jusqu'au
 centre, un anneau à la fois.
 
-- Chaque anneau a **une vraie ouverture** et des **fausses**. Les fausses se ressemblent, mais leur lueur bat à
-  contretemps du cœur du sceau : il faut observer avant d'agir.
+- Chaque anneau a **une vraie ouverture** et des **fausses**. Seule la vraie s'allume, à chaque battement du cœur du
+  sceau. Les fausses restent éteintes.
 - Chaque anneau a sa vitesse et son sens, et **change de sens** sans prévenir.
 - **Touche principale :** l'étincelle saute vers l'anneau suivant. **Touche secondaire :** elle change de sens sur son
   cercle.
@@ -32,21 +32,20 @@ centre, un anneau à la fois.
   revient au bord.
 - **Au centre**, le sceau montre une suite d'éléments, une seule fois. Il faut la refaire en choisissant chaque élément
   quand il passe devant l'étincelle. Une faute compte comme une erreur et montre une nouvelle suite.
-- **3 erreurs**, ou le temps écoulé : échec.
+- **3 erreurs** : échec. Il n'y a pas de limite de temps.
 
 | Puissance de la formation | Débutant | Intermédiaire | Avancé | Grand Maître |
 |---|---|---|---|---|
 | Anneaux | 3 | 4 | 5 | 6 |
-| Ouverture, en part du cercle | 16 % | 14 % | 12 % | 10 % |
+| Ouverture, en part du cercle | 11 % | 9 % | 8 % | 7 % |
 | Fausses ouvertures par anneau | 1 | 1 | 2 | 3 |
 | Changement de sens, au plus tôt | 6 s | 5 s | 4 s | 3 s |
-| Éléments à retenir | 3 | 4 | 5 | 6 |
-| Temps total | 60 s | 70 s | 80 s | 90 s |
+| Éléments à retenir | 2 | 3 | 4 | 5 |
 | Dégâts en cas d'échec | 4 | 6 | 8 | 10 |
 
 - **Maîtrise des formations de l'ennemi :** ouverture +25 % par niveau au-dessus de la formation, −25 % par niveau en
   dessous. Un maître perce mieux qu'un débutant.
-- **Grande Protection active :** un anneau de plus pour 2 formations reliées, 3 de plus au maximum, et 10 s par anneau.
+- **Grande Protection active :** un anneau de plus pour 2 formations reliées, 3 de plus au maximum.
 - Le mini-jeu ne met rien en pause : la formation continue d'attaquer.
 - Le serveur juge chaque saut, avec une petite marge pour le délai du réseau.
 

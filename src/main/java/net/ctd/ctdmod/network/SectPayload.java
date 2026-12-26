@@ -17,15 +17,18 @@ import net.minecraft.resources.ResourceLocation;
 /** 
  * Server to client: all the formations of the player and their groups.
  *
+ * @param guests how many guests they have
  * @param notice why what they asked was not done, if it was not
  */
-public record SectPayload(List<SectLine> lines, List<SectGroup> groups, Optional<Component> notice) implements CustomPacketPayload {
+public record SectPayload(List<SectLine> lines, List<SectGroup> groups, int guests,
+        Optional<Component> notice) implements CustomPacketPayload {
     public static final Type<SectPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "sect"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SectPayload> STREAM_CODEC = StreamCodec.composite(
             SectLine.STREAM_CODEC.apply(ByteBufCodecs.list()), SectPayload::lines,
             SectGroup.STREAM_CODEC.apply(ByteBufCodecs.list()), SectPayload::groups,
+            ByteBufCodecs.VAR_INT, SectPayload::guests,
             ComponentSerialization.OPTIONAL_STREAM_CODEC, SectPayload::notice,
             SectPayload::new);
 

@@ -3,6 +3,9 @@ package net.ctd.ctdmod.core.definition;
 import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.mastery.MasteryRules;
+import net.ctd.ctdmod.skill.Skill;
+import net.ctd.ctdmod.skill.SkillEffect;
+import net.ctd.ctdmod.skill.effect.FlyingWeapon;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.CauldronTier;
@@ -59,7 +62,11 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #FORMATION_FUSION}: formations that merge, and what they do then (datapack JSON in
  * {@code data/<namespace>/ctdmod/formation_fusion/}, synced);</li>
  * <li>{@link #FORMATION_BREACH}: the numbers of breaching a formation (datapack JSON in
- * {@code data/<namespace>/ctdmod/formation_breach/}, synced).</li>
+ * {@code data/<namespace>/ctdmod/formation_breach/}, synced);</li>
+ * <li>{@link #SKILL_EFFECT_TYPES}: kinds of effects of skills (code);</li>
+ * <li>{@link #SKILL}: the skills (datapack JSON in {@code data/<namespace>/ctdmod/skill/}, synced);</li>
+ * <li>{@link #FLYING_WEAPON}: how each kind of weapon flies (datapack JSON in {@code data/<namespace>/ctdmod/flying_weapon/},
+ * synced).</li>
  * </ul>
  */
 public final class CTDRegistries {
@@ -86,6 +93,9 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<CombatStyle>> COMBAT_STYLE = key("combat_style");
     /** What the mastery of the styles asks for: one entry, {@code default}. */
     public static final ResourceKey<Registry<MasteryRules>> COMBAT_MASTERY = key("combat_mastery");
+    public static final ResourceKey<Registry<Skill>> SKILL = key("skill");
+    public static final ResourceKey<Registry<FlyingWeapon>> FLYING_WEAPON = key("flying_weapon");
+    public static final ResourceKey<Registry<MapCodec<? extends SkillEffect>>> SKILL_EFFECT_TYPE_KEY = key("skill_effect_type");
     public static final ResourceKey<Registry<MapCodec<? extends FlamePassive>>> FLAME_PASSIVE_TYPE_KEY = key("flame_passive_type");
     public static final ResourceKey<Registry<MapCodec<? extends FlameAttack>>> FLAME_ATTACK_TYPE_KEY = key("flame_attack_type");
 
@@ -107,6 +117,8 @@ public final class CTDRegistries {
             new RegistryBuilder<>(FLAME_PASSIVE_TYPE_KEY).sync(true).create();
     public static final Registry<MapCodec<? extends FlameAttack>> FLAME_ATTACK_TYPES =
             new RegistryBuilder<>(FLAME_ATTACK_TYPE_KEY).sync(true).create();
+    public static final Registry<MapCodec<? extends SkillEffect>> SKILL_EFFECT_TYPES =
+            new RegistryBuilder<>(SKILL_EFFECT_TYPE_KEY).create();
 
     private CTDRegistries() {
     }
@@ -130,6 +142,7 @@ public final class CTDRegistries {
         event.register(FORMATION_EFFECT_TYPES);
         event.register(RUNE_EFFECT_TYPES);
         event.register(FUSION_POWER_TYPES);
+        event.register(SKILL_EFFECT_TYPES);
     }
 
     /**
@@ -148,5 +161,7 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
         event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
+        event.dataPackRegistry(SKILL, Skill.CODEC, Skill.CODEC);
+        event.dataPackRegistry(FLYING_WEAPON, FlyingWeapon.CODEC, FlyingWeapon.CODEC);
     }
 }

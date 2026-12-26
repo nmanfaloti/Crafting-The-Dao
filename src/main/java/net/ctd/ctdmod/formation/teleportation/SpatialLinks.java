@@ -2,10 +2,12 @@ package net.ctd.ctdmod.formation.teleportation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
@@ -24,9 +26,15 @@ public record SpatialLinks(List<SpatialLink> all) {
     private static final String OLD_TAG = "Link";
     private static final Codec<List<SpatialLink>> CODEC = SpatialLink.CODEC.listOf();
 
+    /** What was read, for as long as the data it comes from is there. It is never changed, only replaced. */
+    private static final Map<CompoundTag, SpatialLinks> KNOWN = new MapMaker().weakKeys().makeMap();
+
     /** Those of a formation, also known on the client. */
     public static SpatialLinks of(ActiveFormation formation) {
-        CompoundTag data = formation.effectData();
+        return KNOWN.computeIfAbsent(formation.effectData(), SpatialLinks::read);
+    }
+
+    private static SpatialLinks read(CompoundTag data) {
         if (data.contains(OLD_TAG)) {
             return new SpatialLinks(SpatialLink.CODEC.parse(NbtOps.INSTANCE, data.get(OLD_TAG)).result().stream()
                     .toList());

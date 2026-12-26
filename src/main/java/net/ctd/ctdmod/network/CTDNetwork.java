@@ -68,6 +68,16 @@ public final class CTDNetwork {
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.formation.sect.SectScreen.handle(payload)));
 
+        registrar.playToServer(SectGuestsRequestPayload.TYPE, SectGuestsRequestPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToServer(SectGuestEditPayload.TYPE, SectGuestEditPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+
+        registrar.playToClient(SectGuestsPayload.TYPE, SectGuestsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> net.ctd.ctdmod.client.formation.sect.SectScreen.handle(payload)));
+
         registrar.playToClient(SectDetailPayload.TYPE, SectDetailPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> net.ctd.ctdmod.client.formation.sect.SectScreen.handle(payload)));

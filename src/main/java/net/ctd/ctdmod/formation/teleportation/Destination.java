@@ -39,7 +39,7 @@ public record Destination(UUID frequency, String name, GlobalPos place, Optional
     private static Optional<Component> findProblem(ActiveFormation formation, TeleportationEffect effect,
             SpatialLink link) {
         GlobalPos here = GlobalPos.of(formation.level().dimension(), formation.shape().core());
-        if (!SpatialLinks.of(formation).isUsable(link, effect.powerOf(formation).destinations())) {
+        if (!SpatialLinks.of(formation).isUsable(link, effect.powerOf(formation).places())) {
             return Optional.of(SpatialLinker.message("level_too_low"));
         }
         ServerLevel level = formation.level().getServer().getLevel(link.other().dimension());

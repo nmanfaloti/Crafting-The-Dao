@@ -1,0 +1,31 @@
+{
+  "launch": {
+    "movement": "flying_gauntlets",
+    "aside": 0.7,
+    "above": -0.5,
+    "rise": 0.0
+  },
+  "flight": {
+    "slow": 0.5,
+    "fast": 1.4,
+    "turn": 20.0,
+    "past": 2.0
+  },
+  "pass": {
+    "wide": 0.5,
+    "again": 10,
+    "force": 0.4,
+    "posture": 12.0
+  },
+  "middle": 0.0,
+  "pair": {
+    "kind": "side_by_side",
+    "apart": 0.26,
+    "ahead": 0.22,
+    "beat": 8.0
+  },
+  "trace": {
+    "ticks": 3,
+    "pierce": 0.4
+  }
+}

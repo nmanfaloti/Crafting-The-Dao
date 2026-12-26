@@ -16,8 +16,8 @@ import net.minecraft.network.codec.StreamCodec;
  * @param lastMove what the last move did
  * @param moveTick when it was
  */
-public record SealView(int tick, int ticksLeft, int totalTicks, int mistakes, int maxMistakes, int crossed, float spark,
-        float opening, List<Ring> rings, float wheel, Memory memory, Move lastMove, int moveTick) {
+public record SealView(int tick, int mistakes, int maxMistakes, int crossed, float spark, float opening,
+        List<Ring> rings, float wheel, Memory memory, Move lastMove, int moveTick) {
     /** What a move did. */
     public enum Move {
         NONE, CROSSED, WALL, FALSE_OPENING, RIGHT_ELEMENT, WRONG_ELEMENT;
@@ -31,16 +31,12 @@ public record SealView(int tick, int ticksLeft, int totalTicks, int mistakes, in
     }
 
     /**
-     * @param place where its middle is on its ring
-     * @param late  how late its glow is on the heart of the seal, as a share of a beat. 0 for the true one
+     * @param place  where its middle is on its ring
+     * @param isTrue whether it lets the spark through. Then it glows with the heart of the seal
      */
-    public record Opening(float place, float late) {
-        boolean isTrue() {
-            return late == 0;
-        }
-
+    public record Opening(float place, boolean isTrue) {
         static final StreamCodec<ByteBuf, Opening> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.FLOAT, Opening::place, ByteBufCodecs.FLOAT, Opening::late, Opening::new);
+                ByteBufCodecs.FLOAT, Opening::place, ByteBufCodecs.BOOL, Opening::isTrue, Opening::new);
     }
 
     /** The first one is on the outside. */
@@ -65,8 +61,7 @@ public record SealView(int tick, int ticksLeft, int totalTicks, int mistakes, in
             SealView::decode);
 
     private static void encode(ByteBuf buf, SealView view) {
-        for (int number : new int[] {view.tick, view.ticksLeft, view.totalTicks, view.mistakes, view.maxMistakes,
-                view.crossed, view.moveTick}) {
+        for (int number : new int[] {view.tick, view.mistakes, view.maxMistakes, view.crossed, view.moveTick}) {
             ByteBufCodecs.VAR_INT.encode(buf, number);
         }
         buf.writeFloat(view.spark).writeFloat(view.opening).writeFloat(view.wheel);
@@ -76,16 +71,16 @@ public record SealView(int tick, int ticksLeft, int totalTicks, int mistakes, in
     }
 
     private static SealView decode(ByteBuf buf) {
-        int[] numbers = new int[7];
+        int[] numbers = new int[5];
         for (int i = 0; i < numbers.length; i++) {
             numbers[i] = ByteBufCodecs.VAR_INT.decode(buf);
         }
         float spark = buf.readFloat();
         float opening = buf.readFloat();
         float wheel = buf.readFloat();
-        return new SealView(numbers[0], numbers[1], numbers[2], numbers[3], numbers[4], numbers[5], spark, opening,
+        return new SealView(numbers[0], numbers[1], numbers[2], numbers[3], spark, opening,
                 Ring.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf), wheel, Memory.STREAM_CODEC.decode(buf),
-                Move.STREAM_CODEC.decode(buf), numbers[6]);
+                Move.STREAM_CODEC.decode(buf), numbers[4]);
     }
 
     /** Whether the spark is in the middle. */

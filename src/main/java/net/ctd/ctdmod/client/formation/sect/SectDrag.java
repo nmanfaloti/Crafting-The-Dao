@@ -194,7 +194,7 @@ final class SectDrag {
             graphics.fill(panel.x(), y, panel.x() + panel.width(), y + PLACE_HEIGHT, UiTheme.GOOD_TEXT);
         }
         graphics.disableScissor();
-        Component name = UiSkin.texte(held.name());
+        Component name = UiSkin.noteDePage(held.name());
         int x = mouseX + MOUSE_GAP;
         int y = mouseY - UiTheme.LINE_HEIGHT / 2;
         UiTheme.drawFrame(graphics, x - PADDING, y - PADDING, font.width(name) + PADDING * 2,

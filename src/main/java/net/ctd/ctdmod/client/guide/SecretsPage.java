@@ -2,8 +2,8 @@ package net.ctd.ctdmod.client.guide;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.render.formation.FormationVertices;
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.ui.UiTheme;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiTexture;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.Discoveries;
@@ -82,7 +82,7 @@ record SecretsPage<T>(String name, Registry<T> all, Function<Player, Discoveries
     private void writeFound(GuideWriter writer, Holder.Reference<T> secret) {
         ResourceLocation picture = FormationVertices.formationTexture(secret.key().location().withPrefix(emblem));
         writer.row(GAP, UiTexture.region(picture, 0, 0, EMBLEM_SIZE, EMBLEM_SIZE, EMBLEM_SIZE, EMBLEM_SIZE),
-                UiLabel.of(nameOf.apply(secret.key())).color(UiTheme.TEXT_TITLE));
+                Page.title(nameOf.apply(secret.key())));
         writer.line(madeOf.apply(secret.value()));
         describe.apply(secret.value()).forEach(writer::line);
     }

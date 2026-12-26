@@ -35,12 +35,11 @@ import net.minecraft.world.level.Level;
 public record BreachRules(Map<FormationLevel, BreachDifficulty> levels, List<ResourceKey<FormationRune>> elements,
         int mistakes, float mastery, Protection protection, float probeQi, float failureQi, float repairQi,
         int breachedSeconds, float reach) {
-    /** A ring more for some linked formations, and time for it. */
-    public record Protection(int linkedPerRing, int maxRings, int secondsPerRing) {
+    /** A ring more for some linked formations. */
+    public record Protection(int linkedPerRing, int maxRings) {
         static final Codec<Protection> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ExtraCodecs.POSITIVE_INT.fieldOf("linked_per_ring").forGetter(Protection::linkedPerRing),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("max_rings").forGetter(Protection::maxRings),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("seconds_per_ring").forGetter(Protection::secondsPerRing)
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("max_rings").forGetter(Protection::maxRings)
         ).apply(instance, Protection::new));
     }
 
@@ -84,6 +83,6 @@ public record BreachRules(Map<FormationLevel, BreachDifficulty> levels, List<Res
     BreachDifficulty difficulty(FormationLevel power, FormationLevel ofPlayer, int linked) {
         int moreRings = Math.min(linked / protection.linkedPerRing(), protection.maxRings());
         return levels.get(power).widened(1 + mastery * (ofPlayer.ordinal() - power.ordinal()))
-                .reinforced(moreRings, moreRings * protection.secondsPerRing());
+                .reinforced(moreRings);
     }
 }

@@ -1,0 +1,29 @@
+{
+  "launch": {
+    "movement": "flying_scythe",
+    "aside": 0.9,
+    "above": -0.6,
+    "rise": 0.0
+  },
+  "flight": {
+    "slow": 0.4,
+    "fast": 1.0,
+    "turn": 14.0,
+    "past": 3.0
+  },
+  "pass": {
+    "wide": 1.5,
+    "again": 20,
+    "force": 0.8,
+    "posture": 12.0
+  },
+  "middle": 0.1,
+  "spin": {
+    "axis": "flat",
+    "speed": -45.0
+  },
+  "trace": {
+    "ticks": 0,
+    "circle": 1.3
+  }
+}

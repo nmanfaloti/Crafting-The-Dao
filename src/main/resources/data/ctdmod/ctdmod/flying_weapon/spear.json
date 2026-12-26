@@ -1,0 +1,31 @@
+{
+  "launch": {
+    "movement": "flying_spear",
+    "aside": 0.4,
+    "above": 0.1,
+    "rise": 0.0
+  },
+  "flight": {
+    "slow": 0.4,
+    "fast": 1.9,
+    "turn": 9.0,
+    "past": 3.0
+  },
+  "pass": {
+    "wide": 0.4,
+    "again": 18,
+    "force": 0.9,
+    "posture": 10.0
+  },
+  "middle": 0.3,
+  "spin": {
+    "axis": "length",
+    "speed": 36.0
+  },
+  "trace": {
+    "ticks": 7,
+    "wide": 0.7,
+    "spiral": 0.09,
+    "pierce": 0.45
+  }
+}

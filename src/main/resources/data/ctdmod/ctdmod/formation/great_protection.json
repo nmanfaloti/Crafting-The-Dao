@@ -4,8 +4,8 @@
     "links": {
       "novice": 0,
       "intermediate": 0,
-      "advanced": 4,
-      "grandmaster": 8
+      "advanced": 16,
+      "grandmaster": 32
     },
     "range": 128
   },
