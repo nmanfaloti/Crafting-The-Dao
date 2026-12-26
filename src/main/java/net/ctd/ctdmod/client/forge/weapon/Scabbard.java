@@ -92,11 +92,10 @@ public final class Scabbard {
     }
 
     /**
-     * @param ownEyes whether the wearer looks at it themself
-     * @param held    the weapon in the fist
-     * @param deep    how far in the blade is, and {@code draws} whether it is on its way out
+     * @param held the weapon in the fist
+     * @param deep how far in the blade is, and {@code draws} whether it is on its way out
      */
-    public static void draw(LivingEntity wearer, boolean ownEyes, Matrix4f chest, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
+    public static void draw(LivingEntity wearer, Matrix4f chest, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
         int code = ((SpiritWeaponItem) stack.getItem()).code();
         Matrix4f fromChest = new Matrix4f(chest).invert();
         Matrix4f place = worn(new Matrix4f());
@@ -107,7 +106,7 @@ public final class Scabbard {
             float follows = (float) (meets * Math.max(Mth.smoothstep(Mth.clamp((deep - HELD) / (1 - HELD) * 2, 0, 1)), 1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
             place = between(place, sliding, follows);
         }
-        draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer, ownEyes).place(place, draws)), light);
+        draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer).place(place, draws)), light);
     }
 
     private static void draw(int weapon, Matrix4f place, int light) {

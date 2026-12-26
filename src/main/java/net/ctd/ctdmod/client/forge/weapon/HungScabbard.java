@@ -11,13 +11,12 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Where the scabbard of someone was last seen, from their chest. As soon as the blade is drawn it no longer follows it: it goes back to the hip from
- * there by itself. Someone and what they see of themself have one each.
+ * there by itself.
  */
 final class HungScabbard {
     /** Seconds it takes to hang again. */
     private static final float BACK = 0.16f;
     private static final Map<LivingEntity, HungScabbard> SEEN = new WeakHashMap<>();
-    private static final Map<LivingEntity, HungScabbard> OWN = new WeakHashMap<>();
 
     /** Where the blade left it. */
     private Matrix4f left;
@@ -25,8 +24,8 @@ final class HungScabbard {
     private boolean drawn;
     private long since;
 
-    static HungScabbard of(LivingEntity wearer, boolean ownEyes) {
-        return (ownEyes ? OWN : SEEN).computeIfAbsent(wearer, one -> new HungScabbard());
+    static HungScabbard of(LivingEntity wearer) {
+        return SEEN.computeIfAbsent(wearer, one -> new HungScabbard());
     }
 
     /**

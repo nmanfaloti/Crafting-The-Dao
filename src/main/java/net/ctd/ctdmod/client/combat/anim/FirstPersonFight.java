@@ -255,10 +255,7 @@ public final class FirstPersonFight {
             stack.popPose();
             return;
         }
-        if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
-            Matrix4f eyes = new Matrix4f(stack.last().pose());
-            Scabbard.draw(player, true, new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), pose.draws(), event.getPackedLight());
-        }
+        // the scabbard is not shown: before the eyes nothing seems to hold it
         stack.mulPose(place);
         float deep = pose == null ? 0 : pose.sheath();
         Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
