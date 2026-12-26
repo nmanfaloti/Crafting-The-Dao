@@ -1,0 +1,15 @@
+{
+  "every": 6000,
+  "chance": 0.33,
+  "nearest": 32,
+  "farthest": 56,
+  "most": 3,
+  "around": 128,
+  "skills": {
+    "initiate": { "disciple": 85, "expert": 15 },
+    "adept": { "disciple": 60, "expert": 35, "master": 5 },
+    "master": { "disciple": 35, "expert": 45, "master": 20 },
+    "unity": { "disciple": 20, "expert": 45, "master": 35 }
+  },
+  "leaves": { "beyond": 128, "alone": 6000, "idle": 24000 }
+}

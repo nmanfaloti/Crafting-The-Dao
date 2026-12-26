@@ -1,0 +1,21 @@
+{
+  "color": "#6E93CF",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:wudang_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:wudang_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:wudang_master"
+    }
+  }
+}

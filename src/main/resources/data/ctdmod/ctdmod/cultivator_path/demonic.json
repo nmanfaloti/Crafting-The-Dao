@@ -1,0 +1,9 @@
+{
+  "color": "#E04848",
+  "attacks": 1.0,
+  "enemies": ["ctdmod:orthodox"],
+  "day": 10,
+  "night": 45,
+  "weapons": { "scythe": 3, "daggers": 1 },
+  "mist": "#7A0E1A"
+}

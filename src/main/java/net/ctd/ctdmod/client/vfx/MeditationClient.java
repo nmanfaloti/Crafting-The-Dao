@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.vfx;
 
+import org.joml.Quaternionf;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -217,6 +218,16 @@ public final class MeditationClient {
             return 0;
         }
         return (float) Mth.smoothstep(Mth.lerp(mc.getTimer().getGameTimeDeltaPartialTick(false), e.avant, e.assise));
+    }
+
+    /** Pli d'un coude, dans le bras. @param cote -1 à droite, 1 à gauche */
+    public static Quaternionf coude(int cote, float assise) {
+        return new Quaternionf().rotationZYX(0, cote * assise * PoseMeditation.COUDE_DEDANS, assise * PoseMeditation.COUDE_PLI);
+    }
+
+    /** Pli d'un genou, dans la jambe. @param cote -1 à droite, 1 à gauche */
+    public static Quaternionf genou(int cote, float assise) {
+        return new Quaternionf().rotationZ(assise * (cote < 0 ? -PoseMeditation.GENOU_DROIT : PoseMeditation.GENOU_GAUCHE));
     }
 
     private static float secondes(Etat e) {

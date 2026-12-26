@@ -15,6 +15,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
+import net.ctd.ctdmod.client.sect.OutfitClient;
 import net.ctd.ctdmod.client.vfx.BrasPlies;
 import net.ctd.ctdmod.client.vfx.JambesPliees;
 import net.ctd.ctdmod.client.vfx.MeditationClient;
@@ -126,7 +127,7 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
         limbs.skin(model, pose, stack, out, light, overlay);
-        limbs.clothes(model, pose, stack, out, light, overlay, player::isModelPartShown);
+        limbs.clothes(model, pose, stack, out, light, overlay, part -> OutfitClient.shows(player, part));
     }
 
     /** Gauntlets are one item, but a pair: the left hand wears the same as the right one. */

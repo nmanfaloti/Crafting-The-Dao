@@ -1,0 +1,21 @@
+{
+  "color": "#E3B341",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:taoistes_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:taoistes_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:taoistes_master"
+    }
+  }
+}

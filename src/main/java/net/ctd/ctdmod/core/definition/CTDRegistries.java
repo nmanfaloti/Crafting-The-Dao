@@ -2,6 +2,8 @@ package net.ctd.ctdmod.core.definition;
 
 import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
+import net.ctd.ctdmod.combat.foe.world.ArrivalRules;
 import net.ctd.ctdmod.combat.mastery.MasteryRules;
 import net.ctd.ctdmod.skill.Skill;
 import net.ctd.ctdmod.skill.SkillEffect;
@@ -25,6 +27,8 @@ import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.recipe.CompletionEffect;
+import net.ctd.ctdmod.sect.Sect;
+import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -93,6 +97,14 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<CombatStyle>> COMBAT_STYLE = key("combat_style");
     /** What the mastery of the styles asks for: one entry, {@code default}. */
     public static final ResourceKey<Registry<MasteryRules>> COMBAT_MASTERY = key("combat_mastery");
+    /** The ways the cultivators of the world follow. */
+    public static final ResourceKey<Registry<CultivatorPath>> CULTIVATOR_PATH = key("cultivator_path");
+    /** How they are met: one entry, {@code default}. */
+    public static final ResourceKey<Registry<ArrivalRules>> CULTIVATOR_ARRIVALS = key("cultivator_arrivals");
+    /** The sects, with who is met there. */
+    public static final ResourceKey<Registry<Sect>> SECT = key("sect");
+    /** What their members wear. */
+    public static final ResourceKey<Registry<Outfit>> OUTFIT = key("outfit");
     public static final ResourceKey<Registry<Skill>> SKILL = key("skill");
     public static final ResourceKey<Registry<FlyingWeapon>> FLYING_WEAPON = key("flying_weapon");
     public static final ResourceKey<Registry<MapCodec<? extends SkillEffect>>> SKILL_EFFECT_TYPE_KEY = key("skill_effect_type");
@@ -147,7 +159,8 @@ public final class CTDRegistries {
 
     /**
      * All are sent to clients: flames and structures for the insight tooltip, tiers also for the
-     * model of formed cauldrons, formations for the creative tab, which lists their plans, and runes for their colours.
+     * model of formed cauldrons, formations for the creative tab, which lists their plans, runes for their colours,
+     * paths and sects for the looks and the names of the cultivators, and outfits for the creative tab.
      */
     private static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(ALCHEMY_FLAME, AlchemyFlame.CODEC, AlchemyFlame.CODEC);
@@ -161,6 +174,11 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
         event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
+        event.dataPackRegistry(CULTIVATOR_PATH, CultivatorPath.CODEC, CultivatorPath.CODEC);
+        event.dataPackRegistry(SECT, Sect.CODEC, Sect.CODEC);
+        event.dataPackRegistry(OUTFIT, Outfit.CODEC, Outfit.CODEC);
+        // only the server brings them
+        event.dataPackRegistry(CULTIVATOR_ARRIVALS, ArrivalRules.CODEC);
         event.dataPackRegistry(SKILL, Skill.CODEC, Skill.CODEC);
         event.dataPackRegistry(FLYING_WEAPON, FlyingWeapon.CODEC, FlyingWeapon.CODEC);
     }

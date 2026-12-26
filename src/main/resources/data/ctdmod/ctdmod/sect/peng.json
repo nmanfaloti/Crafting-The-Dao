@@ -1,0 +1,21 @@
+{
+  "color": "#D0574A",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "katana/lightning",
+      "outfit": "ctdmod:peng_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "katana/lightning",
+      "outfit": "ctdmod:peng_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "katana/lightning",
+      "outfit": "ctdmod:peng_master"
+    }
+  }
+}

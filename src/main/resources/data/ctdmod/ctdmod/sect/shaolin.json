@@ -1,0 +1,21 @@
+{
+  "color": "#E8923A",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "gauntlets/extremes",
+      "outfit": "ctdmod:shaolin_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "gauntlets/extremes",
+      "outfit": "ctdmod:shaolin_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "gauntlets/extremes",
+      "outfit": "ctdmod:shaolin_master"
+    }
+  }
+}

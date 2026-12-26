@@ -1,0 +1,21 @@
+{
+  "color": "#E2574F",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "spear/dragon",
+      "outfit": "ctdmod:yang_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "spear/dragon",
+      "outfit": "ctdmod:yang_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "spear/dragon",
+      "outfit": "ctdmod:yang_master"
+    }
+  }
+}

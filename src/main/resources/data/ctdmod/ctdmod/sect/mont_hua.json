@@ -1,0 +1,21 @@
+{
+  "color": "#D9577E",
+  "path": "ctdmod:orthodox",
+  "members": {
+    "disciple": {
+      "skill": "disciple",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:mont_hua_disciple"
+    },
+    "expert": {
+      "skill": "expert",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:mont_hua_expert"
+    },
+    "master": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:mont_hua_master"
+    }
+  }
+}

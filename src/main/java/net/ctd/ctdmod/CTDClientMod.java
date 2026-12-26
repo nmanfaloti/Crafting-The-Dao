@@ -99,6 +99,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.combat.anim.CombatAnimations::register);
         net.ctd.ctdmod.client.forge.weapon.WeaponClient.register(container.getEventBus());
+        net.ctd.ctdmod.client.sect.OutfitClient.register(container.getEventBus());
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         container.getEventBus().addListener(StyleManualTab::onBuildTab);
@@ -154,8 +155,7 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
-        event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), context -> new net.ctd.ctdmod.client.combat.FighterRenderer<>(context, cultivator ->
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/entity/combat/cultivator_" + cultivator.skill().getSerializedName() + ".png")));
+        event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), net.ctd.ctdmod.client.combat.foe.CultivatorRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLYING_SWORD.get(), net.ctd.ctdmod.client.skill.FlyingSwordRenderer::new);
         event.registerEntityRenderer(CTDEntities.PLANTED_BANNER.get(), net.ctd.ctdmod.client.skill.PlantedBannerRenderer::new);
         // drawn with the light it leaves

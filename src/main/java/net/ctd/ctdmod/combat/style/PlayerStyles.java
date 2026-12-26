@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.combat.style;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.Map;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.mastery.StyleProgress;
 
 import io.netty.buffer.ByteBuf;
@@ -48,6 +50,11 @@ public record PlayerStyles(List<String> learned, Map<String, String> chosen, Map
 
     public StyleProgress progress(String style) {
         return made.getOrDefault(style, StyleProgress.NONE);
+    }
+
+    /** The most they have made of any style they know. */
+    public MasteryLevel best() {
+        return learned.stream().map(style -> progress(style).level()).max(Comparator.naturalOrder()).orElse(MasteryLevel.INITIATE);
     }
 
     /** Having made this of a style. */
