@@ -301,7 +301,7 @@ def bent(p, before=None, sharp=False):
     if pair.is_paired(p):
         out["weapon_l"] = pair.left_weapon(p, weapon)
     if p["exact"] and p["edge"]:
-        blade, edge, _ = held_blade(out)
+        blade, edge, _ = held_blade({**out, "spin": 0.0, "flip": 0.0})          # told for a body that has not turned as one piece
         way = rig.square(p["edge"], blade)
         out["weapon"] = rig.qmul(out["weapon"], rig.about((0, 0, 1), math.degrees(math.atan2(rig.dot(rig.cross(edge, way), blade), rig.dot(edge, way)))))
     return out

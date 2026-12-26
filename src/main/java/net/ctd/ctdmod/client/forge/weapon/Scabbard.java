@@ -44,6 +44,9 @@ public final class Scabbard {
     private static final float NEAR = 9 / 16f;
     private static final float FAR = 17 / 16f;
 
+    /** The one the player sees of themself. */
+    private static final ShownScabbard OWN = new ShownScabbard();
+
     private Scabbard() {
     }
 
@@ -92,24 +95,32 @@ public final class Scabbard {
     }
 
     /**
-     * @param ownEyes whether the wearer looks at it themself
-     * @param held    the weapon in the fist
-     * @param deep    how far in the blade is, and {@code draws} whether it is on its way out
+     * @param held the weapon in the fist
+     * @param deep how far in the blade is, and {@code draws} whether it is on its way out
      */
-    public static void draw(LivingEntity wearer, boolean ownEyes, Matrix4f chest, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
+    public static void draw(LivingEntity wearer, Matrix4f chest, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
         int code = ((SpiritWeaponItem) stack.getItem()).code();
         Matrix4f fromChest = new Matrix4f(chest).invert();
         Matrix4f place = worn(new Matrix4f());
-        // on its way back to the hip it would pass before the eyes: they see it around the blade until this one is out
-        boolean lets = draws && !(ownEyes && deep > HOME);
-        if (deep > 0 && !lets) {
+        if (deep > 0 && !draws) {
             Matrix4f sliding = fromChest.mul(model(held, WeaponLook.of(code)).mul(PlainKatana.slid(1 - deep)));
             float gap = sliding.getTranslation(new Vector3f()).distance(place.getTranslation(new Vector3f())) / place.getScale(new Vector3f()).x * SIZE;
             float meets = (float) Mth.smoothstep(Mth.clamp((deep - ENTERS) / (LEAVES - ENTERS), 0, 1));
             float follows = (float) (meets * Math.max(Mth.smoothstep(Mth.clamp((deep - HELD) / (1 - HELD) * 2, 0, 1)), 1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
             place = between(place, sliding, follows);
         }
-        draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer, ownEyes).place(place, lets)), light);
+        draw(code, new Matrix4f(chest).mul(HungScabbard.of(wearer).place(place, draws)), light);
+    }
+
+    /** Before the eyes of the one who wears it. @param held the weapon in the fist, from {@code eyes}; the rest is told in the other {@link #draw} */
+    public static void seen(Matrix4f eyes, Matrix4f held, ItemStack stack, float deep, boolean draws, int light) {
+        int code = ((SpiritWeaponItem) stack.getItem()).code();
+        // it must be there at the first blow
+        WeaponMeshes.prepare(code(code));
+        Matrix4f place = OWN.place(model(held, WeaponLook.of(code)), deep, draws);
+        if (place != null) {
+            draw(code, new Matrix4f(eyes).mul(place), light);
+        }
     }
 
     private static void draw(int weapon, Matrix4f place, int light) {

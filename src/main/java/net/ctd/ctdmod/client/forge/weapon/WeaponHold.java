@@ -45,6 +45,14 @@ public final class WeaponHold {
     /** By kind, for the weapons too great to be seen from near. */
     private static final Map<WeaponKind, Vector3f> FURTHER = Map.of(WeaponKind.SCYTHE, new Vector3f(0.05f, -0.30f, -0.65f));
 
+    /** By kind, how a weapon is seen by the one who holds it, when it is not as the others: its own size, and that of the arms. */
+    private static final Map<WeaponKind, Seen> OWN_EYES = Map.of(WeaponKind.KATANA, new Seen(1.2f, 0.76f));
+    private static final Seen USUAL = new Seen(1, 1);
+
+    /** @param size how much greater than usual it is between the blows  @param arms how thick the arms are, 1 for those of the model */
+    public record Seen(float size, float arms) {
+    }
+
     private WeaponHold() {
     }
 
@@ -70,6 +78,10 @@ public final class WeaponHold {
     /** How much further than usual the hands are shown to the one who strikes with it, in blocks: x to the right, y up, z back. */
     public static Vector3f further(ItemStack stack) {
         return stack.getItem() instanceof SpiritWeaponItem weapon ? FURTHER.getOrDefault(weapon.kind(), NEAR) : NEAR;
+    }
+
+    public static Seen ownEyes(ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon ? OWN_EYES.getOrDefault(weapon.kind(), USUAL) : USUAL;
     }
 
     /** From where the hand is before the eyes of the player to the item, for a forged weapon as for those of the game. */

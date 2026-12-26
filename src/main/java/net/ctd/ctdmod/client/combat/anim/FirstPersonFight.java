@@ -78,12 +78,6 @@ public final class FirstPersonFight {
     /** Same for a left arm that is not on the weapon, wherever it goes. */
     private static final float AWAY = 1.3f;
 
-    /** The scabbard is only before the eyes with the blade in it. It is out of the view at the first depth and there at the second, for a blade put away, then for one drawn. */
-    private static final float[] TAKES = {0.15f, 0.35f};
-    private static final float[] LETS_GO = {0.5f, 0.9f};
-    /** How far under the screen the empty one is, in blocks. */
-    private static final float SCABBARD_BELOW = 1.1f;
-
     private static final BodyPose FRAMED = new BodyPose();
     /** What the hands held in the last picture. */
     private static final List<Seen> SEEN = new ArrayList<>();
@@ -213,7 +207,8 @@ public final class FirstPersonFight {
         if (gripped) {
             grip = Grip.RELAXED.towards(grip, amount);
         }
-        Matrix4f place = grip.place().mul(fromFist);
+        WeaponHold.Seen seen = WeaponHold.ownEyes(held);
+        Matrix4f place = grip.place().scale(seen.size()).mul(fromFist);
         Vector3f hand = new Vector3f(grip.hand());
         Vector3f elbow = new Vector3f(grip.elbow());
         Vector3f blade = new Vector3f(grip.blade()).normalize();
@@ -237,12 +232,12 @@ public final class FirstPersonFight {
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - amount);
         }
         if (!player.isInvisible()) {
-            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
+            CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade, seen.arms());
             // a long weapon keeps both hands; a sword only takes the other one on guard
             float guard = grip.apart() != 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
             if (blow > 0 || guard > 0) {
                 Vector3f from = new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z);
-                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() != 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() != 0 ? 0 : PALM);
+                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() != 0 ? grip.apart() * seen.size() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() != 0 ? 0 : PALM);
                 if (blow > 0) {
                     Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
                     // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
@@ -251,7 +246,7 @@ public final class FirstPersonFight {
                     from.lerp(view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(from, UNSEEN).sub(0, under, 0), blow);
                     other.lerp(fist.sub(0, under, 0), blow);
                 }
-                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade);
+                CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade, seen.arms());
             }
         }
         if (!(held.getItem() instanceof SpiritWeaponItem)) {
@@ -261,9 +256,8 @@ public final class FirstPersonFight {
             stack.popPose();
             return;
         }
-        if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
-            Matrix4f eyes = new Matrix4f(stack.last().pose()).translate(0, -SCABBARD_BELOW * empty(pose), 0);
-            Scabbard.draw(player, true, new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), pose.draws(), event.getPackedLight());
+        if (Scabbard.has(held)) {
+            Scabbard.seen(stack.last().pose(), WeaponHold.drawn(place, player, held), held, pose == null ? 0 : pose.sheath(), pose != null && pose.draws(), event.getPackedLight());
         }
         stack.mulPose(place);
         float deep = pose == null ? 0 : pose.sheath();
@@ -271,12 +265,6 @@ public final class FirstPersonFight {
                 ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);
-    }
-
-    /** From 0, a scabbard with its blade, to 1, one that is not seen. */
-    private static float empty(BodyPose pose) {
-        float[] bounds = pose.draws() ? LETS_GO : TAKES;
-        return 1 - (float) Mth.smoothstep(Mth.clamp((pose.sheath() - bounds[0]) / (bounds[1] - bounds[0]), 0, 1));
     }
 
     /** The flame on what has just been drawn; all of it must be there already, or it would be drawn over the flame. */

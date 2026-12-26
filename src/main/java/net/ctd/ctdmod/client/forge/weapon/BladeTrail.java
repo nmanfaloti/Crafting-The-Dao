@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The light a blade leaves where it cuts, along the very path of the hand, and its sound. */
 public class BladeTrail implements WorldEffect {
-    private static final int STEPS = 18;
+    private static final int STEPS = 40;
     /** Seconds the light takes to die. */
     private static final float FADE = 0.28f;
     /** Seconds the blade still draws once it hurts no more: it goes on to where it stops. */
