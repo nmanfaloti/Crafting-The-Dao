@@ -44,6 +44,16 @@ void main() {
         float rim = exp(-pow((x - 0.93) * 22.0, 2.0)) * smoothstep(0.05, 0.8, k);
         float hides = clamp(sheet * worn * 0.72 + rim * 0.8, 0.0, 1.0) * a;
         fragColor = vec4(mix(tint.rgb * (0.65 + 0.5 * k), vec3(1.0), rim * 0.55 * k) * hides, hides * 0.85);
+    } else if (effect == 23) {                                              // HALF_MOON: the half above y = 0 of a pale disc; the seed: 1 if it is cut there, 2 if it is the other half
+        bool cut = mod(seed, 2.0) > 0.5;
+        vec2 q = seed > 1.5 ? -p : p;
+        float disc = smoothstep(0.885, 0.875, r), above = smoothstep(cut ? 0.004 : -0.002, cut ? 0.010 : 0.0, y);
+        float seas = smoothstep(0.42, 0.66, texture(Sampler0, q * 0.21 + 0.31).r) * 0.6 + texture(Sampler0, q * 0.55 + 0.1).b * 0.25;
+        float limb = exp(-abs(r - 0.875) * 70.0) * 1.1 + disc * pow(clamp(r / 0.875, 0.0, 1.0), 7.0) * 0.35;
+        float halo = exp(-max(r - 0.875, 0.0) * 24.0) * 0.35 * smoothstep(1.0, 0.93, r);
+        float lip = cut ? exp(-y * 55.0) * 1.3 * disc : 0.0;
+        float l = disc * (0.62 - 0.38 * seas) + limb + halo * (1.0 - disc) + lip;
+        fragColor = vec4(hot(l) * a * above, disc * 0.80 * a * above);
     } else if (effect == 1) {                                               // CUT: a line of light, x across, thin at both ends
         float thin = pow(max(1.0 - y * y, 0.0), 0.6);
         float d = ax / max(thin, 0.02);

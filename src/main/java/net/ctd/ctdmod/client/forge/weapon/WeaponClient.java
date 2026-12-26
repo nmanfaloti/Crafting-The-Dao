@@ -138,7 +138,7 @@ public final class WeaponClient {
         return level == null ? 1 : light(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos), level);
     }
 
-    private static float light(int block, int sky, ClientLevel level) {
+    static float light(int block, int sky, ClientLevel level) {
         return Math.max(0.12f, Math.max(block, sky * level.getSkyDarken(1)) / 15f);
     }
 

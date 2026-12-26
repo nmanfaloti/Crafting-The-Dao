@@ -1,0 +1,102 @@
+package net.ctd.ctdmod.client.forge.weapon;
+
+import java.util.Map;
+
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.forge.weapon.WeaponKind;
+import net.ctd.ctdmod.forge.weapon.WeaponRank;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * What a weapon is put away in. It hangs at the left hip, and it is around the blade while a movement says so: from 0, the blade out, to 1, the guard
+ * against its mouth. Between both it slides along the curve of the blade. All of it is told in the frame of the weapon held: the blade along y, the edge
+ * towards x, in blocks.
+ */
+public final class Scabbard {
+    /** What one looks like, by the code of its weapon. */
+    private static final Map<Integer, WeaponLook> LOOKS = Map.of(
+            SpiritWeaponItem.code(WeaponKind.KATANA, WeaponRank.MORTAL), new WeaponLook(PlainScabbard::new, 0xD4E0F0, 0, 1, 0));
+    /** The size of a weapon in a fist: see {@link WeaponHold}. */
+    private static final float SIZE = 1.2f;
+
+    // Where it is worn, in the frame of the chest, from the neck, in blocks: x to the left, y down, z back.
+    private static final Vector3f HIP = new Vector3f(5.2f, 10.2f, -2.0f).div(16);
+    private static final Vector3f ALONG = new Vector3f(0.15f, 0.46f, 0.87f).normalize();
+
+    /** Below this it already hangs at the hip. */
+    private static final float LEAVES = 0.2f;
+    /** A blade that is this far from the hip has left it there, and further it does so for sure. Blocks. */
+    private static final float NEAR = 9 / 16f;
+    private static final float FAR = 17 / 16f;
+
+    private Scabbard() {
+    }
+
+    public static boolean has(ItemStack stack) {
+        return stack.getItem() instanceof SpiritWeaponItem weapon && LOOKS.containsKey(weapon.code());
+    }
+
+    /** Its look is asked with the code of its weapon turned over: it is not a weapon. */
+    static int code(int weapon) {
+        return -1 - weapon;
+    }
+
+    static WeaponLook look(int code) {
+        return LOOKS.get(code(code));
+    }
+
+    /** Where it hangs, from the frame of the chest: its origin is at the neck, in blocks. */
+    private static Matrix4f worn(Matrix4f chest) {
+        Vector3f up = new Vector3f(0, -1, 0);
+        Vector3f edge = up.fma(-up.dot(ALONG), ALONG).normalize();
+        Matrix3f turn = new Matrix3f(edge, ALONG, new Vector3f(edge).cross(ALONG));
+        return new Matrix4f(chest).translate(HIP).rotate(new Quaternionf().setFromNormalized(turn)).scale(SIZE);
+    }
+
+    /** The weapon as its model is told, from the fist that holds it. */
+    private static Matrix4f model(Matrix4f held, WeaponLook weapon) {
+        return new Matrix4f(held).scale(SIZE * weapon.size()).translate(0, -weapon.grip(), 0);
+    }
+
+    /** Around the blade of a weapon that is not in a hand. */
+    public static void around(Matrix4f held, ItemStack stack, int light) {
+        int code = ((SpiritWeaponItem) stack.getItem()).code();
+        draw(code, model(held, WeaponLook.of(code)), light);
+    }
+
+    /** Empty, at the hip. */
+    public static void empty(Matrix4f chest, ItemStack stack, int light) {
+        draw(((SpiritWeaponItem) stack.getItem()).code(), worn(chest), light);
+    }
+
+    /** @param held the weapon in the fist, @param deep how far in the blade is */
+    public static void draw(Matrix4f chest, Matrix4f held, ItemStack stack, float deep, int light) {
+        int code = ((SpiritWeaponItem) stack.getItem()).code();
+        Matrix4f place = worn(chest);
+        if (deep > 0) {
+            Matrix4f sliding = model(held, WeaponLook.of(code)).mul(PlainKatana.slid(1 - deep));
+            float gap = sliding.getTranslation(new Vector3f()).distance(place.getTranslation(new Vector3f())) / place.getScale(new Vector3f()).x * SIZE;
+            float follows = (float) (Mth.smoothstep(Math.min(1, deep / LEAVES)) * (1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
+            place = between(place, sliding, follows);
+        }
+        draw(code, place, light);
+    }
+
+    private static void draw(int weapon, Matrix4f place, int light) {
+        WeaponMeshes.drawWeapon(code(weapon), place, WeaponClient.light(LightTexture.block(light), LightTexture.sky(light), Minecraft.getInstance().level));
+    }
+
+    private static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
+        Quaternionf turn = from.getNormalizedRotation(new Quaternionf()).slerp(to.getNormalizedRotation(new Quaternionf()), amount);
+        return new Matrix4f().translation(from.getTranslation(new Vector3f()).lerp(to.getTranslation(new Vector3f()), amount)).rotate(turn)
+                .scale(from.getScale(new Vector3f()).lerp(to.getScale(new Vector3f()), amount));
+    }
+}

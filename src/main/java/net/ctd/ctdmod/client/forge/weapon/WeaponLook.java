@@ -26,6 +26,6 @@ record WeaponLook(Supplier<Relique> model, int tint, float grip, float size, flo
             SpiritWeaponItem.code(WeaponKind.SWORD, WeaponRank.PRIMORDIAL), new WeaponLook(DemonSword::new, 0xFF3A2A, -0.20f, 0.8f, 0.05f));
 
     static WeaponLook of(int code) {
-        return ALL.get(code);
+        return code < 0 ? Scabbard.look(code) : ALL.get(code);
     }
 }

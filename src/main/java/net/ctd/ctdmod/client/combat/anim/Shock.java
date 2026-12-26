@@ -26,7 +26,14 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A cut far wider than the blade. */
         CRESCENT("crescent"),
         /** A dragon of light goes with the body, up and down again. */
-        DRAGON("dragon");
+        DRAGON("dragon"),
+        /** The cut of a crescent, thin as a hair; a straight line without an arc. */
+        THREAD("thread"),
+        /** The guard of a sheathed blade clicks. */
+        SPARK("spark"),
+        /** A pale moon hangs behind the body, or it is cut in two. */
+        MOON("moon"),
+        MOON_CUT("moon_cut");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

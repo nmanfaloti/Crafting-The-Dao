@@ -11,7 +11,8 @@ someone who watches. combat_rig.py finds how the joints of a person get there, a
 an arm cannot take a shape that nobody could. `exact` turns the handle in the fist until the
 edge is right where it is told. `seen` is for the one who makes the movement: how much higher they see their hands, when the
 body goes down so low that they would be under the screen. `spin` and `flip` turn the whole body as one piece, feet and weapon too: all the
-rest is told as if it did not turn. A movement ends them on a whole turn. Frame: x right, y ahead, z up, pixels.
+rest is told as if it did not turn. A movement ends them on a whole turn. `sheath` tells how deep the blade is in its scabbard, 0 to 1; a
+moment that tells the blade without it is drawn. Frame: x right, y ahead, z up, pixels.
 """
 import json
 import math
@@ -54,7 +55,9 @@ EASE = {
 LEAD, LAG = 1.25, 1.35
 # what a pose need not tell. along: how far behind the middle of the weapon the right fist is; apart: how far ahead of it, on the weapon,
 # the left one is when it holds it too, or behind it on the handle of a sword
-USUAL = dict(along=0.0, apart=-2.6, spin=0.0, flip=0.0)
+USUAL = dict(along=0.0, apart=-2.6, spin=0.0, flip=0.0, sheath=0.0)
+# a blade that has just left its scabbard
+BARE = dict(sheath=0.0, apart=USUAL["apart"], exact=False)
 # how far from the fist a blade cuts
 CUTS_AT = 16.0
 
@@ -86,10 +89,14 @@ SLASHES = {**swallow.SLASHES}
 
 # the weapons that tell all of theirs in one place
 WEAPONS = (katana, scythe, daggers, bow)
-TABLES = ("HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
+# the moment from which a movement goes back to rest, when that takes more than the last one; and the weapons that only cut with one edge
+RESTS, ONE_EDGE = {}, set()
+# where only the head turns
+STILL = set()
+TABLES = ("RESTS", "ONE_EDGE", "STILL", "HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
 for weapon in WEAPONS:
     for table in TABLES:
-        globals()[table].update(getattr(weapon, table))
+        globals()[table].update(getattr(weapon, table, ()))
 
 COMBOS = {"sword/combo": ["sword/strike_1", "sword/strike_2", "sword/strike_3", "sword/strike_4"]}
 
@@ -252,11 +259,18 @@ for weapon in WEAPONS:
 def style_of(name):
     return name.rsplit("/", 1)[0]
 
+def left_from(name):
+    """The last moment before the body goes back to rest."""
+    return RESTS.get(name, -2)
+
+def one_edge(name):
+    return name.split("/")[0] in ONE_EDGE
+
 def chained(names):
     """Blows that follow each other as in the game: each one starts before the one before goes back to rest."""
     out = []
     for name in names:
-        end = moments(name)[-2][0] if name != names[-1] else moments(name)[-1][0]
+        end = moments(name)[left_from(name)][0] if name != names[-1] else moments(name)[-1][0]
         out += frames(name)[:round(end * RATE) + 1]
     return out
 
@@ -270,10 +284,10 @@ def left_hand(x, y, z):
     """The left arm is a right one in a mirror."""
     return -x - rig.SHOULDER_X, y, z
 
-def bent(p, before=None):
+def bent(p, before=None, sharp=False):
     """The same moment with the joints of its arms."""
     out = dict(p)
-    out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]) if p["blade"] else None, in_chest(p, p["edge"]) if p["edge"] else None, before and before["angles_r"])
+    out["angles_r"] = rig.fit(right_hand(p), in_chest(p, p["blade"]) if p["blade"] else None, in_chest(p, p["edge"]) if p["edge"] else None, before and before["angles_r"], sharp=sharp)
     out["angles_l"] = rig.fit(left_hand(*p["hand_l"]), start=before and before["angles_l"])
     out["arm_r"], out["fore_r"], out["weapon"] = rig.joints(out["angles_r"])
     out["arm_l"], out["fore_l"], _ = rig.joints(out["angles_l"])
@@ -292,13 +306,13 @@ def moments(name):
     first, _, steps = ANIMS[name]
     known = "stance of " + style_of(name)
     if known not in KNOWN:
-        KNOWN[known] = bent({**USUAL, **ANIMS[style_of(name) + "/stance"][0]})
+        KNOWN[known] = bent({**USUAL, **ANIMS[style_of(name) + "/stance"][0]}, sharp=one_edge(name))
     stance = KNOWN[known]
-    pose = stance if isinstance(first, dict) else (moments(first)[-1] if first.endswith("guard") else moments(first)[-2])[2]
+    pose = stance if isinstance(first, dict) else (moments(first)[-1] if first.endswith("guard") else moments(first)[left_from(first)])[2]
     pose = {**pose, "spin": 0.0, "flip": 0.0}                       # whole turns are over
     time, out = 0.0, [(0.0, "line", pose)]
     for seconds, ease, changes in steps:
-        pose = {**stance, "spin": pose["spin"], "flip": pose["flip"]} if changes is None else bent({**pose, **({"both": 0.0} if "both" not in changes and "hand_l" in changes else {}), **changes}, pose)
+        pose = {**stance, "spin": pose["spin"], "flip": pose["flip"]} if changes is None else bent({**pose, **({"both": 0.0} if "both" not in changes and "hand_l" in changes else {}), **(BARE if pose["sheath"] and "blade" in changes and "sheath" not in changes else {}), **changes}, pose, one_edge(name))
         time += seconds
         out.append((time, ease, pose))
     KNOWN[name] = out
@@ -309,7 +323,7 @@ def between(a, b, ease, k):
     blow = ease in ("in", "line")
     arm, body, wrist = EASE[ease](k), EASE[ease](min(1, k * LEAD) if blow else k), EASE[ease](k ** LAG if blow else k)
     out = {}
-    for key in ("turn", "lean", "side", "nod", "both", "seen", "along", "apart", "spin", "flip"):
+    for key in ("turn", "lean", "side", "nod", "both", "seen", "along", "apart", "spin", "flip", "sheath"):
         out[key] = a[key] + (b[key] - a[key]) * body
     out["move"] = rig.lerp(a["move"], b["move"], body)
     for key in ("foot_r", "foot_l"):                                # a foot that goes somewhere leaves the ground
@@ -394,24 +408,25 @@ def edge_turns(name, poses):
     if end <= start:
         return [0.0] * len(poses)
     before = ANIMS[name][0]
-    begun = edge_turns(before, softened(moments(before)))[round(moments(before)[-2][0] * RATE)] if isinstance(before, str) else 0.0
+    begun = edge_turns(before, softened(moments(before)))[round(moments(before)[left_from(before)][0] * RATE)] if isinstance(before, str) else 0.0
     if name in PIERCES:
         KNOWN_TURNS[name] = [begun * (1 - EASE["smooth"](min(1, i / start))) for i in range(len(poses))]
         return KNOWN_TURNS[name]
-    # twice the angle, because the two edges are the same; the fast instants tell more than the slow ones
+    # twice the angle, if the two edges are the same; the fast instants tell more than the slow ones
+    edges = 1 if one_edge(name) else 2
     ways = []
     for i in range(start, end + 1):
         blade, edge, point = held_blade(poses[i])
         way = rig.square(rig.sub(held_blade(poses[i + 1])[2], held_blade(poses[i - 1])[2]), blade)
-        angle = 2 * math.atan2(rig.dot(rig.cross(edge, way), blade), rig.dot(edge, way))
+        angle = edges * math.atan2(rig.dot(rig.cross(edge, way), blade), rig.dot(edge, way))
         ways.append((rig.length(way) ** 2 * math.cos(angle), rig.length(way) ** 2 * math.sin(angle)))
     turns, last = [], begun
     for i in range(len(ways)):
         weights = [math.exp(-0.5 * ((n - i) / RATE / SOFT) ** 2) for n in range(len(ways))]
-        angle = math.degrees(math.atan2(sum(w * y for w, (_, y) in zip(weights, ways)), sum(w * x for w, (x, _) in zip(weights, ways)))) / 2
-        last = angle + 180 * round((last - angle) / 180)
+        angle = math.degrees(math.atan2(sum(w * y for w, (_, y) in zip(weights, ways)), sum(w * x for w, (x, _) in zip(weights, ways)))) / edges
+        last = angle + 360 / edges * round((last - angle) * edges / 360)
         turns.append(last)
-    kept = round(moments(name)[-2][0] * RATE)
+    kept = round(moments(name)[left_from(name)][0] * RATE)
     smooth = EASE["smooth"]
     out = []
     for i in range(len(poses)):
@@ -463,10 +478,11 @@ def export(name):
             last[bone] = q
             row.append(to_game(q))
         bones[bone] = row
-    data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[-2][0], 3),
+    data = {"rate": RATE, "loop": ANIMS[name][1], "cut_from": round(cut(name)[0], 3), "cut_to": round(cut(name)[1], 3), "rest": round(moments(name)[left_from(name)][0], 3),
             "hold": round(moments(name)[HOLDS[name]][0] if name in HOLDS else cut(name)[0], 3),
             **({"grip": GRIPS[name]} if name in GRIPS else {}),
             **({"pierces": True} if name in PIERCES else {}),
+            **({"still": True} if name in STILL else {}),
             **({"fists": FISTS[name]} if name in FISTS else {}),
             **({"stomps": STOMPS[name]} if name in STOMPS else {}),
             **({"impact": IMPACTS[name]} if name in IMPACTS else {}),
@@ -474,6 +490,7 @@ def export(name):
             **({"slashes": SLASHES[name]} if name in SLASHES else {}),
             **({"swings": SWINGS[name]} if name in SWINGS else {}),
             **({"along": [round(p["along"], 2) for p in softened(moments(name))]} if any(p["along"] for _, _, p in moments(name)) else {}),
+            **({"sheath": [round(p["sheath"], 3) for p in softened(moments(name))]} if any(p["sheath"] for _, _, p in moments(name)) else {}),
             **({key: [round(p[key], 1) for p in softened(moments(name))] for key in ("spin", "flip") if any(p[key] for _, _, p in moments(name))}),
             "seen": [round(p["seen"], 2) for p in softened(moments(name))] if any(p["seen"] for _, _, p in moments(name)) else [],
             "hips": [[round(-m[0], 3), round(-m[2], 3), round(-m[1], 3)] for _, m in poses], "bones": bones}

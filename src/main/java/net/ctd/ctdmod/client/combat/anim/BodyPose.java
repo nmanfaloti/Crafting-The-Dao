@@ -39,6 +39,8 @@ public final class BodyPose {
     private final Vector3f shift = new Vector3f();
     /** How far behind the middle of the weapon the right fist holds it, in pixels: a spear is held near its end. */
     private float along;
+    /** How far in its scabbard the blade is, 0 to 1. */
+    private float sheath;
     /** How much higher the hands are shown to the one who has this body, in pixels. */
     private float seen;
 
@@ -66,6 +68,14 @@ public final class BodyPose {
 
     void seen(float higher) {
         seen = higher;
+    }
+
+    public float sheath() {
+        return sheath;
+    }
+
+    void sheath(float deep) {
+        sheath = deep;
     }
 
     void along(float pixels) {
@@ -96,6 +106,7 @@ public final class BodyPose {
         shift.set(other.shift);
         seen = other.seen;
         along = other.along;
+        sheath = other.sheath;
         spin = other.spin;
         flip = other.flip;
     }
@@ -115,6 +126,7 @@ public final class BodyPose {
         shift.lerp(to.shift, amount);
         seen = Mth.lerp(amount, seen, to.seen);
         along = Mth.lerp(amount, along, to.along);
+        sheath = Mth.lerp(amount, sheath, to.sheath);
         spin = Mth.rotLerp(amount, spin, to.spin);
         flip = Mth.rotLerp(amount, flip, to.flip);
     }
@@ -145,6 +157,7 @@ public final class BodyPose {
         shift.zero();
         seen = 0;
         along = 0;
+        sheath = 0;
         spin = 0;
         flip = 0;
     }
@@ -253,6 +266,11 @@ public final class BodyPose {
      */
     public Matrix4f weapon(boolean slim) {
         return elbow(-1, turn(Bone.ARM_R), slim).rotate(turn(Bone.FORE_R)).translate(0, FOREARM, 0).rotate(turn(Bone.WEAPON)).scale(16).rotateZ(Mth.PI).rotateY(Mth.HALF_PI);
+    }
+
+    /** The chest, in blocks, in the frame of the model: from the neck, y down. */
+    Matrix4f chest() {
+        return new Matrix4f().scale(1 / 16f).translate(shift).translate(0, WAIST, 0).rotate(turn(Bone.HIPS)).rotate(turn(Bone.TORSO)).translate(0, -WAIST, 0).scale(16);
     }
 
     /** The same frame, from the middle of the weapon: it slides in the fist. */

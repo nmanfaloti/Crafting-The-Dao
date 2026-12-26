@@ -9,7 +9,7 @@ import org.joml.Vector3f;
 abstract class PlainWeapon extends Relique {
     /** Their own kind of surface for the shader, with its own matters. */
     private static final int SURFACE = 12;
-    static final int STEEL = 0, EDGE = 1, IRON = 2, BRASS = 3, LEATHER = 4, WOOD = 5, CORD = 6, HAIR = 7;
+    static final int STEEL = 0, EDGE = 1, IRON = 2, BRASS = 3, LEATHER = 4, WOOD = 5, CORD = 6, HAIR = 7, LACQUER = 8;
     private static final int RANK = 0;
     /** Two faces that turn less than this from each other are one curved surface: cosine. */
     private static final float SMOOTH = 0.80f;

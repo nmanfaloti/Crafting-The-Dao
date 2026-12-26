@@ -75,7 +75,7 @@ vec3 demonSword(int m, float back, float seed, vec3 n, vec3 v, vec3 soleil) {
     return c + red * pow(1.0 - face, 3.0) * 0.22;                          // a trace of red all around it
 }
 
-// ---- plain weapons of the lowest rank: 0 steel, 1 sharpened steel, 2 darker steel, 3 brass, 4 leather, 5 varnished wood, 6 cord, 7 horsehair
+// ---- plain weapons of the lowest rank: 0 steel, 1 sharpened steel, 2 darker steel, 3 brass, 4 leather, 5 varnished wood, 6 cord, 7 horsehair, 8 lacquer
 // uv : across and along, in blocks; along a cord, in turns. matiere.g : tone of leather and hair
 vec3 plainWeapon(int m, vec3 n, vec3 v, vec3 soleil) {
     float jour = mix(0.35, 1.0, Clarte), near = smoothstep(0.020, 0.004, max(length(dFdx(uv)), length(dFdy(uv))));
@@ -103,6 +103,11 @@ vec3 plainWeapon(int m, vec3 n, vec3 v, vec3 soleil) {
     if (m == 6) {
         float turn = abs(sin(3.1416 * uv.y)), strand = 0.5 + 0.5 * sin(uv.x * 900.0 + uv.y * 7.0);
         return vec3(0.270, 0.150, 0.090) * mix(0.62, mix(0.25, 1.15, turn), near) * mix(1.0, 0.78 + 0.34 * strand, near * 0.8) * lum * jour * 1.5 + vec3(0.30, 0.24, 0.20) * shine * 0.20 * turn;
+    }
+    if (m == 8) {                                                          // lacquer: almost black, a little red in the light, and deep reflections
+        n = normalize(n + g * 0.02);
+        r = reflect(v, n);
+        return vec3(0.060, 0.010, 0.014) * (0.8 + 0.5 * g.r) * lum * jour * 1.6 + reflet(r, 1.1) * (0.10 + 0.34 * side) + vec3(1.0, 0.95, 0.92) * pow(max(dot(r, soleil), 0.0), 60.0) * 0.55 * Clarte;
     }
     float strand = grain(vec2(uv.x * 9.0 + g.g, uv.y * 0.6)).b;
     return vec3(0.400, 0.026, 0.026) * (0.55 + 0.45 * tone) * (0.60 + 0.7 * strand) * lum * jour * 1.25 + vec3(0.75, 0.25, 0.20) * shine * 0.18;

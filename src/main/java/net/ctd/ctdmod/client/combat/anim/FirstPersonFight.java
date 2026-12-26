@@ -14,6 +14,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.combat.WeaponTemper;
+import net.ctd.ctdmod.client.forge.weapon.Scabbard;
 import net.ctd.ctdmod.client.forge.weapon.TemperFire;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
@@ -190,10 +191,10 @@ public final class FirstPersonFight {
         if (!player.isInvisible()) {
             CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
             // a long weapon keeps both hands; a sword only takes the other one on guard
-            float guard = grip.apart() > 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
+            float guard = grip.apart() != 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
             if (blow > 0 || guard > 0) {
                 Vector3f from = new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z);
-                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() > 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() > 0 ? 0 : PALM);
+                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() != 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() != 0 ? 0 : PALM);
                 if (blow > 0) {
                     Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
                     // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
@@ -207,6 +208,10 @@ public final class FirstPersonFight {
         }
         if (!(held.getItem() instanceof SpiritWeaponItem)) {
             TemperFire.held(new Matrix4f(stack.last().pose()).translate(hand).rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), blade)));
+        }
+        if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
+            Matrix4f eyes = new Matrix4f(stack.last().pose());
+            Scabbard.draw(new Matrix4f(eyes).mul(view()).mul(pose.chest()), eyes.mul(place).mul(new Matrix4f(fromFist).invert()), held, pose.sheath(), event.getPackedLight());
         }
         stack.mulPose(place);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,

@@ -149,6 +149,12 @@ public final class CombatAnimator {
         return CombatStyles.of(player.getMainHandItem()).isPresent() && canFight(player);
     }
 
+    /** The movement someone is making, or nothing if they do not fight. */
+    public static String making(LivingEntity body) {
+        CombatAnimator animator = ALL.get(body.getId());
+        return animator == null || animator.body != body ? "" : animator.name;
+    }
+
     /** Whether someone fought not long ago. */
     public static boolean isAlert(LivingEntity body) {
         CombatAnimator animator = ALL.get(body.getId());
@@ -209,7 +215,7 @@ public final class CombatAnimator {
         trails.forEach(BladeTrail::replace);
         trails.clear();
         CombatAnimation started = current();
-        if (started != null && started.cutTo() > 0) {
+        if (started != null && started.draws()) {
             trails.add(started.fists().length > 0 ? new FistTrail(body, started) : new BladeTrail(body, started));
             started.swings().forEach(swing -> trails.add(swing.fists().length > 0 ? new FistTrail(body, started, swing) : new BladeTrail(body, started, swing)));
             trails.forEach(WorldEffects::add);
@@ -282,7 +288,7 @@ public final class CombatAnimator {
         low = Mth.clamp(low + (body.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
         before = weight;
         weight = Mth.clamp(weight + (fights ? 1 / ENTER : -1 / LEAVE), 0, 1);
-        if (weight > 0) {
+        if (weight > 0 && !now.still()) {
             body.yBodyRot = Mth.rotLerp(FACE * weight, body.yBodyRot, body.yHeadRot);
         }
         return !fights && weight == 0 && before == 0;
