@@ -11,6 +11,7 @@ import org.joml.Vector4f;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.combat.LockOn;
+import net.ctd.ctdmod.client.hud.LifeBar;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.widget.UiBlade;
 import net.ctd.ctdmod.combat.Executions;
@@ -123,7 +124,7 @@ public final class FoeBars {
                 int up = named ? NAME_HEIGHT : 0;
                 UiSkin.voile(graphics, Math.round(at.x) - half - VEIL_X, top - up - VEIL_Y, 2 * (half + VEIL_X), high + GAP + HEIGHT + up + 2 * VEIL_Y, 1);
             }
-            LIVES.computeIfAbsent(body, now -> new UiBlade()).draw(graphics, new UiBlade.Place(at.x - half, at.y - GAP - high, 2 * half, high, false), body.getHealth() / body.getMaxHealth(), LifePart.LIFE, 1);
+            LIVES.computeIfAbsent(body, now -> new UiBlade()).draw(graphics, new UiBlade.Place(at.x - half, at.y - GAP - high, 2 * half, high, false), body.getHealth() / body.getMaxHealth(), LifeBar.LIFE, 1);
             if (named) {
                 var font = Minecraft.getInstance().font;
                 var name = UiSkin.titre(body.getDisplayName());

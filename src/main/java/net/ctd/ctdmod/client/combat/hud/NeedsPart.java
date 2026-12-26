@@ -44,7 +44,7 @@ final class NeedsPart implements HudPart {
         frame.graphics().blitSprite(icon, x, y, ICON, ICON);
         frame.graphics().setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
-        frame.write(UiSkin.texte(Component.literal(Integer.toString(left))), x + ICON + 2, y, UiTheme.TEXT, false);
+        frame.write(UiSkin.texte(Component.literal(Integer.toString(left))), x + ICON + 2, y, UiTheme.TEXT);
         return x + WIDTH;
     }
 }

@@ -28,6 +28,9 @@ Lire un combat d'un coup d'œil : sa vie, son Qi, sa posture, ses techniques et 
 - Vie sous 25 % : la barre bat lentement *(choix par défaut)*.
 - Faim à 6 ou moins, et air sous l'eau : une petite icône et son nombre reviennent, pour ne pas mourir sans comprendre.
 
+### Hors combat
+Dès que la vie maximale dépasse les 10 cœurs de base, deux barres remplacent les cœurs et la faim, à la même place : vie à gauche, faim à droite (dorée, verdâtre avec l'effet Faim). Armure, air et expérience ne changent pas. Sur une monture, sa vie s'affiche comme dans Minecraft à la place de la faim. Réglage du client pour revenir aux icônes. Choisi sur maquettes le 2026-12-26.
+
 ### Au-dessus des ennemis
 - Ceux qu'on a touchés ou qui nous ont touché, à 24 blocs au plus et en vue : vie, et posture si elle est entamée.
 - Verrouillé : la barre s'agrandit et montre le nom, le niveau et le losange actuel.
@@ -55,13 +58,14 @@ Toute barre de boss du jeu prend l'habillage du mod, en grand, en haut au centre
 | `client/combat/hud/FoeBars` | Au-dessus des ennemis ; remplace ce que dessine `TargetHud` |
 | `client/combat/hud/FightWatch` | Voit les coups donnés et reçus, et retient contre qui on se bat |
 | `client/combat/hud/Signs` | Le signe de chaque style et technique : une image par style, faite par `tools/ui/signs.py` |
+| `client/hud/BodyBars` | Vie et faim hors combat, à la place des icônes ; `LifeBar` est la même barre de vie qu'en combat |
 | `client/combat/hud/BossBar` | L'habillage des barres de boss |
 | `client/combat/hud/VanillaBars` | Cache et rend les barres de Minecraft |
 
 Tout est du côté du client : la vie, la posture, le niveau et le style d'un ennemi y sont déjà connus.
 
 ## Hors périmètre
-Interface hors combat, écran de mort, chiffres de dégâts qui s'envolent.
+Écran de mort, chiffres de dégâts qui s'envolent.
 
 ## Critères de validation
 - Aucun chevauchement aux échelles d'interface 1 à 4, ni avec 200 points de vie et de l'absorption.

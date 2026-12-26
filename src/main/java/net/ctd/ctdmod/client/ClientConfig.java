@@ -40,6 +40,11 @@ public final class ClientConfig {
             .translation("ctdmod.configuration.keepVanillaBars")
             .define("keepVanillaBars", false);
 
+    public static final ModConfigSpec.BooleanValue BODY_BARS = BUILDER
+            .comment("Whether life and hunger are shown as bars instead of icons once the player has more than ten hearts")
+            .translation("ctdmod.configuration.bodyBars")
+            .define("bodyBars", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ClientConfig() {

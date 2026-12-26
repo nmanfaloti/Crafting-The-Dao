@@ -7,6 +7,7 @@ import net.ctd.ctdmod.client.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -30,7 +31,8 @@ final class VanillaBars {
     private VanillaBars() {
     }
 
-    @SubscribeEvent
+    /** Before what would draw something else in their place. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
     static void onLayer(RenderGuiLayerEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!CombatHud.isShown()) {

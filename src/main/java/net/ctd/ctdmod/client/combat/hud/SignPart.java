@@ -28,7 +28,7 @@ final class SignPart implements HudPart {
         UiSkin.motif(frame.graphics(), UiSkin.Motif.GLOW, x, y, RADIUS * 2.4f, RADIUS * 2.4f, UiSkin.fade(LIGHT, 0.35f * alpha));
         Signs.draw(frame.graphics(), Signs.of(style), x, y, SIDE, UiSkin.fade(UiTheme.TEXT_TITLE, alpha));
         if (!frame.narrow() && style.isPresent()) {
-            frame.write(UiSkin.titre(CombatStyles.title(style.get())), x - Frame.SIDE_FAR, frame.bottom() - Frame.LINE_TOP, UiTheme.TEXT_TITLE, false);
+            frame.write(UiSkin.titre(CombatStyles.title(style.get())), x - Frame.SIDE_FAR, frame.bottom() - Frame.LINE_TOP, UiTheme.TEXT_TITLE);
         }
     }
 }

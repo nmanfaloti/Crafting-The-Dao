@@ -29,16 +29,15 @@ interface HudPart {
         /** Under this opacity the game draws a text opaque. */
         private static final float READABLE = 0.05f;
 
-        /** Writes from a place, or up to it if {@code before}. */
-        void write(Component text, float x, float y, int color, boolean before) {
+        void write(Component text, float x, float y, int color) {
             if (alpha > READABLE) {
                 Font font = Minecraft.getInstance().font;
-                graphics.drawString(font, text.getVisualOrderText(), before ? x - font.width(text) : x, y, UiSkin.fade(color, alpha), true);
+                graphics.drawString(font, text.getVisualOrderText(), x, y, UiSkin.fade(color, alpha), true);
             }
         }
 
         void writeMiddle(Component text, float x, float y, int color) {
-            write(text, x - Minecraft.getInstance().font.width(text) / 2f, y, color, false);
+            write(text, x - Minecraft.getInstance().font.width(text) / 2f, y, color);
         }
     }
 }
