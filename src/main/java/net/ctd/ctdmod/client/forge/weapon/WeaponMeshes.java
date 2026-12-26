@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -53,11 +54,31 @@ final class WeaponMeshes {
         }
     }
 
-    /** The model on the graphics card, or null while it is being sculpted. */
+    /** The same with another shape of it for now, or the usual one until that shape is ready. @param key unlike the code of any weapon */
+    static void drawShape(int code, int key, Supplier<Relique> shape, Matrix4f pose, float light) {
+        if (!drawOnly(code, key, shape, pose, light)) {
+            drawWeapon(code, pose, light);
+        }
+    }
+
+    /** Something of the matter of a weapon. Tells whether it is ready. */
+    static boolean drawOnly(int code, int key, Supplier<Relique> shape, Matrix4f pose, float light) {
+        VertexBuffer buffer = ready(key, shape);
+        if (buffer != null) {
+            draw(buffer, pose, code, light, 0, 0, WHOLE);
+        }
+        return buffer != null;
+    }
+
     private static VertexBuffer ready(int code) {
+        return ready(code, () -> WeaponLook.of(code).model().get());
+    }
+
+    /** The model on the graphics card, or null while it is being sculpted. */
+    private static VertexBuffer ready(int code, Supplier<Relique> model) {
         Entry entry = MODELS.computeIfAbsent(code, any -> {
             Entry made = new Entry();
-            made.building = CompletableFuture.supplyAsync(() -> WeaponLook.of(code).model().get().maille(), WORKSHOP);
+            made.building = CompletableFuture.supplyAsync(() -> model.get().maille(), WORKSHOP);
             return made;
         });
         entry.lastUse = Util.getMillis();

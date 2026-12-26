@@ -151,6 +151,25 @@ public final class Blows {
         }
     }
 
+    /** Something that flies reaches someone, as a blow would. Tells what became of it. */
+    public static Defence.Outcome shoot(Fighter fighter, StrikeAction blow, LivingEntity target) {
+        Fighter other = Fighter.of(target);
+        Defence.Outcome outcome = other == null ? Defence.Outcome.RECEIVED : Defence.judge(other, Incoming.of(fighter.body(), blow));
+        if (outcome == Defence.Outcome.DODGED) {
+            Evasion.avoided(other, fighter.body());
+        } else {
+            cut(fighter, blow, target);
+        }
+        return outcome;
+    }
+
+    /** The enemies of someone around a place, standing on the same ground. */
+    public static List<LivingEntity> around(Fighter fighter, Vec3 middle, double far, double high) {
+        LivingEntity body = fighter.body();
+        return body.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(middle, 2 * far, 2 * high, 2 * far), other -> other != body && other.isAlive() && mayHit(body, other)
+                && other.position().subtract(middle).horizontalDistance() - other.getBbWidth() / 2 <= far);
+    }
+
     /** The blade cuts someone it went through. */
     public static void cut(Fighter fighter, StrikeAction blow, LivingEntity target) {
         if (target.isAlive() && target.level() == fighter.body().level()) {
@@ -165,7 +184,7 @@ public final class Blows {
     }
 
     /** What the player looks at can always be hit, as in the game; what the weapon only sweeps has to be an enemy. */
-    private static LivingEntity aimed(LivingEntity body, float reach) {
+    public static LivingEntity aimed(LivingEntity body, float reach) {
         Vec3 eyes = body.getEyePosition();
         Vec3 look = body.getViewVector(1).scale(reach);
         EntityHitResult hit = body instanceof ServerPlayer ? ProjectileUtil.getEntityHitResult(body, eyes, eyes.add(look), body.getBoundingBox().expandTowards(look).inflate(1),
@@ -174,7 +193,7 @@ public final class Blows {
     }
 
     /** Whether someone is an enemy, for a weapon that touches all that it sweeps. */
-    static boolean mayHit(LivingEntity body, LivingEntity target) {
+    public static boolean mayHit(LivingEntity body, LivingEntity target) {
         return body instanceof CombatFoe foe ? foe.threatens(target)
                 : body instanceof Player player && (FlameTargets.isFoe(player, target) || target instanceof CombatFoe && !player.isAlliedTo(target));
     }

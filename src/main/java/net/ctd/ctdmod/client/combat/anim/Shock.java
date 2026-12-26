@@ -26,7 +26,11 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A cut far wider than the blade. */
         CRESCENT("crescent"),
         /** A dragon of light goes with the body, up and down again. */
-        DRAGON("dragon");
+        DRAGON("dragon"),
+        /** The point of the arrow on the string shines. */
+        GLINT("glint"),
+        /** An arrow leaves straight ahead: only seen, the server knows nothing of it. */
+        SHOT("shot");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

@@ -11,7 +11,7 @@ import net.minecraft.util.ExtraCodecs;
  * @param from   when the feet leave the ground, in ticks; {@code top} when they are up there, {@code dive} when they start to fall
  * @param height in blocks, if nothing is above
  * @param reach  how far it goes to fall on someone, in blocks
- * @param ahead  how far it goes with nobody there
+ * @param ahead  how far it goes with nobody there; back if negative, and then nobody draws it
  */
 public record LeapProfile(int from, int top, int dive, float height, float reach, float ahead) {
     public static final Codec<LeapProfile> CODEC = RecordCodecBuilder.create(in -> in.group(
@@ -20,5 +20,5 @@ public record LeapProfile(int from, int top, int dive, float height, float reach
             ExtraCodecs.POSITIVE_INT.fieldOf("dive").forGetter(LeapProfile::dive),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("height").forGetter(LeapProfile::height),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("reach").forGetter(LeapProfile::reach),
-            ExtraCodecs.POSITIVE_FLOAT.fieldOf("ahead").forGetter(LeapProfile::ahead)).apply(in, LeapProfile::new));
+            Codec.FLOAT.fieldOf("ahead").forGetter(LeapProfile::ahead)).apply(in, LeapProfile::new));
 }

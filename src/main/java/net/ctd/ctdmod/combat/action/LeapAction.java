@@ -80,7 +80,7 @@ public final class LeapAction extends CombatAction {
         super.tick(fighter);
         if (age == leap.from()) {
             from = body.getY();
-            target = fighter.sighted(leap.reach());
+            target = leap.ahead() < 0 ? null : fighter.sighted(leap.reach());
             to = body.position().add(fighter.ahead().scale(leap.ahead()));
         }
         if (age >= leap.from() && age < lands) {
@@ -88,6 +88,7 @@ public final class LeapAction extends CombatAction {
         } else if (age == lands) {
             fighter.fly(Vec3.ZERO);
         }
+        profile.blow().release(fighter, StrikeAction.sudden(profile.blow(), Signal.GOLD), age);
         for (Tremor tremor : profile.tremors()) {
             if (age == tremor.at() && decides) {
                 Blows.shake(fighter, StrikeAction.sudden(profile.blow().with(tremor.posture(), tremor.force()), Signal.GOLD), tremor, struck);

@@ -44,6 +44,13 @@ void main() {
         float rim = exp(-pow((x - 0.93) * 22.0, 2.0)) * smoothstep(0.05, 0.8, k);
         float hides = clamp(sheet * worn * 0.72 + rim * 0.8, 0.0, 1.0) * a;
         fragColor = vec4(mix(tint.rgb * (0.65 + 0.5 * k), vec3(1.0), rim * 0.55 * k) * hides, hides * 0.85);
+    } else if (effect == 23) {                                              // FULLMOON: a pale disc with its seas, its halo around
+        float disc = smoothstep(0.56, 0.54, r);
+        float seas = smoothstep(0.42, 0.66, grain(p * 0.22).r) * 0.45 + smoothstep(0.50, 0.75, grain(p * 0.55).g) * 0.16;
+        float round_ = 0.80 + 0.25 * sqrt(max(0.0, 1.0 - r * r / 0.314));
+        float halo = exp(-max(r - 0.55, 0.0) * 6.0) * 0.38 + exp(-abs(r - 0.80) * 38.0) * 0.16;
+        vec3 face = mix(vec3(1.0), tint.rgb, 0.30 + seas) * round_ * (1.0 - 0.45 * seas);
+        fragColor = vec4((face * disc + tint.rgb * halo * (1.0 - disc) * smoothstep(1.0, 0.75, r)) * a, disc * 0.92 * a);
     } else if (effect == 1) {                                               // CUT: a line of light, x across, thin at both ends
         float thin = pow(max(1.0 - y * y, 0.0), 0.6);
         float d = ax / max(thin, 0.02);

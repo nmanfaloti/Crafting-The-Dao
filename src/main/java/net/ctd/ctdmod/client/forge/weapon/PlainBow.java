@@ -19,9 +19,16 @@ final class PlainBow extends PlainWeapon {
     private static final float ARROW = 0.92f;
 
     private final Vector3f[] limb;
+    private final float hum;
 
     /** @param pull how far the string is pulled, 0 to 1; negative for a bow at rest, without an arrow */
     PlainBow(float pull) {
+        this(pull, 0);
+    }
+
+    /** @param hum how far aside the string swings after a shot, in blocks; its middle, back or ahead */
+    PlainBow(float pull, float hum) {
+        this.hum = hum;
         limb = bent(Math.max(0, pull));
         longueur = 0.9f;
         largeur = 0.3f;
@@ -113,15 +120,19 @@ final class PlainBow extends PlainWeapon {
         for (int way = -1; way <= 1; way += 2) {
             repere = way < 0 ? new Matrix4f().scale(1, -1, 1) : null;
             if (leans) {
-                strand(nock, knee, middle);
+                strand(hum == 0 ? new Vector3f[] {nock, knee, middle} : hums(nock, middle));
             } else {
-                strand(nock, middle);
+                strand(hum == 0 ? new Vector3f[] {nock, middle} : hums(nock, middle));
             }
         }
         repere = null;
         if (pull >= 0) {
             arrow(middle.x);
         }
+    }
+
+    private Vector3f[] hums(Vector3f nock, Vector3f middle) {
+        return ligne(8, k -> new Vector3f(nock).lerp(middle, k).add(hum * Mth.sin(Mth.HALF_PI * k), 0, 0));
     }
 
     private static Vector3f nock(Vector3f[] limb) {
@@ -148,16 +159,30 @@ final class PlainBow extends PlainWeapon {
     /** Laid on the string, its head before the grip. */
     private void arrow(float from) {
         repere = new Matrix4f().translate(from, 0, 0.034f).rotateZ(-Mth.HALF_PI);
-        turned(WOOD, 10, 1, 0, 0, 0, 0.0070f, ARROW, 0.0062f);
-        turned(IRON, 12, 1, ARROW - 0.030f, 0.0070f, ARROW - 0.030f, 0.0100f, ARROW + 0.005f, 0.0085f, ARROW + 0.030f, 0.0040f);
-        doubleEdged(ARROW, ARROW + 0.105f, 16, k -> 0.0205f * (k < 0.25f ? Mth.lerp(k / 0.25f, 0.3f, 1) : 1 - (float) Math.pow((k - 0.25f) / 0.75f, 1.4)), 0.0070f);
+        shaft(this);
+        repere = null;
+    }
+
+    /** Along y from its nock. */
+    private static void shaft(PlainWeapon arrow) {
+        arrow.turned(WOOD, 10, 1, 0, 0, 0, 0.0070f, ARROW, 0.0062f);
+        arrow.turned(IRON, 12, 1, ARROW - 0.030f, 0.0070f, ARROW - 0.030f, 0.0100f, ARROW + 0.005f, 0.0085f, ARROW + 0.030f, 0.0040f);
+        arrow.doubleEdged(ARROW, ARROW + 0.105f, 16, k -> 0.0205f * (k < 0.25f ? Mth.lerp(k / 0.25f, 0.3f, 1) : 1 - (float) Math.pow((k - 0.25f) / 0.75f, 1.4)), 0.0070f);
         for (int i = 0; i < 3; i++) {
             float angle = Mth.TWO_PI * i / 3 + Mth.HALF_PI;
-            surface(HAIR, grid(10, 1, (k, across) -> {
+            arrow.surface(HAIR, grid(10, 1, (k, across) -> {
                 float out = 0.006f + across * 0.030f * Mth.sqrt(Math.max(0, Mth.sin(Mth.PI * (float) Math.pow(1 - k, 0.45))));
                 return v(out * Mth.cos(angle), 0.030 + 0.130 * k - 0.012 * across, out * Mth.sin(angle));
             }), false);
         }
-        repere = null;
+    }
+
+    /** The arrow alone, along y, its nock at the origin. */
+    static final class Arrow extends PlainWeapon {
+        Arrow() {
+            longueur = 0.9f;
+            largeur = 0.05f;
+            shaft(this);
+        }
     }
 }

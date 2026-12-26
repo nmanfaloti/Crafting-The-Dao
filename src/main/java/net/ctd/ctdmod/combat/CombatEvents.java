@@ -64,7 +64,7 @@ public final class CombatEvents {
         if (!event.getEntity().level().isClientSide && event.getSource().getDirectEntity() == event.getSource().getEntity()) {
             Fighter giver = Fighter.of(event.getSource().getEntity());
             if (giver != null && giver.landing() != null) {
-                event.setAmount(event.getAmount() * giver.landing().profile().force());
+                event.setAmount(event.getAmount() * giver.landing().force());
             }
         }
         Fighter target = event.getEntity().level().isClientSide ? null : Fighter.of(event.getEntity());

@@ -104,7 +104,9 @@ public final class FirstPersonFight {
         FRAMED.shift().sub(0, FRAMED.seen(), 0);
         // the body bends far more than the eyes do: the hand would leave the screen
         Vector3f hand = view().mul(FRAMED.weapon(false)).getTranslation(new Vector3f());
-        Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand)
+        Vector3f low = FRAMED.string() == null ? SEEN_LOW : FirstPersonBow.SEEN_LOW;
+        Vector3f high = FRAMED.string() == null ? SEEN_HIGH : FirstPersonBow.SEEN_HIGH;
+        Vector3f off = new Vector3f(within(hand.x, low.x, high.x), FRAMED.string() == null ? under(hand.y) : FirstPersonBow.under(hand.y), within(hand.z, low.z, high.z)).sub(hand)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
         FRAMED.spinAgain();
@@ -144,6 +146,17 @@ public final class FirstPersonFight {
             WeaponClient.raise(stack, player, partialTick);
             work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
             FirstPersonGloves.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
+                    pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
+            stack.popPose();
+            burn(event, player);
+            return;
+        }
+        if (WeaponHold.isBow(held) && player.getMainArm() == HumanoidArm.RIGHT) {
+            event.setCanceled(true);
+            PoseStack stack = event.getPoseStack();
+            stack.pushPose();
+            work(stack, event.getSwingProgress(), event.getEquipProgress(), 1 - (pose == null ? 0 : amount));
+            FirstPersonBow.render(stack, event.getMultiBufferSource(), event.getPackedLight(), player, held, pose, pose == null ? 0 : amount,
                     pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick)), partialTick);
             stack.popPose();
             burn(event, player);
@@ -240,7 +253,7 @@ public final class FirstPersonFight {
         stack.translate(-IDLE.x, -IDLE.y, -IDLE.z);
     }
 
-    private static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
+    static Matrix4f between(Matrix4f from, Matrix4f to, float amount) {
         Quaternionf turn = from.getNormalizedRotation(new Quaternionf()).slerp(to.getNormalizedRotation(new Quaternionf()), amount);
         return new Matrix4f().translation(from.getTranslation(new Vector3f()).lerp(to.getTranslation(new Vector3f()), amount)).rotate(turn)
                 .scale(from.getScale(new Vector3f()).lerp(to.getScale(new Vector3f()), amount));

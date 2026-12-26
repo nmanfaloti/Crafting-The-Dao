@@ -66,7 +66,7 @@ public final class TechniqueAction extends CombatAction {
         if (age == from) {
             profile.boon().ifPresent(boon -> fighter.grant(boon.begin()));
         }
-        if (age == from && decides) {
+        if (age == from && decides && profile.blow().sweeps()) {
             crossed = Blows.across(fighter, profile.distance(), profile.wide(), profile.through());
         }
         if (age >= from && age <= to) {
@@ -74,10 +74,8 @@ public final class TechniqueAction extends CombatAction {
         } else if (age == to + 1) {
             fighter.rush(0, true);
         }
-        if (decides) {
-            profile.blow().release(fighter, golden(profile.blow()), age);
-            profile.then().forEach(blow -> blow.release(fighter, golden(blow), age));
-        }
+        profile.blow().release(fighter, golden(profile.blow()), age);
+        profile.then().forEach(blow -> blow.release(fighter, golden(blow), age));
         if (age == profile.strike() && decides) {
             StrikeAction blow = golden(profile.blow());
             crossed.forEach(target -> Blows.cut(fighter, blow, target));
@@ -87,7 +85,7 @@ public final class TechniqueAction extends CombatAction {
             if (age == blow.from()) {
                 fighter.stepAhead(blow.step());
             }
-            if (age >= blow.from() && age <= blow.to() && decides) {
+            if (age >= blow.from() && age <= blow.to() && decides && blow.sweeps()) {
                 Blows.sweep(fighter, golden(blow), blow.sweepAt(age - blow.from()), blow.sweepAt(age - blow.from() + 1), struck.get(i));
             }
         }

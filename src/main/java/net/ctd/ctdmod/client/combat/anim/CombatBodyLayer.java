@@ -173,6 +173,7 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
             stack.mulPose(pose.hand(FirstPersonFight.LEFT, slimArms));
             return;
         }
+        BowString.show(pose.string());
         stack.mulPose(rightHand(entity, pose, held, slimArms));
     }
 
