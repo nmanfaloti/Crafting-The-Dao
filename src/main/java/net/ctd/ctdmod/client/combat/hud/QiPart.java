@@ -2,14 +2,14 @@ package net.ctd.ctdmod.client.combat.hud;
 
 import net.ctd.ctdmod.client.hud.BladeText;
 import net.ctd.ctdmod.client.hud.CultivationPanel;
-import net.ctd.ctdmod.client.ui.UiTheme;
+import net.ctd.ctdmod.client.ui.SlantPainter;
 import net.ctd.ctdmod.client.ui.widget.UiBlade;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 
 /** The Qi of the player, facing their life. */
 final class QiPart implements HudPart {
-    private static final UiBlade.Look QI = new UiBlade.Look(0xFF4A96E8, 0xFFC4E8FF);
+    private static final SlantPainter.Look QI = new SlantPainter.Look(0xFF4A96E8, 0xFFC4E8FF);
 
     private final UiBlade blade = new UiBlade();
 
@@ -22,6 +22,6 @@ final class QiPart implements HudPart {
         float width = Frame.SIDE_FAR - Frame.SIDE_NEAR;
         UiBlade.Place place = new UiBlade.Place(x, y, width, Frame.BAR_HEIGHT, true);
         blade.draw(frame.graphics(), place, share, QI, frame.alpha());
-        BladeText.write(frame.graphics(), place, CultivationPanel.abreger(data.qi()) + " / " + CultivationPanel.abreger(data.maxQi()), UiTheme.HIGHLIGHT, frame.alpha());
+        BladeText.inside(frame.graphics(), place, new BladeText.Numbers(CultivationPanel.abreger(data.qi()), CultivationPanel.abreger(data.maxQi())), frame.alpha());
     }
 }

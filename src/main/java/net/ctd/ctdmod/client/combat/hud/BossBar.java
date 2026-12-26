@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.hud.LifeBar;
+import net.ctd.ctdmod.client.ui.SlantPainter;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiBlade;
@@ -70,15 +71,15 @@ final class BossBar {
         };
     }
 
-    private static UiBlade.Look look(BossEvent.BossBarColor color) {
+    private static SlantPainter.Look look(BossEvent.BossBarColor color) {
         return switch (color) {
-            case PINK -> new UiBlade.Look(0xFFD2458C, 0xFFFFA6D2);
-            case BLUE -> new UiBlade.Look(0xFF4A96E8, 0xFFC4E8FF);
+            case PINK -> new SlantPainter.Look(0xFFD2458C, 0xFFFFA6D2);
+            case BLUE -> new SlantPainter.Look(0xFF4A96E8, 0xFFC4E8FF);
             case RED -> LifeBar.LIFE;
-            case GREEN -> new UiBlade.Look(0xFF3FA055, 0xFFA6EBA8);
-            case YELLOW -> new UiBlade.Look(0xFFD79A22, 0xFFFFE08A);
-            case PURPLE -> new UiBlade.Look(0xFF8145C9, 0xFFD6ACFF);
-            case WHITE -> new UiBlade.Look(0xFFB9B6C4, 0xFFFFFFFF);
+            case GREEN -> new SlantPainter.Look(0xFF3FA055, 0xFFA6EBA8);
+            case YELLOW -> new SlantPainter.Look(0xFFD79A22, 0xFFFFE08A);
+            case PURPLE -> new SlantPainter.Look(0xFF8145C9, 0xFFD6ACFF);
+            case WHITE -> new SlantPainter.Look(0xFFB9B6C4, 0xFFFFFFFF);
         };
     }
 }

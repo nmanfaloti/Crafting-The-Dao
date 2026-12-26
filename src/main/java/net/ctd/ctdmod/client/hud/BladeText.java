@@ -1,29 +1,66 @@
 package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.client.ui.UiSkin;
+import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiBlade;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** The numbers written in a bar, where it is full. */
+/** The numbers of a bar: what there is, large, on its full side; the most there can be, small, at its other end. */
 public final class BladeText {
-    private static final int INSIDE = 9;
-    /** Height of the numbers in the font of the mod. */
-    private static final int TEXT_HEIGHT = 8;
+    /** The game puts the foot of the letters there under the place it is given, whatever their size. */
+    private static final int FOOT = 7;
+    /** Height of the large numbers. */
+    private static final float TALL = 6;
+    private static final float INSIDE = 8;
+    private static final float APART = 2;
+    private static final int ADDED = 0xFFFFE08A;
     /** Under this opacity the game draws a text opaque. */
     private static final float READABLE = 0.05f;
+
+    /** @param added what is given on top for a while, or nothing */
+    public record Numbers(String now, String added, String most) {
+        public Numbers(String now, String most) {
+            this(now, "", most);
+        }
+    }
 
     private BladeText() {
     }
 
-    public static void write(GuiGraphics graphics, UiBlade.Place place, String text, int color, float alpha) {
-        if (alpha > READABLE) {
-            Font font = Minecraft.getInstance().font;
-            Component shown = UiSkin.texte(Component.literal(text));
-            float x = place.mirrored() ? place.x() + place.width() - INSIDE - font.width(shown) : place.x() + INSIDE;
-            graphics.drawString(font, shown.getVisualOrderText(), x, place.y() + (place.height() - TEXT_HEIGHT) / 2, UiSkin.fade(color, alpha), true);
+    public static void inside(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
+        write(graphics, place, numbers, INSIDE, place.y() + (place.height() + TALL) / 2, UiTheme.TEXT, alpha);
+    }
+
+    public static void above(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
+        write(graphics, place, numbers, 0, place.y() - 1, UiTheme.TEXT_HINT, alpha);
+    }
+
+    private static void write(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float from, float foot, int most, float alpha) {
+        if (alpha <= READABLE) {
+            return;
         }
+        Component now = UiSkin.nombre(Component.literal(numbers.now));
+        put(graphics, now, place, from, foot, UiSkin.fade(UiTheme.TEXT, alpha), place.mirrored());
+        if (!numbers.added.isEmpty()) {
+            put(graphics, UiSkin.petitNombre(Component.literal(numbers.added)), place, from + width(now) + APART, foot, UiSkin.fade(ADDED, alpha), place.mirrored());
+        }
+        put(graphics, UiSkin.petitNombre(Component.literal(numbers.most)), place, from, foot, UiSkin.fade(most, alpha), !place.mirrored());
+    }
+
+    /** @param right whether {@code from} is counted from the right end */
+    private static void put(GuiGraphics graphics, Component text, UiBlade.Place place, float from, float foot, int color, boolean right) {
+        float x = right ? place.x() + place.width() - from - width(text) : place.x() + from;
+        graphics.drawString(font(), text.getVisualOrderText(), x, foot - FOOT, color, true);
+    }
+
+    private static int width(Component text) {
+        return font().width(text);
+    }
+
+    private static Font font() {
+        return Minecraft.getInstance().font;
     }
 }

@@ -25,7 +25,7 @@ public final class PosturePart implements HudPart {
         Fighter fighter = Fighter.of(player);
         float share = fighter.posture().value() / Posture.MAX;
         if (share < 1 && !CombatHud.isShown()) {
-            PostureBar.draw(graphics, screenWidth / 2, screenHeight - ALONE_TOP, ALONE_HALF, HEIGHT, share, fighter.isBroken(), 1);
+            PostureBar.draw(graphics, screenWidth / 2, screenHeight - ALONE_TOP - CombatHud.raise(), ALONE_HALF, HEIGHT, share, fighter.isBroken(), 1);
         }
     }
 }

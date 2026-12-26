@@ -104,7 +104,7 @@ public class QiHudOverlay
 
     long elapsedSinceChange = lastChangeTimeMs == 0L ? Long.MAX_VALUE : now - lastChangeTimeMs;
     int x = (screenWidth / 2) - (BAR_WIDTH / 2);
-    int y = screenHeight - 50;
+    int y = screenHeight - 50 - CombatHud.raise();
     float barCenterX = screenWidth / 2.0F;
     float barCenterY = y + BAR_HEIGHT / 2.0F;
 

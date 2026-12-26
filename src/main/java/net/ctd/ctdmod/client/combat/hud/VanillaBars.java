@@ -24,6 +24,8 @@ final class VanillaBars {
     private static final int LOWER = 14;
     /** Room of the hotbar alone. */
     private static final int HOTBAR = 29;
+    /** Height of the next row up to which nothing touches the bar of Qi. */
+    private static final int USUAL = 55;
 
     /** Room the bars of the game took over the hotbar at the last frame. */
     private static int kept;
@@ -49,6 +51,12 @@ final class VanillaBars {
     /** How much higher the interface goes when these bars are kept. */
     static int lift() {
         return ClientConfig.KEEP_VANILLA_BARS.get() ? kept : 0;
+    }
+
+    /** How much higher than usual the bars of the game go: with armour, for instance. */
+    static int over() {
+        var gui = Minecraft.getInstance().gui;
+        return Math.max(0, Math.max(gui.leftHeight, gui.rightHeight) - USUAL);
     }
 
     /** Once they are all drawn, their height is known. */

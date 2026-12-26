@@ -2,23 +2,21 @@ package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.ClientConfig;
-import net.ctd.ctdmod.client.ui.UiTheme;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.widget.UiBlade;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.food.FoodConstants;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Life and hunger as two bars in place of the hearts and the food, once the player has more life than a mortal: hearts would pile up. */
+/** Life as a bar and hunger as notches in place of the hearts and the food, once the player has more life than a mortal: hearts would pile up. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class BodyBars {
     /** The life the game gives to everyone. */
@@ -26,13 +24,15 @@ public final class BodyBars {
     /** As wide as the ten hearts, and as far from the middle. */
     private static final int WIDTH = 81;
     private static final int FAR = 91;
-    private static final int HEIGHT = 9;
-    /** Height the game gives to a row of icons. */
-    private static final int ROW = 10;
-    private static final UiBlade.Look FED = new UiBlade.Look(0xFFC48030, 0xFFFFD48C);
-    private static final UiBlade.Look SICK = new UiBlade.Look(0xFF7D8432, 0xFFC9CF72);
-
-    private static final UiBlade HUNGER = new UiBlade();
+    private static final int HEIGHT = 3;
+    /** The bars are this much under the top of the icons they replace, their numbers being over them. */
+    private static final int UNDER = 5;
+    /** Room they take. */
+    private static final int ROOM = 13;
+    private static final int VEIL_X = 14;
+    private static final int VEIL_UP = 17;
+    private static final int VEIL_HEIGHT = 28;
+    private static final float VEIL = 0.8f;
 
     private BodyBars() {
     }
@@ -58,15 +58,23 @@ public final class BodyBars {
     }
 
     private static void life(GuiGraphics graphics, Gui gui, LocalPlayer player) {
-        LifeBar.draw(graphics, player, new UiBlade.Place(graphics.guiWidth() / 2f - FAR, graphics.guiHeight() - gui.leftHeight, WIDTH, HEIGHT, false), 1);
-        gui.leftHeight += ROW;
+        UiBlade.Place place = new UiBlade.Place(graphics.guiWidth() / 2 - FAR, graphics.guiHeight() - gui.leftHeight + UNDER, WIDTH, HEIGHT, false);
+        veil(graphics, place.x(), place.y());
+        LifeBar.draw(graphics, player, place, 1);
+        BladeText.above(graphics, place, LifeBar.numbers(player), 1);
+        gui.leftHeight += ROOM;
     }
 
     private static void hunger(GuiGraphics graphics, Gui gui, LocalPlayer player) {
-        UiBlade.Place place = new UiBlade.Place(graphics.guiWidth() / 2f + FAR - WIDTH, graphics.guiHeight() - gui.rightHeight, WIDTH, HEIGHT, true);
-        int food = player.getFoodData().getFoodLevel();
-        HUNGER.draw(graphics, place, (float) food / FoodConstants.MAX_FOOD, player.hasEffect(MobEffects.HUNGER) ? SICK : FED, 1);
-        BladeText.write(graphics, place, food + " / " + FoodConstants.MAX_FOOD, UiTheme.HIGHLIGHT, 1);
-        gui.rightHeight += ROW;
+        float x = graphics.guiWidth() / 2 + FAR - WIDTH;
+        float y = graphics.guiHeight() - gui.rightHeight + UNDER;
+        veil(graphics, x, y);
+        HungerNotches.draw(graphics, player, x, y, WIDTH, HEIGHT);
+        gui.rightHeight += ROOM;
+    }
+
+    /** Keeps them readable over anything. */
+    private static void veil(GuiGraphics graphics, float x, float y) {
+        UiSkin.voile(graphics, Math.round(x) - VEIL_X, Math.round(y) - VEIL_UP, WIDTH + 2 * VEIL_X, VEIL_HEIGHT, VEIL);
     }
 }

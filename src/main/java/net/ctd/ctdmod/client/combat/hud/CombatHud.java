@@ -35,7 +35,7 @@ public final class CombatHud {
 
     /** What the other displays over the hotbar go up by, to leave it its place. */
     public static int raise() {
-        return isShown() ? Math.round(RAISES * shown) + VanillaBars.lift() : 0;
+        return isShown() ? Math.round(RAISES * shown) + VanillaBars.lift() : VanillaBars.over();
     }
 
     /** To call before all that asks whether it is shown. */
