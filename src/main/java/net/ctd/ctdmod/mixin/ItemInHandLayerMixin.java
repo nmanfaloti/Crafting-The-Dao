@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
 import net.ctd.ctdmod.client.combat.anim.CombatBodyLayer;
+import net.ctd.ctdmod.client.forge.weapon.Scabbard;
 import net.ctd.ctdmod.client.forge.weapon.ThrownWeapon;
 import net.ctd.ctdmod.client.vfx.MeditationClient;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -46,7 +47,7 @@ abstract class ItemInHandLayerMixin {
             pose.pushPose();
             CombatBodyLayer.hold(pose, entity, body, arm, stack);
             if (arm != entity.getMainArm() || !ThrownWeapon.isAway(entity)) {
-                itemInHandRenderer.renderItem(entity, stack, context, arm == HumanoidArm.LEFT, pose, buffers, light);
+                Scabbard.holding(stack, body.sheath(), () -> itemInHandRenderer.renderItem(entity, stack, context, arm == HumanoidArm.LEFT, pose, buffers, light));
             }
             pose.popPose();
             ci.cancel();

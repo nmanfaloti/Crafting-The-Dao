@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** The mortal katana: a long curved blade with one edge and its wavy temper line, a four-lobed guard of brass and a handle laced in diamonds. */
@@ -25,9 +26,15 @@ final class PlainKatana extends PlainWeapon {
         cap();
     }
 
-    private static float lean(float y) {
+    static float lean(float y) {
         float k = Math.max(0, y) / TIP;
         return -CURVE * k * k;
+    }
+
+    /** Where a sheath of the same curve is, slid off the blade: by nothing at 0, up to its point at 1. */
+    static Matrix4f slid(float part) {
+        float far = part * TIP;
+        return new Matrix4f().translation(lean(far), far, 0).rotateZ((float) Math.atan(2 * CURVE * far / (TIP * TIP)));
     }
 
     private static float width(float k) {

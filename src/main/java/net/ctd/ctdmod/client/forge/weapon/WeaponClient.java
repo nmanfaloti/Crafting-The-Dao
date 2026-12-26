@@ -138,7 +138,7 @@ public final class WeaponClient {
         return level == null ? 1 : light(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos), level);
     }
 
-    private static float light(int block, int sky, ClientLevel level) {
+    static float light(int block, int sky, ClientLevel level) {
         return Math.max(0.12f, Math.max(block, sky * level.getSkyDarken(1)) / 15f);
     }
 
@@ -259,7 +259,7 @@ public final class WeaponClient {
             if (context != ItemDisplayContext.GROUND) {
                 pose.translate(0, -look.grip(), 0);
             }
-            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright);
+            WeaponMeshes.drawWeapon(weapon.code(), pose.last().pose(), bright, WeaponMeshes.hidden);
             if (worn) {
                 TemperFire.held(weapon.code(), pose.last().pose());
             } else if (context.firstPerson()) {                             // drawn by the game itself, which tells nobody when it is done

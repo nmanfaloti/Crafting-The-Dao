@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat.action;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -43,6 +44,7 @@ public final class StrikeAction extends CombatAction {
     private float charge;
     private boolean released;
     private boolean flows;
+    private boolean tremor;
     /** Whose guard it met. */
     private final Set<Entity> met = new HashSet<>();
 
@@ -95,6 +97,27 @@ public final class StrikeAction extends CombatAction {
     /** Someone stopped it on their weapon. */
     public void meet(Entity guard) {
         met.add(guard);
+    }
+
+    /** Those it has touched so far. */
+    public Set<Entity> touched() {
+        return struck;
+    }
+
+    /** It has already touched these: what it sets loose is for them. */
+    StrikeAction touching(Collection<? extends Entity> others) {
+        struck.addAll(others);
+        return this;
+    }
+
+    /** It comes through the ground. */
+    public StrikeAction asTremor() {
+        tremor = true;
+        return this;
+    }
+
+    public boolean isTremor() {
+        return tremor;
     }
 
     /** Whether anyone was in its way, even if it did not go in. */

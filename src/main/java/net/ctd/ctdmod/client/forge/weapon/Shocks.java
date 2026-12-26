@@ -34,6 +34,13 @@ public final class Shocks {
             case DRAGON -> WorldEffects.add(new SkyDragon(body, shock.size(), BladeTrail.hasLight(body) ? rgb : SkyDragon.JADE));
             case MOON -> HarvestMoon.rise(body, at, shock.size());
             case HARVEST -> HarvestMoon.reap(body, at, shock.size());
+            case SPARK -> WorldEffects.add(new GuardSpark(body, shock.size()));
+            case STILL_MOON, MOON_CUT -> WorldEffects.add(new StillMoon(body, shock.size(), shock.kind() == Shock.Kind.MOON_CUT));
+            case THREAD -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new ThreadShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD, rgb));
+            }
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

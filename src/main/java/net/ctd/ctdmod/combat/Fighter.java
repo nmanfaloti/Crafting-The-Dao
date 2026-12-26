@@ -8,8 +8,10 @@ import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.action.ChaseAction;
 import net.ctd.ctdmod.combat.style.AerialProfile;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 
 import org.jetbrains.annotations.Nullable;
@@ -20,6 +22,7 @@ import net.ctd.ctdmod.combat.action.DodgeAction;
 import net.ctd.ctdmod.combat.action.ExecutedAction;
 import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.combat.action.GuardAction;
+import net.ctd.ctdmod.combat.action.StillnessAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
@@ -86,7 +89,14 @@ public final class Fighter {
     public record Shown(CombatCue cue, boolean forced) {
     }
 
+    /** Something a blow has left for later. */
+    public interface Awaited {
+        /** At each tick, whatever its author does by then. Tells whether there is more to come. */
+        boolean goesOn(Fighter fighter);
+    }
+
     private final LivingEntity body;
+    private final List<Awaited> awaited = new ArrayList<>();
     private final Posture posture = new Posture();
     private final DeflectWindow window = new DeflectWindow();
     private final DodgeSteps dodges = new DodgeSteps();
@@ -219,6 +229,11 @@ public final class Fighter {
         if (boon == now && now.isOver()) {
             boon = null;
         }
+    }
+
+    /** On the server only. */
+    public void await(Awaited later) {
+        awaited.add(later);
     }
 
     public float pace() {
@@ -394,7 +409,8 @@ public final class Fighter {
     public void beginTechnique(TechniqueProfile technique, int announced) {
         endCombo();
         tired.put(name(technique), body instanceof Player player && player.hasInfiniteMaterials() ? technique.blow().length() : technique.rest());
-        begin(technique.leap().<CombatAction>map(leap -> new LeapAction(technique, leap, announced)).orElseGet(() -> new TechniqueAction(technique, announced)));
+        begin(technique.leap().<CombatAction>map(leap -> new LeapAction(technique, leap, announced))
+                .or(() -> technique.stillness().map(stillness -> new StillnessAction(technique, stillness))).orElseGet(() -> new TechniqueAction(technique, announced)));
     }
 
     /** Ticks before this technique is ready again, 0 when it is. */
@@ -421,6 +437,7 @@ public final class Fighter {
         if (slowed > 0 && --slowed % SLOWNESS != 0) {
             return;
         }
+        List.copyOf(awaited).stream().filter(one -> !one.goesOn(this)).forEach(awaited::remove);
         openings.tick();
         window.tick();
         dodges.tick();

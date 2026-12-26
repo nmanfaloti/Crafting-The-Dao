@@ -75,8 +75,10 @@ public final class TechniqueAction extends CombatAction {
             fighter.rush(0, true);
         }
         if (decides) {
-            profile.blow().release(fighter, golden(profile.blow()), age);
-            profile.then().forEach(blow -> blow.release(fighter, golden(blow), age));
+            profile.blow().release(fighter, golden(profile.blow()).touching(crossed), age);
+            for (int i = 0; i < struck.size(); i++) {
+                profile.then().get(i).release(fighter, golden(profile.then().get(i)).touching(struck.get(i)), age);
+            }
         }
         if (age == profile.strike() && decides) {
             StrikeAction blow = golden(profile.blow());
@@ -93,7 +95,7 @@ public final class TechniqueAction extends CombatAction {
         }
         for (Tremor tremor : profile.tremors()) {
             if (age == tremor.at() && decides) {
-                Blows.shake(fighter, golden(profile.blow().with(tremor.posture(), tremor.force())), tremor, struck.isEmpty() ? shaken : struck.getLast());
+                Blows.shake(fighter, golden(profile.blow().with(tremor.posture(), tremor.force())).asTremor(), tremor, struck.isEmpty() ? shaken : struck.getLast());
             }
         }
     }

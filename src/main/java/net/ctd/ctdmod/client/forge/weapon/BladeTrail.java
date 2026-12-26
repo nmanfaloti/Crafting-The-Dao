@@ -42,6 +42,8 @@ public class BladeTrail implements WorldEffect {
     private static final float MODEL_FOOT = 1.501f;
     private static final float CROUCH = 0.125f;
     private static final float FURTHER = 1.7f;
+    /** Half of the width of a thread, with its glow. */
+    private static final float THREAD = 0.075f;
 
     private final LivingEntity player;
     private final CombatAnimation movement;
@@ -85,6 +87,12 @@ public class BladeTrail implements WorldEffect {
     @Nullable
     private static SpiritWeaponItem weapon(LivingEntity player) {
         return player.getMainHandItem().getItem() instanceof SpiritWeaponItem item ? item : null;
+    }
+
+    /** Whether all that is seen of its cut is a hair of light. */
+    private static boolean isThin(LivingEntity player) {
+        SpiritWeaponItem weapon = weapon(player);
+        return weapon != null && weapon.kind() == WeaponKind.KATANA;
     }
 
     /** The colour of the light the weapon of someone leaves. */
@@ -137,8 +145,13 @@ public class BladeTrail implements WorldEffect {
 
     /** The hands are drawn with a view of their own; the trail is drawn further than them, at the same place of the screen. */
     private static Matrix4f beforeEyes() {
+        return eyes().mul(FirstPersonFight.view());
+    }
+
+    /** The same from where the hands are drawn. */
+    static Matrix4f eyes() {
         float wide = 1 / RenderSystem.getProjectionMatrix().m11() / Strike.HAND_VIEW;
-        return new Matrix4f().scale(FURTHER * wide, FURTHER * wide, FURTHER).mul(FirstPersonFight.view());
+        return new Matrix4f().scale(FURTHER * wide, FURTHER * wide, FURTHER);
     }
 
     @Override
@@ -188,6 +201,10 @@ public class BladeTrail implements WorldEffect {
         Vector3f[] inner = sampler.points((body, pose) -> new Matrix4f(body).mul(pose.held(slim)).transformPosition(new Vector3f(edge.fromAside(), edge.from(), 0)));
         for (int i = 0; i <= STEPS; i++) {
             inner[i].lerp(outer[i], 0.45f * (1 - (float) i / STEPS));
+        }
+        if (isThin(player)) {
+            Hairline.draw(light, outer, THREAD, rgb, shown);
+            return;
         }
         light.trail(LightBrush.Light.VEIL, inner, outer, rgb, (0.75f + 0.05f * rank) * shown * (edge.isDouble() ? 1 : shown), 0);
         if (!edge.isDouble()) {

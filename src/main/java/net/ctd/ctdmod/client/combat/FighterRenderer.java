@@ -34,6 +34,7 @@ public class FighterRenderer<T extends LivingEntity> extends LivingEntityRendere
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), SHADOW);
         this.skin = skin;
         addLayer(new Limbs(this));
+        addLayer(new ScabbardLayer<>(this, false));
         addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 

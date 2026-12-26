@@ -10,8 +10,16 @@ import net.ctd.ctdmod.combat.action.ExecutionAction;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ItemSupplier;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,6 +34,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class CombatEvents {
     /** Above this, the game would not let whoever was just hurt be hurt again. */
     private static final int SPARED = 10;
+    /** Pieces of something that is cut as it flies. */
+    private static final int HALVES = 6;
 
     private CombatEvents() {
     }
@@ -73,6 +83,10 @@ public final class CombatEvents {
         }
         Incoming blow = Incoming.of(event.getSource(), event.getAmount());
         if (blow.from() == null) {
+            return;
+        }
+        if (target.action() != null && target.action().answers(target, blow)) {
+            event.setCanceled(true);
             return;
         }
         ExecutionAction execution = Executions.under(Fighter.of(blow.attacker()), event.getEntity());
@@ -139,6 +153,12 @@ public final class CombatEvents {
         if (target == null || event.getProjectile().getOwner() == target.body()) {
             return;
         }
+        LivingEntity shooter = event.getProjectile().getOwner() instanceof LivingEntity owner ? owner : null;
+        if (target.action() != null && target.action().answers(target, new Incoming(shooter, event.getProjectile().position(), Signal.NONE, 0, true, true))) {
+            split(event.getProjectile());
+            event.setCanceled(true);
+            return;
+        }
         Incoming blow = new Incoming(null, event.getProjectile().position(), Signal.NONE, 0, true, true);
         if (Defence.judge(target, blow) == Outcome.DEFLECTED) {
             Defence.receive(target, blow);
@@ -149,9 +169,18 @@ public final class CombatEvents {
             }, target.body(), target.body(), true);
             event.setCanceled(true);
         } else if (target.isUntouched()) {
-            Evasion.avoided(target, event.getProjectile().getOwner() instanceof LivingEntity shooter ? shooter : null);
+            Evasion.avoided(target, shooter);
             event.setCanceled(true);
         }
+    }
+
+    /** What flies is cut in two, and falls. */
+    private static void split(Projectile projectile) {
+        ItemStack half = projectile instanceof ItemSupplier thrown ? thrown.getItem() : projectile instanceof AbstractArrow ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+        if (!half.isEmpty()) {
+            ((ServerLevel) projectile.level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, half), projectile.getX(), projectile.getY(), projectile.getZ(), HALVES, 0.1, 0.1, 0.1, 0.08);
+        }
+        projectile.discard();
     }
 
     /** The weapon already touches all that it sweeps. */

@@ -14,6 +14,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.combat.WeaponTemper;
+import net.ctd.ctdmod.client.forge.weapon.Scabbard;
 import net.ctd.ctdmod.client.forge.weapon.TemperFire;
 import net.ctd.ctdmod.client.forge.weapon.ThrownWeapon;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
@@ -52,6 +53,8 @@ public final class FirstPersonFight {
     private static final Vector3f SEEN_HIGH = new Vector3f(0.52f, 0, -0.72f);
     private static final float HIGHEST = 0.02f;
     private static final float FREE = -0.32f;
+    /** How much lower a high hand is seen, for each block that it is further away. */
+    private static final float LOWERED = 0.5f;
     private static final float PIXELS = 16;
     static final int RIGHT = -1;
     static final int LEFT = 1;
@@ -113,6 +116,9 @@ public final class FirstPersonFight {
         Vector3f off = new Vector3f(within(hand.x, SEEN_LOW.x, SEEN_HIGH.x), under(hand.y), within(hand.z, SEEN_LOW.z, SEEN_HIGH.z)).sub(hand).add(further)
                 .mul(PIXELS / MODEL_SCALE);
         FRAMED.shift().add(-off.x, -off.y, off.z);
+        // further away; and the higher the hand, the lower
+        float high = Mth.clamp((hand.y + off.y * MODEL_SCALE / PIXELS - FREE) / (HIGHEST - FREE), 0, 1);
+        FRAMED.shift().add(0, FRAMED.away() * LOWERED * high * PIXELS / MODEL_SCALE, -FRAMED.away() * PIXELS / MODEL_SCALE);
         FRAMED.spinAgain();
         return FRAMED;
     }
@@ -196,10 +202,10 @@ public final class FirstPersonFight {
         if (!player.isInvisible()) {
             CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, RIGHT, elbow, hand, blade);
             // a long weapon keeps both hands; a sword only takes the other one on guard
-            float guard = grip.apart() > 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
+            float guard = grip.apart() != 0 ? amount : gripped ? amount * CombatAnimator.guard(player, partialTick) : 0;
             if (blow > 0 || guard > 0) {
                 Vector3f from = new Vector3f(-SHOULDER.x, SHOULDER.y, SHOULDER.z);
-                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() > 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() > 0 ? 0 : PALM);
+                Vector3f other = new Vector3f(grip.blade()).normalize(grip.apart() != 0 ? grip.apart() : SUPPORT).add(grip.hand()).add(0, -BELOW * (1 - guard), grip.apart() != 0 ? 0 : PALM);
                 if (blow > 0) {
                     Vector3f fist = view().transformPosition(pose.fistAt(LEFT, slim));
                     // it is only seen while it holds the weapon: open wide, it would float at the side of the screen
@@ -218,9 +224,14 @@ public final class FirstPersonFight {
             stack.popPose();
             return;
         }
+        if (pose != null && pose.sheath() > 0 && Scabbard.has(held)) {
+            Matrix4f eyes = new Matrix4f(stack.last().pose());
+            Scabbard.draw(new Matrix4f(eyes).mul(view()).mul(pose.chest()), WeaponHold.drawn(eyes.mul(place), player, held), held, pose.sheath(), event.getPackedLight());
+        }
         stack.mulPose(place);
-        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
-                stack, event.getMultiBufferSource(), event.getPackedLight());
+        float deep = pose == null ? 0 : pose.sheath();
+        Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
+                ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);
     }

@@ -30,7 +30,14 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A moon rises, and the ground turns towards it: the giant scythe that waits. */
         MOON("moon"),
         /** That scythe goes over the field. */
-        HARVEST("harvest");
+        HARVEST("harvest"),
+        /** The cut of a crescent, thin as a hair; a straight line without an arc. */
+        THREAD("thread"),
+        /** The guard of a sheathed blade clicks. */
+        SPARK("spark"),
+        /** A pale moon hangs behind the body, or it is cut in two. */
+        STILL_MOON("still_moon"),
+        MOON_CUT("moon_cut");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;
