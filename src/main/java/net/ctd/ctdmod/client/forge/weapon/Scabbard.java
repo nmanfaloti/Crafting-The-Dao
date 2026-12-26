@@ -33,6 +33,8 @@ public final class Scabbard {
 
     /** Below this it already hangs at the hip. */
     private static final float LEAVES = 0.2f;
+    /** From here on the blade holds it, wherever it goes. */
+    private static final float HELD = 0.7f;
     /** A blade that is this far from the hip has left it there, and further it does so for sure. Blocks. */
     private static final float NEAR = 9 / 16f;
     private static final float FAR = 17 / 16f;
@@ -84,7 +86,7 @@ public final class Scabbard {
         if (deep > 0) {
             Matrix4f sliding = model(held, WeaponLook.of(code)).mul(PlainKatana.slid(1 - deep));
             float gap = sliding.getTranslation(new Vector3f()).distance(place.getTranslation(new Vector3f())) / place.getScale(new Vector3f()).x * SIZE;
-            float follows = (float) (Mth.smoothstep(Math.min(1, deep / LEAVES)) * (1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
+            float follows = (float) (Mth.smoothstep(Math.min(1, deep / LEAVES)) * Math.max(Mth.smoothstep(Mth.clamp((deep - HELD) / (1 - HELD) * 2, 0, 1)), 1 - Mth.smoothstep(Mth.clamp((gap - NEAR) / (FAR - NEAR), 0, 1))));
             place = between(place, sliding, follows);
         }
         draw(code, place, light);
