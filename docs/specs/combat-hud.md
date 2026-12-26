@@ -20,7 +20,7 @@ Lire un combat d'un coup d'œil : sa vie, son Qi, sa posture, ses techniques et 
 ### En bas
 - **Vie** à gauche, avec le nombre. Rouge.
 - **Qi** à droite, avec le nombre. Bleu. Il remplace alors la petite barre de Qi.
-- **Posture** au-dessus : elle se referme sur son milieu, comme aujourd'hui.
+- **Posture** à la place de la barre d'expérience, de la même taille : elle se referme sur son milieu. Sur une monture, le saut qui se charge prend cette place un instant.
 - **Signe du style** au milieu, avec l'anneau de maîtrise. Sans style : le signe de l'arme, sans anneau.
 - **Pas assez de Qi** : pendant 2 s, la barre montre en rouge ce que la technique demande, avec son coût en Qi, et le rond de la technique rougit. Hors combat, l'interface apparaît pour le montrer.
 - **V et V maintenu** à droite : prêt, secondes restantes, ou cadenas si la technique secrète n'est pas encore ouverte.

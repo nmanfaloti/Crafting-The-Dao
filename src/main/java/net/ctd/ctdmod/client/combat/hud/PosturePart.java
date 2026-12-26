@@ -5,17 +5,22 @@ import net.ctd.ctdmod.combat.Posture;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Player;
 
-/** The posture of the player, over the rest: it closes on its middle as it wears out. */
+/** The posture of the player, in the place of the experience: it closes on its middle as it wears out. */
 public final class PosturePart implements HudPart {
-    private static final int HALF = 60;
+    /** With its edge, exactly over the bar of experience. */
+    private static final int HALF = 90;
     private static final int HEIGHT = 3;
-    private static final int TOP = 71;
+    private static final int TOP = 28;
     /** Alone, over the bars of Qi and toxicity. */
     private static final int ALONE_HALF = 50;
     private static final int ALONE_TOP = 74;
 
     @Override
     public void draw(Frame frame) {
+        if (frame.player().getJumpRidingScale() > 0) {
+            // The jump of a mount gathers there
+            return;
+        }
         Fighter fighter = Fighter.of(frame.player());
         PostureBar.draw(frame.graphics(), frame.middle(), frame.bottom() - TOP, HALF, HEIGHT, fighter.posture().value() / Posture.MAX, fighter.isBroken(), frame.alpha());
     }

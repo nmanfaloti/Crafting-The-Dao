@@ -16,10 +16,10 @@ public final class CombatHud {
     /** Half of the screen under which the techniques go over the bars. */
     private static final int NARROW = 202;
     /** How much higher goes what is shown over it. */
-    private static final int RAISES = 26;
+    private static final int RAISES = 14;
     private static final int VEIL_WIDTH = 330;
-    private static final int VEIL_HEIGHT = 74;
-    private static final int VEIL_TOP = 86;
+    private static final int VEIL_HEIGHT = 62;
+    private static final int VEIL_TOP = 74;
 
     private static final List<HudPart> PARTS = List.of(new LifePart(), new QiPart(), new PosturePart(), new SignPart(), new TechniquesPart(), new NeedsPart());
 

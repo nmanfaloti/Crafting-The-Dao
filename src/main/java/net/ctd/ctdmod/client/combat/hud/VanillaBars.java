@@ -19,7 +19,7 @@ final class VanillaBars {
     private static final Set<ResourceLocation> HIDDEN = Set.of(VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL,
             VanillaGuiLayers.AIR_LEVEL, VanillaGuiLayers.VEHICLE_HEALTH, VanillaGuiLayers.EXPERIENCE_BAR, VanillaGuiLayers.EXPERIENCE_LEVEL);
     /** Room the interface takes from the bottom of the screen: the game writes the name of the item in hand over it. */
-    private static final int ROOM = 84;
+    private static final int ROOM = 72;
     /** The game writes it lower for those it draws no heart for. */
     private static final int LOWER = 14;
     /** Room of the hotbar alone. */
@@ -40,12 +40,17 @@ final class VanillaBars {
         if (!CombatHud.isShown()) {
             return;
         }
-        if (!ClientConfig.KEEP_VANILLA_BARS.get() && HIDDEN.contains(event.getName())) {
+        if (!ClientConfig.KEEP_VANILLA_BARS.get() && (HIDDEN.contains(event.getName()) || isJumpAtRest(minecraft, event.getName()))) {
             event.setCanceled(true);
         } else if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
             int hearts = minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer() ? 0 : LOWER;
             minecraft.gui.leftHeight = ROOM + hearts + lift();
         }
+    }
+
+    /** The jump of a mount is only shown while it gathers: the posture has its place the rest of the time. */
+    private static boolean isJumpAtRest(Minecraft minecraft, ResourceLocation layer) {
+        return layer.equals(VanillaGuiLayers.JUMP_METER) && (minecraft.player == null || minecraft.player.getJumpRidingScale() <= 0);
     }
 
     /** How much higher the interface goes when these bars are kept. */
