@@ -141,7 +141,8 @@ final class Strike implements WorldEffect {
         LAST.values().removeIf(strike -> strike.striker.isRemoved() || strike.age > COMBO_TICKS);
         Minecraft minecraft = Minecraft.getInstance();
         for (Player player : level.players()) {
-            if (!player.swinging || player.swingTime != 0 || player.swingingArm != InteractionHand.MAIN_HAND
+            // The game leaves the arm of who sleeps or dies where it was: the start of a swing would go on being one
+            if (player.isSleeping() || !player.isAlive() || !player.swinging || player.swingTime != 0 || player.swingingArm != InteractionHand.MAIN_HAND
                     || !(player.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon) || player.isUsingItem()
                     || WeaponClient.casts(player) || CombatAnimator.draws(player) || player == minecraft.player && minecraft.gameMode.isDestroying()) {
                 continue;

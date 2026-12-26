@@ -85,6 +85,21 @@ public class CombatGameTests {
     static StrikeAction blow(Fighter f, Signal signal) { return new StrikeAction(f.rules().strikes().get(0), signal, StrikeAction.Hold.NONE, 1, 0); }
 
     @GameTest(template = "empty")
+    public static void nobodyFightsAsleep(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        p.startSleeping(p.blockPosition());
+        f.tick(true);
+        check(h, !f.isFree(), "asleep is not free to fight");
+        for (CombatInput input : CombatInput.values()) {
+            f.press(input);
+            f.tick(true);
+            check(h, f.action() == null, input + " did something asleep");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void bladeHurtsWhenItPassesAndOnce(GameTestHelper h) {
         ServerPlayer p = player(h);
         Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
