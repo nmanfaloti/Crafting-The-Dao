@@ -3,8 +3,8 @@ package net.ctd.ctdmod.client.guide;
 import java.util.List;
 
 import net.ctd.ctdmod.client.render.formation.FormationVertices;
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.ui.widget.UiItem;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiTexture;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.rune.FormationRune;
@@ -46,7 +46,7 @@ record RunePage(ResourceKey<FormationRune> key, FormationRune rune, List<Holder.
         ItemStack ingredient = new ItemStack(rune.ingredient(), rune.count());
         writer.row(GAP, UiTexture.region(sign, 0, 0, SIGN_SIZE, SIGN_SIZE, SIGN_SIZE, SIGN_SIZE),
                 UiItem.of(ingredient).framed(),
-                UiLabel.of(GuideWriter.text("rune.ingredient", rune.count(), ingredient.getHoverName())));
+                Page.note(GuideWriter.text("rune.ingredient", rune.count(), ingredient.getHoverName())));
         writer.line(GuideWriter.text("min_level", rune.minLevel().displayName()));
         if (rune.rare()) {
             writer.line(GuideWriter.text("rune.rare"));

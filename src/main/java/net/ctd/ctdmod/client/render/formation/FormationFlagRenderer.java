@@ -13,10 +13,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import org.joml.Vector3f;
 
 /**
  * Draws a flag: the pole, which is the block model, and the pennant, a strip of cloth waving in the wind. While its
@@ -78,10 +80,11 @@ public class FormationFlagRenderer implements BlockEntityRenderer<FormationFlagE
         boolean faded = alpha < 1;
         drawPole(flag.getBlockState(), poseStack, buffers, alpha, packedLight, packedOverlay);
         startCloth(poseStack);
-        drawCloth(buffers.getBuffer(faded ? FADED_CLOTH : CLOTH), poseStack.last(), time, swing, alpha, packedLight);
+        Column[] cloth = shape(poseStack.last(), time, swing);
+        drawCloth(buffers.getBuffer(faded ? FADED_CLOTH : CLOTH), poseStack.last(), cloth, alpha, packedLight);
         if (flag.getBlockState().getValue(FormationFlagBlock.LIT) && !AttackBlink.isOut(flag)) {
             // Same shape drawn after the cloth: covers it exactly
-            drawCloth(buffers.getBuffer(faded ? FADED_GLOW : GLOW), poseStack.last(), time, swing, alpha,
+            drawCloth(buffers.getBuffer(faded ? FADED_GLOW : GLOW), poseStack.last(), cloth, alpha,
                     LightTexture.FULL_BRIGHT);
         }
         poseStack.popPose();
@@ -90,7 +93,8 @@ public class FormationFlagRenderer implements BlockEntityRenderer<FormationFlagE
     /** Draws a pennant that hangs still, see-through, for a flag that is not there. */
     static void drawGhostCloth(PoseStack poseStack, MultiBufferSource buffers, float alpha) {
         startCloth(poseStack);
-        drawCloth(buffers.getBuffer(FADED_CLOTH), poseStack.last(), 0, CALM_SWING, alpha, LightTexture.FULL_BRIGHT);
+        drawCloth(buffers.getBuffer(FADED_CLOTH), poseStack.last(), shape(poseStack.last(), 0, CALM_SWING), alpha,
+                LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }
 
@@ -109,27 +113,47 @@ public class FormationFlagRenderer implements BlockEntityRenderer<FormationFlagE
         poseStack.scale(FormationVertices.PIXEL, FormationVertices.PIXEL, FormationVertices.PIXEL);
     }
 
-    private static void drawCloth(VertexConsumer buffer, PoseStack.Pose pose, float time, float swing,
-            float alpha, int light) {
+    private static void drawCloth(VertexConsumer buffer, PoseStack.Pose pose, Column[] cloth, float alpha, int light) {
+        Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
         for (int i = 0; i < SEGMENTS; i++) {
-            float from = (float) i / SEGMENTS;
-            float to = (float) (i + 1) / SEGMENTS;
-            addPoint(buffer, pose, from, false, time, swing, alpha, light);
-            addPoint(buffer, pose, to, false, time, swing, alpha, light);
-            addPoint(buffer, pose, to, true, time, swing, alpha, light);
-            addPoint(buffer, pose, from, true, time, swing, alpha, light);
+            Column from = cloth[i];
+            Column to = cloth[i + 1];
+            addPoint(buffer, from, false, normal, alpha, light);
+            addPoint(buffer, to, false, normal, alpha, light);
+            addPoint(buffer, to, true, normal, alpha, light);
+            addPoint(buffer, from, true, normal, alpha, light);
         }
     }
 
-    /** @param along from 0 at the pole to 1 at the tip */
-    private static void addPoint(VertexConsumer buffer, PoseStack.Pose pose, float along, boolean top, float time,
-            float swing, float alpha, int light) {
-        float angle = Mth.TWO_PI * (time - along * WAVES);
-        float side = Mth.sin(angle) * swing * along;
-        float shade = 1 - FOLD_SHADE * (1 + Mth.cos(angle) * along);
-        FormationVertices.add(buffer, pose,
-                START + LENGTH * along, (top ? TOP : BOTTOM) - SAG * along * along, side,
-                MAX_U * along, top ? 0 : MAX_V, light == LightTexture.FULL_BRIGHT ? 1 : shade, alpha, light);
+    /** A line across the pennant, where it is now. */
+    private record Column(Vector3f bottom, Vector3f top, float u, float shade) {
+        /** @param along from 0 at the pole to 1 at the tip */
+        static Column at(PoseStack.Pose pose, float along, float time, float swing) {
+            float angle = Mth.TWO_PI * (time - along * WAVES);
+            float x = START + LENGTH * along;
+            float sag = SAG * along * along;
+            float side = Mth.sin(angle) * swing * along;
+            return new Column(pose.pose().transformPosition(x, BOTTOM - sag, side, new Vector3f()),
+                    pose.pose().transformPosition(x, TOP - sag, side, new Vector3f()),
+                    MAX_U * along, 1 - FOLD_SHADE * (1 + Mth.cos(angle) * along));
+        }
+    }
+
+    /** The shape of the pennant, for all that is drawn on it. */
+    private static Column[] shape(PoseStack.Pose pose, float time, float swing) {
+        Column[] cloth = new Column[SEGMENTS + 1];
+        for (int i = 0; i <= SEGMENTS; i++) {
+            cloth[i] = Column.at(pose, (float) i / SEGMENTS, time, swing);
+        }
+        return cloth;
+    }
+
+    private static void addPoint(VertexConsumer buffer, Column column, boolean top, Vector3f normal, float alpha,
+            int light) {
+        Vector3f place = top ? column.top : column.bottom;
+        float shade = light == LightTexture.FULL_BRIGHT ? 1 : column.shade;
+        buffer.addVertex(place.x, place.y, place.z, FastColor.ARGB32.colorFromFloat(alpha, shade, shade, shade),
+                column.u, top ? 0 : MAX_V, OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
     }
 
     /** The pennant goes out of the block, to the side and above. */

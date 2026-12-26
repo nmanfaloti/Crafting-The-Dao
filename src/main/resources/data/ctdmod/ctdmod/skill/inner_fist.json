@@ -1,0 +1,39 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "inner_fist",
+    "strike": 6,
+    "length": 13,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:inner_blast",
+    "reach": 3.0,
+    "arc": 90,
+    "touch": {
+      "damage": 2.0,
+      "posture": 10
+    },
+    "delay": 20,
+    "burst": {
+      "damage": 8.0,
+      "posture": 35
+    },
+    "growth": 0.1,
+    "against_players": 0.5,
+    "splash": {
+      "radius": 2.0,
+      "share": 0.5
+    }
+  }
+}

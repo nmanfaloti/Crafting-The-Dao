@@ -2,10 +2,11 @@ package net.ctd.ctdmod.client.guide;
 
 import java.util.function.Consumer;
 
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageRule;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiTheme;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLink;
 import net.ctd.ctdmod.client.ui.widget.UiSpacer;
 import net.ctd.ctdmod.formation.rune.FormationRune;
@@ -57,28 +58,29 @@ public final class GuideWriter {
     }
 
     public void heading(Component heading, int color) {
-        page.add(new UiSpacer(0, SPACE_ABOVE_HEADING), UiLabel.of(heading).color(color).wrap(width));
+        page.add(new UiSpacer(0, SPACE_ABOVE_HEADING), UiContainer.column(1,
+                Page.title(heading).color(color).wrap(width), new PageRule(width, UiTheme.PANEL_BORDER)));
     }
 
     public void paragraph(Component text) {
-        page.add(UiLabel.of(text).wrap(width));
+        page.add(Page.note(text).wrap(width));
     }
 
     /** A remark, less visible than the rest. */
     public void hint(Component text) {
-        page.add(UiLabel.of(text).color(UiTheme.TEXT_HINT).wrap(width));
+        page.add(Page.hint(text).wrap(width));
     }
 
     /** One line of a list. */
     public void line(Component text) {
-        page.add(UiContainer.row(0, UiLabel.of(LINE_START).color(UiTheme.BORDER).wrap(LINE_INDENT),
-                UiLabel.of(text).wrap(width - LINE_INDENT)));
+        page.add(UiContainer.row(0, Page.note(LINE_START).color(UiTheme.BORDER).wrap(LINE_INDENT),
+                Page.note(text).wrap(width - LINE_INDENT)));
     }
 
     /** A name that opens another page. */
     public void link(Component name, ResourceLocation target) {
         page.add(new UiSpacer(0, SPACE_ABOVE_LINK),
-                new UiLink(name, () -> opener.accept(target)).color(UiTheme.COLD_TEXT));
+                new UiLink(Page.small(name), () -> opener.accept(target)).shadow().color(UiTheme.COLD_TEXT));
     }
 
     public void row(int gap, UiElement... elements) {

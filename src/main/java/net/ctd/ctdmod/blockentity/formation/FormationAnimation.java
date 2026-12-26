@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.blockentity.formation;
 
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.ctd.ctdmod.blockentity.component.Transition;
 import net.ctd.ctdmod.formation.FormationLook;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -8,6 +10,7 @@ import net.ctd.ctdmod.formation.FormationSight;
 import net.ctd.ctdmod.formation.Zone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Opening and closing of the great circle and the dome of a formation, and the hits the dome takes. Ticked on the
@@ -36,6 +39,10 @@ public final class FormationAnimation {
     private FormationLook look = FormationLook.DEFAULT;
     private FormationSight sight = FormationSight.ALL;
     private float swordDistance = Float.POSITIVE_INFINITY;
+    /** The space it takes, and the tick it was measured at. */
+    @Nullable
+    private AABB bounds;
+    private long boundsTime;
 
     void tick(FormationRunner runner) {
         boolean active = runner.isActive();
@@ -76,6 +83,15 @@ public final class FormationAnimation {
     /** Where it acts. */
     public Zone zone() {
         return zone;
+    }
+
+    /** The space it takes. The game asks for it at each image, but it only changes with the ticks. */
+    public AABB bounds(long now, Supplier<AABB> measure) {
+        if (bounds == null || now != boundsTime) {
+            bounds = measure.get();
+            boundsTime = now;
+        }
+        return bounds;
     }
 
     /** Distance from the centre to the corners along each axis. */

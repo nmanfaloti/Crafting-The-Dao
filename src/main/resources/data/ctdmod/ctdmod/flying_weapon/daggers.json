@@ -1,0 +1,34 @@
+{
+  "launch": {
+    "movement": "flying_daggers",
+    "aside": 1.3,
+    "above": -0.8,
+    "rise": 0.0
+  },
+  "flight": {
+    "slow": 0.6,
+    "fast": 1.5,
+    "turn": 24.0,
+    "past": 2.0
+  },
+  "pass": {
+    "wide": 0.6,
+    "again": 10,
+    "force": 0.5,
+    "posture": 5.0
+  },
+  "middle": -0.08,
+  "pair": {
+    "kind": "back_to_back",
+    "apart": 0.035
+  },
+  "spin": {
+    "axis": "way",
+    "speed": -70.0
+  },
+  "trace": {
+    "ticks": 0,
+    "circle": 0.9,
+    "cuts": 2
+  }
+}

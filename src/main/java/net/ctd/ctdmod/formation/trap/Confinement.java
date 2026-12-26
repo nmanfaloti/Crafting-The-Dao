@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation.trap;
 
 import java.util.Optional;
 
+import javax.annotation.Nullable;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationCenter;
@@ -34,6 +35,16 @@ public record Confinement(BlockPos core, int radius, int height) {
     private static final double MARGIN = 0.01;
     /** This close to a wall is touching it. */
     private static final double CONTACT = 0.05;
+
+    /** The last walls that were asked for: a prisoner asks for the same ones at each step. */
+    @Nullable
+    private static volatile Walls lastWalls;
+
+    private record Walls(Confinement of, float width, float height, VoxelShape shape) {
+        boolean fit(Confinement confinement, Entity entity) {
+            return width == entity.getBbWidth() && height == entity.getBbHeight() && of.equals(confinement);
+        }
+    }
 
     /** The walls that hold an entity or one of its riders. */
     public static Optional<Confinement> around(Entity entity) {
@@ -80,10 +91,19 @@ public record Confinement(BlockPos core, int radius, int height) {
      * them.
      */
     public VoxelShape wallsFor(Entity entity) {
-        double half = entity.getBbWidth() / 2;
+        Walls known = lastWalls;
+        if (known == null || !known.fit(this, entity)) {
+            known = new Walls(this, entity.getBbWidth(), entity.getBbHeight(), wallsFor(entity.getBbWidth(), entity.getBbHeight()));
+            lastWalls = known;
+        }
+        return known.shape;
+    }
+
+    private VoxelShape wallsFor(float width, float height) {
+        double half = width / 2;
         AABB zone = zone();
         AABB room = new AABB(zone.minX - half + MARGIN, zone.minY, zone.minZ - half + MARGIN,
-                zone.maxX + half - MARGIN, zone.maxY + entity.getBbHeight() - MARGIN, zone.maxZ + half - MARGIN);
+                zone.maxX + half - MARGIN, zone.maxY + height - MARGIN, zone.maxZ + half - MARGIN);
         return Shapes.join(Shapes.INFINITY, Shapes.create(room), BooleanOp.ONLY_FIRST);
     }
 }

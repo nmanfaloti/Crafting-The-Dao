@@ -1,0 +1,94 @@
+{
+ "vertex": "ctdmod:forge_weapon",
+ "fragment": "ctdmod:qi_likeness",
+ "samplers": [],
+ "uniforms": [
+  {
+   "name": "ModelViewMat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "ProjMat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Modele",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Element",
+   "type": "float",
+   "count": 3,
+   "values": [
+    1.0,
+    0.5,
+    0.1
+   ]
+  },
+  {
+   "name": "Strength",
+   "type": "float",
+   "count": 1,
+   "values": [
+    1.0
+   ]
+  }
+ ]
+}

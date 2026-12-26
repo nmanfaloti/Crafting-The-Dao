@@ -1,0 +1,23 @@
+{
+  "launch": {
+    "movement": "flying_sword",
+    "aside": 0.4,
+    "above": 0.3,
+    "rise": 1.0
+  },
+  "flight": {
+    "slow": 0.5,
+    "fast": 1.4,
+    "turn": 18.0,
+    "past": 3.0
+  },
+  "pass": {
+    "wide": 0.4,
+    "again": 14,
+    "force": 0.7,
+    "posture": 8.0
+  },
+  "trace": {
+    "ticks": 5
+  }
+}

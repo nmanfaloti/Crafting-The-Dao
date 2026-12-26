@@ -113,6 +113,20 @@ public class CTDItems {
             StyleManualItem::new
     );
 
+    /** Manual of a skill. */
+    public static final ItemDefinition<net.ctd.ctdmod.skill.SkillManualItem> SKILL_MANUAL = item(
+            "skill_manual",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "skill_manual"),
+            net.ctd.ctdmod.skill.SkillManualItem::new
+    );
+
+    /** Keeps the souls that a skill lets go. */
+    public static final ItemDefinition<net.ctd.ctdmod.skill.SoulBannerItem> SOUL_BANNER = item(
+            "soul_banner",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "soul_banner"),
+            net.ctd.ctdmod.skill.SoulBannerItem::new
+    );
+
     // -------------------------------------------------------------------------
     // PILLS (what they do: data/ctdmod/ctdmod/pill/)
     // -------------------------------------------------------------------------

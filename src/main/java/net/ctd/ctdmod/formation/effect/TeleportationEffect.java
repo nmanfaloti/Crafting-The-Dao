@@ -63,17 +63,22 @@ public record TeleportationEffect(Map<FormationLevel, Power> powers, Map<Formati
      * @param qiCost         share of their full Qi each player spends
      * @param backlashChance chance that a player gets hurt on arrival
      * @param animals        whether animals can go through too
-     * @param destinations   how many formations it can be linked to at the same time
+     * @param destinations   how many formations it can be linked to at the same time, or empty for no limit
      */
     public record Power(Optional<Integer> travelers, float qiCost, float backlashChance, boolean animals,
-            int destinations) {
+            Optional<Integer> destinations) {
         static final Codec<Power> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("travelers").forGetter(Power::travelers),
                 SHARE.fieldOf("qi_cost").forGetter(Power::qiCost),
                 SHARE.optionalFieldOf("backlash_chance", 0f).forGetter(Power::backlashChance),
                 Codec.BOOL.optionalFieldOf("animals", false).forGetter(Power::animals),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("destinations", 1).forGetter(Power::destinations)
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("destinations").forGetter(Power::destinations)
         ).apply(instance, Power::new));
+
+        /** The same as its destinations, to compare with a number of links. */
+        public int places() {
+            return destinations.orElse(Integer.MAX_VALUE);
+        }
     }
 
     /**
@@ -129,7 +134,8 @@ public record TeleportationEffect(Map<FormationLevel, Power> powers, Map<Formati
         List<Component> lines = new ArrayList<>();
         lines.add(power.travelers().map(travelers -> FormationEffect.line("teleportation.travelers", travelers))
                 .orElseGet(() -> FormationEffect.line("teleportation.no_limit")));
-        lines.add(FormationEffect.line("teleportation.destinations", power.destinations()));
+        lines.add(power.destinations().map(places -> FormationEffect.line("teleportation.destinations", places))
+                .orElseGet(() -> FormationEffect.line("teleportation.destinations.no_limit")));
         lines.add(FormationEffect.line("teleportation.qi", FormationEffect.percent(power.qiCost())));
         if (power.backlashChance() > 0) {
             lines.add(FormationEffect.line("teleportation.backlash", FormationEffect.percent(power.backlashChance()),
@@ -149,7 +155,7 @@ public record TeleportationEffect(Map<FormationLevel, Power> powers, Map<Formati
 
     /** How many links a formation with this effect can have at its level. */
     public static int placesOf(FormationRunner formation) {
-        return ((TeleportationEffect) formation.effect()).powerOf(formation).destinations();
+        return ((TeleportationEffect) formation.effect()).powerOf(formation).places();
     }
 
     /** What its rifts allow now, with its runes. */

@@ -56,6 +56,30 @@ public final class CTDEntities {
             DR.register("wandering_cultivator", () -> EntityType.Builder.<WanderingCultivator>of(WanderingCultivator::new, MobCategory.MISC)
                     .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8).updateInterval(1).build(CTDMod.MODID + ":wandering_cultivator"));
 
+    /** What a skill leaves behind its caster, for a moment. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.skill.effect.LightningImage>> LIGHTNING_IMAGE =
+            DR.register("lightning_image", () -> EntityType.Builder.<net.ctd.ctdmod.skill.effect.LightningImage>of(net.ctd.ctdmod.skill.effect.LightningImage::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).noSave().noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":lightning_image"));
+
+    /** The soul banner a player has planted. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.skill.effect.PlantedBanner>> PLANTED_BANNER =
+            DR.register("planted_banner", () -> EntityType.Builder.<net.ctd.ctdmod.skill.effect.PlantedBanner>of(net.ctd.ctdmod.skill.effect.PlantedBanner::new, MobCategory.MISC)
+                    .sized(0.5f, 3).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":planted_banner"));
+
+    /** A soul that goes to a banner, or comes out of it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.skill.effect.LooseSoul>> LOOSE_SOUL =
+            DR.register("loose_soul", () -> EntityType.Builder.<net.ctd.ctdmod.skill.effect.LooseSoul>of(net.ctd.ctdmod.skill.effect.LooseSoul::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":loose_soul"));
+
+    /** The sword of a player that flies for them. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.skill.effect.FlyingSword>> FLYING_SWORD =
+            DR.register("flying_sword", () -> EntityType.Builder.<net.ctd.ctdmod.skill.effect.FlyingSword>of(net.ctd.ctdmod.skill.effect.FlyingSword::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":flying_sword"));
+
     private CTDEntities() {
     }
 
@@ -67,6 +91,8 @@ public final class CTDEntities {
         });
         modEventBus.addListener((EntityAttributeCreationEvent event) ->
                 event.put(TRAINING_DUMMY.get(), TrainingDummy.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) ->
+                event.put(LIGHTNING_IMAGE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
         modEventBus.addListener((EntityAttributeCreationEvent event) ->
                 event.put(WANDERING_CULTIVATOR.get(), WanderingCultivator.createAttributes().build()));
     }

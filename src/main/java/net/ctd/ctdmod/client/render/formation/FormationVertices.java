@@ -22,6 +22,10 @@ public final class FormationVertices {
     private static final float[] DISC_X = new float[DISC_SLICES + 1];
     private static final float[] DISC_Z = new float[DISC_SLICES + 1];
 
+    /** Used again for each point: all is drawn by a single thread. */
+    private static final Vector3f PLACE = new Vector3f();
+    private static final Vector3f NORMAL = new Vector3f();
+
     static {
         for (int i = 0; i <= DISC_SLICES; i++) {
             DISC_X[i] = discX((float) i / DISC_SLICES);
@@ -64,8 +68,8 @@ public final class FormationVertices {
      */
     public static void addColored(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
             int color, int light) {
-        Vector3f place = pose.pose().transformPosition(x, y, z, new Vector3f());
-        Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
+        Vector3f place = pose.pose().transformPosition(x, y, z, PLACE);
+        Vector3f normal = pose.transformNormal(0, 1, 0, NORMAL);
         // All at once: the game has a much faster way for it
         buffer.addVertex(place.x, place.y, place.z, color, u, v, OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
     }

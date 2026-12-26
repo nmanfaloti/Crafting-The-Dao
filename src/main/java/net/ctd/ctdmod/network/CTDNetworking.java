@@ -114,6 +114,15 @@ public final class CTDNetworking {
         registrar.playToClient(CombatCuePayload.TYPE, CombatCuePayload.STREAM_CODEC, CombatCuePayload.Handler::handle);
         registrar.playToClient(SlashMarkPayload.TYPE, SlashMarkPayload.STREAM_CODEC, SlashMarkPayload.Handler::handle);
         registrar.playToClient(SwordOnBackPayload.TYPE, SwordOnBackPayload.STREAM_CODEC, SwordOnBackPayload.Handler::handle);
+        registrar.playToClient(SyncSkillsPayload.TYPE, SyncSkillsPayload.STREAM_CODEC, SyncSkillsPayload.Handler::handle);
+        registrar.playToServer(CastSkillPayload.TYPE, CastSkillPayload.STREAM_CODEC, CastSkillPayload.Handler::handle);
+        registrar.playBidirectional(LetGoSkillPayload.TYPE, LetGoSkillPayload.STREAM_CODEC, LetGoSkillPayload.Handler::handle);
+        registrar.playToClient(LockedSlotPayload.TYPE, LockedSlotPayload.STREAM_CODEC, LockedSlotPayload.Handler::handle);
+        registrar.playToClient(PalmPayload.TYPE, PalmPayload.STREAM_CODEC, PalmPayload.Handler::handle);
+        registrar.playToServer(EquipSkillPayload.TYPE, EquipSkillPayload.STREAM_CODEC, EquipSkillPayload.Handler::handle);
+        registrar.playToClient(InnerCorePayload.TYPE, InnerCorePayload.STREAM_CODEC, InnerCorePayload.Handler::handle);
+        registrar.playToClient(LightningLeapPayload.TYPE, LightningLeapPayload.STREAM_CODEC, LightningLeapPayload.Handler::handle);
+        registrar.playToClient(LightningImagePayload.TYPE, LightningImagePayload.STREAM_CODEC, LightningImagePayload.Handler::handle);
         registrar.playToClient(SyncCombatStylesPayload.TYPE, SyncCombatStylesPayload.STREAM_CODEC, SyncCombatStylesPayload.Handler::handle);
         registrar.playToClient(MasteryNewsPayload.TYPE, MasteryNewsPayload.STREAM_CODEC, MasteryNewsPayload.Handler::handle);
         registrar.playToClient(DeflectFlashPayload.TYPE, DeflectFlashPayload.STREAM_CODEC, DeflectFlashPayload.Handler::handle);

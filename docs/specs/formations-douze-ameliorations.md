@@ -90,7 +90,8 @@ Chaque lot est testé et montré avant de passer au suivant.
 
 Une amélioration de la Téléportation, pas une nouvelle formation : même plan, même centre, même cercle.
 
-- Une Téléportation peut avoir plusieurs destinations : 1 en Débutant et Intermédiaire, 4 en Avancé, 8 en Grand Maître.
+- Une Téléportation peut avoir plusieurs destinations : 1 en Débutant, 2 en Intermédiaire, 4 en Avancé, sans limite en
+  Grand Maître.
 - On les ajoute comme aujourd'hui, avec une Pierre de Vide par lien. Chaque lien prend une place des deux côtés.
 - Avec une seule destination, le clic droit ouvre la faille tout de suite, comme aujourd'hui.
 - Avec plusieurs, il ouvre une liste : nom, distance, et ce qui empêche de partir. Un clic ouvre la faille.

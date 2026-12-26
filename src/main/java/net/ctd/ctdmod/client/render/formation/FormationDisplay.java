@@ -108,6 +108,10 @@ final class FormationDisplay {
 
     /** Space taken by the circle, the edge of the zone and the dome. */
     static AABB bounds(BlockEntity center, FormationAnimation animation) {
+        return animation.bounds(center.getLevel().getGameTime(), () -> measure(center, animation));
+    }
+
+    private static AABB measure(BlockEntity center, FormationAnimation animation) {
         DomeShape dome = DomeShape.of(animation.zone());
         boolean hasDome = animation.look().dome();
         float circle = Math.max(FormationCircles.of(animation.look()).reach(animation.radius()),

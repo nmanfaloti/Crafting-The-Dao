@@ -77,6 +77,20 @@ public class CTDDataComponents {
             .networkSynchronized(ByteBufCodecs.STRING_UTF8)
             .build());
 
+    /** The skill a manual teaches. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> SKILL_MANUAL =
+        DR.register("skill_manual", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()
+            .persistent(net.minecraft.resources.ResourceLocation.CODEC)
+            .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
+            .build());
+
+    /** What a soul banner keeps. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.skill.SoulStore>> SOULS =
+        DR.register("souls", () -> DataComponentType.<net.ctd.ctdmod.skill.SoulStore>builder()
+            .persistent(net.ctd.ctdmod.skill.SoulStore.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.skill.SoulStore.STREAM_CODEC)
+            .build());
+
     /** The flame in a flame seed. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> FLAME =
         DR.register("flame", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()

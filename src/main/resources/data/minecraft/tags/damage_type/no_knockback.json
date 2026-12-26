@@ -5,6 +5,9 @@
     "ctdmod:formation_pressure",
     "ctdmod:formation_thunder",
     "ctdmod:formation_echo",
-    "ctdmod:training"
+    "ctdmod:training",
+    "ctdmod:inner_blast",
+    "ctdmod:soul_strike",
+    "ctdmod:skill_strike"
   ]
 }

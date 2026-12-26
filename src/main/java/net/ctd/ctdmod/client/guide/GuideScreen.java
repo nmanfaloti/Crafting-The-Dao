@@ -5,40 +5,38 @@ import java.util.Deque;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.ctd.ctdmod.client.ui.CTDScreen;
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageRow;
+import net.ctd.ctdmod.client.page.PageRule;
+import net.ctd.ctdmod.client.page.PageScreen;
+import net.ctd.ctdmod.client.page.PageSides;
+import net.ctd.ctdmod.client.page.PageSign;
 import net.ctd.ctdmod.client.ui.UiAnchor;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiTheme;
-import net.ctd.ctdmod.client.ui.widget.UiButton;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
-import net.ctd.ctdmod.client.ui.widget.UiLink;
-import net.ctd.ctdmod.client.ui.widget.UiPanel;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
+import net.ctd.ctdmod.client.ui.widget.UiSpacer;
 import net.ctd.ctdmod.client.ui.widget.UiTextField;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /** The guide of the formations: its contents on the left, the open page on the right. */
-public class GuideScreen extends CTDScreen {
-    private static final int MARGIN = 8;
-    private static final int PADDING = 8;
-    private static final int GAP = 8;
-    private static final int MAX_WIDTH = 440;
-    private static final int MAX_HEIGHT = 260;
+public class GuideScreen extends PageScreen {
+    private static final int MAX_WIDTH = 444;
+    private static final int MAX_HEIGHT = 244;
+    private static final int COLUMN_GAP = 14;
+    private static final int GAP = 5;
     /** Share of the width for the contents. */
-    private static final float CONTENTS_SHARE = 0.36f;
+    private static final float CONTENTS_SHARE = 0.34f;
     private static final int LINE_GAP = 3;
-    private static final int CHAPTER_GAP = 6;
+    private static final int CHAPTER_GAP = 4;
     /** Room kept by a scroll panel for its bar. */
     private static final int SCROLLBAR_ROOM = 6;
-    private static final String FOLDED_SIGN = "▶ ";
-    private static final String UNFOLDED_SIGN = "▼ ";
+    private static final int SIGN = 7;
+    private static final int SIGN_GAP = 3;
     private static final int BACK_WIDTH = 50;
-    private static final int BACK_HEIGHT = 14;
-    private static final int SEARCH_HEIGHT = 14;
     private static final int SEARCH_MAX_LENGTH = 40;
 
     private final GuideContents contents;
@@ -63,28 +61,19 @@ public class GuideScreen extends CTDScreen {
 
     // LAYOUT
 
-    private int innerWidth() {
-        return Math.min(width - MARGIN * 2, MAX_WIDTH) - PADDING * 2;
-    }
-
-    private int innerHeight() {
-        return Math.min(height - MARGIN * 2, MAX_HEIGHT) - PADDING * 2;
-    }
-
     private int contentsWidth() {
-        return Math.round(innerWidth() * CONTENTS_SHARE);
+        return Math.round((pageWidth(MAX_WIDTH) - COLUMN_GAP) * CONTENTS_SHARE);
     }
 
     @Override
     protected void build() {
-        contentsPanel = UiContainer.column(LINE_GAP, buildSearch(), buildContents());
+        contentsPanel = UiContainer.column(GAP, buildSearch(), buildContents());
         showPage();
     }
 
     private UiElement buildSearch() {
         String written = searchBox == null ? "" : searchBox.getValue();
-        UiTextField field = new UiTextField(font, contentsWidth(), SEARCH_HEIGHT, GuideWriter.text("search"),
-                SEARCH_MAX_LENGTH);
+        UiTextField field = Page.field(font, contentsWidth(), GuideWriter.text("search"), SEARCH_MAX_LENGTH);
         searchBox = addWidget(field.box());
         searchBox.setValue(written);
         searchBox.setResponder(search::set);
@@ -92,23 +81,41 @@ public class GuideScreen extends CTDScreen {
     }
 
     private UiScrollPanel buildContents() {
-        int textWidth = contentsWidth() - SCROLLBAR_ROOM;
-        UiScrollPanel panel = new UiScrollPanel(innerHeight() - SEARCH_HEIGHT - LINE_GAP, CHAPTER_GAP);
+        int listWidth = contentsWidth() - SCROLLBAR_ROOM;
+        UiScrollPanel panel = new UiScrollPanel(pageHeight(MAX_HEIGHT) - Page.BUTTON_HEIGHT - GAP, CHAPTER_GAP);
         for (GuideContents.Chapter chapter : contents.chapters()) {
-            UiContainer list = UiContainer.column(LINE_GAP);
-            for (GuidePage entry : chapter.pages()) {
-                list.add(new UiLink(entry.title(), () -> open(entry))
-                        .color(() -> entry.id().equals(page.id()) ? UiTheme.PROGRESS : UiTheme.TEXT)
-                        .wrap(textWidth).visibleWhen(() -> search.finds(entry)));
-            }
-            panel.add(UiContainer.column(LINE_GAP,
-                    new UiLink(() -> heading(chapter), () -> toggle(chapter))
-                            .heading().color(UiTheme.TEXT_TITLE).wrap(textWidth),
+            UiContainer list = UiContainer.column(0);
+            chapter.pages().forEach(entry -> list.add(name(entry, listWidth)));
+            panel.add(UiContainer.column(1, heading(chapter, listWidth), new PageRule(listWidth, UiTheme.PANEL_BORDER),
                     list.visibleWhen(() -> isUnfolded(chapter))).visibleWhen(() -> search.findsIn(chapter)));
         }
-        panel.add(UiLabel.of(GuideWriter.text("search.none")).color(UiTheme.TEXT_HINT).wrap(textWidth)
+        panel.add(Page.hint(GuideWriter.text("search.none")).wrap(listWidth)
                 .visibleWhen(() -> contents.chapters().stream().noneMatch(search::findsIn)));
         return panel;
+    }
+
+    /** The name of a page, in line with the titles of the chapters. */
+    private UiElement name(GuidePage entry, int width) {
+        int indent = SIGN + SIGN_GAP;
+        return new PageRow(width, () -> isOpen(entry), (mouseX, mouseY) -> open(entry),
+                UiContainer.row(0, new UiSpacer(indent, 0), Page.note(entry.title())
+                        .color(() -> isOpen(entry) ? UiTheme.TEXT_TITLE : UiTheme.TEXT)
+                        .wrap(width - PageRow.PADDING * 2 - indent))).visibleWhen(() -> search.finds(entry));
+    }
+
+    private UiElement heading(GuideContents.Chapter chapter, int width) {
+        return new PageRow(width, () -> false, (mouseX, mouseY) -> toggle(chapter), UiContainer.row(SIGN_GAP,
+                sign(PageSign.Sign.ARROW.down()).visibleWhen(() -> isUnfolded(chapter)),
+                sign(PageSign.Sign.ARROW).visibleWhen(() -> !isUnfolded(chapter)),
+                Page.title(chapter.title()).wrap(width - PageRow.PADDING * 2 - SIGN - SIGN_GAP)));
+    }
+
+    private static UiElement sign(PageSign.Drawing drawing) {
+        return new PageSign(drawing, SIGN, UiTheme.TEXT_TITLE);
+    }
+
+    private boolean isOpen(GuidePage entry) {
+        return entry.id().equals(page.id());
     }
 
     /** What is searched is always shown. */
@@ -122,23 +129,18 @@ public class GuideScreen extends CTDScreen {
         }
     }
 
-    private Component heading(GuideContents.Chapter chapter) {
-        return Component.literal(isUnfolded(chapter) ? UNFOLDED_SIGN : FOLDED_SIGN)
-                .append(chapter.title());
-    }
-
     private void showPage() {
         GuideBookmark.set(page.id());
-        int pageWidth = innerWidth() - contentsWidth() - GAP;
-        int textWidth = pageWidth - SCROLLBAR_ROOM;
-        UiScrollPanel text = new UiScrollPanel(innerHeight() - BACK_HEIGHT - LINE_GAP, LINE_GAP);
-        page.write(new GuideWriter(text, textWidth, this::open));
-        UiContainer header = UiContainer.row(GAP,
-                UiLabel.of(page.title()).color(UiTheme.TEXT_TITLE).wrap(pageWidth - BACK_WIDTH - GAP),
-                new UiButton(BACK_WIDTH, BACK_HEIGHT, GuideWriter.text("back"), this::goBack)
-                        .enabledWhen(() -> !previous.isEmpty())).align(UiContainer.Align.CENTER);
+        int width = pageWidth(MAX_WIDTH) - contentsWidth() - COLUMN_GAP;
+        UiElement header = Page.heading(new PageSides(width,
+                Page.bigTitle(page.title()).wrap(width - BACK_WIDTH - GAP),
+                Page.button(BACK_WIDTH, GuideWriter.text("back"), this::goBack)
+                        .enabledWhen(() -> !previous.isEmpty())), width);
+        header.measure(font); // A long name takes several lines
+        UiScrollPanel text = new UiScrollPanel(pageHeight(MAX_HEIGHT) - header.height() - GAP, LINE_GAP);
+        page.write(new GuideWriter(text, width - SCROLLBAR_ROOM, this::open));
         ui().clear();
-        add(UiPanel.row(GAP, contentsPanel, UiContainer.column(LINE_GAP, header, text)), UiAnchor.CENTER, 0);
+        add(UiContainer.row(COLUMN_GAP, contentsPanel, UiContainer.column(GAP, header, text)), UiAnchor.CENTER, 0);
     }
 
     // NAVIGATION
@@ -188,11 +190,6 @@ public class GuideScreen extends CTDScreen {
             onClose();
             return true;
         }
-        return false;
-    }
-
-    @Override
-    public boolean isPauseScreen() {
         return false;
     }
 }

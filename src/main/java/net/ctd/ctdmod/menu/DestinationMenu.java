@@ -20,6 +20,7 @@ import net.ctd.ctdmod.formation.teleportation.SpatialLinks;
 import net.ctd.ctdmod.formation.teleportation.SpatialRifts;
 import net.ctd.ctdmod.network.DestinationsPayload;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
@@ -37,7 +38,7 @@ public class DestinationMenu extends CTDMenu {
     private final Player player;
     private final BlockPos core;
     private final boolean isOwner;
-    private final int places;
+    private final Optional<Integer> places;
     /** {@code null} on the client, as the next one. */
     @Nullable
     private final ActiveFormation formation;
@@ -49,11 +50,12 @@ public class DestinationMenu extends CTDMenu {
 
     /** On the client. */
     public DestinationMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory.player, buf.readBlockPos(), buf.readBoolean(), buf.readVarInt(), null, null);
+        this(containerId, inventory.player, buf.readBlockPos(), buf.readBoolean(),
+                buf.readOptional(FriendlyByteBuf::readVarInt), null, null);
     }
 
-    private DestinationMenu(int containerId, Player player, BlockPos core, boolean isOwner, int places,
-            @Nullable ActiveFormation formation, @Nullable TeleportationEffect effect) {
+    private DestinationMenu(int containerId, Player player, BlockPos core, boolean isOwner,
+            Optional<Integer> places, @Nullable ActiveFormation formation, @Nullable TeleportationEffect effect) {
         super(CTDMenus.DESTINATIONS.get(), containerId,
                 formation == null ? ContainerLevelAccess.NULL : ContainerLevelAccess.create(player.level(), core),
                 formation == null ? null : player.level().getBlockState(core).getBlock());
@@ -68,10 +70,11 @@ public class DestinationMenu extends CTDMenu {
     public static void open(ActiveFormation formation, TeleportationEffect effect, ServerPlayer player) {
         BlockPos core = formation.shape().core();
         boolean isOwner = formation.canBeUsedBy(player);
-        int places = effect.powerOf(formation).destinations();
+        Optional<Integer> places = effect.powerOf(formation).destinations();
         player.openMenu(new SimpleMenuProvider((id, inventory, user) ->
                 new DestinationMenu(id, user, core, isOwner, places, formation, effect), formation.displayName()),
-                buf -> buf.writeBlockPos(core).writeBoolean(isOwner).writeVarInt(places));
+                buf -> buf.writeBlockPos(core).writeBoolean(isOwner)
+                        .writeOptional(places, FriendlyByteBuf::writeVarInt));
     }
 
     public BlockPos core() {
@@ -83,8 +86,8 @@ public class DestinationMenu extends CTDMenu {
         return isOwner;
     }
 
-    /** How many destinations there can be. */
-    public int places() {
+    /** How many destinations there can be, or empty for no limit. */
+    public Optional<Integer> places() {
         return places;
     }
 

@@ -22,11 +22,10 @@ import net.minecraft.util.Mth;
 
 /**
  * The seal of a formation: its turning rings, the spark going to its middle, and there its beating heart, the elements
- * to remember and the wheel to choose them on. The time left goes round it.
+ * to remember and the wheel to choose them on.
  */
 final class UiSeal extends UiElement {
     // Shares of the radius
-    private static final float TIME_RADIUS = 1f;
     private static final float EDGE_RADIUS = 0.9f;
     private static final float MIDDLE_RADIUS = 0.45f;
     private static final float WHEEL_RADIUS = 0.3f;
@@ -36,7 +35,7 @@ final class UiSeal extends UiElement {
     /** Of the place between two rings. */
     private static final float WALL_WIDTH = 0.26f;
     private static final float OPENING_WIDTH = 0.6f;
-    private static final float TIME_WIDTH = 2;
+    private static final float RIM_WIDTH = 1;
 
     private static final int NIGHT = 0xF20A0E26;
     private static final int WALL = 0xFFC9A45C;
@@ -51,7 +50,6 @@ final class UiSeal extends UiElement {
     /** How long the seal shows a mistake, in ticks. */
     private static final float FLASH_TICKS = 10;
     private static final float SHAKE = 4;
-    private static final float HURRY = 0.2f;
 
     private final Supplier<SealView> view;
     private final Supplier<SealView> previous;
@@ -92,7 +90,7 @@ final class UiSeal extends UiElement {
         if (now.lastMove().isMistake()) {
             painter.disc(radius, UiSkin.fade(UiTheme.DANGER, 0), UiSkin.fade(UiTheme.DANGER, flash * 0.7f));
         }
-        drawTime(painter, radius, now, time);
+        painter.arc(radius - RIM_WIDTH, RIM_WIDTH, 0, 1, UiTheme.BORDER_FAINT);
         for (int i = 0; i < now.rings().size(); i++) {
             drawRing(painter, radius, i, time, flash);
         }
@@ -110,14 +108,6 @@ final class UiSeal extends UiElement {
     private static float pulse(float beat) {
         float light = 0.5f + 0.5f * Mth.cos(beat * Mth.TWO_PI);
         return light * light * light;
-    }
-
-    private static void drawTime(RoundPainter painter, float radius, SealView now, float time) {
-        float left = Mth.clamp(1 - time / now.totalTicks(), 0, 1);
-        int color = left > HURRY ? UiTheme.PROGRESS : UiSkin.fade(UiTheme.DANGER_TEXT, 0.5f + 0.5f * pulse(time / 10));
-        float at = radius * TIME_RADIUS - TIME_WIDTH * 2;
-        painter.arc(at, TIME_WIDTH / 2, 0, 1, UiTheme.BORDER_FAINT);
-        painter.arc(at, TIME_WIDTH, -0.25f, left - 0.25f, color);
     }
 
     // RINGS
@@ -145,15 +135,17 @@ final class UiSeal extends UiElement {
         }
         List<SealView.Opening> openings = ring.openings();
         float half = now.opening() / 2;
+        float glow = pulse(beat(time));
         for (int i = 0; i < openings.size(); i++) {
             SealView.Opening opening = openings.get(i);
             float next = i + 1 < openings.size() ? openings.get(i + 1).place() : openings.getFirst().place() + 1;
             painter.arc(at, step * WALL_WIDTH, angle + opening.place() + half, angle + next - half,
                     UiSkin.fade(WALL, light));
-            float glow = pulse(beat(time) - opening.late());
-            painter.band(at - step * OPENING_WIDTH / 2, at + step * OPENING_WIDTH / 2, angle + opening.place() - half,
-                    angle + opening.place() + half, UiSkin.fade(GLOW, light * glow * 0.9f),
-                    UiSkin.fade(GLOW, light * glow * 0.4f));
+            if (opening.isTrue()) {
+                painter.band(at - step * OPENING_WIDTH / 2, at + step * OPENING_WIDTH / 2,
+                        angle + opening.place() - half, angle + opening.place() + half,
+                        UiSkin.fade(GLOW, light * glow * 0.9f), UiSkin.fade(GLOW, light * glow * 0.4f));
+            }
         }
     }
 

@@ -10,6 +10,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameTargets;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
+import net.ctd.ctdmod.skill.LockedSlot;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -117,7 +118,12 @@ public final class LockOn {
     private static boolean keeps(LocalPlayer player, LivingEntity enemy) {
         hidden = player.hasLineOfSight(enemy) ? 0 : hidden + 1;
         return enemy.isAlive() && !enemy.isRemoved() && enemy.level() == player.level() && player.isAlive() && player.distanceTo(enemy) < LOSES && hidden < HIDDEN
-                && CombatAnimator.draws(player);
+                && isArmed(player);
+    }
+
+    /** A weapon in hand, or one of this hand that flies. */
+    private static boolean isArmed(LocalPlayer player) {
+        return CombatAnimator.draws(player) || LockedSlot.isInHand(player);
     }
 
     // ------------------------------------------------------------------ when
@@ -134,7 +140,7 @@ public final class LockOn {
         while (LOCK.consumeClick()) {
             if (target != null) {
                 release(minecraft);
-            } else if (CombatAnimator.draws(player)) {
+            } else if (isArmed(player)) {
                 LivingEntity enemy = choose(player);
                 if (enemy != null) {
                     lock(minecraft, enemy);
@@ -153,7 +159,7 @@ public final class LockOn {
     static void onPick(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (event.isPickBlock() && player != null && LOCK.same(Minecraft.getInstance().options.keyPickItem)
-                && (target != null || CombatAnimator.draws(player) && choose(player) != null)) {
+                && (target != null || isArmed(player) && choose(player) != null)) {
             event.setCanceled(true);
         }
     }

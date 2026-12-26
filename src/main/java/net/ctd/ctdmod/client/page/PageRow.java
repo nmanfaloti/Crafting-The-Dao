@@ -1,53 +1,42 @@
-package net.ctd.ctdmod.client.formation.sect;
+package net.ctd.ctdmod.client.page;
 
 import java.util.function.BooleanSupplier;
+
+import javax.annotation.Nullable;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
-import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
 
-/** A line of the list of the formations: it can be clicked on and stays lit once chosen. */
-final class SectRow extends UiContainer {
-    interface Press {
+/** A line of a list, lit while it is chosen. It can be something to click on. */
+public final class PageRow extends UiContainer {
+    @FunctionalInterface
+    public interface Press {
         void at(double mouseX, double mouseY);
     }
 
-    static final int PADDING = 2;
+    public static final int PADDING = 2;
     private static final int GAP = 1;
     private static final int CHOSEN = 0x60344284;
     private static final int HOVERED = 0x30344284;
-    private static final String CUT = "…";
 
     private final int fixedWidth;
     private final BooleanSupplier chosen;
+    @Nullable
     private final Press onPress;
 
-    SectRow(int width, BooleanSupplier chosen, Press onPress, UiElement... children) {
+    /** @param onPress when it is clicked on, or {@code null} if only what is in it can be */
+    public PageRow(int width, BooleanSupplier chosen, @Nullable Press onPress, UiElement... children) {
         super(Direction.COLUMN, GAP);
         fixedWidth = width;
         this.chosen = chosen;
         this.onPress = onPress;
         padding(PADDING);
         add(children);
-    }
-
-    /** A text cut where it would go out of a line. */
-    static Component fit(Font font, Component text, int width) {
-        if (font.width(UiSkin.texte(text)) <= width) {
-            return text;
-        }
-        String whole = text.getString();
-        int end = whole.length();
-        while (end > 0 && font.width(UiSkin.texte(Component.literal(whole.substring(0, end) + CUT))) > width) {
-            end--;
-        }
-        return Component.literal(whole.substring(0, end) + CUT).withStyle(text.getStyle());
     }
 
     @Override
@@ -59,7 +48,7 @@ final class SectRow extends UiContainer {
     @Override
     public void render(UiContext context) {
         boolean isChosen = chosen.getAsBoolean();
-        if (isChosen || isMouseOver(context.mouseX(), context.mouseY())) {
+        if (isChosen || onPress != null && isMouseOver(context.mouseX(), context.mouseY())) {
             context.graphics().fill(x(), y(), x() + width, y() + height, isChosen ? CHOSEN : HOVERED);
         }
         if (isChosen) {
@@ -70,7 +59,10 @@ final class SectRow extends UiContainer {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || !isMouseOver(mouseX, mouseY)) {
+        if (super.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+        if (onPress == null || button != InputConstants.MOUSE_BUTTON_LEFT || !isMouseOver(mouseX, mouseY)) {
             return false;
         }
         onPress.at(mouseX, mouseY);

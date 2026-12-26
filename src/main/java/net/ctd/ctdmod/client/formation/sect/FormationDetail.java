@@ -5,18 +5,19 @@ import java.util.Optional;
 
 import net.ctd.ctdmod.client.formation.JournalView;
 import net.ctd.ctdmod.client.formation.RuneSlotView;
+import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiPerTick;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiButton;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.ctd.ctdmod.formation.FormationAction;
 import net.ctd.ctdmod.formation.rune.RuneInsight;
 import net.ctd.ctdmod.formation.sect.SectDetail;
 import net.ctd.ctdmod.formation.sect.SectEdit;
+import net.ctd.ctdmod.formation.sect.SectEntry;
 import net.ctd.ctdmod.formation.sect.SectGroup;
 import net.ctd.ctdmod.formation.sect.SectLine;
 import net.ctd.ctdmod.formation.sect.SectState;
@@ -32,7 +33,6 @@ final class FormationDetail {
     private static final int GAP = 3;
     private static final int SECTION_GAP = 6;
     private static final int LINE_GAP = 2;
-    private static final int BUTTON_HEIGHT = 14;
     /** On and alerts, then the group. */
     private static final int BUTTON_ROWS = 2;
     /** Room kept by a scroll panel for its bar. */
@@ -60,7 +60,7 @@ final class FormationDetail {
     }
 
     UiElement build(int height) {
-        int infoHeight = height - (BUTTON_HEIGHT + GAP) * BUTTON_ROWS;
+        int infoHeight = height - (Page.BUTTON_HEIGHT + GAP) * BUTTON_ROWS;
         int innerWidth = width - SCROLLBAR_ROOM;
         return UiContainer.column(GAP,
                 new UiScrollPanel(infoHeight, SECTION_GAP, new UiLive<>(new UiPerTick<>(this::known),
@@ -81,18 +81,16 @@ final class FormationDetail {
     private UiElement showInfo(Known known, int width) {
         SectLine line = known.line();
         UiContainer about = UiContainer.column(LINE_GAP).batched().add(
-                UiLabel.of(line.name()).color(UiTheme.TEXT_TITLE).wrap(width),
-                UiLabel.of(SectScreen.text("name", line.entry().name(), line.entry().level().displayName()))
+                Page.note(SectScreen.text("name", line.entry().name(), line.entry().level().displayName()))
                         .wrap(width),
-                UiLabel.of(line.entry().state().label()).color(SectList.colorOf(line.entry().state())).wrap(width),
-                hint(line.entry().energy(), width),
+                Page.note(stateOf(line.entry())).color(UiTheme.TEXT_HINT).wrap(width),
                 hint(TeleportationInsight.placeName(line.core()), width));
         if (!known.distance().getString().isEmpty()) {
             about.add(hint(known.distance(), width));
         }
         known.protector().ifPresent(name -> about.add(hint(SectScreen.text("protected_by", name), width)));
         if (!line.isThere()) {
-            about.add(UiLabel.of(SectScreen.text("away")).color(UiTheme.WARNING).wrap(width));
+            about.add(Page.note(SectScreen.text("away")).color(UiTheme.WARNING).wrap(width));
         }
         UiContainer info = UiContainer.column(SECTION_GAP, about);
         line.order().ifPresent(order -> info.add(button(line, order.name(), FormationAction.ORDER, width)
@@ -106,13 +104,18 @@ final class FormationDetail {
         return info;
     }
 
+    /** The state in its colour, then what is left. */
+    private static Component stateOf(SectEntry entry) {
+        return Component.empty().append(entry.state().label().copy().withColor(SectList.colorOf(entry.state())))
+                .append(SectScreen.text("energy", entry.energy()));
+    }
+
     private static UiElement hint(Component text, int width) {
-        return UiLabel.of(text).color(UiTheme.TEXT_HINT).wrap(width);
+        return Page.hint(text).wrap(width);
     }
 
     private static UiElement section(String name, UiElement content, int width) {
-        return UiContainer.column(LINE_GAP,
-                UiLabel.of(SectScreen.text(name)).color(UiTheme.TEXT_TITLE).wrap(width), content);
+        return Page.section(SectScreen.text(name), width, content);
     }
 
     private static UiElement showRunes(List<SectDetail.Slot> slots) {
@@ -148,19 +151,19 @@ final class FormationDetail {
                 "gui.ctdmod.formation.alerts." + (line.entry().alerts() ? "on" : "off")), FormationAction.ALERTS, half);
         Component group = SectScreen.text("group.of", view.groupName(line.group()));
         return UiContainer.column(GAP, UiContainer.row(GAP, toggle, alerts),
-                new UiButton(width, BUTTON_HEIGHT, SectRow.fit(Minecraft.getInstance().font, group, width - GAP * 2),
+                Page.button(width, Page.fit(Minecraft.getInstance().font, group, width - GAP * 2),
                         () -> choosesGroup = !choosesGroup).tooltip(SectScreen.text("group.of.tip"))).batched();
     }
 
     private static UiButton button(SectLine line, Component label, FormationAction action, int width) {
-        UiButton button = new UiButton(width, BUTTON_HEIGHT, label, () -> SectScreen.act(line, action));
+        UiButton button = Page.button(width, label, () -> SectScreen.act(line, action));
         return line.isThere() ? button : button.enabledWhen(() -> false).tooltip(SectScreen.text("away"));
     }
 
     private UiElement showGroups(List<SectGroup> groups, int width) {
         UiContainer list = UiContainer.column(GAP,
-                UiLabel.of(SectScreen.text("group.choose")).color(UiTheme.TEXT_TITLE).wrap(width));
-        groups.forEach(group -> list.add(new UiButton(width, BUTTON_HEIGHT, Component.literal(group.name()), () -> {
+                Page.title(SectScreen.text("group.choose")).wrap(width));
+        groups.forEach(group -> list.add(Page.button(width, Component.literal(group.name()), () -> {
             choosesGroup = false;
             view.chosenLine().ifPresent(line -> SectScreen.send(SectEdit.PUT_IN_GROUP,
                     SectEdit.Args.of(line.core(), group.id())));

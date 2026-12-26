@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 
+import net.ctd.ctdmod.formation.guest.GuestLists;
 import net.ctd.ctdmod.network.SectDetailPayload;
 import net.ctd.ctdmod.network.SectPayload;
 import net.minecraft.core.GlobalPos;
@@ -40,9 +41,10 @@ public final class SectViewers {
     /** @param notice what to tell them */
     public static void sendList(ServerPlayer player, Optional<Component> notice) {
         SectRegistry registry = SectRegistry.of(player.server);
-        SectPayload list = new SectPayload(registry.linesOf(player), registry.groupsOf(player), Optional.empty());
+        SectPayload list = new SectPayload(registry.linesOf(player), registry.groupsOf(player),
+                GuestLists.of(player.server).guestsOf(player.getUUID()).size(), Optional.empty());
         if (!list.equals(LISTS.put(player, list)) || notice.isPresent()) {
-            PacketDistributor.sendToPlayer(player, new SectPayload(list.lines(), list.groups(), notice));
+            PacketDistributor.sendToPlayer(player, new SectPayload(list.lines(), list.groups(), list.guests(), notice));
         }
     }
 }
