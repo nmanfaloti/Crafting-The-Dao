@@ -9,13 +9,14 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.combat.boon.Mountain;
+import net.ctd.ctdmod.combat.boon.Shadows;
 import net.ctd.ctdmod.combat.boon.Swallows;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /** Finds how each kind of boon looks. A new one only has to be added to {@link #LOOKS}. */
 public final class BoonLights {
-    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.of(Swallows.KEY, SwallowFlock::new, Mountain.KEY, MountainAura::new);
+    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.of(Swallows.KEY, SwallowFlock::new, Mountain.KEY, MountainAura::new, Shadows.KEY, ShadowGloom::new);
     private static final List<BoonLight> LIT = new ArrayList<>();
 
     private BoonLights() {

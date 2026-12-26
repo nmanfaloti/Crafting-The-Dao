@@ -212,6 +212,9 @@ public final class Blows {
     private static void follow(Fighter striker, StrikeAction blow, LivingEntity target) {
         if ((target.hurtTime > 0 || !target.isAlive()) && !blow.hasMet(target) && !(striker.action() instanceof ExecutionAction)) {
             Aftermath.of(striker, blow, target);
+            if (striker.boon() != null) {
+                striker.boon().landed(striker, blow, target);
+            }
         }
     }
 
