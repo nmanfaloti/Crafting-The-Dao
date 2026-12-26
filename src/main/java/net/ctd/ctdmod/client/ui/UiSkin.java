@@ -78,6 +78,7 @@ public final class UiSkin {
     private static final ResourceLocation[] POLICE_GRAND_TITRE = polices("hud_heading");
     private static final ResourceLocation[] POLICE_TEXTE = polices("hud_text");
     private static final ResourceLocation[] POLICE_NOMBRE = polices("hud_value");
+    private static final ResourceLocation[] POLICE_NOMBRE_MOYEN = polices("hud_medium");
     private static final ResourceLocation[] POLICE_PETIT_NOMBRE = polices("hud_small");
 
     /** Opacité de tout ce qui se dessine dans {@link #avecOpacite}. */
@@ -120,6 +121,11 @@ public final class UiSkin {
     /** Met un nombre dans la police des titres, pour une valeur à lire d'un coup d'œil. */
     public static MutableComponent nombre(Component texte) {
         return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOMBRE)));
+    }
+
+    /** Le même, un peu plus petit, pour une valeur secondaire. */
+    public static MutableComponent nombreMoyen(Component texte) {
+        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOMBRE_MOYEN)));
     }
 
     /** Le même en petit, pour ce qui l'accompagne. */
