@@ -5,8 +5,7 @@ import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Signal;
-import net.ctd.ctdmod.combat.action.RiposteAction;
-import net.ctd.ctdmod.combat.action.StillnessAction;
+import net.ctd.ctdmod.combat.action.GuardAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
@@ -19,12 +18,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -53,16 +48,6 @@ public class KatanaGameTests {
         return foe;
     }
 
-    /** They have sheathed and wait. */
-    private static StillnessAction waits(GameTestHelper h, Fighter f) {
-        TechniqueProfile secret = f.rules().secret().orElseThrow();
-        check(h, f.press(CombatInput.SECRET) && f.action() instanceof StillnessAction, "it starts");
-        ticks(f, secret.blow().from() + 1);
-        StillnessAction still = (StillnessAction) f.action();
-        check(h, still.isWaiting(), "sheathed");
-        return still;
-    }
-
     @GameTest(template = "empty")
     public static void woundsOfThePassOpenAtTheClick(GameTestHelper h) {
         ServerPlayer p = swordsman(h);
@@ -79,101 +64,69 @@ public class KatanaGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void stillnessAnswersEvenAGoldenBlow(GameTestHelper h) {
+    /** What the moon takes from someone 4 blocks away, held for so many ticks. */
+    private static float moon(GameTestHelper h, int held) {
         ServerPlayer p = swordsman(h);
-        WanderingCultivator foe = foe(h, 6.5);
-        Fighter f = Fighter.of(p), him = Fighter.of(foe);
-        waits(h, f);
-        him.press(CombatInput.GUARD);
-        him.begin(blow(him, Signal.GOLD));
-        float mine = p.getHealth(), his = foe.getHealth();
-        ticks(him, him.rules().strikes().getFirst().to());
-        check(h, p.getHealth() == mine, "stopped");
-        check(h, f.action() instanceof RiposteAction riposte && riposte.attacker() == foe, "and answered, not " + f.action());
-        ticks(f, 3);
-        check(h, foe.getHealth() < his, "it cuts");
-        check(h, f.action() instanceof RiposteAction, "the pose is held");
+        WanderingCultivator foe = foe(h, 8.5);
+        Fighter f = Fighter.of(p);
+        TechniqueProfile secret = f.rules().secret().orElseThrow();
+        float health = foe.getHealth();
+        check(h, f.press(CombatInput.SECRET), "it starts");
+        ticks(f, secret.blow().from() + held);
+        check(h, foe.getHealth() == health, "it waits as long as it is held");
+        f.press(CombatInput.LOOSE);
+        ticks(f, secret.blow().to());
+        float taken = health - foe.getHealth();
+        check(h, f.tired(secret) > 0, "and rests");
         foe.discard();
-        h.succeed();
+        p.discard();
+        return taken;
     }
 
     @GameTest(template = "empty")
-    public static void stillnessIsOpenBeforeAndAfter(GameTestHelper h) {
+    public static void theMoonHasToBeGathered(GameTestHelper h) {
+        int full = secret(h).blow().gather().orElseThrow().full();
+        float quick = moon(h, 0), half = moon(h, full / 2), whole = moon(h, full);
+        check(h, quick > 0 && half > 1.5f * quick && whole > 1.3f * half, quick + ", " + half + ", " + whole);
+        h.succeed();
+    }
+
+    private static TechniqueProfile secret(GameTestHelper h) {
+        ServerPlayer p = swordsman(h);
+        TechniqueProfile secret = Fighter.of(p).rules().secret().orElseThrow();
+        p.discard();
+        return secret;
+    }
+
+    @GameTest(template = "empty")
+    public static void theMoonFallsByItselfAtLast(GameTestHelper h) {
         ServerPlayer p = swordsman(h);
         WanderingCultivator foe = foe(h, 6.5);
         Fighter f = Fighter.of(p);
         StrikeProfile blow = f.rules().secret().orElseThrow().blow();
-        f.press(CombatInput.SECRET);
-        ticks(f, blow.from() - 1);
-        check(h, !((StillnessAction) f.action()).isWaiting(), "still sheathing");
-        ticks(f, blow.to() + 1 - f.action().age());
-        check(h, f.action() instanceof StillnessAction still && !still.isWaiting(), "no more");
-        float health = p.getHealth();
-        p.hurt(p.damageSources().mobAttack(foe), 2);
-        check(h, p.getHealth() < health && !(f.action() instanceof RiposteAction), "touched");
-        foe.discard();
-        h.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void nobodyComesAndItIsLost(GameTestHelper h) {
-        ServerPlayer p = swordsman(h);
-        WanderingCultivator foe = foe(h, 6.5);
-        Fighter f = Fighter.of(p);
-        TechniqueProfile secret = f.rules().secret().orElseThrow();
         float health = foe.getHealth();
-        waits(h, f);
-        ticks(f, secret.blow().length());
-        check(h, !(f.action() instanceof StillnessAction) && f.tired(secret) > 0, "over, and it rests");
-        check(h, foe.getHealth() == health, "without a blow");
+        f.press(CombatInput.SECRET);
+        ticks(f, blow.to() + blow.gather().orElseThrow().most() + 1);
+        check(h, foe.getHealth() < health, "it fell");
         foe.discard();
         h.succeed();
     }
 
+    /** Nobody holds a button for them: they strike once it is whole. */
     @GameTest(template = "empty")
-    public static void stillnessCutsArrows(GameTestHelper h) {
+    public static void aCultivatorGathersTheWholeMoon(GameTestHelper h) {
         ServerPlayer p = swordsman(h);
-        WanderingCultivator near = foe(h, 7.5), far = foe(h, 14.5);
-        Fighter f = Fighter.of(p);
-        waits(h, f);
-        float health = p.getHealth();
-        Arrow arrow = arrow(h, far, p);
-        check(h, EventHooks.onProjectileImpact(arrow, new EntityHitResult(p)) && arrow.isRemoved(), "cut in two");
-        check(h, f.action() instanceof StillnessAction, "too far to be answered");
-        Arrow other = arrow(h, near, p);
-        check(h, EventHooks.onProjectileImpact(other, new EntityHitResult(p)) && other.isRemoved(), "the other too");
-        check(h, f.action() instanceof RiposteAction && p.getHealth() == health, "and this one is answered");
-        near.discard();
-        far.discard();
-        h.succeed();
-    }
-
-    private static Arrow arrow(GameTestHelper h, WanderingCultivator archer, ServerPlayer p) {
-        Arrow arrow = new Arrow(h.getLevel(), archer, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
-        arrow.setPos(p.getX(), p.getEyeY() - 0.2, p.getZ() + 1);
-        arrow.setDeltaMovement(0, 0, -1.5);
-        return arrow;
-    }
-
-    @GameTest(template = "empty")
-    public static void stillnessDoesNotStopTheWorld(GameTestHelper h) {
-        ServerPlayer p = swordsman(h);
-        WanderingCultivator foe = foe(h, 6.5);
-        Fighter f = Fighter.of(p), him = Fighter.of(foe);
-        StillnessAction still = waits(h, f);
-        var sources = p.damageSources();
-        for (var source : java.util.List.of(sources.explosion(null, foe), sources.onFire(), sources.fall())) {
-            float health = p.getHealth();
-            p.invulnerableTime = 0;
-            p.hurt(source, 2);
-            check(h, p.getHealth() < health, source.getMsgId() + " hurts");
-        }
-        StrikeAction tremor = StrikeAction.sudden(him.rules().heavy()).asTremor();
-        float health = p.getHealth();
-        p.invulnerableTime = 0;
-        net.ctd.ctdmod.combat.Blows.cut(him, tremor, p);
-        check(h, p.getHealth() < health && !(f.action() instanceof RiposteAction), "nor the ground, " + still);
+        WanderingCultivator foe = cultivator(h, 4.5, 6.5, DuelSkill.MASTER, STYLE);
+        foe.setNoAi(true);
+        foe.setYRot(180);
+        Fighter him = Fighter.of(foe);
+        him.tick(true);
+        TechniqueProfile secret = him.rules().secret().orElseThrow();
+        him.beginTechnique(secret, 0);
+        ticks(him, secret.blow().from() + secret.blow().gather().orElseThrow().full() - 2);
+        check(h, him.action() instanceof StrikeAction strike && strike.age() < secret.blow().from(), "still gathering");
+        ticks(him, 4);
+        check(h, him.action() instanceof StrikeAction strike && strike.age() >= secret.blow().from(), "it goes");
         foe.discard();
         h.succeed();
     }
@@ -191,7 +144,7 @@ public class KatanaGameTests {
         ticks(f, blow.feats().getFirst().at());
         float once = foe.getHealth();
         check(h, once < health, "the blade touches");
-        f.beginTechnique(f.rules().secret().orElseThrow(), 0);
+        f.begin(new GuardAction());
         ticks(f, 6);
         check(h, foe.getHealth() == once, "nothing more yet");
         ticks(f, 4);

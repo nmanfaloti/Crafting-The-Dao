@@ -42,6 +42,8 @@ public final class StrikeAction extends CombatAction {
     private int held;
     /** How much of the gathering counts, 0 to 1: as much as there was Qi for it. */
     private float charge;
+    /** The share of its strength it has, if it has to be gathered. */
+    private float share = 1;
     private boolean released;
     private boolean flows;
     private boolean tremor;
@@ -91,6 +93,7 @@ public final class StrikeAction extends CombatAction {
     public StrikeAction flying(float posture, float force) {
         StrikeAction flying = new StrikeAction(profile, signal, Hold.NONE, fullCharge, chargeBonus);
         flying.charge = charge;
+        flying.share = share;
         flying.flows = flows;
         flying.shot = true;
         flying.postures = posture;
@@ -110,7 +113,7 @@ public final class StrikeAction extends CombatAction {
 
     /** How many times the damage of the weapon it does. */
     public float force() {
-        return profile.force() * forces;
+        return share * profile.force() * forces;
     }
 
     /** Someone was in the way of what it set loose. */
@@ -120,7 +123,7 @@ public final class StrikeAction extends CombatAction {
 
     /** What it takes from a posture: the longer it was gathered, the more. */
     public float posture() {
-        return postures * profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
+        return share * postures * profile.posture() * (1 + chargeBonus * charge) * (flows ? 1 + FLOW : 1);
     }
 
     /** Ticks it has waited so far, gathered. */
@@ -180,6 +183,7 @@ public final class StrikeAction extends CombatAction {
                 return;
             }
             released = true;
+            share = profile.gather().map(gather -> gather.share(held)).orElse(1f);
             charge = Math.min(1, (float) held / fullCharge);
             charge *= CombatQi.spend(fighter.body(), chargeQi * charge);
             fighter.show(CombatCue.release(fighter.style()), false);
@@ -212,7 +216,7 @@ public final class StrikeAction extends CombatAction {
         return switch (wanted) {
             case STRIKE -> age >= profile.next();
             // still gathering, a light blow becomes a heavy one
-            case HEAVY -> age >= profile.next() || chargeBonus == 0 && age < profile.from();
+            case HEAVY -> age >= profile.next() || chargeBonus == 0 && profile.gather().isEmpty() && age < profile.from();
             default -> age > profile.to();
         };
     }

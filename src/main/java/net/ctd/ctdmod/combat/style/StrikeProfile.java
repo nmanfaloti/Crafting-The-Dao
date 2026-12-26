@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.combat.style;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -27,8 +28,9 @@ import net.minecraft.util.ExtraCodecs;
  * @param lift    the same upwards; down if negative
  * @param force   how many times the damage of the weapon it does
  * @param feats   what it sets loose besides the weapon itself
+ * @param gather  if it has to be gathered to have its strength
  */
-public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture, float push, float lift, float force, List<Feat> feats) {
+public record StrikeProfile(String movement, int from, int to, int next, int length, Pair<Float, Float> sweep, float wide, float reach, float step, float draw, float posture, float push, float lift, float force, List<Feat> feats, Optional<GatherProfile> gather) {
     private static final float WIDE = 14;
     /** Of a weapon that touches nobody itself: only what it sets loose does. */
     private static final Pair<Float, Float> NOWHERE = Pair.of(Float.NaN, Float.NaN);
@@ -51,7 +53,8 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
             Codec.floatRange(0, FASTEST).optionalFieldOf("push", 0f).forGetter(StrikeProfile::push),
             Codec.floatRange(-FASTEST, FASTEST).optionalFieldOf("lift", 0f).forGetter(StrikeProfile::lift),
             ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("force", 1f).forGetter(StrikeProfile::force),
-            Feat.CODEC.listOf().optionalFieldOf("feats", List.of()).forGetter(StrikeProfile::feats)).apply(in, StrikeProfile::new));
+            Feat.CODEC.listOf().optionalFieldOf("feats", List.of()).forGetter(StrikeProfile::feats),
+            GatherProfile.CODEC.optionalFieldOf("gather").forGetter(StrikeProfile::gather)).apply(in, StrikeProfile::new));
 
     /** Whether the weapon itself touches anyone. */
     public boolean sweeps() {
@@ -66,7 +69,7 @@ public record StrikeProfile(String movement, int from, int to, int next, int len
 
     /** The same, but for what it takes from a posture and how much it hurts. */
     public StrikeProfile with(float otherPosture, float otherForce) {
-        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, otherPosture, push, lift, otherForce, feats);
+        return new StrikeProfile(movement, from, to, next, length, sweep, wide, reach, step, draw, otherPosture, push, lift, otherForce, feats, gather);
     }
 
     /** Where its feats take who strikes at this age of the movement. */

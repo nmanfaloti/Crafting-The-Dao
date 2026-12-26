@@ -7,7 +7,6 @@ import net.ctd.ctdmod.combat.Fighter.Shown;
 import net.ctd.ctdmod.network.CombatCuePayload;
 import net.ctd.ctdmod.network.OpeningPayload;
 import net.ctd.ctdmod.network.PosturePayload;
-import net.ctd.ctdmod.network.RipostePayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,11 +37,6 @@ public final class CombatSync {
         if (!fighter.body().level().isClientSide) {
             tell(fighter.body(), new BoonPayload(fighter.body().getId(), boon.key(), boon.left(), boon.charge()), true);
         }
-    }
-
-    /** Someone answers the one who has just struck them. */
-    public static void riposte(Fighter fighter, LivingEntity attacker) {
-        tell(fighter.body(), new RipostePayload(fighter.body().getId(), attacker.getId()), true);
     }
 
     /** It was lost before its end. */

@@ -37,20 +37,17 @@ Accroupi, lame au fourreau, main sur la poignée.
 | Coup lourd | Attend au fourreau, étincelle à la garde, dégaine avec un grand pas |
 
 ### Technique (V) : Traversée
-- Accroupi 0,6 s, étincelle à la garde, puis 5 blocs en 0,15 s **à travers** les ennemis. Un seul fil de lumière.
+- Accroupi 0,6 s, étincelle à la garde, puis 8 blocs en 0,2 s **à travers** les ennemis. Un seul fil de lumière.
 - Finit un genou au sol, dos à la cible, le katana rentre lentement.
 - Au déclic de la garde, 0,5 s après le passage, les blessures s'ouvrent : c'est là que la cible est touchée.
 - Posture 22, repos 130 ticks, 3 % du Qi *(choix par défaut)*.
 
 ### Technique secrète (V maintenu) : Lune Immobile
-- Rengaine en 0,2 s : vulnérable. Puis attend jusqu'à 1,5 s sans bouger ; seule la tête tourne. Une grande lune pâle derrière soi.
-- Le premier coup d'arme reçu est annulé, même doré. L'attaquant à moins de 5 blocs est coupé, et la lune avec lui.
-- Un projectile est coupé en deux. Le tireur n'est coupé que s'il est à moins de 5 blocs ; sinon l'attente continue *(choix par défaut)*.
-- N'arrête pas les explosions, le feu, les chutes ni les secousses du sol.
-- La riposte ne se garde pas : posture 45, 3 fois l'arme. Rien ne touche son auteur jusqu'à la coupe.
-- La vue s'assombrit 0,3 s et une ligne blanche la traverse, seulement pour les deux concernés. Suit l’option d’accessibilité du jeu sur les effets d’écran.
-- Personne n'attaque : pas de coup, 0,5 s vulnérable, Qi et repos perdus.
-- Repos 400 ticks, 8 % du Qi *(choix par défaut)*.
+- On garde V enfoncé : la lame rentre, une grande lune pâle monte derrière soi en **1,5 s**. Une étincelle à la garde dit qu'elle est pleine.
+- On relâche V : une seule coupe, immense, jusqu'à 8 blocs devant soi. La lune est tranchée en deux, la vue s'assombrit 0,3 s pour ceux qui sont à moins de 12 blocs (suit l'option d'accessibilité sur les effets d'écran).
+- La force vient de la charge : 20 % sans attendre, tout à 1,5 s. Au bout de 4 s le coup part seul.
+- Ne se garde pas. Pleine : posture 60, 3,5 fois l'arme. Pendant la charge, on peut être touché.
+- Repos 400 ticks, 8 % du Qi *(choix par défaut)*, même relâchée trop tôt.
 
 ## Pour les autres armes
 - **Blessures tardives** : un coup les déclare dans ses données, sans code.
@@ -58,10 +55,9 @@ Accroupi, lame au fourreau, main sur la poignée.
   `"feats": [{ "kind": "wounds", "at": 11, "after": 8, "every": 2, "count": 3, "cut": { un coup } }]`
 
   `at` : quand on retient ceux que le coup a touchés. `after` : ticks jusqu'à la première. `every`, `count` : les suivantes. `cut` : ce que fait chacune. Elles s'ouvrent même si l'auteur fait déjà autre chose. Marche aussi pour une technique.
-- **Attendre d'être frappé** : une technique qui a `stillness` dans ses données (portée et riposte).
+- **Un coup à charger** : `"gather": { "full": 30, "most": 80, "least": 0.2 }` dans un coup lourd ou dans celui d'une technique secrète. `full` : ticks pour toute sa force ; `most` : il part seul ; `least` : sa part de force sans attendre.
 
 ## Limites
-- Un ennemi du mod se sert du style comme un joueur, mais il ne choisit pas encore la Lune Immobile au moment où il va être frappé.
-- Il ne se méfie pas non plus d'un joueur immobile : il attaque.
+- Un ennemi du mod charge toujours la Lune Immobile jusqu'au bout.
 - À la première personne, la lame au fourreau est surtout cachée sous la barre d’objets : on voit le poing et la poignée.
 - Les dégâts ne sont pas équilibrés.

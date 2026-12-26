@@ -2,7 +2,6 @@ package net.ctd.ctdmod.combat.action;
 
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
-import net.ctd.ctdmod.combat.Incoming;
 
 /** What a fighter is doing. The same runs on the server, that decides, and for the player themself, who must not wait for it. */
 public abstract class CombatAction {
@@ -36,11 +35,6 @@ public abstract class CombatAction {
 
     /** Whether no blow touches them now. */
     public boolean isUntouched() {
-        return false;
-    }
-
-    /** Whether this stops a blow by itself, whatever the guard: it then does nothing. On the server only. */
-    public boolean answers(Fighter fighter, Incoming blow) {
         return false;
     }
 

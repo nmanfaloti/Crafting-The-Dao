@@ -12,18 +12,20 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A huge pale moon that hangs behind someone who waits, from wherever they are seen; through their own eyes, it hangs before them. It is there as long as
- * they make the movement it was born with. Cut, its halves slide off each other and it goes out.
+ * A huge pale moon that rises behind someone who gathers a blow, from wherever they are seen; through their own eyes, it rises before them. It is there as
+ * long as they hold the blow back. Cut, its halves slide off each other and it goes out.
  */
 public final class StillMoon implements WorldEffect {
     private static final int PALE = 0xDCE8FF;
     /** Ticks to come and to go. */
-    private static final float RISES = 5;
+    private static final float APPEARS = 6;
+    private static final float RISES = 30;
     private static final float SETS = 6;
     private static final int FALLS = 24;
     /** From the body, as shares of its size. */
     private static final float BEHIND = 1.9f;
     private static final float HIGH = 0.72f;
+    private static final float LOW = -0.55f;
     /** The way it is cut, in radians, and how far its halves go. */
     private static final float SLANT = 0.55f;
     private static final float SLIDE = 0.42f;
@@ -32,7 +34,6 @@ public final class StillMoon implements WorldEffect {
 
     private final LivingEntity body;
     private final float size;
-    private final String movement;
     private final boolean cut;
     private int age;
     /** When it started to go out, or -1. */
@@ -42,13 +43,12 @@ public final class StillMoon implements WorldEffect {
         this.body = body;
         this.size = size;
         this.cut = cut;
-        movement = CombatAnimator.making(body);
     }
 
     @Override
     public void tick() {
         age++;
-        if (over < 0 && !cut && !movement.equals(CombatAnimator.making(body))) {
+        if (over < 0 && !cut && !CombatAnimator.isHeld(body)) {
             over = age;
         }
     }
@@ -72,11 +72,12 @@ public final class StillMoon implements WorldEffect {
     @Override
     public void render(FxBrush fx, float partialTick) {
         float time = age + partialTick;
-        float strength = SHOWN * (cut ? 1 - Mth.square(Math.min(1, time / FALLS)) : (float) Mth.smoothstep(Math.min(1, time / RISES)));
+        float strength = SHOWN * (cut ? 1 - Mth.square(Math.min(1, time / FALLS)) : (float) Mth.smoothstep(Math.min(1, time / APPEARS)));
+        float high = cut ? HIGH : Mth.lerp((float) Mth.smoothstep(Math.min(1, time / RISES)), LOW, HIGH);
         if (over >= 0) {
             strength *= Math.max(0, 1 - (time - over) / SETS);
         }
-        Vector3f at = fx.local(body.getPosition(partialTick)).fma(BEHIND * size, away(partialTick)).add(0, HIGH * size, 0);
+        Vector3f at = fx.local(body.getPosition(partialTick)).fma(BEHIND * size, away(partialTick)).add(0, high * size, 0);
         Vector3f back = new Vector3f(at).normalize();
         Vector3f right = new Vector3f(back).cross(0, 1, 0).normalize();
         Vector3f up = new Vector3f(right).cross(back);

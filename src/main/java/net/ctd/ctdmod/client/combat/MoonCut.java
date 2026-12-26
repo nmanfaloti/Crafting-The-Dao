@@ -4,9 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.combat.Fighter;
-import net.ctd.ctdmod.combat.action.RiposteAction;
-import net.ctd.ctdmod.combat.action.StillnessAction;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,7 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
-/** The instant of a riposte, for the two it concerns: the world goes dark and a white line crosses it. As strong as the setting of the screen effects allows. */
+/** The instant the moon is cut, for those who are near: the world goes dark and a white line crosses it. As strong as the setting of the screen effects allows. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class MoonCut {
     private static final float SECONDS = 0.32f;
@@ -28,20 +25,19 @@ public final class MoonCut {
     private static final float GOES = 0.55f;
     private static final float SLANT = -24;
 
+    /** In blocks. */
+    private static final double NEAR = 12;
+
     private static long start = -1;
 
     private MoonCut() {
     }
 
-    /** What the server tells: the one who waited does not know yet that they were struck. */
-    public static void answer(Player player, int still, int attacker) {
-        if (player.getId() != still && player.getId() != attacker) {
-            return;
-        }
-        start = Util.getMillis();
-        Fighter fighter = Fighter.of(player);
-        if (player.getId() == still && fighter != null && fighter.action() instanceof StillnessAction waiting && player.level().getEntity(attacker) instanceof LivingEntity striker) {
-            fighter.begin(new RiposteAction(waiting.stillness().riposte(), striker));
+    /** Someone cuts the moon: for those who are near. */
+    public static void seen(LivingEntity body) {
+        Player player = Minecraft.getInstance().player;
+        if (player != null && player.distanceTo(body) <= NEAR) {
+            start = Util.getMillis();
         }
     }
 

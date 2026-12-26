@@ -39,17 +39,15 @@ public final class FirstPersonBow {
     /** Behind the grip, in blocks of the bow, for each quarter of the pull: see PlainBow. */
     private static final float[] STRING = {0.161f, 0.437f, 0.616f, 0.776f, 0.921f};
     private static final float SIZE = 1.2f;
-    /** Drawn before the eyes: the bow goes ahead under the aim as the string comes back to the cheek, so that all of it is seen, the arrow a little from its side. */
-    private static final Vector3f NEAR = new Vector3f(-0.14f, -0.40f, -1.35f);
-    private static final Vector3f AHEAD = new Vector3f(-0.14f, -0.36f, -1.72f);
-    private static final Vector3f CHEEK = new Vector3f(0.20f, -0.42f, -0.93f);
-    private static final Vector3f OUT = new Vector3f(-0.80f, -1.00f, -0.95f);
+    /** Drawn before the eyes: upright, right of the aim, the arrow going from the cheek to what they aim at. */
+    private static final Vector3f CHEEK = new Vector3f(0.46f, -0.31f, -0.82f);
+    private static final Vector3f AIM = new Vector3f(0, 0, -7);
+    private static final Vector3f OUT = new Vector3f(-0.30f, -1.20f, -1.15f);
     /** The right arm comes from below, clear of the arrow, and only its fingers are on the string. */
-    private static final Vector3f BACK = new Vector3f(0.62f, -1.25f, -0.60f);
+    private static final Vector3f BACK = new Vector3f(1.10f, -0.95f, -0.42f);
     private static final float PINCH = 0.07f;
-    /** How far its top leans to the left there, in radians: nearly flat, so that the string opens in a V under what they aim at. */
-    private static final float LEAST = 1.38f;
-    private static final float MOST = 1.65f;
+    /** How far its top leans to the right there, in radians, as an archer holds it: the aim stays clear on its left. */
+    private static final float LEAN = 0.24f;
     /** Aimed higher than this it is seen as the movement tells it, and ticks to come before the eyes and to leave them. */
     private static final float SKYWARDS = 0.45f;
     private static final float RAISES = 3;
@@ -66,7 +64,6 @@ public final class FirstPersonBow {
     private static float holds;
     private static float last;
     private static float draws;
-    private static float farthest;
     private static final Vector3f TIP = new Vector3f();
 
     private FirstPersonBow() {
@@ -92,7 +89,7 @@ public final class FirstPersonBow {
         Vector3f shoulder = new Vector3f(SHOULDER);
         float shown = blow * draws(string, blow, partialTick) * (1 - (float) Mth.smoothstep(Mth.clamp((place.transformDirection(new Vector3f(1, 0, 0)).normalize().y - SKYWARDS) / 0.3f, 0, 1)));
         if (shown > 0) {
-            place = towards(place, drawn(place), shown);
+            place = towards(place, drawn(), shown);
             elbow.lerp(OUT, shown);
             shoulder.lerp(BACK, shown);
         }
@@ -151,15 +148,13 @@ public final class FirstPersonBow {
                 .scale(from.getScale(new Vector3f()).lerp(to.getScale(new Vector3f()), amount));
     }
 
-    /** @param place where the movement holds the bow: only how it leans is kept */
-    private static Matrix4f drawn(Matrix4f place) {
-        Vector3f limb = place.transformDirection(new Vector3f(0, 1, 0));
-        float lean = Mth.clamp((float) Mth.atan2(-limb.x, limb.y), LEAST, MOST);
-        Vector3f way = new Vector3f(AHEAD).sub(CHEEK).normalize();
+    /** Where the bow is while its string is drawn: the arrow stays on the line of the aim, whatever the pull. */
+    private static Matrix4f drawn() {
+        Vector3f way = new Vector3f(AIM).sub(CHEEK).normalize();
         // a grip keeps its limb and turns its edge: here the arrow must stay where it points
-        Vector3f upper = new Vector3f(-Mth.sin(lean), Mth.cos(lean), 0);
-        upper.fma(-upper.dot(way), way);
-        return new Grip(new Vector3f(NEAR).lerp(AHEAD, farthest), upper, way, OUT, 0, 0).place();
+        Vector3f upper = new Vector3f(Mth.sin(LEAN), Mth.cos(LEAN), 0);
+        upper.fma(-upper.dot(way), way).normalize();
+        return new Grip(new Vector3f(CHEEK).fma(SIZE * STRING[STRING.length - 1], way), upper, way, OUT, 0, 0).place();
     }
 
     /** How much the draw is before the eyes; it stays a moment after the arrow has left. Told before {@link #follow}, which moves the clock. */
@@ -167,7 +162,6 @@ public final class FirstPersonBow {
         float step = Mth.clamp(Minecraft.getInstance().player.tickCount + partialTick - last, 0, 1);
         boolean pulls = blow > 0 && string != null && string.pull() > 0;
         draws = Mth.clamp(draws + (pulls ? step / RAISES : -step / LOWERS), 0, 1);
-        farthest = pulls ? Math.min(1, string.pull()) : farthest;
         return (float) Mth.smoothstep(draws);
     }
 

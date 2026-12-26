@@ -14,7 +14,6 @@ import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.combat.action.CombatAction;
 import net.ctd.ctdmod.combat.action.DodgeAction;
 import net.ctd.ctdmod.combat.action.GuardAction;
-import net.ctd.ctdmod.combat.action.StillnessAction;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.style.CombatStyle;
@@ -138,7 +137,7 @@ final class DuelMind {
     }
 
     private static boolean isAttack(@Nullable CombatAction action) {
-        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof StillnessAction || action instanceof FeintAction;
+        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof FeintAction;
     }
 
     private void turnTo(LivingEntity target, float speed) {

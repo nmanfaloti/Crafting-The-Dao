@@ -295,19 +295,19 @@ ANIMS |= {
         move(0.08, "smooth"),
         *sheathing(crouch(turn=34, lean=14, nod=-18, move=(0, 2.0, -8.8), foot_r=(3.4, 8.6, 0, -5), foot_l=(-3.2, -5.4, 0, 25)), 0.14, 0.16),
         move(0.45, "smooth", lean=16), rest(0.40)]),
-    # the blade goes home and the body forgets to move
-    STYLE + "/secret": (SHEATHED, False, [
+    # the blade is home, the moon rises; then the body stands up through the blow, and the moon is in two
+    STYLE + "/finale": (SHEATHED, False, [
         move(0.20, "out", **held(crouch(turn=30, lean=12, nod=-10, move=(0, 0, -9.0), foot_r=(3.4, 6.6, 0, -5), foot_l=(-3.2, -6.6, 0, 25)))),
-        move(1.50, "smooth"),
-        move(0.12, "out", lean=22, nod=-22, move=(0, 0, -9.6)), move(0.13, "smooth"), rest(0.25)]),
-    # and the answer: it stands up through the blow, and the moon is in two
-    STYLE + "/finale": (STYLE + "/secret", False, [
-        move(0.05, "smooth", **held(crouch(turn=46, lean=26, nod=0, move=(0, 0.6, -8.6), foot_r=(3.4, 6.6, 0, -5), foot_l=(-3.2, -6.6, 0, 40)))),
+        move(0.15, "smooth", **held(crouch(turn=46, lean=24, nod=0, move=(0, 0.6, -8.6), foot_r=(3.4, 6.6, 0, -5), foot_l=(-3.2, -6.6, 0, 40)))),
         move(0.05, "in", seen=7, turn=8, lean=24, move=(0, 5.6, -5.6), hand_r=(5.0, 8.4, -1.6), blade=(-0.34, 0.93, -0.10), edge=(0.80, 0.30, 0.52), foot_r=(3.2, 12.0, 1.4, -5), **DRAWN),
         move(0.05, "line", seen=1, turn=-48, lean=4, side=14, move=(0.6, 9.0, -5.0), hand_r=(11.0, 4.6, 5.6), blade=(0.68, 0.34, 0.65), edge=(0.5, -0.86, 0.1), foot_r=(3.6, 16.4, 0, -5), foot_l=(-3.6, -2.4, 0, 45)),
         move(0.09, "out", seen=0, turn=-70, lean=-4, side=20, move=(0.8, 9.4, -5.2), hand_r=(11.6, 0.6, 7.2), blade=(0.76, -0.40, 0.52), edge=None),
         move(0.60, "smooth", lean=-3),
         *sheathing(crouch(turn=30, lean=12, move=(0, 6.0, -3.4), foot_r=(3.2, 11.0, 0, -5), foot_l=(-3.4, 0.0, 0, 40)), 0.24, 0.40), rest(0.40)]),
+    # it sinks as the moon comes up, and is wound tight once it is whole
+    STYLE + "/finale_held": ((STYLE + "/finale", 2), False, [
+        move(1.45, "smooth", turn=58, lean=32, nod=-8, move=(0, -0.6, -9.8), foot_l=(-3.6, -8.0, 0, 55)),
+        move(0.08, "out", turn=64, lean=36, move=(0, -1.0, -10.2)), move(2.80, "smooth", lean=37)]),
 }
 for way, x, y, side in (("front", 0, 3, 0), ("back", 0, -3, 0), ("right", 2.6, 0, 14), ("left", -2.6, 0, -14)):
     ANIMS[f"{STYLE}/dodge_{way}"] = (SHEATHED, False, [
@@ -348,13 +348,12 @@ SHOCKS = {
     STYLE + "/ender_sweep": [thread(0.42, 3.6, 0, up=0.3, arc=230)],
     STYLE + "/air_slam": [thread(0.24, 3.2, 270, arc=170)],
     # the only thing seen of it is the line it leaves behind; then the click, and the wounds
-    STYLE + "/martial": [spark(0.52), thread(0.74, 6.6, 0, up=1.0, arc=0, ahead=-6.2), spark(1.23, 0.4)],
-    STYLE + "/secret": [spark(0.16, 0.4), {"at": 0.05, "kind": "still_moon", "size": 5.0}],
-    STYLE + "/finale": [{"at": 0.06, "kind": "moon_cut", "size": 5.0}, thread(0.10, 4.6, 30, arc=230), spark(1.46, 0.3)],
+    STYLE + "/martial": [spark(0.52), thread(0.74, 9.8, 0, up=1.0, arc=0, ahead=-9.4), spark(1.23, 0.4)],
+    STYLE + "/finale_held": [{"at": 0.05, "kind": "still_moon", "size": 5.0}, spark(0.06, 0.4), spark(1.50, 1.1)],
+    STYLE + "/finale": [{"at": 0.36, "kind": "moon_cut", "size": 5.0}, thread(0.40, 7.6, 30, arc=230), spark(1.76, 0.3)],
 }
 AWAY = {PLAIN + "/": 0.28}
-STILL = {STYLE + "/secret"}
-CUTS = {STYLE + "/secret": (0.2, 1.7)}           # when a blow is answered: the blade does not move
+HOLDS = {STYLE + "/finale": 2}
 SLASHES = {STYLE + "/martial": 1.5, STYLE + "/finale": 2.2}
 
 # ------------------------------------------------------------------ before the eyes: see Grip.java

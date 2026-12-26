@@ -155,10 +155,10 @@ public final class CombatAnimator {
         return CombatStyles.of(player.getMainHandItem()).isPresent() && canFight(player);
     }
 
-    /** The movement someone is making, or nothing if they do not fight. */
-    public static String making(LivingEntity body) {
+    /** Whether someone holds a blow back. */
+    public static boolean isHeld(LivingEntity body) {
         CombatAnimator animator = ALL.get(body.getId());
-        return animator == null || animator.body != body ? "" : animator.name;
+        return animator != null && animator.body == body && animator.waiting;
     }
 
     /** Whether someone fought not long ago. */
@@ -314,7 +314,7 @@ public final class CombatAnimator {
         low = Mth.clamp(low + (body.isCrouching() ? 1 : -1) / CROUCH, 0, 1);
         before = weight;
         weight = Mth.clamp(weight + (fights ? 1 / ENTER : -1 / LEAVE), 0, 1);
-        if (weight > 0 && !now.still()) {
+        if (weight > 0) {
             body.yBodyRot = Mth.rotLerp(FACE * weight, body.yBodyRot, body.yHeadRot);
         }
         return !fights && weight == 0 && before == 0;

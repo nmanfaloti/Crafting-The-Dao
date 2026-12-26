@@ -141,11 +141,13 @@ public class BowGameTests {
         husk.setHealth(husk.getMaxHealth());
         husk.invulnerableTime = 0;
         f.press(CombatInput.HEAVY);
-        ticks(f, from + 25);
+        ticks(f, from + f.rules().heavy().gather().orElseThrow().full());
+        check(h, husk.getHealth() == husk.getMaxHealth(), "it does not go by itself");
         f.press(CombatInput.RELEASE);
+        ticks(f, 3);
         h.runAfterDelay(CROSSES, () -> {
             float held = husk.getMaxHealth() - husk.getHealth();
-            check(h, quick > 0 && held > quick * 1.3f, "held " + held + ", quick " + quick);
+            check(h, quick > 0 && held > quick * 3, "held " + held + ", quick " + quick);
             husk.discard();
             h.succeed();
         });

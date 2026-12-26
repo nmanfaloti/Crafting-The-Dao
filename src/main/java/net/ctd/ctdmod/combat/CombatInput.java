@@ -21,5 +21,7 @@ public enum CombatInput {
     /** After someone they threw in the air. */
     CHASE,
     /** Their flame on their weapon. */
-    TEMPER
+    TEMPER,
+    /** The button of the techniques comes up: what was gathered goes. */
+    LOOSE
 }

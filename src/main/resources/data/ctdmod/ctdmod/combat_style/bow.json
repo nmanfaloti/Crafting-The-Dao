@@ -11,6 +11,7 @@
     "next": 18,
     "length": 28,
     "posture": 40,
+    "gather": { "full": 40, "most": 120, "least": 0.3 },
     "push": 0.5,
     "step": -0.3,
     "reach": 9.0,

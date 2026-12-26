@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.forge.weapon;
 
 import org.joml.Vector3f;
 
+import net.ctd.ctdmod.client.combat.MoonCut;
 import net.ctd.ctdmod.client.combat.anim.Shock;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.minecraft.core.BlockPos;
@@ -35,7 +36,11 @@ public final class Shocks {
             case MOON -> HarvestMoon.rise(body, at, shock.size());
             case HARVEST -> HarvestMoon.reap(body, at, shock.size());
             case SPARK -> WorldEffects.add(new GuardSpark(body, shock.size()));
-            case STILL_MOON, MOON_CUT -> WorldEffects.add(new StillMoon(body, shock.size(), shock.kind() == Shock.Kind.MOON_CUT));
+            case STILL_MOON -> WorldEffects.add(new StillMoon(body, shock.size(), false));
+            case MOON_CUT -> {
+                WorldEffects.add(new StillMoon(body, shock.size(), true));
+                MoonCut.seen(body);
+            }
             case THREAD -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);

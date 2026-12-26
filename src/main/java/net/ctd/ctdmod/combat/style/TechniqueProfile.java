@@ -13,7 +13,8 @@ import net.minecraft.util.ExtraCodecs;
 /**
  * The technique of a style: a rush that cuts all those on its way, and the blows that end it.
  *
- * @param blow     its times and what it does to a posture; the rush lasts as long as the weapon cuts
+ * @param blow     its times and what it does to a posture; the rush lasts as long as the weapon cuts. If it has to be gathered, it is
+ *                 all the technique, for as long as the button is held
  * @param distance how far it goes, in blocks
  * @param wide     how far aside of the way it still cuts, in blocks
  * @param through whether it goes through whoever is ahead, or stops against the first one
@@ -22,11 +23,10 @@ import net.minecraft.util.ExtraCodecs;
  * @param tremors  the ground that breaks before them at the end; it spares those that the last blow has touched
  * @param leap     if it goes through the sky rather than on the ground: then only its tremors touch
  * @param boon     what it leaves on whoever does it, from the time its blow starts to cut
- * @param stillness if it waits to be attacked instead of going anywhere: then only its answer touches
  * @param rest     ticks before it can be done again
  * @param qi       what it costs to a cultivator, as a share of all the Qi they can hold
  */
-public record TechniqueProfile(StrikeProfile blow, float distance, float wide, boolean through, int delay, List<StrikeProfile> then, List<Tremor> tremors, Optional<LeapProfile> leap, Optional<BoonProfile> boon, Optional<StillnessProfile> stillness, int rest, float qi) {
+public record TechniqueProfile(StrikeProfile blow, float distance, float wide, boolean through, int delay, List<StrikeProfile> then, List<Tremor> tremors, Optional<LeapProfile> leap, Optional<BoonProfile> boon, int rest, float qi) {
     public static final Codec<TechniqueProfile> CODEC = RecordCodecBuilder.create(in -> in.group(
             StrikeProfile.CODEC.fieldOf("blow").forGetter(TechniqueProfile::blow),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("distance").forGetter(TechniqueProfile::distance),
@@ -37,7 +37,6 @@ public record TechniqueProfile(StrikeProfile blow, float distance, float wide, b
             Tremor.CODEC.listOf().optionalFieldOf("tremors", List.of()).forGetter(TechniqueProfile::tremors),
             LeapProfile.CODEC.optionalFieldOf("leap").forGetter(TechniqueProfile::leap),
             BoonProfile.CODEC.optionalFieldOf("boon").forGetter(TechniqueProfile::boon),
-            StillnessProfile.CODEC.optionalFieldOf("stillness").forGetter(TechniqueProfile::stillness),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("rest").forGetter(TechniqueProfile::rest),
             Codec.floatRange(0, 1).optionalFieldOf("qi", 0f).forGetter(TechniqueProfile::qi)).apply(in, TechniqueProfile::new));
 
@@ -45,8 +44,7 @@ public record TechniqueProfile(StrikeProfile blow, float distance, float wide, b
     public TechniqueProfile times(float power) {
         return new TechniqueProfile(blow.with(blow.posture() * power, blow.force() * power), distance, wide, through, delay,
                 then.stream().map(one -> one.with(one.posture() * power, one.force() * power)).toList(),
-                tremors.stream().map(one -> new Tremor(one.at(), one.ahead(), one.size(), one.posture() * power, one.force() * power)).toList(), leap, boon,
-                stillness.map(one -> one.times(power)), rest, qi);
+                tremors.stream().map(one -> new Tremor(one.at(), one.ahead(), one.size(), one.posture() * power, one.force() * power)).toList(), leap, boon, rest, qi);
     }
 
     /** When those it cut feel it. */

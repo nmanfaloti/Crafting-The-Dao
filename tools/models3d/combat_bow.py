@@ -83,11 +83,11 @@ ANIMS = {
     # three pulls, a silence after each: the body sinks and bends as the bow does
     PLAIN + "/heavy_held": ((PLAIN + "/heavy", 2), False, [
         move(0.10, "out", **held(-85, 0, 2, (4.6, 10.6, 2.5), pitch=1, cant=12, pull=0.66), move=(0.2, -1.8, -4.6), foot_l=(-1.8, 7.8, 0, -5)),
-        move(0.22, "smooth", move=(0.2, -1.8, -4.7)),
+        move(0.75, "smooth", move=(0.2, -1.8, -4.7)),
         move(0.10, "out", **held(-86, -2, 2, (4.6, 10.8, 2.4), pitch=0.5, cant=12, pull=0.82), move=(0.2, -2.2, -5.4)),
-        move(0.22, "smooth", move=(0.2, -2.2, -5.5)),
+        move(0.85, "smooth", move=(0.2, -2.2, -5.5)),
         move(0.10, "out", **held(-87, -5, 3, (4.6, 11.0, 2.2), cant=12, pull=1.0), move=(0.2, -2.8, -6.2)),
-        move(0.26, "smooth", move=(0.2, -2.8, -6.3))]),
+        move(4.10, "smooth", move=(0.2, -2.8, -6.3))]),
     # the wood before the body, the other palm behind its upper limb
     PLAIN + "/guard": (STANCE, False, [move(0.12, "out", **ACROSS), move(0.40, "smooth", move=(0, -0.9, -2.4))]),
     # the upper limb beats the blow away to the left
@@ -230,11 +230,11 @@ ANIMS |= {
         move(0.34, "smooth", **held(-103, 13, -8, (2.8, 11.6, 0.4), pitch=-12, cant=60), **loose((13.8, -2.4, 3.0)), move=(0, 0.2, -7.2)), rest(0.50)]),
     STYLE + "/heavy_held": ((STYLE + "/heavy", 2), False, [
         move(0.10, "out", **held(-85, -10, 4, (4.4, 9.2, 5.0), pitch=40, cant=11, pull=0.68), move=(0.8, -2.0, -0.8), foot_l=(-1.6, 4.6, 7.0, 0)),
-        move(0.22, "smooth", move=(0.8, -2.0, -0.9)),
+        move(0.75, "smooth", move=(0.8, -2.0, -0.9)),
         move(0.10, "out", **held(-86, -8, 4, (4.6, 10.2, 3.8), pitch=20, cant=12, pull=0.84), move=(0.8, -2.0, -1.4), foot_l=(-1.6, 5.0, 6.4, 0)),
-        move(0.22, "smooth", move=(0.8, -2.0, -1.5)),
+        move(0.85, "smooth", move=(0.8, -2.0, -1.5)),
         move(0.10, "in", **held(-88, -5, 3, (4.6, 11.0, 2.2), cant=12, pull=1.0), move=(0.2, -2.0, -6.0), foot_l=(-2.0, 8.8, 0, 0), foot_r=(3.4, -5.0, 0, -75)),
-        move(0.26, "smooth", move=(0.2, -2.0, -6.2))]),
+        move(4.10, "smooth", move=(0.2, -2.0, -6.2))]),
     # V, the rain and the ray: a leap backwards over itself, six times two arrows from up there, down on a knee, and the one that goes through all
     STYLE + "/martial": (LOW, False, [
         move(0.20, "smooth", **held(-66, 30, 0, (0.8, 8.6, -5.6), pitch=-14, cant=60, pull=0.05), move=(0, -0.6, -6.8), foot_l=(-1.8, 5.0, 0, 0), foot_r=(3.0, -3.6, 0, -60), seen=3.0),
@@ -296,7 +296,7 @@ def gleams(*times):
 
 
 GREAT = {"at": 0.40, "kind": "ring", "size": 1.5, "ahead": 1.3, "up": 1.25}
-STAGES = gleams((0.05, 0.7), (0.40, 1.0), (0.72, 1.5))
+STAGES = gleams((0.05, 0.6), (0.92, 0.9), (1.95, 1.7))
 SHOCKS = {
     PLAIN + "/heavy": [GREAT], PLAIN + "/heavy_held": STAGES, STYLE + "/heavy": [GREAT], STYLE + "/heavy_held": STAGES,
     PLAIN + "/execution": [*gleams((0.22, 1.0)), {"at": 0.30, "kind": "ring", "size": 1.6, "ahead": 1.6, "up": 1.3}, {"at": 0.30, "kind": "shot", "size": 14, "up": 1.35}],

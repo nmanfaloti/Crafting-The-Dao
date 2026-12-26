@@ -205,6 +205,9 @@ public final class CombatControls {
         }
         if (!ART.isDown() || !playing) {
             artFor = UP;
+            if (Fighter.of(player).holdsArt()) {
+                ask(player, CombatInput.LOOSE);
+            }
         }
     }
 

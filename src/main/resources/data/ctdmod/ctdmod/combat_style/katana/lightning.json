@@ -12,7 +12,7 @@
   "execution": { "movement": "execution", "victim": "executed", "strike": 6, "length": 34, "reach": 3.6, "distance": 1.7, "damage": 4 },
   "technique": {
     "blow": { "movement": "martial", "from": 12, "to": 15, "next": 34, "length": 42, "reach": 5.0, "posture": 22, "sweep": [0, 0] },
-    "distance": 5,
+    "distance": 8,
     "wide": 0.8,
     "delay": 10,
     "rest": 130,
@@ -32,10 +32,9 @@
     "slam": { "movement": "air_slam", "from": 4, "to": 6, "next": 14, "length": 23, "wide": 40, "reach": 3.8, "posture": 30, "lift": -1.5, "sweep": [0, 0] }
   },
   "secret": {
-    "blow": { "movement": "secret", "from": 4, "to": 34, "next": 39, "length": 44, "reach": 5.0, "posture": 45, "sweep": [0, 0] },
+    "blow": { "movement": "finale", "from": 8, "to": 10, "next": 24, "length": 45, "sweep": [-80, 85], "wide": 30, "reach": 8.0, "step": 0.5, "posture": 60, "force": 3.5, "gather": { "full": 30, "most": 80, "least": 0.2 } },
     "distance": 0.1,
     "wide": 0.4,
-    "stillness": { "reach": 5.0, "riposte": {"movement": "finale", "from": 1, "to": 3, "next": 17, "length": 38, "sweep": [-80, 85], "wide": 30, "reach": 6.0, "step": 0.5, "posture": 45, "force": 3} },
     "rest": 400,
     "qi": 0.08
   }

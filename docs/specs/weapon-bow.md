@@ -8,7 +8,7 @@ Une arme de distance qui se bat comme les autres : mêmes touches, même posture
 ## Tenue
 - L'arc est dans la main gauche, la droite tire la corde jusqu'à la joue avec une flèche dessus. La corde suit la main, puis tremble après le tir.
 - Hors combat, il pend bas sur le côté gauche.
-- À la première personne, au moment de tirer, l'arc s'avance presque à plat sous la visée : on voit la flèche, la corde en V et la main droite. La cible reste dégagée.
+- À la première personne, au moment de tirer, l'arc est **droit**, à peine penché, à droite de la visée ; la flèche part de la joue et pointe vers le viseur. La cible reste dégagée à sa gauche.
 
 ## Flèches
 - Sans munitions *(choix par défaut)*. Chaque flèche vole vraiment : 64 blocs par seconde, arrêtée par les murs, 24 blocs de portée au plus *(choix par défaut)*.
@@ -28,7 +28,7 @@ Une arme de distance qui se bat comme les autres : mêmes touches, même posture
 | 1 | Fente basse, tir vif aux trois quarts de la corde ; le bras droit reste jeté en arrière | 0,8 |
 | 2 | Grand pas de côté au ras du sol, buste couché, et tir | 0,85 |
 | 3 | Arc à plat, trois flèches en éventail, le corps rejeté en arrière | 0,6 par flèche |
-| Lourd | Corde tenue en trois crans, un éclat à chacun, puis grand tir ; un seul anneau fin, à côté de la visée | 1,1 à 1,75 |
+| Lourd | Se charge **2 s** : corde tirée en trois crans, un éclat à chacun ; reste tendue tant qu'on tient (6 s au plus). Relâché trop tôt, il ne vaut que 30 % | 0,33 à 1,75 |
 | Contre | Tir à bout portant, un pas en arrière | 0,9 |
 | Envol | Le bois remonte sous l'ennemi | 1, projette en l'air |
 | Rejet | Coup de bois, puis tir à bout portant | 0,7 puis 1,3, repousse loin |

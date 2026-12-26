@@ -95,10 +95,9 @@ WEAPONS = (katana, scythe, daggers, bow)
 # the moment from which a movement goes back to rest, when that takes more than the last one; and the weapons that only cut with one edge
 RESTS, ONE_EDGE = {}, set()
 # where only the head turns
-STILL = set()
 # how much further than usual the hands are for who makes the movement, in blocks, by the beginning of its name
 AWAY = {}
-TABLES = ("RESTS", "ONE_EDGE", "STILL", "AWAY", "HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
+TABLES = ("RESTS", "ONE_EDGE", "AWAY", "HOLDS", "PIERCES", "STOMPS", "CUTS", "SHOCKS", "SWINGS", "FISTS", "GRIPS", "IMPACTS", "SLASHES")
 for weapon in WEAPONS:
     for table in TABLES:
         globals()[table].update(getattr(weapon, table, ()))
@@ -512,7 +511,6 @@ def export(name):
             **({"grip": GRIPS[name]} if name in GRIPS else {}),
             **({"grip_left": GRIPS[name]["left"]} if "left" in GRIPS.get(name, {}) else {}),
             **({"pierces": True} if name in PIERCES else {}),
-            **({"still": True} if name in STILL else {}),
             **{"away": far for start, far in AWAY.items() if name.startswith(start)},
             **({"circles": True} if name in daggers.CIRCLES else {}),
             **({"fists": FISTS[name]} if name in FISTS else {}),
