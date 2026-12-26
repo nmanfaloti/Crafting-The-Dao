@@ -11,6 +11,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
+import net.ctd.ctdmod.client.combat.hud.QiShortage;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Fighter.Shown;
@@ -231,6 +232,7 @@ public final class CombatControls {
             player.displayClientMessage(Component.translatable("weapon.ctdmod.wait", (fighter.tired(technique.get()) + 19) / 20), true);
         } else if (!CombatQi.canPay(player, technique.get().qi())) {
             player.displayClientMessage(Component.translatable("message.ctdmod.combat.no_qi"), true);
+            QiShortage.tell(technique.get().qi());
         } else {
             ask(player, input);
         }

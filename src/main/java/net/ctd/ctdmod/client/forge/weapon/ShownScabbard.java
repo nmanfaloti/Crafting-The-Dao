@@ -29,14 +29,14 @@ final class ShownScabbard {
     private boolean free;
     private long since;
 
-    /** @return where it is seen, or nothing */
+    /** @param longer how many times longer than its model the blade is shown  @return where it is seen, or nothing */
     @Nullable
-    Matrix4f place(Matrix4f blade, float deep, boolean draws) {
+    Matrix4f place(Matrix4f blade, float longer, float deep, boolean draws) {
         boolean out = deep < (draws ? FREE : COMES);
         if (!out) {
             free = false;
             float comes = draws ? 1 : (float) Mth.smoothstep(Math.min(1, (deep - COMES) / (MET - COMES)));
-            left = blade.mul(PlainKatana.slid(1 - deep + FURTHER * (1 - comes)), new Matrix4f());
+            left = blade.mul(PlainKatana.slid(1 - deep + FURTHER * (1 - comes), longer), new Matrix4f());
             return left;
         }
         if (!free) {

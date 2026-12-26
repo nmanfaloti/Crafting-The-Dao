@@ -8,6 +8,7 @@ import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.network.SyncToxicityPayload;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,7 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -99,12 +100,11 @@ public final class ToxicityManager {
         }
     }
 
-    /** Sleeping through the night washes some toxicity away. */
+    /** Sleeping through the night washes some toxicity away. Not told by the light: the game wakes players before it is day again. */
     @SubscribeEvent
-    public static void onWakeUp(PlayerWakeUpEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !event.wakeImmediately()
-                && player.level().isDay()) {
-            add(player, -ToxicitySettings.SLEEP_DECAY);
+    public static void onNightSlept(SleepFinishedTimeEvent event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            level.players().stream().filter(ServerPlayer::isSleeping).forEach(player -> add(player, -ToxicitySettings.SLEEP_DECAY));
         }
     }
 

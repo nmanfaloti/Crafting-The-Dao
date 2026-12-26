@@ -23,6 +23,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -141,6 +142,27 @@ public class PillGameTests {
         check(h, !p.hasEffect(MobEffects.POISON), "poison removed");
         p.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
         check(h, !p.hasEffect(MobEffects.POISON), "poison refused");
+        h.succeed();
+    }
+
+    /** The game tells the night is over while everyone still sleeps and the light is still the one of the night. */
+    @GameTest(template = "empty")
+    public static void aNightOfSleepWashesToxicity(GameTestHelper h) {
+        ServerPlayer sleeper = player(h);
+        ServerPlayer awake = player(h);
+        ToxicityManager.set(sleeper, new Toxicity(60, true));
+        ToxicityManager.set(awake, new Toxicity(60, false));
+        sleeper.startSleeping(sleeper.blockPosition());
+        long night = 13000;
+        EventHooks.onSleepFinished(h.getLevel(), 24000, night);
+        sleeper.stopSleepInBed(false, false);
+        check(h, Math.abs(ToxicityManager.get(sleeper).value() - 40) < 0.01, "60 - 20 after a night: " + ToxicityManager.get(sleeper));
+        check(h, !ToxicityManager.get(sleeper).deviated(), "settled under 50");
+        check(h, ToxicityManager.get(awake).value() == 60, "nothing for who did not sleep: " + ToxicityManager.get(awake));
+
+        sleeper.startSleeping(sleeper.blockPosition());
+        sleeper.stopSleepInBed(false, true);
+        check(h, Math.abs(ToxicityManager.get(sleeper).value() - 40) < 0.01, "nothing for leaving the bed early: " + ToxicityManager.get(sleeper));
         h.succeed();
     }
 

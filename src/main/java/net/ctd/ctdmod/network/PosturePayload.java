@@ -29,7 +29,7 @@ public record PosturePayload(int entity, float posture, int broken) implements C
                 if (fighter == null) {
                     return;
                 }
-                fighter.posture().set(payload.posture());
+                fighter.posture().follow(payload.posture());
                 // the others are only looked at: a cue tells what they show
                 if (payload.broken() > 0 && fighter.body() == context.player()) {
                     fighter.stayBroken(payload.broken());

@@ -85,6 +85,21 @@ public class CombatGameTests {
     static StrikeAction blow(Fighter f, Signal signal) { return new StrikeAction(f.rules().strikes().get(0), signal, StrikeAction.Hold.NONE, 1, 0); }
 
     @GameTest(template = "empty")
+    public static void nobodyFightsAsleep(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Fighter f = Fighter.of(p);
+        p.startSleeping(p.blockPosition());
+        f.tick(true);
+        check(h, !f.isFree(), "asleep is not free to fight");
+        for (CombatInput input : CombatInput.values()) {
+            f.press(input);
+            f.tick(true);
+            check(h, f.action() == null, input + " did something asleep");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void bladeHurtsWhenItPassesAndOnce(GameTestHelper h) {
         ServerPlayer p = player(h);
         Husk husk = mob(h, EntityType.HUSK, p, 0, 2);
@@ -407,6 +422,30 @@ public class CombatGameTests {
         f.posture().set(Posture.MAX);
         dummy.hit(p, blow);
         check(h, p.getHealth() == 20 && f.posture().value() < Posture.MAX, "felt in creative too");
+    }
+
+    /** What a player sees of their posture comes back when the real one does, neither before nor in jerks. */
+    @GameTest(template = "empty")
+    public static void postureShownFollowsTheRealOne(GameTestHelper h) {
+        Posture real = new Posture();
+        Posture shown = new Posture();
+        for (int i = 0; i < 60; i++) {
+            real.tick(1);
+            shown.tick(1);
+        }
+        real.lose(30);
+        shown.follow(real.value());
+        for (int i = 0; i < 60; i++) {
+            real.tick(1);
+            shown.tick(1);
+            check(h, real.value() == shown.value(), "at " + i + ": " + shown.value() + " for " + real.value());
+        }
+        shown.tick(1);
+        shown.follow(real.value());
+        float before = shown.value();
+        shown.tick(1);
+        check(h, shown.value() > before, "a tick ahead, it still comes back");
+        h.succeed();
     }
 
     /** Without redstone it does nothing, and only someone near changes what it does. */

@@ -6,11 +6,12 @@ import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
 import net.ctd.ctdmod.client.animation.CraftingAnimations;
 import net.ctd.ctdmod.client.combat.CombatControls;
 import net.ctd.ctdmod.client.combat.LockOn;
-import net.ctd.ctdmod.client.combat.PostureHud;
 import net.ctd.ctdmod.client.combat.StyleManualTab;
 import net.ctd.ctdmod.client.combat.StyleWheel;
-import net.ctd.ctdmod.client.combat.TargetHud;
 import net.ctd.ctdmod.client.combat.TrainingDummyRenderer;
+import net.ctd.ctdmod.client.combat.hud.CombatHud;
+import net.ctd.ctdmod.client.combat.hud.FoeBars;
+import net.ctd.ctdmod.client.combat.hud.PosturePart;
 import net.ctd.ctdmod.client.formation.FormationKeys;
 import net.ctd.ctdmod.client.formation.FormationScreen;
 import net.ctd.ctdmod.client.formation.SecretRoomScreen;
@@ -171,12 +172,17 @@ public class CTDClientMod {
         int width = mc.getWindow().getGuiScaledWidth();
         int height = mc.getWindow().getGuiScaledHeight();
 
+        // Each layer of the game is drawn nearer than the one before: without this, they would hide what comes now, messages included
+        event.getGuiGraphics().flush();
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+
+        CombatHud.render(event.getGuiGraphics(), width, height, mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         QI_HUD.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.ToxicityHud.render(event.getGuiGraphics(), width, height);
-        TargetHud.render(event.getGuiGraphics(), width, height, mc.player);
+        FoeBars.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.combat.OverheatHud.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.combat.ClashHud.render(event.getGuiGraphics(), width, height, mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true));
-        PostureHud.render(event.getGuiGraphics(), width, height, mc.player);
+        PosturePart.drawAlone(event.getGuiGraphics(), width, height, mc.player);
         StyleWheel.render(event.getGuiGraphics(), width, height, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }

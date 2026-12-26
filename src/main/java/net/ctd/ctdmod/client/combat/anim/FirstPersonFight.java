@@ -256,12 +256,15 @@ public final class FirstPersonFight {
             stack.popPose();
             return;
         }
+        // en garde and in a blow, it has its true length
+        float fights = Math.max(blow, amount * (1 - CombatAnimator.guard(player, partialTick)));
+        float longer = Mth.lerp(fights, seen.blade(), 1);
         if (Scabbard.has(held)) {
-            Scabbard.seen(stack.last().pose(), WeaponHold.drawn(place, player, held), held, pose == null ? 0 : pose.sheath(), pose != null && pose.draws(), event.getPackedLight());
+            Scabbard.seen(stack.last().pose(), WeaponHold.drawn(place, player, held), held, longer, pose == null ? 0 : pose.sheath(), pose != null && pose.draws(), event.getPackedLight());
         }
         stack.mulPose(place);
         float deep = pose == null ? 0 : pose.sheath();
-        Scabbard.holding(held, deep, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
+        Scabbard.holding(held, deep, longer, () -> Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, held,
                 ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, stack, event.getMultiBufferSource(), event.getPackedLight()));
         stack.popPose();
         burn(event, player);

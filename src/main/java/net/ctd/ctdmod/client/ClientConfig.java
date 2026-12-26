@@ -25,6 +25,26 @@ public final class ClientConfig {
             .translation("ctdmod.configuration.impacts")
             .define("impacts", true);
 
+    public static final ModConfigSpec.BooleanValue COMBAT_HUD = BUILDER
+            .comment("Whether a fight has its own interface: life, Qi, posture and techniques, and the life of the enemies")
+            .translation("ctdmod.configuration.combatHud")
+            .define("combatHud", true);
+
+    public static final ModConfigSpec.IntValue COMBAT_HUD_SECONDS = BUILDER
+            .comment("Seconds the interface of the fight stays after the last blow")
+            .translation("ctdmod.configuration.combatHudSeconds")
+            .defineInRange("combatHudSeconds", 8, 2, 60);
+
+    public static final ModConfigSpec.BooleanValue KEEP_VANILLA_BARS = BUILDER
+            .comment("Whether hearts, armour, hunger and experience stay on the screen during a fight")
+            .translation("ctdmod.configuration.keepVanillaBars")
+            .define("keepVanillaBars", false);
+
+    public static final ModConfigSpec.BooleanValue BODY_BARS = BUILDER
+            .comment("Whether life and hunger are shown as bars instead of the icons of the game")
+            .translation("ctdmod.configuration.bodyBars")
+            .define("bodyBars", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ClientConfig() {

@@ -33,8 +33,13 @@ final class PlainKatana extends PlainWeapon {
 
     /** Where a sheath of the same curve is, slid off the blade: by nothing at 0, up to its point at 1. */
     static Matrix4f slid(float part) {
+        return slid(part, 1);
+    }
+
+    /** @param longer how many times longer than here the blade is shown */
+    static Matrix4f slid(float part, float longer) {
         float far = part * TIP;
-        return new Matrix4f().translation(lean(far), far, 0).rotateZ((float) Math.atan(2 * CURVE * far / (TIP * TIP)));
+        return new Matrix4f().translation(lean(far), far * longer, 0).rotateZ((float) Math.atan(2 * CURVE * far / (TIP * TIP * longer)));
     }
 
     private static float width(float k) {

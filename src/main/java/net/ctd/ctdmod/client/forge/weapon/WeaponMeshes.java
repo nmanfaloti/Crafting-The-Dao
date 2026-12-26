@@ -49,6 +49,11 @@ final class WeaponMeshes {
     /** Nothing of the next weapon is seen higher than this: the rest is in its scabbard. */
     static float hidden = WHOLE;
 
+    /** Where a blade begins, over its guard: the handle is never made longer. */
+    static final float FOOT = 0.06f;
+    /** How many times longer than its model the blade of the next weapon is, and what follows it: its scabbard, its fire. */
+    static float longer = 1;
+
     /** Draws a weapon standing on its handle, blade towards +y. The first time, it takes a few frames to appear. */
     static void drawWeapon(int code, Matrix4f pose, float light) {
         drawWeapon(code, pose, light, WHOLE);
@@ -130,6 +135,7 @@ final class WeaponMeshes {
         RenderSystem.depthMask(true);
         RenderSystem.disableCull();
         shader.safeGetUniform("Modele").set(pose);
+        shader.safeGetUniform("Lame").set(FOOT, longer);
         shader.safeGetUniform("Temps").set((Util.getMillis() % 1_000_000) / 1000f);
         shader.safeGetUniform("Proche").set(clear);
         shader.safeGetUniform("Clarte").set(light);

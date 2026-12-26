@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Draws the signs of the combat interface: one white picture per Chinese character, tinted by the code.
+
+Usage: python tools/ui/signs.py <font with Chinese characters>
+The current ones come from Noto Sans CJK (SIL Open Font License), which Blender ships in datafiles/fonts.
+The name of a picture is the one of its style; `_technique` and `_secret` are those of its two techniques.
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+SIDE = 96
+# Drawn larger, then reduced: smooth edges
+OVERSAMPLE = 4
+# Thickens the strokes, or they vanish on a small screen
+STROKE = 0.018
+OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/ctdmod/textures/gui/combat/sign"
+SMOOTH = '{\n  "texture": {\n    "blur": true,\n    "clamp": true\n  }\n}\n'
+
+SIGNS = {
+    "none": "氣",
+    "sword": "劍", "sword/swallow": "燕", "sword/swallow_technique": "閃", "sword/swallow_secret": "舞",
+    "spear": "槍", "spear/dragon": "龍", "spear/dragon_technique": "突", "spear/dragon_secret": "天",
+    "gauntlets": "拳", "gauntlets/extremes": "極", "gauntlets/extremes_technique": "震", "gauntlets/extremes_secret": "山",
+    "katana": "刀", "katana/lightning": "雷", "katana/lightning_technique": "閃", "katana/lightning_secret": "月",
+    "scythe": "鐮", "scythe/harvest": "禾", "scythe/harvest_technique": "輪", "scythe/harvest_secret": "終",
+    "daggers": "匕", "daggers/claws": "爪", "daggers/claws_technique": "裂", "daggers/claws_secret": "影",
+    "bow": "弓", "bow/moon": "月", "bow/moon_technique": "躍", "bow/moon_secret": "雨",
+}
+
+
+def draw(font, sign):
+    side = SIDE * OVERSAMPLE
+    mask = Image.new("L", (side, side))
+    ImageDraw.Draw(mask).text((side / 2, side / 2), sign, 255, font, "mm", stroke_width=round(side * STROKE), stroke_fill=255)
+    # Centred on what is drawn, not on the box of the character
+    left, top, right, bottom = mask.getbbox()
+    centred = Image.new("L", (side, side))
+    centred.paste(mask.crop((left, top, right, bottom)), ((side - right + left) // 2, (side - bottom + top) // 2))
+    picture = Image.new("RGBA", (SIDE, SIDE), (255, 255, 255, 0))
+    picture.putalpha(centred.resize((SIDE, SIDE), Image.LANCZOS))
+    return picture
+
+
+def main():
+    font = ImageFont.truetype(sys.argv[1], round(SIDE * OVERSAMPLE * 0.84))
+    for name, sign in SIGNS.items():
+        path = OUTPUT / f"{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        draw(font, sign).save(path)
+        path.with_name(path.name + ".mcmeta").write_text(SMOOTH, encoding="utf-8", newline="\n")
+
+
+main()
