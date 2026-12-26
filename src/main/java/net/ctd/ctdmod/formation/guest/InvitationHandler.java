@@ -36,12 +36,12 @@ public final class InvitationHandler {
         Invitations known = Invitations.of(guest);
         Invitations changed = known.current(time);
         for (UUID host : hosts) {
+            changed = changed.with(host, lists.guestsOf(host).get(guest.getUUID()).rights());
             if (!known.holds(host)) {
-                changed = changed.with(host);
                 guest.sendSystemMessage(Component.translatable(MESSAGE + "invited", lists.ownerName(host)));
             }
         }
-        for (UUID host : known.ends().keySet()) {
+        for (UUID host : known.byHost().keySet()) {
             if (known.holds(host) && !hosts.contains(host)) {
                 changed = changed.ending(host, time);
                 guest.sendSystemMessage(Component.translatable(MESSAGE + "ended", lists.ownerName(host),

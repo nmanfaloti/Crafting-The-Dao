@@ -1,12 +1,8 @@
 package net.ctd.ctdmod.formation.teleportation;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -38,29 +34,19 @@ final class RiftSide {
     /** Makes all of them tick: the game only loads the last two rings of a ticket. */
     private static final int TICKET_DISTANCE = VIEW_CHUNKS + 2;
 
-    /** Players closer than this know that the rift is open. */
-    private static final double SEEN_DISTANCE = 96;
-    /** Players closer than this get the view, a little before they can see it. */
-    private static final double VIEW_DISTANCE = 24;
-    /** Someone may be this far and still touch the rift in the next tick. */
-    private static final double WATCHED_DISTANCE = 4;
-    /** Who just arrived must go this far from the rift before taking it again. */
-    private static final double LEAVING_DISTANCE = 0.8;
-
     private final ServerLevel level;
     private final BlockPos center;
     /** Known once the place is loaded. */
     @Nullable
     private RiftPlane plane;
 
-    private Map<UUID, Vec3> lastPositions = new HashMap<>();
-    private final Set<UUID> arrivals = new HashSet<>();
+    private RiftThreshold threshold;
+    /** The players who know this rift. */
+    private RiftAudience audience;
 
     /** Shows this side through the other one. */
     @Nullable
     private RiftWatch watch;
-    /** The players who know this rift. */
-    private final Set<ServerPlayer> watchers = new HashSet<>();
 
     RiftSide(ServerLevel level, BlockPos center) {
         this.level = level;
@@ -81,6 +67,8 @@ final class RiftSide {
 
     void place(SpatialLink link) {
         plane = new RiftPlane(center, link.facing());
+        threshold = new RiftThreshold(level, plane, 0, RiftPassage::isConcerned);
+        audience = new RiftAudience(level, center, plane.base());
     }
 
     // LOADING
@@ -99,6 +87,10 @@ final class RiftSide {
     /** Whether the whole place is loaded. Also keeps a dimension without players running. */
     boolean isLoaded() {
         level.resetEmptyTime();
+        return isLoaded(level, center);
+    }
+
+    static boolean isLoaded(ServerLevel level, BlockPos center) {
         int chunkX = SectionPos.blockToSectionCoord(center.getX());
         int chunkZ = SectionPos.blockToSectionCoord(center.getZ());
         for (int x = -VIEW_CHUNKS; x <= VIEW_CHUNKS; x++) {
@@ -119,54 +111,17 @@ final class RiftSide {
 
     // TRAVELLERS
 
-    /** Those standing in the rift when it opens do not go through it. */
     void ignorePresent() {
-        for (Entity entity : nearby()) {
-            if (isTouched(entity, entity.position())) {
-                arrivals.add(entity.getUUID());
-            }
-        }
+        threshold.ignorePresent();
     }
 
     void addArrival(Entity entity) {
-        arrivals.add(entity.getUUID());
+        threshold.addArrival(entity);
     }
 
     /** Those who touched the rift since the last call, with where they came from. */
     Map<Entity, Vec3> findEntering() {
-        Map<UUID, Vec3> positions = new HashMap<>();
-        Map<Entity, Vec3> entering = new HashMap<>();
-        for (Entity entity : nearby()) {
-            UUID id = entity.getUUID();
-            Vec3 position = entity.position();
-            Vec3 previous = lastPositions.getOrDefault(id, position);
-            positions.put(id, position);
-            if (arrivals.contains(id)) {
-                if (hasLeft(entity)) {
-                    arrivals.remove(id);
-                }
-            } else if (isTouched(entity, previous)) {
-                entering.put(entity, previous);
-            }
-        }
-        lastPositions = positions;
-        arrivals.retainAll(positions.keySet());
-        return entering;
-    }
-
-    private boolean isTouched(Entity entity, Vec3 previous) {
-        return plane.isTouched(previous, entity.position(), entity.getBbWidth());
-    }
-
-    private boolean hasLeft(Entity entity) {
-        return Math.abs(plane.ahead(entity.position())) > LEAVING_DISTANCE + entity.getBbWidth() / 2
-                || Math.abs(plane.aside(entity.position())) > RiftPlane.WIDTH / 2 + LEAVING_DISTANCE;
-    }
-
-    /** Everything near the rift that could go through by itself: a mount counts with its riders. */
-    private List<Entity> nearby() {
-        return level.getEntities((Entity) null, plane.around(WATCHED_DISTANCE),
-                entity -> entity.isAlive() && !entity.isPassenger() && RiftPassage.isConcerned(entity));
+        return threshold.findEntering();
     }
 
     // VIEW
@@ -177,23 +132,11 @@ final class RiftSide {
      * @param maxCreatures how many creatures and objects of the other side are shown
      */
     void show(RiftSide other, int age, int maxCreatures) {
-        watchers.removeIf(player -> player.hasDisconnected() || player.level() != level);
-        Set<ServerPlayer> close = new HashSet<>();
-        for (ServerPlayer player : level.players()) {
-            double distance = Math.sqrt(player.distanceToSqr(plane.base()));
-            if (distance > SEEN_DISTANCE || Concealments.hides(player, center)) {
-                continue;
-            }
-            if (watchers.add(player)) {
-                send(player, other, RiftPayload.Event.OPEN, age, Optional.empty());
-            }
-            if (distance <= VIEW_DISTANCE
-                    && !Concealments.hides(player, other.level, AABB.of(RiftView.box(other.center)))) {
-                close.add(player);
-            }
-        }
+        Set<ServerPlayer> close = audience.update(
+                player -> send(player, other, RiftPayload.Event.OPEN, age, Optional.empty()));
+        close.removeIf(player -> Concealments.hides(player, other.level, AABB.of(RiftView.box(other.center))));
         if (other.watch == null) {
-            other.watch = new RiftWatch(other.level, other.center, center, maxCreatures);
+            other.watch = new RiftWatch(other.level, other.center, center, RiftView.box(other.center), maxCreatures);
         }
         other.watch.tick(close,
                 (player, view) -> send(player, other, RiftPayload.Event.VIEW, age, Optional.of(view)));
@@ -207,16 +150,12 @@ final class RiftSide {
 
     /** Tells the players who know the rift that something happened to it. */
     void announce(RiftSide other, RiftPayload.Event event) {
-        for (ServerPlayer player : watchers) {
-            if (!player.hasDisconnected() && player.level() == level) {
-                send(player, other, event, 0, Optional.empty());
-            }
-        }
+        audience.forEach(player -> send(player, other, event, 0, Optional.empty()));
     }
 
     private void send(ServerPlayer player, RiftSide other, RiftPayload.Event event, int age,
             Optional<RiftView> shown) {
         PacketDistributor.sendToPlayer(player,
-                new RiftPayload(event, center, plane.facing(), other.plane.facing(), age, shown));
+                new RiftPayload(event, RiftStyle.TORN, center, plane.facing(), other.plane.facing(), age, shown));
     }
 }

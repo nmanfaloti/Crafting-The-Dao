@@ -6,6 +6,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.ctd.ctdmod.formation.rune.effect.ReapPrisonersEffect;
 import net.minecraft.network.chat.Component;
@@ -62,6 +63,7 @@ public final class PrisonHandler {
             Confinement.holding(dead).ifPresent(prison -> {
                 prison.runes().effects(ReapPrisonersEffect.class)
                         .forEach(applied -> applied.effect().onDeath(prison, applied.strength()));
+                FusionLink.tell(prison, (power, level) -> power.onPrisonerDeath(level, dead));
                 Prison.release(prison, dead);
             });
         }

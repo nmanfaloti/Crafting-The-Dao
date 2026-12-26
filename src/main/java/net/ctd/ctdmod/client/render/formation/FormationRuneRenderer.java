@@ -1,9 +1,12 @@
 package net.ctd.ctdmod.client.render.formation;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.blockentity.formation.FormationRuneEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
@@ -11,6 +14,7 @@ import net.minecraft.world.phys.AABB;
 /** Draws a corner rune. */
 public class FormationRuneRenderer implements BlockEntityRenderer<FormationRuneEntity> {
     private static final RunePicture PICTURE = RunePicture.of("rune_corner", 0.8f);
+    static final List<RenderType> TYPES = List.of(PICTURE.ink(), PICTURE.lit());
 
     public FormationRuneRenderer(BlockEntityRendererProvider.Context context) {}
 

@@ -20,6 +20,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The invisible walls around a prisoner of a {@link PrisonEffect}. Only this entity collides with them, on the server
  * and for a player on their own client too, so that they feel like real ones.
+ *
+ * @param radius from the block of the core to the last blocks inside
  */
 public record Confinement(BlockPos core, int radius, int height) {
     public static final StreamCodec<RegistryFriendlyByteBuf, Confinement> STREAM_CODEC = StreamCodec.composite(
@@ -60,9 +62,13 @@ public record Confinement(BlockPos core, int radius, int height) {
                 .map(ActiveFormation.class::cast);
     }
 
+    private AABB zone() {
+        return new FormationShape(core, radius, height, ZoneForm.SQUARE, 0).bounds();
+    }
+
     /** Whether an entity touches the sides or the top, and not only the ground. */
     boolean isTouchedBy(Entity entity) {
-        AABB room = new FormationShape(core, radius, height, ZoneForm.SQUARE).bounds();
+        AABB room = zone();
         double contact = MARGIN + CONTACT;
         return entity.getX() <= room.minX + contact || entity.getX() >= room.maxX - contact
                 || entity.getZ() <= room.minZ + contact || entity.getZ() >= room.maxZ - contact
@@ -75,7 +81,7 @@ public record Confinement(BlockPos core, int radius, int height) {
      */
     public VoxelShape wallsFor(Entity entity) {
         double half = entity.getBbWidth() / 2;
-        AABB zone = new FormationShape(core, radius, height, ZoneForm.SQUARE).bounds();
+        AABB zone = zone();
         AABB room = new AABB(zone.minX - half + MARGIN, zone.minY, zone.minZ - half + MARGIN,
                 zone.maxX + half - MARGIN, zone.maxY + entity.getBbHeight() - MARGIN, zone.maxZ + half - MARGIN);
         return Shapes.join(Shapes.INFINITY, Shapes.create(room), BooleanOp.ONLY_FIRST);

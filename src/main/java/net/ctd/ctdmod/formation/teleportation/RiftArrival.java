@@ -8,7 +8,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.phys.Vec3;
 
 /** Finds where a traveller can stand when leaving a rift: never in a block, in lava or over a hole. */
-final class RiftArrival {
+public final class RiftArrival {
     /** Space between the rift and who just left it. */
     private static final double GAP = 0.05;
     private static final double[] EXTRA_DISTANCES = {0, 1};
@@ -22,7 +22,7 @@ final class RiftArrival {
      * @param aside where the traveller entered, from the middle of the rift
      * @param up    how high they entered
      */
-    static Optional<Vec3> find(ServerLevel level, RiftPlane rift, EntityDimensions size, int side, double aside,
+    public static Optional<Vec3> find(ServerLevel level, RiftPlane rift, EntityDimensions size, int side, double aside,
             double up) {
         double distance = GAP + size.width() / 2;
         double[] places = {aside, 0, 1, -1};

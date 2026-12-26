@@ -2,11 +2,15 @@ package net.ctd.ctdmod.client.formation;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
+import net.ctd.ctdmod.client.render.formation.RuneSlotHighlight;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
+import net.ctd.ctdmod.client.ui.UiPerTick;
 import net.ctd.ctdmod.client.ui.UiTheme;
+import net.ctd.ctdmod.client.ui.widget.UiButton;
 import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -17,6 +21,7 @@ import net.ctd.ctdmod.formation.rune.RuneUse;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.insight.InsightTooltip.Line;
 import net.ctd.ctdmod.menu.FormationMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 
@@ -25,6 +30,7 @@ final class FormationInfo {
     private static final int LINE_GAP = 2;
     private static final int SECTION_GAP = 6;
     private static final int RUNE_GAP = 4;
+    private static final int BUTTON_HEIGHT = 14;
 
     /** A rune in its slot, or empty. */
     private record Slot(Optional<ResourceKey<FormationRune>> rune, Optional<RuneUse> use) {
@@ -38,17 +44,18 @@ final class FormationInfo {
         this.width = width;
     }
 
-    static UiElement of(FormationMenu menu, int width) {
+    /** @param close closes the screen */
+    static UiElement of(FormationMenu menu, int width, Runnable close) {
         FormationInfo info = new FormationInfo(menu, width);
+        Supplier<List<Line>> effect = info.reading(FormationRunner::addEffectInsight);
         return UiContainer.column(SECTION_GAP,
                 info.lines(FormationInfo::addState),
                 info.section("energy", info.lines(FormationRunner::addEnergyInsight)),
                 info.section("runes", UiContainer.column(LINE_GAP,
                         new UiLive<>(info::slots, info::showSlots).visibleWhen(info::isActive),
-                        info.lines(FormationInfo::addRunes)))
+                        info.lines(FormationInfo::addRunes), info.placesButton(close)))
                         .visibleWhen(() -> menu.formation().filter(FormationRunner::isBreached).isEmpty()),
-                info.section("effect", info.lines(FormationRunner::addEffectInsight))
-                        .visibleWhen(() -> !info.read(FormationRunner::addEffectInsight).isEmpty()));
+                info.section("effect", info.lines(effect)).visibleWhen(() -> !effect.get().isEmpty()));
     }
 
     private UiContainer section(String name, UiElement content) {
@@ -62,9 +69,17 @@ final class FormationInfo {
 
     // LINES
 
-    /** Lines read again at each frame, as the tooltip of the centre does. */
+    /** Lines read again at each tick, as the tooltip of the centre does. */
     private UiElement lines(LineSource source) {
-        return new UiLive<>(() -> read(source), this::showLines);
+        return lines(reading(source));
+    }
+
+    private UiElement lines(Supplier<List<Line>> read) {
+        return new UiLive<>(read, this::showLines);
+    }
+
+    private Supplier<List<Line>> reading(LineSource source) {
+        return new UiPerTick<>(() -> read(source));
     }
 
     private interface LineSource {
@@ -101,6 +116,18 @@ final class FormationInfo {
     }
 
     // SLOTS OF THE RUNES
+
+    /** Lights up the places for runes in the world, which the screen would hide. */
+    private UiElement placesButton(Runnable close) {
+        UiPerTick<Boolean> canShow = new UiPerTick<>(() -> menu.formation()
+                .filter(formation -> RuneSlotHighlight.canShow(formation, Minecraft.getInstance().player)).isPresent());
+        return new UiButton(width, BUTTON_HEIGHT,
+                () -> FormationScreen.text(RuneSlotHighlight.isShown(menu.core()) ? "rune_places.hide" : "rune_places"),
+                () -> {
+                    RuneSlotHighlight.toggle(Minecraft.getInstance().level, menu.core());
+                    close.run();
+                }).tooltip(FormationScreen.text("rune_places.tip")).visibleWhen(canShow::get);
+    }
 
     private List<Slot> slots() {
         return menu.formation().filter(FormationRunner::isActive).map(formation -> IntStream

@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.render.formation;
 
-
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
@@ -25,7 +24,6 @@ final class VeilCircle implements FormationCircle {
     /** Ticks for the light to go around, and what is left where it is not. */
     private static final int FADE_TICKS = 160;
     private static final float FADE_WAVES = 3;
-    private static final float LIGHT_OFFSET = 0.8f;
     private static final int LIGHT_TURN = 1200;
 
     @Override
@@ -34,8 +32,8 @@ final class VeilCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, 0);
     }
 
     @Override
@@ -46,7 +44,7 @@ final class VeilCircle implements FormationCircle {
             drawBrokenRing(painter, runes - RING_STEP * (RINGS - 1 - ring * 2) / 2, ring,
                     CirclePainter.part(activation, 0.3f + 0.1f * ring, 0.8f + 0.1f * ring));
         }
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     /** Pieces that come and go, each ring turning the other way than the one before. */

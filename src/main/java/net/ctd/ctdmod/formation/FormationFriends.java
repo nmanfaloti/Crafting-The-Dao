@@ -1,12 +1,16 @@
 package net.ctd.ctdmod.formation;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import net.ctd.ctdmod.formation.guest.GuestLists;
+import net.ctd.ctdmod.formation.guest.GuestRight;
 import net.ctd.ctdmod.formation.guest.Invitations;
 import net.ctd.ctdmod.formation.rune.effect.HideCircleEffect;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -33,6 +37,39 @@ public final class FormationFriends {
         return isTeammate(formation, entity) || entity instanceof OwnableEntity pet && isPetOfFriend(formation, pet);
     }
 
+    /** Whether a player may do something the owner chooses for each guest. Works on both sides. */
+    public static boolean hasRight(ActiveFormation formation, Player player, GuestRight right) {
+        return formation.canBeUsedBy(player) || Invitations.rightsFrom(player, formation.owner())
+                .orElseGet(() -> isTeammate(formation, player) ? GuestRight.USUAL : Set.of()).contains(right);
+    }
+
+    /** The same for what belongs to someone, away from their formations. On the server. */
+    public static boolean hasRight(UUID owner, ServerPlayer player, GuestRight right) {
+        return owner.equals(player.getUUID()) || Invitations.rightsFrom(player, owner)
+                .orElseGet(() -> isTeammate(owner, player) ? GuestRight.USUAL : Set.of()).contains(right);
+    }
+
+    private static boolean isTeammate(UUID owner, ServerPlayer player) {
+        Team team = player.getTeam();
+        return team != null && Optional.ofNullable(player.server.getProfileCache()).flatMap(cache -> cache.get(owner))
+                .filter(profile -> team.getPlayers().contains(profile.getName())).isPresent();
+    }
+
+    /** The same, telling the player if they may not. */
+    public static boolean checkRight(ActiveFormation formation, ServerPlayer player, GuestRight right) {
+        boolean allowed = hasRight(formation, player, right);
+        if (!allowed) {
+            FormationRunner.tell(player, refusal(formation, player));
+        }
+        return allowed;
+    }
+
+    /** Why a player may not do something. */
+    public static Component refusal(ActiveFormation formation, Player player) {
+        return Component.translatable("message.ctdmod.formation."
+                + (isFriend(formation, player) ? "no_right" : "not_owner"));
+    }
+
     /** Whether it is a player the formation does not know, whom it may watch. */
     public static boolean isIntruder(ActiveFormation formation, Entity entity) {
         return entity instanceof Player player && player.isAlive() && isStranger(formation, player);
@@ -45,7 +82,7 @@ public final class FormationFriends {
 
     /** Whether a player may see what the formation draws, which runes can hide from strangers. Works on both sides. */
     public static boolean seesCircle(ActiveFormation formation, Player player) {
-        boolean isHidden = formation.isCircleHiddenByProtector()
+        boolean isHidden = formation.look().hidesCircle() || formation.isCircleHiddenByProtector()
                 || formation.runes().effects(HideCircleEffect.class).findAny().isPresent();
         return !isHidden || !isStranger(formation, player);
     }
@@ -74,6 +111,12 @@ public final class FormationFriends {
                 entity -> entity.closerThan(center, blocks) && isEnemy(formation, entity));
     }
 
+    /** The same, but only those in the zone. */
+    public static List<LivingEntity> enemiesInAround(ActiveFormation formation, LivingEntity center, float blocks) {
+        return enemiesAround(formation, center, blocks).stream()
+                .filter(enemy -> formation.shape().contains(enemy.position())).toList();
+    }
+
     /** The living entities of a zone, which may be larger than the one of the formation. */
     public static List<LivingEntity> livingIn(ActiveFormation formation, Zone zone, Predicate<LivingEntity> filter) {
         return zone.entities(formation.level(), LivingEntity.class, filter);
@@ -82,6 +125,12 @@ public final class FormationFriends {
     /** The friends among the players of the dimension. */
     public static List<ServerPlayer> friendlyPlayers(ActiveFormation formation) {
         return ((ServerLevel) formation.level()).getPlayers(player -> isFriend(formation, player));
+    }
+
+    /** The friends among the living players of the zone. */
+    public static List<ServerPlayer> friendsIn(ActiveFormation formation) {
+        return ((ServerLevel) formation.level()).getPlayers(player -> player.isAlive()
+                && formation.shape().contains(player.position()) && isFriend(formation, player));
     }
 
     /** Also works while the owner is offline. */

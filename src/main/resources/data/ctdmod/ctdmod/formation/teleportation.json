@@ -13,11 +13,13 @@
       },
       "advanced": {
         "travelers": 8,
-        "qi_cost": 0.1
+        "qi_cost": 0.1,
+        "destinations": 4
       },
       "grandmaster": {
         "qi_cost": 0.05,
-        "animals": true
+        "animals": true,
+        "destinations": 8
       }
     },
     "rune_ranges": {
@@ -42,6 +44,7 @@
     },
     "backlash_damage": 4,
     "xp_per_opening": 5,
+    "xp_interval_ticks": 1200,
     "open_ticks": 300,
     "cooldown_ticks": 0,
     "max_seen_creatures": 32
@@ -62,5 +65,96 @@
   "look": {
     "circle": "ctdmod:teleportation",
     "circle_with_flags": true
+  },
+  "runes": {
+    "slots": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 3,
+      "grandmaster": 4
+    },
+    "rare_slots": {
+      "novice": 0,
+      "intermediate": 1,
+      "advanced": 2,
+      "grandmaster": 2
+    },
+    "energy_use": 0.1,
+    "harmony_bonus": 0.25,
+    "conflict_factor": 0.5,
+    "effects": {
+      "ctdmod:wood": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:qi_cost",
+          "amount": -0.25
+        }
+      ],
+      "ctdmod:fire": [
+        {
+          "type": "ctdmod:burn_at_arrival",
+          "seconds": 4.0,
+          "blocks": 6.0
+        }
+      ],
+      "ctdmod:earth": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:rift_range",
+          "amount": 0.25
+        }
+      ],
+      "ctdmod:metal": [
+        {
+          "type": "ctdmod:change_value",
+          "value": "ctdmod:backlash",
+          "amount": -0.5
+        },
+        {
+          "type": "ctdmod:harden_arrival",
+          "share": 0.3,
+          "seconds": 5.0
+        }
+      ],
+      "ctdmod:water": [
+        {
+          "type": "ctdmod:refresh_arrival",
+          "health": 4.0
+        }
+      ],
+      "ctdmod:lightning": [
+        {
+          "type": "ctdmod:stun_at_arrival",
+          "seconds": 2.0,
+          "blocks": 6.0
+        }
+      ],
+      "ctdmod:wind": [
+        {
+          "type": "ctdmod:hasten_arrival",
+          "share": 0.3,
+          "seconds": 10.0
+        }
+      ],
+      "ctdmod:shadow": [
+        {
+          "type": "ctdmod:vanish",
+          "occasion": "arrival",
+          "seconds": 5.0
+        }
+      ],
+      "ctdmod:time": [
+        {
+          "type": "ctdmod:add_value",
+          "value": "ctdmod:rift_time",
+          "amount": 10.0
+        }
+      ],
+      "ctdmod:soul": [
+        {
+          "type": "ctdmod:let_animals"
+        }
+      ]
+    }
   }
 }

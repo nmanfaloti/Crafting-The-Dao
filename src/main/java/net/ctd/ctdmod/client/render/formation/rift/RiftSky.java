@@ -57,6 +57,11 @@ final class RiftSky {
         return Vec3.fromRGB24(biome.getSkyColor()).lerp(MIST, MIST_IN_SKY).scale(bright);
     }
 
+    /** Whether it is the sky of the secret rooms, which is a picture and has no mist. */
+    boolean isStarry() {
+        return effects instanceof GrainSky;
+    }
+
     /** Whether the light of the game cannot be used, as it is the one of another dimension. */
     boolean needsOwnLight() {
         return Minecraft.getInstance().level.dimensionType() != dimension;

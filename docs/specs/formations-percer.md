@@ -76,6 +76,7 @@ centre, un anneau à la fois.
 | Percer une Source ou une Téléportation | Les formations reliées passent à leurs cristaux ; la faille se ferme |
 | Percer une Dissimulation | La base devient visible pour tous pendant 2 min |
 | Chunk déchargé ou redémarrage pendant qu'elle est percée | Le temps restant est gardé |
+| Le propriétaire veut reprendre le plan pendant qu'elle est percée | Refus avec un message ; il peut reprendre les cristaux |
 | Énergie pendant qu'elle est percée | Rien n'est consommé |
 | Coin partagé par deux formations | La plus puissante est sondée |
 

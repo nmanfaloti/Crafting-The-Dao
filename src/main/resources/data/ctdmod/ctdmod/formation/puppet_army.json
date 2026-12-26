@@ -25,6 +25,7 @@
     },
     "most_per_sect": 12,
     "guard_range": 64,
+    "follow_range": 48,
     "chase_range": 8,
     "repair": 1.0,
     "return_seconds": 60,

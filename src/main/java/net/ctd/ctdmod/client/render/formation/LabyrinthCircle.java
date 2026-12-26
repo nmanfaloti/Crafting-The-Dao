@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.render.formation;
 
-
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
@@ -31,8 +30,8 @@ final class LabyrinthCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + 1;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, CREAM);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.ui.widget;
 
+import java.util.function.Supplier;
+
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -13,11 +15,15 @@ public class UiLink extends UiLabel {
     private final boolean[] hovered;
 
     public UiLink(Component text, Runnable onPress) {
+        this(() -> text, onPress);
+    }
+
+    public UiLink(Supplier<Component> text, Runnable onPress) {
         this(text, onPress, new boolean[1]);
     }
 
-    private UiLink(Component text, Runnable onPress, boolean[] hovered) {
-        super(() -> hovered[0] ? text.copy().withStyle(ChatFormatting.UNDERLINE) : text);
+    private UiLink(Supplier<Component> text, Runnable onPress, boolean[] hovered) {
+        super(() -> hovered[0] ? text.get().copy().withStyle(ChatFormatting.UNDERLINE) : text.get());
         this.onPress = onPress;
         this.hovered = hovered;
     }

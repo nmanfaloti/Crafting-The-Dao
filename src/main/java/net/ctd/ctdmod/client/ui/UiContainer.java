@@ -34,6 +34,7 @@ public class UiContainer extends UiElement {
     private int gap;
     private int padding;
     private Align align = Align.START;
+    private boolean batched;
 
     public UiContainer(Direction direction, int gap) {
         this.direction = direction;
@@ -60,6 +61,15 @@ public class UiContainer extends UiElement {
 
     public UiContainer align(Align align) {
         this.align = align;
+        return this;
+    }
+
+    /**
+     * Draws all that is in it at once, which is much faster. Only for texts, buttons and flat colours: a picture or an
+     * item in it would be drawn under them. Not inside another one.
+     */
+    public UiContainer batched() {
+        this.batched = true;
         return this;
     }
 
@@ -127,8 +137,16 @@ public class UiContainer extends UiElement {
 
     @Override
     public void render(UiContext context) {
+        if (batched) {
+            context.graphics().drawManaged(() -> renderChildren(context));
+        } else {
+            renderChildren(context);
+        }
+    }
+
+    private void renderChildren(UiContext context) {
         for (UiElement child : children) {
-            if (child.isVisible()) {
+            if (context.shows(child) && child.isVisible()) {
                 child.render(context);
             }
         }

@@ -61,13 +61,18 @@ public final class VoidCrystal {
                 toEye.set(eye);
             }
             place.transformPosition(x, y, z, point);
-            out.addVertex(point.x, point.y, point.z).setColor(u > EDGES_FROM ? edge : facet).setUv(x, y)
-                    .setUv1(whole(toEye.x), whole(toEye.y)).setUv2(whole(toEye.z), whole(z)).setNormal(nx, ny, nz);
+            // All at once: the game has a much faster way for it
+            out.addVertex(point.x, point.y, point.z, u > EDGES_FROM ? edge : facet, x, y,
+                    pair(whole(toEye.x), whole(toEye.y)), pair(whole(toEye.z), whole(z)), nx, ny, nz);
         });
     }
 
     private static int scale(int channel, float strength) {
         return Math.round((channel & 0xFF) * strength);
+    }
+
+    private static int pair(int first, int second) {
+        return first & 0xFFFF | second << 16;
     }
 
     private static int whole(float value) {

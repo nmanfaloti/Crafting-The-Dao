@@ -78,7 +78,7 @@ final class FormationIndex {
 
     private static LongList chunksUnder(FormationShape shape) {
         Vec3 center = shape.core().getCenter();
-        double reach = DomeShape.of(shape.radius()).reach() + MARGIN;
+        double reach = DomeShape.of(shape).reach() + MARGIN;
         LongList chunks = new LongArrayList();
         for (int x = SectionPos.blockToSectionCoord(center.x - reach);
                 x <= SectionPos.blockToSectionCoord(center.x + reach); x++) {

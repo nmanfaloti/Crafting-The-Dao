@@ -37,7 +37,8 @@ public final class SpatialRifts {
             ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         GlobalPos here = GlobalPos.of(level.dimension(), formation.shape().core());
-        if (RIFTS.stream().anyMatch(rift -> rift.isAt(here) || rift.isAt(link.other()))) {
+        if (isBusy(here) || isBusy(link.other())) {
+            FormationRunner.tell(player, SpatialLinker.message("busy"));
             return;
         }
         int wait = COOLDOWNS.getOrDefault(link.frequency(), 0) - level.getServer().getTickCount();
@@ -52,11 +53,16 @@ public final class SpatialRifts {
             return;
         }
         if (!effect.reaches(formation, here, link.other())) {
-            FormationRunner.tell(player, TeleportationInsight.tooFar(effect, here, link.other()));
+            FormationRunner.tell(player, TeleportationInsight.tooFar(formation, effect, here, link.other()));
             return;
         }
-        RIFTS.add(new SpatialRift(link.frequency(), player, effect, effect.powerOf(formation),
+        RIFTS.add(new SpatialRift(link.frequency(), player, effect, formation,
                 new RiftSide(level, here.pos()), new RiftSide(arrival, link.other().pos())));
+    }
+
+    /** Whether a formation has a rift open, or opening. */
+    static boolean isBusy(GlobalPos center) {
+        return RIFTS.stream().anyMatch(rift -> rift.isAt(center));
     }
 
     /** Called for each block that changes in the game: must be quick. */

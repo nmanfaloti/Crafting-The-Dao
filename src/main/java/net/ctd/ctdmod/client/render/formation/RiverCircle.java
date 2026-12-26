@@ -35,7 +35,6 @@ final class RiverCircle implements FormationCircle {
     private static final float[] WAVE_HEIGHTS = {0.42f, 0.3f, 0.2f};
     private static final int[] FLOW_TICKS = {80, 60, 50};
 
-    private static final float LIGHT_OFFSET = 0.75f;
     private static final int LIGHT_TURN = 500;
 
     @Override
@@ -44,8 +43,8 @@ final class RiverCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, 0);
     }
 
     @Override
@@ -59,7 +58,7 @@ final class RiverCircle implements FormationCircle {
         for (int stream = 0; stream < STREAMS; stream++) {
             drawStream(painter, stream, runes, CirclePainter.part(activation, 0.3f, 0.9f));
         }
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     private static void drawHand(CirclePainter painter, int ticks, float length, float row, float shown) {

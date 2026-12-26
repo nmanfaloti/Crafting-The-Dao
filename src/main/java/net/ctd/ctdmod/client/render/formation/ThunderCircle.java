@@ -33,7 +33,6 @@ final class ThunderCircle implements FormationCircle {
     private static final int TEETH = 36;
     private static final float TOOTH = 0.34f;
     private static final float INNER_RING = 0.75f;
-    private static final float LIGHT_OFFSET = 0.7f;
     private static final int LIGHT_TURN = 300;
     // Rows of the picture of the lines
     private static final int THICK = 0;
@@ -45,8 +44,8 @@ final class ThunderCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, VIOLET);
     }
 
     @Override
@@ -69,7 +68,7 @@ final class ThunderCircle implements FormationCircle {
         float ring = CirclePainter.part(activation, 0.3f, 0.9f);
         drawTeeth(painter, runes, ring);
         painter.ring(LINES, VIOLET, runes - INNER_RING, ring);
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     /** Strength of the lightning of a drum now, from 1 when it leaves to 0. */

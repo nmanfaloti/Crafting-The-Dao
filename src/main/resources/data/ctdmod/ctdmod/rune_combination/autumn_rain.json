@@ -3,5 +3,11 @@
     "ctdmod:metal",
     "ctdmod:water",
     "ctdmod:wood"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:weaken_enemies",
+      "share": 0.15
+    }
   ]
 }

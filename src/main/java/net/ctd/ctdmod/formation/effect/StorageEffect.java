@@ -3,6 +3,9 @@ package net.ctd.ctdmod.formation.effect;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationFriends;
+import net.ctd.ctdmod.formation.guest.GuestRight;
+import net.ctd.ctdmod.formation.storage.StorageHoppers;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
 import net.ctd.ctdmod.menu.StorageMenu;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,11 +21,17 @@ public record StorageEffect() implements FormationEffect {
     }
 
     @Override
+    public FormationTicker start(ActiveFormation formation) {
+        return new StorageHoppers(formation);
+    }
+
+    @Override
     public boolean useCenter(ActiveFormation formation, Player player) {
         if (player.getMainHandItem().getItem() instanceof VoidStoneItem) {
             return false; // Engraves the formation on the stone
         }
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer
+                && FormationFriends.checkRight(formation, serverPlayer, GuestRight.STORAGE)) {
             StorageMenu.open(formation, serverPlayer);
         }
         return true;

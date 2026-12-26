@@ -34,6 +34,9 @@ record RunePicture(RenderType ink, RenderType lit, float radius) {
 
     <T extends BlockEntity & AnimatedRune> void draw(PoseStack poseStack, MultiBufferSource buffers, T rune,
             float partialTick, int light) {
+        if (HiddenPartsView.isHidden(rune)) {
+            return;
+        }
         RuneAnimation animation = rune.animation();
         boolean glowing = animation.isGlowing() && !AttackBlink.isOut(rune);
         FormationVertices.addDisc(buffers.getBuffer(glowing ? lit : ink), poseStack.last(), radius,

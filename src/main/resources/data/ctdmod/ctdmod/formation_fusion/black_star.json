@@ -1,0 +1,30 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:nine_thunders",
+      "color": "#BE96FF"
+    },
+    {
+      "formation": "ctdmod:gravity_domain",
+      "color": "#D6AA6E"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:black_star",
+    "every": 30,
+    "pull": 4,
+    "damage": 15.0,
+    "per_enemy": 2.0,
+    "height": 4.3,
+    "burst": 5.0,
+    "pull_speed": 0.45
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#FFBEEB"
+}

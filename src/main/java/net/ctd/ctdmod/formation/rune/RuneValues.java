@@ -203,6 +203,26 @@ public final class RuneValues {
     /** How fast the monsters of a mist run. */
     public static final ResourceLocation FAKE_MONSTER_SPEED = value("fake_monster_speed");
 
+    // Storage
+    /** How many blocks above the zone chests are linked too. */
+    public static final ResourceLocation CHEST_HEIGHT = value("chest_height");
+    /** How long a stranger takes to break a chest of the zone. */
+    public static final ResourceLocation CHEST_BREAK_TIME = value("chest_break_time");
+    /** Speed of the hoppers that use its centre. */
+    public static final ResourceLocation CENTER_HOPPER_SPEED = value("center_hopper_speed");
+
+    // Teleportation
+    /** How far a rift can lead. */
+    public static final ResourceLocation RIFT_RANGE = value("rift_range");
+    /** Seconds a rift stays open. */
+    public static final ResourceLocation RIFT_TIME = value("rift_time");
+    /** Health lost by a backlash. */
+    public static final ResourceLocation BACKLASH = value("backlash");
+
+    // Phantom Wall
+    /** How many blocks it can have. */
+    public static final ResourceLocation PHANTOM_BLOCKS = value("phantom_blocks");
+
     private RuneValues() {
     }
 

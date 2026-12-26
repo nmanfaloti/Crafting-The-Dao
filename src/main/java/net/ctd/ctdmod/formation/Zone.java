@@ -17,6 +17,9 @@ public interface Zone {
     /** Distance from the core to its corners, along each axis. */
     int radius();
 
+    /** How many blocks it goes beyond its corners. */
+    int margin();
+
     ZoneForm form();
 
     /** The box around it. Some of it may be out of the zone. */
@@ -26,7 +29,7 @@ public interface Zone {
 
     /** From the middle of the core to the edge. */
     default double reach() {
-        return form().reach(radius());
+        return form().reach(radius()) + margin();
     }
 
     /** How many blocks the zone goes on each side of the core. */

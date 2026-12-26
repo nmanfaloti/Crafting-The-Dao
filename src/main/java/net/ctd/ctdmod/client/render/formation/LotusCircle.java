@@ -29,7 +29,6 @@ final class LotusCircle implements FormationCircle {
     private static final float RING_WIDTH = 0.45f;
     private static final int PEARL_COUNT = 16;
     private static final float PEARL_SIZE = 0.7f;
-    private static final float LIGHT_OFFSET = 0.5f;
     private static final int LIGHT_TURN = 6000;
 
     // Rows of the picture of the lines
@@ -42,8 +41,8 @@ final class LotusCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, THIN);
     }
 
     @Override
@@ -70,7 +69,7 @@ final class LotusCircle implements FormationCircle {
             painter.tile(PEARLS, CirclePainter.x(distance, turn), CirclePainter.z(distance, turn), PEARL_SIZE, 0, 1,
                     Mth.clamp(ring * PEARL_COUNT - i, 0, 1));
         }
-        painter.light(WISPS, runes + LIGHT_OFFSET, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, LIGHT_TURN, CirclePainter.part(activation, 0.7f, 1));
     }
 
     /** How much of a movement that starts again every {@code ticks} is done. */

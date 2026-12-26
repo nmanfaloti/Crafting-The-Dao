@@ -7,6 +7,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +35,11 @@ public interface RuneEffect {
 
     /** Called once per second while the formation runs. */
     default void tick(ActiveFormation formation, ServerLevel level, float strength) {
+    }
+
+    /** Whether something done again and again is to be done in this second, at the same time for all formations. */
+    static boolean isMoment(ServerLevel level, int seconds) {
+        return level.getGameTime() / SharedConstants.TICKS_PER_SECOND % seconds == 0;
     }
 
     /** A translated line of a tooltip. */

@@ -29,7 +29,6 @@ final class EyeCircle implements FormationCircle {
     private static final float RING_WIDTH = 0.3f;
     private static final int MARKS = 24;
     private static final float MARK_LENGTH = 0.8f;
-    private static final float LIGHT_OFFSET = 0.5f;
 
     // Rows of the picture of the lines
     private static final int THICK = 0;
@@ -41,8 +40,8 @@ final class EyeCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + LIGHT_OFFSET;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, THIN);
     }
 
     @Override
@@ -65,6 +64,6 @@ final class EyeCircle implements FormationCircle {
         float sweep = (painter.time() % SWEEP_TICKS + painter.partialTick()) / SWEEP_TICKS;
         painter.strip(RAY, new End(IRIS_RADIUS * scale, sweep, 0), new End(runes, sweep, 0),
                 CirclePainter.part(activation, 0.7f, 1), RAY_WIDTH, 0, 1, 0, 1);
-        painter.light(WISPS, runes + LIGHT_OFFSET, SWEEP_TICKS * 8, CirclePainter.part(activation, 0.7f, 1));
+        painter.light(WISPS, SWEEP_TICKS * 8, CirclePainter.part(activation, 0.7f, 1));
     }
 }

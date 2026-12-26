@@ -10,12 +10,15 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
-/** Draws the edges of a zone. */
+/** Draws the edges of a zone, also on the ground around the core. */
 final class ZoneOutline {
     /** Length of the lines that make a circle, in blocks. */
     private static final float LINE_LENGTH = 1;
     /** Lines from the bottom to the top of a round zone: one over each corner. */
     private static final int COLUMNS = 4;
+
+    /** Over the ground, for the line not to be in it. */
+    private static final float GROUND_GAP = 0.03f;
 
     private final PoseStack.Pose pose;
     private final VertexConsumer buffer;
@@ -29,13 +32,32 @@ final class ZoneOutline {
 
     /** @param buffer for lines, in the space of the world */
     static void draw(FormationShape zone, PoseStack poseStack, VertexConsumer buffer, int color) {
+        ZoneOutline outline = new ZoneOutline(poseStack.last(), buffer, color);
         if (zone.form() == ZoneForm.ROUND) {
-            new ZoneOutline(poseStack.last(), buffer, color).drawRound(zone);
+            outline.drawRound(zone);
         } else {
+            outline.drawSquareGround(zone);
             LevelRenderer.renderLineBox(poseStack, buffer, zone.bounds(), FastColor.ARGB32.red(color) / 255f,
                     FastColor.ARGB32.green(color) / 255f, FastColor.ARGB32.blue(color) / 255f,
                     FastColor.ARGB32.alpha(color) / 255f);
         }
+    }
+
+    private static float groundOf(FormationShape zone) {
+        return zone.core().getY() + GROUND_GAP;
+    }
+
+    private void drawSquareGround(FormationShape zone) {
+        AABB box = zone.bounds();
+        float minX = (float) box.minX;
+        float minZ = (float) box.minZ;
+        float maxX = (float) box.maxX;
+        float maxZ = (float) box.maxZ;
+        float ground = groundOf(zone);
+        line(minX, ground, minZ, maxX, ground, minZ);
+        line(maxX, ground, minZ, maxX, ground, maxZ);
+        line(maxX, ground, maxZ, minX, ground, maxZ);
+        line(minX, ground, maxZ, minX, ground, minZ);
     }
 
     private void drawRound(FormationShape zone) {
@@ -43,6 +65,7 @@ final class ZoneOutline {
         float centerX = (float) box.getCenter().x;
         float centerZ = (float) box.getCenter().z;
         float reach = (float) zone.reach();
+        float ground = groundOf(zone);
         int count = Mth.ceil(Mth.TWO_PI * reach / LINE_LENGTH);
         for (int i = 0; i < count; i++) {
             float x = centerX + reach * Mth.cos(Mth.TWO_PI * i / count);
@@ -50,6 +73,7 @@ final class ZoneOutline {
             float nextX = centerX + reach * Mth.cos(Mth.TWO_PI * (i + 1) / count);
             float nextZ = centerZ + reach * Mth.sin(Mth.TWO_PI * (i + 1) / count);
             line(x, (float) box.minY, z, nextX, (float) box.minY, nextZ);
+            line(x, ground, z, nextX, ground, nextZ);
             line(x, (float) box.maxY, z, nextX, (float) box.maxY, nextZ);
         }
         for (int i = 0; i < COLUMNS; i++) {

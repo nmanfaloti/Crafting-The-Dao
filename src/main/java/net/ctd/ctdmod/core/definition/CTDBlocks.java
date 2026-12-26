@@ -168,7 +168,8 @@ public class CTDBlocks {
     private static Properties runeProperties() {
         return Properties.of().mapColor(MapColor.NONE).noCollission().noOcclusion().instabreak().noLootTable()
                 .sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)
-                .lightLevel(state -> state.getValue(FormationRuneBlock.LIT) ? RUNE_LIGHT : 0);
+                .lightLevel(state -> state.getValue(FormationRuneBlock.LIT) && !state.getValue(FormationRuneBlock.DIM)
+                        ? RUNE_LIGHT : 0);
     }
 
     /** An alchemy cauldron core: needs a pickaxe of stone or better to drop, like the clay one. */

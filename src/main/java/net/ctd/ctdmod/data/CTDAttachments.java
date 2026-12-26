@@ -3,7 +3,9 @@ package net.ctd.ctdmod.data;
 import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.Cooldowns;
+import net.ctd.ctdmod.formation.Discoveries;
 import net.ctd.ctdmod.formation.DisplayChoice;
 import net.ctd.ctdmod.formation.FormationData;
 import net.ctd.ctdmod.formation.FormationGuard;
@@ -12,7 +14,10 @@ import net.ctd.ctdmod.formation.effect.AlertMemory;
 import net.ctd.ctdmod.formation.effect.Lingering;
 import net.ctd.ctdmod.formation.effect.Rebirth;
 import net.ctd.ctdmod.formation.effect.Serenity;
+import net.ctd.ctdmod.formation.fusion.FormationFusion;
+import net.ctd.ctdmod.formation.fusion.room.RoomVisit;
 import net.ctd.ctdmod.formation.guest.Invitations;
+import net.ctd.ctdmod.formation.rune.RuneCombination;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.minecraft.core.BlockPos;
@@ -89,6 +94,32 @@ public final class CTDAttachments {
                 .copyOnDeath()
                 .build());
 
+    /** Moment à partir duquel une formation peut de nouveau sauver un joueur de la mort, gardé à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> SAVED_FROM_DEATH =
+        DR.register("saved_from_death", () ->
+            AttachmentType.builder(() -> 0L)
+                .serialize(Codec.LONG)
+                .copyOnDeath()
+                .build());
+
+    /** Combinaisons secrètes de runes trouvées par un joueur, gardées à la mort ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Discoveries<RuneCombination>>> DISCOVERIES =
+        DR.register("rune_discoveries", () ->
+            AttachmentType.builder(() -> Discoveries.<RuneCombination>none())
+                .serialize(Discoveries.codec(CTDRegistries.RUNE_COMBINATION))
+                .sync((holder, to) -> holder == to, Discoveries.streamCodec(CTDRegistries.RUNE_COMBINATION))
+                .copyOnDeath()
+                .build());
+
+    /** Fusions de formations trouvées par un joueur, gardées à la mort ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Discoveries<FormationFusion>>> FUSIONS =
+        DR.register("fusion_discoveries", () ->
+            AttachmentType.builder(() -> Discoveries.<FormationFusion>none())
+                .serialize(Discoveries.codec(CTDRegistries.FORMATION_FUSION))
+                .sync((holder, to) -> holder == to, Discoveries.streamCodec(CTDRegistries.FORMATION_FUSION))
+                .copyOnDeath()
+                .build());
+
     /** Murs qui retiennent un prisonnier de la Prison des Cinq Éléments ; seul le prisonnier les connaît. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Confinement>> CONFINEMENT =
         DR.register("confinement", () ->
@@ -116,6 +147,13 @@ public final class CTDAttachments {
     /** Blocs protégés par les formations d'une dimension ; retrouvés au chargement. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormationGuard>> FORMATION_GUARD =
         DR.register("formation_guard", () -> AttachmentType.builder(FormationGuard::new).build());
+
+    /** Portail par lequel un joueur est entré dans une salle secrète ; oublié à la sortie et à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<RoomVisit>> ROOM_VISIT =
+        DR.register("room_visit", () ->
+            AttachmentType.<RoomVisit>builder(() -> {
+                throw new IllegalStateException("A visit always comes from a gate");
+            }).serialize(RoomVisit.CODEC).build());
 
     /** Séjour d'un ennemi dans un Labyrinthe des Huit Trigrammes ; oublié à la sortie et à la déconnexion. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LabyrinthStay>> LABYRINTH_STAY =

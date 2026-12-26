@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.render.formation;
 
-
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.renderer.RenderType;
@@ -43,8 +42,8 @@ final class PrisonCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + 1;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, GOLD);
     }
 
     @Override
@@ -62,6 +61,10 @@ final class PrisonCircle implements FormationCircle {
             float turn = pointTurn(i);
             painter.line(LINES, GOLD, new CirclePainter.End(elements, turn, ELEMENT_ROOM),
                     new CirclePainter.End(elements, pointTurn(i + STAR_STEP), ELEMENT_ROOM), star);
+        }
+        // Apart from the lines: the same picture several times in a row is sent only once
+        for (int i = 0; i < COUNT; i++) {
+            float turn = pointTurn(i);
             painter.tile(ELEMENTS, CirclePainter.x(elements, turn), CirclePainter.z(elements, turn), ELEMENT_SIZE, i,
                     COUNT, Mth.clamp(shown - i, 0, 1));
         }
@@ -70,7 +73,7 @@ final class PrisonCircle implements FormationCircle {
 
     @Override
     public void drawDangers(CirclePainter painter, int radius, int zoneHeight, float activation) {
-        drawWalls(painter, radius + 0.5f, height(zoneHeight), painter.ready() * activation);
+        drawWalls(painter, painter.limit(), height(zoneHeight), painter.ready() * activation);
     }
 
     /** The first one to the north. */
@@ -84,6 +87,8 @@ final class PrisonCircle implements FormationCircle {
             CirclePainter.End from = new CirclePainter.End(corners, side / 4f + 0.125f, ELEMENT_ROOM);
             CirclePainter.End to = new CirclePainter.End(corners, side / 4f + 0.375f, ELEMENT_ROOM);
             painter.strip(CHAIN, from, to, shown, CHAIN_WIDTH, 0, radius * 2 / CHAIN_LENGTH, 0, 1);
+        }
+        for (int side = 0; side < 4; side++) {
             painter.line(LINES, IRON, new CirclePainter.End(corners + 1, side / 4f + 0.125f, 0),
                     new CirclePainter.End(corners + 1, side / 4f + 0.375f, 0), shown);
         }

@@ -38,7 +38,7 @@ public final class OwnerAlert {
     public static void tell(ActiveFormation formation, Player visitor, String messageKey) {
         List<ServerPlayer> listeners = listenersOf(formation);
         if (!listeners.isEmpty() && Cooldowns.start(formation, visitor, "alert", SILENCE_TICKS)) {
-            Component message = Component.translatable(messageKey, formation.displayName(), visitor.getName(),
+            Component message = Component.translatable(messageKey, formation.givenName(), visitor.getName(),
                     placeOf(visitor));
             listeners.forEach(listener -> send(listener, message));
         }
@@ -52,7 +52,7 @@ public final class OwnerAlert {
     public static void tellEvent(ActiveFormation formation, FormationEventKind kind, String detail) {
         write(formation, kind, detail);
         if (formation.journal().hasAlerts()) {
-            Component message = kind.alert(formation.displayName(), TeleportationInsight.placeName(coreOf(formation)),
+            Component message = kind.alert(formation.givenName(), TeleportationInsight.placeName(coreOf(formation)),
                     detail);
             listenersOf(formation).forEach(listener -> send(listener, message));
         }
@@ -63,7 +63,7 @@ public final class OwnerAlert {
         formation.journal().add(new FormationEvent(kind, detail, formation.level().getGameTime()));
         if (formation.journal().hasAlerts() && formation.owner() != null && formation.onlineOwner().isEmpty()) {
             MissedAlerts.of(((ServerLevel) formation.level()).getServer())
-                    .add(formation.owner(), coreOf(formation), formation.displayName());
+                    .add(formation.owner(), coreOf(formation), formation.givenName());
         }
     }
 
@@ -89,7 +89,7 @@ public final class OwnerAlert {
             return;
         }
         Component message = Component.translatable("message.ctdmod.formation." + name, enemy.getName(),
-                formation.displayName(), placeOf(enemy));
+                formation.givenName(), placeOf(enemy));
         listenersOf(formation).stream()
                 .filter(listener -> Cooldowns.start(formation, listener, name, silenceTicks))
                 .forEach(listener -> send(listener, message));

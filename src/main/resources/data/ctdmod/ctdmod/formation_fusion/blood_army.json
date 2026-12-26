@@ -1,0 +1,27 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:five_elements_prison",
+      "color": "#A8B4C8"
+    },
+    {
+      "formation": "ctdmod:blood_sacrifice",
+      "color": "#FF283C"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:blood_army",
+    "warriors": 4,
+    "seconds": 60,
+    "health_share": 0.5,
+    "damage": 6.0
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#FFAAB0"
+}

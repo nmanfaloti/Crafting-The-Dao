@@ -3,5 +3,11 @@
     "ctdmod:earth",
     "ctdmod:metal",
     "ctdmod:water"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:cleanse",
+      "seconds": 10
+    }
   ]
 }

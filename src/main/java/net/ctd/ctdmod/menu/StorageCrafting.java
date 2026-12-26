@@ -106,6 +106,7 @@ final class StorageCrafting {
             if (sameItem && left.getCount() < wanted.getCount()) {
                 ItemStack added = chests.take(wanted, wanted.getCount() - left.getCount());
                 if (!added.isEmpty()) {
+                    menu.onTaken(added);
                     table.setItem(i, added.copyWithCount(left.getCount() + added.getCount()));
                 }
             }

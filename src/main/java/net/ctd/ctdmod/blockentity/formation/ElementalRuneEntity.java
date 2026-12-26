@@ -7,6 +7,7 @@ import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationGuard;
+import net.ctd.ctdmod.formation.HiddenParts;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneInsight;
 import net.ctd.ctdmod.formation.rune.RuneUse;
@@ -79,9 +80,9 @@ public class ElementalRuneEntity extends FormationRuneEntity implements InsightP
         }
     }
 
-    /** Whether the player did not mask the formation using it. */
+    /** Whether the player sees it, and did not mask the formation using it. */
     private boolean isShown() {
-        return FormationGuard.protecting(level, worldPosition).stream()
+        return !HiddenParts.isHiddenHere(level, worldPosition) && FormationGuard.protecting(level, worldPosition).stream()
                 .map(formation -> level.getBlockEntity(formation.shape().core()))
                 .allMatch(center -> !(center instanceof FormationCenter formation)
                         || formation.formationAnimation().isShown());
@@ -100,7 +101,7 @@ public class ElementalRuneEntity extends FormationRuneEntity implements InsightP
 
     @Override
     public void addInsight(InsightTooltip tooltip, InsightContext context) {
-        if (rune != null) {
+        if (rune != null && !HiddenParts.isHiddenFrom(context.player(), context.level(), worldPosition)) {
             RuneInsight.addRune(rune, use, context.level(), tooltip);
         }
     }

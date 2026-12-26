@@ -3,11 +3,14 @@ package net.ctd.ctdmod.client.render.formation.puppet;
 import org.joml.Quaternionf;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.mesh.Heat;
 import net.ctd.ctdmod.client.mesh.Meshes;
+import net.ctd.ctdmod.client.render.formation.FormationRenderTypes;
+import net.ctd.ctdmod.client.render.formation.FormationVertices;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.puppet.StonePuppet;
@@ -16,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -23,6 +27,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 
 /**
  * Draws a puppet part by part, turned as its {@link PuppetPose} says. The meshes come from
@@ -71,11 +76,21 @@ public final class StonePuppetRenderer extends EntityRenderer<StonePuppet> {
     private static final Part LEFT_ARM = Part.of("left_arm");
     private static final Part HALBERD = Part.of("halberd");
 
+    // The giant: how much larger its parts are, and the eye on its forehead, in cubes from the neck
+    private static final Vector3f GIANT_ARM = new Vector3f(1.4f, 1.6f, 1.4f);
+    private static final Vector3f GIANT_TORSO = new Vector3f(1.12f);
+    private static final RenderType GIANT_EYE = FormationRenderTypes.glow(FormationVertices.formationTexture(
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "colossus_eye")));
+    private static final float EYE_UP = 9;
+    private static final float EYE_FRONT = 8.4f;
+    private static final float EYE_HALF_WIDTH = 6.7f;
+    private static final float EYE_HALF_HEIGHT = 4.2f;
+
     /** How the parts are drawn now. */
     private record Brush(PoseStack pose, MultiBufferSource buffers, int light, int overlay, boolean statue,
-            boolean far) {
+            boolean giant, boolean far) {
         void draw(Part part) {
-            draw(statue ? part.statue : part.living, light);
+            draw(statue || giant ? part.statue : part.living, light);
             if (!statue && !far) {
                 draw(part.light, LightTexture.FULL_BRIGHT);
             }
@@ -97,6 +112,22 @@ public final class StonePuppetRenderer extends EntityRenderer<StonePuppet> {
             pose.mulPose(turned(lean, turn));
             draw(part);
             pose.popPose();
+        }
+
+        /** The same, larger for a giant. */
+        void draw(Part part, float x, float y, float lean, float turn, Vector3f giantSize) {
+            pose.pushPose();
+            move(x, y, 0);
+            pose.mulPose(turned(lean, turn));
+            grow(giantSize);
+            draw(part);
+            pose.popPose();
+        }
+
+        void grow(Vector3f giantSize) {
+            if (giant) {
+                pose.scale(giantSize.x, giantSize.y, giantSize.z);
+            }
         }
 
         void move(float x, float y, float z) {
@@ -132,7 +163,7 @@ public final class StonePuppetRenderer extends EntityRenderer<StonePuppet> {
         boolean far = entityRenderDispatcher.distanceToSqr(puppet) > Mth.square(FAR * puppet.size());
         Brush brush = new Brush(pose, buffers, light,
                 LivingEntityRenderer.getOverlayCoords(puppet, 0),
-                puppet.state() == StonePuppet.State.STATUE, far);
+                puppet.state() == StonePuppet.State.STATUE, puppet.isGiant(), far);
         float body = Mth.rotLerp(partialTick, puppet.yBodyRotO, puppet.yBodyRot);
         pose.pushPose();
         pose.scale(puppet.getScale(), puppet.getScale(), puppet.getScale());
@@ -149,7 +180,8 @@ public final class StonePuppetRenderer extends EntityRenderer<StonePuppet> {
             case RISING, SINKING -> PuppetPose.rising(puppet.risen(partialTick));
             case AWAKE -> PuppetPose.walking(puppet.walkAnimation.position(partialTick) / puppet.getScale(),
                             Math.min(1, puppet.walkAnimation.speed(partialTick)))
-                    .hitting(puppet.swingTime(partialTick), StonePuppet.IMPACT_TICK, StonePuppet.SWING_TICKS)
+                    .hitting(puppet.isGiant() ? PuppetPose.SLAM : PuppetPose.CUT, puppet.swingTime(partialTick),
+                            StonePuppet.IMPACT_TICK, StonePuppet.SWING_TICKS)
                     .looking(puppet.getViewXRot(partialTick),
                             Mth.wrapDegrees(body - Mth.rotLerp(partialTick, puppet.yHeadRotO, puppet.yHeadRot)));
         };
@@ -162,12 +194,36 @@ public final class StonePuppetRenderer extends EntityRenderer<StonePuppet> {
         brush.pose.pushPose();
         brush.move(0, WAIST, 0);
         brush.pose.mulPose(Axis.XP.rotationDegrees(pose.waistLean()).mul(Axis.YP.rotationDegrees(pose.waistTurn())));
+        brush.grow(GIANT_TORSO);
         brush.draw(TORSO);
         brush.draw(HEAD, 0, NECK - WAIST, pose.headLean(), pose.headTurn());
-        brush.draw(LEFT_ARM, -SHOULDER_SIDE, SHOULDER - WAIST, pose.leftArmLean(), pose.leftArmTurn());
-        brush.draw(RIGHT_ARM, SHOULDER_SIDE, SHOULDER - WAIST, pose.rightArmLean(), pose.rightArmTurn());
-        drawWeapon(brush, pose);
+        brush.draw(LEFT_ARM, -SHOULDER_SIDE, SHOULDER - WAIST, pose.leftArmLean(), pose.leftArmTurn(), GIANT_ARM);
+        brush.draw(RIGHT_ARM, SHOULDER_SIDE, SHOULDER - WAIST, pose.rightArmLean(), pose.rightArmTurn(), GIANT_ARM);
+        if (brush.giant) {
+            drawEye(brush, pose);
+        } else {
+            drawWeapon(brush, pose);
+        }
         brush.pose.popPose();
+    }
+
+    /** It moves with the head. */
+    private static void drawEye(Brush brush, PuppetPose pose) {
+        brush.pose.pushPose();
+        brush.move(0, NECK - WAIST, 0);
+        brush.pose.mulPose(turned(pose.headLean(), pose.headTurn()));
+        brush.move(0, EYE_UP, EYE_FRONT);
+        VertexConsumer buffer = brush.buffers.getBuffer(GIANT_EYE);
+        eyeCorner(brush, buffer, -1, 1);
+        eyeCorner(brush, buffer, 1, 1);
+        eyeCorner(brush, buffer, 1, -1);
+        eyeCorner(brush, buffer, -1, -1);
+        brush.pose.popPose();
+    }
+
+    private static void eyeCorner(Brush brush, VertexConsumer buffer, int side, int up) {
+        FormationVertices.addColored(buffer, brush.pose.last(), side * EYE_HALF_WIDTH * CELL,
+                up * EYE_HALF_HEIGHT * CELL, 0, (side + 1) / 2f, (1 - up) / 2f, 0xFFFFFFFF, LightTexture.FULL_BRIGHT);
     }
 
     /** The weapon follows the hand, but turns by itself. */

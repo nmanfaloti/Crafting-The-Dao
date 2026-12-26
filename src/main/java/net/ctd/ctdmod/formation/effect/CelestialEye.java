@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation.effect;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -46,7 +47,8 @@ final class CelestialEye implements FormationTicker {
         if (level.getGameTime() % CHECK_INTERVAL != 0) {
             return;
         }
-        Set<LivingEntity> visitors = new HashSet<>(effect.targetsOf(formation));
+        List<LivingEntity> living = CelestialEyeEffect.livingIn(formation);
+        Set<LivingEntity> visitors = new HashSet<>(CelestialEyeEffect.targetsAmong(formation, living));
         for (LivingEntity visitor : visitors) {
             if (!inside.contains(visitor)) {
                 onEnter(level, visitor);
@@ -54,7 +56,7 @@ final class CelestialEye implements FormationTicker {
         }
         inside = visitors;
         followStays(level);
-        for (LivingEntity enemy : CelestialEyeEffect.hiddenIn(formation)) {
+        for (LivingEntity enemy : CelestialEyeEffect.hiddenAmong(formation, living)) {
             FormationSight.reveal(formation, enemy, REVEAL_TICKS);
         }
     }

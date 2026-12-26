@@ -3,5 +3,10 @@
     "ctdmod:water",
     "ctdmod:wood",
     "ctdmod:fire"
+  ],
+  "effects": [
+    {
+      "type": "ctdmod:no_hunger"
+    }
   ]
 }

@@ -6,6 +6,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.formation.concealment.ConcealmentEffect;
 import net.ctd.ctdmod.formation.extermination.ExterminationEffect;
+import net.ctd.ctdmod.formation.phantom.PhantomWallEffect;
 import net.ctd.ctdmod.formation.protection.GreatProtectionEffect;
 import net.ctd.ctdmod.formation.puppet.PuppetArmyEffect;
 import net.ctd.ctdmod.formation.source.SpiritSourceEffect;
@@ -42,6 +43,7 @@ public final class FormationEffectTypes {
         DR.register("great_protection", () -> GreatProtectionEffect.CODEC);
         DR.register("spirit_source", () -> SpiritSourceEffect.CODEC);
         DR.register("puppet_army", () -> PuppetArmyEffect.CODEC);
+        DR.register("phantom_wall", () -> PhantomWallEffect.CODEC);
     }
 
     private FormationEffectTypes() {

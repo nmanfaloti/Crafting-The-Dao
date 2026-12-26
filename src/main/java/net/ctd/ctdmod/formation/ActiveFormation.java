@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.ctd.ctdmod.formation.journal.FormationJournal;
 import net.ctd.ctdmod.formation.rune.ActiveRunes;
 import net.ctd.ctdmod.items.ItemGrade;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,10 +22,16 @@ public interface ActiveFormation {
 
     Component displayName();
 
+    /** The name its owner gave it, or else its usual one. Strangers must not see it. */
+    Component givenName();
+
     /** Whether it still runs. If not, only this method may be called. */
     boolean isActive();
 
     FormationShape shape();
+
+    /** How it looks. Also known on the client. */
+    FormationLook look();
 
     Level level();
 
@@ -49,6 +56,9 @@ public interface ActiveFormation {
 
     /** Replaces what its effect saved. */
     void setEffectData(CompoundTag data);
+
+    /** Position of its centre, also while it is off. */
+    BlockPos core();
 
     /** Share of its power the formation has now, see {@link MentalLink}. */
     float efficiency();

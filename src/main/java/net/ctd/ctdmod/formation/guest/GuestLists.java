@@ -26,23 +26,23 @@ public final class GuestLists extends SavedData {
      * The guests of one player.
      *
      * @param ownerName last known name of this player
-     * @param guests    last known name of each guest
      */
-    private record GuestList(String ownerName, Map<UUID, String> guests) {
+    private record GuestList(String ownerName, Map<UUID, Guest> guests) {
         static final GuestList EMPTY = new GuestList("", Map.of());
         static final Codec<GuestList> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("owner_name").forGetter(GuestList::ownerName),
-                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING).fieldOf("guests").forGetter(GuestList::guests)
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Guest.CODEC).fieldOf("guests").forGetter(GuestList::guests)
         ).apply(instance, GuestList::new));
 
-        /** Names a guest, new or not, or takes one away if the name is empty. */
-        GuestList with(UUID guest, String name) {
-            Map<UUID, String> changed = new LinkedHashMap<>(guests);
-            if (name.isEmpty()) {
-                changed.remove(guest);
-            } else {
-                changed.put(guest, name);
-            }
+        GuestList with(UUID id, Guest guest) {
+            Map<UUID, Guest> changed = new LinkedHashMap<>(guests);
+            changed.put(id, guest);
+            return new GuestList(ownerName, changed);
+        }
+
+        GuestList without(UUID id) {
+            Map<UUID, Guest> changed = new LinkedHashMap<>(guests);
+            changed.remove(id);
             return new GuestList(ownerName, changed);
         }
     }
@@ -61,8 +61,8 @@ public final class GuestLists extends SavedData {
         return lists.getOrDefault(owner, GuestList.EMPTY);
     }
 
-    /** Name of each guest of a player. */
-    public Map<UUID, String> guestsOf(UUID owner) {
+    /** The guests of a player. */
+    public Map<UUID, Guest> guestsOf(UUID owner) {
         return Collections.unmodifiableMap(listOf(owner).guests());
     }
 
@@ -78,12 +78,19 @@ public final class GuestLists extends SavedData {
     }
 
     void add(UUID owner, String ownerName, UUID guest, String guestName) {
-        lists.put(owner, new GuestList(ownerName, listOf(owner).guests()).with(guest, guestName));
+        lists.put(owner, new GuestList(ownerName, listOf(owner).guests()).with(guest, new Guest(guestName)));
         setDirty();
     }
 
     void remove(UUID owner, UUID guest) {
-        lists.put(owner, listOf(owner).with(guest, ""));
+        lists.put(owner, listOf(owner).without(guest));
+        setDirty();
+    }
+
+    /** Gives a right to a guest, or takes it back. */
+    void toggle(UUID owner, UUID guest, GuestRight right) {
+        GuestList list = listOf(owner);
+        lists.put(owner, list.with(guest, list.guests().get(guest).toggled(right)));
         setDirty();
     }
 
@@ -91,7 +98,8 @@ public final class GuestLists extends SavedData {
     void rename(UUID player, String name) {
         lists.replaceAll((owner, list) -> {
             GuestList renamed = owner.equals(player) ? new GuestList(name, list.guests()) : list;
-            return renamed.guests().containsKey(player) ? renamed.with(player, name) : renamed;
+            return renamed.guests().containsKey(player) ? renamed.with(player, renamed.guests().get(player).named(name))
+                    : renamed;
         });
         setDirty();
     }

@@ -94,6 +94,28 @@ public final class RuneEffectTypes {
         DR.register("alert_friends", () -> AlertFriendsEffect.CODEC);
         DR.register("tell_stay", () -> TellStayEffect.CODEC);
         DR.register("tell_place", () -> TellPlaceEffect.CODEC);
+        DR.register("burst_when_low", () -> BurstWhenLowEffect.CODEC);
+        DR.register("repair_gear", () -> RepairGearEffect.CODEC);
+        DR.register("cleanse", () -> CleanseEffect.CODEC);
+        DR.register("weaken_enemies", () -> WeakenEnemiesEffect.CODEC);
+        DR.register("no_hunger", () -> NoHungerEffect.CODEC);
+        DR.register("chain_lightning", () -> ChainLightningEffect.CODEC);
+        DR.register("dodge", () -> DodgeEffect.CODEC);
+        DR.register("release_spirit", () -> ReleaseSpiritEffect.CODEC);
+        DR.register("save_from_death", () -> SaveFromDeathEffect.CODEC);
+        DR.register("hold_nearest", () -> HoldNearestEffect.CODEC);
+        DR.register("feed_furnaces", () -> FeedFurnacesEffect.CODEC);
+        DR.register("gather_items", () -> GatherItemsEffect.CODEC);
+        DR.register("strike_thieves", () -> StrikeThievesEffect.CODEC);
+        DR.register("log_takings", () -> LogTakingsEffect.CODEC);
+        DR.register("burn_at_arrival", () -> BurnAtArrivalEffect.CODEC);
+        DR.register("stun_at_arrival", () -> StunAtArrivalEffect.CODEC);
+        DR.register("hasten_arrival", () -> HastenArrivalEffect.CODEC);
+        DR.register("harden_arrival", () -> HardenArrivalEffect.CODEC);
+        DR.register("refresh_arrival", () -> RefreshArrivalEffect.CODEC);
+        DR.register("let_animals", () -> LetAnimalsEffect.CODEC);
+        DR.register("vanish_inside", () -> VanishInsideEffect.CODEC);
+        DR.register("stop_projectiles", () -> StopProjectilesEffect.CODEC);
     }
 
     private RuneEffectTypes() {

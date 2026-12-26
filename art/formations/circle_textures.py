@@ -21,8 +21,9 @@ UNIT = 186  # pixels per block while drawing; pictures are saved at half that si
 class Picture:
     """Shapes in plain colours, drawn at twice the final size."""
 
-    def __init__(self, width, height):
-        self.size, self.layers = (width, height), []
+    def __init__(self, width, height, scale=1):
+        """A scale above 1 gives the same picture with more pixels."""
+        self.size, self.layers, self.scale = (width, height), [], scale
 
     def layer(self, color):
         image = Image.new('L', self.size)
@@ -41,7 +42,7 @@ class Picture:
                 # Repeats the picture on both sides, so that the halo goes on over the seam
                 pad = 64 if wrap else 0
                 wide = Image.fromarray(np.pad(np.asarray(small), ((0, 0), (pad, pad)), 'wrap')) if wrap else small
-                blur = sum(np.asarray(wide.filter(ImageFilter.GaussianBlur(r))) / 255 * k
+                blur = sum(np.asarray(wide.filter(ImageFilter.GaussianBlur(r * self.scale))) / 255 * k
                            for r, k in ((5, .75), (16, .7)))
                 level = np.clip(np.maximum(sharp, blur[:, pad:pad + w]), 0, 1)
                 core = np.array(color) * (1 - whiteness) + 255 * whiteness
@@ -54,16 +55,18 @@ class Picture:
 class Disc(Picture):
     """A round picture; distances are in blocks from its centre."""
 
-    def __init__(self, radius):
-        self.middle = int(UNIT * radius)
-        super().__init__(2 * self.middle, 2 * self.middle)
+    def __init__(self, radius, scale=1):
+        self.unit = UNIT * scale
+        self.middle = int(self.unit * radius)
+        super().__init__(2 * self.middle, 2 * self.middle, scale)
 
     def at(self, radius, degrees):
         a = math.radians(degrees)
-        return self.middle + UNIT * radius * math.cos(a), self.middle - UNIT * radius * math.sin(a)
+        return self.middle + self.unit * radius * math.cos(a), self.middle - self.unit * radius * math.sin(a)
 
     def ring(self, draw, radius, width):
-        r, c = UNIT * radius + width / 2, self.middle
+        width = round(width * self.scale)
+        r, c = self.unit * radius + width / 2, self.middle
         draw.ellipse((c - r, c - r, c + r, c + r), outline=255, width=width)
 
 

@@ -1,23 +1,22 @@
 package net.ctd.ctdmod.client.render.formation;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.block.formation.FormationFlagBlock;
 import net.ctd.ctdmod.blockentity.formation.FormationFlagEntity;
-import net.ctd.ctdmod.client.multiblock.GhostVertexConsumer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
  * Draws a flag: the pole, which is the block model, and the pennant, a strip of cloth waving in the wind. While its
@@ -30,8 +29,12 @@ public class FormationFlagRenderer implements BlockEntityRenderer<FormationFlagE
     private static final String GLOW_TEXTURE = "entity/formation/cloth_glow";
     private static final RenderType CLOTH = FormationVertices.renderType(CLOTH_TEXTURE);
     private static final RenderType GLOW = FormationVertices.renderType(GLOW_TEXTURE);
-    private static final RenderType FADED_CLOTH = FormationVertices.translucentType(CLOTH_TEXTURE);
-    private static final RenderType FADED_GLOW = FormationVertices.translucentType(GLOW_TEXTURE);
+    private static final RenderType FADED_CLOTH = FormationRenderTypes.faded(
+            FormationVertices.texture(CLOTH_TEXTURE));
+    private static final RenderType FADED_GLOW = FormationRenderTypes.faded(
+            FormationVertices.texture(GLOW_TEXTURE));
+    /** The light after its cloth. */
+    static final List<RenderType> TYPES = List.of(CLOTH, GLOW, FADED_CLOTH, FADED_GLOW);
     /** What is left of a flag while its formation runs. */
     private static final float ACTIVE_ALPHA = 0.1f;
     /** Like the poles of a base seen from far away. */
@@ -63,6 +66,9 @@ public class FormationFlagRenderer implements BlockEntityRenderer<FormationFlagE
     @Override
     public void render(FormationFlagEntity flag, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
             int packedLight, int packedOverlay) {
+        if (HiddenPartsView.isHidden(flag)) {
+            return;
+        }
         float activation = flag.activation(partialTick);
         float swing = Mth.lerp(activation, CALM_SWING, ACTIVE_SWING);
         float alpha = AttackBlink.isAttacked(flag) ? 1 : Mth.lerp(activation, 1, ACTIVE_ALPHA);
@@ -90,12 +96,10 @@ public class FormationFlagRenderer implements BlockEntityRenderer<FormationFlagE
 
     private static void drawPole(BlockState state, PoseStack poseStack, MultiBufferSource buffers, float alpha,
             int light, int overlay) {
-        BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-        VertexConsumer buffer = alpha < 1
-                ? new GhostVertexConsumer(buffers.getBuffer(Sheets.translucentCullBlockSheet()), 1, 1, 1, alpha)
-                : buffers.getBuffer(Sheets.cutoutBlockSheet());
-        dispatcher.getModelRenderer().renderModel(poseStack.last(), buffer, state, dispatcher.getBlockModel(state),
-                1, 1, 1, light, overlay, ModelData.EMPTY, null);
+        VertexConsumer buffer = buffers.getBuffer(
+                alpha < 1 ? Sheets.translucentCullBlockSheet() : Sheets.cutoutBlockSheet());
+        ModelPoints.of(state).draw(poseStack.last(), buffer, FastColor.ARGB32.colorFromFloat(alpha, 1, 1, 1), light,
+                overlay);
     }
 
     /** Pushes a pose in pixels, around the pole. */

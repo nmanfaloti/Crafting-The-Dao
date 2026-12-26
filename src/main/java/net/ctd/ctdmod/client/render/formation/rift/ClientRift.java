@@ -19,6 +19,7 @@ final class ClientRift {
     private static final float VIEW_TIME = 350;
     private static final int TICK_TIME = 50;
 
+    private final RiftLook look;
     private final RiftPlane plane;
     private final RiftPlane other;
     // Times are in milliseconds
@@ -37,10 +38,15 @@ final class ClientRift {
     private RiftSky sky;
 
     /** @param other the rift on the other side; its position is only known once there is a view */
-    ClientRift(RiftPlane plane, RiftPlane other, int age) {
+    ClientRift(RiftLook look, RiftPlane plane, RiftPlane other, int age) {
+        this.look = look;
         this.plane = plane;
         this.other = other;
         this.openedAt = Util.getMillis() - (long) age * TICK_TIME;
+    }
+
+    RiftLook look() {
+        return look;
     }
 
     RiftPlane plane() {

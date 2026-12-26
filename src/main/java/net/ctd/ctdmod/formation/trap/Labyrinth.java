@@ -13,6 +13,7 @@ import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.SafePlace;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.GravityFieldEffect;
+import net.ctd.ctdmod.formation.fusion.FusionLink;
 import net.ctd.ctdmod.formation.rune.effect.ReturnEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -94,8 +95,8 @@ final class Labyrinth implements FormationTicker {
         double kept = Math.min(1, (zone.reach() - EDGE_ROOM) / zone.distanceFromCore(enemy.getX(), enemy.getZ()));
         double x = (center.x - enemy.getX()) * kept;
         double z = (center.z - enemy.getZ()) * kept;
-        for (int step = 0; step <= zone.radius(); step++) {
-            double share = 1 - (double) step / zone.radius();
+        for (int step = 0; step <= zone.blockReach(); step++) {
+            double share = 1 - (double) step / zone.blockReach();
             for (int height : HEIGHTS) {
                 Vec3 place = new Vec3(center.x + x * share, enemy.getBlockY() + height, center.z + z * share);
                 if (zone.contains(place) && SafePlace.isFree(level,
@@ -119,6 +120,7 @@ final class Labyrinth implements FormationTicker {
         }
         formation.runes().effects(ReturnEffect.class)
                 .forEach(applied -> applied.effect().onReturn(formation, enemy, applied.strength()));
+        FusionLink.tell(formation, (power, world) -> power.onReturned(world, enemy));
         formation.onUsed();
         formation.useEnergy(effect.energyPerReturn());
     }

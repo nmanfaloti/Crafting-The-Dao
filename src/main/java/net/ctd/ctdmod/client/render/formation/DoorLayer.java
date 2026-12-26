@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationRunner;
+import net.ctd.ctdmod.formation.ZoneForm;
 import net.ctd.ctdmod.formation.trap.LabyrinthEffect;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
@@ -26,7 +27,7 @@ final class DoorLayer {
     private DoorLayer() {}
 
     /** @param shown from 0 to 1 */
-    static void draw(CirclePainter painter, BlockEntity center, int radius, float shown) {
+    static void draw(CirclePainter painter, BlockEntity center, ZoneForm zone, float shown) {
         if (!(center instanceof FormationCenter formation)) {
             return;
         }
@@ -39,16 +40,15 @@ final class DoorLayer {
                 * CirclePainter.part(shown, 0.8f, 1);
         float move = (painter.time() % MOVE_TICKS + painter.partialTick()) / MOVE_TICKS;
         for (int door = 0; door < LabyrinthEffect.DOORS; door++) {
-            drawDoor(painter, radius, (float) door / LabyrinthEffect.DOORS, door == good ? move : -move, alpha);
+            drawDoor(painter, zone, (float) door / LabyrinthEffect.DOORS, door == good ? move : -move, alpha);
         }
     }
 
     /** A wall of lights across the edge of the zone, seen from both sides. */
-    private static void drawDoor(CirclePainter painter, int radius, float turn, float move, float alpha) {
+    private static void drawDoor(CirclePainter painter, ZoneForm zone, float turn, float move, float alpha) {
         float wayX = Mth.cos(turn * Mth.TWO_PI);
         float wayZ = Mth.sin(turn * Mth.TWO_PI);
-        // The doors are on the square of the zone
-        float distance = (radius + 0.5f) / Math.max(Math.abs(wayX), Math.abs(wayZ));
+        float distance = painter.limit() / (float) zone.distance(wayX, wayZ);
         float x = wayX * distance;
         float z = wayZ * distance;
         float sideX = -wayZ * HALF_WIDTH;

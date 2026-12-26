@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.render.formation;
 
-
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
@@ -32,8 +31,8 @@ final class ExterminationCircle implements FormationCircle {
     }
 
     @Override
-    public float reach(int radius) {
-        return radius * Mth.SQRT_OF_TWO + 1;
+    public CirclePainter.Line limitLine() {
+        return new CirclePainter.Line(LINES, BLOOD);
     }
 
     @Override
@@ -51,6 +50,10 @@ final class ExterminationCircle implements FormationCircle {
             float gate = (float) side / SIDES;
             painter.strip(BLADE, new CirclePainter.End(radius * BLADE_START, gate, 0),
                     new CirclePainter.End(radius, gate, 0), blades, radius * BLADE_WIDTH, 0, 1, 0, 1);
+        }
+        // Apart from the blades: the same picture several times in a row is sent only once
+        for (int side = 0; side < SIDES; side++) {
+            float gate = (float) side / SIDES;
             float corner = gate + 0.5f / SIDES;
             drawSide(painter, BLOOD, corners + GAP, corner, squares);
             drawSide(painter, GOLD, corners - GAP, corner, squares);

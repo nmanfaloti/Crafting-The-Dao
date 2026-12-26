@@ -1,0 +1,42 @@
+{
+  "formations": [
+    {
+      "formation": "ctdmod:storage",
+      "color": "#FF7860"
+    },
+    {
+      "formation": "ctdmod:teleportation",
+      "color": "#BE82FF"
+    }
+  ],
+  "power": {
+    "type": "ctdmod:grain_of_sand",
+    "sizes": {
+      "novice": {
+        "width": 9,
+        "height": 5
+      },
+      "intermediate": {
+        "width": 15,
+        "height": 7
+      },
+      "advanced": {
+        "width": 23,
+        "height": 9
+      },
+      "grandmaster": {
+        "width": 31,
+        "height": 12
+      }
+    },
+    "energy_per_room": 0.1
+  },
+  "strength": {
+    "novice": 1.0,
+    "intermediate": 1.25,
+    "advanced": 1.5,
+    "grandmaster": 2.0
+  },
+  "energy_use": 1.25,
+  "color": "#FFDE96"
+}

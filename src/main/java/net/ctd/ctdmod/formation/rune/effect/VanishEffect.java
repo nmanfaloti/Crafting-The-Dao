@@ -17,14 +17,17 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 
 /** A friend becomes invisible for a moment. */
-public record VanishEffect(Occasion occasion, float seconds) implements RebirthEffect {
+public record VanishEffect(Occasion occasion, float seconds)
+        implements RebirthEffect, ArrivalEffect {
     public enum Occasion implements StringRepresentable {
         /** The owner of a Blood Sacrifice kills an enemy. */
         KILL,
         /** The formation saves someone. */
         REBIRTH,
         /** A friend enters the zone. */
-        ENTRY;
+        ENTRY,
+        /** Someone went through a rift. */
+        ARRIVAL;
 
         private static final Codec<Occasion> CODEC = StringRepresentable.fromEnum(Occasion::values);
 
@@ -67,6 +70,13 @@ public record VanishEffect(Occasion occasion, float seconds) implements RebirthE
     public void onRebirth(ActiveFormation formation, LivingEntity saved, float power) {
         if (occasion == Occasion.REBIRTH) {
             hide(saved, power);
+        }
+    }
+
+    @Override
+    public void onArrival(LivingEntity traveler, float strength) {
+        if (occasion == Occasion.ARRIVAL) {
+            hide(traveler, strength);
         }
     }
 
