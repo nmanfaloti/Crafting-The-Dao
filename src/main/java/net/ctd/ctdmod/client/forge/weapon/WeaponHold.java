@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
+import net.ctd.ctdmod.sect.weapon.SectWeapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -40,6 +41,8 @@ public final class WeaponHold {
             WeaponKind.BOW, new Edge(0.25f, 1.0f),
             WeaponKind.SCYTHE, new Edge(0.72f, 1.06f, 0.95f, 1.51f),
             WeaponKind.DAGGERS, new Edge(0.2f, 0.8f));
+    /** By the code of the weapon, for a blade that is not as those of its kind. */
+    private static final Map<Integer, Edge> OWN_EDGES = Map.of(SectWeapons.REAPER.code(), new Edge(0.91f, 0.17f, 1.01f, 1.45f));
 
     private static final Vector3f NEAR = new Vector3f();
     /** By kind, for the weapons too great to be seen from near. */
@@ -72,7 +75,7 @@ public final class WeaponHold {
     }
 
     public static Edge edge(ItemStack stack) {
-        return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : EDGES.getOrDefault(weapon.kind(), FORGED);
+        return !(stack.getItem() instanceof SpiritWeaponItem weapon) ? PLAIN : OWN_EDGES.getOrDefault(weapon.code(), EDGES.getOrDefault(weapon.kind(), FORGED));
     }
 
     /** How much further than usual the hands are shown to the one who strikes with it, in blocks: x to the right, y up, z back. */

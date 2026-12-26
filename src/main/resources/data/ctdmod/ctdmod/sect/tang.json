@@ -5,17 +5,29 @@
     "disciple": {
       "skill": "disciple",
       "style": "daggers/claws",
-      "outfit": "ctdmod:tang_disciple"
+      "outfit": "ctdmod:tang_disciple",
+      "weapon": {
+        "item": "ctdmod:tang_disciple_daggers",
+        "drops": 0.15
+      }
     },
     "expert": {
       "skill": "expert",
       "style": "daggers/claws",
-      "outfit": "ctdmod:tang_expert"
+      "outfit": "ctdmod:tang_expert",
+      "weapon": {
+        "item": "ctdmod:tang_expert_daggers",
+        "drops": 0.1
+      }
     },
     "master": {
       "skill": "master",
       "style": "daggers/claws",
-      "outfit": "ctdmod:tang_master"
+      "outfit": "ctdmod:tang_master",
+      "weapon": {
+        "item": "ctdmod:tang_master_daggers",
+        "drops": 0.05
+      }
     }
   }
 }

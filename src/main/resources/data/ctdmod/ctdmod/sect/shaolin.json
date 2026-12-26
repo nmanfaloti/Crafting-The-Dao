@@ -5,17 +5,29 @@
     "disciple": {
       "skill": "disciple",
       "style": "gauntlets/extremes",
-      "outfit": "ctdmod:shaolin_disciple"
+      "outfit": "ctdmod:shaolin_disciple",
+      "weapon": {
+        "item": "ctdmod:shaolin_disciple_gauntlets",
+        "drops": 0.15
+      }
     },
     "expert": {
       "skill": "expert",
       "style": "gauntlets/extremes",
-      "outfit": "ctdmod:shaolin_expert"
+      "outfit": "ctdmod:shaolin_expert",
+      "weapon": {
+        "item": "ctdmod:shaolin_expert_gauntlets",
+        "drops": 0.1
+      }
     },
     "master": {
       "skill": "master",
       "style": "gauntlets/extremes",
-      "outfit": "ctdmod:shaolin_master"
+      "outfit": "ctdmod:shaolin_master",
+      "weapon": {
+        "item": "ctdmod:shaolin_master_gauntlets",
+        "drops": 0.05
+      }
     }
   }
 }

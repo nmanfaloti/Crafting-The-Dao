@@ -49,18 +49,22 @@ abstract class SectWeapon extends PlainWeapon {
      * @param back and @param edge how far they are on the side, from 0 at the handle to 1 at the point, @param sharpAt where the sharpened part begins
      */
     void sabre(float low, float high, float ridge, float sharpAt, Function<Float, Float> back, Function<Float, Float> edge) {
+        sabre(low, high, ridge, 0.24f, k -> sharpAt, back, edge);
+    }
+
+    /** @param ridgeAt where it is the thickest, @param temper where the sharpened part begins, at each height */
+    void sabre(float low, float high, float ridge, float ridgeAt, Function<Float, Float> temper, Function<Float, Float> back, Function<Float, Float> edge) {
         int rows = 90;
-        float ridgeAt = 0.24f;
         float hollow = 0.86f;
         float whole = edge.apply(0f) - back.apply(0f);
         longueur = high;
         largeur = whole;
-        singleEdged(ligne(rows, k -> v(back.apply(k), Mth.lerp(k, low, high), 0)), ligne(rows, k -> v(edge.apply(k), Mth.lerp(k, low, high), 0)), ridge, ridgeAt, k -> sharpAt, hollow);
+        singleEdged(ligne(rows, k -> v(back.apply(k), Mth.lerp(k, low, high), 0)), ligne(rows, k -> v(edge.apply(k), Mth.lerp(k, low, high), 0)), ridge, ridgeAt, temper, hollow);
         skin = (x, y) -> {
             float k = Mth.clamp((y - low) / (high - low), 0, 1);
             float wide = Math.max(1e-4f, edge.apply(k) - back.apply(k));
             float at = Mth.clamp((x - back.apply(k)) / wide, 0, 1);
-            return ridge * section(at, ridgeAt, sharpAt, hollow) * Math.min(1, wide / (0.6f * whole));
+            return ridge * section(at, ridgeAt, temper.apply(k), hollow) * Math.min(1, wide / (0.6f * whole));
         };
     }
 

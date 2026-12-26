@@ -1,11 +1,13 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import java.util.Map;
+
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /** What the {@link PlainKatana} sleeps in: dark lacquered wood that follows the curve of its blade, brass at both ends, and a cord tied under its mouth. */
-final class PlainScabbard extends PlainWeapon {
-    private static final float MOUTH = 0.003f, END = 1.262f;
+class PlainScabbard extends PlainWeapon {
+    static final float MOUTH = 0.003f, END = 1.262f;
     private static final float WIDE = 0.0520f, DEEP = 0.0310f;
     /** The blade gets narrower on the side of its edge: the wood is a little nearer to its back. */
     private static final float ASIDE = -0.006f;
@@ -15,6 +17,12 @@ final class PlainScabbard extends PlainWeapon {
     private static final int SIDES = 32;
 
     PlainScabbard() {
+        this(Map.of());
+    }
+
+    /** The same of other matters. */
+    PlainScabbard(Map<Integer, Integer> instead) {
+        super(instead);
         longueur = END;
         largeur = WIDE;
         piece(LACQUER, MOUTH, END - 0.075f, 48, 0, 0);
@@ -24,7 +32,7 @@ final class PlainScabbard extends PlainWeapon {
     }
 
     /** Around the wood, this much above it. */
-    private static Vector3f around(float y, float across, float above) {
+    static Vector3f around(float y, float across, float above) {
         float angle = Mth.TWO_PI * across;
         float x = Mth.cos(angle);
         float z = Mth.sin(angle);
@@ -41,7 +49,7 @@ final class PlainScabbard extends PlainWeapon {
     }
 
     /** Heights and thicknesses, one after the other. */
-    private void ring(int matter, float... shape) {
+    void ring(int matter, float... shape) {
         surface(matter, grid(shape.length / 2 - 1, SIDES, (k, across) -> {
             int row = Math.round(k * (shape.length / 2 - 1));
             return around(shape[2 * row], across, shape[2 * row + 1]);

@@ -64,6 +64,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -224,7 +225,13 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(skill.health);
         setHealth(getMaxHealth());
         WEAPONS.stream().filter(item -> CombatStyles.of(item.toStack()).filter(CombatStyles.weapon(style)::equals).isPresent()).findFirst()
-                .ifPresent(item -> setItemSlot(EquipmentSlot.MAINHAND, item.toStack()));
+                .ifPresent(item -> hold(item.toStack(), WEAPON));
+    }
+
+    /** @param drops chance that they leave it to the player who beats them */
+    public void hold(ItemStack weapon, float drops) {
+        setItemSlot(EquipmentSlot.MAINHAND, weapon);
+        setDropChance(EquipmentSlot.MAINHAND, drops);
     }
 
     @Override

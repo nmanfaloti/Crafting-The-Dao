@@ -14,11 +14,11 @@ public record DomainPayload(int owner, int code, Vec3 centre, float yaw, int age
     public static final Type<DomainPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "weapon_domain"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DomainPayload> STREAM_CODEC = StreamCodec.of((buf, p) -> {
         buf.writeVarInt(p.owner);
-        buf.writeByte(p.code);
+        buf.writeVarInt(p.code);
         buf.writeVec3(p.centre);
         buf.writeFloat(p.yaw);
         buf.writeVarInt(p.age);
-    }, buf -> new DomainPayload(buf.readVarInt(), buf.readByte(), buf.readVec3(), buf.readFloat(), buf.readVarInt()));
+    }, buf -> new DomainPayload(buf.readVarInt(), buf.readVarInt(), buf.readVec3(), buf.readFloat(), buf.readVarInt()));
 
     @Override
     public Type<DomainPayload> type() {

@@ -30,7 +30,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev member <sect> <rank>}: a member of a sect comes before the player. {@code /ctd dev outfit <sect> <rank>}: gives what they wear. */
+/** {@code /ctd dev member <sect> <rank>}: a member of a sect comes before the player. {@code /ctd dev outfit <sect> <rank>}: gives what they wear. {@code /ctd dev weapon <sect> <rank>}: gives what they fight with. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class SectDevCommands {
     private static final String SECT = "sect";
@@ -44,7 +44,8 @@ public final class SectDevCommands {
     static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ctd").requires(source -> source.hasPermission(2)).then(Commands.literal("dev")
                 .then(Commands.literal("member").then(whose(SectDevCommands::bring)))
-                .then(Commands.literal("outfit").then(whose(SectDevCommands::dress)))));
+                .then(Commands.literal("outfit").then(whose(SectDevCommands::dress)))
+                .then(Commands.literal("weapon").then(whose(SectDevCommands::arm)))));
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> whose(Command<CommandSourceStack> what) {
@@ -84,6 +85,13 @@ public final class SectDevCommands {
         }
         OutfitItem.all(outfit.get()).forEach(player.getInventory()::placeItemBackInInventory);
         return 1;
+    }
+
+    private static int arm(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        Optional<Sect.Weapon> weapon = sect(context).map(sect -> sect.value().members().get(StringArgumentType.getString(context, RANK))).flatMap(Sect.Member::weapon);
+        weapon.ifPresent(found -> player.getInventory().placeItemBackInInventory(found.item().getDefaultInstance()));
+        return weapon.isPresent() ? 1 : none(context);
     }
 
     private static int none(CommandContext<CommandSourceStack> context) {

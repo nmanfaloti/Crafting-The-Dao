@@ -8,7 +8,9 @@ public enum WeaponKind {
     KATANA("katana", 1.05f, 1.6f),
     SCYTHE("scythe", 1.2f, 1.1f),
     DAGGERS("daggers", 0.75f, 2.6f),
-    BOW("bow", 1f, 1.2f);
+    BOW("bow", 1f, 1.2f),
+    /** Wide and heavy, with one edge. */
+    SABRE("sabre", 1.1f, 1.4f);
 
     private final String id;
     private final float strength;

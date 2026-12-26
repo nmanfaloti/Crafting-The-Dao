@@ -1,5 +1,8 @@
 {
   "values": [
-    "ctdmod:mortal_gauntlets"
+    "ctdmod:mortal_gauntlets",
+    "ctdmod:shaolin_disciple_gauntlets",
+    "ctdmod:shaolin_expert_gauntlets",
+    "ctdmod:shaolin_master_gauntlets"
   ]
 }

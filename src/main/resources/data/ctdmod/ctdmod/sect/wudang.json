@@ -5,17 +5,29 @@
     "disciple": {
       "skill": "disciple",
       "style": "sword/swallow",
-      "outfit": "ctdmod:wudang_disciple"
+      "outfit": "ctdmod:wudang_disciple",
+      "weapon": {
+        "item": "ctdmod:wudang_disciple_sword",
+        "drops": 0.15
+      }
     },
     "expert": {
       "skill": "expert",
       "style": "sword/swallow",
-      "outfit": "ctdmod:wudang_expert"
+      "outfit": "ctdmod:wudang_expert",
+      "weapon": {
+        "item": "ctdmod:wudang_expert_sword",
+        "drops": 0.1
+      }
     },
     "master": {
       "skill": "master",
       "style": "sword/swallow",
-      "outfit": "ctdmod:wudang_master"
+      "outfit": "ctdmod:wudang_master",
+      "weapon": {
+        "item": "ctdmod:wudang_master_sword",
+        "drops": 0.05
+      }
     }
   }
 }

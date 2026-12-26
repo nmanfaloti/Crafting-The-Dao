@@ -14,11 +14,11 @@ public record PowerPayload(int entity, int code, boolean struck, Vec3 pos, float
     public static final Type<PowerPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "weapon_power"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PowerPayload> STREAM_CODEC = StreamCodec.of((buf, p) -> {
         buf.writeVarInt(p.entity);
-        buf.writeByte(p.code);
+        buf.writeVarInt(p.code);
         buf.writeBoolean(p.struck);
         buf.writeVec3(p.pos);
         buf.writeFloat(p.yaw);
-    }, buf -> new PowerPayload(buf.readVarInt(), buf.readByte(), buf.readBoolean(), buf.readVec3(), buf.readFloat()));
+    }, buf -> new PowerPayload(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVec3(), buf.readFloat()));
 
     @Override
     public Type<PowerPayload> type() {

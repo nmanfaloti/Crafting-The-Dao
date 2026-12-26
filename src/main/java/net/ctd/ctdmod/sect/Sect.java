@@ -2,6 +2,7 @@ package net.ctd.ctdmod.sect;
 
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
@@ -12,10 +13,12 @@ import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 
 /**
  * A sect, from {@code data/<namespace>/ctdmod/sect/}.
@@ -29,12 +32,21 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
      * @param skill  how well they fight
      * @param style  of {@link net.ctd.ctdmod.combat.style.CombatStyles}; it tells their weapon
      * @param outfit what they wear
+     * @param weapon what they fight with; without it, the one of those who wander in the same style
      */
-    public record Member(DuelSkill skill, String style, ResourceLocation outfit) {
+    public record Member(DuelSkill skill, String style, ResourceLocation outfit, Optional<Weapon> weapon) {
         private static final Codec<Member> CODEC = RecordCodecBuilder.create(in -> in.group(
                 DuelSkill.CODEC.fieldOf("skill").forGetter(Member::skill),
                 Codec.STRING.fieldOf("style").forGetter(Member::style),
-                ResourceLocation.CODEC.fieldOf("outfit").forGetter(Member::outfit)).apply(in, Member::new));
+                ResourceLocation.CODEC.fieldOf("outfit").forGetter(Member::outfit),
+                Weapon.CODEC.optionalFieldOf("weapon").forGetter(Member::weapon)).apply(in, Member::new));
+    }
+
+    /** @param drops chance that they leave it to the player who beats them */
+    public record Weapon(Item item, float drops) {
+        private static final Codec<Weapon> CODEC = RecordCodecBuilder.create(in -> in.group(
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(Weapon::item),
+                Codec.floatRange(0, 1).fieldOf("drops").forGetter(Weapon::drops)).apply(in, Weapon::new));
     }
 
     public static final Codec<Sect> CODEC = RecordCodecBuilder.create(in -> in.group(
@@ -63,6 +75,7 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
             return false;
         }
         one.become(member.skill(), member.style());
+        member.weapon().ifPresent(weapon -> one.hold(weapon.item().getDefaultInstance(), weapon.drops()));
         one.take(sect.value().path(), one.registryAccess().registryOrThrow(CTDRegistries.CULTIVATOR_PATH).getOptional(sect.value().path()).filter(path -> path.attacks() > 0).isPresent());
         one.join(new SectMember(sect.key().location(), rank));
         return true;

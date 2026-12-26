@@ -6,7 +6,8 @@ import org.joml.Vector3f;
 
 /** The mortal katana: a long curved blade with one edge and its wavy temper line, a four-lobed guard of brass and a handle laced in diamonds. */
 final class PlainKatana extends PlainWeapon {
-    private static final float LOW = 0.015f, TIP = 1.20f, POINT = 0.93f;
+    static final float LOW = 0.015f, TIP = 1.20f;
+    private static final float POINT = 0.93f;
     private static final float WIDE = 0.074f, NARROWED = 0.76f, RIDGE = 0.0125f, RIDGE_AT = 0.34f;
     /** How far the point leans to the back of the blade. */
     private static final float CURVE = 0.135f;
@@ -42,12 +43,12 @@ final class PlainKatana extends PlainWeapon {
         return new Matrix4f().translation(lean(far), far * longer, 0).rotateZ((float) Math.atan(2 * CURVE * far / (TIP * TIP * longer)));
     }
 
-    private static float width(float k) {
+    static float width(float k) {
         float point = Mth.clamp((k - POINT) / (1 - POINT), 0, 1);
         return WIDE * Mth.lerp(Math.min(1, k / POINT), 1, NARROWED) * (1 - (float) Math.pow(point, 1.9));
     }
 
-    private static Vector3f back(float k) {
+    static Vector3f back(float k) {
         float y = Mth.lerp(k, LOW, TIP);
         return v(lean(y) - WIDE / 2, y, 0);
     }

@@ -10,6 +10,7 @@ import org.joml.Matrix4fStack;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.anim.BowCarry;
 import net.ctd.ctdmod.client.fx.WorldEffects;
@@ -18,6 +19,7 @@ import net.ctd.ctdmod.forge.weapon.PowerPayload;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
 import net.ctd.ctdmod.forge.weapon.WeaponRank;
+import net.ctd.ctdmod.sect.weapon.SectWeapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
@@ -65,7 +67,7 @@ public final class WeaponClient {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(WeaponClient::registerShader);
         modEventBus.addListener((RegisterClientExtensionsEvent event) ->
-                event.registerItem(new Held(), ForgeWeapons.ALL.stream().map(item -> (Item) item.get()).toArray(Item[]::new)));
+                event.registerItem(new Held(), Stream.concat(ForgeWeapons.ALL.stream(), SectWeapons.ALL.stream()).map(item -> (Item) item.get()).toArray(Item[]::new)));
         NeoForge.EVENT_BUS.addListener(WeaponClient::onTick);
         NeoForge.EVENT_BUS.addListener(WeaponClient::onFov);
     }

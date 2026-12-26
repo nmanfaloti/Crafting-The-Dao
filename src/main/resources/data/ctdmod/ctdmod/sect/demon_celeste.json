@@ -5,22 +5,38 @@
     "disciple": {
       "skill": "disciple",
       "style": "sword/swallow",
-      "outfit": "ctdmod:demon_celeste_disciple"
+      "outfit": "ctdmod:demon_celeste_disciple",
+      "weapon": {
+        "item": "ctdmod:demon_celeste_disciple_sword",
+        "drops": 0.15
+      }
     },
     "expert": {
       "skill": "expert",
       "style": "sword/swallow",
-      "outfit": "ctdmod:demon_celeste_expert"
+      "outfit": "ctdmod:demon_celeste_expert",
+      "weapon": {
+        "item": "ctdmod:demon_celeste_expert_sword",
+        "drops": 0.1
+      }
     },
     "master": {
       "skill": "master",
       "style": "sword/swallow",
-      "outfit": "ctdmod:demon_celeste_master"
+      "outfit": "ctdmod:demon_celeste_master",
+      "weapon": {
+        "item": "ctdmod:demon_celeste_master_sword",
+        "drops": 0.05
+      }
     },
     "reaper": {
       "skill": "master",
       "style": "scythe/harvest",
-      "outfit": "ctdmod:demon_celeste_reaper"
+      "outfit": "ctdmod:demon_celeste_reaper",
+      "weapon": {
+        "item": "ctdmod:demon_celeste_reaper_scythe",
+        "drops": 0.05
+      }
     }
   }
 }

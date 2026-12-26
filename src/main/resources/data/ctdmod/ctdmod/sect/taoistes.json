@@ -5,17 +5,29 @@
     "disciple": {
       "skill": "disciple",
       "style": "sword/swallow",
-      "outfit": "ctdmod:taoistes_disciple"
+      "outfit": "ctdmod:taoistes_disciple",
+      "weapon": {
+        "item": "ctdmod:taoistes_disciple_sword",
+        "drops": 0.15
+      }
     },
     "expert": {
       "skill": "expert",
       "style": "sword/swallow",
-      "outfit": "ctdmod:taoistes_expert"
+      "outfit": "ctdmod:taoistes_expert",
+      "weapon": {
+        "item": "ctdmod:taoistes_expert_sword",
+        "drops": 0.1
+      }
     },
     "master": {
       "skill": "master",
       "style": "sword/swallow",
-      "outfit": "ctdmod:taoistes_master"
+      "outfit": "ctdmod:taoistes_master",
+      "weapon": {
+        "item": "ctdmod:taoistes_master_sword",
+        "drops": 0.05
+      }
     }
   }
 }
