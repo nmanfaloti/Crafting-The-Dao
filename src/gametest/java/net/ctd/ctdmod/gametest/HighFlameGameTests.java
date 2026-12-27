@@ -113,10 +113,10 @@ public class HighFlameGameTests {
         check(h, Grip.isStunned(p) && !p.isUsingItem(), "lowers it");
         p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
         check(h, !p.isUsingItem(), "uses nothing");
-        float qi = p.getData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION).qi();
+        float qi = SkillGameTests.qi(p);
         FlameCaster.onKey(p, true);
         FlameCaster.onKey(p, false);
-        check(h, qi == p.getData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION).qi(), "casts nothing");
+        check(h, qi == SkillGameTests.qi(p), "casts nothing");
         h.succeed();
     }
 

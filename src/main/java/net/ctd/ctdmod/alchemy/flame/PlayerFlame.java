@@ -8,10 +8,8 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationTier;
-import net.ctd.ctdmod.data.CultivationUtil;
-import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.data.SourceQi;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.ctd.ctdmod.network.SyncFlamesPayload;
 import net.minecraft.core.Holder;
@@ -85,7 +83,7 @@ public final class PlayerFlame {
         if (!hasRealm(player, flame)) {
             return Optional.of(Component.translatable("message.ctdmod.flame.realm", neededRealm(flame)));
         }
-        return player.getData(CTDAttachments.CULTIVATION).qi() > 0 ? Optional.empty()
+        return SourceQi.valeur(player) > 0 ? Optional.empty()
                 : Optional.of(Component.translatable("message.ctdmod.flame.no_qi"));
     }
 
@@ -97,10 +95,10 @@ public final class PlayerFlame {
      */
     public static boolean burn(ServerPlayer player, AlchemyFlame flame, int rank, int ticks) {
         float cost = flame.carried().map(AlchemyFlame.Carried::meditationCost).orElse(0f) * FlameMastery.of(player, flame);
-        CultivationData cultivation = player.getData(CTDAttachments.CULTIVATION);
-        float qi = GainQi.pourDuree(cultivation, (double) cost * rank * ticks);
-        CultivationUtil.modifyQi(player, -qi);
-        return cultivation.qi() >= qi;
+        float qi = SourceQi.pourDuree(player, (double) cost * rank * ticks);
+        boolean enough = player.hasInfiniteMaterials() || SourceQi.valeur(player) >= qi;
+        SourceQi.prendre(player, qi);
+        return enough;
     }
 
     // SYNC: the client's player is a new one each time, without the data

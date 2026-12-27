@@ -120,13 +120,13 @@ public class HearthGameTests {
         check(h, !pot.tryRefine(p), "no flame yet");
         click(h, p, ItemStack.EMPTY);
         h.runAfterDelay(45, () -> {
-            check(h, p.getData(CTDAttachments.CULTIVATION).qi() == 5000, "free while waiting");
+            check(h, SkillGameTests.qi(p) == SkillGameTests.ALL, "free while waiting");
             check(h, pot.tryRefine(p), "starts");
         });
         h.runAfterDelay(90, () -> {
-            float left = p.getData(CTDAttachments.CULTIVATION).qi();
-            check(h, left < 5000 && left > 4900, "burns a little: " + left);
-            p.setData(CTDAttachments.CULTIVATION, new CultivationData(1, 10000, 9));
+            float left = SkillGameTests.qi(p);
+            check(h, left < 10000 && left > 9900, "burns a little: " + left);
+            SkillGameTests.qi(p, 1, 9);
         });
         h.runAfterDelay(140, () -> {
             check(h, !h.getBlockState(AT).getValue(FlameHearthBlock.LIT), "dies without Qi");

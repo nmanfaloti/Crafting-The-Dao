@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.formation.effect;
 
+import net.ctd.ctdmod.data.SourceQi;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -7,7 +8,6 @@ import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationManager;
@@ -173,7 +173,7 @@ final class ThunderStorm implements FormationTicker {
 
     private void giveBack(float qi) {
         if (qi > 0) {
-            formation.onlineOwner().ifPresent(owner -> CultivationUtil.modifyQi(owner, qi));
+            formation.onlineOwner().ifPresent(owner -> SourceQi.rendre(owner, qi));
         }
     }
 

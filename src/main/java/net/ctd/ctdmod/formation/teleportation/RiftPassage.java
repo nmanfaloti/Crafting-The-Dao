@@ -1,10 +1,9 @@
 package net.ctd.ctdmod.formation.teleportation;
 
+import net.ctd.ctdmod.data.SourceQi;
 import java.util.List;
 import java.util.Optional;
 
-import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -68,7 +67,7 @@ record RiftPassage(TeleportationEffect.Power power, float backlashDamage, List<A
                 return Optional.of(SpatialLinker.message("tribulation"));
             }
             if (!player.hasInfiniteMaterials()
-                    && player.getData(CTDAttachments.CULTIVATION).qi() < costFor(player)) {
+                    && SourceQi.valeur(player) < costFor(player)) {
                 return Optional.of(SpatialLinker.message("no_qi", (int) Math.ceil(costFor(player))));
             }
         }
@@ -76,7 +75,7 @@ record RiftPassage(TeleportationEffect.Power power, float backlashDamage, List<A
     }
 
     private float costFor(ServerPlayer player) {
-        return power.qiCost() * player.getData(CTDAttachments.CULTIVATION).maxQi();
+        return power.qiCost() * SourceQi.max(player);
     }
 
     /**
@@ -123,7 +122,7 @@ record RiftPassage(TeleportationEffect.Power power, float backlashDamage, List<A
         if (player.hasInfiniteMaterials()) {
             return;
         }
-        CultivationUtil.modifyQi(player, -costFor(player));
+        SourceQi.prendre(player, costFor(player));
         if (player.getRandom().nextFloat() < power.backlashChance()) {
             // Not a usual damage: armour cannot stop it, and it never kills
             player.setHealth(Math.max(Math.min(player.getHealth(), 1), player.getHealth() - backlashDamage));

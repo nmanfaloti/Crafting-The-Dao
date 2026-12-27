@@ -68,9 +68,9 @@ public class FlameGameTests {
         near(h, FlameMastery.of(p, divine), 0.4, "divine at realm 8");
         near(h, divine.influence().at(0.4f).doubleChance(), 0.1, "double chance at 40%");
         near(h, divine.influence().at(0.4f).progress(), 1.4, "speed at 40%");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(1250, 10000, 9));
+        SkillGameTests.qi(p, 1250, 9);
         near(h, FlameMastery.of(p), 0.5, "low Qi");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(0, 10000, 9));
+        SkillGameTests.qi(p, 0, 9);
         near(h, FlameMastery.of(p), 0.1, "no Qi");
         check(h, PlayerFlame.refusal(p, y).isPresent(), "refused without Qi");
         h.succeed();
@@ -110,7 +110,7 @@ public class FlameGameTests {
         ServerPlayer p = player(h, 9, YELLOW);
         HearthGameTests.click(h, p, ItemStack.EMPTY);
         near(h, AlchemyFlame.influenceUnder(h.getLevel(), pot).zoneSpeed(), 0.85, "slower zone");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(1250, 10000, 9));
+        SkillGameTests.qi(p, 1250, 9);
         h.runAfterDelay(25, () -> {
             near(h, AlchemyFlame.influenceUnder(h.getLevel(), pot).zoneSpeed(), 0.925, "weaker at once");
             FlameHearthEntity copy = new FlameHearthEntity(h.absolutePos(at), h.getBlockState(at));
@@ -192,7 +192,8 @@ public class FlameGameTests {
         p.setLastHurtMob(foe);
         Husk near = husk(h, 6, 2, 2.5), hidden = husk(h, 4.5, 2, 5.5), far = husk(h, 4.5, 2, 8.5);
         for (int y = 2; y < 5; y++) for (int x = 3; x < 7; x++) h.setBlock(new BlockPos(x, y, 4), Blocks.STONE);
-        float qi = p.getData(CTDAttachments.CULTIVATION).qi();
+        CultivationData before = p.getData(CTDAttachments.CULTIVATION);
+        float qi = SkillGameTests.qi(p);
         cast(h, p, 32);
         h.runAfterDelay(60, () -> {
             near(h, near.getHealth(), 16, "struck once");
@@ -201,7 +202,8 @@ public class FlameGameTests {
             near(h, hidden.getHealth(), 20, "behind the wall");
             near(h, far.getHealth(), 20, "too far");
             near(h, p.getHealth(), 20, "owner");
-            float spent = qi - p.getData(CTDAttachments.CULTIVATION).qi();
+            float spent = qi - SkillGameTests.qi(p);
+            check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
             check(h, spent > 5 && spent < 200, "Qi spent " + spent);
             h.assertBlockPresent(Blocks.STONE, new BlockPos(5, 3, 4));
             h.succeed();

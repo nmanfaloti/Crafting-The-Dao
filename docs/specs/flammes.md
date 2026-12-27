@@ -37,7 +37,7 @@ La Flamme de Qi reste celle de départ, sans rang ni pouvoir, avec une petite at
 ### Puissance libérée
 Une flamme a une puissance de 10 à 100 %, le plus petit de deux nombres :
 - **Maîtrise** : 100 % au royaume conseillé, 20 points de moins par royaume manquant.
-- **Réserve de Qi** : 100 % tant qu'il reste au moins un quart du Qi, puis baisse avec lui.
+- **Réserve de Qi** : 100 % tant qu'il reste au moins un quart de la réserve de Qi, puis baisse avec lui.
 
 | Rang | Royaume conseillé | Coût à 100 % (Flamme de Qi = 1) |
 |---|---|---|

@@ -111,7 +111,7 @@ public class RepairGameTests {
         AlchemyCauldronEntity pot = bronze(h, CTDBlocks.FLAME_HEARTH.block(), 4);
         ServerPlayer p = player(h);
         pot.addObject(new ItemStack(Items.COPPER_INGOT, 3), p);
-        float qi = p.getData(CTDAttachments.CULTIVATION).qi();
+        float qi = SkillGameTests.qi(p);
         check(h, pot.repairing().tryStart(p), "starts");
         RepairGame game = (RepairGame) MiniGameManager.sessionOf(p).game();
         ItemStack more = new ItemStack(Items.COPPER_INGOT);
@@ -121,7 +121,7 @@ public class RepairGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(!pot.repairing().isRunning() && pot.durabilityLeft() == 5, "like new: " + pot.durabilityLeft());
             h.assertTrue(pot.getInventory().inputList().get(0).getCount() == 1, "two items used");
-            h.assertTrue(p.getData(CTDAttachments.CULTIVATION).qi() < qi, "for Qi");
+            h.assertTrue(SkillGameTests.qi(p) < qi, "for Qi");
         });
     }
 
