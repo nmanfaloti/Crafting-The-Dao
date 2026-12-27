@@ -21,7 +21,7 @@ final class PostureBar {
     }
 
     /** The same as a thread of light, brighter towards its ends. */
-    static void thread(GuiGraphics graphics, int middle, int y, int half, float share, boolean broken, float alpha) {
+    static void thread(GuiGraphics graphics, float middle, float y, int half, float share, boolean broken, float alpha) {
         int color = broken ? BROKEN : FastColor.ARGB32.lerp(share, LOW, FULL);
         SlantPainter whole = new SlantPainter(graphics, middle - half, y, 2 * half, THREAD, 0, false);
         whole.frame(UiSkin.fade(SHADE, alpha), 1);
