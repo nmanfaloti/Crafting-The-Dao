@@ -67,11 +67,6 @@ public final class SkillKeys {
         return CAST.get(slot).getTranslatedKeyMessage();
     }
 
-    /** The one that takes the next set. */
-    public static Component setKey() {
-        return NEXT_SET.getTranslatedKeyMessage();
-    }
-
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         LocalPlayer player = Minecraft.getInstance().player;
