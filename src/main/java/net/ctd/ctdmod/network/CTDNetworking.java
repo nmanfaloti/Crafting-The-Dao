@@ -141,6 +141,7 @@ public final class CTDNetworking {
         registrar.playToClient(ArrowEndPayload.TYPE, ArrowEndPayload.STREAM_CODEC, ArrowEndPayload.Handler::handle);
         registrar.playToClient(ArtGatherPayload.TYPE, ArtGatherPayload.STREAM_CODEC, ArtGatherPayload.Handler::handle);
         registrar.playToClient(ArtPayload.TYPE, ArtPayload.STREAM_CODEC, ArtPayload.Handler::handle);
+        registrar.playToClient(ArtAimPayload.TYPE, ArtAimPayload.STREAM_CODEC, ArtAimPayload.Handler::handle);
         registrar.playToClient(ArtHitPayload.TYPE, ArtHitPayload.STREAM_CODEC, ArtHitPayload.Handler::handle);
         registrar.playToClient(CrescentPayload.TYPE, CrescentPayload.STREAM_CODEC, CrescentPayload.Handler::handle);
         registrar.playToClient(CrescentNewsPayload.TYPE, CrescentNewsPayload.STREAM_CODEC, CrescentNewsPayload.Handler::handle);

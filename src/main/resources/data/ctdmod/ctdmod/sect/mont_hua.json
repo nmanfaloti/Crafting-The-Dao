@@ -106,7 +106,7 @@
           "art": "ctdmod:plum_immortal",
           "from": 0.3,
           "every": 800,
-          "falls": 76,
+          "falls": 40,
           "opens": 80
         },
         "turn": {

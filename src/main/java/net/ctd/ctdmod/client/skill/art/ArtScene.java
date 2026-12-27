@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.client.skill.art;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -11,6 +13,7 @@ import net.ctd.ctdmod.client.forge.weapon.QuakeShock;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
+import net.ctd.ctdmod.network.ArtAimPayload;
 import net.ctd.ctdmod.network.ArtHitPayload;
 import net.ctd.ctdmod.network.ArtPayload;
 import net.ctd.ctdmod.skill.art.ArtColor;
@@ -31,9 +34,18 @@ public final class ArtScene implements WorldEffect {
     private static final float SHAKEN = 9;
     private static final float SHAKE_PER_STRENGTH = 0.22f;
 
+    /** Those under way, by their number: the oldest is forgotten first. */
+    private static final int KNOWN = 128;
+    private static final Map<Integer, ArtScene> SCENES = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, ArtScene> eldest) {
+            return size() > KNOWN || eldest.getValue().isOver();
+        }
+    };
+
     private final Level level;
     private final ArtPayload told;
-    private final Score score;
+    private Score score;
     private final ArtPainter painter;
     private final Petals petals;
     @Nullable
@@ -53,7 +65,20 @@ public final class ArtScene implements WorldEffect {
     }
 
     public static void open(Level level, ArtPayload told) {
-        ArtPainters.of(told.look()).ifPresent(painter -> WorldEffects.add(new ArtScene(level, told, painter)));
+        ArtPainters.of(told.look()).ifPresent(painter -> {
+            ArtScene scene = new ArtScene(level, told, painter);
+            SCENES.put(told.id(), scene);
+            WorldEffects.add(scene);
+        });
+    }
+
+    /** One of its strikes knows whom it is for. */
+    public static void aim(ArtAimPayload told) {
+        ArtScene scene = SCENES.get(told.art());
+        if (scene != null) {
+            scene.score.find(told.which(), told.prey());
+            scene.score = scene.score.again(scene.told.shape());
+        }
     }
 
     /** Someone was reached. */
@@ -142,7 +167,7 @@ public final class ArtScene implements WorldEffect {
 
     /** What tells everyone where a pillar will strike: a thin circle, and another that closes on its middle. */
     public void announce(ArtLight light, Mark mark, float time) {
-        if (time < mark.from() || time > mark.at() + 2 || mark.at() == mark.from()) {
+        if (time < mark.from() || time > mark.at() + 2 || mark.at() == mark.from() || score.isVague(mark)) {
             return;
         }
         float come = (time - mark.from()) / (mark.at() - mark.from());
@@ -154,7 +179,7 @@ public final class ArtScene implements WorldEffect {
 
     /** The same for a stroke: its two edges, and light that fills it from its start. */
     public void announceStrip(ArtLight light, Mark mark, float time) {
-        if (time < mark.from() || time > mark.at() + 2 || mark.at() == mark.from()) {
+        if (time < mark.from() || time > mark.at() + 2 || mark.at() == mark.from() || score.isVague(mark)) {
             return;
         }
         float come = Math.min(1, (time - mark.from()) / (mark.at() - mark.from()));

@@ -41,13 +41,13 @@
             "range": 12,
             "radius": 8,
             "high": 5,
-            "lasts": 52,
+            "lasts": 36,
             "again": 18,
             "draw": 0.09
           }
         },
         {
-          "after": 52,
+          "after": 36,
           "share": 1,
           "shape": {
             "kind": "wave",

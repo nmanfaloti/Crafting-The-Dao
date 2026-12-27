@@ -38,7 +38,8 @@
       "high": 3,
       "delay": 2,
       "push": 0.7,
-      "lift": 0.1
+      "lift": 0.1,
+      "warn": 2
     }
   }
 }

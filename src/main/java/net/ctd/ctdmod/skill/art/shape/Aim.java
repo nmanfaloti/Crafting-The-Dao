@@ -17,8 +17,9 @@ public enum Aim implements StringRepresentable {
         this.name = name;
     }
 
-    Vec3 of(Score score) {
-        return this == AUTHOR ? score.origin() : score.place();
+    /** Where they are at a moment: whom it is aimed at moves until then. */
+    Vec3 at(Score score, int when) {
+        return this == AUTHOR ? score.origin() : score.prey(when);
     }
 
     @Override

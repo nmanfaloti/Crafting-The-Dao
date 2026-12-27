@@ -35,10 +35,10 @@
       "range": 20,
       "count": 24,
       "radius": 1.7,
-      "spread": 11,
-      "delay": 20,
+      "spread": 8,
+      "delay": 12,
       "gap": 2,
-      "warn": 20,
+      "warn": 10,
       "lift": 0.35,
       "scar": 1.2
     }

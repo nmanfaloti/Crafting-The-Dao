@@ -39,12 +39,12 @@
       "pattern": "rain",
       "range": 20,
       "count": 30,
-      "radius": 1.9,
+      "radius": 1.7,
       "high": 6,
-      "spread": 9,
-      "delay": 22,
+      "spread": 7,
+      "delay": 10,
       "gap": 2,
-      "warn": 20,
+      "warn": 10,
       "scar": 0.6
     }
   }

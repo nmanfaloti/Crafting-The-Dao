@@ -5,10 +5,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import net.ctd.ctdmod.combat.Aftermath;
 import net.ctd.ctdmod.combat.Defence.Outcome;
 import net.ctd.ctdmod.combat.feat.Loose;
+import net.ctd.ctdmod.network.ArtAimPayload;
 import net.ctd.ctdmod.network.ArtHitPayload;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.PushPayload;
@@ -32,18 +34,51 @@ final class ScoreRun implements Loose.Thing {
     private record Touch(int group, int target) {
     }
 
+    private static int ids;
+
     private final ArtCast cast;
-    private final Map<Integer, List<Beat>> beats = new HashMap<>();
+    private final ScoreShape shape;
+    private final int id;
+    private Score score;
+    private Map<Integer, List<Beat>> beats;
     private final Map<Touch, Integer> touched = new HashMap<>();
     /** Those who dodged a group are not carried by it either. */
     private final Set<Touch> escaped = new HashSet<>();
-    private final int length;
+    private int length;
     private int age = -1;
 
-    ScoreRun(ArtCast cast, Score score) {
+    ScoreRun(ArtCast cast, ScoreShape shape, Score score, int id) {
         this.cast = cast;
-        score.beats().forEach(beat -> beats.computeIfAbsent(beat.at(), at -> new java.util.ArrayList<>()).add(beat));
+        this.shape = shape;
+        this.id = id;
+        read(score);
+    }
+
+    /** By what the clients know each one. */
+    static int next() {
+        return ids++;
+    }
+
+    private void read(Score score) {
+        this.score = score;
+        beats = score.beats().stream().collect(Collectors.groupingBy(Beat::at));
         length = beats.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
+    }
+
+    /** Looks for whom the next strikes are for, where they are now. */
+    private void call() {
+        List<Score.Call> due = score.calls().stream().filter(call -> call.at() == age).toList();
+        if (due.isEmpty()) {
+            return;
+        }
+        List<LivingEntity> prey = cast.prey(shape.range());
+        for (Score.Call call : due) {
+            // each of them in turn; the place it was aimed at if there is nobody
+            Vec3 at = prey.isEmpty() ? score.place() : score.ground(prey.get(call.which() % prey.size()).position());
+            score.find(call.which(), at);
+            CTDNetworking.sendNear(level(), score.origin(), ScoreShape.SEEN, new ArtAimPayload(id, call.which(), at));
+        }
+        read(score.again(shape));
     }
 
     @Override
@@ -57,6 +92,7 @@ final class ScoreRun implements Loose.Thing {
             return false;
         }
         age++;
+        call();
         beats.getOrDefault(age, List.of()).forEach(this::play);
         return age < length;
     }

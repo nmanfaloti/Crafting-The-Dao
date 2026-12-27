@@ -12,7 +12,7 @@ public interface ScoreShape extends ArtShape {
     /** How far it is told, in blocks. */
     double SEEN = 128;
 
-    /** Writes all that it does. Nothing else may decide of it than what the score tells. */
+    /** Writes all that it does. Nothing else may decide of it than what the score tells: it is written again each time that someone is found. */
     void write(Score score);
 
     @Override
@@ -22,7 +22,8 @@ public interface ScoreShape extends ArtShape {
         long seed = cast.level().random.nextLong();
         Score score = new Score(cast.level(), origin, cast.heading(), place, seed);
         write(score);
-        CTDNetworking.sendNear(cast.level(), origin, SEEN, new ArtPayload(cast.author().getId(), cast.look(), this, origin, cast.heading(), place, seed, cast.color()));
-        Loose.add(new ScoreRun(cast, score));
+        int id = ScoreRun.next();
+        CTDNetworking.sendNear(cast.level(), origin, SEEN, new ArtPayload(id, cast.author().getId(), cast.look(), this, origin, cast.heading(), place, seed, cast.color()));
+        Loose.add(new ScoreRun(cast, this, score, id));
     }
 }

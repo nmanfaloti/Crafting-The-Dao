@@ -40,13 +40,13 @@
             "aim": "author",
             "range": 14,
             "radius": 10,
-            "lasts": 40,
+            "lasts": 30,
             "again": 20,
             "draw": 0.1
           }
         },
         {
-          "after": 40,
+          "after": 24,
           "share": 1,
           "shape": {
             "kind": "lines",
@@ -55,8 +55,8 @@
             "length": 24,
             "width": 3,
             "high": 7,
-            "delay": 14,
-            "warn": 14,
+            "delay": 12,
+            "warn": 12,
             "push": 0.4,
             "lift": 0.3,
             "scar": 2

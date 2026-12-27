@@ -35,11 +35,12 @@
       "width": 12,
       "depth": 3,
       "high": 6,
-      "speed": 0.55,
-      "delay": 14,
+      "speed": 0.7,
+      "delay": 10,
       "push": 1,
       "lift": 0.6,
-      "scar": 0.9
+      "scar": 0.9,
+      "warn": 10
     }
   }
 }

@@ -42,25 +42,25 @@
             "count": 7,
             "radius": 2.2,
             "high": 10,
-            "spread": 8,
-            "delay": 20,
-            "gap": 5,
-            "warn": 20,
+            "spread": 6,
+            "delay": 12,
+            "gap": 4,
+            "warn": 10,
             "lift": 0.25,
             "scar": 1
           }
         },
         {
-          "after": 56,
+          "after": 34,
           "share": 2,
           "shape": {
             "kind": "blasts",
             "pattern": "one",
             "range": 20,
-            "radius": 4,
+            "radius": 3.6,
             "high": 10,
-            "delay": 18,
-            "warn": 18,
+            "delay": 14,
+            "warn": 14,
             "push": 0.5,
             "lift": 0.6,
             "scar": 2.5

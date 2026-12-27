@@ -38,10 +38,10 @@
       "kind": "blasts",
       "pattern": "one",
       "range": 18,
-      "radius": 3.5,
+      "radius": 3,
       "high": 9,
-      "delay": 24,
-      "warn": 24,
+      "delay": 12,
+      "warn": 12,
       "push": 0.3,
       "lift": 0.3
     }

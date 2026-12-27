@@ -39,15 +39,15 @@
             "radius": 11,
             "high": 10,
             "posts": 14,
-            "lasts": 170,
+            "lasts": 130,
             "again": 20,
             "back": 0.45,
-            "delay": 20,
-            "warn": 20
+            "delay": 16,
+            "warn": 16
           }
         },
         {
-          "after": 30,
+          "after": 14,
           "shape": {
             "kind": "blasts",
             "pattern": "rain",
@@ -55,10 +55,10 @@
             "count": 34,
             "radius": 1.5,
             "high": 5,
-            "spread": 9.5,
-            "delay": 16,
-            "gap": 4,
-            "warn": 16,
+            "spread": 7,
+            "delay": 10,
+            "gap": 3,
+            "warn": 10,
             "scar": 0.6
           }
         }

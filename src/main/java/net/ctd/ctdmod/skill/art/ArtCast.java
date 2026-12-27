@@ -1,5 +1,9 @@
 package net.ctd.ctdmod.skill.art;
 
+import org.jetbrains.annotations.Nullable;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.Defence;
@@ -65,9 +69,30 @@ public final class ArtCast {
         return art.look();
     }
 
+    @Nullable
+    private LivingEntity target(float range) {
+        return author instanceof Mob mob ? mob.getTarget() : Fighter.of(author) == null ? null : Fighter.of(author).sighted(range);
+    }
+
+    /** Those that its author fights within reach, whom they aim at first. */
+    public List<LivingEntity> prey(float range) {
+        LivingEntity target = target(range);
+        List<LivingEntity> prey = new ArrayList<>(level().getEntitiesOfClass(LivingEntity.class, author.getBoundingBox().inflate(range), one -> one != target && mayTouch(one) && isFought(one)));
+        prey.removeIf(one -> one.distanceTo(author) > range);
+        prey.sort(Comparator.comparingDouble(author::distanceToSqr));
+        if (target != null && mayTouch(target)) {
+            prey.addFirst(target);
+        }
+        return prey;
+    }
+
+    private boolean isFought(LivingEntity one) {
+        return one instanceof Mob mob ? mob.getTarget() == author : author instanceof Mob && one instanceof Player;
+    }
+
     /** The place its author means, on the ground: that of whom they fight, or where they look. */
     public Vec3 aim(float range) {
-        LivingEntity target = author instanceof Mob mob ? mob.getTarget() : Fighter.of(author) == null ? null : Fighter.of(author).sighted(range);
+        LivingEntity target = target(range);
         Vec3 aimed;
         if (target != null) {
             aimed = target.position();

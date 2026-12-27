@@ -39,7 +39,7 @@
       "high": 7,
       "spread": 2.8,
       "delay": 4,
-      "gap": 4,
+      "gap": 3,
       "warn": 8,
       "once": true,
       "lift": 0.55

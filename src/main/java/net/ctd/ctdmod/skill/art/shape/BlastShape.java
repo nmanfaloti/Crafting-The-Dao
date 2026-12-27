@@ -18,7 +18,8 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pillars of Qi that burst from the ground or fall from the sky, one after the other, each announced where it strikes.
+ * Pillars of Qi that burst from the ground or fall from the sky, one after the other, each announced where it strikes,
+ * which is where whom it is for was when it was announced.
  *
  * @param range  how far from its author it can be laid
  * @param radius of each, in blocks
@@ -32,6 +33,8 @@ public record BlastShape(Pattern pattern, Aim aim, float range, int count, float
     private static final int STAYS = 20;
     /** Turn from one to the next that never lines them up, in radians. */
     private static final double GOLDEN = 2.39996;
+    /** Of those that fall anyhow, one in this many is right on whom it is for; the others close their ways out. */
+    private static final int TRUE_ONE = 2;
     /** The seven stars of the Dipper, as shares of the spread: aside and ahead. */
     private static final double[][] DIPPER = {{0.95, 1.0}, {0.90, 0.40}, {0.25, 0.30}, {0.20, 0.85}, {-0.30, 0.35}, {-0.65, -0.10}, {-1.0, -0.65}};
 
@@ -82,12 +85,12 @@ public record BlastShape(Pattern pattern, Aim aim, float range, int count, float
     }
 
     private Vec3 place(Score score, int which) {
-        Vec3 middle = aim.of(score);
+        Vec3 middle = aim.at(score, timing.warns(which));
         double angle;
         switch (pattern) {
             case SPIRAL -> {
                 angle = which * GOLDEN;
-                return on(middle, angle, spread * Math.sqrt((which + 0.5) / count));
+                return which % TRUE_ONE == 0 ? middle : on(middle, angle, spread * Math.sqrt((which + 0.5) / count));
             }
             case CROSS, RING -> {
                 // the last one is in the middle
@@ -95,7 +98,7 @@ public record BlastShape(Pattern pattern, Aim aim, float range, int count, float
                 return which == count - 1 ? middle : on(middle, angle, spread);
             }
             case PATH -> {
-                return score.origin().add(score.heading().scale(spread * (which + 1)));
+                return score.origin().add(score.toward(score.prey(timing.warns(which))).scale(spread * (which + 1)));
             }
             case DIPPER -> {
                 double[] star = DIPPER[which % DIPPER.length];
@@ -104,7 +107,7 @@ public record BlastShape(Pattern pattern, Aim aim, float range, int count, float
             case RAIN -> {
                 angle = score.random().nextDouble() * Mth.TWO_PI;
                 double far = spread * Math.sqrt(score.random().nextDouble());
-                return which == 0 ? middle : on(middle, angle, far);
+                return which % TRUE_ONE == 0 ? middle : on(middle, angle, far);
             }
             default -> {
                 return middle;

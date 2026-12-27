@@ -42,22 +42,22 @@
             "speed": 0.7,
             "high": 1.5,
             "delay": 8,
-            "gap": 14,
+            "gap": 10,
             "warn": 8,
             "push": 0.25
           }
         },
         {
-          "after": 38,
+          "after": 28,
           "share": 2.6,
           "shape": {
             "kind": "blasts",
             "pattern": "one",
             "range": 14,
-            "radius": 2.6,
+            "radius": 2.4,
             "high": 4,
-            "delay": 16,
-            "warn": 16,
+            "delay": 10,
+            "warn": 10,
             "push": 0.5,
             "lift": 0.3
           }

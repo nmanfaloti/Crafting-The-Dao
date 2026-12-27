@@ -35,8 +35,8 @@
       "range": 16,
       "radius": 2,
       "high": 8,
-      "delay": 14,
-      "warn": 14,
+      "delay": 10,
+      "warn": 10,
       "lift": 0.25
     }
   }

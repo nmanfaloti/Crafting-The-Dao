@@ -42,8 +42,8 @@
       "again": 14,
       "draw": 0.05,
       "burst": 2,
-      "delay": 12,
-      "warn": 12
+      "delay": 10,
+      "warn": 10
     }
   }
 }

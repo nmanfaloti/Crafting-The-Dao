@@ -36,8 +36,8 @@
       "length": 30,
       "width": 3.4,
       "high": 12,
-      "delay": 26,
-      "warn": 26,
+      "delay": 16,
+      "warn": 16,
       "push": 0.4,
       "lift": 0.5,
       "scar": 2

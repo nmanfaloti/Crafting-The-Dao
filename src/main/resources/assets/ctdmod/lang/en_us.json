@@ -1644,7 +1644,7 @@
   "skill.ctdmod.ten_thousand_trees": "Forest of Ten Thousand Plum Trees",
   "skill.ctdmod.ten_thousand_trees.desc": "An art of the head of Mount Hua. Plum trees of light close a ring around the target, and their flowers fall as blades.",
   "skill.ctdmod.plum_immortal": "The Plum Blossom Immortal",
-  "skill.ctdmod.plum_immortal.desc": "The ultimate art of the head of Mount Hua. An immortal twenty-five blocks high lowers their sword. Its shadow warns three seconds before.",
+  "skill.ctdmod.plum_immortal.desc": "The ultimate art of the head of Mount Hua. An immortal twenty-five blocks high lowers their sword. Its shadow warns a little more than a second before.",
   "death.attack.ctdmod.qi_art": "%1$s could not withstand an art of Qi",
   "death.attack.ctdmod.qi_art.player": "%1$s could not withstand the art of Qi of %2$s",
   "skill.ctdmod.inner_fist": "Inner Blast Fist",

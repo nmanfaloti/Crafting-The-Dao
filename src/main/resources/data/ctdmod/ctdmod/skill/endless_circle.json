@@ -37,8 +37,8 @@
       "again": 12,
       "draw": 0.09,
       "burst": 2.5,
-      "delay": 14,
-      "warn": 14,
+      "delay": 10,
+      "warn": 10,
       "push": 0.8,
       "lift": 0.35
     }

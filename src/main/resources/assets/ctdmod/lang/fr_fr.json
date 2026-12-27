@@ -1642,7 +1642,7 @@
   "skill.ctdmod.ten_thousand_trees": "Forêt des dix mille pruniers",
   "skill.ctdmod.ten_thousand_trees.desc": "Art du chef du Mont Hua. Des pruniers de lumière ferment un cercle autour de la cible, et leurs fleurs tombent comme des lames.",
   "skill.ctdmod.plum_immortal": "L'Immortel au prunier",
-  "skill.ctdmod.plum_immortal.desc": "Art ultime du chef du Mont Hua. Un immortel haut de vingt-cinq blocs abaisse son épée. Son ombre prévient trois secondes avant.",
+  "skill.ctdmod.plum_immortal.desc": "Art ultime du chef du Mont Hua. Un immortel haut de vingt-cinq blocs abaisse son épée. Son ombre prévient un peu plus d'une seconde avant.",
   "death.attack.ctdmod.qi_art": "%1$s n'a pas résisté à un art de Qi",
   "death.attack.ctdmod.qi_art.player": "%1$s n'a pas résisté à l'art de Qi de %2$s",
   "skill.ctdmod.inner_fist": "Poing à explosion interne",

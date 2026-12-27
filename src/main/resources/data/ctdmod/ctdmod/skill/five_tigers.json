@@ -39,11 +39,12 @@
       "high": 4,
       "speed": 0.8,
       "spread": 9,
-      "delay": 16,
-      "gap": 9,
+      "delay": 12,
+      "gap": 7,
       "push": 0.5,
       "lift": 0.35,
-      "scar": 1
+      "scar": 1,
+      "warn": 10
     }
   }
 }

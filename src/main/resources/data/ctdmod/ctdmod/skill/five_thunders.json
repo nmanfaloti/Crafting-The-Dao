@@ -31,16 +31,16 @@
     "look": "five_thunders",
     "shape": {
       "kind": "blasts",
-      "pattern": "cross",
+      "pattern": "rain",
       "range": 18,
       "count": 5,
-      "radius": 2.2,
+      "radius": 2,
       "high": 8,
-      "spread": 4.5,
-      "delay": 16,
-      "gap": 6,
-      "warn": 20,
-      "finale": 1.6,
+      "spread": 4,
+      "delay": 10,
+      "gap": 5,
+      "warn": 10,
+      "finale": 1.2,
       "lift": 0.25
     }
   }

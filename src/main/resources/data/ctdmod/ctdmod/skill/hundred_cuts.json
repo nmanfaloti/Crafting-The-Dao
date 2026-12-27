@@ -38,9 +38,9 @@
       "width": 2,
       "high": 4,
       "spread": 1.6,
-      "delay": 10,
+      "delay": 8,
       "gap": 3,
-      "warn": 10
+      "warn": 8
     }
   }
 }

@@ -75,7 +75,7 @@ public record RollerShape(Pattern pattern, float range, int count, float width, 
         for (int i = 0; i < count; i++) {
             Vec3 way = pattern == Pattern.CONVERGE ? score.heading(count == 1 ? 0 : -110 + 220.0 * ((i * 2L) % count) / (count - 1))
                     : score.heading(count == 1 ? 0 : spread * ((double) i / (count - 1) - 0.5));
-            Vec3 from = pattern == Pattern.CONVERGE ? score.ground(score.place().subtract(way.scale(spread))) : score.origin().add(way.scale(AHEAD));
+            Vec3 from = pattern == Pattern.CONVERGE ? score.ground(score.prey(timing.warns(i)).subtract(way.scale(spread))) : score.origin().add(way.scale(AHEAD));
             roll(score, i, from, way, pattern == Pattern.CONVERGE ? spread * 1.6 : range);
         }
     }

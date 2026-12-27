@@ -40,24 +40,24 @@
             "range": 16,
             "radius": 6.5,
             "high": 5,
-            "lasts": 50,
+            "lasts": 36,
             "again": 20,
             "draw": 0.15,
-            "delay": 12,
-            "warn": 12
+            "delay": 10,
+            "warn": 10
           }
         },
         {
-          "after": 62,
+          "after": 36,
           "share": 1,
           "shape": {
             "kind": "blasts",
             "pattern": "one",
             "range": 16,
-            "radius": 5,
+            "radius": 3.6,
             "high": 6,
-            "delay": 4,
-            "warn": 4,
+            "delay": 14,
+            "warn": 14,
             "push": 0.6,
             "lift": 0.5,
             "scar": 2.2

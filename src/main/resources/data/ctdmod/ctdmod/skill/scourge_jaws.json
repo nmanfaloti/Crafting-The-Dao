@@ -37,10 +37,10 @@
       "radius": 2,
       "high": 5,
       "spread": 4.5,
-      "delay": 14,
+      "delay": 10,
       "gap": 1,
-      "warn": 14,
-      "finale": 1.9,
+      "warn": 10,
+      "finale": 1.2,
       "lift": 0.3
     }
   }

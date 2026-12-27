@@ -29,6 +29,7 @@ import net.ctd.ctdmod.skill.art.score.Zone;
 import net.ctd.ctdmod.skill.art.shape.Aim;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.Blow;
+import net.ctd.ctdmod.skill.art.shape.ChainShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
@@ -47,6 +48,7 @@ import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -112,6 +114,68 @@ public class SectArtScoreGameTests {
             }
         });
         h.succeed();
+    }
+
+    /** Whoever stays where they are is struck by every art, those near its author included. */
+    @GameTest(template = "empty")
+    public static void whoeverStaysIsStruck(GameTestHelper h) {
+        floor(h);
+        Vec3 from = h.absoluteVec(new Vec3(4.5, 2, 1)), aimed = h.absoluteVec(new Vec3(4.5, 2, 6)), there = h.absoluteVec(new Vec3(6.5, 2, 5));
+        AABB body = AABB.ofSize(there.add(0, 0.9, 0), 0.6, 1.8, 0.6);
+        eachArt(h, skill -> {
+            // what rolls comes from farther than the floor of a test goes
+            if (((QiArt) skill.effect()).shape() instanceof ScoreShape shape && !(shape instanceof RollerShape)) {
+                Score score = new Score(h.getLevel(), from, new Vec3(0, 0, 1), aimed, 42);
+                shape.write(score);
+                if (!score.calls().isEmpty()) {
+                    score.calls().forEach(call -> score.find(call.which(), there));
+                    Score known = score.again(shape);
+                    check(h, known.calls().equals(score.calls()), shape + " looks for others once it is written again");
+                    check(h, known.marks().stream().noneMatch(known::isVague), shape + " still waits");
+                    check(h, known.beats().stream().anyMatch(beat -> beat.share() > 0 && beat.zone().touches(body)), shape + " misses who does not move");
+                }
+            }
+        });
+        h.succeed();
+    }
+
+    /** What falls where someone was leaves them the time to run out of it. */
+    @GameTest(template = "empty")
+    public static void whoeverRunsIsSpared(GameTestHelper h) {
+        eachArt(h, skill -> {
+            QiArt art = (QiArt) skill.effect();
+            if (art.ward() != Ward.WEAPON) {
+                spares(h, art.shape());
+            }
+        });
+        h.succeed();
+    }
+
+    private static void spares(GameTestHelper h, ArtShape shape) {
+        double run = 0.28, body = 0.3;                          // blocks per tick, blocks
+        switch (shape) {
+            case ChainShape chain -> chain.steps().forEach(step -> spares(h, step.shape()));
+            case BlastShape blast when blast.aim() == Aim.TARGET -> {
+                check(h, blast.timing().delay() >= blast.timing().warn(), "told too late: " + blast);
+                check(h, blast.radius() * blast.finale() + body <= run * blast.timing().warn(), "nobody can leave it: " + blast);
+            }
+            case LineShape line when line.pattern() != LineShape.Pattern.SWEEP -> check(h, line.width() / 2 + body <= run * Math.min(line.timing().delay(), line.timing().warn()) || line.timing().gap() > 0 && line.width() / 2 + body <= run * line.timing().warn(), "nobody can leave it: " + line);
+            default -> { }
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void aStrikeFallsWhereTheyWentSince(GameTestHelper h) {
+        ServerPlayer p = author(h, 1.5);
+        Husk aimed = mob(h, EntityType.HUSK, p, -2, 5);
+        aimed.setTarget(p);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aimed.getEyePosition());
+        unleash(p, new BlastShape(BlastShape.Pattern.ONE, Aim.TARGET, 9, 1, 1, 4, 0, new Timing(20, 0, 8), 1, false, NONE));
+        h.runAfterDelay(6, () -> aimed.teleportTo(aimed.getX() + 4, aimed.getY(), aimed.getZ()));
+        h.runAfterDelay(26, () -> {
+            check(h, hurt(aimed), "it follows them until it is announced");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty")

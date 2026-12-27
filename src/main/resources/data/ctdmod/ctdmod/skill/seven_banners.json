@@ -38,9 +38,9 @@
       "width": 2.2,
       "high": 4,
       "spread": 9,
-      "delay": 26,
-      "gap": 7,
-      "warn": 14,
+      "delay": 14,
+      "gap": 5,
+      "warn": 10,
       "push": 0.3,
       "lift": 0.3,
       "scar": 0.9

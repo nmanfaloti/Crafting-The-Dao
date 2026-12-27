@@ -46,7 +46,7 @@ public record FieldShape(Aim aim, float range, float radius, float high, int las
 
     @Override
     public void write(Score score) {
-        Vec3 middle = aim.of(score);
+        Vec3 middle = aim.at(score, timing.warns(0));
         int starts = timing.strikes(0);
         int ends = starts + lasts;
         Zone zone = new Zone.Disc(middle, radius, high);

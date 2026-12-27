@@ -1,7 +1,12 @@
 package net.ctd.ctdmod.skill.art.score;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -23,7 +28,14 @@ public final class Score {
     private final Vec3 origin;
     private final Vec3 heading;
     private final Vec3 place;
+    private final long seed;
     private final RandomSource random;
+    /** Where the prey of each call was found, for those already made. Shared by all the times it is written again. */
+    private final Map<Integer, Vec3> found;
+    private final List<Call> calls = new ArrayList<>();
+    /** Marks that wait for a call: nobody knows yet where they are. */
+    private final Set<Mark> vague = Collections.newSetFromMap(new IdentityHashMap<>());
+    private boolean waits;
     private final List<Beat> beats = new ArrayList<>();
     private final List<Mark> marks = new ArrayList<>();
     private final List<Track> tracks = new ArrayList<>();
@@ -32,12 +44,22 @@ public final class Score {
     private int late;
     private float share = 1;
 
+    /** A moment when its author looks again for whom it strikes. @param at ticks after it left */
+    public record Call(int which, int at) {
+    }
+
     /** @param origin the feet of its author @param heading where they look, level @param place the one they aim at, on the ground */
     public Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed) {
+        this(level, origin, heading, place, seed, new HashMap<>());
+    }
+
+    private Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed, Map<Integer, Vec3> found) {
         this.level = level;
         this.origin = origin;
         this.heading = heading;
         this.place = place;
+        this.seed = seed;
+        this.found = found;
         random = RandomSource.create(seed);
         // the first numbers of near seeds are alike
         random.nextLong();
@@ -59,7 +81,7 @@ public final class Score {
 
     /** @param degrees to the right */
     public Vec3 heading(double degrees) {
-        return heading.yRot((float) (-degrees * Mth.DEG_TO_RAD));
+        return turned(heading, degrees);
     }
 
     public Vec3 place() {
@@ -75,6 +97,28 @@ public final class Score {
         return GroundPath.ground(level, at, SEARCH);
     }
 
+    /**
+     * Where whom it strikes is at a moment. Until then nobody knows, and it is written again once they do: what is written after this one
+     * must not change how many times this is called.
+     */
+    public Vec3 prey(int at) {
+        Call call = new Call(calls.size(), Math.max(0, late + at));
+        calls.add(call);
+        waits = !found.containsKey(call.which);
+        return found.getOrDefault(call.which, place);
+    }
+
+    /** The way to them, level. */
+    public Vec3 toward(Vec3 prey) {
+        Vec3 off = prey.subtract(origin).multiply(1, 0, 1);
+        return off.lengthSqr() < 0.25 ? heading : off.normalize();
+    }
+
+    /** @param degrees to the right */
+    public static Vec3 turned(Vec3 way, double degrees) {
+        return way.yRot((float) (-degrees * Mth.DEG_TO_RAD));
+    }
+
     public int newGroup() {
         return groups++;
     }
@@ -85,7 +129,9 @@ public final class Score {
         float shareBefore = this.share;
         late += after;
         this.share *= share;
+        waits = false;
         writing.run();
+        waits = false;
         late = lateBefore;
         this.share = shareBefore;
         step++;
@@ -96,7 +142,11 @@ public final class Score {
     }
 
     public void mark(int index, int from, int at, int until, Vec3 place, Vec3 way, float size, float length) {
-        marks.add(new Mark(step, index, late + from, late + at, late + until, place, way, size, length));
+        Mark mark = new Mark(step, index, late + from, late + at, late + until, place, way, size, length);
+        marks.add(mark);
+        if (waits) {
+            vague.add(mark);
+        }
     }
 
     public void track(int index, int from, List<Vec3> points, Vec3 way, float size) {
@@ -104,6 +154,27 @@ public final class Score {
     }
 
     // ------------------------------------------------------------------ to play it
+
+    public List<Call> calls() {
+        return calls;
+    }
+
+    /** Someone was found: it must be written again. */
+    public void find(int which, Vec3 prey) {
+        found.put(which, prey);
+    }
+
+    /** The same art, with all those that were found since. */
+    public Score again(ScoreShape shape) {
+        Score next = new Score(level, origin, heading, place, seed, found);
+        shape.write(next);
+        return next;
+    }
+
+    /** Whether nobody knows yet where it will be. */
+    public boolean isVague(Mark mark) {
+        return vague.contains(mark);
+    }
 
     public List<Beat> beats() {
         return beats;

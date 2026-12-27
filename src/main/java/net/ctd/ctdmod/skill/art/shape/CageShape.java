@@ -48,7 +48,7 @@ public record CageShape(Aim aim, float range, float radius, float high, int post
 
     @Override
     public void write(Score score) {
-        Vec3 middle = aim.of(score);
+        Vec3 middle = aim.at(score, timing.warns(0));
         int starts = timing.strikes(0);
         for (int i = 0; i < posts; i++) {
             double angle = Mth.TWO_PI * i / posts;
