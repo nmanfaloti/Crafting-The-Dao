@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,lit=true": {
+      "model": "ctdmod:block/decor/skull_lantern"
+    },
+    "facing=south,lit=false": {
+      "model": "ctdmod:block/decor/skull_lantern_out"
+    },
+    "facing=west,lit=true": {
+      "model": "ctdmod:block/decor/skull_lantern",
+      "y": 90
+    },
+    "facing=west,lit=false": {
+      "model": "ctdmod:block/decor/skull_lantern_out",
+      "y": 90
+    },
+    "facing=north,lit=true": {
+      "model": "ctdmod:block/decor/skull_lantern",
+      "y": 180
+    },
+    "facing=north,lit=false": {
+      "model": "ctdmod:block/decor/skull_lantern_out",
+      "y": 180
+    },
+    "facing=east,lit=true": {
+      "model": "ctdmod:block/decor/skull_lantern",
+      "y": 270
+    },
+    "facing=east,lit=false": {
+      "model": "ctdmod:block/decor/skull_lantern_out",
+      "y": 270
+    }
+  }
+}

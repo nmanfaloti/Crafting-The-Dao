@@ -1,6 +1,22 @@
 {
   "replace": false,
   "values": [
-    "ctdmod:formation_flag"
+    "ctdmod:formation_flag",
+    "ctdmod:pill_shelf",
+    "ctdmod:apothecary_cabinet",
+    "ctdmod:scroll_rack",
+    "ctdmod:formation_table",
+    "ctdmod:herb_rack",
+    "ctdmod:palace_lantern",
+    "ctdmod:sword_rack",
+    "ctdmod:folding_screen",
+    "ctdmod:tea_table",
+    "ctdmod:guqin_table",
+    "ctdmod:floor_lamp",
+    "ctdmod:bone_weapon_rack",
+    "ctdmod:war_drum",
+    "ctdmod:poison_shelf",
+    "ctdmod:war_table",
+    "ctdmod:smith_rack"
   ]
 }

@@ -21,6 +21,15 @@ public final class CTDParticles {
     /** Éclat bref, en étoile. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> QI_GLINT = simple("qi_glint");
 
+    /** Volute d'encens ; la vitesse en x donne son retard, en ticks. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> INCENSE = simple("incense");
+
+    /** Grain qui flotte dans la pièce ; la vitesse donne sa couleur, en rouge, vert et bleu de 0 à 1. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DRIFT_MOTE = simple("drift_mote");
+
+    /** Nappe de brume qui glisse au ras du sol. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GROUND_MIST = simple("ground_mist");
+
     private CTDParticles() {
     }
 

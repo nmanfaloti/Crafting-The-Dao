@@ -21,6 +21,8 @@ import net.ctd.ctdmod.client.flame.InnerWorld;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
+import net.ctd.ctdmod.client.render.CultBannerRenderer;
+import net.ctd.ctdmod.client.render.SwordRackRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationCoreRenderer;
@@ -118,6 +120,8 @@ public class CTDClientMod {
         // Drawn with the circle of its formation
         event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.SWORD_RACK.get(), SwordRackRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.CULT_BANNER.get(), CultBannerRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
