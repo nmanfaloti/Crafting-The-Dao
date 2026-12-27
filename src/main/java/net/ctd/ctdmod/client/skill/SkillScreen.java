@@ -237,7 +237,7 @@ final class SkillScreen extends PageScreen {
             tab.tooltip(text("set", one + 1));
             sets.add(tab);
         }
-        UiElement atHand = UiContainer.column(GAP, Page.heading(new PageSides(width, Page.title(text("slots")), sets), width), UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
+        UiElement atHand = UiContainer.column(GAP, Page.heading(new PageSides(width, Page.title(Page.fit(font, text("slots"), width - SetTab.WIDTH * PlayerSkills.SETS - GAP, UiSkin::titre)), sets), width), UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
         atHand.measure(font);
         return UiContainer.column(GAP, new UiScrollPanel(height - atHand.height() - GAP, 0, new UiSpacer(width - SCROLLBAR, 0),
                 new UiLive<>(() -> new Shown(chosen, skills()), now -> detail(width - SCROLLBAR))), atHand);

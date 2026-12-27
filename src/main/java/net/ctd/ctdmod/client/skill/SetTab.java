@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 /** The number of a set of skills, that opens it. The one that is open is lit. */
 final class SetTab extends UiElement {
-    private static final int WIDTH = 14;
+    static final int WIDTH = 14;
     private static final int HEIGHT = 12;
 
     private final Component number;
