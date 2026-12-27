@@ -20,7 +20,8 @@ import static net.ctd.ctdmod.client.skill.art.paint.Touches.*;
  * @param high  the wall
  */
 record GiantStroke(float giant, float sword, float high, Light motes) implements ArtPainter {
-    private static final double APART = 1.6;
+    /** Between two pillars of the wall, as a share of its width: closer, it is but white. */
+    private static final double APART = 0.6;
 
     @Override
     public float gloom(ArtScene scene, float time) {
@@ -43,8 +44,9 @@ record GiantStroke(float giant, float sword, float high, Light motes) implements
             if (since >= 0) {
                 float shown = 1 - ramp(since, 7, 12);
                 float reach = mark.length() * ramp(since, 0, 5);
-                for (int i = 0; i * APART < reach; i++) {
-                    Vec3 on = mark.place().add(mark.way().scale(i * APART));
+                double apart = APART * mark.size();
+                for (int i = 0; i * apart < reach; i++) {
+                    Vec3 on = mark.place().add(mark.way().scale(i * apart));
                     light.pillar(on, high * (0.75f + 0.25f * Mth.sin(i * 1.9f)), mark.size() * 0.85f, i % 3 == 0 ? scene.bright() : scene.deep(), 0.75f * shown);
                 }
                 light.lying(Light.CUT, mark.place(), mark.way(), reach, mark.size() * 0.8f, 0.05f, scene.bright(), shown, 1);
