@@ -9,6 +9,7 @@
     "ShulkerBulletAccessor", "SwordOnBackMixin", "TrackedEntityAccessor", "TrackedEntityMixin", "WorldDimensionsMixin"],
   "client": ["CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "FontAccessor", "ForgeWeaponPoseMixin", "HeldProjectileMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
     "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
-    "PlayerModelMixin"],
+    "PlayerModelMixin",
+    "PlayerRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

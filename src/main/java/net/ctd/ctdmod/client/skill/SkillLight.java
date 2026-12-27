@@ -25,9 +25,6 @@ public final class SkillLight implements WorldEffect {
     /** Light nearer than this to the eye fades: the one who wears it must see. */
     private static final float NEAR = 2.2f;
 
-    /** What is left of the diamond for the one who looks through it. */
-    private static final float THROUGH = 0.3f;
-
     private static final int DIAMOND = 0x9FE8FF, WHITE = 0xF2FCFF;
     private static final int LIFE = 0x5FE39A, LIFE_PALE = 0xE4FFD8;
     private static final int SEAL = 0xE9A93A, SEAL_PALE = 0xFFF0C0;
@@ -54,6 +51,9 @@ public final class SkillLight implements WorldEffect {
             return;
         }
         LivingEntity body = minecraft.level.getEntity(told.body()) instanceof LivingEntity living ? living : null;
+        if (told.kind() == Kind.DIAMOND && body != null) {
+            DiamondShell.wear(body, told.ticks());
+        }
         WorldEffects.add(new SkillLight(told.kind(), body, told.at(), told.ticks()));
         switch (told.kind()) {
             case DIAMOND -> {
@@ -113,7 +113,7 @@ public final class SkillLight implements WorldEffect {
         float high = body == null ? 1.8f : body.getBbHeight();
         LightBrush light = new LightBrush(new Matrix4f());
         switch (kind) {
-            case DIAMOND -> diamond(light, foot, wide, high, now, shown);
+            case DIAMOND -> diamond(light, foot, wide, high, now);
             case HEAL -> heal(light, foot, wide, high, now, shown);
             case SEAL -> seal(light, foot, wide, high, now, shown);
             case SHADOW -> smoke(light, foot, now / ticks, 0.7f, false);
@@ -124,25 +124,13 @@ public final class SkillLight implements WorldEffect {
         light.paint();
     }
 
-    /** Facets that turn slowly round the body, and the flash of the moment it hardens. */
-    private void diamond(LightBrush light, Vector3f foot, float wide, float high, float now, float shown) {
-        int columns = 6;
-        float seen = isOwn() && Minecraft.getInstance().getCameraEntity() == body && Minecraft.getInstance().options.getCameraType().isFirstPerson() ? THROUGH : 1;
-        float far = wide * 0.62f + 0.22f;
-        for (int row = 0; row < 3; row++) {
-            for (int i = 0; i < columns; i++) {
-                float angle = Mth.TWO_PI * (i + 0.5f * row) / columns + 0.035f * now * (row == 1 ? -1 : 1);
-                Vector3f at = new Vector3f(foot).add(far * Mth.cos(angle), high * (0.2f + 0.32f * row), far * Mth.sin(angle));
-                float half = far * 0.44f;
-                float glint = 0.5f + 0.5f * Mth.sin(now * 0.22f + i * 2.1f + row);
-                light.quad(Light.SHARD, at, new Vector3f(-Mth.sin(angle), 0, Mth.cos(angle)).mul(half), new Vector3f(0, high * 0.17f, 0),
-                        glint > 0.8f ? WHITE : DIAMOND, seen * shown * (0.35f + 0.45f * glint) * light.away(at, NEAR), i + 7 * row);
-            }
-        }
-        light.ground(Light.SEAL, foot.x, foot.y + 0.03f, foot.z, wide * 1.6f, 0.02f * now, DIAMOND, 0.45f * shown, 3);
-        float burst = Mth.clamp(1 - now / 9, 0, 1);
+    /** The flash of the moment the body hardens, see {@link DiamondShell} for what stays. */
+    private void diamond(LightBrush light, Vector3f foot, float wide, float high, float now) {
+        float burst = Mth.clamp(1 - now / 11, 0, 1);
+        float open = 1 - burst * burst;
+        light.ground(Light.SEAL, foot.x, foot.y + 0.03f, foot.z, wide * (1.2f + 1.4f * open), 0.05f * now, DIAMOND, 0.8f * burst, 3);
         Vector3f heart = new Vector3f(foot).add(0, high * 0.55f, 0);
-        light.facing(Light.SHOCK, heart, 0.6f + 1.8f * (1 - burst * burst), 0, WHITE, burst * light.away(heart, NEAR), 2);
+        light.facing(Light.SHOCK, heart, 0.6f + 1.8f * open, 0, WHITE, 0.7f * burst * light.away(heart, NEAR), 2);
     }
 
     /** A ring that opens at the feet, and threads of life that climb. */

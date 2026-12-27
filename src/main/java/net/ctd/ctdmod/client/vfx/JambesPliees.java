@@ -44,6 +44,11 @@ public final class JambesPliees extends Model {
         return creer(0, 32, 0, 48, false, .25F, 64);
     }
 
+    /** Une couche par-dessus les jambes, de cette épaisseur en pixels. */
+    public static JambesPliees coque(float epaisseur) {
+        return creer(0, 16, 16, 48, false, epaisseur, 64);
+    }
+
     /** @param epaisseur 0,4 pour des jambières, 0,9 pour des bottes, comme dans le modèle d'armure de Minecraft */
     public static JambesPliees armure(float epaisseur) {
         return creer(0, 16, 0, 16, true, epaisseur, 32);
@@ -69,7 +74,7 @@ public final class JambesPliees extends Model {
     }
 
     /** Reprend la place des jambes du modèle, dont l'orientation est celle des cuisses, et plie les genoux. */
-    JambesPliees placer(HumanoidModel<?> modele, float assise) {
+    public JambesPliees placer(HumanoidModel<?> modele, float assise) {
         droite.copyFrom(modele.rightLeg);
         gauche.copyFrom(modele.leftLeg);
         droite.getChild("tibia").zRot = -assise * PoseMeditation.GENOU_DROIT;

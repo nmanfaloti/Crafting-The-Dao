@@ -15,6 +15,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
+import net.ctd.ctdmod.client.skill.DiamondShell;
 import net.ctd.ctdmod.client.sect.OutfitClient;
 import net.ctd.ctdmod.client.vfx.BrasPlies;
 import net.ctd.ctdmod.client.vfx.JambesPliees;
@@ -224,6 +225,7 @@ public final class CombatBodyLayer extends RenderLayer<AbstractClientPlayer, Pla
                 part.render(stack, out, light, OverlayTexture.NO_OVERLAY);
             }
         }
+        DiamondShell.onArm(stack, buffers, player, arm, side < 0 ? HumanoidArm.RIGHT : HumanoidArm.LEFT);
         stack.popPose();
         reset(model);
     }
