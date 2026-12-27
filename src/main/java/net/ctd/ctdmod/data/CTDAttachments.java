@@ -23,6 +23,7 @@ import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.network.payload.SyncAttachmentsPayload;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -221,6 +222,14 @@ public final class CTDAttachments {
     /** Ticks pendant lesquels la réserve ne se remplit pas encore, après une dépense. Oublié en quittant le jeu. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> RESERVE_PAUSE =
         DR.register("reserve_pause", () -> AttachmentType.builder(() -> 0).build());
+
+    /** Ce que contient l'inventaire de l'âme (Soul Formation), voir {@link net.ctd.ctdmod.pouvoir.InventaireAme}. Gardé à la mort. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ItemStackHandler>> INVENTAIRE_AME =
+        DR.register("inventaire_ame", () ->
+            AttachmentType.serializable(() -> new ItemStackHandler(net.ctd.ctdmod.pouvoir.InventaireAme.CASES))
+                .copyOnDeath()
+                .build()
+        );
 
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.
