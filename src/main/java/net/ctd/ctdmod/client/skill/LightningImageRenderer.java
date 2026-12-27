@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 public final class LightningImageRenderer extends EntityRenderer<LightningImage> {
     /** Of a player. */
     private static final float SHADOW = 0.5f;
+    /** Its author still stands in it when nearer than this, in blocks: it would hide everything from them. */
+    private static final double INSIDE = 0.9;
 
     public LightningImageRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -21,6 +23,9 @@ public final class LightningImageRenderer extends EntityRenderer<LightningImage>
 
     @Override
     public void render(LightningImage image, float yaw, float partialTick, PoseStack stack, MultiBufferSource buffers, int light) {
+        if (LikenessKeeper.isOwn(image) && image.position().subtract(entityRenderDispatcher.camera.getPosition()).horizontalDistance() < INSIDE) {
+            return;
+        }
         Likeness likeness = LikenessKeeper.of(image, partialTick);
         if (likeness != null) {
             likeness.draw(stack.last(), buffers, light);

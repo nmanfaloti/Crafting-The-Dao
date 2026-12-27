@@ -1,0 +1,28 @@
+{
+  "realm": 11,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_ground",
+    "strike": 9,
+    "length": 16,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:shadow_clone",
+    "life": 160,
+    "longer": 20,
+    "strength": 20.0,
+    "draws": 16.0,
+    "radius": 3.0,
+    "damage": 8.0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "realm": 8,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_push",
+    "strike": 8,
+    "length": 13,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:healing_palm",
+    "reach": 5.0,
+    "heal": 10.0,
+    "growth": 0.1,
+    "self": 0.5
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "realm": 7,
+  "qi": 0.05,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.15
+  },
+  "again": {
+    "movement": "flying_sword_call",
+    "strike": 2,
+    "length": 5,
+    "pace": 1.0
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:soul_departure",
+    "ticks": 300,
+    "longer": 40,
+    "range": 24.0,
+    "farther": 4.0
+  }
+}

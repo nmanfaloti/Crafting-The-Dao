@@ -131,6 +131,8 @@ public final class CTDNetworking {
         registrar.playToServer(UseSkillSetPayload.TYPE, UseSkillSetPayload.STREAM_CODEC, UseSkillSetPayload.Handler::handle);
         registrar.playToClient(InnerCorePayload.TYPE, InnerCorePayload.STREAM_CODEC, InnerCorePayload.Handler::handle);
         registrar.playToClient(LightningLeapPayload.TYPE, LightningLeapPayload.STREAM_CODEC, LightningLeapPayload.Handler::handle);
+        registrar.playToClient(SkillLightPayload.TYPE, SkillLightPayload.STREAM_CODEC, SkillLightPayload.Handler::handle);
+        registrar.playToClient(SoulDeparturePayload.TYPE, SoulDeparturePayload.STREAM_CODEC, SoulDeparturePayload.Handler::handle);
         registrar.playToClient(LightningImagePayload.TYPE, LightningImagePayload.STREAM_CODEC, LightningImagePayload.Handler::handle);
         registrar.playToClient(SyncCombatStylesPayload.TYPE, SyncCombatStylesPayload.STREAM_CODEC, SyncCombatStylesPayload.Handler::handle);
         registrar.playToClient(MasteryNewsPayload.TYPE, MasteryNewsPayload.STREAM_CODEC, MasteryNewsPayload.Handler::handle);

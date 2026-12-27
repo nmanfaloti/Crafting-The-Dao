@@ -284,6 +284,10 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** Ticks the soul of a player can still stay away from their body, 0 when it is in it. Never saved: it is back when they are. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> SOUL_AWAY =
+        DR.register("soul_away", () -> AttachmentType.builder(() -> 0).build());
+
     /** The skill a player is casting. Forgotten with them. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.SkillCaster>> SKILL_CASTER =
         DR.register("skill_caster", () -> AttachmentType.builder(holder ->
