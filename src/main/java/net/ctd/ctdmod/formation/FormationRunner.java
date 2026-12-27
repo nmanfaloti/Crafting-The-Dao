@@ -56,6 +56,7 @@ public final class FormationRunner implements ActiveFormation {
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
+    private static final String TAG_ANCIENT = "Ancient";
     private static final String TAG_RADIUS = "Radius";
     private static final String TAG_HEIGHT = "Height";
     private static final String TAG_ZONE = "Zone";
@@ -86,6 +87,8 @@ public final class FormationRunner implements ActiveFormation {
     /** Kept to show it while the owner is offline. Empty if unknown. */
     private String ownerName = "";
     private FormationLevel ownerLevel = FormationLevel.NOVICE;
+    /** Whether it came with a structure: it belongs to nobody, knows nobody, and needs no energy. */
+    private boolean ancient;
     /** The zone of the running formation, or {@code null} while it is off. */
     @Nullable
     private FormationShape shape;
@@ -148,6 +151,9 @@ public final class FormationRunner implements ActiveFormation {
     // OWNER
 
     public void setOwner(Player player) {
+        if (ancient) {
+            return;
+        }
         owner = player.getUUID();
         refreshOwner();
         sync();
@@ -155,7 +161,7 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public boolean canBeUsedBy(Player player) {
-        return owner == null || owner.equals(player.getUUID());
+        return !ancient && (owner == null || owner.equals(player.getUUID()));
     }
 
     public boolean isOwner(UUID player) {
@@ -335,7 +341,7 @@ public final class FormationRunner implements ActiveFormation {
                 && FormationManager.sameOwner(this, planned).findAny().isPresent()) {
             return Optional.of(Component.translatable("message.ctdmod.formation.one_per_owner"));
         }
-        return planned.usesEnergy() ? host.energyProblem().filter(missing -> !hasSharedEnergy()) : Optional.empty();
+        return planned.usesEnergy() && !ancient ? host.energyProblem().filter(missing -> !hasSharedEnergy()) : Optional.empty();
     }
 
     private boolean hasSharedEnergy() {
@@ -352,7 +358,7 @@ public final class FormationRunner implements ActiveFormation {
         }
         formation = plannedFormation();
         shape = findShape(formation).orElseThrow();
-        if (formation.usesEnergy()) {
+        if (formation.usesEnergy() && !ancient) {
             host.startEnergy();
             lowEnergy.start(timeLeft());
         }
@@ -495,7 +501,7 @@ public final class FormationRunner implements ActiveFormation {
         }
         resume();
         if (check) {
-            if (formation.usesEnergy()) {
+            if (formation.usesEnergy() && !ancient) {
                 center.setChanged(); // Saves the energy left. Otherwise the game would save the chunk for nothing
                 watchEnergy();
             }
@@ -545,7 +551,7 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Takes the energy of a tick, which depends on the runes. */
     private boolean useNormalEnergy() {
-        if (!formation.usesEnergy()) {
+        if (ancient || !formation.usesEnergy()) {
             return true;
         }
         energyDue += energyRateOf(formation);
@@ -587,7 +593,7 @@ public final class FormationRunner implements ActiveFormation {
     /** Whether its energy matters. Also works on the client. */
     public boolean needsFuel() {
         Formation planned = plannedFormation();
-        return planned == null || planned.usesEnergy();
+        return !ancient && (planned == null || planned.usesEnergy());
     }
 
     /** Adds energy from the Qi of a player, for this many ticks. Returns whether there was room for it. */
@@ -828,7 +834,7 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void useEnergy(int ticks) {
-        if (formation.usesEnergy() && !takeEnergy(ticks)) {
+        if (!ancient && formation.usesEnergy() && !takeEnergy(ticks)) {
             runOut();
         }
     }
@@ -933,6 +939,9 @@ public final class FormationRunner implements ActiveFormation {
         }
         tag.putString(TAG_OWNER_NAME, ownerName);
         tag.putInt(TAG_OWNER_XP, ownerLevel.requiredXp());
+        if (ancient) {
+            tag.putBoolean(TAG_ANCIENT, true);
+        }
         if (shape != null) {
             tag.putInt(TAG_RADIUS, shape.radius());
             tag.putInt(TAG_HEIGHT, shape.height());
@@ -957,6 +966,7 @@ public final class FormationRunner implements ActiveFormation {
         owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
         ownerName = tag.getString(TAG_OWNER_NAME);
         ownerLevel = FormationLevel.fromXp(tag.getInt(TAG_OWNER_XP));
+        ancient = tag.getBoolean(TAG_ANCIENT);
         shape = tag.contains(TAG_RADIUS) ? loadShape(tag) : null;
         cornerLost = tag.contains(TAG_CORNER_LOST) ? tag.getLong(TAG_CORNER_LOST) : NEVER;
         breachedTicks = tag.getInt(TAG_BREACHED);
