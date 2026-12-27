@@ -24,8 +24,8 @@ public interface FlameAttack {
 
     MapCodec<? extends FlameAttack> codec();
 
-    /** Qi it takes, in ticks of meditation. */
-    float meditationCost();
+    /** Share of all the Qi the player can hold that it takes at full power, see {@link net.ctd.ctdmod.data.SourceQi}. */
+    float qiCost();
 
     /** How far from its centre it reaches, in blocks. */
     float radius();

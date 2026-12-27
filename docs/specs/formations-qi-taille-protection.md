@@ -14,7 +14,8 @@ Statut : validée le 24 décembre 2026. S'appuie sur [les quinze nouvelles forma
 
 ## 2. Du Qi à la place des attentes
 
-Le coût est une part du **Qi maximum**, pour rester juste à tous les royaumes. Il ne fait jamais perdre de palier.
+Le coût est une part de la **réserve de Qi** (`data/ReserveQi`), pour rester juste à tous les royaumes. Il ne fait pas reculer la
+cultivation. Avant Qi Gathering, où il n'y a pas de réserve, c'est une part du Qi de cultivation (`data/SourceQi`).
 
 | Formation | Aujourd'hui | Nouveau coût | Qui paie |
 |---|---|---|---|

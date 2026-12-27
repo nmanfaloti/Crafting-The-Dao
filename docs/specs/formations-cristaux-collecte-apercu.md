@@ -41,7 +41,7 @@ Durée d'un cristal, selon la puissance de la formation :
 ### Donner son Qi à la place
 
 - Touche **K** (réglable) en regardant le cœur ou la rune centrale. Rester appuyé donne en continu.
-- 10 % de votre Qi maximum valent un cristal Mortel. Un don toutes les 0,5 s.
+- 10 % de votre Qi de cultivation maximum (pas de la réserve, qui se remplit trop vite) valent un cristal Mortel. Un don toutes les 0,5 s.
 - La formation garde au plus l'équivalent de 6 cristaux Mortels donnés en Qi.
 - Le propriétaire, son équipe et ses invités peuvent donner. En créatif, c'est gratuit.
 - Le Qi donné est brûlé avant les cristaux posés. Il marche allumée ou éteinte.

@@ -7,10 +7,7 @@ import java.util.UUID;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
-import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.data.CultivationData;
-import net.ctd.ctdmod.data.CultivationUtil;
-import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.data.SourceQi;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.minigame.MiniGameManager;
 import net.ctd.ctdmod.network.CTDNetworking;
@@ -108,10 +105,12 @@ public final class FlameCaster {
      * @return the power the player could pay for
      */
     private static float pay(ServerPlayer player, FlameAttack attack, float power) {
-        CultivationData cultivation = player.getData(CTDAttachments.CULTIVATION);
-        float cost = GainQi.pourDuree(cultivation, attack.meditationCost() * power);
-        float paid = Math.min(cost, cultivation.qi());
-        CultivationUtil.modifyQi(player, -paid);
+        if (player.hasInfiniteMaterials()) {
+            return power;
+        }
+        float cost = attack.qiCost() * power * SourceQi.max(player);
+        float paid = Math.min(cost, SourceQi.valeur(player));
+        SourceQi.prendre(player, paid);
         return cost > 0 ? power * paid / cost : power;
     }
 

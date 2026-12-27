@@ -11,7 +11,7 @@
     "accent": "#5CF0D0",
     "attack": {
       "type": "ctdmod:bloom",
-      "meditation_cost": 110,
+      "qi_cost": 0.055,
       "radius": 7,
       "unfold": 16,
       "hold": 20,

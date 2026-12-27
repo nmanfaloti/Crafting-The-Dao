@@ -20,12 +20,12 @@ import net.minecraft.world.phys.Vec3;
  * @param hit    of the frost
  * @param burst  of the crystals
  */
-public record FrostBloom(float meditationCost, float radius, int spread, int hold, FlameHit hit, FlameHit burst) implements FlameField.Attack {
+public record FrostBloom(float qiCost, float radius, int spread, int hold, FlameHit hit, FlameHit burst) implements FlameField.Attack {
     /** Ticks the crystals stand, then break. */
     public static final int STAND = 34;
 
     static final MapCodec<FrostBloom> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlameAttacks.COST.fieldOf("meditation_cost").forGetter(FrostBloom::meditationCost),
+            FlameAttacks.COST.fieldOf("qi_cost").forGetter(FrostBloom::qiCost),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(FrostBloom::radius),
             ExtraCodecs.POSITIVE_INT.fieldOf("spread").forGetter(FrostBloom::spread),
             ExtraCodecs.POSITIVE_INT.fieldOf("hold").forGetter(FrostBloom::hold),

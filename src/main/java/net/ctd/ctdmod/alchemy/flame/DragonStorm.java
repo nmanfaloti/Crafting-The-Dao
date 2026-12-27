@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * @param leap     how far the lightning goes from there
  * @param chain    what it does to those it leaps to
  */
-public record DragonStorm(float meditationCost, float radius, int gather, int dragons, int interval, float splash, float leap, FlameHit hit, FlameHit chain)
+public record DragonStorm(float qiCost, float radius, int gather, int dragons, int interval, float splash, float leap, FlameHit hit, FlameHit chain)
         implements FlameField.Attack {
     /** Ticks of the dive. */
     private static final int DIVE = 11;
@@ -33,7 +33,7 @@ public record DragonStorm(float meditationCost, float radius, int gather, int dr
     public static final int CLEAR = 24;
 
     static final MapCodec<DragonStorm> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlameAttacks.COST.fieldOf("meditation_cost").forGetter(DragonStorm::meditationCost),
+            FlameAttacks.COST.fieldOf("qi_cost").forGetter(DragonStorm::qiCost),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(DragonStorm::radius),
             ExtraCodecs.POSITIVE_INT.fieldOf("gather").forGetter(DragonStorm::gather),
             ExtraCodecs.POSITIVE_INT.fieldOf("dragons").forGetter(DragonStorm::dragons),

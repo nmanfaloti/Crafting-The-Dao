@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * @param hit      of the ray
  * @param burst    of the crash
  */
-public record FallingLotus(float meditationCost, float radius, int descend, int ray, int interval, int crash, FlameHit hit, FlameHit burst) implements FlameField.Attack {
+public record FallingLotus(float qiCost, float radius, int descend, int ray, int interval, int crash, FlameHit hit, FlameHit burst) implements FlameField.Attack {
     /** Ticks its light lasts. */
     private static final int ASHES = 30;
     /** Height where it stops first, compared to its radius, and where it comes from. */
@@ -31,7 +31,7 @@ public record FallingLotus(float meditationCost, float radius, int descend, int 
     private static final float AHEAD = 0.72f;
 
     static final MapCodec<FallingLotus> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlameAttacks.COST.fieldOf("meditation_cost").forGetter(FallingLotus::meditationCost),
+            FlameAttacks.COST.fieldOf("qi_cost").forGetter(FallingLotus::qiCost),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(FallingLotus::radius),
             ExtraCodecs.POSITIVE_INT.fieldOf("descend").forGetter(FallingLotus::descend),
             ExtraCodecs.POSITIVE_INT.fieldOf("ray").forGetter(FallingLotus::ray),

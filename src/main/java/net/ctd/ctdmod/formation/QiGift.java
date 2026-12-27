@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
-/** Lets the friends of a formation feed it with their Qi instead of crystals. */
+/** Lets the friends of a formation feed it with the Qi of their cultivation instead of crystals. */
 public final class QiGift {
     /** Name of the key that gives Qi, also needed by the texts of the server. */
     public static final String KEY = "key.ctdmod.formation_qi";
@@ -44,7 +44,7 @@ public final class QiGift {
             FormationRunner.tell(player, Component.translatable(MESSAGE + "useless"));
             return;
         }
-        QiPrice price = QiPrice.fixed(player, SHARE);
+        QiPrice price = QiPrice.ofCultivation(player, SHARE);
         if (!price.isPayable()) {
             price.refuse();
         } else if (!formation.addQi(GIFT_TICKS)) {

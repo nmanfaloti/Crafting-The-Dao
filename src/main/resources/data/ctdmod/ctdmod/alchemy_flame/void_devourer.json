@@ -12,7 +12,7 @@
     "accent": "#8A3FD8",
     "attack": {
       "type": "ctdmod:void",
-      "meditation_cost": 280,
+      "qi_cost": 0.14,
       "radius": 24,
       "grow": 20,
       "duration": 110,

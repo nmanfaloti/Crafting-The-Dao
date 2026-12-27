@@ -2,8 +2,8 @@ package net.ctd.ctdmod.alchemy.flame;
 
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationTier;
+import net.ctd.ctdmod.data.SourceQi;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
@@ -36,11 +36,10 @@ public final class FlameMastery {
 
     /** Works on both sides; on the client, for the local player only. */
     public static float of(Player player, AlchemyFlame flame) {
-        CultivationData cultivation = player.getData(CTDAttachments.CULTIVATION);
         int missing = flame.carried().map(AlchemyFlame.Carried::fullRealm).orElse(1)
-                - CultivationTier.getTierIndexFromSublevel(cultivation.level());
+                - CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
         float realm = 1 - LOST_PER_REALM * Math.max(0, missing);
-        float reserve = cultivation.qi() / cultivation.maxQi() / COMFORTABLE_QI;
+        float reserve = SourceQi.valeur(player) / SourceQi.max(player) / COMFORTABLE_QI;
         return Mth.clamp(Math.min(realm, reserve), LEAST, 1);
     }
 

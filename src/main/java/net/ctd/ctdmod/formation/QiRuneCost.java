@@ -1,9 +1,8 @@
 package net.ctd.ctdmod.formation;
 
+import net.ctd.ctdmod.data.SourceQi;
 import java.util.Optional;
 
-import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.data.CultivationUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -23,7 +22,7 @@ public final class QiRuneCost implements RuneCost {
             return Optional.of(
                     Component.translatable("message.ctdmod.formation.rune_qi_level", MIN_LEVEL.displayName()));
         }
-        if (!player.hasInfiniteMaterials() && player.getData(CTDAttachments.CULTIVATION).qi() < QI_PER_RUNE) {
+        if (!player.hasInfiniteMaterials() && SourceQi.valeur(player) < QI_PER_RUNE) {
             return Optional.of(Component.translatable("message.ctdmod.formation.rune_no_qi", QI_PER_RUNE));
         }
         return Optional.empty();
@@ -31,8 +30,6 @@ public final class QiRuneCost implements RuneCost {
 
     @Override
     public void pay(ServerPlayer player) {
-        if (!player.hasInfiniteMaterials()) {
-            CultivationUtil.modifyQi(player, -QI_PER_RUNE);
-        }
+        SourceQi.prendre(player, QI_PER_RUNE);
     }
 }

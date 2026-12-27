@@ -14,7 +14,7 @@ Avant le chantier 1 : une branche séparée corrige les problèmes déjà signal
 ## 1. Pilules, Fiole, toxicité
 - Effet de base × multiplicateur du grade (Mortel 100 %, Terrestre 125 %, Céleste 160 %, Divin 200 %).
 - **Soin** : 4 PV tout de suite, puis 4 PV sur 8 s.
-- **Récupération de Qi** : 20 % du Qi max.
+- **Récupération de Qi** : 20 % de la réserve de Qi (du Qi de cultivation avant Qi Gathering).
 - **Ombre** : invisibilité + les monstres détectent de moins loin, 30 s.
 - **Accumulation** : +50 % de Qi gagné en méditant, 5 min.
 - **Purifiante** : -40 de toxicité.

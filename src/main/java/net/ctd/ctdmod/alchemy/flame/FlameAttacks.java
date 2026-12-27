@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class FlameAttacks {
     public static final DeferredRegister<MapCodec<? extends FlameAttack>> DR =
             DeferredRegister.create(CTDRegistries.FLAME_ATTACK_TYPE_KEY, CTDMod.MODID);
-    static final Codec<Float> COST = Codec.floatRange(0, Float.MAX_VALUE);
+    static final Codec<Float> COST = Codec.floatRange(0, 1);
 
     static {
         DR.register("wave", () -> Wave.CODEC);
@@ -51,9 +51,9 @@ public final class FlameAttacks {
     }
 
     /** A ring of fire that spreads from the owner and strikes each enemy once. */
-    public record Wave(float meditationCost, float radius, int duration, FlameHit hit) implements FlameField.Attack {
+    public record Wave(float qiCost, float radius, int duration, FlameHit hit) implements FlameField.Attack {
         static final MapCodec<Wave> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                COST.fieldOf("meditation_cost").forGetter(Wave::meditationCost),
+                COST.fieldOf("qi_cost").forGetter(Wave::qiCost),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(Wave::radius),
                 ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(Wave::duration),
                 FlameHit.CODEC.fieldOf("hit").forGetter(Wave::hit)
@@ -86,9 +86,9 @@ public final class FlameAttacks {
      * @param interval ticks between two bursts
      * @param rest     ticks before the same enemy is struck again
      */
-    public record Eruption(float meditationCost, float radius, int duration, int interval, int rest, FlameHit hit) implements FlameField.Attack {
+    public record Eruption(float qiCost, float radius, int duration, int interval, int rest, FlameHit hit) implements FlameField.Attack {
         static final MapCodec<Eruption> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                COST.fieldOf("meditation_cost").forGetter(Eruption::meditationCost),
+                COST.fieldOf("qi_cost").forGetter(Eruption::qiCost),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(Eruption::radius),
                 ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(Eruption::duration),
                 ExtraCodecs.POSITIVE_INT.fieldOf("interval").forGetter(Eruption::interval),
@@ -140,7 +140,7 @@ public final class FlameAttacks {
      * @param hit    of the petals that open
      * @param burst  of the explosion
      */
-    public record Bloom(float meditationCost, float radius, int unfold, int hold, int fold, FlameHit hit, FlameHit burst) implements FlameField.Attack {
+    public record Bloom(float qiCost, float radius, int unfold, int hold, int fold, FlameHit hit, FlameHit burst) implements FlameField.Attack {
         /** Ticks its ashes last. */
         private static final int ASHES = 18;
         /** Speeds at which it draws the enemies in, in blocks per tick: fast enough for them to be there when it bursts. */
@@ -150,7 +150,7 @@ public final class FlameAttacks {
         private static final double HEART = 1.6;
 
         static final MapCodec<Bloom> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                COST.fieldOf("meditation_cost").forGetter(Bloom::meditationCost),
+                COST.fieldOf("qi_cost").forGetter(Bloom::qiCost),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(Bloom::radius),
                 ExtraCodecs.POSITIVE_INT.fieldOf("unfold").forGetter(Bloom::unfold),
                 ExtraCodecs.POSITIVE_INT.fieldOf("hold").forGetter(Bloom::hold),
@@ -225,7 +225,7 @@ public final class FlameAttacks {
      * @param interval ticks between two of them
      * @param travel   ticks each one takes to reach the rim
      */
-    public record Tide(float meditationCost, float radius, int waves, int interval, int travel, FlameHit hit) implements FlameField.Attack {
+    public record Tide(float qiCost, float radius, int waves, int interval, int travel, FlameHit hit) implements FlameField.Attack {
         /** Thickness of a wave before and behind its crest, in blocks. */
         private static final double AHEAD = 0.7;
         private static final double BEHIND = 1.1;
@@ -236,7 +236,7 @@ public final class FlameAttacks {
         private static final float SLOWS = 0.35f;
 
         static final MapCodec<Tide> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                COST.fieldOf("meditation_cost").forGetter(Tide::meditationCost),
+                COST.fieldOf("qi_cost").forGetter(Tide::qiCost),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(Tide::radius),
                 ExtraCodecs.POSITIVE_INT.fieldOf("waves").forGetter(Tide::waves),
                 ExtraCodecs.POSITIVE_INT.fieldOf("interval").forGetter(Tide::interval),
@@ -310,14 +310,14 @@ public final class FlameAttacks {
      * @param speed     blocks per tick
      * @param rest      ticks between two blows of the same creature
      */
-    public record Spirits(SpiritKind kind, float meditationCost, float radius, int duration, int count, boolean following, float speed,
+    public record Spirits(SpiritKind kind, float qiCost, float radius, int duration, int count, boolean following, float speed,
             int rest, FlameHit hit) implements FlameAttack {
         /** Share of the creatures sent by the smallest attack. */
         private static final float FEWEST = 0.5f;
 
         static final MapCodec<Spirits> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 SpiritKind.CODEC.fieldOf("kind").forGetter(Spirits::kind),
-                COST.fieldOf("meditation_cost").forGetter(Spirits::meditationCost),
+                COST.fieldOf("qi_cost").forGetter(Spirits::qiCost),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(Spirits::radius),
                 ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(Spirits::duration),
                 ExtraCodecs.POSITIVE_INT.fieldOf("count").forGetter(Spirits::count),

@@ -17,7 +17,7 @@
     ],
     "attack": {
       "type": "ctdmod:dragons",
-      "meditation_cost": 180,
+      "qi_cost": 0.09,
       "radius": 16,
       "gather": 24,
       "dragons": 9,

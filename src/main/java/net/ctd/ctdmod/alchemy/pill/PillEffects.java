@@ -7,8 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
-import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.data.CultivationUtil;
+import net.ctd.ctdmod.data.SourceQi;
 import net.ctd.ctdmod.toxicity.ToxicityManager;
 import net.ctd.ctdmod.tribulation.TribulationBlessing;
 import net.minecraft.network.chat.Component;
@@ -84,7 +83,7 @@ public final class PillEffects {
         }
     }
 
-    /** A share of the max Qi, at once. */
+    /** A share of the reserve of Qi, at once; of the cultivation for who has no reserve yet. */
     public record RestoreQi(float share) implements PillEffect {
         public static final MapCodec<RestoreQi> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.FLOAT.fieldOf("share").forGetter(RestoreQi::share)
@@ -92,7 +91,7 @@ public final class PillEffects {
 
         @Override
         public void apply(ServerPlayer player, float potency) {
-            CultivationUtil.modifyQi(player, player.getData(CTDAttachments.CULTIVATION).maxQi() * share * potency);
+            SourceQi.rendre(player, SourceQi.max(player) * share * potency);
         }
 
         @Override

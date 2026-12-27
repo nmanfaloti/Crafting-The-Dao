@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * @param interval ticks between two blows of the roots
  * @param heal     half hearts given at each of them
  */
-public record LifeTree(float meditationCost, float radius, int grow, int duration, int interval, float heal, FlameHit hit) implements FlameField.Attack {
+public record LifeTree(float qiCost, float radius, int grow, int duration, int interval, float heal, FlameHit hit) implements FlameField.Attack {
     /** How far behind the owner it stands, in blocks. */
     private static final double BEHIND = 5;
     /** Ticks it takes to fade. */
@@ -31,7 +31,7 @@ public record LifeTree(float meditationCost, float radius, int grow, int duratio
     private static final float CROWN = 0.5f;
 
     static final MapCodec<LifeTree> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlameAttacks.COST.fieldOf("meditation_cost").forGetter(LifeTree::meditationCost),
+            FlameAttacks.COST.fieldOf("qi_cost").forGetter(LifeTree::qiCost),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(LifeTree::radius),
             ExtraCodecs.POSITIVE_INT.fieldOf("grow").forGetter(LifeTree::grow),
             ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(LifeTree::duration),

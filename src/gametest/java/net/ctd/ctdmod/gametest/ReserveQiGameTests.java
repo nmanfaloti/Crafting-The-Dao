@@ -1,12 +1,16 @@
 package net.ctd.ctdmod.gametest;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.pill.PillEffects;
 import net.ctd.ctdmod.combat.CombatQi;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.data.ReserveQi;
+import net.ctd.ctdmod.data.SourceQi;
+import net.ctd.ctdmod.formation.QiPrice;
+import net.ctd.ctdmod.formation.QiRuneCost;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -121,6 +125,65 @@ public class ReserveQiGameTests {
         check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
         ServerPlayer mortal = player(h, 2);
         check(h, CombatQi.canPay(mortal, 1) && CombatQi.spend(mortal, 1) == 1 && !CombatQi.isOverheated(mortal), "free before Qi Gathering");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void formationsDrawOnTheReserve(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        CultivationData before = p.getData(CTDAttachments.CULTIVATION);
+        float max = ReserveQi.max(p);
+        QiPrice half = QiPrice.fixed(p, .5F);
+        check(h, egal(half.qi(), max / 2) && half.leaves(.4F) && !half.leaves(.6F), "a share of the reserve: " + half.qi());
+        half.pay();
+        QiRuneCost.INSTANCE.pay(p);
+        check(h, egal(ReserveQi.valeur(p), max / 2 - QiRuneCost.QI_PER_RUNE), "both paid: " + ReserveQi.valeur(p));
+        check(h, !half.isPayable(), "not twice");
+        SourceQi.rendre(p, max);
+        check(h, ReserveQi.valeur(p) == max, "given back, never more than full");
+        check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
+        h.succeed();
+    }
+
+    /** The reserve fills again in a minute: what feeds a formation has to cost more. */
+    @GameTest(template = "empty")
+    public static void giftsTakeFromTheCultivation(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        p.setData(CTDAttachments.CULTIVATION, new CultivationData(150, 1000, 17));
+        QiPrice gift = QiPrice.ofCultivation(p, .1F);
+        check(h, gift.isPayable() && egal(gift.qi(), 100), "a tenth: " + gift.qi());
+        gift.pay();
+        check(h, egal(p.getData(CTDAttachments.CULTIVATION).qi(), 50) && !gift.isPayable(), "paid once");
+        check(h, ReserveQi.valeur(p) == ReserveQi.max(p), "the reserve is untouched");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void thePillFillsTheReserve(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        CultivationData before = p.getData(CTDAttachments.CULTIVATION);
+        float max = ReserveQi.max(p);
+        ReserveQi.consommer(p, max / 2);
+        new PillEffects.RestoreQi(.2F).apply(p, 1.25F);
+        check(h, egal(ReserveQi.valeur(p), max * .75F), "a quarter more: " + ReserveQi.valeur(p));
+        new PillEffects.RestoreQi(.2F).apply(p, 2);
+        check(h, ReserveQi.valeur(p) == max, "never more than full");
+        check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
+        h.succeed();
+    }
+
+    /** Free, a Mortal could feed a formation for ever. */
+    @GameTest(template = "empty")
+    public static void formationsStillAskWhoHasNoReserve(GameTestHelper h) {
+        ServerPlayer p = player(h, 2);
+        p.setData(CTDAttachments.CULTIVATION, new CultivationData(300, 1000, 5));
+        QiPrice price = QiPrice.fixed(p, .2F);
+        check(h, price.isPayable() && egal(price.qi(), 200), "of their cultivation: " + price.qi());
+        price.pay();
+        check(h, egal(p.getData(CTDAttachments.CULTIVATION).qi(), 100) && !price.isPayable(), "paid once");
+        p.setGameMode(GameType.CREATIVE);
+        SourceQi.prendre(p, 50);
+        check(h, egal(p.getData(CTDAttachments.CULTIVATION).qi(), 100), "free in creative");
         h.succeed();
     }
 
