@@ -82,7 +82,7 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 
 ### Qi
 - Il vient de la **réserve de Qi** (`data/ReserveQi`), pas du Qi de cultivation : se battre ne fait pas reculer la progression. Elle s'ouvre à Qi Gathering avec 100, et gagne 25 par royaume.
-- Les attaques de flamme, le raffinage et les formations y puisent aussi (`data/SourceQi`).
+- Les attaques de flamme, le raffinage et les formations y puisent aussi (`data/SourceQi`), sauf les dons de Qi aux formations, pris sur la cultivation. La Pilule de Récupération de Qi la remplit.
 - Elle se remplit seule en 1 min, ou en 12 s en méditant, mais pas dans les 5 s qui suivent une dépense *(valeurs provisoires)*.
 - Coûts, en part de la réserve : coup lourd chargé à fond 4 %, technique 3 %, trempe 8 %. Un coup lourd se charge selon le Qi qu'il reste.
 - Une déviation en rend 2 %. Elle ne fait jamais monter de niveau.

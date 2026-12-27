@@ -204,7 +204,7 @@ public class FlameGameTests {
             near(h, p.getHealth(), 20, "owner");
             float spent = qi - SkillGameTests.qi(p);
             check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
-            check(h, spent > 5 && spent < 200, "Qi spent " + spent);
+            check(h, Math.abs(spent - 150) < 1, "a full wave of Qi takes 1.5%: " + spent);
             h.assertBlockPresent(Blocks.STONE, new BlockPos(5, 3, 4));
             h.succeed();
         });

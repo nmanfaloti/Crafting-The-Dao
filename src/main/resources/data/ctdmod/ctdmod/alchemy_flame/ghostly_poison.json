@@ -18,7 +18,7 @@
     "attack": {
       "type": "ctdmod:spirits",
       "kind": "butterfly",
-      "meditation_cost": 60,
+      "qi_cost": 0.03,
       "radius": 5,
       "duration": 140,
       "count": 12,

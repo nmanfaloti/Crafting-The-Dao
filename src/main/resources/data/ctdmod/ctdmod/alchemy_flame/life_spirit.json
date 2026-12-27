@@ -17,7 +17,7 @@
     ],
     "attack": {
       "type": "ctdmod:tree",
-      "meditation_cost": 280,
+      "qi_cost": 0.14,
       "radius": 22,
       "grow": 30,
       "duration": 220,

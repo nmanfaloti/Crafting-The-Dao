@@ -12,7 +12,7 @@
     "attack": {
       "type": "ctdmod:spirits",
       "kind": "beast",
-      "meditation_cost": 60,
+      "qi_cost": 0.03,
       "radius": 8,
       "duration": 110,
       "count": 6,

@@ -6,7 +6,7 @@
     "meditation_cost": 0.5,
     "attack": {
       "type": "ctdmod:wave",
-      "meditation_cost": 30,
+      "qi_cost": 0.015,
       "radius": 4,
       "duration": 10,
       "hit": {

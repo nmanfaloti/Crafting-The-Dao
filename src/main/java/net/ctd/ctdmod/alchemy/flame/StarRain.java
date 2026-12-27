@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * @param interval ticks between two stars
  * @param splash   radius of the blow of a star
  */
-public record StarRain(float meditationCost, float radius, int gather, int duration, int interval, float splash, FlameHit hit) implements FlameField.Attack {
+public record StarRain(float qiCost, float radius, int gather, int duration, int interval, float splash, FlameHit hit) implements FlameField.Attack {
     /** Ticks a star falls. */
     private static final int FALL = 14;
     /** Ticks the sky takes to close, once the last star has fallen. */
@@ -33,7 +33,7 @@ public record StarRain(float meditationCost, float radius, int gather, int durat
     private static final int REST = 12;
 
     static final MapCodec<StarRain> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlameAttacks.COST.fieldOf("meditation_cost").forGetter(StarRain::meditationCost),
+            FlameAttacks.COST.fieldOf("qi_cost").forGetter(StarRain::qiCost),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(StarRain::radius),
             ExtraCodecs.POSITIVE_INT.fieldOf("gather").forGetter(StarRain::gather),
             ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(StarRain::duration),

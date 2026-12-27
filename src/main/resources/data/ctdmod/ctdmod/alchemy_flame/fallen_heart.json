@@ -17,7 +17,7 @@
     "attack": {
       "type": "ctdmod:spirits",
       "kind": "serpent",
-      "meditation_cost": 110,
+      "qi_cost": 0.055,
       "radius": 8,
       "duration": 170,
       "count": 1,

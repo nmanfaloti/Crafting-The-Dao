@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * @param hit      of the hole
  * @param burst    of its collapse
  */
-public record BlackHole(float meditationCost, float radius, int grow, int pulling, int interval, FlameHit hit, FlameHit burst) implements FlameField.Attack {
+public record BlackHole(float qiCost, float radius, int grow, int pulling, int interval, FlameHit hit, FlameHit burst) implements FlameField.Attack {
     /** Ticks the explosion lasts. */
     private static final int ASHES = 30;
     /** Ticks it shrinks before it bursts. */
@@ -49,7 +49,7 @@ public record BlackHole(float meditationCost, float radius, int grow, int pullin
     private static final int MOST_DEBRIS = 40;
 
     static final MapCodec<BlackHole> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlameAttacks.COST.fieldOf("meditation_cost").forGetter(BlackHole::meditationCost),
+            FlameAttacks.COST.fieldOf("qi_cost").forGetter(BlackHole::qiCost),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("radius").forGetter(BlackHole::radius),
             ExtraCodecs.POSITIVE_INT.fieldOf("grow").forGetter(BlackHole::grow),
             ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(BlackHole::pulling),

@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.gametest;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.alchemy.pill.PillEffects;
 import net.ctd.ctdmod.combat.CombatQi;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
@@ -140,6 +141,33 @@ public class ReserveQiGameTests {
         check(h, !half.isPayable(), "not twice");
         SourceQi.rendre(p, max);
         check(h, ReserveQi.valeur(p) == max, "given back, never more than full");
+        check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
+        h.succeed();
+    }
+
+    /** The reserve fills again in a minute: what feeds a formation has to cost more. */
+    @GameTest(template = "empty")
+    public static void giftsTakeFromTheCultivation(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        p.setData(CTDAttachments.CULTIVATION, new CultivationData(150, 1000, 17));
+        QiPrice gift = QiPrice.ofCultivation(p, .1F);
+        check(h, gift.isPayable() && egal(gift.qi(), 100), "a tenth: " + gift.qi());
+        gift.pay();
+        check(h, egal(p.getData(CTDAttachments.CULTIVATION).qi(), 50) && !gift.isPayable(), "paid once");
+        check(h, ReserveQi.valeur(p) == ReserveQi.max(p), "the reserve is untouched");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void thePillFillsTheReserve(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        CultivationData before = p.getData(CTDAttachments.CULTIVATION);
+        float max = ReserveQi.max(p);
+        ReserveQi.consommer(p, max / 2);
+        new PillEffects.RestoreQi(.2F).apply(p, 1.25F);
+        check(h, egal(ReserveQi.valeur(p), max * .75F), "a quarter more: " + ReserveQi.valeur(p));
+        new PillEffects.RestoreQi(.2F).apply(p, 2);
+        check(h, ReserveQi.valeur(p) == max, "never more than full");
         check(h, p.getData(CTDAttachments.CULTIVATION).equals(before), "cultivation is untouched");
         h.succeed();
     }

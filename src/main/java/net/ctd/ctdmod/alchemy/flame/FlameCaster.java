@@ -108,7 +108,7 @@ public final class FlameCaster {
         if (player.hasInfiniteMaterials()) {
             return power;
         }
-        float cost = SourceQi.pourDuree(player, attack.meditationCost() * power);
+        float cost = attack.qiCost() * power * SourceQi.max(player);
         float paid = Math.min(cost, SourceQi.valeur(player));
         SourceQi.prendre(player, paid);
         return cost > 0 ? power * paid / cost : power;

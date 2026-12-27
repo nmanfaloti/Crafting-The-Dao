@@ -11,7 +11,7 @@
     "accent": "#FFB020",
     "attack": {
       "type": "ctdmod:eruption",
-      "meditation_cost": 60,
+      "qi_cost": 0.03,
       "radius": 5,
       "duration": 70,
       "interval": 5,

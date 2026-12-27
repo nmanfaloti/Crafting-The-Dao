@@ -48,6 +48,7 @@ Une flamme a une puissance de 10 à 100 %, le plus petit de deux nombres :
 
 Exemple : au royaume 8, une flamme Divine libère 40 % ; le Vide Dévorant double alors dans 10 % des cas au lieu de 25 %.
 
+- Ce coût est celui du raffinage. Une **attaque** à pleine puissance prend une part de la réserve de Qi *(provisoire)* : Flamme de Qi 1,5 %, Mortal 3 %, Earthly 5,5 %, Heavenly 9 %, Divine 14 % (`qi_cost`).
 - Le pouvoir, le coût en Qi et les effets visuels suivent tous la puissance.
 - Si un raffinage prend le dernier Qi, la flamme s'éteint, comme la Flamme de Qi aujourd'hui.
 - Une flamme posée dans un brasero y reste, même si son propriétaire s'éloigne ou se déconnecte : on peut l'exposer. De loin elle n'est plus dessinée (64 blocs), et au-delà de 14 blocs ses formes 3D sont allégées ; au retour elle est là, déjà ouverte. Sans son propriétaire à moins de 32 blocs, elle ne raffine pas.

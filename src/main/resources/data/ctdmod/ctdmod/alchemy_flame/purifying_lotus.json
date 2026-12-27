@@ -12,7 +12,7 @@
     "accent": "#FFF3F6",
     "attack": {
       "type": "ctdmod:judgement",
-      "meditation_cost": 280,
+      "qi_cost": 0.14,
       "radius": 24,
       "descend": 45,
       "ray": 50,
