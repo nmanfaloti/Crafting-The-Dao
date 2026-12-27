@@ -1,0 +1,209 @@
+package net.ctd.ctdmod.gametest;
+
+import static net.ctd.ctdmod.gametest.SectArtScoreGameTests.author;
+import static net.ctd.ctdmod.gametest.CombatGameTests.check;
+import static net.ctd.ctdmod.gametest.SectArtScoreGameTests.head;
+import static net.ctd.ctdmod.gametest.SectArtScoreGameTests.here;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
+import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.action.VanishAction;
+import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.combat.foe.boss.LeaderFight;
+import net.ctd.ctdmod.combat.foe.boss.Leadership;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.skill.art.QiArt;
+import net.ctd.ctdmod.skill.art.score.Beat;
+import net.ctd.ctdmod.skill.art.score.Score;
+import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.BlastShape;
+import net.ctd.ctdmod.skill.art.shape.ClosingShape;
+import net.ctd.ctdmod.skill.art.shape.FieldShape;
+import net.ctd.ctdmod.skill.art.shape.GrateShape;
+import net.ctd.ctdmod.skill.art.shape.WheelShape;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** What the heads of the sects do besides their arts: all of it can be avoided, and none of it by standing still. */
+@GameTestHolder(CTDMod.MODID)
+@PrefixGameTestTemplate(false)
+public class LeaderFightGameTests {
+    /** Blocks per tick of someone who runs, and what they do when they jump. */
+    private static final double RUN = 0.28;
+    private static final double LEAP = 0.42;
+    private static final double FALLS = 0.08;
+    private static final double DRAG = 0.98;
+
+    private static void eachPhase(GameTestHelper h, BiConsumer<Leadership, Leadership.Phase> doing) {
+        h.getLevel().registryAccess().registryOrThrow(CTDRegistries.SECT).forEach(sect -> sect.members().values().forEach(member ->
+                member.leader().ifPresent(rules -> rules.phases().forEach(phase -> doing.accept(rules, phase)))));
+    }
+
+    private static List<QiArt> ownArts(Leadership.Phase phase) {
+        return java.util.stream.Stream.concat(phase.trial().stream().flatMap(trial -> trial.waves().stream()).map(Leadership.Wave::art), phase.grounds().stream().map(Leadership.Ground::art)).toList();
+    }
+
+    private static AABB body(Vec3 feet) {
+        return AABB.ofSize(feet.add(0, 0.9, 0), 0.6, 1.8, 0.6);
+    }
+
+    private static Score written(GameTestHelper h, ScoreShape shape, Vec3 middle, Vec3 prey) {
+        Score score = new Score(h.getLevel(), middle, new Vec3(0, 0, 1), prey, 42);
+        shape.write(score);
+        score.calls().forEach(call -> score.find(call.which(), prey));
+        return score.again(shape);
+    }
+
+    private static boolean touches(Beat beat, AABB body) {
+        return beat.share() > 0 && beat.zone().touches(body);
+    }
+
+    @GameTest(template = "empty")
+    public static void whoeverStandsStillIsStruck(GameTestHelper h) {
+        Vec3 middle = h.absoluteVec(new Vec3(4.5, 1, 4.5));
+        eachPhase(h, (rules, phase) -> ownArts(phase).forEach(art -> {
+            ScoreShape shape = (ScoreShape) art.shape();
+            // one stands far from the middle for what closes on it
+            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : 7);
+            Score score = written(h, shape, middle, prey);
+            check(h, score.beats().stream().anyMatch(beat -> touches(beat, body(new Vec3(prey.x, ground(score, prey), prey.z)))), shape + " misses who does not move");
+        }));
+        h.succeed();
+    }
+
+    private static double ground(Score score, Vec3 at) {
+        return score.ground(at).y;
+    }
+
+    @GameTest(template = "empty")
+    public static void nothingOfTheirsIsUnavoidable(GameTestHelper h) {
+        Vec3 middle = h.absoluteVec(new Vec3(4.5, 1, 4.5));
+        eachPhase(h, (rules, phase) -> ownArts(phase).forEach(art -> {
+            switch (art.shape()) {
+                case WheelShape wheel -> jumps(h, wheel, middle);
+                case GrateShape grate -> {
+                    check(h, grate.width() / 2 + 0.3 <= RUN * grate.timing().warn(), "no time to leave: " + grate);
+                    check(h, grate.apart() - grate.width() > 1.2, "no room between two: " + grate);
+                    check(h, grate.rows() == 1 || grate.timing().gap() >= grate.timing().warn() - 4, "two rows at once: " + grate);
+                }
+                case BlastShape blast -> check(h, blast.radius() * blast.finale() + 0.3 <= RUN * blast.timing().warn(), "nobody can leave it: " + blast);
+                case FieldShape field -> check(h, field.radius() + 0.3 <= RUN * field.timing().warn(), "nobody can leave it: " + field);
+                case ClosingShape closing -> check(h, closing.to() >= 8 && (closing.from() - closing.to()) / closing.closes() < RUN / 3, "too narrow or too fast: " + closing);
+                default -> h.fail("nobody checked that this can be avoided: " + art.shape());
+            }
+        }));
+        h.succeed();
+    }
+
+    /** Whoever jumps at the right moment has the blade go under them, near the middle as well as far from it. */
+    private static void jumps(GameTestHelper h, WheelShape wheel, Vec3 middle) {
+        Score score = written(h, wheel, middle, middle);
+        double floor = score.ground(middle).y;
+        for (double far = 5; far < wheel.radius(); far += 3) {
+            Vec3 feet = new Vec3(middle.x, floor, middle.z + far);
+            List<Integer> hits = score.beats().stream().filter(beat -> touches(beat, body(feet))).map(Beat::at).distinct().sorted().toList();
+            check(h, !hits.isEmpty(), "the blade never comes");
+            int from = hits.getFirst();
+            int until = from;
+            while (hits.contains(until + 1)) {
+                until++;
+            }
+            boolean avoided = false;
+            for (int leaves = from - 8; leaves <= from && !avoided; leaves++) {
+                avoided = clears(score, feet, leaves, until);
+            }
+            check(h, avoided, "nobody jumps over " + wheel + " from " + far + " blocks");
+        }
+    }
+
+    private static boolean clears(Score score, Vec3 feet, int leaves, int until) {
+        double up = 0;
+        double speed = LEAP;
+        for (int tick = leaves; tick <= until; tick++) {
+            int now = tick;
+            AABB body = body(feet.add(0, up, 0));
+            if (score.beats().stream().anyMatch(beat -> beat.at() == now && touches(beat, body))) {
+                return false;
+            }
+            up = Math.max(0, up + speed);
+            speed = (speed - FALLS) * DRAG;
+        }
+        return true;
+    }
+
+    @GameTest(template = "empty")
+    public static void theyAreNeverIdleNorAlwaysTheSame(GameTestHelper h) {
+        eachPhase(h, (rules, phase) -> {
+            check(h, phase.flow().isPresent(), "no rhythm of their own");
+            phase.flow().ifPresent(flow -> {
+                check(h, flow.chains().stream().distinct().count() >= 3, "too few attacks");
+                check(h, flow.chains().stream().allMatch(chain -> chain.size() >= 4 && chain.size() <= 6), "from four to six blows");
+                check(h, 2 * flow.rest() <= 40, "more than two seconds without anything");
+            });
+        });
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void aTrialHoldsThenLeavesThemOutOfBreath(GameTestHelper h) {
+        ServerPlayer p = author(h, 1.5);
+        WanderingCultivator one = head(h);
+        LeaderFight fight = here(one);
+        one.setHealth(0.6f * one.getMaxHealth());
+        fight.tick();
+        Leadership.Trial trial = fight.rules().phases().get(fight.phase()).trial().orElseThrow();
+        one.setTarget(p);
+        int waited = 0;
+        for (; !fight.isTrying() && waited < 2000; waited++) {
+            one.setOnGround(true);
+            fight.tick();
+        }
+        check(h, waited < fight.rules().held() + trial.first() + 5, "it comes: " + waited);
+        check(h, fight.isUntouched() && fight.isStill() && one.isNoGravity(), "out of reach");
+        for (int i = 0; i < trial.lasts() + 1; i++) {
+            check(h, fight.isTrying(), "it goes on");
+            fight.tick();
+        }
+        one.setOnGround(true);
+        fight.tick();
+        check(h, !fight.isTrying() && !one.isNoGravity() && Fighter.of(one).isBroken(), "out of breath");
+        check(h, !fight.isUntouched(), "and within reach");
+        one.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void nobodyDrinksInPeace(GameTestHelper h) {
+        ServerPlayer p = author(h, 1.5);
+        WanderingCultivator one = head(h);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.HONEY_BOTTLE));
+        p.startUsingItem(InteractionHand.MAIN_HAND);
+        check(h, p.isUsingItem(), "they drink");
+        one.setTarget(p);
+        boolean vanished = false;
+        boolean struck = false;
+        for (int i = 0; i < 30 && !struck; i++) {
+            one.setTarget(p);
+            one.setOnGround(true);
+            one.tick();
+            vanished |= Fighter.of(one).action() instanceof VanishAction;
+            struck = vanished && Fighter.of(one).action() instanceof StrikeAction;
+        }
+        check(h, vanished && struck, "they are there at once: " + Optional.ofNullable(Fighter.of(one).action()));
+        one.discard();
+        h.succeed();
+    }
+}

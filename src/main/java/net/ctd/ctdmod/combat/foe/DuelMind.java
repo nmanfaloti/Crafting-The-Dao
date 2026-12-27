@@ -1,11 +1,15 @@
 package net.ctd.ctdmod.combat.foe;
 
+import java.util.List;
+
 import net.ctd.ctdmod.combat.action.LeapAction;
 import net.ctd.ctdmod.combat.action.FeintAction;
 import net.ctd.ctdmod.combat.action.RouseAction;
 import net.ctd.ctdmod.combat.Clash;
 import net.ctd.ctdmod.combat.action.ClashAction;
 import net.ctd.ctdmod.combat.action.TossedAction;
+import net.ctd.ctdmod.combat.action.VanishAction;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.combat.CombatInput;
@@ -19,10 +23,12 @@ import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
+import net.ctd.ctdmod.skill.art.ArtAction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 
 /** What a creature that duels decides: when to come and when to keep away, what to strike with, and how to meet a blow. It only does what a player could. */
@@ -58,10 +64,19 @@ final class DuelMind {
     /** How much farther those stay whose turn it is not, in blocks. */
     private static final double ASIDE = 1.8;
 
+    /** With a rhythm of their own, a blow held for longer than this is announced, in ticks. */
+    private static final int HELD = 5;
+    /** They vanish from no farther than this, in blocks. */
+    private static final double VANISHES = 16;
+    /** Two blows that far apart, in ticks, are no longer in a row. */
+    private static final int IN_A_ROW = 30;
+
     private enum Answer { NONE, DEFLECT, GUARD, DODGE }
 
     private final Mob body;
     private final Fighter fighter;
+    private final ArtMind arts;
+    private final Teachings lessons;
     private int rest;
     private int blows;
     private int next;
@@ -78,21 +93,42 @@ final class DuelMind {
     /** Whether an attack is under way, and whether it has only started with a blow that did not come. */
     private boolean attacking;
     private boolean feinted;
+    /** For how long each blow of the attack under way is held back; nothing without a rhythm of their own. */
+    private List<Integer> chain = List.of();
+    /** Whether the next attack comes from nowhere: chosen once for each. */
+    @Nullable
+    private Boolean vanishes;
+    /** Whether they have just come out before someone they punish. */
+    private boolean thrusts;
+    /** Ticks before they punish again whoever drinks or runs. */
+    private int punished;
+    /** Blows they were given in a row, and when the last one was. */
+    private int pressed;
+    private int pressedAt;
+    /** Whether the blow they are about to deflect has its riposte for sure. */
+    private boolean sure;
     /** The blow in the void it has already seen. */
     @Nullable
     private CombatAction wasted;
 
-    DuelMind(Mob body) {
+    /** @param arts of Qi that it knows */
+    DuelMind(Mob body, Teachings arts) {
         this.body = body;
+        this.arts = new ArtMind(body, arts);
+        this.lessons = arts;
         this.fighter = Fighter.of(body);
     }
 
     /** Nobody to fight any more. */
     void calm() {
+        arts.calm();
         blows = 0;
         seen = null;
         attacking = false;
         feinted = false;
+        thrusts = false;
+        vanishes = null;
+        pressed = 0;
         if (fighter.holdsGuard()) {
             fighter.press(CombatInput.UNGUARD);
         }
@@ -100,6 +136,8 @@ final class DuelMind {
 
     void tick(LivingEntity target, DuelTraits traits) {
         rest--;
+        punished--;
+        arts.tick(traits.skill());
         CombatStyle rules = fighter.rules();
         if (rules == null || !fighter.isFree() || fighter.isBroken()) {
             body.getNavigation().stop();
@@ -118,12 +156,17 @@ final class DuelMind {
             turns.pass(body);
         }
         boolean mine = turns.ask(body, target, rest <= 0);
-        turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction ? COMMITTED : FOLLOWS);
+        turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction || fighter.action() instanceof ArtAction art && art.isCommitted() ? COMMITTED : FOLLOWS);
         riposte(target, traits, rules);
         defend(target, traits);
         await(target, traits, mine);
         if (fighter.action() == null || fighter.action().yields(CombatInput.STRIKE) && !(fighter.action() instanceof GuardAction)) {
-            attack(target, traits, rules, mine);
+            if (punish(target, traits)) {
+                return;
+            }
+            if (!mine || thrusts || fighter.action() != null || !arts.cast(fighter, target, traits.skill())) {
+                attack(target, traits, rules, mine);
+            }
             if (isAttack(fighter.action())) {
                 attacking = true;
                 turns.attack(body);
@@ -137,7 +180,7 @@ final class DuelMind {
     }
 
     private static boolean isAttack(@Nullable CombatAction action) {
-        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof FeintAction;
+        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof FeintAction || action instanceof ArtAction;
     }
 
     private void turnTo(LivingEntity target, float speed) {
@@ -189,6 +232,9 @@ final class DuelMind {
         if (!follows && (rest > 0 || !mine)) {
             return;
         }
+        if (!follows && comesFromNowhere(target, distance)) {
+            return;
+        }
         if (!follows && (distance >= reach(rules, 0) - INSIDE || !body.getSensing().hasLineOfSight(target))) {
             return;                                                                 // it still has to come nearer
         }
@@ -196,8 +242,18 @@ final class DuelMind {
         if (follows) {
             blows--;
             if (distance < reach(rules, next) + THREAT) {
-                strike(rules.strikes().get(next++ % rules.strikes().size()), Signal.NONE, 0);
+                int wait = next < chain.size() ? chain.get(next) : 0;
+                strike(rules.strikes().get(next++ % rules.strikes().size()), wait > HELD ? Signal.RED : Signal.NONE, wait);
             }
+            if (blows == 0) {
+                lessons.flow().ifPresent(flow -> rest = flow.breath(random));
+            }
+        } else if (thrusts) {
+            thrusts = false;
+            chain = List.of();
+            strike(rules.counter().orElse(rules.strikes().getFirst()), Signal.RED, COUNTER);
+            rest = lessons.flow().map(flow -> flow.breath(random)).orElse(traits.rest());
+            return;
         } else if (feinted) {
             feinted = false;
             combo(traits, rules, Signal.NONE, PLAIN);
@@ -218,7 +274,48 @@ final class DuelMind {
                 combo(traits, rules, signal, signal == Signal.RED ? RED : PLAIN);
             }
         }
-        rest = traits.rest() + random.nextInt(traits.rest());
+        vanishes = null;
+        rest = lessons.flow().map(flow -> flow.breath(random)).orElseGet(() -> traits.rest() + random.nextInt(traits.rest()));
+    }
+
+    /** They come out behind someone rather than walk to them: the attack is for after that. */
+    private boolean comesFromNowhere(LivingEntity target, double distance) {
+        Flow flow = lessons.flow().orElse(null);
+        if (flow == null || feinted || thrusts) {
+            return false;
+        }
+        if (vanishes == null) {
+            vanishes = body.getRandom().nextFloat() < flow.vanishes();
+        }
+        if (vanishes && distance < VANISHES && fighter.boon() == null) {
+            vanishes = false;
+            fighter.begin(new VanishAction(target, true));
+            return true;
+        }
+        return false;
+    }
+
+    /** What someone cannot do before them: drink in peace, or run away. Tells whether they came for it. */
+    private boolean punish(LivingEntity target, DuelTraits traits) {
+        Flow flow = lessons.flow().orElse(null);
+        double distance = body.distanceTo(target);
+        if (flow == null || punished > 0 || thrusts || fighter.boon() != null) {
+            return false;
+        }
+        if (drinks(target) && distance < VANISHES) {
+            fighter.begin(new VanishAction(target, false));
+            thrusts = true;
+            rest = 0;
+        } else if (distance <= flow.answers().flees() || !arts.cross(fighter, target, traits.skill())) {
+            return false;
+        }
+        blows = 0;
+        punished = flow.answers().again();
+        return true;
+    }
+
+    private static boolean drinks(LivingEntity target) {
+        return target.isUsingItem() && (target.getUseItem().getUseAnimation() == UseAnim.DRINK || target.getUseItem().getUseAnimation() == UseAnim.EAT);
     }
 
     /** Someone roused keeps nothing for later. */
@@ -228,8 +325,14 @@ final class DuelMind {
     }
 
     private void combo(DuelTraits traits, CombatStyle rules, Signal signal, int wait) {
-        blows = traits.combo(body.getRandom()) - 1;
         next = 1;
+        if (lessons.flow().isPresent()) {
+            chain = lessons.flow().get().after(chain, body.getRandom());
+            blows = chain.size() - 1;
+            strike(rules.strikes().getFirst(), chain.getFirst() > HELD ? Signal.RED : Signal.NONE, chain.getFirst());
+            return;
+        }
+        blows = traits.combo(body.getRandom()) - 1;
         strike(rules.strikes().getFirst(), signal, wait);
     }
 
@@ -239,7 +342,9 @@ final class DuelMind {
             return;
         }
         answered = raised;
-        if (body.getRandom().nextFloat() < traits.ripostes()) {
+        boolean certain = sure;
+        sure = false;
+        if (certain || body.getRandom().nextFloat() < traits.ripostes()) {
             guard = 0;
             rest = 0;
             fighter.press(CombatInput.UNGUARD);
@@ -295,7 +400,7 @@ final class DuelMind {
         if (action != seen) {
             seen = action;
             boolean presses = blows > 0 && fighter.action() instanceof StrikeAction && body.getRandom().nextFloat() < traits.presses();
-            answer = presses ? Answer.NONE : decide(action, traits);
+            answer = isPressed(action) ? Answer.DEFLECT : presses ? Answer.NONE : decide(action, traits);
         }
         switch (answer) {
             case DEFLECT -> raise(left <= LATE);
@@ -311,6 +416,22 @@ final class DuelMind {
             default -> {
             }
         }
+    }
+
+    /** Whoever strikes without end is turned away for sure, and struck back. */
+    private boolean isPressed(CombatAction action) {
+        Flow flow = lessons.flow().orElse(null);
+        if (flow == null || !(action instanceof StrikeAction)) {
+            return false;
+        }
+        pressed = body.tickCount - pressedAt > IN_A_ROW ? 1 : pressed + 1;
+        pressedAt = body.tickCount;
+        if (pressed <= flow.answers().pressed()) {
+            return false;
+        }
+        pressed = 0;
+        sure = true;
+        return true;
     }
 
     /** Ticks before this one touches, or 0 if it does not, or no longer. */

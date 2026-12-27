@@ -1,0 +1,243 @@
+package net.ctd.ctdmod.client.skill.art;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.ctd.ctdmod.client.vfx.Spirit;
+import net.ctd.ctdmod.skill.art.ArtColor;
+import net.ctd.ctdmod.client.vfx.Hologram;
+import net.ctd.ctdmod.client.vfx.TigerBody;
+import net.ctd.ctdmod.client.combat.anim.BodyPose;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimations;
+import net.ctd.ctdmod.combat.Fighter;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import net.ctd.ctdmod.client.forge.weapon.LightBrush;
+import net.ctd.ctdmod.client.forge.weapon.LightBrush.Light;
+import net.ctd.ctdmod.client.fx.FxBrush;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/** Paints the light of an art at places of the world, in blocks. */
+public final class ArtLight {
+    /** Parts of a circle. */
+    private static final int AROUND = 40;
+    /** Turns that a thin ring makes: the light is thin at both ends, that lie on each other. */
+    private static final float TURNS = 1.25f;
+    private static final float LIFT = 0.05f;
+    private static final int KNOTS = 7;
+    /** From there on the lighter model is enough, in blocks. */
+    private static final float FAR = 28;
+    /** The same for the trees, that are many, and the height of their model. */
+    private static final float LIGHTER = 13;
+    private static final float PLUM_HIGH = 8;
+    /** Height of someone, in blocks. */
+    public static final float BODY_HIGH = 1.875f;
+
+    private final FxBrush fx;
+    final LightBrush brush = new LightBrush(new Matrix4f());
+    private final List<Runnable> images = new ArrayList<>();
+
+    ArtLight(FxBrush fx) {
+        this.fx = fx;
+    }
+
+    /** 0 before a moment, 1 after it, in the given time. */
+    public static float ramp(float t, float from, float length) {
+        float k = Mth.clamp((t - from) / length, 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
+    /** 1 at a moment, then fading away; 0 before. */
+    public static float fade(float t, float from, float length) {
+        return t < from ? 0 : Mth.clamp(1 - (t - from) / length, 0, 1);
+    }
+
+    /** Shown from a moment to another, coming and leaving in the given time. */
+    public static float during(float t, float from, float until, float length) {
+        return ramp(t, from, length) * (1 - ramp(t, until - length, length));
+    }
+
+    private Vector3f local(Vec3 at) {
+        return fx.local(at);
+    }
+
+    // ------------------------------------------------------------------ on the ground
+
+    public void ground(Light light, Vec3 at, float size, float turn, int rgb, float strength, int seed) {
+        Vector3f p = local(at);
+        brush.ground(light, p.x, p.y + LIFT, p.z, size, turn, rgb, strength, seed);
+    }
+
+    /** Lying from a place, along a way. @param up over the ground, in blocks */
+    public void lying(Light light, Vec3 from, Vec3 way, float length, float half, float up, int rgb, float strength, int seed) {
+        Vector3f along = way.toVector3f().mul(length / 2);
+        Vector3f across = new Vector3f(way.toVector3f()).cross(0, 1, 0).mul(half);
+        brush.quad(light, local(from).add(along).add(0, up + LIFT, 0), across, along, rgb, strength, seed);
+    }
+
+    /** As thin as a thread. */
+    public void ring(Vec3 at, float radius, float wide, int rgb, float strength) {
+        if (strength < 0.01f) {
+            return;
+        }
+        Vector3f middle = local(at).add(0, LIFT, 0);
+        Vector3f[] edge = new Vector3f[AROUND + 1];
+        for (int i = 0; i <= AROUND; i++) {
+            float angle = Mth.TWO_PI * TURNS * i / AROUND;
+            edge[i] = new Vector3f(middle).add(radius * Mth.cos(angle), 0, radius * Mth.sin(angle));
+        }
+        brush.ribbon(Light.CUT, edge, along -> wide, rgb, along -> strength, true, 0);
+    }
+
+    // ------------------------------------------------------------------ bodies
+    /**
+     * An image of someone, made of light, in a movement of their style. It is painted once all the light is.
+     *
+     * @param wind how far they are in getting ready for the blow, 0 to 1
+     * @param cut  how far in the blow itself, 0 to 1
+     * @param high in blocks
+     */
+    public void hologram(@Nullable LivingEntity body, String movement, float wind, float cut, Vec3 feet, Vec3 way, float high, int rgb, float shown) {
+        CombatAnimation told = body == null || Fighter.of(body) == null || shown <= 0 ? null : CombatAnimations.get(Fighter.of(body).style() + "/" + movement);
+        if (told == null) {
+            return;
+        }
+        BodyPose pose = new BodyPose();
+        told.sample(cut > 0 ? Mth.lerp(cut, told.cutFrom(), told.cutTo()) : wind * told.cutFrom(), pose);
+        Matrix4f place = new Matrix4f().translation(local(feet)).rotateY((float) Math.atan2(-way.x, -way.z)).scale(high / BODY_HIGH);
+        images.add(() -> {
+            PoseStack stack = fx.pose();
+            stack.pushPose();
+            stack.mulPose(place);
+            Hologram.draw(body, pose, stack, rgb, shown);
+            stack.popPose();
+        });
+    }
+
+    /** All that was painted, then the images. */
+    void finish() {
+        brush.paint();
+        images.forEach(Runnable::run);
+    }
+
+    /** A tiger of Qi on the ground, looking along a way. Painted at once, under all the light. @param size how many times that of its model */
+    public void tiger(Vec3 feet, Vec3 way, float size, TigerBody.Gait gait, int rgb, int eyes, float shown, int seed) {
+        PoseStack stack = fx.pose();
+        stack.pushPose();
+        Vector3f foot = local(feet);
+        stack.mulPose(new Matrix4f().translation(foot).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ((float) Math.asin(Mth.clamp(way.y, -1, 1))).scale(size));
+        TigerBody.render(stack, fx.buffers(), gait, foot.lengthSquared() > FAR * FAR, rgb, eyes, shown, seed);
+        stack.popPose();
+        if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+            now.endBatch();
+        }
+    }
+
+    /** A plum tree in bloom, painted at once, under all the light. @param high in blocks @param open how far its flowers are, 0 to 1 */
+    public void plum(Vec3 foot, float turn, float high, float open, ArtColor color, float shown, float time) {
+        Vector3f at = local(foot);
+        boolean far = at.lengthSquared() > LIGHTER * LIGHTER;
+        PoseStack stack = fx.pose();
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(Axis.YP.rotation(turn));
+        stack.scale(high / PLUM_HIGH, high / PLUM_HIGH, high / PLUM_HIGH);
+        Spirit.render(Spirit.Shape.PLUM, far, Spirit.Matter.BARK, stack, fx.buffers(), color.deep(), shown);
+        Spirit.render(Spirit.Shape.BLOSSOMS, far, Spirit.Matter.BLOOM, stack, fx.buffers(), color.deep(), open * shown, (point, normal) -> {
+            float gust = Mth.sin(time * 0.08f + point.x * 0.6f + point.z * 0.4f + turn);
+            point.add(0.06f * gust, 0.04f * Mth.sin(time * 0.13f + point.x * 2), 0.05f * gust);
+        });
+        stack.popPose();
+        if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+            now.endBatch();
+        }
+    }
+
+    // ------------------------------------------------------------------ in the air
+
+    public void facing(Light light, Vec3 at, float size, float turn, int rgb, float strength, int seed) {
+        brush.facing(light, local(at), size, turn, rgb, strength, seed);
+    }
+
+    /** Standing on a place, square to a way: the bottom of the light is on the ground. */
+    public void standing(Light light, Vec3 foot, Vec3 way, float half, float high, int rgb, float strength, int seed) {
+        Vector3f across = way.toVector3f().cross(0, 1, 0).mul(half);
+        brush.quad(light, local(foot).add(0, high / 2, 0), across, new Vector3f(0, high / 2, 0), rgb, strength, seed);
+    }
+
+    /** Standing on a place, turned to the viewer. */
+    public void upright(Light light, Vec3 foot, float half, float high, int rgb, float strength, int seed) {
+        Vector3f p = local(foot);
+        Vector3f across = new Vector3f(p.z, 0, -p.x);
+        if (across.lengthSquared() > 1e-4f) {
+            brush.quad(light, p.add(0, high / 2, 0), across.normalize(half), new Vector3f(0, high / 2, 0), rgb, strength, seed);
+        }
+    }
+
+    /** In any plane. @param u from its middle to its right edge @param v to its top */
+    public void quad(Light light, Vec3 at, Vec3 u, Vec3 v, int rgb, float strength, int seed) {
+        brush.quad(light, local(at), u.toVector3f(), v.toVector3f(), rgb, strength, seed);
+    }
+
+    public void line(Light light, Vec3 from, Vec3 to, float half, int rgb, float strength, int seed) {
+        brush.line(light, local(from), local(to), half, rgb, strength, seed);
+    }
+
+    public void pillar(Vec3 foot, float high, float half, int rgb, float strength) {
+        line(Light.PILLAR, foot, foot.add(0, high, 0), half, rgb, strength, 1);
+    }
+
+    /** Lightning. @param crooked how far it strays, in blocks */
+    public void bolt(Vec3 from, Vec3 to, float half, float crooked, int rgb, float strength, int seed) {
+        if (strength < 0.01f) {
+            return;
+        }
+        Vector3f a = local(from);
+        Vector3f b = local(to);
+        Vector3f[] knots = new Vector3f[KNOTS + 1];
+        for (int i = 0; i <= KNOTS; i++) {
+            float k = (float) i / KNOTS;
+            float stray = i == 0 || i == KNOTS ? 0 : crooked;
+            knots[i] = new Vector3f(a).lerp(b, k).add(stray * Mth.sin(seed * 3.1f + i * 5.3f), stray * 0.3f * Mth.sin(seed + i * 2.9f), stray * Mth.cos(seed * 1.7f + i * 4.1f));
+        }
+        brush.ribbon(Light.BOLT, knots, along -> half, rgb, along -> strength, false, seed);
+        brush.ribbon(Light.CUT, knots, along -> half * 0.35f, 0xFFFFFF, along -> strength, true, seed);
+    }
+
+    /** A wall round a vertical axis: see {@link LightBrush#round}. */
+    public void round(Light light, Vec3 foot, float high, LightBrush.Along radius, int rgb, float strength, int seed) {
+        brush.round(light, local(foot), high, radius, up -> new Vector3f(), rgb, strength, seed);
+    }
+
+    public void leaning(Light light, Vec3 foot, float high, LightBrush.Along radius, java.util.function.Function<Float, Vector3f> lean, int rgb, float strength, int seed) {
+        brush.round(light, local(foot), high, radius, lean, rgb, strength, seed);
+    }
+
+    /**
+     * An arc drawn by an edge around a place.
+     *
+     * @param u where the angle 0 is @param v where that of a quarter turn is @param from and to in radians, the brightest at the end
+     */
+    public void sweep(Vec3 centre, Vec3 u, Vec3 v, float inner, float outer, float from, float to, int rgb, float strength, int seed) {
+        brush.sweep(local(centre), u.toVector3f(), v.toVector3f(), inner, outer, from, to, rgb, strength, seed);
+    }
+
+    /** A whole sheet between two edges, the brightest at the last points. */
+    public void sheet(Light light, Vec3[] inner, Vec3[] outer, int rgb, float strength, int seed) {
+        Vector3f[] a = new Vector3f[inner.length];
+        Vector3f[] b = new Vector3f[outer.length];
+        for (int i = 0; i < inner.length; i++) {
+            a[i] = local(inner[i]);
+            b[i] = local(outer[i]);
+        }
+        brush.trail(light, a, b, rgb, strength, seed);
+    }
+}

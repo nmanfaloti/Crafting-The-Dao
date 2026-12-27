@@ -2,9 +2,11 @@ package net.ctd.ctdmod.gametest;
 
 import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -14,16 +16,22 @@ import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
+import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
+import net.ctd.ctdmod.forge.weapon.WeaponRank;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.SectMember;
 import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.ctd.ctdmod.sect.outfit.OutfitItem;
+import net.ctd.ctdmod.sect.weapon.SectWeaponItem;
+import net.ctd.ctdmod.sect.weapon.SectWeapons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -59,7 +67,7 @@ public class SectGameTests {
     @GameTest(template = "empty")
     public static void everyRankHasItsOutfit(GameTestHelper h) {
         List<Holder.Reference<Sect>> all = Sect.all(h.getLevel().registryAccess()).toList();
-        check(h, all.size() == 9, "nine sects, not " + all.size());
+        check(h, all.size() == 10, "ten sects, not " + all.size());
         for (Holder.Reference<Sect> sect : all) {
             sect.value().members().forEach((rank, member) -> {
                 String who = rank + " of " + sect.key().location();
@@ -77,12 +85,39 @@ public class SectGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void everyRankHasItsWeapon(GameTestHelper h) {
+        Map<DuelSkill, Float> hurts = Map.of(DuelSkill.DISCIPLE, 7f, DuelSkill.EXPERT, 8f, DuelSkill.MASTER, 9f);
+        Set<Integer> codes = new HashSet<>();
+        Sect.all(h.getLevel().registryAccess()).forEach(sect -> sect.value().members().forEach((rank, member) -> {
+            if (member.leader().isPresent()) {
+                return;                     // they fight with that of their masters
+            }
+            WanderingCultivator one = member(h, sect.key().location().getPath(), rank);
+            String who = rank + " of " + sect.key().location();
+            check(h, one.getMainHandItem().getItem() instanceof SectWeaponItem, "weapon of the " + who);
+            SectWeaponItem weapon = (SectWeaponItem) one.getMainHandItem().getItem();
+            check(h, weapon.make().sect().equals(sect.key().location()) && weapon.make().rank().equals(rank), "that of the " + who + ", not " + weapon);
+            check(h, weapon.make().damage() == hurts.get(member.skill()), "damage of the " + who);
+            check(h, SpiritWeaponItem.kind(weapon.code()) == weapon.kind() && SpiritWeaponItem.rank(weapon.code()) == WeaponRank.MORTAL, "code of the weapon of the " + who);
+            check(h, CombatStyles.of(one.getMainHandItem()).filter(CombatStyles.weapon(member.style())::equals).isPresent(), "the " + who + " can fight with it");
+            check(h, member.weapon().orElseThrow().drops() == DROPS.get(member.skill()), "chance to leave it, for the " + who);
+            CompoundTag tag = new CompoundTag();
+            one.saveWithoutId(tag);
+            check(h, tag.getList("HandDropChances", Tag.TAG_FLOAT).getFloat(0) == DROPS.get(member.skill()), "the " + who + " remembers it");
+            check(h, codes.add(weapon.code()), "one for the " + who + " alone");
+        }));
+        check(h, codes.size() == SectWeapons.ALL.size(), "all of them are worn");
+        check(h, ForgeWeapons.ALL.stream().noneMatch(item -> codes.contains(item.get().code())), "none is taken for one of the forge");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void theyFollowThePathOfTheirSect(GameTestHelper h) {
-        Map<String, String> weapons = Map.of("mont_hua", "sword", "demon_celeste", "sword", "tang", "daggers", "shaolin", "gauntlets", "wudang", "sword", "peng", "katana", "yang", "spear", "taoistes", "sword",
-                "namgung", "sword");
+        Map<String, String> weapons = Map.of("mont_hua", "sword", "demon_celeste", "sword", "tang", "daggers", "shaolin", "gauntlets", "wudang", "sword", "peng", "sword", "yang", "spear", "taoistes", "sword",
+                "namgung", "sword", "dongying", "katana");
         weapons.forEach((sect, weapon) -> {
             WanderingCultivator one = member(h, sect, "expert");
-            String path = sect.equals("demon_celeste") ? "demonic" : sect.equals("tang") ? "unorthodox" : "orthodox";
+            String path = sect.equals("demon_celeste") ? "demonic" : sect.equals("tang") || sect.equals("dongying") ? "unorthodox" : "orthodox";
             check(h, one.pathId().equals(id(path)) && one.isHostile() == !path.equals("orthodox"), "path of " + sect);
             check(h, CombatStyles.of(one.getMainHandItem()).filter(weapon::equals).isPresent(), "weapon of " + sect + ", not " + one.getMainHandItem());
             check(h, one.skill() == DuelSkill.EXPERT, "skill");

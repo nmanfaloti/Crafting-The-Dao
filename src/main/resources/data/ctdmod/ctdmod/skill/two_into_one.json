@@ -1,0 +1,68 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_chop",
+    "strike": 10,
+    "length": 16,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:wudang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 24,
+    "posture": 55,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#7F92B8",
+      "bright": "#F2F6FF"
+    },
+    "look": "two_into_one",
+    "shape": {
+      "kind": "chain",
+      "steps": [
+        {
+          "after": 0,
+          "share": 0.15,
+          "shape": {
+            "kind": "field",
+            "aim": "author",
+            "range": 14,
+            "radius": 10,
+            "lasts": 30,
+            "again": 20,
+            "draw": 0.1
+          }
+        },
+        {
+          "after": 24,
+          "share": 1,
+          "shape": {
+            "kind": "lines",
+            "pattern": "ahead",
+            "range": 24,
+            "length": 24,
+            "width": 3,
+            "high": 7,
+            "delay": 12,
+            "warn": 12,
+            "push": 0.4,
+            "lift": 0.3,
+            "scar": 2
+          }
+        }
+      ]
+    }
+  }
+}

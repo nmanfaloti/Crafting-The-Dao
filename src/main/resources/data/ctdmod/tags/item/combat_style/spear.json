@@ -1,5 +1,8 @@
 {
   "values": [
-    "ctdmod:mortal_spear"
+    "ctdmod:mortal_spear",
+    "ctdmod:yang_disciple_spear",
+    "ctdmod:yang_expert_spear",
+    "ctdmod:yang_master_spear"
   ]
 }

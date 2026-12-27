@@ -5,17 +5,58 @@
     "disciple": {
       "skill": "disciple",
       "style": "spear/dragon",
-      "outfit": "ctdmod:yang_disciple"
+      "outfit": "ctdmod:yang_disciple",
+      "weapon": {
+        "item": "ctdmod:yang_disciple_spear",
+        "drops": 0.15
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:breakthrough",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
       "style": "spear/dragon",
-      "outfit": "ctdmod:yang_expert"
+      "outfit": "ctdmod:yang_expert",
+      "weapon": {
+        "item": "ctdmod:yang_expert_spear",
+        "drops": 0.1
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:breakthrough",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:pear_blossoms",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
       "style": "spear/dragon",
-      "outfit": "ctdmod:yang_master"
+      "outfit": "ctdmod:yang_master",
+      "weapon": {
+        "item": "ctdmod:yang_master_spear",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:breakthrough"
+        },
+        {
+          "skill": "ctdmod:pear_blossoms",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:seven_banners",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }

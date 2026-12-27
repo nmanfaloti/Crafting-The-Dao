@@ -17,7 +17,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Loot function that turns the item into the manual of a random skill: {@code {"function": "ctdmod:random_skill"}}. */
+/** Loot function that turns the item into the manual of a random skill that no sect keeps: {@code {"function": "ctdmod:random_skill"}}. */
 public class RandomSkillFunction extends LootItemConditionalFunction {
     public static final MapCodec<RandomSkillFunction> CODEC = RecordCodecBuilder.mapCodec(in -> commonFields(in).apply(in, RandomSkillFunction::new));
 
@@ -40,6 +40,6 @@ public class RandomSkillFunction extends LootItemConditionalFunction {
 
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
-        return Util.getRandomSafe(Skills.all(context.getLevel().registryAccess()), context.getRandom()).map(SkillManualItem::of).orElse(ItemStack.EMPTY);
+        return Util.getRandomSafe(Skills.common(context.getLevel().registryAccess()), context.getRandom()).map(SkillManualItem::of).orElse(ItemStack.EMPTY);
     }
 }

@@ -1,0 +1,48 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "art_ground",
+    "strike": 9,
+    "length": 16,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:namgung",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "weapon",
+    "damage": 10,
+    "posture": 26,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#3E8CFF",
+      "bright": "#D6ECFF"
+    },
+    "look": "azure_columns",
+    "shape": {
+      "kind": "blasts",
+      "pattern": "path",
+      "aim": "author",
+      "range": 14,
+      "count": 5,
+      "radius": 1.6,
+      "high": 7,
+      "spread": 2.8,
+      "delay": 4,
+      "gap": 3,
+      "warn": 8,
+      "once": true,
+      "lift": 0.55
+    }
+  }
+}

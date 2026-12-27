@@ -20,6 +20,12 @@ vec3 hot(float l) {
     return tint.rgb * l + vec3(1.0) * max(l - 0.75, 0.0) * 0.9;
 }
 
+// Distance to a segment.
+float segment(vec2 p, vec2 a, vec2 b) {
+    vec2 d = b - a;
+    return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
+}
+
 void main() {
     int effect = int(floor(coords.x / 4.0));
     seed = floor(coords.y / 4.0);
@@ -222,5 +228,173 @@ void main() {
         if (seed > 2.5) l += 0.7 * exp(-abs(r - 0.34) * 110.0) + 0.5 * exp(-abs(r - 0.30) * 110.0) + 0.5 * exp(-abs(sin(turn * 6.0)) * r * 26.0) * step(0.34, r) * step(r, 0.5);
         l += 0.16 * smoothstep(1.0, 0.2, r);
         fragColor = vec4(hot(l * (0.75 + 0.4 * grain(p * 0.3 + Temps * 0.02).r)) * smoothstep(1.0, 0.985, r) * a, 0.0);
+    } else if (effect == 25) {                                              // BOLT: lightning, x across, y along; it jumps many times a second
+        float jump = floor(Temps * 18.0) * 0.37;
+        float way = (grain(vec2(y * 0.21 + jump, jump)).r - 0.5) * 1.5 + (grain(vec2(y * 0.8 - jump, 0.3 + jump)).b - 0.5) * 0.5;
+        float d = abs(x - way * (1.0 - y * y * 0.6) * 0.8);
+        float twig = abs(x - way * 0.4 - (grain(vec2(y * 0.45, jump + 0.5)).g - 0.5) * 2.2);
+        float l = exp(-d * 34.0) * 2.4 + exp(-d * 6.0) * 0.6 + exp(-twig * 60.0) * 0.8 * step(0.5, fract(y * 1.5 + jump));
+        fragColor = vec4(hot(l * smoothstep(1.0, 0.75, ax)) * a, 0.0);
+    } else if (effect == 26) {                                              // PALM: an open hand, its fingers at y = 1
+        float d = length(max(abs(p - vec2(0.0, -0.38)) - vec2(0.24, 0.20), 0.0)) - 0.20;
+        d = min(d, segment(p, vec2(-0.33, -0.10), vec2(-0.43, 0.52)) - 0.105);
+        d = min(d, segment(p, vec2(-0.11, -0.05), vec2(-0.14, 0.78)) - 0.112);
+        d = min(d, segment(p, vec2(0.12, -0.05), vec2(0.14, 0.74)) - 0.110);
+        d = min(d, segment(p, vec2(0.33, -0.10), vec2(0.41, 0.48)) - 0.098);
+        d = min(d, segment(p, vec2(0.34, -0.50), vec2(0.72, -0.12)) - 0.115);
+        float inside = smoothstep(0.012, -0.012, d);
+        float wheel = length(p - vec2(0.0, -0.36)), spoke = atan(p.y + 0.36, p.x);
+        float mark_ = exp(-abs(wheel - 0.20) * 90.0) + exp(-abs(wheel - 0.07) * 90.0) + exp(-abs(sin(spoke * 4.0)) * wheel * 60.0) * step(0.07, wheel) * step(wheel, 0.20);
+        float joints = 0.0;
+        for (int i = 0; i < 2; i++) joints += exp(-abs(y - 0.10 - 0.26 * float(i) + ax * 0.25) * 70.0) * 0.35;
+        float skin = 0.34 + 0.45 * smoothstep(-0.16, 0.0, d) + 0.20 * grain(p * 0.35 + Temps * 0.03).r;
+        float l = inside * (skin + mark_ * 0.9 + joints) + exp(-max(d, 0.0) * 16.0) * 0.45 * (1.0 - inside) * smoothstep(1.0, 0.86, max(ax, abs(y)));
+        fragColor = vec4(hot(l) * a, inside * 0.72 * a);
+    } else if (effect == 27) {                                              // FLOWER: a plum blossom of five round petals, seen from above
+        float d = 9.0, part_ = 0.0;
+        for (int i = 0; i < 5; i++) {
+            float w0 = float(i) * 1.256637 + 1.5708;
+            float one = length(p - 0.48 * vec2(cos(w0), sin(w0))) - 0.40;
+            part_ = max(part_, smoothstep(0.03, 0.0, abs(one)) * step(0.30, r));
+            d = min(d, one);
+        }
+        float inside = smoothstep(0.015, -0.015, d);
+        float veins_ = grain(vec2(w * 0.95, r * 0.12)).b;
+        float stamen = exp(-abs(sin(w * 7.5)) * r * 30.0) * smoothstep(0.42, 0.10, r) + exp(-abs(r - 0.36) * 40.0) * step(0.82, cos(w * 15.0)) + exp(-r * 13.0) * 1.4;
+        float l = inside * (0.24 + 0.55 * r * r + 0.22 * veins_ + 0.35 * part_) + stamen + exp(-abs(d) * 26.0) * 0.8;
+        fragColor = vec4(hot(l * smoothstep(1.0, 0.94, r)) * a, inside * 0.50 * a);
+    } else if (effect == 28) {                                              // TALISMAN: yellow paper written in cinnabar; the tint is the ink
+        vec2 q = abs(p) - vec2(0.36, 0.90);
+        float paper = smoothstep(0.012, -0.004, max(q.x, q.y));
+        float ink = segment(p, vec2(0.0, 0.62), vec2(0.0, -0.70));
+        ink = min(ink, segment(p, vec2(-0.20, 0.62), vec2(0.20, 0.62)));
+        ink = min(ink, abs(length(p - vec2(0.0, 0.36)) - 0.13));
+        for (int i = 0; i < 4; i++) {
+            float up = 0.12 - 0.20 * float(i), side_ = mod(float(i), 2.0) * 2.0 - 1.0;
+            ink = min(ink, segment(p, vec2(-0.20 * side_, up), vec2(0.20 * side_, up - 0.10)));
+        }
+        ink = min(ink, abs(max(ax - 0.29, abs(y) - 0.82)));
+        float written = smoothstep(0.034, 0.016, ink);
+        float halo = exp(-max(max(q.x, q.y), 0.0) * 9.0) * 0.30 * smoothstep(1.0, 0.8, ax);
+        vec3 sheet = vec3(1.0, 0.84, 0.42) * (0.80 + 0.25 * grain(p * 0.3).b);
+        fragColor = vec4((mix(sheet, tint.rgb * 1.1 + 0.05, written) * paper + tint.rgb * (halo * (1.0 - paper) + written * paper * 0.5)) * a, paper * a);
+    } else if (effect == 29) {                                              // BANNER: a tall flag, its pole at x = -1; it waves
+        float wind = sin(y * 3.0 + Temps * 5.0 + x * 2.2) * 0.07 * (x + 1.0);
+        float yy = y + wind, right_ = 0.80 + 0.10 * sin(yy * 5.0 + Temps * 3.0);
+        float cloth = smoothstep(-0.93, -0.91, x) * smoothstep(right_, right_ - 0.02, x) * smoothstep(-0.72 - 0.16 * abs(sin(x * 7.0)), -0.70 - 0.16 * abs(sin(x * 7.0)), yy) * smoothstep(0.93, 0.91, yy);
+        float trim = smoothstep(0.05, 0.03, min(min(right_ - 0.10 - x, 0.84 - yy), min(abs(yy + 0.60), 1.0))) * cloth;
+        float sign_ = exp(-abs(length(vec2(x + 0.05, yy - 0.14) * vec2(1.0, 0.75)) - 0.30) * 40.0) + exp(-segment(vec2(x + 0.05, yy - 0.14), vec2(0.0, 0.34), vec2(0.0, -0.34)) * 45.0);
+        float fold = 0.62 + 0.38 * cos(x * 6.0 + yy * 2.0 + Temps * 5.0);
+        float pole = smoothstep(-1.0, -0.985, x) * smoothstep(-0.915, -0.93, x);
+        vec3 gold = vec3(1.0, 0.80, 0.42);
+        vec3 c = tint.rgb * fold * cloth + gold * (trim * 0.8 + sign_ * cloth * 0.9) + vec3(0.75, 0.55, 0.38) * pole;
+        fragColor = vec4(c * a, max(cloth * 0.88, pole) * a);
+    } else if (effect == 30) {                                              // GUST: the skin of a whirlwind; x goes once round, y up
+        float rise = y * 0.5 + 0.5;
+        vec3 n = grain(vec2(x * 1.0 + rise * 0.55 - Temps * 0.85, rise * 0.35 - Temps * 0.18));
+        vec3 m = grain(vec2(x * 2.0 + rise * 1.1 - Temps * 1.5, rise * 0.8));
+        float streak = smoothstep(0.48, 0.78, n.r * 0.55 + m.b * 0.55);
+        float thin = exp(-abs(fract(x * 2.0 + rise * 1.6 - Temps * 1.3) - 0.5) * 22.0);
+        float shown = smoothstep(0.0, 0.08, rise) * smoothstep(1.0, 0.72, rise);
+        float l = (streak * 0.75 + thin * 0.65 * n.g * 1.6) * shown;
+        fragColor = vec4(hot(l) * a, (0.10 + 0.42 * streak) * shown * a);
+    } else if (effect == 31) {                                              // BELL: the wall of a bell of light; x goes once round, y up
+        float up = y * 0.5 + 0.5;
+        float bands = exp(-abs(up - 0.06) * 60.0) * 1.3 + exp(-abs(up - 0.14) * 90.0) + exp(-abs(up - 0.52) * 90.0) + exp(-abs(up - 0.57) * 90.0) + exp(-abs(up - 0.90) * 80.0);
+        float ribs = exp(-abs(fract(x * 4.0) - 0.5) * 60.0) * step(0.14, up) * step(up, 0.90) * 0.6;
+        vec2 cell = vec2(floor(x * 12.0), floor(up * 14.0)), q = vec2(fract(x * 12.0), fract(up * 14.0)) * 2.0 - 1.0;
+        float signs = 0.0;
+        for (int i = 0; i < 3; i++) {
+            vec4 h = fract(sin(cell.x * 12.9 + cell.y * 7.3 + float(i) * 4.7 + vec4(0.0, 1.3, 2.7, 4.1)) * 43758.5) * 1.4 - 0.7;
+            signs += smoothstep(0.22, 0.08, segment(q, h.xy, h.zw + 0.01));
+        }
+        signs *= step(0.17, up) * step(up, 0.50) + step(0.62, up) * step(up, 0.86);
+        float sheen = 0.16 + 0.30 * smoothstep(0.4, 0.7, grain(vec2(x * 1.0, up * 0.2 - Temps * 0.12)).r);
+        fragColor = vec4(hot(sheen + bands * 0.8 + ribs + signs * 0.45) * a, 0.30 * a);
+    } else if (effect == 32) {                                              // TIGER: the head of a tiger of Qi that roars, seen from ahead
+        vec2 q = vec2(ax, y);
+        float skull = length(q * vec2(0.92, 1.0) - vec2(0.0, 0.05)) - 0.66;
+        skull = min(skull, length(q - vec2(0.46, 0.60)) - 0.20);
+        skull = min(skull, length((q - vec2(0.36, -0.30)) * vec2(1.0, 0.9)) - 0.36);
+        float inside = smoothstep(0.03, -0.03, skull + (grain(vec2(w * 0.95, 0.2)).b - 0.5) * 0.10);
+        float maw = length((q - vec2(0.0, -0.40)) * vec2(1.0, 0.80)) - 0.27;
+        float mouth = smoothstep(0.02, -0.02, maw);
+        float fang = smoothstep(0.012, -0.012, max(abs(ax - 0.155) - 0.045 * (y + 0.44) / 0.24, max(y + 0.20, -0.44 - y)));
+        fang = max(fang, smoothstep(0.012, -0.012, max(abs(ax - 0.125) - 0.035 * (-0.40 - y) / 0.18, max(-0.60 - y, y + 0.42))));
+        vec2 e = q - vec2(0.27, 0.12); e = vec2(e.x * 0.90 - e.y * 0.42, e.x * 0.42 + e.y * 0.90);
+        float eye = smoothstep(0.02, -0.02, abs(e.y) - 0.052 * (1.0 - pow(min(abs(e.x) / 0.15, 1.0), 2.0))) * step(abs(e.x), 0.15);
+        float stripes = 0.0;
+        for (int i = 0; i < 3; i++) {
+            float k = float(i);
+            stripes = max(stripes, smoothstep(0.035, 0.0, segment(q, vec2(0.62 - 0.04 * k, 0.30 - 0.24 * k), vec2(0.40 + 0.02 * k, 0.22 - 0.22 * k)) - 0.012));
+            stripes = max(stripes, smoothstep(0.03, 0.0, segment(q, vec2(0.0, 0.62 - 0.12 * k), vec2(0.17 - 0.03 * k, 0.68 - 0.12 * k)) - 0.010));
+        }
+        float nose = smoothstep(0.02, -0.02, max(ax - 0.10 - (y + 0.10) * 0.6, abs(y + 0.09) - 0.045));
+        float fur = 0.42 + 0.40 * grain(vec2(w * 0.95, r * 0.10)).b + 0.35 * smoothstep(-0.20, 0.0, skull);
+        float body_ = inside * (1.0 - mouth) * (1.0 - stripes * 0.92) * (1.0 - nose * 0.8);
+        vec3 c = hot(body_ * fur) + vec3(1.0, 0.95, 0.82) * fang * 1.1 + vec3(1.0, 0.93, 0.55) * eye * 1.5 + tint.rgb * mouth * inside * exp(maw * 9.0) * 0.5;
+        c += tint.rgb * exp(-max(skull, 0.0) * 7.0) * 0.55 * (1.0 - inside) * smoothstep(1.0, 0.75, r);
+        fragColor = vec4(c * a, max(inside * 0.86, fang) * a);
+    } else if (effect == 33) {                                              // SURF: the face of a great wave, x across, its crest at y = 1
+        float up = y * 0.5 + 0.5;
+        float lines = grain(vec2(x * 0.9, up * 0.16 + Temps * 0.25)).b * 0.6 + grain(vec2(x * 2.4, up * 0.10 + Temps * 0.35)).g * 0.4;
+        float threads = smoothstep(0.50, 0.66, lines);
+        float foam = smoothstep(0.62, 1.0, up + (grain(vec2(x * 0.8 + Temps * 0.05, up * 0.5 - Temps * 0.2)).r - 0.5) * 0.7);
+        float ends = smoothstep(1.0, 0.82, ax) * smoothstep(1.0, 0.94, up + 0.05 * sin(x * 21.0 + Temps * 7.0));
+        vec3 deep = mix(tint.rgb * 0.30, tint.rgb * 0.95, up) + tint.rgb * threads * 0.45;
+        fragColor = vec4(mix(deep, vec3(0.94, 0.98, 1.0), clamp(foam + threads * up * 0.35, 0.0, 1.0)) * ends * a, ends * (0.72 + 0.24 * foam) * a);
+    } else if (effect == 34) {                                              // FIGURE: a giant in a robe, made of light. The seed: 0 both arms raise something, 1 one arm does, 2 hands joined
+        float shape = length(p - vec2(0.0, 0.62)) - 0.085;
+        shape = min(shape, segment(p, vec2(0.0, 0.73), vec2(0.0, 0.79)) - 0.030);
+        shape = min(shape, segment(p, vec2(-0.17, 0.40), vec2(0.17, 0.40)) - 0.085);
+        shape = min(shape, segment(p, vec2(0.0, 0.40), vec2(0.0, 0.10)) - 0.15);
+        float hem = 0.17 + 0.30 * pow(clamp((0.20 - y) / 1.2, 0.0, 1.0), 1.3);
+        shape = min(shape, max(ax - hem, max(y - 0.20, -0.98 - y)));
+        vec2 rh = seed < 0.5 ? vec2(0.05, 0.88) : seed < 1.5 ? vec2(0.36, 0.84) : vec2(0.0, 0.24);
+        vec2 lh = seed < 0.5 ? vec2(-0.04, 0.84) : seed < 1.5 ? vec2(-0.36, 0.08) : vec2(0.0, 0.24);
+        vec2 re = seed < 1.5 ? vec2(0.34, 0.60) : vec2(0.30, 0.18), le = seed < 0.5 ? vec2(-0.34, 0.58) : vec2(-0.30, 0.18);
+        shape = min(shape, min(segment(p, vec2(0.21, 0.40), re), segment(p, re, rh)) - 0.050);
+        shape = min(shape, min(segment(p, vec2(-0.21, 0.40), le), segment(p, le, lh)) - 0.050);
+        shape = min(shape, segment(p, re + vec2(0.0, -0.05), mix(re, rh, 0.6) + vec2(0.02, -0.16)) - 0.060);
+        shape = min(shape, segment(p, le + vec2(0.0, -0.05), mix(le, lh, 0.6) + vec2(-0.02, -0.16)) - 0.060);
+        float inside = smoothstep(0.010, -0.010, shape);
+        float folds = grain(vec2(x * 0.9, y * 0.10 - Temps * 0.05)).b * 0.6 + grain(vec2(x * 2.2 + y * 0.2, y * 0.06)).g * 0.4;
+        float belt = exp(-abs(y - 0.13) * 60.0) * step(ax, 0.2) + exp(-abs(ax - (0.40 - y) * 0.42) * 50.0) * step(0.13, y) * step(y, 0.44);
+        float eyes_ = exp(-length(vec2(ax - 0.032, (y - 0.625) * 2.0)) * 90.0) * 2.0;
+        float low = smoothstep(-1.0, -0.45, y);
+        float l = inside * (0.16 + 0.55 * smoothstep(0.45, 0.72, folds) + belt * 0.7) + exp(-abs(shape) * 60.0) * 0.9 + exp(-max(shape, 0.0) * 11.0) * 0.25 * (1.0 - inside) + eyes_;
+        fragColor = vec4(hot(l) * low * smoothstep(1.0, 0.95, max(ax, abs(y))) * a, inside * 0.42 * low * a);
+    } else if (effect == 35) {                                              // GATE: a pale door between the living and the dead; dark inside
+        float arch = y > 0.45 ? length(vec2(x, (y - 0.45) * 1.05)) : ax;
+        float inside = smoothstep(0.52, 0.50, arch) * step(-0.97, y);
+        float frame = smoothstep(0.76, 0.74, arch) * (1.0 - inside) * step(-0.97, y);
+        float bones = 0.55 + 0.45 * smoothstep(0.35, 0.65, grain(vec2(arch * 0.9, (y > 0.45 ? w * 0.4 : y) * 0.8)).b) - exp(-abs(fract(y * 5.0) - 0.5) * 30.0) * 0.4;
+        float souls = smoothstep(0.52, 0.80, grain(vec2(x * 0.35 + sin(y * 4.0 + Temps) * 0.03, y * 0.22 - Temps * 0.10)).r) * 0.8;
+        float lip = exp(-abs(arch - 0.51) * 40.0) * 1.3 + exp(-max(arch - 0.75, 0.0) * 14.0) * 0.35 * step(0.75, arch);
+        fragColor = vec4((mix(tint.rgb, vec3(1.0), 0.4) * frame * bones * 0.75 + hot(lip) + tint.rgb * souls * inside) * smoothstep(1.0, 0.92, max(ax, abs(y))) * a, max(inside * 0.96, frame * 0.92) * a);
+    } else if (effect == 36) {                                              // INK: a stroke of a dry brush, x across, y along; the tint is that of its light edge
+        float hairs = grain(vec2(x * 0.65, y * 0.03)).b * 0.6 + grain(vec2(x * 1.9, y * 0.05)).g * 0.4;
+        float k = y * 0.5 + 0.5;
+        float wet = smoothstep(0.30, 0.52, hairs + 0.42 * k - 0.35 * ax) * smoothstep(1.0, 0.80, ax) * smoothstep(0.0, 0.25, k) * smoothstep(1.0, 0.97, k);
+        float edge = exp(-abs(ax - 0.80) * 26.0) * 0.5 * smoothstep(0.1, 0.7, k);
+        fragColor = vec4((vec3(0.02, 0.02, 0.035) * wet + tint.rgb * edge) * a, wet * 0.95 * a);
+    } else if (effect == 37) {                                              // SPEAR: a lance of light, its point at y = 1
+        float half_ = y > 0.62 ? 0.30 * smoothstep(1.0, 0.70, y) * smoothstep(0.62, 0.70, y) : 0.0;
+        float head = smoothstep(0.02, -0.02, ax - half_) * step(0.62, y);
+        float shaft = smoothstep(0.075, 0.055, ax) * step(y, 0.66) * smoothstep(-1.0, -0.6, y);
+        float tassel = smoothstep(0.24, 0.10, abs(x + 0.10 * sin(y * 18.0 + Temps * 9.0))) * smoothstep(0.36, 0.44, y) * smoothstep(0.62, 0.58, y);
+        float halo = exp(-ax * 5.0) * 0.45 * smoothstep(-1.0, 0.5, y) * smoothstep(1.0, 0.85, y);
+        fragColor = vec4((vec3(1.0) * (head * (0.75 + 0.6 * exp(-ax * 40.0)) + shaft * 0.85) + tint.rgb * (halo + tassel)) * smoothstep(1.0, 0.8, ax) * a, max(max(head, shaft), tassel) * 0.75 * a);
+    } else if (effect == 38) {                                              // LOTUS: rows of pointed petals, seen from above
+        float l = exp(-r * 9.0) * 1.2, solid = 0.0;
+        for (int i = 0; i < 3; i++) {
+            float big = 0.95 - 0.27 * float(i), turn = w + float(i) * 0.3927;
+            float side_ = abs(mod(turn, 0.785398) - 0.392699) / 0.392699;
+            float edge = big * (1.0 - 0.55 * pow(side_, 1.6));
+            float in_ = smoothstep(edge + 0.012, edge - 0.012, r) * step(big * 0.30, r);
+            l += exp(-abs(r - edge) * 55.0) * 0.8 + in_ * (0.10 + 0.22 * smoothstep(big * 0.3, big, r) + 0.12 * exp(-side_ * 9.0));
+            solid = max(solid, in_);
+        }
+        fragColor = vec4(hot(l * smoothstep(1.0, 0.97, r)) * a, solid * 0.30 * a);
     }
 }

@@ -155,6 +155,13 @@ public final class CTDAttachments {
                 throw new IllegalStateException("A visit always comes from a gate");
             }).serialize(RoomVisit.CODEC).build());
 
+    /** Where a player was before the head of a sect took them to their own world; forgotten once they are back, and with their death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.combat.foe.boss.world.Origin>> BOSS_WORLD_VISIT =
+        DR.register("boss_world_visit", () ->
+            AttachmentType.<net.ctd.ctdmod.combat.foe.boss.world.Origin>builder(() -> {
+                throw new IllegalStateException("A visit always comes from somewhere");
+            }).serialize(net.ctd.ctdmod.combat.foe.boss.world.Origin.CODEC).build());
+
     /** Séjour d'un ennemi dans un Labyrinthe des Huit Trigrammes ; oublié à la sortie et à la déconnexion. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LabyrinthStay>> LABYRINTH_STAY =
         DR.register("labyrinth_stay", () -> AttachmentType.builder(() -> LabyrinthStay.NONE).build());

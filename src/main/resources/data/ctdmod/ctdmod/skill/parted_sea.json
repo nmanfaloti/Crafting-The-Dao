@@ -1,0 +1,46 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_chop",
+    "strike": 10,
+    "length": 16,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:dongying",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 24,
+    "posture": 60,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#2E6BE8",
+      "bright": "#DCEBFF"
+    },
+    "look": "parted_sea",
+    "shape": {
+      "kind": "roller",
+      "range": 22,
+      "width": 12,
+      "depth": 3,
+      "high": 6,
+      "speed": 0.7,
+      "delay": 10,
+      "push": 1,
+      "lift": 0.6,
+      "scar": 0.9,
+      "warn": 10
+    }
+  }
+}

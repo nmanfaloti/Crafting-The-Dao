@@ -1,0 +1,50 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_ground",
+    "strike": 9,
+    "length": 16,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:peng",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 12,
+    "posture": 30,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FF7A1E",
+      "bright": "#FFD9A0"
+    },
+    "look": "five_tigers",
+    "shape": {
+      "kind": "roller",
+      "pattern": "converge",
+      "range": 16,
+      "count": 5,
+      "width": 3.2,
+      "depth": 3,
+      "high": 4,
+      "speed": 0.8,
+      "spread": 9,
+      "delay": 12,
+      "gap": 7,
+      "push": 0.5,
+      "lift": 0.35,
+      "scar": 1,
+      "warn": 10
+    }
+  }
+}

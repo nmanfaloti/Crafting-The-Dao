@@ -1,5 +1,8 @@
 {
   "values": [
-    "ctdmod:mortal_katana"
+    "ctdmod:mortal_katana",
+    "ctdmod:dongying_disciple_katana",
+    "ctdmod:dongying_expert_katana",
+    "ctdmod:dongying_master_katana"
   ]
 }

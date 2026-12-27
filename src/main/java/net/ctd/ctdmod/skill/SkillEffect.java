@@ -25,8 +25,8 @@ public interface SkillEffect {
         return usual;
     }
 
-    /** The gesture begins. */
-    default void begin(ServerPlayer caster, int rank) {
+    /** The gesture begins. @param gesture the one they make */
+    default void begin(ServerPlayer caster, SkillGesture gesture, int rank) {
     }
 
     /** The gesture strikes. Tells whether it served: only then does the caster get better at it. */

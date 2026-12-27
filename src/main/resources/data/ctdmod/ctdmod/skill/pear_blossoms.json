@@ -1,0 +1,49 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_thrust",
+    "strike": 7,
+    "length": 12,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:yang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 14,
+    "posture": 34,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F0322E",
+      "bright": "#FFE6DE"
+    },
+    "look": "pear_blossoms",
+    "shape": {
+      "kind": "lines",
+      "pattern": "fan",
+      "range": 9,
+      "count": 7,
+      "length": 10,
+      "width": 1.6,
+      "high": 3,
+      "spread": 72,
+      "delay": 4,
+      "gap": 3,
+      "warn": 8,
+      "once": true,
+      "push": 0.4,
+      "lift": 0.15
+    }
+  }
+}

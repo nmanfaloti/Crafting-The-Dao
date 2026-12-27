@@ -19,7 +19,6 @@ import net.ctd.ctdmod.client.forge.weapon.TemperFire;
 import net.ctd.ctdmod.client.forge.weapon.ThrownWeapon;
 import net.ctd.ctdmod.client.forge.weapon.WeaponClient;
 import net.ctd.ctdmod.client.forge.weapon.WeaponHold;
-import net.ctd.ctdmod.combat.SwordOnBack;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -192,8 +191,9 @@ public final class FirstPersonFight {
             burn(event, player);
             return;
         }
-        // the axes keep their usual place out of a fight
-        boolean gripped = held.is(SwordOnBack.SWORDS) && player.getMainArm() == HumanoidArm.RIGHT;
+        // the others keep their usual place out of a fight
+        Grip carried = player.getMainArm() == HumanoidArm.RIGHT ? Grip.carried(held) : null;
+        boolean gripped = carried != null;
         if (pose == null) {
             amount = 0;
             if (!gripped) {
@@ -205,7 +205,7 @@ public final class FirstPersonFight {
         Matrix4f fromFist = CombatBodyLayer.fromFist(player, held);
         Grip grip = CombatAnimator.ready(player).towards(CombatAnimator.guarding(player), CombatAnimator.guard(player, partialTick));
         if (gripped) {
-            grip = Grip.RELAXED.towards(grip, amount);
+            grip = carried.towards(grip, amount);
         }
         WeaponHold.Seen seen = WeaponHold.ownEyes(held);
         Matrix4f place = grip.place().scale(seen.size()).mul(fromFist);

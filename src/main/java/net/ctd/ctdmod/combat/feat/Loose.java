@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class Loose {
     /** Something under way. */
-    interface Thing {
+    public interface Thing {
         ServerLevel level();
 
         /** One tick more. Tells whether it goes on. */
@@ -27,7 +27,7 @@ public final class Loose {
     }
 
     /** From this very tick. */
-    static void add(Thing thing) {
+    public static void add(Thing thing) {
         if (thing.tick()) {
             RUNNING.add(thing);
         }

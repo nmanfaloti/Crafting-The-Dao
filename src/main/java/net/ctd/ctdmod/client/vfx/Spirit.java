@@ -31,7 +31,7 @@ import net.minecraft.util.Mth;
 public final class Spirit {
     /** What a model is made of; the order is the number the shader knows them by. */
     public enum Matter {
-        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD
+        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM
     }
 
     /** The models, in {@code models/mesh/spirit}. */
@@ -49,7 +49,13 @@ public final class Spirit {
         /** 1 long, along X, hinged at the origin. */
         PETAL,
         /** The heart of a lotus, 1 wide. */
-        HEART;
+        HEART,
+        /** Standing on the origin, looking along X, see {@link TigerBody}. */
+        TIGER,
+        /** The wood of a plum tree, about 8 high, its foot at the origin. */
+        PLUM,
+        /** The flowers of {@link #PLUM}. */
+        BLOSSOMS;
 
         private final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit/" + name().toLowerCase(java.util.Locale.ROOT));
     }

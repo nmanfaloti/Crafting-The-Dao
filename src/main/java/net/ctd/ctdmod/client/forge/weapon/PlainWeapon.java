@@ -1,15 +1,20 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import java.util.Map;
 import java.util.function.Function;
 
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
-/** What the plain weapons of the lowest rank share: sober matters, and surfaces given as grids of points whose edges stay sharp and curves smooth. */
+/** What the sculpted weapons share: sober matters, and surfaces given as grids of points whose edges stay sharp and curves smooth. */
 abstract class PlainWeapon extends Relique {
     /** Their own kind of surface for the shader, with its own matters. */
     private static final int SURFACE = 12;
     static final int STEEL = 0, EDGE = 1, IRON = 2, BRASS = 3, LEATHER = 4, WOOD = 5, CORD = 6, HAIR = 7, LACQUER = 8;
+    /** Matters of any colour, to give to {@link #dyed}: varnish, wound silk, loose threads, metal, jade, what shines by itself, cloth or paper, clear stones, wood, and clear stones where Qi moves. */
+    static final int PAINT = 9, SILK = 10, TRESS = 11, METAL = 12, JADE = 13, GLOW = 14, CLOTH = 15, GEM = 16, TIMBER = 17, SPIRIT_GEM = 18;
+    /** A matter is told with its colour above it. */
+    private static final int KINDS = 8;
     private static final int RANK = 0;
     /** Two faces that turn less than this from each other are one curved surface: cosine. */
     private static final float SMOOTH = 0.80f;
@@ -18,8 +23,23 @@ abstract class PlainWeapon extends Relique {
     /** Told to the shader for what comes next: leather and hair get darker below 1, lighter above, up to 2. */
     float tone = 1;
 
+    /** Whether the grain of the matter goes up the weapon, whatever the shape of its piece. */
+    boolean level;
+    /** What some of the usual matters are replaced with. */
+    private final Map<Integer, Integer> instead;
+
     PlainWeapon() {
+        this(Map.of());
+    }
+
+    PlainWeapon(Map<Integer, Integer> instead) {
         super(RANK);
+        this.instead = instead;
+    }
+
+    /** One of the matters of any colour, in this one. The shader is told it on 16 bits. */
+    static int dyed(int matter, int rgb) {
+        return matter | ((rgb >> 19 & 31) << 11 | (rgb >> 10 & 63) << 5 | rgb >> 3 & 31) << KINDS;
     }
 
     /** A point at a height and an angle, or along and across. */
@@ -53,8 +73,11 @@ abstract class PlainWeapon extends Relique {
             }
         }
         float[] across = widths(points);
-        matiere = matter;
-        motifs = 0;
+        int worn = instead.getOrDefault(matter, matter);
+        int dye = worn >> KINDS;
+        matiere = worn & (1 << KINDS) - 1;
+        motifs = matiere < PAINT ? 0 : dye & 255;
+        float told = matiere < PAINT ? tone : ((dye >> 8) + 0.5f) / 127.5f;
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < columns; j++) {
                 if (normals[i][j].lengthSquared() < NOTHING) {
@@ -68,13 +91,14 @@ abstract class PlainWeapon extends Relique {
                     int column = j + (c >= 2 ? 1 : 0);
                     corners[c] = points[row][column];
                     shades[c] = shade(normals, i, j, row, column, round);
-                    uv[2 * c] = across[column];
-                    uv[2 * c + 1] = along[row];
+                    uv[2 * c] = level ? points[row][column].x : across[column];
+                    uv[2 * c + 1] = level ? points[row][column].y : along[row];
                 }
-                quad(SURFACE, tone, corners, shades, uv);
+                quad(SURFACE, told, corners, shades, uv);
             }
         }
         matiere = 0;
+        motifs = 0;
     }
 
     /** Normal of a face at one of its corners: with its neighbours, as far as they go on with it. */
@@ -182,9 +206,10 @@ abstract class PlainWeapon extends Relique {
      */
     static Vector3f[][] around(Vector3f[] line, Function<Vector3f, Vector3f> away, Function<Float, Float> wide, Function<Float, Float> deep, int sides, float open) {
         int last = line.length - 1;
+        boolean closed = line[0].distance(line[last]) < 1e-5f;
         Vector3f[][] points = new Vector3f[last + 1][sides + 1];
         for (int i = 0; i <= last; i++) {
-            Vector3f ahead = new Vector3f(line[Math.min(last, i + 1)]).sub(line[Math.max(0, i - 1)]).normalize();
+            Vector3f ahead = new Vector3f(line[i < last ? i + 1 : closed ? 1 : last]).sub(line[i > 0 ? i - 1 : closed ? last - 1 : 0]).normalize();
             Vector3f up = away.apply(line[i]);
             up = new Vector3f(up).sub(new Vector3f(ahead).mul(up.dot(ahead))).normalize();
             Vector3f side = new Vector3f(ahead).cross(up);
@@ -207,6 +232,26 @@ abstract class PlainWeapon extends Relique {
         round(matter, line, at -> v(0.31, 0.17, 0.93), k -> radius, k -> radius, sides);
     }
 
+    /** Any egg. */
+    void bead(int matter, Vector3f at, float wide, float tall, float deep) {
+        surface(matter, grid(12, 18, (k, across) -> {
+            float lean = Mth.PI * k;
+            float angle = Mth.TWO_PI * across;
+            return v(at.x + wide * Mth.sin(lean) * Mth.cos(angle), at.y - tall * Mth.cos(lean), at.z + deep * Mth.sin(lean) * Mth.sin(angle));
+        }), true);
+    }
+
+    /** A stone in its setting, on a face that looks towards {@code front} along z. */
+    void stone(int stone, int setting, Vector3f at, int front, float wide, float tall) {
+        bead(stone, at, wide, tall, 0.62f * Math.min(wide, tall));
+        Vector3f[] ring = ligne(36, k -> v(at.x + 1.06f * wide * Mth.cos(Mth.TWO_PI * k), at.y + 1.06f * tall * Mth.sin(Mth.TWO_PI * k), at.z));
+        round(setting, ring, any -> v(0, 0, 1), k -> 0.0030f, k -> 0.0042f, 8);
+        for (int i = 0; i < 4; i++) {
+            float angle = Mth.HALF_PI * (i + 0.5f);
+            bead(setting, v(at.x + 1.02f * wide * Mth.cos(angle), at.y + 1.02f * tall * Mth.sin(angle), at.z + front * 0.0032f), 0.0030f, 0.0030f, 0.0030f);
+        }
+    }
+
     /** Head of a rivet, looking away from what it holds. */
     void rivetHead(int matter, Vector3f at, Vector3f away, float radius) {
         Vector3f side = new Vector3f(away).cross(Math.abs(away.y) > 0.9f ? v(1, 0, 0) : v(0, 1, 0)).normalize();
@@ -220,7 +265,7 @@ abstract class PlainWeapon extends Relique {
     }
 
     /** Half of a blade section, from an edge to the ridge: part of the half width, then thickness for a ridge of 1. The flats are a little hollow. */
-    private static final float[][] BLADE = {{1, 0}, {0.80f, 0.46f}, {0.42f, 0.60f}, {0, 1}};
+    static final float[][] BLADE = {{1, 0}, {0.80f, 0.46f}, {0.42f, 0.60f}, {0, 1}};
 
     /** A blade with two edges and a sharp ridge in the middle of each side, along {@code y}. */
     void doubleEdged(float low, float high, int rows, Function<Float, Float> halfWidth, float ridge) {

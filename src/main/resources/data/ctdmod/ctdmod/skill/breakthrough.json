@@ -1,0 +1,45 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "art_thrust",
+    "strike": 7,
+    "length": 12,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:yang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "weapon",
+    "damage": 11,
+    "posture": 28,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F0322E",
+      "bright": "#FFE6DE"
+    },
+    "look": "breakthrough",
+    "shape": {
+      "kind": "lines",
+      "pattern": "ahead",
+      "range": 11,
+      "length": 12,
+      "width": 1.6,
+      "high": 3,
+      "delay": 2,
+      "push": 0.7,
+      "lift": 0.1,
+      "warn": 2
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:wudang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 3.5,
+    "posture": 10,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#7F92B8",
+      "bright": "#F2F6FF"
+    },
+    "look": "endless_circle",
+    "shape": {
+      "kind": "field",
+      "range": 14,
+      "radius": 5,
+      "lasts": 60,
+      "again": 12,
+      "draw": 0.09,
+      "burst": 2.5,
+      "delay": 10,
+      "warn": 10,
+      "push": 0.8,
+      "lift": 0.35
+    }
+  }
+}

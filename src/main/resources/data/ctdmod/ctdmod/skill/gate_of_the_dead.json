@@ -1,0 +1,69 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_chop",
+    "strike": 10,
+    "length": 16,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:demon_celeste",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 24,
+    "posture": 60,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#C81E3C",
+      "bright": "#E9E4D8"
+    },
+    "look": "gate_of_the_dead",
+    "shape": {
+      "kind": "chain",
+      "steps": [
+        {
+          "after": 0,
+          "share": 0.12,
+          "shape": {
+            "kind": "field",
+            "range": 16,
+            "radius": 6.5,
+            "high": 5,
+            "lasts": 36,
+            "again": 20,
+            "draw": 0.15,
+            "delay": 10,
+            "warn": 10
+          }
+        },
+        {
+          "after": 36,
+          "share": 1,
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "range": 16,
+            "radius": 3.6,
+            "high": 6,
+            "delay": 14,
+            "warn": 14,
+            "push": 0.6,
+            "lift": 0.5,
+            "scar": 2.2
+          }
+        }
+      ]
+    }
+  }
+}

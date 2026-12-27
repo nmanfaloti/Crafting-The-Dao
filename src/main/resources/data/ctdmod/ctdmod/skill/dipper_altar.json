@@ -1,0 +1,72 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:taoistes",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 12,
+    "posture": 30,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FFC229",
+      "bright": "#FFF6C8"
+    },
+    "look": "dipper_altar",
+    "shape": {
+      "kind": "chain",
+      "steps": [
+        {
+          "after": 0,
+          "share": 1,
+          "shape": {
+            "kind": "blasts",
+            "pattern": "dipper",
+            "range": 20,
+            "count": 7,
+            "radius": 2.2,
+            "high": 10,
+            "spread": 6,
+            "delay": 12,
+            "gap": 4,
+            "warn": 10,
+            "lift": 0.25,
+            "scar": 1
+          }
+        },
+        {
+          "after": 34,
+          "share": 2,
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "range": 20,
+            "radius": 3.6,
+            "high": 10,
+            "delay": 14,
+            "warn": 14,
+            "push": 0.5,
+            "lift": 0.6,
+            "scar": 2.5
+          }
+        }
+      ]
+    }
+  }
+}

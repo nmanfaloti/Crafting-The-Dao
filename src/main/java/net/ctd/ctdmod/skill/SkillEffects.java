@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.effect.GuidedSword;
 import net.ctd.ctdmod.skill.effect.InnerBlast;
 import net.ctd.ctdmod.skill.effect.InsideOutside;
@@ -22,6 +23,7 @@ public final class SkillEffects {
         DR.register("guided_sword", () -> GuidedSword.CODEC);
         DR.register("inside_outside", () -> InsideOutside.CODEC);
         DR.register("lightning_step", () -> LightningStep.CODEC);
+        DR.register("qi_art", () -> QiArt.CODEC);
         DR.register("soul_banner", () -> SoulBanner.CODEC);
     }
 

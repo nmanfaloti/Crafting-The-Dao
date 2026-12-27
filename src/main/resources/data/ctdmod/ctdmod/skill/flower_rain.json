@@ -1,0 +1,51 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:tang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 9,
+    "posture": 18,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#35D67A",
+      "bright": "#C58BFF"
+    },
+    "look": "flower_rain",
+    "ail": {
+      "id": "minecraft:poison",
+      "amplifier": 0,
+      "duration": 60
+    },
+    "shape": {
+      "kind": "blasts",
+      "pattern": "rain",
+      "range": 20,
+      "count": 30,
+      "radius": 1.7,
+      "high": 6,
+      "spread": 7,
+      "delay": 10,
+      "gap": 2,
+      "warn": 10,
+      "scar": 0.6
+    }
+  }
+}

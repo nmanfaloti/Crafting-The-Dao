@@ -5,17 +5,58 @@
     "disciple": {
       "skill": "disciple",
       "style": "sword/swallow",
-      "outfit": "ctdmod:namgung_disciple"
+      "outfit": "ctdmod:namgung_disciple",
+      "weapon": {
+        "item": "ctdmod:namgung_disciple_sword",
+        "drops": 0.15
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:azure_columns",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
       "style": "sword/swallow",
-      "outfit": "ctdmod:namgung_expert"
+      "outfit": "ctdmod:namgung_expert",
+      "weapon": {
+        "item": "ctdmod:namgung_expert_sword",
+        "drops": 0.1
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:azure_columns",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:azure_decree",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
       "style": "sword/swallow",
-      "outfit": "ctdmod:namgung_master"
+      "outfit": "ctdmod:namgung_master",
+      "weapon": {
+        "item": "ctdmod:namgung_master_sword",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:azure_columns"
+        },
+        {
+          "skill": "ctdmod:azure_decree",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:sky_divided",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }

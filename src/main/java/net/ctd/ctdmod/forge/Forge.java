@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
+import net.ctd.ctdmod.sect.weapon.SectWeapons;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -36,6 +37,7 @@ public final class Forge {
 
     public static void register(IEventBus modEventBus) {
         ForgeWeapons.register(modEventBus);
+        SectWeapons.register(modEventBus);
         COMPONENTS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(Forge::onHurt);
     }

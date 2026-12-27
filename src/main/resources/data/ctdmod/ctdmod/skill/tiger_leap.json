@@ -1,0 +1,44 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_push",
+    "strike": 8,
+    "length": 13,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:peng",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 14,
+    "posture": 40,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FF7A1E",
+      "bright": "#FFD9A0"
+    },
+    "look": "tiger_leap",
+    "shape": {
+      "kind": "roller",
+      "range": 16,
+      "width": 3.6,
+      "depth": 3,
+      "high": 4,
+      "speed": 0.75,
+      "delay": 4,
+      "push": 0.9,
+      "lift": 0.35
+    }
+  }
+}

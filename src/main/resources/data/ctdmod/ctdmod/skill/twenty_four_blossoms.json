@@ -1,0 +1,59 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 10,
+    "length": 62,
+    "pace": 0.35,
+    "flourish": {
+      "style": "sword/plum",
+      "movements": [
+        "strike_1",
+        "strike_2",
+        "strike_4",
+        "strike_1",
+        "strike_2",
+        "strike_5"
+      ],
+      "after": 3,
+      "every": 8
+    }
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:mont_hua",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 8,
+    "posture": 14,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F0457E",
+      "bright": "#FFD3E2"
+    },
+    "look": "twenty_four_blossoms",
+    "shape": {
+      "kind": "blasts",
+      "pattern": "one",
+      "range": 20,
+      "count": 24,
+      "radius": 1.6,
+      "delay": 9,
+      "gap": 2,
+      "warn": 9,
+      "finale": 2.4,
+      "lift": 0.25,
+      "scar": 0.8
+    }
+  }
+}

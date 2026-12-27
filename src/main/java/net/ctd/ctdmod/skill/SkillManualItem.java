@@ -53,7 +53,7 @@ public class SkillManualItem extends OrnateItem {
         return stack.get(CTDDataComponents.SKILL_MANUAL.get());
     }
 
-    /** Why someone cannot learn from it, or empty when they can. */
+    /** Why someone cannot learn from it, or empty when they can. In creative their realm does not matter. */
     public static Optional<Component> refusal(Player reader, ItemStack stack) {
         ResourceLocation id = skill(stack);
         Skill skill = id == null ? null : Skills.get(reader.registryAccess(), id).orElse(null);
@@ -63,7 +63,7 @@ public class SkillManualItem extends OrnateItem {
         if (SkillKnowledge.of(reader).knows(id)) {
             return Optional.of(Component.translatable("message.ctdmod.skill_manual.known", Skills.title(id)));
         }
-        if (CultivationTier.getTierIndexFromSublevel(reader.getData(CTDAttachments.CULTIVATION).level()) < skill.realm()) {
+        if (!reader.getAbilities().instabuild && CultivationTier.getTierIndexFromSublevel(reader.getData(CTDAttachments.CULTIVATION).level()) < skill.realm()) {
             return Optional.of(Component.translatable("message.ctdmod.style_manual.realm", skill.realmName()));
         }
         return Optional.empty();

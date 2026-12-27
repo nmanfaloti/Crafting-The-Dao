@@ -1,0 +1,47 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:taoistes",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 9,
+    "posture": 22,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FFC229",
+      "bright": "#FFF6C8"
+    },
+    "look": "five_thunders",
+    "shape": {
+      "kind": "blasts",
+      "pattern": "rain",
+      "range": 18,
+      "count": 5,
+      "radius": 2,
+      "high": 8,
+      "spread": 4,
+      "delay": 10,
+      "gap": 5,
+      "warn": 10,
+      "finale": 1.2,
+      "lift": 0.25
+    }
+  }
+}

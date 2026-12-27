@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.skill.Skill;
 import net.ctd.ctdmod.skill.SkillEffect;
+import net.ctd.ctdmod.skill.SkillGesture;
 import net.ctd.ctdmod.skill.SoulBannerItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -107,7 +108,7 @@ public record SoulBanner(int released, int more, float range, float damage, int 
     }
 
     @Override
-    public void begin(ServerPlayer caster, int rank) {
+    public void begin(ServerPlayer caster, SkillGesture gesture, int rank) {
         SoulRelease.raise(caster);
     }
 

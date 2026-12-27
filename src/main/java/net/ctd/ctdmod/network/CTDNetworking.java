@@ -145,6 +145,14 @@ public final class CTDNetworking {
         registrar.playToClient(ShadowsFallPayload.TYPE, ShadowsFallPayload.STREAM_CODEC, ShadowsFallPayload.Handler::handle);
         registrar.playToClient(ArrowPayload.TYPE, ArrowPayload.STREAM_CODEC, ArrowPayload.Handler::handle);
         registrar.playToClient(ArrowEndPayload.TYPE, ArrowEndPayload.STREAM_CODEC, ArrowEndPayload.Handler::handle);
+        registrar.playToClient(ArtGatherPayload.TYPE, ArtGatherPayload.STREAM_CODEC, ArtGatherPayload.Handler::handle);
+        registrar.playToClient(ArtPayload.TYPE, ArtPayload.STREAM_CODEC, ArtPayload.Handler::handle);
+        registrar.playToClient(ArtAimPayload.TYPE, ArtAimPayload.STREAM_CODEC, ArtAimPayload.Handler::handle);
+        registrar.playToClient(PetalVeilPayload.TYPE, PetalVeilPayload.STREAM_CODEC, PetalVeilPayload.Handler::handle);
+        registrar.playToClient(BlossomPayload.TYPE, BlossomPayload.STREAM_CODEC, BlossomPayload.Handler::handle);
+        registrar.playToClient(ArtHitPayload.TYPE, ArtHitPayload.STREAM_CODEC, ArtHitPayload.Handler::handle);
+        registrar.playToClient(CrescentPayload.TYPE, CrescentPayload.STREAM_CODEC, CrescentPayload.Handler::handle);
+        registrar.playToClient(CrescentNewsPayload.TYPE, CrescentNewsPayload.STREAM_CODEC, CrescentNewsPayload.Handler::handle);
         registrar.playToClient(SkyfallPayload.TYPE, SkyfallPayload.STREAM_CODEC, SkyfallPayload.Handler::handle);
         registrar.playToServer(ChooseStylePayload.TYPE, ChooseStylePayload.STREAM_CODEC, ChooseStylePayload.Handler::handle);
         registrar.playToClient(WeaponTemperPayload.TYPE, WeaponTemperPayload.STREAM_CODEC, WeaponTemperPayload.Handler::handle);

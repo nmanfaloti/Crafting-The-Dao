@@ -23,8 +23,12 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Scabbard {
     /** What one looks like, by the code of its weapon. */
-    private static final Map<Integer, WeaponLook> LOOKS = Map.of(
-            SpiritWeaponItem.code(WeaponKind.KATANA, WeaponRank.MORTAL), new WeaponLook(PlainScabbard::new, 0xD4E0F0, 0, 1, 0));
+    private static final Map<Integer, WeaponLook> LOOKS = SectLooks.scabbards();
+
+    static {
+        LOOKS.put(SpiritWeaponItem.code(WeaponKind.KATANA, WeaponRank.MORTAL), new WeaponLook(PlainScabbard::new, 0xD4E0F0, 0, 1, 0));
+    }
+
     /** The size of a weapon in a fist: see {@link WeaponHold}. */
     private static final float SIZE = 1.2f;
 

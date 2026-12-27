@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The four pieces outfits are made of, and the creative tab where every outfit and every member of a sect is found. */
+/** The four pieces outfits are made of, and the creative tab where the members of the sects are found, with all they wear and hold. */
 public final class SectOutfits {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CTDMod.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CTDMod.MODID);
@@ -68,10 +68,10 @@ public final class SectOutfits {
         return icon;
     }
 
-    /** Member by member: their egg, then what they wear. */
+    /** Member by member: their egg, their weapon, then what they wear. The heads have nothing of their own yet: they wear what their masters do. */
     private static Stream<ItemStack> contents(HolderLookup.Provider registries) {
-        return Sect.all(registries).flatMap(sect -> sect.value().members().entrySet().stream().flatMap(member -> Stream.concat(
-                Stream.of(SectMember.egg(sect.key().location(), member.getKey())),
+        return Sect.all(registries).flatMap(sect -> sect.value().members().entrySet().stream().flatMap(member -> member.getValue().leader().isPresent() ? Stream.of(SectMember.egg(sect.key().location(), member.getKey())) : Stream.concat(
+                Stream.concat(Stream.of(SectMember.egg(sect.key().location(), member.getKey())), member.getValue().weapon().stream().map(weapon -> weapon.item().getDefaultInstance())),
                 registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.getValue().outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()))));
     }
 

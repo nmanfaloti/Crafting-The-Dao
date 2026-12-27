@@ -1,5 +1,8 @@
 {
   "values": [
-    "ctdmod:mortal_daggers"
+    "ctdmod:mortal_daggers",
+    "ctdmod:tang_disciple_daggers",
+    "ctdmod:tang_expert_daggers",
+    "ctdmod:tang_master_daggers"
   ]
 }

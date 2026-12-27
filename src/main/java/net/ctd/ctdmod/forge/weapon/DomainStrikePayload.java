@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record DomainStrikePayload(int target, int code) implements CustomPacketPayload {
     public static final Type<DomainStrikePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "weapon_domain_strike"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DomainStrikePayload> STREAM_CODEC = StreamCodec.of(
-            (buf, p) -> buf.writeVarInt(p.target).writeByte(p.code), buf -> new DomainStrikePayload(buf.readVarInt(), buf.readByte()));
+            (buf, p) -> buf.writeVarInt(p.target).writeVarInt(p.code), buf -> new DomainStrikePayload(buf.readVarInt(), buf.readVarInt()));
 
     @Override
     public Type<DomainStrikePayload> type() {

@@ -118,7 +118,7 @@ public final class WeaponPowers {
             this.level = caster.serverLevel();
             this.code = weapon.code();
             this.power = power;
-            this.weaponDamage = SpiritWeaponItem.strike(weapon.kind(), weapon.rank());
+            this.weaponDamage = weapon.strike();
             this.strike = weapon.rank().strikeTick();
             this.end = weapon.rank().powerTicks();
             here();

@@ -75,6 +75,11 @@ public abstract class Boon {
         return 1;
     }
 
+    /** Whether they are nowhere for now: nothing touches them. */
+    public boolean isAway() {
+        return false;
+    }
+
     /** Whether nothing moves nor breaks them. */
     public boolean stands() {
         return false;

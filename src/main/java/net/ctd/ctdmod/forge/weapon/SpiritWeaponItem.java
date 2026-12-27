@@ -35,16 +35,26 @@ public class SpiritWeaponItem extends Item {
 
     private final WeaponKind kind;
     private final WeaponRank rank;
+    /** Damage of one strike. */
+    private final float strike;
+    private final int make;
 
     public SpiritWeaponItem(WeaponKind kind, WeaponRank rank, Properties properties) {
-        super(properties.stacksTo(1).attributes(attributes(kind, rank, 0)));
-        this.kind = kind;
-        this.rank = rank;
+        this(kind, rank, rank.damage(), 0, properties);
     }
 
-    private static ItemAttributeModifiers attributes(WeaponKind kind, WeaponRank rank, float bonus) {
+    /** @param damage what a sword as good as this weapon hurts, @param make which one it is among those of its kind and rank */
+    protected SpiritWeaponItem(WeaponKind kind, WeaponRank rank, float damage, int make, Properties properties) {
+        super(properties.stacksTo(1).attributes(attributes(kind, Math.round(damage * kind.strength()), 0)));
+        this.kind = kind;
+        this.rank = rank;
+        this.strike = Math.round(damage * kind.strength());
+        this.make = make;
+    }
+
+    private static ItemAttributeModifiers attributes(WeaponKind kind, float strike, float bonus) {
         return ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, strike(kind, rank) * (1 + bonus) - 1,
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, strike * (1 + bonus) - 1,
                         AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, kind.speed() - 4,
                         AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
@@ -60,7 +70,7 @@ public class SpiritWeaponItem extends Item {
         ItemStack stack = new ItemStack(this);
         float whole = bonus + (element == ForgeElement.METAL ? METAL_BONUS : 0);
         if (whole > 0) {
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(kind, rank, whole));
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(kind, strike, whole));
             stack.set(Forge.BONUS.get(), whole);
         }
         if (element != null) {
@@ -70,21 +80,26 @@ public class SpiritWeaponItem extends Item {
     }
 
     /** Damage of one strike. */
-    static float strike(WeaponKind kind, WeaponRank rank) {
-        return Math.round(rank.damage() * kind.strength());
+    float strike() {
+        return strike;
     }
 
     /** Which model and which power. */
     public int code() {
-        return code(kind, rank);
+        return code(kind, rank, make);
     }
 
     public static int code(WeaponKind kind, WeaponRank rank) {
-        return kind.ordinal() * WeaponRank.values().length + rank.ordinal();
+        return code(kind, rank, 0);
+    }
+
+    /** @param make which one among those of this kind and rank: 0 for that of the forge */
+    public static int code(WeaponKind kind, WeaponRank rank, int make) {
+        return (make * WeaponKind.values().length + kind.ordinal()) * WeaponRank.values().length + rank.ordinal();
     }
 
     public static WeaponKind kind(int code) {
-        return WeaponKind.values()[code / WeaponRank.values().length];
+        return WeaponKind.values()[code / WeaponRank.values().length % WeaponKind.values().length];
     }
 
     public static WeaponRank rank(int code) {

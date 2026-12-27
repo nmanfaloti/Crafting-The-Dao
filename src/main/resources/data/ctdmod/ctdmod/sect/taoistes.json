@@ -5,17 +5,58 @@
     "disciple": {
       "skill": "disciple",
       "style": "sword/swallow",
-      "outfit": "ctdmod:taoistes_disciple"
+      "outfit": "ctdmod:taoistes_disciple",
+      "weapon": {
+        "item": "ctdmod:taoistes_disciple_sword",
+        "drops": 0.15
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:thunder_talisman",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
       "style": "sword/swallow",
-      "outfit": "ctdmod:taoistes_expert"
+      "outfit": "ctdmod:taoistes_expert",
+      "weapon": {
+        "item": "ctdmod:taoistes_expert_sword",
+        "drops": 0.1
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:thunder_talisman",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:five_thunders",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
       "style": "sword/swallow",
-      "outfit": "ctdmod:taoistes_master"
+      "outfit": "ctdmod:taoistes_master",
+      "weapon": {
+        "item": "ctdmod:taoistes_master_sword",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:thunder_talisman"
+        },
+        {
+          "skill": "ctdmod:five_thunders",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:dipper_altar",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }

@@ -15,7 +15,7 @@ import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.minecraft.world.entity.LivingEntity;
 
 /** What a blow that went in does, beyond the wound. On the server only. */
-final class Aftermath {
+public final class Aftermath {
     /** Who is thrown up at least this fast can be followed. */
     private static final double HIGH = 0.6;
 
@@ -63,7 +63,7 @@ final class Aftermath {
     }
 
     /** Gives this speed to someone, as far as they let themselves be moved. Tells whether they were. */
-    static boolean fling(LivingEntity body, Vec3 speed) {
+    public static boolean fling(LivingEntity body, Vec3 speed) {
         double gives = 1 - body.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (gives <= 0 || stands(body)) {
             return false;

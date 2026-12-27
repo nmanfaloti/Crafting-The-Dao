@@ -1,0 +1,42 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "art_chop",
+    "strike": 10,
+    "length": 16,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:peng",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "weapon",
+    "damage": 7,
+    "posture": 18,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FF7A1E",
+      "bright": "#FFD9A0"
+    },
+    "look": "claw",
+    "shape": {
+      "kind": "crescent",
+      "width": 2.4,
+      "range": 13,
+      "speed": 0.95,
+      "count": 3,
+      "spread": 26,
+      "gap": 1
+    }
+  }
+}

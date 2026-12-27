@@ -1,0 +1,49 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_throw",
+    "strike": 7,
+    "length": 12,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:tang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 3.5,
+    "posture": 8,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#35D67A",
+      "bright": "#C58BFF"
+    },
+    "look": "nest_wakes",
+    "ail": {
+      "id": "minecraft:poison",
+      "amplifier": 0,
+      "duration": 60
+    },
+    "shape": {
+      "kind": "field",
+      "range": 14,
+      "radius": 4.5,
+      "lasts": 70,
+      "again": 14,
+      "draw": 0.05,
+      "burst": 2,
+      "delay": 10,
+      "warn": 10
+    }
+  }
+}

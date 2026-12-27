@@ -40,6 +40,6 @@ public class RandomStyleFunction extends LootItemConditionalFunction {
 
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
-        return Util.getRandomSafe(CombatStyles.learnable(context.getLevel().registryAccess()).toList(), context.getRandom()).map(StyleManualItem::of).orElse(ItemStack.EMPTY);
+        return Util.getRandomSafe(CombatStyles.common(context.getLevel().registryAccess()).toList(), context.getRandom()).map(StyleManualItem::of).orElse(ItemStack.EMPTY);
     }
 }
