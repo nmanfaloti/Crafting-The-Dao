@@ -81,10 +81,12 @@ Un duel lisible : lire le coup adverse, le dévier, briser la posture, exécuter
 - Affichage : la posture du joueur au-dessus de la barre d'objets, seulement en combat ; celle de la cible au-dessus d'elle.
 
 ### Qi
-- Coûts, en part du Qi maximum : coup lourd chargé à fond 4 %, technique 3 %, trempe 8 %. Un coup lourd se charge selon le Qi qu'il reste.
+- Il vient de la **réserve de Qi** (`data/ReserveQi`), pas du Qi de cultivation : se battre ne fait pas reculer la progression. Elle s'ouvre à Qi Gathering avec 100, et gagne 25 par royaume.
+- Elle se remplit seule en 1 min, ou en 12 s en méditant, mais pas dans les 5 s qui suivent une dépense *(valeurs provisoires)*.
+- Coûts, en part de la réserve : coup lourd chargé à fond 4 %, technique 3 %, trempe 8 %. Un coup lourd se charge selon le Qi qu'il reste.
 - Une déviation en rend 2 %. Elle ne fait jamais monter de niveau.
 - **Surchauffe** sous 10 % : la posture se vide 1,5 fois plus vite et remonte 2 fois moins vite, le bord de l'écran tremble. Elle cesse au-dessus de 10 %.
-- Un Mortel sans Qi garde, dévie, esquive et enchaîne sans pénalité : la surchauffe commence au premier royaume qui a du Qi.
+- Avant Qi Gathering, on garde, dévie, esquive et enchaîne sans pénalité, et les techniques sont gratuites : la surchauffe commence avec la réserve.
 
 ### Trempe
 - L'arme s'embrase de la flamme équipée pendant 10 secondes : plus de pression sur la posture. Seule cette arme brûle ; rangée puis reprise, elle brûle encore.

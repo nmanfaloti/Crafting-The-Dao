@@ -50,7 +50,7 @@ public class SkillGameTests {
         loadAround(h, p.blockPosition());
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Fighter.of(p).tick(true);
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, GATHERING));
+        qi(p, ALL, GATHERING);
         SkillKnowledge.set(p, PlayerSkills.NONE.with(FIST));
         return p;
     }
@@ -72,7 +72,16 @@ public class SkillGameTests {
         }
     }
 
-    static float qi(ServerPlayer p) { return p.getData(CTDAttachments.CULTIVATION).qi(); }
+    /** What is left in the reserve, out of ALL: their Qi of cultivation has nothing to do with it. */
+    static void qi(ServerPlayer p, float left, int level) {
+        p.setData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION, new net.ctd.ctdmod.data.CultivationData(500, 1000, level));
+        p.setData(net.ctd.ctdmod.data.CTDAttachments.RESERVE_MANQUANTE, net.ctd.ctdmod.data.ReserveQi.max(p) * (1 - left / ALL));
+    }
+
+    static float qi(ServerPlayer p) {
+        float missing = p.getData(net.ctd.ctdmod.data.CTDAttachments.RESERVE_MANQUANTE);
+        return missing == 0 ? ALL : ALL * (1 - missing / net.ctd.ctdmod.data.ReserveQi.max(p));
+    }
 
     static void ticks(SkillCaster c, int n) { for (int i = 0; i < n; i++) c.tick(); }
 
@@ -100,9 +109,9 @@ public class SkillGameTests {
         check(h, !c.isCasting() && c.cast(0, 0), "no rest after it");
         ticks(c, LENGTH);
         check(h, c.refusal(1).equals(Optional.of(Refusal.EMPTY)) && c.refusal(-1).equals(Optional.of(Refusal.EMPTY)), "nothing there");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(500, ALL, GATHERING));
-        check(h, c.refusal(0).equals(Optional.of(Refusal.QI)) && !c.cast(0, 0) && qi(p) == 500, "not enough Qi costs nothing");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, REFINING));
+        qi(p, 500, GATHERING);
+        check(h, c.refusal(0).equals(Optional.of(Refusal.QI)) && !c.cast(0, 0) && near(qi(p), 500), "not enough Qi costs nothing");
+        qi(p, ALL, REFINING);
         check(h, c.refusal(0).equals(Optional.of(Refusal.REALM)) && !c.cast(0, 0) && qi(p) == ALL, "a realm too low");
         h.succeed();
     }
@@ -263,7 +272,7 @@ public class SkillGameTests {
         strike(h, p);
         ticks(c, LENGTH);
         check(h, SkillKnowledge.rank(p, FIST, skill) == 2 && near(skill.cost(2), 0.06f * 0.92f), "second rank");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, GATHERING));
+        qi(p, ALL, GATHERING);
         strike(h, p);
         check(h, near(qi(p), ALL * (1 - 0.0552f)), "cheaper: " + qi(p));
         float touched = husk.getHealth();
@@ -299,10 +308,10 @@ public class SkillGameTests {
         ServerPlayer p = caster(h);
         SkillKnowledge.set(p, PlayerSkills.NONE);
         ItemStack manual = SkillManualItem.of(FIST).copyWithCount(1);
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, REFINING));
+        qi(p, ALL, REFINING);
         manual.finishUsingItem(h.getLevel(), p);
         check(h, manual.getCount() == 1 && !SkillKnowledge.of(p).knows(FIST), "a realm too low keeps it");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, GATHERING));
+        qi(p, ALL, GATHERING);
         manual.finishUsingItem(h.getLevel(), p);
         check(h, manual.isEmpty() && SkillKnowledge.of(p).knows(FIST), "read");
         ItemStack second = SkillManualItem.of(FIST);

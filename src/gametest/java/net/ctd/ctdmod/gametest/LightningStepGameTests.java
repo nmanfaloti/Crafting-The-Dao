@@ -37,7 +37,7 @@ public class LightningStepGameTests {
     /** Someone on a floor of stone 7 wide and 18 long, who looks along it. */
     static ServerPlayer onLane(GameTestHelper h, int lane, int uses) {
         ServerPlayer p = caster(h);
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, FOUNDATION));
+        qi(p, ALL, FOUNDATION);
         SkillKnowledge.set(p, new PlayerSkills(Map.of(STEP, uses), List.of(Optional.of(STEP))));
         BlockPos start = h.absolutePos(new BlockPos(4, 20 + 12 * lane, 4));
         for (int x = -3; x <= 3; x++) for (int z = -2; z <= 15; z++) set(h, start.offset(x, -1, z), Blocks.STONE.defaultBlockState());
@@ -147,7 +147,7 @@ public class LightningStepGameTests {
     }
 
     static void back(ServerPlayer p, Vec3 start) {
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, FOUNDATION));
+        qi(p, ALL, FOUNDATION);
         p.moveTo(start.x, start.y, start.z, 0, 0);
         p.setOnGround(true);
     }

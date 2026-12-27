@@ -198,6 +198,23 @@ public final class CTDAttachments {
                 .sync((holder, to) -> holder != to && to.connection.hasChannel(SyncAttachmentsPayload.TYPE), ByteBufCodecs.BOOL)
                 .build());
 
+    /**
+     * Qi qui manque dans la réserve, voir {@link ReserveQi} ; absent quand elle est pleine.
+     * <p>
+     * Gardé à la mort : mourir ne doit pas la remplir.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> RESERVE_MANQUANTE =
+        DR.register("reserve_manquante", () ->
+            AttachmentType.builder(() -> 0F)
+                .serialize(Codec.FLOAT)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Ticks pendant lesquels la réserve ne se remplit pas encore, après une dépense. Oublié en quittant le jeu. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> RESERVE_PAUSE =
+        DR.register("reserve_pause", () -> AttachmentType.builder(() -> 0).build());
+
     private CTDAttachments() {
         // Classe utilitaire : pas d'instanciation.
     }
