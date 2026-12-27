@@ -165,7 +165,7 @@ public class InsideOutsideGameTests {
     @GameTest(template = "empty")
     public static void withoutQiItGoesThrough(GameTestHelper h) {
         ServerPlayer p = palm(h, 5, 0);
-        p.setData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION, new net.ctd.ctdmod.data.CultivationData(600, ALL, FOUNDATION));
+        qi(p, 600, FOUNDATION);
         open(h, p, MOMENT + 1);
         check(h, shoot(h, p, null).isRemoved() && near(qi(p), 100), "nothing left to pay: " + qi(p));
         h.succeed();

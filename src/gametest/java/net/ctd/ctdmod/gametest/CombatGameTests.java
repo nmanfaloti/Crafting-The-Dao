@@ -684,12 +684,13 @@ public class CombatGameTests {
         check(h, f.rules().technique().isPresent() && f.press(CombatInput.TECHNIQUE), "a mortal can do it");
         ticks(f, 40);
         check(h, husk.getHealth() == husk.getMaxHealth(), "not through a wall");
-        var cultivation = net.ctd.ctdmod.data.CTDAttachments.CULTIVATION;
-        p.setData(cultivation, new net.ctd.ctdmod.data.CultivationData(0, 1000, 60));
+        qi(p, 0, 60);
         ticks(f, 200);
         check(h, !f.press(CombatInput.TECHNIQUE), "a cultivator without Qi cannot");
-        p.setData(cultivation, new net.ctd.ctdmod.data.CultivationData(500, 1000, 60));
-        check(h, f.press(CombatInput.TECHNIQUE) && p.getData(cultivation).qi() < 500, "it costs Qi");
+        qi(p, 500, 60);
+        var before = p.getData(CULTIVATION);
+        check(h, f.press(CombatInput.TECHNIQUE) && qi(p) < 500, "it costs Qi");
+        check(h, p.getData(CULTIVATION).equals(before), "but no cultivation");
         h.succeed();
     }
 
@@ -848,8 +849,16 @@ public class CombatGameTests {
 
     static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<net.ctd.ctdmod.data.CultivationData>> CULTIVATION = net.ctd.ctdmod.data.CTDAttachments.CULTIVATION;
 
-    static void qi(ServerPlayer p, float qi, int level) { p.setData(CULTIVATION, new net.ctd.ctdmod.data.CultivationData(qi, 1000, level)); }
-    static float qi(ServerPlayer p) { return p.getData(CULTIVATION).qi(); }
+    /** What is left in the reserve, out of 1000: their Qi of cultivation has nothing to do with it. */
+    static void qi(ServerPlayer p, float left, int level) {
+        p.setData(net.ctd.ctdmod.data.CTDAttachments.CULTIVATION, new net.ctd.ctdmod.data.CultivationData(500, 1000, level));
+        p.setData(net.ctd.ctdmod.data.CTDAttachments.RESERVE_MANQUANTE, net.ctd.ctdmod.data.ReserveQi.max(p) * (1 - left / 1000));
+    }
+
+    static float qi(ServerPlayer p) {
+        float missing = p.getData(net.ctd.ctdmod.data.CTDAttachments.RESERVE_MANQUANTE);
+        return missing == 0 ? 1000 : 1000 * (1 - missing / net.ctd.ctdmod.data.ReserveQi.max(p));
+    }
 
     /** The most a heavy blow, held to its end, takes from a posture. */
     static float charged(Fighter f) {
@@ -876,7 +885,7 @@ public class CombatGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void aDeflectionGivesQiButNoLevel(GameTestHelper h) {
+    public static void aDeflectionGivesQiButNoCultivation(GameTestHelper h) {
         ServerPlayer p = player(h), q = player(h, 4.5, 6.5, 180, GameType.SURVIVAL);
         Fighter f = Fighter.of(p);
         qi(p, 500, 60);
@@ -885,12 +894,13 @@ public class CombatGameTests {
         check(h, Defence.receive(f, Incoming.of(q, blow(Fighter.of(q), Signal.NONE))) == Defence.Outcome.DEFLECTED, "deflected");
         check(h, qi(p) > 500, "some Qi comes back");
         qi(p, 999, 60);
+        var before = p.getData(CULTIVATION);
         f.press(CombatInput.UNGUARD);
         ticks(f, 60);
         f.press(CombatInput.GUARD);
         ticks(f, 1);
         Defence.receive(f, Incoming.of(q, blow(Fighter.of(q), Signal.NONE)));
-        check(h, p.getData(CULTIVATION).level() == 60 && qi(p) == 999, "nobody rises in realm that way");
+        check(h, p.getData(CULTIVATION).equals(before) && qi(p) == 1000, "full, and nobody rises in realm that way");
         h.succeed();
     }
 

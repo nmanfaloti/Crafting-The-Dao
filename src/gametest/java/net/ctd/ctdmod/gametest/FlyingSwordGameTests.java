@@ -230,14 +230,14 @@ public class FlyingSwordGameTests {
         press(h, p, THROWN);
         fly(p, 20);
         check(h, near(qi(p) / ALL, 1 - COST - DRAIN), "each second: " + qi(p));
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL * DRAIN * 1.5f, ALL, FOUNDATION));
+        qi(p, ALL * DRAIN * 1.5f, FOUNDATION);
         fly(p, 20);
         check(h, isAway(p) && swords(p).getFirst().state() == FlyingSword.State.FLIES, "enough for one more");
         fly(p, 20);
         check(h, qi(p) > 0 && swords(p).stream().noneMatch(s -> s.state() == FlyingSword.State.FLIES), "no more Qi");
         fly(p, 20);
         check(h, !isAway(p), "in the hand");
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, FOUNDATION));
+        qi(p, ALL, FOUNDATION);
         press(h, p, THROWN);
         for (int i = 0; i < 60; i++) {
             fly(p, 1);
@@ -322,7 +322,7 @@ public class FlyingSwordGameTests {
         FormationScene.play(h, "sword", s -> {
             ServerPlayer owner = s.player("owner", net.ctd.ctdmod.formation.FormationLevel.GRANDMASTER, new BlockPos(5, 2, 4));
             ServerPlayer p = s.player("sword", net.ctd.ctdmod.formation.FormationLevel.GRANDMASTER, new BlockPos(4, 2, -8));
-            p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, FOUNDATION));
+            qi(p, ALL, FOUNDATION);
             SkillKnowledge.set(p, new PlayerSkills(Map.of(SWORD, 0), List.of(Optional.of(SWORD))));
             p.setOnGround(true);
             look(p, 0, 0);

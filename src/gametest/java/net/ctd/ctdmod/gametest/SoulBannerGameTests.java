@@ -49,7 +49,7 @@ public class SoulBannerGameTests {
     }
 
     static void carry(ServerPlayer p, int uses) {
-        p.setData(CTDAttachments.CULTIVATION, new CultivationData(ALL, ALL, FOUNDATION + 4));
+        qi(p, ALL, FOUNDATION + 4);
         SkillKnowledge.set(p, new PlayerSkills(Map.of(SKILL, uses), List.of(Optional.of(SKILL))));
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Fighter.of(p).tick(true);

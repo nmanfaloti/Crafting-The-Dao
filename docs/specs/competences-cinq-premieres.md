@@ -28,7 +28,7 @@ Des compétences de Qi à apprendre, qui ne dépendent pas de l'arme en main. El
 - Un lancer raté faute de Qi ne coûte rien et le dit au joueur.
 
 ### Coût et maîtrise
-- Le coût est une part du Qi maximum, comme pour les techniques d'arme. Un royaume sans Qi ne peut pas lancer.
+- Le coût est une part de la réserve de Qi, comme pour les techniques d'arme. Un royaume sans Qi ne peut pas lancer.
 - **Maîtrise** (demandée par le doc) : chaque lancer qui touche ou sert fait progresser. Cinq rangs*. Chaque rang retire 8 %* du coût d'origine et améliore un point propre à la compétence.
 - Lancer dans le vide ne fait pas progresser.
 
