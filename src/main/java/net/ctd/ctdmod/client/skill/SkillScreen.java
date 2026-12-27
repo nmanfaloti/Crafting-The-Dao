@@ -40,7 +40,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The skills of each sect on the left, the chosen one and those at hand on the right, and the player between them.
- * The arrows choose a skill, and the key that casts from a slot puts it there.
+ * The arrows choose a skill, the key that casts from a slot puts it there, and the numbers go from one set to another.
  */
 final class SkillScreen extends PageScreen {
     private static final int MARGIN = 8;
@@ -97,6 +97,15 @@ final class SkillScreen extends PageScreen {
         return SkillKnowledge.of(minecraft.player);
     }
 
+    /** The set that is shown: it is the one at hand once the page is closed. */
+    private int set() {
+        return SkillSets.chosen(minecraft.player);
+    }
+
+    private List<Optional<ResourceLocation>> atHand() {
+        return skills().sets().get(set());
+    }
+
     private RegistryAccess registries() {
         return minecraft.player.registryAccess();
     }
@@ -150,7 +159,7 @@ final class SkillScreen extends PageScreen {
     protected void build() {
         List<ResourceLocation> all = Skills.all(registries());
         if (chosen == null && !all.isEmpty()) {
-            chosen = skills().slots().stream().flatMap(Optional::stream).filter(all::contains).findFirst()
+            chosen = atHand().stream().flatMap(Optional::stream).filter(all::contains).findFirst()
                     .orElseGet(() -> all.stream().filter(skills()::knows).findFirst().orElse(all.getFirst()));
         }
         int inner = panelWidth() - PADDING * 2;
@@ -202,7 +211,7 @@ final class SkillScreen extends PageScreen {
 
     private SkillOrb orb(ResourceLocation id) {
         SkillOrb orb = new SkillOrb(CELL, RADIUS, () -> Optional.of(id), () -> skills().knows(id))
-                .chosenWhen(() -> id.equals(chosen)).atHandWhen(() -> skills().slots().contains(Optional.of(id))).onPress(button -> take(id, button));
+                .chosenWhen(() -> id.equals(chosen)).atHandWhen(() -> atHand().contains(Optional.of(id))).onPress(button -> take(id, button));
         orb.tooltip(Skills.title(id));
         orbs.put(id, orb);
         return orb;
@@ -221,7 +230,14 @@ final class SkillScreen extends PageScreen {
             slots.add(slot);
             places.add(UiContainer.column(0, slot, Page.note(Page.fit(font, SkillKeys.castKey(place), BIG)).color(UiTheme.TEXT_TITLE)).align(UiContainer.Align.CENTER));
         }
-        UiElement atHand = Page.section(text("slots"), width, UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
+        UiContainer sets = UiContainer.row(0);
+        for (int i = 0; i < PlayerSkills.SETS; i++) {
+            int one = i;
+            SetTab tab = new SetTab(one, () -> set() == one, () -> skills().isEmpty(one), () -> SkillSets.choose(one));
+            tab.tooltip(text("set", one + 1));
+            sets.add(tab);
+        }
+        UiElement atHand = UiContainer.column(GAP, Page.heading(new PageSides(width, Page.title(text("slots")), sets), width), UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
         atHand.measure(font);
         return UiContainer.column(GAP, new UiScrollPanel(height - atHand.height() - GAP, 0, new UiSpacer(width - SCROLLBAR, 0),
                 new UiLive<>(() -> new Shown(chosen, skills()), now -> detail(width - SCROLLBAR))), atHand);
@@ -232,7 +248,7 @@ final class SkillScreen extends PageScreen {
         if (chosen == null || !skills().knows(chosen)) {
             return text("hint.unknown");
         }
-        int place = skills().slots().indexOf(Optional.of(chosen));
+        int place = atHand().indexOf(Optional.of(chosen));
         return place >= 0 ? text("hint.remove", SkillKeys.castKey(place))
                 : text("hint.equip", IntStream.range(0, PlayerSkills.SLOTS).mapToObj(slot -> SkillKeys.castKey(slot).getString()).collect(Collectors.joining(" · ")));
     }
@@ -243,7 +259,7 @@ final class SkillScreen extends PageScreen {
 
     /** What is in a slot, if a datapack did not take it away. */
     private Optional<ResourceLocation> shown(int slot) {
-        return skills().at(slot).filter(id -> Skills.get(registries(), id).isPresent());
+        return atHand().get(slot).filter(id -> Skills.get(registries(), id).isPresent());
     }
 
     private UiElement detail(int width) {
@@ -297,8 +313,8 @@ final class SkillScreen extends PageScreen {
     }
 
     private void equip(int slot, Optional<ResourceLocation> skill) {
-        if (!skill.equals(skills().at(slot))) {
-            PacketDistributor.sendToServer(new EquipSkillPayload(slot, skill));
+        if (!skill.equals(atHand().get(slot))) {
+            PacketDistributor.sendToServer(new EquipSkillPayload(set(), slot, skill));
         }
     }
 
@@ -307,10 +323,14 @@ final class SkillScreen extends PageScreen {
         for (int slot = 0; slot < PlayerSkills.SLOTS; slot++) {
             if (SkillKeys.CAST.get(slot).matches(keyCode, scanCode)) {
                 if (chosen != null && skills().knows(chosen)) {
-                    equip(slot, skills().at(slot).equals(Optional.of(chosen)) ? Optional.empty() : Optional.of(chosen));
+                    equip(slot, atHand().get(slot).equals(Optional.of(chosen)) ? Optional.empty() : Optional.of(chosen));
                 }
                 return true;
             }
+        }
+        if (keyCode >= InputConstants.KEY_1 && keyCode < InputConstants.KEY_1 + PlayerSkills.SETS) {
+            SkillSets.choose(keyCode - InputConstants.KEY_1);
+            return true;
         }
         switch (keyCode) {
             case InputConstants.KEY_LEFT -> step(-1);

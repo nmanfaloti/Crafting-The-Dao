@@ -128,6 +128,7 @@ public final class CTDNetworking {
         registrar.playToClient(LockedSlotPayload.TYPE, LockedSlotPayload.STREAM_CODEC, LockedSlotPayload.Handler::handle);
         registrar.playToClient(PalmPayload.TYPE, PalmPayload.STREAM_CODEC, PalmPayload.Handler::handle);
         registrar.playToServer(EquipSkillPayload.TYPE, EquipSkillPayload.STREAM_CODEC, EquipSkillPayload.Handler::handle);
+        registrar.playToServer(UseSkillSetPayload.TYPE, UseSkillSetPayload.STREAM_CODEC, UseSkillSetPayload.Handler::handle);
         registrar.playToClient(InnerCorePayload.TYPE, InnerCorePayload.STREAM_CODEC, InnerCorePayload.Handler::handle);
         registrar.playToClient(LightningLeapPayload.TYPE, LightningLeapPayload.STREAM_CODEC, LightningLeapPayload.Handler::handle);
         registrar.playToClient(LightningImagePayload.TYPE, LightningImagePayload.STREAM_CODEC, LightningImagePayload.Handler::handle);

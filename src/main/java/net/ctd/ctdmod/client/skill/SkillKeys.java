@@ -40,6 +40,7 @@ public final class SkillKeys {
             .mapToObj(slot -> key("key.ctdmod.skill_" + (slot + 1), USUAL[slot])).toList();
     static final KeyMapping SCREEN = key(SkillManualItem.SCREEN_KEY, InputConstants.KEY_U);
 
+    private static final KeyMapping NEXT_SET = key("key.ctdmod.skill_set", InputConstants.KEY_H);
     private static final int NOTHING = -1;
     /** The slot whose gesture lasts as long as its key is held. */
     private static int held = NOTHING;
@@ -53,6 +54,7 @@ public final class SkillKeys {
 
     public static void register(RegisterKeyMappingsEvent event) {
         CAST.forEach(event::register);
+        event.register(NEXT_SET);
         event.register(SCREEN);
     }
 
@@ -65,9 +67,20 @@ public final class SkillKeys {
         return CAST.get(slot).getTranslatedKeyMessage();
     }
 
+    /** The one that takes the next set. */
+    public static Component setKey() {
+        return NEXT_SET.getTranslatedKeyMessage();
+    }
+
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         LocalPlayer player = Minecraft.getInstance().player;
+        while (NEXT_SET.consumeClick()) {
+            if (player != null) {
+                SkillSets.next(player);
+            }
+        }
+        SkillSets.tick(player);
         for (int slot = 0; slot < CAST.size(); slot++) {
             while (CAST.get(slot).consumeClick()) {
                 if (player != null) {
