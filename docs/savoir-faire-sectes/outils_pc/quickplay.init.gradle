@@ -1,0 +1,7 @@
+allprojects { p ->
+    p.afterEvaluate {
+        p.extensions.findByName('neoForge')?.runs?.named('client') {
+            programArguments.addAll '--quickPlaySingleplayer', 'Catalogue des batiments'
+        }
+    }
+}
