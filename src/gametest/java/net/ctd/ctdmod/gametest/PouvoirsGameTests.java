@@ -87,6 +87,7 @@ public class PouvoirsGameTests {
 
         ServerPlayer revenu = new ServerPlayer(p.server, p.serverLevel(), p.getGameProfile(), p.clientInformation());
         net.neoforged.neoforge.event.EventHooks.onPlayerClone(revenu, p, true);
+        p.getAdvancements().setPlayer(p); // Le nouveau corps les a prises, mais il n'a pas de connexion
         ItemStackHandler garde = revenu.getData(CTDAttachments.INVENTAIRE_AME);
         check(h, garde.getSlots() == InventaireAme.CASES, "same size: " + garde.getSlots());
         check(h, garde.getStackInSlot(0).getCount() == 5, "kept on death");
