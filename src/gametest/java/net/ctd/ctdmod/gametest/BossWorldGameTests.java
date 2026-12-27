@@ -172,7 +172,7 @@ public class BossWorldGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "boss_world_3", timeoutTicks = 6000)
+    @GameTest(template = "empty", batch = "boss_world_5", timeoutTicks = 6000)
     public static void whatGrewThereIsGoneForTheNextFight(GameTestHelper h) {
         ServerPlayer p = only(h);
         pass(h, head(h), p, lord -> {

@@ -329,15 +329,19 @@ public class SectArtScoreGameTests {
         Leadership rules = head(h).leads().orElseThrow().rules();
         check(h, rules.phaseAt(1) == 0 && rules.phaseAt(0.65f) == 1 && rules.phaseAt(0.31f) == 1 && rules.phaseAt(0) == 2, "phases by health");
         WanderingCultivator one = head(h);
-        // far above all the other tests: nobody is near
-        one.setPos(one.getX(), one.getY() + 150, one.getZ());
+        // over all the other tests, at the first height where none of their players is near
+        double apart = 2 * rules.arena().radius();
+        do {
+            one.setPos(one.getX(), one.getY() + apart, one.getZ());
+        } while (h.getLevel().players().stream().anyMatch(other -> other.position().closerThan(one.position(), apart)));
         LeaderFight fight = new LeaderFight(one, rules, null);
         one.setHealth(100);
         for (int i = 0; i < rules.arena().forgets() / 2; i++) fight.tick();
         check(h, one.getHealth() == 100, "not at once");
         for (int i = 0; i < rules.arena().forgets(); i++) fight.tick();
-        check(h, one.getHealth() == 400 && fight.phase() == 0, "as if nobody had come: " + one.getHealth());
-        h.getLevel().getEntitiesOfClass(WanderingCultivator.class, one.getBoundingBox().inflate(10, 200, 10)).forEach(LivingEntity::discard);
+        check(h, one.getHealth() == 400 && fight.phase() == 0, "as if nobody had come: " + one.getHealth() + ", removed " + one.isRemoved() + ", watched by " + fight.watchers().size());
+        one.discard();
+        h.getLevel().getEntitiesOfClass(WanderingCultivator.class, h.getBounds().inflate(10)).forEach(LivingEntity::discard);
         h.succeed();
     }
 
