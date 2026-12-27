@@ -63,6 +63,10 @@ public final class UiBlade {
         return new SlantPainter(graphics, place.x, place.y, place.width, place.height, LEAN * place.height, place.mirrored);
     }
 
+    public void beam(GuiGraphics graphics, Place place, float share, Look look, float alpha) {
+        beam(graphics, place, share, look, 0, look, alpha);
+    }
+
     /** A straight and thin one, without an edge: a light that comes from where it is full, brighter as it goes, with a glint at its end. */
     public void beam(GuiGraphics graphics, Place place, float share, Look look, float more, Look moreLook, float alpha) {
         float first = Mth.clamp(share, 0, 1);

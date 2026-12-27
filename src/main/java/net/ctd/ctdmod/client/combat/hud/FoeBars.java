@@ -45,8 +45,8 @@ public final class FoeBars {
     private static final int HALF = 24;
     private static final int HEIGHT = 2;
     private static final int LOCKED_HALF = 40;
-    private static final int LIFE_HEIGHT = 3;
-    private static final int LOCKED_LIFE_HEIGHT = 4;
+    private static final int LIFE_HEIGHT = 2;
+    private static final int LOCKED_LIFE_HEIGHT = 3;
     /** Between life, posture and name. */
     private static final int GAP = 3;
     private static final int NAME_HEIGHT = 11;
@@ -124,7 +124,7 @@ public final class FoeBars {
                 int up = named ? NAME_HEIGHT : 0;
                 UiSkin.voile(graphics, Math.round(at.x) - half - VEIL_X, top - up - VEIL_Y, 2 * (half + VEIL_X), high + GAP + HEIGHT + up + 2 * VEIL_Y, 1);
             }
-            LIVES.computeIfAbsent(body, now -> new UiBlade()).draw(graphics, new UiBlade.Place(at.x - half, at.y - GAP - high, 2 * half, high, false), body.getHealth() / body.getMaxHealth(), LifeBar.LIFE, 1);
+            LIVES.computeIfAbsent(body, now -> new UiBlade()).beam(graphics, new UiBlade.Place(at.x - half, at.y - GAP - high, 2 * half, high, false), body.getHealth() / body.getMaxHealth(), LifeBar.LIFE, 1);
             if (named) {
                 var font = Minecraft.getInstance().font;
                 var name = UiSkin.titre(body.getDisplayName());
@@ -133,7 +133,7 @@ public final class FoeBars {
         }
         if (worn != null) {
             float posture = worn.posture().value();
-            PostureBar.draw(graphics, Math.round(at.x), y, living ? half * 3 / 4 : half, HEIGHT, posture / Posture.MAX, posture <= 0, 1);
+            PostureBar.thread(graphics, at.x, at.y, living ? half * 3 / 4 : half, posture / Posture.MAX, posture <= 0, 1);
         }
     }
 
