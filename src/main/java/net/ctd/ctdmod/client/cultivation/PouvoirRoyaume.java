@@ -21,12 +21,12 @@ public final class PouvoirRoyaume {
         return Component.translatable(cle(royaume));
     }
 
-    static Component description(CultivationTier royaume) {
+    public static Component description(CultivationTier royaume) {
         return aVenir(royaume) ? Component.translatable("page.ctdmod.cultivation.a_venir.texte") : Component.translatable(cle(royaume) + ".texte");
     }
 
     /** Le nom de réglage de la touche qui le déclenche, s'il en a une. */
-    static Optional<String> touche(CultivationTier royaume) {
+    public static Optional<String> touche(CultivationTier royaume) {
         return switch (royaume) {
             case SOUL_FORMATION -> Optional.of(InventaireAme.TOUCHE);
             case GRAND_ASCENSION -> Optional.of(PasEspace.TOUCHE);
