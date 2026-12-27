@@ -124,6 +124,7 @@ public class CTDClientMod {
         net.ctd.ctdmod.client.combat.mastery.MasteryKeys.register(event);
         FormationKeys.register(event);
         net.ctd.ctdmod.client.skill.SkillKeys.register(event);
+        net.ctd.ctdmod.client.pouvoir.PouvoirKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
 
@@ -140,6 +141,7 @@ public class CTDClientMod {
         event.register(CTDMenus.FORMATION.get(), FormationScreen::new);
         event.register(CTDMenus.DESTINATIONS.get(), DestinationScreen::new);
         event.register(CTDMenus.SECRET_ROOMS.get(), SecretRoomScreen::new);
+        event.register(CTDMenus.INVENTAIRE_AME.get(), net.ctd.ctdmod.client.pouvoir.InventaireAmeScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

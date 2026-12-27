@@ -23,7 +23,8 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
  * Pouvoirs passifs des royaumes ; un pouvoir acquis reste actif dans les royaumes suivants.
  * <p>
  * La Sagesse Terrestre (Golden Core) est un affichage : voir {@code client.SagesseTerrestre}. La survie à la mort
- * (Nascent Soul) est dans {@link AmeNaissante}.
+ * (Nascent Soul) est dans {@link AmeNaissante}. Ceux qui ont une touche : {@link InventaireAme} (Soul Formation) et
+ * {@link PasEspace} (Grand Ascension).
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class Pouvoirs {
