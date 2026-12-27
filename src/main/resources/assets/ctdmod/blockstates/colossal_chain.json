@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "odd=false,shape=y": {
+      "model": "ctdmod:block/decor/colossal_chain"
+    },
+    "odd=false,shape=z": {
+      "model": "ctdmod:block/decor/colossal_chain",
+      "x": 90
+    },
+    "odd=false,shape=x": {
+      "model": "ctdmod:block/decor/colossal_chain",
+      "x": 90,
+      "y": 90
+    },
+    "odd=false,shape=up_north": {
+      "model": "ctdmod:block/decor/colossal_chain_up"
+    },
+    "odd=false,shape=up_east": {
+      "model": "ctdmod:block/decor/colossal_chain_up",
+      "y": 90
+    },
+    "odd=false,shape=up_south": {
+      "model": "ctdmod:block/decor/colossal_chain_up",
+      "y": 180
+    },
+    "odd=false,shape=up_west": {
+      "model": "ctdmod:block/decor/colossal_chain_up",
+      "y": 270
+    },
+    "odd=true,shape=y": {
+      "model": "ctdmod:block/decor/colossal_chain_odd"
+    },
+    "odd=true,shape=z": {
+      "model": "ctdmod:block/decor/colossal_chain_odd",
+      "x": 90
+    },
+    "odd=true,shape=x": {
+      "model": "ctdmod:block/decor/colossal_chain_odd",
+      "x": 90,
+      "y": 90
+    },
+    "odd=true,shape=up_north": {
+      "model": "ctdmod:block/decor/colossal_chain_up_odd"
+    },
+    "odd=true,shape=up_east": {
+      "model": "ctdmod:block/decor/colossal_chain_up_odd",
+      "y": 90
+    },
+    "odd=true,shape=up_south": {
+      "model": "ctdmod:block/decor/colossal_chain_up_odd",
+      "y": 180
+    },
+    "odd=true,shape=up_west": {
+      "model": "ctdmod:block/decor/colossal_chain_up_odd",
+      "y": 270
+    }
+  }
+}

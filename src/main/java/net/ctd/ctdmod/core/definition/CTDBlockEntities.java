@@ -10,6 +10,8 @@ import java.util.function.Supplier;
 import net.ctd.ctdmod.combat.foe.TrainingDummyBlockEntity;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
+import net.ctd.ctdmod.block.decor.CultBannerEntity;
+import net.ctd.ctdmod.block.decor.SwordRackEntity;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.blockentity.formation.ElementalRuneEntity;
 import net.ctd.ctdmod.blockentity.formation.FormationCenterRuneEntity;
@@ -139,6 +141,11 @@ public class CTDBlockEntities {
 
     public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.furniture.BrickStoveEntity> BRICK_STOVE =
         create("brick_stove", net.ctd.ctdmod.village.murim.furniture.BrickStoveEntity.class, CTDFurniture.BRICK_STOVE);
+
+    public static final DeferredBlockEntityType<SwordRackEntity> SWORD_RACK =
+        create("sword_rack", SwordRackEntity.class, CTDBlocks.SWORD_RACK, CTDBlocks.BONE_WEAPON_RACK);
+    public static final DeferredBlockEntityType<CultBannerEntity> CULT_BANNER =
+        create("cult_banner", CultBannerEntity.class, CTDBlocks.CULT_BANNER);
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);

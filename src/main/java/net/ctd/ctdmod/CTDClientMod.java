@@ -34,6 +34,8 @@ import net.ctd.ctdmod.client.formation.DestinationScreen;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
+import net.ctd.ctdmod.client.render.CultBannerRenderer;
+import net.ctd.ctdmod.client.render.SwordRackRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationBatches;
 import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
@@ -185,6 +187,8 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.FLYING_MOUNT.get(), FlyingMountRenderer::new);
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
         event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.SWORD_RACK.get(), SwordRackRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.CULT_BANNER.get(), CultBannerRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.INSECT_JAR.get(), net.ctd.ctdmod.client.insect.InsectJarRenderer::new);

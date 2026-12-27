@@ -78,7 +78,11 @@ public final class MeditationServerHandler {
 
     /** Vrai si le joueur peut être assis là où il est. */
     public static boolean peutMediter(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && player.onGround() && !player.isPassenger()
+        return player.onGround() && peutResterAssis(player);
+    }
+
+    private static boolean peutResterAssis(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.isPassenger()
             && player.getPose() == Pose.STANDING && !EpreuveTribulation.estEnCours(player);
     }
 
@@ -93,7 +97,8 @@ public final class MeditationServerHandler {
         }
         // La position, et non deltaMovement : le serveur ne connaît pas la vitesse d'un joueur qui marche.
         Vec3 place = state.ticks < REPIT ? player.position() : state.place;
-        if (!peutMediter(player) || player.position().distanceToSqr(place) > ECART_MAX_SQ) {
+        // Placé sur un coussin, le client se dit en l'air un instant : le sol ne compte qu'après le répit.
+        if (!peutResterAssis(player) || state.ticks >= REPIT && !player.onGround() || player.position().distanceToSqr(place) > ECART_MAX_SQ) {
             arreter(player);
             return;
         }

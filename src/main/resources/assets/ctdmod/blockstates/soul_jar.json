@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/decor/soul_jar"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/decor/soul_jar",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/decor/soul_jar",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/decor/soul_jar",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=south,mount=wall,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_wall_medium"
+    },
+    "facing=south,mount=wall,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_wall_great"
+    },
+    "facing=south,mount=mast,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_mast_medium"
+    },
+    "facing=south,mount=mast,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_mast_great"
+    },
+    "facing=west,mount=wall,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_wall_medium",
+      "y": 90
+    },
+    "facing=west,mount=wall,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_wall_great",
+      "y": 90
+    },
+    "facing=west,mount=mast,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_mast_medium",
+      "y": 90
+    },
+    "facing=west,mount=mast,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_mast_great",
+      "y": 90
+    },
+    "facing=north,mount=wall,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_wall_medium",
+      "y": 180
+    },
+    "facing=north,mount=wall,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_wall_great",
+      "y": 180
+    },
+    "facing=north,mount=mast,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_mast_medium",
+      "y": 180
+    },
+    "facing=north,mount=mast,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_mast_great",
+      "y": 180
+    },
+    "facing=east,mount=wall,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_wall_medium",
+      "y": 270
+    },
+    "facing=east,mount=wall,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_wall_great",
+      "y": 270
+    },
+    "facing=east,mount=mast,size=medium": {
+      "model": "ctdmod:block/decor/cult_banner_mast_medium",
+      "y": 270
+    },
+    "facing=east,mount=mast,size=great": {
+      "model": "ctdmod:block/decor/cult_banner_mast_great",
+      "y": 270
+    }
+  }
+}
