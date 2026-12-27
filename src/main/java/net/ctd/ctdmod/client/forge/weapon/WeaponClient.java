@@ -53,8 +53,8 @@ public final class WeaponClient {
     private static final int FORGET_EVERY = 200;
     /** Wrist of someone who does nothing, in degrees: the weapon points ahead, a little up. */
     private static final float WRIST = -20;
-    /** Same for a sword that is only carried: its point up ahead, almost at the same angle whatever the arm does. */
-    private static final float CARRIED = -14;
+    /** Same for what is only carried, by kind: almost at the same angle whatever the arm does. A sword has its point up ahead, a scythe stands. */
+    private static final Map<WeaponKind, Float> CARRIED = new HashMap<>(Map.of(WeaponKind.SWORD, -14f, WeaponKind.SCYTHE, -80f));
     private static final float STEADY = 0.8f;
     private static final Map<Integer, PowerFx> POWERS = new HashMap<>();
     /** Wrist of the last player posed: what they hold is drawn right after. */
@@ -155,7 +155,7 @@ public final class WeaponClient {
         TemperFire.holder(entity);
         PowerFx power = POWERS.isEmpty() ? null : POWERS.get(entity.getId());
         float[] pose = power == null ? null : power.pose();
-        wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && weapon.kind() == WeaponKind.SWORD ? carried(model) : WRIST;
+        wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && CARRIED.containsKey(weapon.kind()) ? carried(model, CARRIED.get(weapon.kind())) : WRIST;
         if (pose == null && WeaponHold.isBow(entity.getMainHandItem())) {
             wrist = BowCarry.pose(entity, model);
             copyClothes(model);
@@ -182,10 +182,10 @@ public final class WeaponClient {
         copyClothes(model);
     }
 
-    /** The wrist of someone who carries a sword; it is free again to dig. */
-    private static float carried(PlayerModel<?> model) {
+    /** The wrist of someone who carries a weapon; it is free again to dig. */
+    private static float carried(PlayerModel<?> model, float rest) {
         float free = Mth.sqrt(Math.max(0, Mth.sin(Mth.PI * model.attackTime)));
-        return Mth.lerp(free, CARRIED - STEADY * model.rightArm.xRot * Mth.RAD_TO_DEG, WRIST);
+        return Mth.lerp(free, rest - STEADY * model.rightArm.xRot * Mth.RAD_TO_DEG, WRIST);
     }
 
     private static void copyClothes(PlayerModel<?> model) {
