@@ -16,6 +16,7 @@ public final class BladeText {
     private static final float TALL = 6;
     private static final float INSIDE = 8;
     private static final float APART = 2;
+    private static final float UNDER = 2.5f;
     /** Under this opacity the game draws a text opaque. */
     private static final float READABLE = 0.05f;
 
@@ -35,6 +36,10 @@ public final class BladeText {
 
     public static void above(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
         write(graphics, place, numbers, 0, place.y() - 1, UiTheme.TEXT_HINT, alpha);
+    }
+
+    public static void under(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
+        write(graphics, place, numbers, 0, place.y() + place.height() + UNDER + TALL, UiTheme.TEXT_HINT, alpha);
     }
 
     /** What the large number and what is beside it take. */
