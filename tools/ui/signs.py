@@ -20,7 +20,8 @@ SMOOTH = '{\n  "texture": {\n    "blur": true,\n    "clamp": true\n  }\n}\n'
 
 SIGNS = {
     "none": "氣",
-    "sword": "劍", "sword/swallow": "燕", "sword/swallow_technique": "閃", "sword/swallow_secret": "舞",
+    "sword": "劍", "sword/plum": "梅", "sword/plum_technique": "枝", "sword/plum_secret": "冬",
+    "sword/swallow": "燕", "sword/swallow_technique": "閃", "sword/swallow_secret": "舞",
     "spear": "槍", "spear/dragon": "龍", "spear/dragon_technique": "突", "spear/dragon_secret": "天",
     "gauntlets": "拳", "gauntlets/extremes": "極", "gauntlets/extremes_technique": "震", "gauntlets/extremes_secret": "山",
     "katana": "刀", "katana/lightning": "雷", "katana/lightning_technique": "閃", "katana/lightning_secret": "月",

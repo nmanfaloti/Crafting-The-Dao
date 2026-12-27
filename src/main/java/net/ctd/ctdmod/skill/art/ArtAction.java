@@ -38,6 +38,7 @@ public final class ArtAction extends CombatAction {
         if (age == gesture.strike()) {
             art.unleash(fighter.body(), RANK, () -> { });
         }
+        gesture.goesOn(fighter, age);
     }
 
     @Override

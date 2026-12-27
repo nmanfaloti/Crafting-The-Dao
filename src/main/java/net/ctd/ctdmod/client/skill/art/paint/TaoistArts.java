@@ -114,7 +114,7 @@ public final class TaoistArts {
                 float come = Mth.clamp((time - mark.from()) / (mark.at() - mark.from()), 0, 1);
                 float shown = ramp(time, mark.from() - 8, 10) * (1 - ramp(time, mark.at() + 9, 11));
                 Vec3 behind = mark.place().add(mark.way().scale(7));
-                light.upright(Light.FIGURE, behind, GIANT / 2, GIANT, scene.deep(), 0.9f * shown, 1);
+                light.hologram(scene.body(), "air_slam", Math.min(1, 1.2f * come), ramp(time, mark.at() - 3, 3), behind, mark.way().reverse(), GIANT, scene.deep(), 0.9f * shown);
                 light.facing(Light.SEAL, up(behind, GIANT * 0.8), 6, 0.01f * time, scene.deep(), 0.55f * shown, 1);
                 double high = 16 * (1 - come * come * come);
                 light.line(Light.BLADE, up(mark.place(), high + SWORD), up(mark.place(), high - 0.8), 2.4f, scene.bright(), shown, 1);

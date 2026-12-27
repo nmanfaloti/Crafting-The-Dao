@@ -1,4 +1,5 @@
-"""What the greatest flames are made of: a dragon, a tree and its leaves, crystals of ice, the petals of a lotus.
+"""What the greatest flames are made of: a dragon, a tree and its leaves, crystals of ice, the petals of a lotus,
+and the tiger of the Peng.
 They have no texture: the game covers them with fire (shader "spirit"), which only needs their texture coordinates:
 u goes from one side to the other, v along the shape, both 0 to 1. Run after ctd3d.py and creatures.py, then
 
@@ -77,6 +78,101 @@ def dragon():
                                         (-1.7, side * 1.25, 0.5)], [0.04, 0.036, 0.03, 0.022, 0.003], 6, 44))
     return fuse("dragon", pieces, 0.030, 1), lambda p: (abs(math.atan2(p.y, -p.z)) / math.pi, min(1, max(0, (1.7 - p.x) / (length + 3.1))))
 
+# ============================================================================= TIGER
+@spirit(5200, far=1700)
+def tiger():
+    """Standing on the origin, looking towards +X, 1.2 high at the shoulders; the game moves its legs, its spine and its tail
+    (TigerBody.java, that knows the same joints). u: 0 its belly, 1 its back; from 2 on, teeth and claws. v: along its stripes."""
+    o, sharp = [], []
+    b = lambda c, s, r=(0, 0, 0), d=3: o.append(ball("tg", c, s, r, d))
+    s = lambda p, r, f=1.0, n=26, sides=12: o.append(sweep("tg", p, r, sides, n, f))
+
+    def point(p, r):                                                         # what it bites and tears with
+        o.append(sweep("tp", p, r, 7, 9))
+        sharp.append((Vector(p[-1]), (Vector(p[-1]) - Vector(p[0])).length * 0.8))
+
+    # the trunk: a deep chest, a tucked belly, strong haunches, shoulder blades higher than the back
+    s([(-0.98, 0, 0.90), (-0.72, 0, 0.90), (-0.30, 0, 0.90), (0.12, 0, 0.92), (0.48, 0, 0.95), (0.74, 0, 1.03)], [0.17, 0.265, 0.235, 0.265, 0.30, 0.21], 0.84, 60, 22)
+    b((0.42, 0, 0.78), (0.32, 0.22, 0.22))
+    for y in (-1, 1):
+        b((0.44, y * 0.17, 1.02), (0.24, 0.10, 0.25), (0, 18, 0))            # shoulder blade
+        b((0.46, y * 0.20, 0.78), (0.17, 0.11, 0.22), (0, -8, 0))
+        b((-0.74, y * 0.16, 0.86), (0.28, 0.14, 0.28), (0, 14, 0))           # haunch
+        b((-0.66, y * 0.19, 0.64), (0.18, 0.11, 0.21), (0, -18, 0))
+        # fore leg, then hind leg
+        s([(0.47, y * 0.20, 0.80), (0.42, y * 0.215, 0.52), (0.47, y * 0.21, 0.26), (0.49, y * 0.21, 0.09)], [0.145, 0.105, 0.080, 0.088], 0.92)
+        s([(-0.70, y * 0.19, 0.74), (-0.60, y * 0.21, 0.50), (-0.82, y * 0.205, 0.30), (-0.78, y * 0.205, 0.09)], [0.165, 0.115, 0.066, 0.080], 0.9, 34)
+        for x, size in ((0.52, 1.0), (-0.74, 0.94)):                         # paws: four toes, their claws out
+            b((x, y * 0.21, 0.068), (0.125 * size, 0.108 * size, 0.070))
+            for c in range(4):
+                a = math.radians(-33 + 22 * c)
+                d = Vector((math.cos(a), math.sin(a), 0))
+                q = Vector((x + 0.03, y * 0.21, 0.052)) + d * 0.105 * size
+                b(tuple(q), (0.056 * size, 0.034 * size, 0.046), (0, 0, math.degrees(a)), 2)
+                q = q + d * 0.036 * size + Vector((0, 0, 0.018))
+                point([q, q + d * 0.050 + Vector((0, 0, 0.004)), q + d * 0.085 - Vector((0, 0, 0.045))], [0.019, 0.014, 0.002])
+        for x, z, k in ((0.32, 0.50, 1.0), (-0.92, 0.32, 0.9)):              # fire at its elbows and hocks
+            s([(x + 0.04, y * 0.215, z), (x - 0.12 * k, y * 0.23, z + 0.05), (x - 0.27 * k, y * 0.235, z + 0.16)], [0.050, 0.038, 0.003], 0.5, 14, 8)
+
+    # the neck and the head, low, its mouth wide open
+    trunk, claws = len(o), len(sharp)
+    s([(0.62, 0, 1.02), (0.86, 0, 1.10), (1.04, 0, 1.13)], [0.24, 0.20, 0.17], 0.95, 24, 18)
+    b((1.12, 0, 1.17), (0.175, 0.185, 0.145))                                # skull
+    b((1.19, 0, 1.225), (0.13, 0.115, 0.075), (0, 14, 0))
+    s([(1.18, 0, 1.17), (1.31, 0, 1.155), (1.42, 0, 1.135)], [0.112, 0.098, 0.084], 1.28)               # upper jaw
+    s([(1.20, 0, 1.25), (1.32, 0, 1.225), (1.43, 0, 1.180)], [0.050, 0.045, 0.036], 1.2)                 # bridge of the nose
+    b((1.462, 0, 1.172), (0.030, 0.044, 0.026))                              # nose
+    s([(1.08, 0, 1.03), (1.20, 0, 0.955), (1.31, 0, 0.895), (1.375, 0, 0.885)], [0.092, 0.070, 0.056, 0.040], 1.25)     # lower jaw
+    s([(1.10, 0, 1.05), (1.22, 0, 1.000), (1.32, 0, 0.945), (1.375, 0, 0.955)], [0.042, 0.042, 0.036, 0.014], 1.6)      # tongue
+    for y in (-1, 1):
+        b((1.375, y * 0.050, 1.112), (0.078, 0.062, 0.056))                  # whisker pads
+        b((1.13, y * 0.135, 1.10), (0.100, 0.075, 0.105))                    # cheek
+        s([(1.20, y * 0.050, 1.292), (1.265, y * 0.085, 1.285), (1.225, y * 0.140, 1.262)], [0.026, 0.038, 0.012], 0.8, 14)     # brow, frowning
+        b((1.268, y * 0.092, 1.240), (0.026, 0.026, 0.021), (0, 0, 0), 2)    # eye
+        s([(1.05, y * 0.125, 1.25), (1.035, y * 0.160, 1.315), (1.02, y * 0.172, 1.352)], [0.050, 0.055, 0.022], 0.45, 14)       # ear
+        point([(1.415, y * 0.048, 1.095), (1.425, y * 0.050, 1.02), (1.405, y * 0.048, 0.955)], [0.021, 0.016, 0.002])           # fangs
+        point([(1.345, y * 0.040, 0.925), (1.362, y * 0.043, 0.985), (1.350, y * 0.043, 1.030)], [0.017, 0.012, 0.002])
+        for i in range(3):
+            point([(1.34 - 0.055 * i, y * 0.066, 1.09), (1.34 - 0.055 * i, y * 0.068, 1.045)], [0.013, 0.002])
+        for i in range(6):                                                   # the ruff: tongues of fire swept back from its cheeks
+            t = i / 5
+            z = 1.31 - 0.36 * t
+            wide = 0.120 + 0.050 * math.sin(math.pi * t)
+            out = 0.10 + 0.05 * (i % 2)
+            s([(1.10, y * wide, z), (0.99, y * (wide + 0.6 * out), z - 0.01), (0.86, y * (wide + out), z + 0.01), (0.72 - 0.05 * (i % 3), y * (wide + 1.05 * out), z + 0.09)],
+              [0.040, 0.040, 0.026, 0.002], 0.55, 18, 8)
+    s([(1.27, 0, 0.88), (1.22, 0, 0.80), (1.12, 0, 0.74)], [0.040, 0.030, 0.003], 0.6, 12, 8)            # beard
+
+    # a head larger than life
+    grown = Matrix.Translation((1.0, 0, 1.12)) @ Matrix.Scale(1.24, 4) @ Matrix.Translation((-1.0, 0, -1.12))
+    for ob in o[trunk + 1:]:
+        move(ob, grown)
+    sharp[claws:] = [(grown @ at, near * 1.24) for at, near in sharp[claws:]]
+
+    for i in range(15):                                                      # fire along its back
+        t = i / 14
+        x = 0.92 - 1.80 * t
+        z = 1.20 - 0.12 * min(1, t * 2.2) + 0.03 * math.sin(math.pi * t)
+        high = 0.10 + 0.13 * math.sin(math.pi * min(1, 0.25 + t)) + 0.05 * (i % 2)
+        s([(x + 0.05, 0, z - 0.07), (x - 0.05, 0, z + high * 0.5), (x - 0.19, 0, z + high)], [0.070, 0.048, 0.003], 0.42, 10, 8)
+    s([(-0.94, 0, 0.98), (-1.16, 0, 0.93), (-1.42, 0, 0.80), (-1.72, 0, 0.78), (-1.98, 0, 0.92)], [0.085, 0.066, 0.058, 0.056, 0.052], 1, 44)       # tail
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        d = Vector((0, math.cos(a), math.sin(a)))
+        e = Vector((-1.92, 0, 0.88))
+        s([e, e + Vector((-0.14, 0, 0.08)) + d * 0.075, e + Vector((-0.30, 0, 0.20)) + d * 0.065, e + Vector((-0.38 - 0.07 * (i % 3), 0, 0.32)) + d * 0.03],
+          [0.036, 0.040, 0.024, 0.003], 0.6, 14, 8)
+
+    def skin(p):
+        if any((p - at).length < near for at, near in sharp):
+            return 2.5, 0.5
+        leg = max(0, min(1, (0.66 - p.z) / 0.16)) if p.x > -1.1 else 0
+        middle = 0.92 + 0.16 * max(0, min(1, (p.x - 0.4) / 0.7))
+        high = math.atan2(p.z - middle, abs(p.y) + 1e-4) / math.pi + 0.5
+        inner = max(0, min(1, (abs(p.y) - 0.12) / 0.18))
+        along = (p.x + 2.45) / 4.0
+        return high * (1 - leg) + (0.25 + 0.55 * inner) * leg, along * (1 - leg) + (0.30 + 0.45 * p.z + (0.25 if p.x > 0 else 0)) * leg
+    return fuse("tiger", o, 0.0135, 1), skin
 
 # ============================================================================= TREE
 def _branches():

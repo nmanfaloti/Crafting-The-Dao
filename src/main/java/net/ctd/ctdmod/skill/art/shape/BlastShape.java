@@ -79,13 +79,18 @@ public record BlastShape(Pattern pattern, Aim aim, float range, int count, float
             float grown = i == count - 1 ? finale : 1;
             Vec3 at = score.ground(place(score, i));
             int strikes = timing.strikes(i);
-            score.mark(i, timing.warns(i), strikes, strikes + STAYS, at, score.heading(), radius * grown, high);
+            score.mark(i, warns(i), strikes, strikes + STAYS, at, score.heading(), radius * grown, high);
             score.beat(strikes, new Zone.Disc(at, radius * grown, high), grown, once ? all : score.newGroup(), 0, blow.isFelt() ? Force.away(at, blow.push(), blow.lift()) : null, false, blow.scar() * grown);
         }
     }
 
+    /** The larger one, at the end, is told sooner: there is farther to run. */
+    private int warns(int which) {
+        return which == count - 1 ? Math.max(0, timing.strikes(which) - Math.round(timing.warn() * Math.max(1, finale))) : timing.warns(which);
+    }
+
     private Vec3 place(Score score, int which) {
-        Vec3 middle = aim.at(score, timing.warns(which));
+        Vec3 middle = aim.at(score, warns(which));
         double angle;
         switch (pattern) {
             case SPIRAL -> {

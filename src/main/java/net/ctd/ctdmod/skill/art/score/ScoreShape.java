@@ -15,6 +15,10 @@ public interface ScoreShape extends ArtShape {
     /** Writes all that it does. Nothing else may decide of it than what the score tells: it is written again each time that someone is found. */
     void write(Score score);
 
+    /** What it does to its author at a tick of it, on the server. @param score as it is known then */
+    default void carry(ArtCast cast, Score score, int age) {
+    }
+
     @Override
     default void unleash(ArtCast cast) {
         Vec3 origin = cast.author().position();

@@ -3,9 +3,17 @@
   "qi": 0.12,
   "gesture": {
     "movement": "art_open",
-    "strike": 10,
-    "length": 17,
-    "pace": 0.15
+    "strike": 6,
+    "length": 24,
+    "pace": 0.1,
+    "flourish": {
+      "style": "sword/plum",
+      "movements": [
+        "strike_4"
+      ],
+      "after": 9,
+      "every": 40
+    }
   },
   "mastery": {
     "uses": [
@@ -20,26 +28,26 @@
   "effect": {
     "type": "ctdmod:qi_art",
     "ward": "guard",
-    "damage": 4,
-    "posture": 10,
+    "damage": 16,
+    "posture": 34,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
       "deep": "#F0457E",
       "bright": "#FFD3E2"
     },
-    "look": "plum_gale",
+    "look": "petal_crossing",
     "shape": {
-      "kind": "roller",
+      "kind": "crossing",
       "range": 16,
-      "width": 4,
-      "depth": 4,
-      "high": 6,
-      "speed": 0.32,
-      "again": 8,
-      "draw": 0.14,
-      "push": 0.5,
-      "lift": 0.75
+      "beyond": 3.5,
+      "width": 2.6,
+      "high": 3,
+      "leaves": 5,
+      "takes": 4,
+      "opens": 5,
+      "push": 0.2,
+      "lift": 0.5
     }
   }
 }

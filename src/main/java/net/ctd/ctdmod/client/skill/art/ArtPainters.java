@@ -21,7 +21,7 @@ public final class ArtPainters {
     private static final Map<String, ArtPainter> ALL = new HashMap<>();
 
     static {
-        List.of(MontHuaArts.LOOKS, ShaolinArts.LOOKS, WudangArts.LOOKS, TaoistArts.LOOKS, NamgungArts.LOOKS, PengArts.LOOKS, YangArts.LOOKS, TangArts.LOOKS, DemonicArts.LOOKS, DongyingArts.LOOKS).forEach(ALL::putAll);
+        List.of(MontHuaArts.LOOKS, MontHuaArts.TRIALS, ShaolinArts.LOOKS, WudangArts.LOOKS, TaoistArts.LOOKS, NamgungArts.LOOKS, PengArts.LOOKS, YangArts.LOOKS, TangArts.LOOKS, DemonicArts.LOOKS, DongyingArts.LOOKS).forEach(ALL::putAll);
     }
 
     private ArtPainters() {

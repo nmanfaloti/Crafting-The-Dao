@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.skill.art;
 
 import net.ctd.ctdmod.Config;
+import net.ctd.ctdmod.combat.foe.boss.world.BossWorld;
 import net.ctd.ctdmod.formation.FormationGuard;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.skill.art.score.Zone;
@@ -30,7 +31,7 @@ public final class Scars {
 
     /** @param depth in its middle, in blocks */
     public static void carve(LivingEntity author, Zone zone, float depth) {
-        if (!Config.ARTS_BREAK_BLOCKS.get() || !(author.level() instanceof ServerLevel level) || !(author instanceof Player) && !EventHooks.canEntityGrief(level, author)) {
+        if (!Config.ARTS_BREAK_BLOCKS.get() || BossWorld.is(author.level()) || !(author.level() instanceof ServerLevel level) || !(author instanceof Player) && !EventHooks.canEntityGrief(level, author)) {
             return;
         }
         AABB all = zone.bounds();

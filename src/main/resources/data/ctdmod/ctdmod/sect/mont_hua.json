@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "sword/swallow",
+      "style": "sword/plum",
       "outfit": "ctdmod:mont_hua_disciple",
       "weapon": {
         "item": "ctdmod:mont_hua_disciple_sword",
@@ -19,7 +19,7 @@
     },
     "expert": {
       "skill": "expert",
-      "style": "sword/swallow",
+      "style": "sword/plum",
       "outfit": "ctdmod:mont_hua_expert",
       "weapon": {
         "item": "ctdmod:mont_hua_expert_sword",
@@ -31,14 +31,14 @@
           "drops": 0.05
         },
         {
-          "skill": "ctdmod:plum_gale",
+          "skill": "ctdmod:petal_crossing",
           "drops": 0.04
         }
       ]
     },
     "master": {
       "skill": "master",
-      "style": "sword/swallow",
+      "style": "sword/plum",
       "outfit": "ctdmod:mont_hua_master",
       "weapon": {
         "item": "ctdmod:mont_hua_master_sword",
@@ -49,7 +49,7 @@
           "skill": "ctdmod:petal_crescent"
         },
         {
-          "skill": "ctdmod:plum_gale",
+          "skill": "ctdmod:petal_crossing",
           "drops": 0.04
         },
         {
@@ -60,7 +60,7 @@
     },
     "leader": {
       "skill": "master",
-      "style": "sword/swallow",
+      "style": "sword/plum",
       "outfit": "ctdmod:mont_hua_master",
       "weapon": {
         "item": "ctdmod:mont_hua_master_sword",
@@ -80,25 +80,407 @@
         "phases": [
           {
             "from": 1,
-            "rest": 140,
+            "rest": 110,
             "arts": [
               "ctdmod:petal_crescent",
-              "ctdmod:plum_gale"
-            ]
+              "ctdmod:petal_crossing"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  9,
+                  0,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  0,
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  12,
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "rest": 14,
+              "vanishes": 0.3,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 70
+              }
+            }
           },
           {
             "from": 0.65,
-            "rest": 110,
+            "rest": 90,
             "arts": [
               "ctdmod:twenty_four_blossoms",
               "ctdmod:crimson_dawn"
-            ]
+            ],
+            "flow": {
+              "chains": [
+                [
+                  2,
+                  0,
+                  0,
+                  9,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  0,
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ],
+                [
+                  4,
+                  0,
+                  10,
+                  0,
+                  0,
+                  2
+                ]
+              ],
+              "rest": 10,
+              "vanishes": 0.45,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 70
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 560,
+              "lasts": 190,
+              "opens": 60,
+              "rises": 5,
+              "waves": [
+                {
+                  "at": 8,
+                  "movement": "strike_1",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 7,
+                    "posture": 22,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0457E",
+                      "bright": "#FFD3E2"
+                    },
+                    "look": "low_blades",
+                    "shape": {
+                      "kind": "wheel",
+                      "blades": 2,
+                      "inner": 2.5,
+                      "radius": 26,
+                      "width": 1.1,
+                      "high": 0.6,
+                      "speed": 5,
+                      "lasts": 74,
+                      "delay": 16,
+                      "warn": 16,
+                      "push": 0.3,
+                      "lift": 0.3
+                    }
+                  }
+                },
+                {
+                  "at": 92,
+                  "movement": "strike_5",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 28,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0457E",
+                      "bright": "#FFD3E2"
+                    },
+                    "look": "petal_noose",
+                    "shape": {
+                      "kind": "blasts",
+                      "pattern": "one",
+                      "range": 32,
+                      "count": 3,
+                      "radius": 4.4,
+                      "high": 6,
+                      "delay": 24,
+                      "gap": 14,
+                      "warn": 22,
+                      "push": 0.2,
+                      "lift": 0.5
+                    }
+                  }
+                },
+                {
+                  "at": 146,
+                  "movement": "heavy",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 8,
+                    "posture": 25,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0457E",
+                      "bright": "#FFD3E2"
+                    },
+                    "look": "crossed_rays",
+                    "shape": {
+                      "kind": "grate",
+                      "range": 32,
+                      "rows": 2,
+                      "count": 9,
+                      "apart": 6.5,
+                      "length": 60,
+                      "width": 2.2,
+                      "high": 4,
+                      "delay": 18,
+                      "gap": 14,
+                      "warn": 16,
+                      "push": 0.2,
+                      "lift": 0.2
+                    }
+                  }
+                }
+              ]
+            }
           },
           {
             "from": 0.3,
-            "rest": 90,
+            "rest": 70,
             "arts": [
-              "ctdmod:ten_thousand_trees"
+              "ctdmod:ten_thousand_trees",
+              "ctdmod:plum_doubles"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  2,
+                  0,
+                  12
+                ],
+                [
+                  9,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10,
+                  0,
+                  8
+                ]
+              ],
+              "rest": 7,
+              "vanishes": 0.6,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 70
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 640,
+              "lasts": 200,
+              "opens": 60,
+              "rises": 5,
+              "waves": [
+                {
+                  "at": 8,
+                  "movement": "strike_1",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 7,
+                    "posture": 22,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0457E",
+                      "bright": "#FFD3E2"
+                    },
+                    "look": "low_blades",
+                    "shape": {
+                      "kind": "wheel",
+                      "blades": 3,
+                      "inner": 2.5,
+                      "radius": 26,
+                      "width": 1.1,
+                      "high": 0.6,
+                      "speed": -5,
+                      "lasts": 84,
+                      "delay": 16,
+                      "warn": 16,
+                      "push": 0.3,
+                      "lift": 0.3
+                    }
+                  }
+                },
+                {
+                  "at": 52,
+                  "movement": "strike_5",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 28,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0457E",
+                      "bright": "#FFD3E2"
+                    },
+                    "look": "petal_noose",
+                    "shape": {
+                      "kind": "blasts",
+                      "pattern": "one",
+                      "range": 32,
+                      "count": 3,
+                      "radius": 4.4,
+                      "high": 6,
+                      "delay": 24,
+                      "gap": 16,
+                      "warn": 22,
+                      "push": 0.2,
+                      "lift": 0.5
+                    }
+                  }
+                },
+                {
+                  "at": 112,
+                  "movement": "heavy",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 8,
+                    "posture": 25,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0457E",
+                      "bright": "#FFD3E2"
+                    },
+                    "look": "crossed_rays",
+                    "shape": {
+                      "kind": "grate",
+                      "range": 32,
+                      "rows": 4,
+                      "count": 9,
+                      "apart": 6.5,
+                      "length": 60,
+                      "width": 2.2,
+                      "high": 4,
+                      "delay": 18,
+                      "gap": 16,
+                      "warn": 16,
+                      "push": 0.2,
+                      "lift": 0.2
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 1,
+                "every": 1200,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 5,
+                  "posture": 10,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#F0457E",
+                    "bright": "#FFD3E2"
+                  },
+                  "look": "closing_petals",
+                  "shape": {
+                    "kind": "closing",
+                    "from": 24,
+                    "to": 11,
+                    "closes": 500,
+                    "lasts": 1190,
+                    "again": 20,
+                    "high": 12,
+                    "back": 0.05
+                  }
+                }
+              },
+              {
+                "first": 70,
+                "every": 95,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 4,
+                  "posture": 8,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#F0457E",
+                    "bright": "#FFD3E2"
+                  },
+                  "look": "cutting_petals",
+                  "shape": {
+                    "kind": "field",
+                    "range": 32,
+                    "radius": 3.2,
+                    "high": 2,
+                    "lasts": 110,
+                    "again": 10,
+                    "delay": 16,
+                    "warn": 16
+                  }
+                }
+              }
             ]
           }
         ],
@@ -106,7 +488,7 @@
           "art": "ctdmod:plum_immortal",
           "from": 0.3,
           "every": 800,
-          "falls": 40,
+          "falls": 96,
           "opens": 80
         },
         "turn": {
@@ -134,9 +516,16 @@
         "leaves": [
           "ctdmod:crimson_dawn",
           "ctdmod:ten_thousand_trees",
+          "ctdmod:plum_doubles",
           "ctdmod:plum_immortal"
         ],
-        "experience": 300
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:plum_peak",
+          "place": "plum_peak",
+          "phase": 1,
+          "passes": 45
+        }
       }
     }
   }

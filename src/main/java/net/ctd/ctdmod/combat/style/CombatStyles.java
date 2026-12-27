@@ -74,6 +74,11 @@ public final class CombatStyles {
         return registries.registryOrThrow(CTDRegistries.COMBAT_STYLE).keySet().stream().map(ResourceLocation::getPath).filter(style -> !weapon(style).equals(style)).sorted();
     }
 
+    /** What anyone may come to learn: no sect keeps it. */
+    public static Stream<String> common(RegistryAccess registries) {
+        return learnable(registries).filter(style -> get(registries, style).sect().isEmpty());
+    }
+
     public static Component title(String style) {
         return Component.translatable("combat_style." + CTDMod.MODID + "." + style.replace('/', '.'));
     }

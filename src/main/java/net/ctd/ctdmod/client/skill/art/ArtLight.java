@@ -1,5 +1,18 @@
 package net.ctd.ctdmod.client.skill.art;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.ctd.ctdmod.client.vfx.Hologram;
+import net.ctd.ctdmod.client.vfx.TigerBody;
+import net.ctd.ctdmod.client.combat.anim.BodyPose;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimations;
+import net.ctd.ctdmod.combat.Fighter;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -17,9 +30,14 @@ public final class ArtLight {
     private static final float TURNS = 1.25f;
     private static final float LIFT = 0.05f;
     private static final int KNOTS = 7;
+    /** From there on the lighter model is enough, in blocks. */
+    private static final float FAR = 28;
+    /** Height of someone, in blocks. */
+    public static final float BODY_HIGH = 1.875f;
 
     private final FxBrush fx;
     final LightBrush brush = new LightBrush(new Matrix4f());
+    private final List<Runnable> images = new ArrayList<>();
 
     ArtLight(FxBrush fx) {
         this.fx = fx;
@@ -71,6 +89,50 @@ public final class ArtLight {
             edge[i] = new Vector3f(middle).add(radius * Mth.cos(angle), 0, radius * Mth.sin(angle));
         }
         brush.ribbon(Light.CUT, edge, along -> wide, rgb, along -> strength, true, 0);
+    }
+
+    // ------------------------------------------------------------------ bodies
+    /**
+     * An image of someone, made of light, in a movement of their style. It is painted once all the light is.
+     *
+     * @param wind how far they are in getting ready for the blow, 0 to 1
+     * @param cut  how far in the blow itself, 0 to 1
+     * @param high in blocks
+     */
+    public void hologram(@Nullable LivingEntity body, String movement, float wind, float cut, Vec3 feet, Vec3 way, float high, int rgb, float shown) {
+        CombatAnimation told = body == null || Fighter.of(body) == null || shown <= 0 ? null : CombatAnimations.get(Fighter.of(body).style() + "/" + movement);
+        if (told == null) {
+            return;
+        }
+        BodyPose pose = new BodyPose();
+        told.sample(cut > 0 ? Mth.lerp(cut, told.cutFrom(), told.cutTo()) : wind * told.cutFrom(), pose);
+        Matrix4f place = new Matrix4f().translation(local(feet)).rotateY((float) Math.atan2(-way.x, -way.z)).scale(high / BODY_HIGH);
+        images.add(() -> {
+            PoseStack stack = fx.pose();
+            stack.pushPose();
+            stack.mulPose(place);
+            Hologram.draw(body, pose, stack, rgb, shown);
+            stack.popPose();
+        });
+    }
+
+    /** All that was painted, then the images. */
+    void finish() {
+        brush.paint();
+        images.forEach(Runnable::run);
+    }
+
+    /** A tiger of Qi on the ground, looking along a way. Painted at once, under all the light. @param size how many times that of its model */
+    public void tiger(Vec3 feet, Vec3 way, float size, TigerBody.Gait gait, int rgb, int eyes, float shown, int seed) {
+        PoseStack stack = fx.pose();
+        stack.pushPose();
+        Vector3f foot = local(feet);
+        stack.mulPose(new Matrix4f().translation(foot).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ((float) Math.asin(Mth.clamp(way.y, -1, 1))).scale(size));
+        TigerBody.render(stack, fx.buffers(), gait, foot.lengthSquared() > FAR * FAR, rgb, eyes, shown, seed);
+        stack.popPose();
+        if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+            now.endBatch();
+        }
     }
 
     // ------------------------------------------------------------------ in the air

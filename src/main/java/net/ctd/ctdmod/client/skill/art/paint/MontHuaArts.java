@@ -18,19 +18,22 @@ import static net.ctd.ctdmod.client.skill.art.paint.Touches.*;
 /** Mount Hua: plum blossoms, pink and purple. */
 public final class MontHuaArts {
     public static final Map<String, ArtPainter> LOOKS = Map.of(
-            "plum_gale", new PlumGale(),
+            "petal_crossing", new PetalCrossing(),
             "twenty_four_blossoms", new Blossoms(),
             "petal_burst", new PetalBurst(),
             "crimson_dawn", new CrimsonDawn(),
             "ten_thousand_trees", new Forest(),
-            "plum_immortal", new GiantStroke(25, 40, 13, Light.PETAL));
+            "plum_immortal", new GiantStroke(25, 13, Light.PETAL));
+
+    /** Those of its head. */
+    public static final Map<String, ArtPainter> TRIALS = MontHuaTrials.LOOKS;
 
     private MontHuaArts() {
     }
 
-    /** A whirlwind of petals that walks. */
-    private static final class PlumGale implements ArtPainter {
-        private static final float HIGH = 6.5f;
+    /** Someone becomes a stream of petals; the way they went opens an instant after. */
+    private static final class PetalCrossing implements ArtPainter {
+        private static final int CUTS = 5;
 
         @Override
         public Light motes() {
@@ -39,50 +42,64 @@ public final class MontHuaArts {
 
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
-            for (Track track : scene.tracks()) {
-                float shown = isUnderWay(track, time, 10) ? shown(track, time, 10) : 0;
-                if (shown > 0.01f) {
-                    Vec3 at = track.at(time);
-                    float size = track.size();
-                    light.ground(Light.GROUND, at, size * 1.5f, time * 0.05f, scene.deep(), 0.8f * shown, 1);
-                    light.ground(Light.SHOCK, at, size * (1.6f - 0.7f * Mth.frac(time * 0.09f)), 0, scene.bright(), 0.6f * shown, 2);
-                    for (int i = 0; i < 3; i++) {
-                        float own = 1 - 0.27f * i;
-                        int which = i;
-                        light.leaning(Light.GUST, at, HIGH * (0.8f + 0.2f * own) * (0.4f + 0.6f * shown), up -> size * own * (0.55f + 1.15f * up * up),
-                                up -> new org.joml.Vector3f(0.55f * up * Mth.sin(time * 0.21f + 3 * up + which), 0, 0.55f * up * Mth.cos(time * 0.17f + 3 * up + which)),
-                                i == 1 ? scene.bright() : scene.deep(), 0.85f * shown, i);
-                    }
+            Mark mark = scene.marks().getFirst();
+            Track track = scene.tracks().getFirst();
+            scene.announceStrip(light, mark, time);
+            float gone = ramp(time, track.from(), 1) * (1 - ramp(time, track.until() + 3, 4));
+            if (gone > 0) {                                          // the stream, thick at its head
+                Vec3 tail = up(track.at(time - 5), 1.1);
+                Vec3 head = up(track.at(time + 0.5f), 1.1);
+                light.line(Light.VEIL, tail, head, 1.1f, scene.deep(), gone, 1);
+                light.line(Light.CUT, tail, head, 0.4f, scene.bright(), gone, 2);
+                light.facing(Light.FLOWER, head, 1.5f, time * 0.6f, scene.bright(), gone * (1 - ramp(time, track.until(), 3)), 3);
+            }
+            float since = time - mark.at();
+            // a hair of light tells that the cut is already there
+            light.line(Light.CUT, up(mark.place(), 1.1), up(mark.place().add(mark.way().scale(mark.length())), 1.1), 0.05f, scene.bright(), during(time, track.until(), mark.at(), 1), 4);
+            if (since >= 0) {
+                float left = 1 - ramp(since, 3, 9);
+                Vec3 side = aside(mark.way());
+                for (int i = 0; i < CUTS; i++) {
+                    Vec3 on = up(mark.place().add(mark.way().scale(mark.length() * (i + 0.7) / CUTS)), 1.1);
+                    double lean = i % 2 == 0 ? 0.8 : -0.8;
+                    Vec3 across = side.scale(mark.size() * 1.5 * Math.cos(lean)).add(0, mark.size() * 1.5 * Math.sin(lean), 0);
+                    light.line(Light.CUT, on.subtract(across), on.add(across), 0.32f, i % 2 == 0 ? scene.bright() : scene.deep(), fade(since, 0, 7), i);
+                    float open = ramp(since, 0.4f * i, 3);
+                    light.quad(Light.FLOWER, on, side.scale(1.3 * open), UP.scale(1.3 * open), scene.deep(), left, i);
+                    light.quad(Light.FLOWER, on, side.scale(0.7 * open), UP.scale(0.7 * open), scene.bright(), left, i + 1);
                 }
+                light.lying(Light.RIFT, mark.place(), mark.way(), mark.length(), mark.size() * 0.8f, 0.03f, scene.deep(), left, 7);
             }
         }
 
         @Override
         public void tick(ArtScene scene, int time) {
-            for (Track track : scene.tracks()) {
-                if (time >= track.from() && time <= track.until()) {
-                    Vec3 at = track.at(time);
-                    for (int i = 0; i < 9; i++) {
-                        double angle = scene.petals().draw() * Mth.TWO_PI;
-                        double up = scene.petals().draw();
-                        double far = track.size() * (0.4 + 0.9 * up * up);
-                        scene.petals().fling(at.add(Math.cos(angle) * far, up * HIGH, Math.sin(angle) * far), new Vec3(-Math.sin(angle), 0.35, Math.cos(angle)).scale(0.32), 0.05);
-                    }
-                    if ((time - track.from()) % 8 == 0) {
-                        scene.sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.55f);
-                        scene.sound(at, SoundEvents.CHERRY_LEAVES_BREAK, 2, 0.7f);
-                    }
+            Mark mark = scene.marks().getFirst();
+            Track track = scene.tracks().getFirst();
+            if (time == track.from()) {
+                scene.sound(track.at(time), SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.4f, 1.3f);
+            }
+            if (time >= track.from() && time <= track.until()) {
+                for (int i = 0; i < 26; i++) {
+                    Vec3 at = up(track.at((float) (time - scene.petals().draw())), 0.2 + 1.8 * scene.petals().draw());
+                    scene.petals().fling(at, track.way().scale(0.35), 0.16);
                 }
-                if (time == track.until()) {
-                    scene.petals().burst(up(track.at(time), 3), 90, 0.5);
-                    scene.sound(track.at(time), SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.4f, 1.2f);
+            }
+            if (time == mark.at()) {
+                scene.tremble(0.45f);
+                scene.sound(mark.place().add(mark.way().scale(mark.length() * 0.7)), SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.6f);
+                scene.sound(mark.place().add(mark.way().scale(mark.length() * 0.7)), SoundEvents.CHERRY_LEAVES_BREAK, 2, 0.6f);
+                for (int i = 1; i <= CUTS; i++) {
+                    scene.petals().burst(up(mark.place().add(mark.way().scale(mark.length() * (i - 0.3) / CUTS)), 1.1), 14, 0.3);
                 }
             }
         }
     }
 
-    /** Flowers as wide as a cart open one after the other, and each is a blow. */
+    /** Blows of a sword from afar: each cuts the air over someone, and a flower opens where it fell. The last one is as wide as a house. */
     private static final class Blossoms implements ArtPainter {
+        private static final double GOLDEN = 2.39996;
+
         @Override
         public Light motes() {
             return Light.PETAL;
@@ -105,8 +122,19 @@ public final class MontHuaArts {
                     Vec3 at = up(mark.place(), 0.15 + 0.9 * open);
                     light.ground(Light.FLOWER, at, mark.size() * (0.45f * bud + 0.95f * open), turn, scene.deep(), shown * (0.5f * bud + 0.5f * open), mark.index());
                     light.ground(Light.FLOWER, up(at, 0.45 * open), mark.size() * 0.8f * open, turn + 0.63f, scene.bright(), shown * open, mark.index());
-                    light.pillar(mark.place(), 7 * open, 0.6f, scene.bright(), fade(time, mark.at(), 9));
+                    double lean = mark.index() * GOLDEN;
+                    Vec3 cut = new Vec3(Math.cos(lean), 0.75 * Math.sin(lean * 1.7), Math.sin(lean)).scale(mark.size() * 1.5);
+                    float blade = fade(time, mark.at() - 1, 6);
+                    light.line(Light.CUT, up(mark.place(), 1.1).subtract(cut), up(mark.place(), 1.1).add(cut), 0.30f + 0.08f * mark.size(), scene.deep(), blade, mark.index());
+                    light.line(Light.CUT, up(mark.place(), 1.1).subtract(cut), up(mark.place(), 1.1).add(cut), 0.11f, scene.bright(), blade, mark.index());
                     burst(scene, light, mark.place(), mark.size(), time - mark.at(), mark.index());
+                    boolean last = mark.index() == scene.marks().size() - 1;
+                    // it opens in the air too, a little aside from the one before: soon there are flowers all around them
+                    double round = mark.index() * GOLDEN;
+                    Vec3 heart = up(mark.place(), last ? 2.6 : 1.2 + 0.7 * Math.sin(mark.index() * 1.9)).add(last ? Vec3.ZERO : new Vec3(1.5 * Math.cos(round), 0, 1.5 * Math.sin(round)));
+                    float wide = (last ? 1.5f : 0.9f) * mark.size() * open;
+                    light.facing(Light.FLOWER, heart, wide, turn, scene.deep(), shown * open, mark.index());
+                    light.facing(Light.FLOWER, heart, 0.6f * wide, turn + 0.63f, scene.bright(), shown * open, mark.index() + 1);
                 }
             }
         }
@@ -118,6 +146,11 @@ public final class MontHuaArts {
                     scatter(scene, mark.place(), mark.size(), 14, 0.22);
                     scene.sound(mark.place(), SoundEvents.CHERRY_LEAVES_BREAK, 2, 0.6f);
                     scene.sound(mark.place(), SoundEvents.AMETHYST_BLOCK_CHIME, 2, 0.7f + 0.035f * mark.index());
+                    if (mark.index() == scene.marks().size() - 1) {
+                        scene.tremble(0.8f);
+                        scene.petals().burst(up(mark.place(), 1), 110, 0.6);
+                        scene.sound(mark.place(), SoundEvents.TRIDENT_RIPTIDE_3.value(), 2, 0.8f);
+                    }
                     if (mark.index() % 3 == 0) {
                         scene.quake(mark.place(), mark.size());
                     }

@@ -39,14 +39,14 @@ public final class Defence {
     }
 
     /** Decides without changing anything. */
-    static Outcome judge(Fighter target, Incoming blow) {
+    public static Outcome judge(Fighter target, Incoming blow) {
         if (blow.from() != null && target.isUntouched()) {
             return Outcome.DODGED;
         }
-        if (!blow.stoppable() || blow.signal() == Signal.GOLD || !(target.action() instanceof GuardAction) || !isAhead(target, blow.from())) {
+        if (!blow.stoppable() || blow.signal() == Signal.GOLD || !(target.action() instanceof GuardAction) && !target.turns() || !isAhead(target, blow.from())) {
             return Outcome.RECEIVED;
         }
-        return target.isDeflecting() ? Outcome.DEFLECTED : Outcome.GUARDED;
+        return target.turns() || target.isDeflecting() ? Outcome.DEFLECTED : Outcome.GUARDED;
     }
 
     private static boolean isAhead(Fighter target, Vec3 from) {

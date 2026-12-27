@@ -54,7 +54,7 @@ public final class Petals {
     private final ArtColor color;
     private final LightBrush.Light light;
 
-    Petals(ArtColor color, LightBrush.Light light) {
+    public Petals(ArtColor color, LightBrush.Light light) {
         this.light = light;
         this.color = color;
     }
@@ -75,7 +75,7 @@ public final class Petals {
         return random.nextDouble();
     }
 
-    void tick() {
+    public void tick() {
         for (Petal petal : all) {
             petal.age++;
             petal.before = petal.at;
@@ -85,11 +85,11 @@ public final class Petals {
         all.removeIf(petal -> petal.age >= petal.life);
     }
 
-    boolean isEmpty() {
+    public boolean isEmpty() {
         return all.isEmpty();
     }
 
-    void draw(FxBrush fx, LightBrush brush, float partialTick) {
+    public void draw(FxBrush fx, LightBrush brush, float partialTick) {
         for (Petal petal : all) {
             float time = petal.age + partialTick;
             float shown = Mth.clamp((1 - time / petal.life) / FADES, 0, 1);

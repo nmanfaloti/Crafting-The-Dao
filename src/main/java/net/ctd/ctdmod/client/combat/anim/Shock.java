@@ -43,7 +43,11 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** An arrow leaves straight ahead: only seen, the server knows nothing of it. */
         SHOT("shot"),
         /** One thin ring where a great arrow leaves. */
-        RING("ring");
+        RING("ring"),
+        /** A plum blossom of light opens where the blade ends. */
+        BLOSSOM("blossom"),
+        /** The cut of a crescent, that leaves petals. */
+        PETALS("petals");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

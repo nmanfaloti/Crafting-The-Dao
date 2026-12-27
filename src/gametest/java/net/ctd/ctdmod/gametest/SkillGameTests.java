@@ -320,7 +320,9 @@ public class SkillGameTests {
                 // those without a blow are told by their feet
                 float cut = json.get("cut_to").getAsFloat();
                 check(h, cut == 0 || Math.abs(cut * 20 - gesture.strike()) < 0.5f, gesture.movement() + " strikes");
-                check(h, Math.abs(json.get("rest").getAsFloat() * 20 - gesture.length()) < 0.5f, gesture.movement() + " ends");
+                // what follows the first movement lasts as long as it has to
+                float over = gesture.length() - json.get("rest").getAsFloat() * 20;
+                check(h, gesture.flourish().isPresent() ? over > -0.5f : Math.abs(over) < 0.5f, gesture.movement() + " ends");
             }
         });
         movement(h, SkillGesture.STYLE, "stance");

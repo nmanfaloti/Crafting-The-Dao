@@ -19,7 +19,7 @@ public final class NamgungArts {
     public static final Map<String, ArtPainter> LOOKS = Map.of(
             "azure_columns", new Columns(),
             "azure_decree", new Decree(),
-            "sky_divided", new GiantStroke(16, 17, 16, Light.SHARD));
+            "sky_divided", new GiantStroke(16, 16, Light.SHARD));
 
     private NamgungArts() {
     }

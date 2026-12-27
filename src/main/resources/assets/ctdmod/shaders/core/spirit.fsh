@@ -87,6 +87,27 @@ void main() {
         light += tint.rgb * (vein * 0.16 + smoothstep(0.55, 0.85, fire) * 0.28);
         light += vec3(1.0, 0.95, 0.97) * (smoothstep(0.86, 1.0, max(across, skin.y)) * 0.40 + pow(rim, 3.0) * 0.30);
         cover = 0.86;
+    } else if (kind == 6) {                              // FUR: a hide of embers under black stripes, that open like burning paper
+        if (skin.x > 1.5) {                              // teeth and claws
+            light = mix(vec3(0.95, 0.80, 0.58), vec3(1.0, 0.98, 0.92), day) * (0.55 + 0.45 * day) + white * pow(rim, 2.0) * 0.5;
+            cover = 0.98;
+        } else {
+            float high = clamp(skin.x, 0.0, 1.0);        // 0 its belly, 1 its back
+            float bent = skin.y * 44.0 + 2.6 * (soft(vec2(high * 5.0, skin.y * 16.0)) - 0.5) - 1.6 * high;
+            float wide = 0.25 + 0.30 * smoothstep(0.15, 0.85, high) + 0.22 * (soft(vec2(floor(bent) * 3.7, high * 4.0)) - 0.5);
+            float line = abs(fract(bent) - 0.5) * 2.0;
+            float stripe = smoothstep(wide + 0.10, wide - 0.06, line) * smoothstep(0.12, 0.34, high);
+            float edge = smoothstep(0.26, 0.0, abs(line - wide)) * smoothstep(0.12, 0.34, high);
+            float hair = soft(vec2(skin.y * 210.0, high * 34.0)) * 0.6 + soft(vec2(skin.y * 90.0 + 5.0, high * 90.0)) * 0.4;
+            float fire = soft(vec2(skin.y * 26.0 + t * 2.2, high * 7.0 - t * 1.6)) * 0.6 + soft(vec2(skin.y * 60.0 + t * 3.6, high * 15.0 - t * 2.4)) * 0.4;
+            vec3 hide = mix(mix(tint.rgb, vec3(1.0, 0.93, 0.80), 0.72), tint.rgb * vec3(1.0, 0.86, 0.75), smoothstep(0.10, 0.42, high));
+            light = hide * (0.24 + 0.72 * day * day + 0.26 * (hair - 0.5));
+            light += tint.rgb * smoothstep(0.52, 0.85, fire) * 0.45;
+            light = mix(light, vec3(0.045, 0.012, 0.010) + tint.rgb * 0.05 * day, stripe * 0.94);
+            light += mix(tint.rgb, vec3(1.0, 0.85, 0.45), 0.5) * edge * smoothstep(0.45, 0.80, fire) * 0.65;
+            light += mix(tint.rgb, vec3(1.0, 0.92, 0.70), 0.45) * pow(rim, 2.6) * 0.95;
+            cover = 0.95;
+        }
     } else {                                             // POD: gold in the light of the lotus
         light = mix(vec3(0.75, 0.42, 0.20), vec3(1.0, 0.90, 0.55), day * 0.6 + skin.y * 0.4);
         light += mix(tint.rgb, vec3(1.0), 0.5) * (pow(rim, 2.0) * 0.6 + 0.20 + 0.15 * sin(t * 2.0));

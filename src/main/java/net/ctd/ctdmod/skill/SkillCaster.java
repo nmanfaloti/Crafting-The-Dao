@@ -304,6 +304,7 @@ public final class SkillCaster {
         age++;
         int since = age - strike;
         if (since >= 0 && body instanceof ServerPlayer player) {
+            now.gesture.goesOn(Fighter.of(body), age);
             boolean served = false;
             if (now.callsBack()) {
                 if (since == 0) {

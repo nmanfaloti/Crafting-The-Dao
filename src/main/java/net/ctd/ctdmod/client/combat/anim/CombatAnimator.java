@@ -107,6 +107,11 @@ public final class CombatAnimator {
     private float lowBefore;
     private float before;
     private float weight;
+    @Nullable
+    private static LivingEntity imposedOn;
+    @Nullable
+    private static BodyPose imposed;
+
     private final BodyPose from = new BodyPose();
     /** The movement alone, without the walk nor the look: what the next one starts from. */
     private final BodyPose moving = new BodyPose();
@@ -377,12 +382,32 @@ public final class CombatAnimator {
     /** How the body of someone who fights was last drawn, or nothing for the others and for what is only seen as two hands. */
     @Nullable
     public static BodyPose shown(Entity entity) {
+        if (entity == imposedOn) {
+            return imposed;
+        }
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
         return animator == null || animator.body != entity || !animator.visible ? null : animator.shown;
     }
 
+    /** Someone is drawn in another pose than their own, as long as this lasts: for their images. */
+    public static void impose(LivingEntity entity, BodyPose pose, Runnable drawing) {
+        imposedOn = entity;
+        imposed = pose;
+        try {
+            drawing.run();
+        } finally {
+            imposedOn = null;
+            imposed = null;
+        }
+    }
+
     /** Called after the usual pose of a player. Angles in degrees. Tells whether the model was moved. */
     public static boolean pose(LivingEntity entity, PlayerModel<?> model, float walk, float yaw, float pitch) {
+        if (entity == imposedOn) {
+            imposed.apply(model);
+            CombatBodyLayer.dress(model);
+            return true;
+        }
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
         return animator != null && animator.body == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
     }

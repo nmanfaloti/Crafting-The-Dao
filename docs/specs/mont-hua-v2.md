@@ -1,6 +1,6 @@
 # Spec : Mont Hua, deuxième version (style, arts, chef, monde)
 
-Statut : **à valider.** Fait suite à l'essai en jeu du 2026-12-27. Remplace les arts et le combat du chef de `sect-arts-mont-hua.md` et `sect-leaders.md`. Le Mont Hua sert de modèle aux neuf autres sectes.
+Statut : **validée le 2026-12-27. Les 6 lots sont codés, à essayer en jeu.** Fait suite à l'essai en jeu du 2026-12-27. Remplace les arts et le combat du chef de `sect-arts-mont-hua.md` et `sect-leaders.md`. Le Mont Hua sert de modèle aux neuf autres sectes.
 
 ## Retours de l'essai
 - Attaques sans intérêt ou recyclées d'une secte à l'autre ; tigres laids.
@@ -57,3 +57,6 @@ Règle : une forme d'attaque appartient à une seule secte. Experts et maîtres 
 - Un joueur immobile est touché par chaque zone ; un joueur qui bouge peut toutes les éviter.
 - Chaque attaque du chef peut être évitée ou parée.
 - Personne ne reste coincé dans le monde du chef, même après une déconnexion ou un arrêt du serveur ; aucun objet perdu.
+
+## Retour du 2026-12-27 : pas de figure humaine dessinée
+Aucune silhouette d'homme peinte dans une attaque. Tout géant ou double est un hologramme de celui qui lance l'art : son skin, sa tenue, son arme et une pose de son style (`client/vfx/Hologram`). Appliqué à l'Immortel et aux doubles du Mont Hua, à l'Empereur des Namgung et au général des Taoïstes.

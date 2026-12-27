@@ -126,6 +126,8 @@ public final class Fighter {
     /** Ticks before their techniques are ready again, by style and movement. */
     private final Map<String, Integer> tired = new HashMap<>();
     private int spared;
+    /** Ticks during which their weapon turns aside what comes, without a guard. */
+    private int turning;
     /** Ticks during which time goes slower for them. */
     private int slowed;
     private float told = Posture.MAX;
@@ -226,6 +228,7 @@ public final class Fighter {
 
     /** It goes on as long as they fight. */
     private void passBoon() {
+        turning = Math.max(0, turning - 1);
         if (boon == null) {
             return;
         }
@@ -551,7 +554,16 @@ public final class Fighter {
     }
 
     public boolean isUntouched() {
-        return action != null && action.isUntouched();
+        return action != null && action.isUntouched() || boon != null && boon.isAway();
+    }
+
+    /** For so many ticks, their weapon turns aside what comes from ahead. On the server only. */
+    public void turn(int ticks) {
+        turning = ticks;
+    }
+
+    public boolean turns() {
+        return turning > 0;
     }
 
     /** They received a blow on their guard. */

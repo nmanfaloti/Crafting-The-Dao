@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -137,9 +138,20 @@ public final class ArtScene implements WorldEffect {
         return petals;
     }
 
+    /** Whether nobody knows yet where it will be. */
+    public boolean isVague(Mark mark) {
+        return score.isVague(mark);
+    }
+
     /** Ticks until it is over. */
     public int length() {
         return score.length();
+    }
+
+    /** Its author, if they are still seen. */
+    @Nullable
+    public LivingEntity body() {
+        return author instanceof LivingEntity body && !author.isRemoved() ? body : null;
     }
 
     /** Where its author is now, or was. */
@@ -220,7 +232,7 @@ public final class ArtScene implements WorldEffect {
         float time = Math.max(0, age + partialTick);
         painter.paint(this, light, time);
         petals.draw(fx, light.brush, partialTick);
-        light.brush.paint();
+        light.finish();
     }
 
     @Override

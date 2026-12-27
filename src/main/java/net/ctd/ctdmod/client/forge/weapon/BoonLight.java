@@ -38,6 +38,11 @@ abstract class BoonLight implements WorldEffect {
     protected void grows() {
     }
 
+    /** Whether the body itself is not to be seen. */
+    boolean hides() {
+        return false;
+    }
+
     @Override
     public void tick() {
         age++;

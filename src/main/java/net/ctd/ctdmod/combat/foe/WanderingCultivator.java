@@ -21,6 +21,7 @@ import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.foe.boss.LeaderFight;
+import net.ctd.ctdmod.combat.foe.boss.world.Exile;
 import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
 import net.ctd.ctdmod.combat.foe.world.Visit;
 import net.ctd.ctdmod.combat.style.CombatStyles;
@@ -36,6 +37,7 @@ import net.ctd.ctdmod.skill.SkillManualItem;
 import net.ctd.ctdmod.skill.Skills;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
@@ -87,6 +89,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private static final EntityDataAccessor<String> PATH = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
     /** Their place in a sect, as {@link SectMember#told}: nothing for those who wander. */
     private static final EntityDataAccessor<String> SECT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
+    /** Of the fight they lead. */
+    private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
+    private static final String EXILE_TAG = "Exile";
     private static final String PATH_TAG = "Path";
     private static final String HOSTILE_TAG = "Hostile";
     private static final String ELDER_TAG = "Elder";
@@ -117,6 +122,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     /** Only for the head of a sect. */
     @Nullable
     private LeaderFight leader;
+    /** Only while they fight in their own world. */
+    @Nullable
+    private Exile exile;
     private boolean roused;
     private boolean idle;
     /** Whether they attack players on sight: those from before there were paths did. */
@@ -146,6 +154,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         builder.define(TEMPERAMENT, Temperament.EVEN.ordinal());
         builder.define(PATH, CultivatorPath.UNORTHODOX.location().toString());
         builder.define(SECT, "");
+        builder.define(PHASE, 0);
     }
 
     // ------------------------------------------------------------------ who they are
@@ -185,6 +194,11 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
 
         @Override
+        public Optional<Flow> flow() {
+            return leader != null ? leader.flow() : Optional.empty();
+        }
+
+        @Override
         public int rest(DuelSkill skill) {
             return leader != null ? leader.rest() : skill.artRest;
         }
@@ -193,6 +207,23 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     /** The fight they lead as the head of a sect, if they are and once they have lived a moment. */
     public Optional<LeaderFight> leads() {
         return Optional.ofNullable(leader);
+    }
+
+    /** Where they come from, if they are in their own world. */
+    public Optional<Exile> exile() {
+        return Optional.ofNullable(exile);
+    }
+
+    /** They have just come to their own world, or back from it. */
+    public void settle(@Nullable Exile place) {
+        exile = place;
+        leader = null;
+        mind = null;
+    }
+
+    /** That of the fight they lead, from 0. Known by everyone. */
+    public int phase() {
+        return entityData.get(PHASE);
     }
 
     private List<Skill> taught() {
@@ -283,7 +314,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     public void beBorn(Holder.Reference<CultivatorPath> path, DuelSkill skill, RandomSource random) {
         take(path.key().location(), random.nextFloat() < path.value().attacks());
         String weapon = Odds.pick(WEAPONS.stream().flatMap(item -> CombatStyles.of(item.toStack()).stream()).toList(), path.value()::likes, random.nextFloat());
-        List<String> learned = skill.learned ? CombatStyles.learnable(registryAccess()).filter(style -> CombatStyles.weapon(style).equals(weapon)).toList() : List.of();
+        List<String> learned = skill.learned ? CombatStyles.common(registryAccess()).filter(style -> CombatStyles.weapon(style).equals(weapon)).toList() : List.of();
         become(skill, learned.isEmpty() ? weapon : learned.get(random.nextInt(learned.size())));
         setTemperament(Temperament.MARKED.get(random.nextInt(Temperament.MARKED.size())));
     }
@@ -322,6 +353,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         if (visit != null) {
             visit.save(tag);
         }
+        if (exile != null) {
+            Exile.CODEC.encodeStart(NbtOps.INSTANCE, exile).ifSuccess(told -> tag.put(EXILE_TAG, told));
+        }
     }
 
     @Override
@@ -345,6 +379,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
         elder = tag.hasUUID(ELDER_TAG) ? tag.getUUID(ELDER_TAG) : null;
         visit = Visit.load(tag);
+        exile = tag.contains(EXILE_TAG) ? Exile.CODEC.parse(NbtOps.INSTANCE, tag.get(EXILE_TAG)).result().orElse(null) : null;
         if (tag.contains("Style")) {
             entityData.set(STYLE, tag.getString("Style"));
         }
@@ -397,10 +432,14 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         Fighter fighter = Fighter.of(this);
         if (mind == null) {
             mind = new DuelMind(this, new Lessons());
-            leader = member().flatMap(place -> place.rules(registryAccess())).flatMap(Sect.Member::leader).map(rules -> new LeaderFight(this, rules)).orElse(null);
+            leader = member().flatMap(place -> place.rules(registryAccess())).flatMap(Sect.Member::leader).map(rules -> new LeaderFight(this, rules, exile)).orElse(null);
         }
         if (leader != null && !isNoAi() && !idle) {
             leader.tick();
+            if (isRemoved()) {
+                return;                                                         // they go on elsewhere
+            }
+            entityData.set(PHASE, leader.phase());
         }
         if (isNoAi() || leader != null && leader.isStill()) {
             mind.calm();
@@ -439,6 +478,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         super.remove(reason);
         if (leader != null) {
             leader.end();
+        }
+        if (exile != null && reason.shouldDestroy() && level() instanceof ServerLevel there) {
+            exile.free(there);
         }
     }
 

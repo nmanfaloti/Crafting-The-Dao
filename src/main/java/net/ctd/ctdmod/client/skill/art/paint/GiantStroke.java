@@ -13,15 +13,16 @@ import static net.ctd.ctdmod.client.skill.art.ArtLight.*;
 import static net.ctd.ctdmod.client.skill.art.paint.Touches.*;
 
 /**
- * A giant of light stands behind them and lowers a sword: a wall of light goes through all that is ahead.
+ * Their own image, as high as a tower, stands behind them and lowers its weapon: a wall of light goes through all that is ahead.
  *
- * @param giant how high they are, in blocks
- * @param sword how long it is
+ * @param giant how high it is, in blocks
  * @param high  the wall
  */
-record GiantStroke(float giant, float sword, float high, Light motes) implements ArtPainter {
+record GiantStroke(float giant, float high, Light motes) implements ArtPainter {
     /** Between two pillars of the wall, as a share of its width: closer, it is but white. */
     private static final double APART = 0.6;
+    private static final String LOWERS = "air_slam";
+    private static final float FALLS = 3;
 
     @Override
     public float gloom(ArtScene scene, float time) {
@@ -35,12 +36,8 @@ record GiantStroke(float giant, float sword, float high, Light motes) implements
             float since = time - mark.at();
             float seen = ramp(time, mark.from(), 12) * (1 - ramp(since, 6, 12));
             Vec3 behind = mark.place().subtract(mark.way().scale(0.22 * giant));
-            light.standing(Light.FIGURE, behind, mark.way(), giant / 2, giant, scene.deep(), seen, 0);
-            // from over his head down to the ground, in three ticks
-            float fall = Mth.HALF_PI * ramp(since, -3, 3) + 0.25f * ramp(time, mark.from(), 14) - 0.25f;
-            Vec3 edge = mark.way().scale(Mth.sin(fall)).add(0, Mth.cos(fall), 0);
-            Vec3 hands = up(behind, giant * 0.92 * (1 - 0.75 * ramp(since, -3, 3)));
-            light.line(Light.BLADE, hands, hands.add(edge.scale(sword)), 0.13f * sword, scene.bright(), seen, 1);
+            // it lifts its weapon, then it falls in three ticks
+            light.hologram(scene.body(), LOWERS, ramp(time, mark.from(), mark.at() - mark.from() - FALLS), ramp(since, -FALLS, FALLS), behind, mark.way(), giant, scene.deep(), seen);
             if (since >= 0) {
                 float shown = 1 - ramp(since, 7, 12);
                 float reach = mark.length() * ramp(since, 0, 5);

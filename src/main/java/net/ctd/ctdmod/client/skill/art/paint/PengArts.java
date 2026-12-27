@@ -6,6 +6,7 @@ import net.ctd.ctdmod.client.forge.weapon.LightBrush.Light;
 import net.ctd.ctdmod.client.skill.art.ArtLight;
 import net.ctd.ctdmod.client.skill.art.ArtPainter;
 import net.ctd.ctdmod.client.skill.art.ArtScene;
+import net.ctd.ctdmod.client.vfx.TigerBody;
 import net.ctd.ctdmod.skill.art.score.Track;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -23,9 +24,16 @@ public final class PengArts {
     private PengArts() {
     }
 
-    /** A tiger that charges, its jaws open. It bounds over the ground, and its claws leave their mark. */
+    /** A tiger gathers itself, gallops, and leaps at the end with its fore paws out. Its claws leave their mark on the ground. */
     private static final class Tigers implements ArtPainter {
-        private static final int BODY = 5;
+        /** Size of the model for one block of width of the path, and blocks of a bound for one of size. */
+        private static final float SIZE = 0.88f;
+        private static final float BOUND = 4.2f;
+        /** Ticks it gathers itself, and those of its last leap. */
+        private static final float GATHERS = 12;
+        private static final float LEAPS = 7;
+        private static final float JUMPS = 1.1f;
+        private static final int EYES = 0xFFE27A;
 
         @Override
         public float gloom(ArtScene scene, float time) {
@@ -40,28 +48,34 @@ public final class PengArts {
                 light.ring(scene.place(), 3, 0.10f, scene.bright(), shown);
             }
             for (Track track : scene.tracks()) {
-                float waits = time < track.from() ? ramp(time, track.from() - 12, 10) : 0;
-                if (waits <= 0 && !isUnderWay(track, time, 7)) {
+                float waits = time < track.from() ? ramp(time, track.from() - GATHERS, GATHERS - 2) : 0;
+                if (waits <= 0 && !isUnderWay(track, time, 8)) {
                     continue;
                 }
-                float shown = waits > 0 ? waits : 1 - ramp(time, track.until(), 7);
-                Vec3 at = track.at(time);
-                float on = Math.max(0, time - track.from());
-                double leap = 0.55 * Math.abs(Mth.sin(on * 0.42f));
-                float half = track.size() * 1.35f * (1 + 0.35f * ramp(time, track.until(), 6)) * (0.6f + 0.4f * Math.max(waits, Math.min(1, on)));
+                float shown = waits > 0 ? waits : 1 - ramp(time, track.until(), 8);
+                float size = SIZE * track.size();
+                float on = Mth.clamp(time - track.from(), 0, track.until() - track.from());
+                float leap = waits > 0 ? 0 : ramp(time, track.until() - LEAPS, LEAPS * 0.6f);
+                float air = Mth.sin(Mth.PI * Mth.clamp((time - track.until() + LEAPS) / (LEAPS + 3), 0, 1));
+                float crouch = waits > 0 ? waits : 1 - ramp(time, track.from(), 3);
+                double run = track.at(track.from()).distanceTo(track.at(track.from() + on));
+                float stride = (float) (run / (BOUND * size)) + 0.31f * track.index();
+                Vec3 at = track.at(time).subtract(track.way().scale(TigerBody.JAWS * size * 0.6));
                 Vec3 side = aside(track.way());
-                for (int i = BODY; i >= 1; i--) {                    // its body, a fire that follows
-                    if (on * 0.8 > i * 0.6) {
-                        Vec3 back = at.subtract(track.way().scale(0.75 * i));
-                        light.quad(Light.FLAME, up(back, leap + half * 0.75), side.scale(half * (1 - 0.09f * i)), UP.scale(half * (1 - 0.09f * i)), i % 2 == 0 ? scene.bright() : scene.deep(), shown * 0.6f * (1 - (float) i / (BODY + 1)), i);
+                for (int s = -1; s <= 1; s += 2) {                    // what its claws tear open
+                    for (int claw = 0; claw < 3; claw++) {
+                        Vec3 from = at.add(side.scale((s * 0.24 + (claw - 1) * 0.07) * size));
+                        light.line(Light.CUT, up(from.subtract(track.way().scale(Math.min(7, run))), 0.06), up(from, 0.06), 0.10f * size, scene.bright(), waits > 0 ? 0 : shown * 0.9f, claw + 2);
                     }
                 }
-                light.quad(Light.TIGER, up(at, leap + half), side.scale(half), UP.scale(half), scene.deep(), shown, track.index());
-                for (int claw = -1; claw <= 1; claw++) {
-                    Vec3 from = at.add(side.scale(claw * 0.55 * track.size()));
-                    light.line(Light.CUT, up(from.subtract(track.way().scale(Math.min(6, on * 0.8))), 0.08), up(from, 0.08), 0.16f, scene.bright(), waits > 0 ? 0 : shown, claw + 2);
+                for (int i = 1; i <= 3 && waits <= 0; i++) {          // the fire it leaves in the air
+                    Vec3 back = at.subtract(track.way().scale((0.9 + 0.8 * i) * size));
+                    light.quad(Light.FLAME, up(back, (0.85 + JUMPS * air) * size), track.way().scale(1.1 * size), UP.scale(0.75 * size), i % 2 == 0 ? scene.bright() : scene.deep(),
+                            shown * 0.38f * Math.min(1, on / (3f * i)), i);
                 }
-                burst(scene, light, at, track.size() * 1.4f, time - track.until(), track.index());
+                Vec3 way = track.way().add(0, 0.45 * leap * Mth.cos(Mth.PI * Mth.clamp((time - track.until() + LEAPS) / (LEAPS + 3), 0, 1)), 0).normalize();
+                light.tiger(up(at, JUMPS * air * size), way, size, new TigerBody.Gait(stride, leap, crouch), scene.deep(), EYES, shown, track.index());
+                burst(scene, light, track.at(time), track.size() * 1.4f, time - track.until(), track.index());
             }
         }
 

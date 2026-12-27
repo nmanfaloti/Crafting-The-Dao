@@ -93,6 +93,7 @@ final class ScoreRun implements Loose.Thing {
         }
         age++;
         call();
+        shape.carry(cast, score, age);
         beats.getOrDefault(age, List.of()).forEach(this::play);
         return age < length;
     }
