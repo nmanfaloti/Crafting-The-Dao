@@ -9,7 +9,13 @@
       "weapon": {
         "item": "ctdmod:tang_disciple_daggers",
         "drops": 0.15
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:needle_fan",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
@@ -18,7 +24,17 @@
       "weapon": {
         "item": "ctdmod:tang_expert_daggers",
         "drops": 0.1
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:needle_fan",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:nest_wakes",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
@@ -27,7 +43,20 @@
       "weapon": {
         "item": "ctdmod:tang_master_daggers",
         "drops": 0.05
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:needle_fan"
+        },
+        {
+          "skill": "ctdmod:nest_wakes",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:flower_rain",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }

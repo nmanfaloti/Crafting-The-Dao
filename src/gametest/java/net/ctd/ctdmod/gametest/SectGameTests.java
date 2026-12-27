@@ -89,6 +89,9 @@ public class SectGameTests {
         Map<DuelSkill, Float> hurts = Map.of(DuelSkill.DISCIPLE, 7f, DuelSkill.EXPERT, 8f, DuelSkill.MASTER, 9f);
         Set<Integer> codes = new HashSet<>();
         Sect.all(h.getLevel().registryAccess()).forEach(sect -> sect.value().members().forEach((rank, member) -> {
+            if (member.leader().isPresent()) {
+                return;                     // they fight with that of their masters
+            }
             WanderingCultivator one = member(h, sect.key().location().getPath(), rank);
             String who = rank + " of " + sect.key().location();
             check(h, one.getMainHandItem().getItem() instanceof SectWeaponItem, "weapon of the " + who);

@@ -20,6 +20,7 @@ import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.foe.boss.LeaderFight;
 import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
 import net.ctd.ctdmod.combat.foe.world.Visit;
 import net.ctd.ctdmod.combat.style.CombatStyles;
@@ -46,6 +47,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -112,6 +114,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     @Nullable
     private DuelMind mind;
+    /** Only for the head of a sect. */
+    @Nullable
+    private LeaderFight leader;
     private boolean roused;
     private boolean idle;
     /** Whether they attack players on sight: those from before there were paths did. */
@@ -173,7 +178,24 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     }
 
     /** What their sect taught them, besides the use of their weapon. */
-    private List<Skill> arts() {
+    private final class Lessons implements Teachings {
+        @Override
+        public List<Skill> arts() {
+            return leader != null ? leader.arts() : taught();
+        }
+
+        @Override
+        public int rest(DuelSkill skill) {
+            return leader != null ? leader.rest() : skill.artRest;
+        }
+    }
+
+    /** The fight they lead as the head of a sect, if they are and once they have lived a moment. */
+    public Optional<LeaderFight> leads() {
+        return Optional.ofNullable(leader);
+    }
+
+    private List<Skill> taught() {
         return member().flatMap(place -> place.rules(registryAccess())).stream().flatMap(rules -> rules.arts().stream()).flatMap(art -> Skills.get(registryAccess(), art.skill()).stream()).toList();
     }
 
@@ -374,9 +396,13 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
         Fighter fighter = Fighter.of(this);
         if (mind == null) {
-            mind = new DuelMind(this, this::arts);
+            mind = new DuelMind(this, new Lessons());
+            leader = member().flatMap(place -> place.rules(registryAccess())).flatMap(Sect.Member::leader).map(rules -> new LeaderFight(this, rules)).orElse(null);
         }
-        if (isNoAi()) {
+        if (leader != null && !isNoAi() && !idle) {
+            leader.tick();
+        }
+        if (isNoAi() || leader != null && leader.isStill()) {
             mind.calm();
         } else if (fighter.isLeftBehind()) {
             getNavigation().stop();
@@ -400,6 +426,19 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
                 level().addParticle(ColorParticleOption.create(CTDParticles.MIST.get(), FastColor.ARGB32.opaque(color.getValue())),
                         getX() + Mth.cos(way) * far, getY() + random.nextFloat() * getBbHeight() * MIST_HEIGHT, getZ() + Mth.sin(way) * far, 0, 0, 0);
             });
+        }
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return super.isInvulnerableTo(source) || leader != null && leader.isUntouched() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        if (leader != null) {
+            leader.end();
         }
     }
 
@@ -458,6 +497,10 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     private void leaveManuals() {
         member().flatMap(place -> place.rules(registryAccess())).ifPresent(rules -> rules.arts().stream().filter(art -> art.isLeft(random.nextFloat())).forEach(art -> spawnAtLocation(SkillManualItem.of(art.skill()))));
+        if (leader != null && !leader.rules().leaves().isEmpty()) {
+            List<ResourceLocation> leaves = leader.rules().leaves();
+            spawnAtLocation(SkillManualItem.of(leaves.get(random.nextInt(leaves.size()))));
+        }
     }
 
     private void leaveClothes() {
@@ -467,7 +510,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
 
     @Override
     protected int getBaseExperienceReward() {
-        return 5 * (1 + skill().ordinal());
+        return leader != null ? leader.rules().experience() : 5 * (1 + skill().ordinal());
     }
 
     @Override

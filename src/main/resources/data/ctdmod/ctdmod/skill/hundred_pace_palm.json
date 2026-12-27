@@ -1,0 +1,43 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "art_push",
+    "strike": 8,
+    "length": 13,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:shaolin",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "weapon",
+    "damage": 10,
+    "posture": 34,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F2A01E",
+      "bright": "#FFE9A8"
+    },
+    "look": "hundred_pace_palm",
+    "shape": {
+      "kind": "roller",
+      "range": 16,
+      "width": 3,
+      "depth": 2,
+      "high": 3.5,
+      "speed": 1,
+      "push": 0.8,
+      "lift": 0.2
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:mont_hua",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 4,
+    "posture": 10,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F0457E",
+      "bright": "#FFD3E2"
+    },
+    "look": "plum_gale",
+    "shape": {
+      "kind": "roller",
+      "range": 16,
+      "width": 4,
+      "depth": 4,
+      "high": 6,
+      "speed": 0.22,
+      "again": 8,
+      "draw": 0.14,
+      "push": 0.5,
+      "lift": 0.75
+    }
+  }
+}

@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.function.Function;
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -25,7 +26,8 @@ import org.joml.Vector3f;
  */
 public final class LightBrush {
     /** The order is the number the shader knows them by. */
-    public enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL, HALF_MOON, FULLMOON }
+    public enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL, HALF_MOON, FULLMOON,
+        BOLT, PALM, FLOWER, TALISMAN, BANNER, GUST, BELL, TIGER, SURF, FIGURE, GATE, INK, SPEAR, LOTUS }
 
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;
@@ -198,6 +200,35 @@ public final class LightBrush {
         }
     }
 
+    /**
+     * A wall that goes once round a vertical axis: a bell, a whirlwind.
+     *
+     * @param foot   the lowest point of the axis
+     * @param radius at each height, from 0 to 1
+     * @param lean   how far the axis is from the vertical at each height, in blocks
+     */
+    public void round(Light light, Vector3f foot, float high, Along radius, Function<Float, Vector3f> lean, int rgb, float strength, int seed) {
+        int rows = 10;
+        int parts = 20;
+        for (int row = 0; row < rows && strength > 0.004f; row++) {
+            float low = (float) row / rows;
+            float top = (row + 1f) / rows;
+            for (int i = 0; i < parts; i++) {
+                float u = 2f * i / parts - 1;
+                float v = 2f * (i + 1) / parts - 1;
+                corner(light, about(foot, high, low, radius, lean, u), u, 2 * low - 1, rgb, strength, seed);
+                corner(light, about(foot, high, low, radius, lean, v), v, 2 * low - 1, rgb, strength, seed);
+                corner(light, about(foot, high, top, radius, lean, v), v, 2 * top - 1, rgb, strength, seed);
+                corner(light, about(foot, high, top, radius, lean, u), u, 2 * top - 1, rgb, strength, seed);
+            }
+        }
+    }
+
+    private static Vector3f about(Vector3f foot, float high, float up, Along radius, Function<Float, Vector3f> lean, float turn) {
+        float far = radius.at(up);
+        return new Vector3f(foot).add(lean.apply(up)).add(far * Mth.cos(turn * Mth.PI), up * high, far * Mth.sin(turn * Mth.PI));
+    }
+
     /** From one point to another, as wide as asked across the view. */
     public void line(Light light, Vector3f from, Vector3f to, float halfWidth, int rgb, float strength, int seed) {
         Vector3f middle = new Vector3f(from).add(to).mul(0.5f);
@@ -233,10 +264,15 @@ public final class LightBrush {
 
     /** The trail of a blade whose two ends went through these points, its head last. */
     public void trail(Light light, Vector3f[] inner, Vector3f[] outer, int rgb, float strength, int seed) {
+        trail(light, inner, outer, 1, rgb, strength, seed);
+    }
+
+    /** @param head where the light is cut, from -1 at its tail to 1: right before its very head, that fades, two trails can meet */
+    public void trail(Light light, Vector3f[] inner, Vector3f[] outer, float head, int rgb, float strength, int seed) {
         int last = outer.length - 1;
         for (int i = 0; i < last; i++) {
-            float v0 = 2f * i / last - 1;
-            float v1 = 2f * (i + 1) / last - 1;
+            float v0 = (1 + head) * i / last - 1;
+            float v1 = (1 + head) * (i + 1) / last - 1;
             corner(light, inner[i], -1, v0, rgb, strength, seed);
             corner(light, outer[i], 1, v0, rgb, strength, seed);
             corner(light, outer[i + 1], 1, v1, rgb, strength, seed);

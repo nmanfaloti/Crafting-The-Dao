@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Server to clients: a crescent of Qi leaves. @param from on the ground @param way level, of length 1 */
-public record CrescentPayload(int id, Vec3 from, Vec3 way, CrescentShape shape, ArtColor color) implements CustomPacketPayload {
+/** Server to clients: a crescent of Qi leaves. @param from on the ground @param way level, of length 1 @param index which one of those of the same art */
+public record CrescentPayload(int id, Vec3 from, Vec3 way, CrescentShape shape, ArtColor color, String look, int index) implements CustomPacketPayload {
     public static final Type<CrescentPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "crescent"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CrescentPayload> STREAM_CODEC = StreamCodec.of((buf, told) -> {
         buf.writeVarInt(told.id);
@@ -20,7 +20,9 @@ public record CrescentPayload(int id, Vec3 from, Vec3 way, CrescentShape shape, 
         buf.writeVec3(told.way);
         CrescentShape.STREAM_CODEC.encode(buf, told.shape);
         ArtColor.STREAM_CODEC.encode(buf, told.color);
-    }, buf -> new CrescentPayload(buf.readVarInt(), buf.readVec3(), buf.readVec3(), CrescentShape.STREAM_CODEC.decode(buf), ArtColor.STREAM_CODEC.decode(buf)));
+        buf.writeUtf(told.look);
+        buf.writeVarInt(told.index);
+    }, buf -> new CrescentPayload(buf.readVarInt(), buf.readVec3(), buf.readVec3(), CrescentShape.STREAM_CODEC.decode(buf), ArtColor.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readVarInt()));
 
     @Override
     public Type<CrescentPayload> type() {

@@ -44,7 +44,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class SectArtGameTests {
     private static final ResourceLocation CRESCENT = ResourceLocation.parse("ctdmod:petal_crescent");
     /** Short enough to stay where a test may go. */
-    private static final CrescentShape SHORT = new CrescentShape(3, 5, 0.9f);
+    private static final CrescentShape SHORT = new CrescentShape(3, 5, 0.9f, 1, 0, 0);
     /** Ticks the short one takes, and more. */
     private static final int FLIES = 12;
 
@@ -52,7 +52,7 @@ public class SectArtGameTests {
 
     private static QiArt art(GameTestHelper h, Ward ward) {
         QiArt known = (QiArt) skill(h).effect();
-        return new QiArt(ward, known.damage(), known.posture(), known.growth(), known.players(), known.color(), SHORT);
+        return new QiArt(ward, known.damage(), known.posture(), known.growth(), known.players(), known.color(), known.look(), known.ail(), SHORT);
     }
 
     /** At the edge of a floor, looking along it. */
@@ -128,7 +128,7 @@ public class SectArtGameTests {
         }
         art(h, ward).unleash(p, 1, () -> { });
         float lost = foe.getMaxHealth() - foe.getHealth();
-        check(h, him.openings().has(Opening.COUNTER) == (guards && since == 1 && ward == Ward.WEAPON), "a deflection opens a counter");
+        check(h, him.openings().has(Opening.COUNTER) == (guards && since == 1 && ward != Ward.DODGE), "a deflection opens a counter");
         foe.discard();
         p.discard();
         return lost;
@@ -141,6 +141,8 @@ public class SectArtGameTests {
         check(h, against(h, Ward.WEAPON, true, 1) == 0, "deflected");
         check(h, Math.abs(against(h, Ward.DODGE, true, 10) - whole) < 0.01, "no guard holds the others");
         check(h, Math.abs(against(h, Ward.DODGE, true, 1) - whole) < 0.01, "nor does a deflection");
+        check(h, Math.abs(against(h, Ward.GUARD, true, 10) - whole / 2) < 0.01, "a guard halves those between");
+        check(h, Math.abs(against(h, Ward.GUARD, true, 1) - whole / 2) < 0.01, "and so does a deflection");
         h.succeed();
     }
 
@@ -212,8 +214,10 @@ public class SectArtGameTests {
         check(h, Skills.all(registries).contains(CRESCENT) && !Skills.common(registries).contains(CRESCENT), "not in any chest");
         check(h, Skills.common(registries).contains(SkillGameTests.FIST), "the others are");
         Sect sect = registries.registryOrThrow(CTDRegistries.SECT).getOrThrow(Sect.key(ResourceLocation.parse("ctdmod:mont_hua")));
-        sect.members().forEach((rank, member) -> {
-            Sect.Art art = member.arts().stream().filter(one -> one.skill().equals(CRESCENT)).findFirst().orElseThrow();
+        sect.members().entrySet().stream().filter(one -> one.getValue().leader().isEmpty()).forEach(one -> {
+            String rank = one.getKey();
+            Sect.Member member = one.getValue();
+            Sect.Art art = member.arts().stream().filter(known -> known.skill().equals(CRESCENT)).findFirst().orElseThrow();
             boolean leaves = !rank.equals("master");
             check(h, art.isLeft(0.049f) == leaves && !art.isLeft(0.05f), "manual of the " + rank);
         });

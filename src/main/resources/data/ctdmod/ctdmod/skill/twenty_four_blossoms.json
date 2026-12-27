@@ -1,0 +1,46 @@
+{
+  "realm": 9,
+  "qi": 0.2,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:mont_hua",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 14,
+    "posture": 30,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F0457E",
+      "bright": "#FFD3E2"
+    },
+    "look": "twenty_four_blossoms",
+    "shape": {
+      "kind": "blasts",
+      "pattern": "spiral",
+      "range": 20,
+      "count": 24,
+      "radius": 1.7,
+      "spread": 11,
+      "delay": 20,
+      "gap": 2,
+      "warn": 20,
+      "lift": 0.35,
+      "scar": 1.2
+    }
+  }
+}

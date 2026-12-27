@@ -12,8 +12,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-/** Petals of light that an art leaves in the air: they are flung, then drift down as they turn over. */
-final class Petals {
+/** Petals of light, or any other small thing, that an art leaves in the air: they are flung, then drift down as they turn over. */
+public final class Petals {
     /** What is left of their speed after each tick, and how fast they come to fall, in blocks per tick. */
     private static final double DRAG = 0.86;
     private static final double FALLS = 0.004;
@@ -52,23 +52,26 @@ final class Petals {
     private final List<Petal> all = new ArrayList<>();
     private final RandomSource random = RandomSource.create();
     private final ArtColor color;
+    private final LightBrush.Light light;
 
-    Petals(ArtColor color) {
+    Petals(ArtColor color, LightBrush.Light light) {
+        this.light = light;
         this.color = color;
     }
 
     /** @param way where they are flung on the whole @param spread how much each goes its own way, in blocks per tick */
-    void fling(Vec3 at, Vec3 way, double spread) {
+    public void fling(Vec3 at, Vec3 way, double spread) {
         all.add(new Petal(at, way.add((random.nextDouble() - 0.5) * 2 * spread, random.nextDouble() * spread, (random.nextDouble() - 0.5) * 2 * spread), random));
     }
 
-    void burst(Vec3 at, int count, double spread) {
+    public void burst(Vec3 at, int count, double spread) {
         for (int i = 0; i < count; i++) {
             fling(at, Vec3.ZERO, spread);
         }
     }
 
-    double draw() {
+    /** From 0 to 1, at random. */
+    public double draw() {
         return random.nextDouble();
     }
 
@@ -86,7 +89,7 @@ final class Petals {
         return all.isEmpty();
     }
 
-    void draw(FxBrush fx, LightBrush light, float partialTick) {
+    void draw(FxBrush fx, LightBrush brush, float partialTick) {
         for (Petal petal : all) {
             float time = petal.age + partialTick;
             float shown = Mth.clamp((1 - time / petal.life) / FADES, 0, 1);
@@ -94,7 +97,7 @@ final class Petals {
             float turn = petal.phase + SPINS * time;
             Vector3f along = new Vector3f(Mth.cos(turn), 0.6f * Mth.sin(1.7f * turn), Mth.sin(turn)).normalize(petal.size);
             Vector3f across = new Vector3f(along).cross(Mth.sin(petal.phase), 1.2f, Mth.cos(petal.phase)).normalize(petal.size * 0.9f);
-            light.quad(LightBrush.Light.PETAL, at, across, along, petal.bright ? color.bright() : color.deep(), shown * light.away(at, NEAR), 0);
+            brush.quad(light, at, across, along, petal.bright ? color.bright() : color.deep(), shown * brush.away(at, NEAR), 0);
         }
     }
 }

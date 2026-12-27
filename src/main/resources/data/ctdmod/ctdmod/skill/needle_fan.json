@@ -1,0 +1,50 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "art_throw",
+    "strike": 7,
+    "length": 12,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:tang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "weapon",
+    "damage": 8,
+    "posture": 16,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#35D67A",
+      "bright": "#C58BFF"
+    },
+    "look": "needle_fan",
+    "ail": {
+      "id": "minecraft:poison",
+      "amplifier": 0,
+      "duration": 60
+    },
+    "shape": {
+      "kind": "lines",
+      "pattern": "fan",
+      "range": 13,
+      "count": 5,
+      "length": 14,
+      "width": 1,
+      "high": 3,
+      "spread": 44,
+      "delay": 1,
+      "once": true
+    }
+  }
+}

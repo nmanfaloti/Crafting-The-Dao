@@ -2,6 +2,7 @@ package net.ctd.ctdmod.skill.art;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -15,6 +16,7 @@ import net.ctd.ctdmod.skill.SkillGesture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -24,9 +26,11 @@ import net.minecraft.world.entity.player.Player;
  * @param damage  in half hearts
  * @param posture what it takes from someone who has one
  * @param growth  what each rank adds to the damage, as a share of it
+ * @param look    the name of its drawing
+ * @param ail     what those it hurts suffer from after it
  * @param players share of the damage that a player takes
  */
-public record QiArt(Ward ward, float damage, float posture, float growth, float players, ArtColor color, ArtShape shape) implements SkillEffect {
+public record QiArt(Ward ward, float damage, float posture, float growth, float players, ArtColor color, String look, Optional<MobEffectInstance> ail, ArtShape shape) implements SkillEffect {
     private static final String KIND = "qi_art";
     /** Half hearts in a heart. */
     private static final float HEART = 2;
@@ -40,6 +44,8 @@ public record QiArt(Ward ward, float damage, float posture, float growth, float 
             Codec.floatRange(0, Float.MAX_VALUE).fieldOf("growth").forGetter(QiArt::growth),
             Codec.floatRange(0, 1).fieldOf("against_players").forGetter(QiArt::players),
             ArtColor.CODEC.fieldOf("color").forGetter(QiArt::color),
+            Codec.STRING.fieldOf("look").forGetter(QiArt::look),
+            MobEffectInstance.CODEC.optionalFieldOf("ail").forGetter(QiArt::ail),
             ArtShape.CODEC.fieldOf("shape").forGetter(QiArt::shape)
     ).apply(in, QiArt::new));
 

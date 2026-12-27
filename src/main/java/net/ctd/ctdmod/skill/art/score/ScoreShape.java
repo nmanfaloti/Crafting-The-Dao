@@ -1,0 +1,28 @@
+package net.ctd.ctdmod.skill.art.score;
+
+import net.ctd.ctdmod.combat.feat.Loose;
+import net.ctd.ctdmod.network.ArtPayload;
+import net.ctd.ctdmod.network.CTDNetworking;
+import net.ctd.ctdmod.skill.art.ArtCast;
+import net.ctd.ctdmod.skill.art.ArtShape;
+import net.minecraft.world.phys.Vec3;
+
+/** A shape that is known in whole as soon as it leaves: see {@link Score}. */
+public interface ScoreShape extends ArtShape {
+    /** How far it is told, in blocks. */
+    double SEEN = 128;
+
+    /** Writes all that it does. Nothing else may decide of it than what the score tells. */
+    void write(Score score);
+
+    @Override
+    default void unleash(ArtCast cast) {
+        Vec3 origin = cast.author().position();
+        Vec3 place = cast.aim(range());
+        long seed = cast.level().random.nextLong();
+        Score score = new Score(cast.level(), origin, cast.heading(), place, seed);
+        write(score);
+        CTDNetworking.sendNear(cast.level(), origin, SEEN, new ArtPayload(cast.author().getId(), cast.look(), this, origin, cast.heading(), place, seed, cast.color()));
+        Loose.add(new ScoreRun(cast, score));
+    }
+}

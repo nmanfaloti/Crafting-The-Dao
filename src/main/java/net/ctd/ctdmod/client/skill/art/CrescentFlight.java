@@ -32,8 +32,8 @@ public final class CrescentFlight implements WorldEffect {
     private static final int ECHOES = 3;
     private static final double BEHIND = 0.55;
     private static final float FAINTER = 0.45f;
-    /** The light of each half fades at its very head: the two overlap by as much, or a line would show in the middle. */
-    private static final float OVERLAP = 1.015f;
+    /** The light of each half fades at its very head: it is cut before, or a line would show where the two meet. */
+    private static final float HEAD = 0.95f;
     /** Inner edge, as a share of the outer one. */
     private static final float INNER = 0.42f;
     /** Ticks it takes to open, and to fade once it is over. */
@@ -55,6 +55,7 @@ public final class CrescentFlight implements WorldEffect {
     private final Level level;
     private final CrescentPayload told;
     private final Vec3 aside;
+    private final CrescentLook look;
     private final Petals petals;
     private Vec3 at;
     private Vec3 before;
@@ -67,7 +68,8 @@ public final class CrescentFlight implements WorldEffect {
         this.level = level;
         this.told = told;
         aside = told.way().cross(new Vec3(0, 1, 0)).normalize();
-        petals = new Petals(told.color());
+        look = CrescentLook.of(told);
+        petals = new Petals(told.color(), look.motes());
         at = told.from();
         before = at;
     }
@@ -79,7 +81,7 @@ public final class CrescentFlight implements WorldEffect {
         WorldEffects.add(flight);
         WorldEffects.sound(told.from(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.6f);
         WorldEffects.sound(told.from(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.9f, 1.5f);
-        WorldEffects.sound(told.from(), SoundEvents.CHERRY_LEAVES_BREAK, 1.6f, 0.8f);
+        WorldEffects.sound(told.from(), flight.look.sound(), 1.6f, 0.8f);
     }
 
     public static void hear(CrescentNewsPayload news) {
@@ -168,7 +170,7 @@ public final class CrescentFlight implements WorldEffect {
                 return;
             }
             Vector3f on = fx.local(place.subtract(told.way().scale(back)));
-            light.ground(LightBrush.Light.GROUND, on.x, on.y + 0.04f, on.z, told.shape().width() * 0.5f, told.color().deep(), 0.45f * left * (1 - (float) i / (MARKS + 1)), i);
+            light.ground(LightBrush.Light.GROUND, on.x, on.y + 0.04f, on.z, told.shape().width() * 0.5f, look.body(), 0.45f * left * (1 - (float) i / (MARKS + 1)), i);
         }
     }
 
@@ -183,14 +185,17 @@ public final class CrescentFlight implements WorldEffect {
             Vector3f[] outer = new Vector3f[PARTS + 1];
             for (int i = 0; i <= PARTS; i++) {
                 float way = (float) i / PARTS;
-                float angle = HALF * (1 - way * OVERLAP);
+                float angle = HALF * (1 - way);
                 Vector3f out = new Vector3f(ahead).mul(Mth.cos(angle)).fma(Mth.sin(angle), across);
                 outer[i] = new Vector3f(centre).fma(radius, out);
                 inner[i] = new Vector3f(centre).fma(radius * Mth.lerp(Mth.sin(way * Mth.HALF_PI), 0.96f, INNER), out);
             }
-            light.trail(LightBrush.Light.VEIL, inner, outer, told.color().deep(), strength, 0);
-            light.trail(LightBrush.Light.SLASH, inner, outer, told.color().bright(), strength, side + 2);
-            light.trail(LightBrush.Light.SLASH, inner, outer, told.color().deep(), strength, side + 5);
+            light.trail(LightBrush.Light.VEIL, inner, outer, HEAD, look.body(), strength, 0);
+            if (look.dark()) {
+                light.trail(LightBrush.Light.INK, inner, outer, HEAD, look.edge(), strength, 1);
+            }
+            light.trail(LightBrush.Light.SLASH, inner, outer, HEAD, look.edge(), strength, 1);
+            light.trail(LightBrush.Light.SLASH, inner, outer, HEAD, look.body(), strength, 4);
         }
     }
 

@@ -1,0 +1,50 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:mont_hua",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 18,
+    "posture": 45,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#B23BE0",
+      "bright": "#FFC4F0"
+    },
+    "look": "crimson_dawn",
+    "shape": {
+      "kind": "lines",
+      "pattern": "sweep",
+      "range": 26,
+      "count": 17,
+      "length": 40,
+      "width": 3,
+      "high": 5,
+      "spread": 76,
+      "delay": 30,
+      "gap": 1,
+      "warn": 30,
+      "once": true,
+      "push": 0.4,
+      "lift": 0.2,
+      "scar": 1
+    }
+  }
+}

@@ -30,6 +30,10 @@ public class Config {
             .comment("A list of items to log on common setup.")
             .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), () -> "", Config::validateItemName);
 
+    public static final ModConfigSpec.BooleanValue ARTS_BREAK_BLOCKS = BUILDER
+            .comment("Whether the greatest arts of Qi break blocks, those of the players included. The foes also need mobGriefing")
+            .define("artsBreakBlocks", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     private static boolean validateItemName(final Object obj) {

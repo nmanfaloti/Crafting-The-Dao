@@ -28,6 +28,7 @@
       "deep": "#F0457E",
       "bright": "#FFD3E2"
     },
+    "look": "petals",
     "shape": {
       "kind": "crescent",
       "width": 3,

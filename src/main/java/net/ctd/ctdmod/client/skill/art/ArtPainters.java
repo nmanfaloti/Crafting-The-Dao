@@ -1,0 +1,33 @@
+package net.ctd.ctdmod.client.skill.art;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import net.ctd.ctdmod.client.skill.art.paint.DemonicArts;
+import net.ctd.ctdmod.client.skill.art.paint.DongyingArts;
+import net.ctd.ctdmod.client.skill.art.paint.MontHuaArts;
+import net.ctd.ctdmod.client.skill.art.paint.NamgungArts;
+import net.ctd.ctdmod.client.skill.art.paint.PengArts;
+import net.ctd.ctdmod.client.skill.art.paint.ShaolinArts;
+import net.ctd.ctdmod.client.skill.art.paint.TangArts;
+import net.ctd.ctdmod.client.skill.art.paint.TaoistArts;
+import net.ctd.ctdmod.client.skill.art.paint.WudangArts;
+import net.ctd.ctdmod.client.skill.art.paint.YangArts;
+
+/** All the looks that an art may have, by the name that the data gives. */
+public final class ArtPainters {
+    private static final Map<String, ArtPainter> ALL = new HashMap<>();
+
+    static {
+        List.of(MontHuaArts.LOOKS, ShaolinArts.LOOKS, WudangArts.LOOKS, TaoistArts.LOOKS, NamgungArts.LOOKS, PengArts.LOOKS, YangArts.LOOKS, TangArts.LOOKS, DemonicArts.LOOKS, DongyingArts.LOOKS).forEach(ALL::putAll);
+    }
+
+    private ArtPainters() {
+    }
+
+    public static Optional<ArtPainter> of(String look) {
+        return Optional.ofNullable(ALL.get(look));
+    }
+}

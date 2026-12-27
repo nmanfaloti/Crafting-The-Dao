@@ -7,19 +7,28 @@ import net.ctd.ctdmod.combat.Defence.Outcome;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Incoming;
 import net.ctd.ctdmod.combat.Signal;
+import net.ctd.ctdmod.skill.art.shape.GroundPath;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 /** A {@link QiArt} let loose by someone: whom it may touch, and what it does to them. On the server only. */
 public final class ArtCast {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "qi_art"));
+
+    /** How far under the place aimed at the ground is looked for, in blocks. */
+    private static final double DROPS = 24;
+    /** What a guard leaves of an art that a weapon does not stop. */
+    private static final float HALF = 0.5f;
 
     private final LivingEntity author;
     private final QiArt art;
@@ -51,6 +60,26 @@ public final class ArtCast {
         return Vec3.directionFromRotation(0, author.getYRot());
     }
 
+    /** What it looks like: the clients know how to draw it. */
+    public String look() {
+        return art.look();
+    }
+
+    /** The place its author means, on the ground: that of whom they fight, or where they look. */
+    public Vec3 aim(float range) {
+        LivingEntity target = author instanceof Mob mob ? mob.getTarget() : Fighter.of(author) == null ? null : Fighter.of(author).sighted(range);
+        Vec3 aimed;
+        if (target != null) {
+            aimed = target.position();
+        } else {
+            Vec3 eyes = author.getEyePosition();
+            aimed = level().clip(new ClipContext(eyes, eyes.add(author.getLookAngle().scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, author)).getLocation();
+        }
+        Vec3 off = aimed.subtract(author.position());
+        double far = off.horizontalDistance();
+        return GroundPath.ground(level(), far > range ? author.position().add(off.scale(range / far)) : aimed, DROPS);
+    }
+
     public boolean mayTouch(LivingEntity target) {
         return target != author && target.isAlive() && !target.isSpectator() && !author.isPassengerOfSameVehicle(target) && Blows.mayHit(author, target);
     }
@@ -65,20 +94,24 @@ public final class ArtCast {
         Fighter fighter = Fighter.of(target);
         Outcome outcome = fighter == null ? Outcome.RECEIVED
                 : Defence.receive(fighter, new Incoming(author, from, Signal.NONE, art.posture() * share, art.ward().yieldsToWeapons(), true));
-        if (outcome == Outcome.DODGED || outcome == Outcome.DEFLECTED) {
+        if (outcome == Outcome.DODGED || outcome == Outcome.DEFLECTED && art.ward() == Ward.WEAPON) {
             return outcome;
         }
-        float guarded = outcome == Outcome.GUARDED && fighter.rules() != null ? fighter.rules().guard().damage() : 1;
+        boolean guards = outcome != Outcome.RECEIVED;
+        float guarded = !guards ? 1 : art.ward() == Ward.GUARD ? HALF : fighter.rules() != null ? fighter.rules().guard().damage() : 1;
         float damage = art.damage(rank) * share * guarded * (target instanceof Player ? art.players() : 1);
         if (damage > 0) {
             target.invulnerableTime = 0;
             // the source tells no place: the defence above has already judged it
-            target.hurt(new DamageSource(target.damageSources().source(DAMAGE).typeHolder(), null, author), damage);
+            boolean hurt = target.hurt(new DamageSource(target.damageSources().source(DAMAGE).typeHolder(), null, author), damage);
+            if (hurt && !guards) {
+                art.ail().ifPresent(ail -> target.addEffect(new MobEffectInstance(ail), author));
+            }
         }
         if (!serves) {
             serves = true;
             served.run();
         }
-        return outcome;
+        return guards ? Outcome.GUARDED : outcome;
     }
 }

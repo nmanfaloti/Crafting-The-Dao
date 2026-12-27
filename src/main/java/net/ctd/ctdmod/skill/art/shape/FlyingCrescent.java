@@ -38,16 +38,19 @@ final class FlyingCrescent implements Loose.Thing {
     private final Vec3 way;
     private final int id = ++last;
     private final Set<Entity> met = new HashSet<>();
+    private final int index;
+    /** Ticks before it leaves. */
+    private int late;
     private Vec3 at;
     private double gone;
 
-    FlyingCrescent(ArtCast cast, CrescentShape shape) {
+    FlyingCrescent(ArtCast cast, CrescentShape shape, int index, Vec3 way, int late) {
         this.cast = cast;
         this.shape = shape;
         level = cast.level();
-        way = cast.heading();
-        at = cast.author().position();
-        CTDNetworking.sendNear(level, at, SEEN, new CrescentPayload(id, at.add(way.scale(AHEAD)), way, shape, cast.color()));
+        this.way = way;
+        this.index = index;
+        this.late = late;
     }
 
     @Override
@@ -58,7 +61,14 @@ final class FlyingCrescent implements Loose.Thing {
     @Override
     public boolean tick() {
         if (cast.author().isRemoved() || cast.author().level() != level) {
-            return tell(News.FADED, at);
+            return at != null && tell(News.FADED, at);
+        }
+        if (late-- > 0) {
+            return true;
+        }
+        if (at == null) {
+            at = cast.author().position();
+            CTDNetworking.sendNear(level, at, SEEN, new CrescentPayload(id, at.add(way.scale(AHEAD)), way, shape, cast.color(), cast.look(), index));
         }
         double far = Math.min(gone == 0 ? shape.speed() + AHEAD : shape.speed(), shape.range() - gone);
         Vec3 next = GroundPath.step(level, at, way.scale(far));

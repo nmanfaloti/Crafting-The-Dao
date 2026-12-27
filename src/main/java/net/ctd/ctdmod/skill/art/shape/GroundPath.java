@@ -33,6 +33,17 @@ public final class GroundPath {
         return ground.getType() == HitResult.Type.MISS ? new Vec3(next.x, at.y, next.z) : new Vec3(next.x, Math.max(low, ground.getLocation().y), next.z);
     }
 
+    /** The ground right under or over a place, no farther than this in blocks; the place itself if there is none. */
+    public static Vec3 ground(Level level, Vec3 at, double search) {
+        for (double high : new double[] {CLIMBS, search}) {
+            BlockHitResult hit = clip(level, at.add(0, high, 0), at.subtract(0, search, 0));
+            if (hit.getType() != HitResult.Type.MISS && !hit.isInside()) {
+                return new Vec3(at.x, hit.getLocation().y, at.z);
+            }
+        }
+        return at;
+    }
+
     private static BlockHitResult clip(Level level, Vec3 from, Vec3 to) {
         return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
     }

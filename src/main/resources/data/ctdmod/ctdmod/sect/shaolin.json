@@ -9,7 +9,13 @@
       "weapon": {
         "item": "ctdmod:shaolin_disciple_gauntlets",
         "drops": 0.15
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:hundred_pace_palm",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
@@ -18,7 +24,17 @@
       "weapon": {
         "item": "ctdmod:shaolin_expert_gauntlets",
         "drops": 0.1
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:hundred_pace_palm",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:golden_bell",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
@@ -27,7 +43,20 @@
       "weapon": {
         "item": "ctdmod:shaolin_master_gauntlets",
         "drops": 0.05
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:hundred_pace_palm"
+        },
+        {
+          "skill": "ctdmod:golden_bell",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:buddha_palm",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }

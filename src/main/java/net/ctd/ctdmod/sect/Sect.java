@@ -11,6 +11,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.combat.foe.boss.LeaderFight;
+import net.ctd.ctdmod.combat.foe.boss.Leadership;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -34,15 +36,17 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
      * @param style  of {@link net.ctd.ctdmod.combat.style.CombatStyles}; it tells their weapon
      * @param outfit what they wear
      * @param arts   of Qi, that they cast
+     * @param leader how they fight as the head of the sect; nothing for the others
      * @param weapon what they fight with; without it, the one of those who wander in the same style
      */
-    public record Member(DuelSkill skill, String style, ResourceLocation outfit, Optional<Weapon> weapon, List<Art> arts) {
+    public record Member(DuelSkill skill, String style, ResourceLocation outfit, Optional<Weapon> weapon, List<Art> arts, Optional<Leadership> leader) {
         private static final Codec<Member> CODEC = RecordCodecBuilder.create(in -> in.group(
                 DuelSkill.CODEC.fieldOf("skill").forGetter(Member::skill),
                 Codec.STRING.fieldOf("style").forGetter(Member::style),
                 ResourceLocation.CODEC.fieldOf("outfit").forGetter(Member::outfit),
                 Weapon.CODEC.optionalFieldOf("weapon").forGetter(Member::weapon),
-                Art.CODEC.listOf().optionalFieldOf("arts", List.of()).forGetter(Member::arts)).apply(in, Member::new));
+                Art.CODEC.listOf().optionalFieldOf("arts", List.of()).forGetter(Member::arts),
+                Leadership.CODEC.optionalFieldOf("leader").forGetter(Member::leader)).apply(in, Member::new));
     }
 
     /** @param drops chance that they leave it to the player who beats them */
@@ -93,6 +97,7 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
         member.weapon().ifPresent(weapon -> one.hold(weapon.item().getDefaultInstance(), weapon.drops()));
         one.take(sect.value().path(), one.registryAccess().registryOrThrow(CTDRegistries.CULTIVATOR_PATH).getOptional(sect.value().path()).filter(path -> path.attacks() > 0).isPresent());
         one.join(new SectMember(sect.key().location(), rank));
+        member.leader().ifPresent(leader -> LeaderFight.crown(one, leader));
         return true;
     }
 }

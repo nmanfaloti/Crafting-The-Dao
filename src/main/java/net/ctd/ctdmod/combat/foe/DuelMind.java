@@ -6,8 +6,6 @@ import net.ctd.ctdmod.combat.action.RouseAction;
 import net.ctd.ctdmod.combat.Clash;
 import net.ctd.ctdmod.combat.action.ClashAction;
 import net.ctd.ctdmod.combat.action.TossedAction;
-import java.util.List;
-import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +20,6 @@ import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
-import net.ctd.ctdmod.skill.Skill;
 import net.ctd.ctdmod.skill.art.ArtAction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -89,7 +86,7 @@ final class DuelMind {
     private CombatAction wasted;
 
     /** @param arts of Qi that it knows */
-    DuelMind(Mob body, Supplier<List<Skill>> arts) {
+    DuelMind(Mob body, Teachings arts) {
         this.body = body;
         this.arts = new ArtMind(body, arts);
         this.fighter = Fighter.of(body);

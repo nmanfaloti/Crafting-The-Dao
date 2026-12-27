@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.combat.foe;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.skill.Skill;
@@ -21,10 +20,10 @@ public final class ArtMind {
     private static final float FIRST = 0.35f;
 
     private final Mob body;
-    private final Supplier<List<Skill>> arts;
+    private final Teachings arts;
     private int rest = -1;
 
-    public ArtMind(Mob body, Supplier<List<Skill>> arts) {
+    public ArtMind(Mob body, Teachings arts) {
         this.body = body;
         this.arts = arts;
     }
@@ -35,7 +34,7 @@ public final class ArtMind {
     }
 
     public void tick(DuelSkill skill) {
-        rest = rest < 0 ? Mth.ceil(skill.artRest * FIRST) : Math.max(0, rest - 1);
+        rest = rest < 0 ? Mth.ceil(arts.rest(skill) * FIRST) : Math.max(0, rest - 1);
     }
 
     /** Begins one if it is time to. Tells whether it did. */
@@ -44,13 +43,13 @@ public final class ArtMind {
             return false;
         }
         double distance = body.distanceTo(target);
-        List<Skill> known = distance < NEAR ? List.of() : arts.get().stream().filter(one -> one.effect() instanceof QiArt art && distance <= art.shape().range() * WITHIN).toList();
+        List<Skill> known = distance < NEAR ? List.of() : arts.arts().stream().filter(one -> one.effect() instanceof QiArt art && distance <= art.shape().range() * WITHIN).toList();
         if (known.isEmpty() || !body.onGround() || !body.getSensing().hasLineOfSight(target)) {
             return false;
         }
         Skill chosen = known.get(body.getRandom().nextInt(known.size()));
         fighter.begin(new ArtAction(chosen.gesture(), (QiArt) chosen.effect()));
-        rest = skill.artRest;
+        rest = arts.rest(skill);
         return true;
     }
 }

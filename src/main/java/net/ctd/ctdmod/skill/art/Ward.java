@@ -6,6 +6,8 @@ import net.minecraft.util.StringRepresentable;
 public enum Ward implements StringRepresentable {
     /** A weapon stops it: on guard, or deflected. */
     WEAPON("weapon"),
+    /** A guard takes half of it, deflected or not. */
+    GUARD("guard"),
     /** Nothing but a dodge. */
     DODGE("dodge");
 
@@ -18,7 +20,7 @@ public enum Ward implements StringRepresentable {
     }
 
     boolean yieldsToWeapons() {
-        return this == WEAPON;
+        return this != DODGE;
     }
 
     @Override

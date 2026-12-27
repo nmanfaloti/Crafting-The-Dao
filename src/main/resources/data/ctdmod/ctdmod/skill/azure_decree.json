@@ -1,0 +1,49 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:namgung",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "guard",
+    "damage": 15,
+    "posture": 40,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#3E8CFF",
+      "bright": "#D6ECFF"
+    },
+    "look": "azure_decree",
+    "ail": {
+      "id": "minecraft:slowness",
+      "amplifier": 1,
+      "duration": 60
+    },
+    "shape": {
+      "kind": "blasts",
+      "pattern": "one",
+      "range": 18,
+      "radius": 3.5,
+      "high": 9,
+      "delay": 24,
+      "warn": 24,
+      "push": 0.3,
+      "lift": 0.3
+    }
+  }
+}

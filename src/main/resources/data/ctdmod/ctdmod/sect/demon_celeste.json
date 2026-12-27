@@ -9,7 +9,13 @@
       "weapon": {
         "item": "ctdmod:demon_celeste_disciple_sword",
         "drops": 0.15
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:soot_arc",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
@@ -18,7 +24,17 @@
       "weapon": {
         "item": "ctdmod:demon_celeste_expert_sword",
         "drops": 0.1
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:soot_arc",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:scourge_jaws",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
@@ -27,7 +43,20 @@
       "weapon": {
         "item": "ctdmod:demon_celeste_master_sword",
         "drops": 0.05
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:soot_arc"
+        },
+        {
+          "skill": "ctdmod:scourge_jaws",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:black_sunrise",
+          "drops": 0.03
+        }
+      ]
     },
     "reaper": {
       "skill": "master",
@@ -36,7 +65,20 @@
       "weapon": {
         "item": "ctdmod:demon_celeste_reaper_scythe",
         "drops": 0.05
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:soot_arc"
+        },
+        {
+          "skill": "ctdmod:tolling_knell",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:gate_of_the_dead",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }

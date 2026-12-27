@@ -9,7 +9,13 @@
       "weapon": {
         "item": "ctdmod:wudang_disciple_sword",
         "drops": 0.15
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:twin_crescents",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
@@ -18,7 +24,17 @@
       "weapon": {
         "item": "ctdmod:wudang_expert_sword",
         "drops": 0.1
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:twin_crescents",
+          "drops": 0.05
+        },
+        {
+          "skill": "ctdmod:endless_circle",
+          "drops": 0.04
+        }
+      ]
     },
     "master": {
       "skill": "master",
@@ -27,7 +43,20 @@
       "weapon": {
         "item": "ctdmod:wudang_master_sword",
         "drops": 0.05
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:twin_crescents"
+        },
+        {
+          "skill": "ctdmod:endless_circle",
+          "drops": 0.04
+        },
+        {
+          "skill": "ctdmod:two_into_one",
+          "drops": 0.03
+        }
+      ]
     }
   }
 }
