@@ -63,6 +63,11 @@ public final class ToxicityGauge {
     private ToxicityGauge() {
     }
 
+    /** That of how bad it is now. */
+    public static int color() {
+        return Level.now().look.color();
+    }
+
     public static boolean isNeeded() {
         return CTDClientState.toxicity() > 0;
     }

@@ -21,6 +21,7 @@ import net.ctd.ctdmod.skill.SkillManualItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,6 +56,15 @@ public final class SkillKeys {
         event.register(SCREEN);
     }
 
+    public static void open() {
+        Minecraft.getInstance().setScreen(new SkillScreen());
+    }
+
+    /** The key that casts the skill of a slot. */
+    public static Component castKey(int slot) {
+        return CAST.get(slot).getTranslatedKeyMessage();
+    }
+
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         LocalPlayer player = Minecraft.getInstance().player;
@@ -70,7 +80,7 @@ public final class SkillKeys {
         }
         while (SCREEN.consumeClick()) {
             if (player != null) {
-                Minecraft.getInstance().setScreen(new SkillScreen());
+                open();
             }
         }
     }

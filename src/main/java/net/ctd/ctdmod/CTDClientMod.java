@@ -125,6 +125,7 @@ public class CTDClientMod {
         FormationKeys.register(event);
         net.ctd.ctdmod.client.skill.SkillKeys.register(event);
         net.ctd.ctdmod.client.pouvoir.PouvoirKeys.register(event);
+        net.ctd.ctdmod.client.cultivation.CultivationKeys.register(event);
         MultiblockHologram.registerKey(event);
     }
 
@@ -197,6 +198,7 @@ public class CTDClientMod {
         StyleWheel.render(event.getGuiGraphics(), width, height, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         net.ctd.ctdmod.client.combat.mastery.MasteryAnnouncement.render(event.getGuiGraphics(), width);
         net.ctd.ctdmod.client.hud.ReserveHud.render(event.getGuiGraphics(), width, height, mc.player);
+        net.ctd.ctdmod.client.hud.AuraHud.render(event.getGuiGraphics(), width, height, mc.player);
         net.ctd.ctdmod.client.hud.MessageHud.render(event.getGuiGraphics(), width, height);
     }
 }

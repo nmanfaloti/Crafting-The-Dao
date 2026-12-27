@@ -8,12 +8,13 @@ import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.ctd.ctdmod.client.page.ModPage;
 import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PagePips;
 import net.ctd.ctdmod.client.page.PageRow;
 import net.ctd.ctdmod.client.page.PageRule;
 import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.page.PageSign;
-import net.ctd.ctdmod.client.ui.UiAnchor;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiSkin;
@@ -61,7 +62,7 @@ final class SkillScreen extends PageScreen {
     private boolean dragging;
 
     SkillScreen() {
-        super(Component.translatable("screen.ctdmod.skills"));
+        super(Component.translatable("screen.ctdmod.skills"), ModPage.SKILLS);
     }
 
     static Component text(String key, Object... details) {
@@ -91,9 +92,9 @@ final class SkillScreen extends PageScreen {
         int innerWidth = pageWidth(MAX_WIDTH);
         int innerHeight = pageHeight(MAX_HEIGHT);
         int listWidth = Math.round((innerWidth - COLUMN_GAP) * LIST_SHARE);
-        add(UiContainer.row(COLUMN_GAP,
+        addPage(UiContainer.row(COLUMN_GAP,
                 UiContainer.column(GAP, Page.heading(title, listWidth), list(all, listWidth, innerHeight - Page.HEADING_HEIGHT - GAP)),
-                side(innerWidth - COLUMN_GAP - listWidth, innerHeight)), UiAnchor.CENTER, 0);
+                side(innerWidth - COLUMN_GAP - listWidth, innerHeight)));
     }
 
     private UiElement list(List<ResourceLocation> all, int width, int height) {
@@ -163,7 +164,7 @@ final class SkillScreen extends PageScreen {
         }
         if (skills().knows(chosen)) {
             int ranks = skill.mastery().ranks();
-            facts.add(fact(text("mastery"), UiContainer.row(GAP, new SkillPips(rank, ranks), Page.note(text("mastery.value", rank, ranks)))));
+            facts.add(fact(text("mastery"), UiContainer.row(GAP, new PagePips(rank, ranks), Page.note(text("mastery.value", rank, ranks)))));
         } else {
             facts.add(Page.note(text("unknown.tip", skill.realmName())).color(UiTheme.WARNING).wrap(width));
         }
@@ -225,18 +226,5 @@ final class SkillScreen extends PageScreen {
             SkillIcon.draw(graphics, chosen, mouseX - DRAGGED / 2, mouseY - DRAGGED / 2, DRAGGED, SkillIcon.KNOWN);
             graphics.pose().popPose();
         }
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        }
-        InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
-        if (minecraft.options.keyInventory.isActiveAndMatches(key) || SkillKeys.SCREEN.getKey().equals(key)) {
-            onClose();
-            return true;
-        }
-        return false;
     }
 }

@@ -19,6 +19,7 @@ import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.FormationShape;
 import net.ctd.ctdmod.formation.rune.RuneInsight;
 import net.ctd.ctdmod.formation.rune.RuneUse;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -291,7 +292,7 @@ public final class RuneSlotHighlight {
     private static void renderText(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if (aimed != null && !minecraft.options.hideGui) {
-            graphics.drawCenteredString(minecraft.font, aimedText, graphics.guiWidth() / 2,
+            graphics.drawCenteredString(minecraft.font, UiSkin.texte(aimedText), graphics.guiWidth() / 2,
                     graphics.guiHeight() - TEXT_HEIGHT, aimed.state().color);
         }
     }
