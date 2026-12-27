@@ -15,6 +15,7 @@ final class Plume {
     static final int ENCRE = 0xFF24160C;
     static final int ENCRE_PALE = 0xFF5E472E;
     static final int VERMILLON = 0xFF9A2318;
+    private static final int NUIT = 0xFF0B1024;
     private static final int TRAIT = 0x80805A2C;
     private static final int LIGNE = 11;
     private static final int LIGNE_TITRE = 14;
@@ -86,6 +87,34 @@ final class Plume {
         graphics.fill(1, y + 4, 4, y + 7, VERMILLON);
         ecrire(UiSkin.texte(texte), RETRAIT, ENCRE);
         y += 3;
+    }
+
+    /** Un film dans son cadre, sur toute la largeur. */
+    void film(Film film) {
+        int haut = Math.round(largeur * Film.FORME);
+        graphics.fill(-2, y - 2, largeur + 2, y + haut + 2, ENCRE_PALE);
+        graphics.fill(-1, y - 1, largeur + 1, y + haut + 1, NUIT);
+        film.dessiner(graphics, 0, y, largeur, haut);
+        y += haut + 8;
+    }
+
+    /** Une mesure qui se remplit, son nom dessus et ce qu'elle vaut à droite. */
+    void mesure(Component nom, Component valeur, float part) {
+        graphics.drawString(font, UiSkin.texte(nom), 0, y, ENCRE, false);
+        Component droite = UiSkin.texte(valeur);
+        graphics.drawString(font, droite, largeur - font.width(droite), y, ENCRE_PALE, false);
+        y += LIGNE + 1;
+        jauge(part);
+        y += 5;
+    }
+
+    /** Un seuil sous une mesure : une ligne à sa hauteur, son nom, à l'encre vive une fois passé. */
+    void seuil(int valeur, Component effet, boolean passe) {
+        int encre = passe ? VERMILLON : ENCRE_PALE;
+        graphics.fill(0, y + 1, 2, y + 9, encre);
+        graphics.drawString(font, UiSkin.nombreMoyen(Component.literal(Integer.toString(valeur))), 6, y, encre, false);
+        graphics.drawString(font, UiSkin.texte(effet), 30, y, encre, false);
+        y += LIGNE + 6;
     }
 
     void trait() {

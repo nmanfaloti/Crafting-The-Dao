@@ -19,7 +19,7 @@ import net.minecraft.util.Mth;
 /** Le livre de cultivation ouvert : deux pages de papier, que l'on tourne. Il se rouvre où on l'a laissé. */
 public final class LivreScreen extends PageScreen {
     /** Agrandit ce qui est écrit, par rapport au livre. */
-    private static final float LETTRES = 1.2f;
+    private static final float LETTRES = 1.25f;
     private static final int LARGEUR = 196;
     private static final int HAUTEUR = 240;
     private static final int COUVERTURE = 6;
@@ -75,6 +75,12 @@ public final class LivreScreen extends PageScreen {
 
     private static int duJoueur() {
         return doublePage(PagesLivre.page(PagesLivre.royaumeDuJoueur()));
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        Film.fermer();
     }
 
     // SA PLACE : le livre garde ses proportions, et prend toute celle de l'écran
