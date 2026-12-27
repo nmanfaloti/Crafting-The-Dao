@@ -7,6 +7,9 @@ Tout ce qui a été appris en construisant les sectes, au 27 décembre 2026. À 
 | [1-regles-de-build.md](1-regles-de-build.md) | Comment dessiner un beau lieu : axe, cours, chemins, murs, relief, eau, lumière, îles |
 | [2-references.md](2-references.md) | Les sources des pros, et ce qu'on en a gardé |
 | [3-reflexes.md](3-reflexes.md) | Les défauts rencontrés, leur cause, et ce qu'il faut vérifier à chaque fois |
+| [5-moteur-detaille.md](5-moteur-detaille.md) | Une étape du moteur, les réglages, les algorithmes, l'eau, les îles et les contrôles |
+| [6-builds-etudies.md](6-builds-etudies.md) | Les builds, mods et univers étudiés |
+| [7-factions-et-historique.md](7-factions-et-historique.md) | Les 12 factions, ce que chaque version a appris, et ce qui reste à faire |
 | [08_sur_le_pc.md](08_sur_le_pc.md) | Lancer le jeu, les commandes, le code, les mondes, les sauvegardes |
 | [regles/regles.md](regles/regles.md) | Le document de règles complet, avec ses 11 schémas |
 | [outils_pc/](outils_pc/LISEZMOI.md) | Les programmes qui mesurent une secte |
