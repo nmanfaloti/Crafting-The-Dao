@@ -195,13 +195,6 @@ public class StorageScreen extends CTDContainerScreen<StorageMenu> {
 
     // DRAWING
 
-    /** The page replaces the dark veil of the screens with an inventory. */
-    @Override
-    public void renderTransparentBackground(GuiGraphics graphics) {
-        renderBlurredBackground(minecraft.getTimer().getGameTimeDeltaPartialTick(false));
-        Page.night(graphics, width, height);
-    }
-
     @Override
     protected void drawPanels(GuiGraphics graphics) {
         drawRule(graphics, MARGIN, RULE_Y, MAIN_WIDTH - MARGIN, UiTheme.BORDER_FAINT);

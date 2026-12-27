@@ -27,7 +27,7 @@ public final class ReserveHud {
     private static final int LARGEUR = 56;
     private static final int MARGE_ECRAN = 8;
     private static final int BAS = 8;
-    private static final int BLEU = 0xFF8FC8FF;
+    public static final int BLEU = 0xFF8FC8FF;
 
     private static final float FONDU_MS = 400;
     private static final float RATTRAPAGE_MS = 180;
@@ -64,7 +64,7 @@ public final class ReserveHud {
             return;
         }
 
-        int x = screenWidth / 2 + DEMI_BARRE_OBJETS + ECART + (placePrise(player) ? PLACE_PRISE : 0);
+        int x = screenWidth / 2 + DEMI_BARRE_OBJETS + ECART + (prise(player, true) ? PLACE_PRISE : 0);
         int y = screenHeight - BAS;
         int largeur = Math.min(LARGEUR, screenWidth - MARGE_ECRAN - x);
         UiSkin.avecOpacite(graphics, (float) Mth.smoothstep(opacite),
@@ -73,14 +73,16 @@ public final class ReserveHud {
         // Sous une opacité de 4/255, Minecraft dessine le texte opaque.
         if (opacite > .05F) {
             Font font = Minecraft.getInstance().font;
-            Component reste = UiSkin.texte(Component.literal(Integer.toString((int) valeur)));
+            Component reste = UiSkin.texte(Component.translatable("hud.ctdmod.reserve", (int) valeur));
             graphics.drawString(font, reste, x, y - 14, UiSkin.fade(UiTheme.TEXT, opacite), true);
         }
     }
 
-    private static boolean placePrise(LocalPlayer player) {
-        return player.getMainArm() == HumanoidArm.LEFT && !player.getOffhandItem().isEmpty()
-            || player.getMainArm() == HumanoidArm.RIGHT
+    /** La seconde main est à l'opposé de la première, et l'indicateur d'attaque du même côté qu'elle. */
+    static boolean prise(LocalPlayer player, boolean droite) {
+        HumanoidArm cote = droite ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
+        return player.getMainArm() != cote && !player.getOffhandItem().isEmpty()
+            || player.getMainArm() == cote
                 && Minecraft.getInstance().options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR;
     }
 }

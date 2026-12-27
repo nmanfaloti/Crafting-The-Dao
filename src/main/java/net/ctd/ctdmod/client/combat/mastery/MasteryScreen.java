@@ -8,7 +8,9 @@ import java.util.stream.Stream;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.client.combat.hud.Signs;
-import net.ctd.ctdmod.client.ui.CTDScreen;
+import net.ctd.ctdmod.client.page.ModPage;
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.ui.RoundPainter;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
@@ -25,11 +27,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 /** The page of the styles: a weapon above, the sign of its style in the middle, its techniques on the left, and what is to be done on the right. */
-public final class MasteryScreen extends CTDScreen {
+public final class MasteryScreen extends PageScreen {
     /** What it is drawn in, then made as large as the screen, whatever the scale of the interface. */
     private static final int WIDTH = 560;
     private static final int HEIGHT = 306;
@@ -46,13 +47,12 @@ public final class MasteryScreen extends CTDScreen {
     private static final int LEVELS_FROM = 65;
     private static final int GROUND = 0xE10A0E26;
     private static final int HALO = 0xFF5078E6;
-    /** The night over the world behind, above and below. */
-    private static final int NIGHT_ABOVE = 0xC0101A3C;
-    private static final int NIGHT_BELOW = 0xD0060A18;
     /** What is not reached yet. */
-    private static final int OFF = 0xFF8C8471;
+    private static final int OFF = Page.OFF;
 
     private static final int NAME_Y = 225;
+    /** Between the two columns and the arrows: a longer name takes smaller letters. */
+    private static final int NAME_WIDTH = 210;
     private static final int POINTS_Y = 247;
     private static final int STYLE_ARROWS = 14;
 
@@ -81,7 +81,7 @@ public final class MasteryScreen extends CTDScreen {
     private double scrolled;
 
     MasteryScreen(LocalPlayer player) {
-        super(MasteryWords.of("title"));
+        super(MasteryWords.of("title"), ModPage.STYLES);
         this.player = player;
     }
 
@@ -122,21 +122,30 @@ public final class MasteryScreen extends CTDScreen {
     // ------------------------------------------------------------------ what is asked
 
     private float fit() {
-        return FILLS * Math.min((float) width / WIDTH, (float) height / HEIGHT);
+        return FILLS * Math.min((float) width / WIDTH, (float) (height - navRoom()) / HEIGHT);
+    }
+
+    /** Where it starts, under the names of the pages. */
+    private float left() {
+        return (width - WIDTH * fit()) / 2;
+    }
+
+    private float top() {
+        return navRoom() + (height - navRoom() - HEIGHT * fit()) / 2;
     }
 
     private double pageX(double mouseX) {
-        return (mouseX - (width - WIDTH * fit()) / 2) / fit();
+        return (mouseX - left()) / fit();
     }
 
     private double pageY(double mouseY) {
-        return (mouseY - (height - HEIGHT * fit()) / 2) / fit();
+        return (mouseY - top()) / fit();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double x = pageX(mouseX), y = pageY(mouseY);
-        if (carousel.click(x, y)) {
+        if (mouseY >= navRoom() && carousel.click(x, y)) {
             which = first();
             return true;
         }
@@ -164,21 +173,12 @@ public final class MasteryScreen extends CTDScreen {
             turn(key == InputConstants.KEY_LEFT ? -1 : 1);
             return true;
         }
-        if (MasteryKeys.PAGE.matches(key, scan)) {
-            onClose();
-            return true;
-        }
         return super.keyPressed(key, scan, modifiers);
     }
 
     private void turn(int by) {
         carousel.turn(by);
         which = first();
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 
     // ------------------------------------------------------------------ how it looks
@@ -192,7 +192,7 @@ public final class MasteryScreen extends CTDScreen {
         StyleProgress progress = known.progress(style);
         boolean learned = known.knows(style);
         graphics.pose().pushPose();
-        graphics.pose().translate((width - WIDTH * fit()) / 2, (height - HEIGHT * fit()) / 2, 0);
+        graphics.pose().translate(left(), top(), 0);
         UiSkin.avecEchelle(graphics, fit(), () -> {
             drawSign(graphics, rules, style, progress, learned);
             drawTechniques(graphics, style, progress, learned);
@@ -201,12 +201,6 @@ public final class MasteryScreen extends CTDScreen {
             carousel.render(graphics, rules);
         });
         graphics.pose().popPose();
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fillGradient(0, 0, width, height, NIGHT_ABOVE, NIGHT_BELOW);
     }
 
     private void drawSign(GuiGraphics graphics, MasteryRules rules, String style, StyleProgress progress, boolean learned) {
@@ -226,6 +220,9 @@ public final class MasteryScreen extends CTDScreen {
             write(graphics, name, x < MIDDLE ? x - font.width(name) : x, painter.y(LEVELS_FROM, turn) - 4, color);
         }
         Component title = UiSkin.titreDePage(CombatStyles.title(style));
+        if (font.width(title) > NAME_WIDTH) {
+            title = UiSkin.grandTitre(CombatStyles.title(style));
+        }
         middle(graphics, title, MIDDLE, NAME_Y, learned ? UiTheme.TEXT_TITLE : OFF);
         if (styles().size() > 1) {
             float aside = font.width(title) / 2f + STYLE_ARROWS;

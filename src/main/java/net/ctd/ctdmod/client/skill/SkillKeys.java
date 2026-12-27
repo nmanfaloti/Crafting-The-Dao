@@ -21,6 +21,7 @@ import net.ctd.ctdmod.skill.SkillManualItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,6 +40,7 @@ public final class SkillKeys {
             .mapToObj(slot -> key("key.ctdmod.skill_" + (slot + 1), USUAL[slot])).toList();
     static final KeyMapping SCREEN = key(SkillManualItem.SCREEN_KEY, InputConstants.KEY_U);
 
+    private static final KeyMapping NEXT_SET = key("key.ctdmod.skill_set", InputConstants.KEY_H);
     private static final int NOTHING = -1;
     /** The slot whose gesture lasts as long as its key is held. */
     private static int held = NOTHING;
@@ -52,12 +54,28 @@ public final class SkillKeys {
 
     public static void register(RegisterKeyMappingsEvent event) {
         CAST.forEach(event::register);
+        event.register(NEXT_SET);
         event.register(SCREEN);
+    }
+
+    public static void open() {
+        Minecraft.getInstance().setScreen(new SkillScreen());
+    }
+
+    /** The key that casts the skill of a slot. */
+    public static Component castKey(int slot) {
+        return CAST.get(slot).getTranslatedKeyMessage();
     }
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         LocalPlayer player = Minecraft.getInstance().player;
+        while (NEXT_SET.consumeClick()) {
+            if (player != null) {
+                SkillSets.next(player);
+            }
+        }
+        SkillSets.tick(player);
         for (int slot = 0; slot < CAST.size(); slot++) {
             while (CAST.get(slot).consumeClick()) {
                 if (player != null) {
@@ -70,7 +88,7 @@ public final class SkillKeys {
         }
         while (SCREEN.consumeClick()) {
             if (player != null) {
-                Minecraft.getInstance().setScreen(new SkillScreen());
+                open();
             }
         }
     }

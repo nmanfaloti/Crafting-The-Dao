@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.skill;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.skill.LockedSlot;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,6 +24,8 @@ final class LockedSlotArt {
     private static final int APART = 20;
     private static final int UP = 19;
     private static final int DARK = 0xB0101824;
+    private static final int LOCK = 12;
+    private static final int OVER = 250;
     private static final int METAL = 0xFFBFE4FF;
 
     private LockedSlotArt() {
@@ -52,13 +55,11 @@ final class LockedSlotArt {
 
     private static void draw(GuiGraphics graphics, int x, int y) {
         graphics.fill(RenderType.guiOverlay(), x, y, x + SIDE, y + SIDE, DARK);
-        fill(graphics, x + 4, y + 7, 8, 6);
-        fill(graphics, x + 5, y + 4, 1, 3);
-        fill(graphics, x + 10, y + 4, 1, 3);
-        fill(graphics, x + 6, y + 3, 4, 1);
-    }
-
-    private static void fill(GuiGraphics graphics, int x, int y, int wide, int high) {
-        graphics.fill(RenderType.guiOverlay(), x, y, x + wide, y + high, METAL);
+        graphics.flush();
+        graphics.pose().pushPose();
+        // Over the item of the slot
+        graphics.pose().translate(0, 0, OVER);
+        UiSkin.motif(graphics, UiSkin.Motif.LOCK, x + SIDE / 2f, y + SIDE / 2f, LOCK, LOCK, METAL);
+        graphics.pose().popPose();
     }
 }

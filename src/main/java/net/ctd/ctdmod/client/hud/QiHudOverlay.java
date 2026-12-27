@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.hud;
 
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.combat.hud.CombatHud;
+import net.ctd.ctdmod.client.cultivation.PouvoirRoyaume;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.data.CTDAttachments;
@@ -181,7 +182,7 @@ public class QiHudOverlay
       guiGraphics.pose().translate(-barCenterX, -barCenterY, 0.0);
 
       UiSkin.jauge(guiGraphics, x, y, BAR_WIDTH, BAR_HEIGHT, progress, alpha);
-      UiSkin.legende(guiGraphics, Component.translatable("hud.ctdmod.qi"),
+      UiSkin.legende(guiGraphics, Component.translatable("hud.ctdmod.cultivation"),
           Component.literal(CultivationPanel.abreger(currentQi) + " / " + CultivationPanel.abreger(maxQi)), x, y, BAR_WIDTH, UiTheme.TEXT, alpha);
 
       guiGraphics.pose().popPose();
@@ -206,7 +207,8 @@ public class QiHudOverlay
       Minecraft minecraft = Minecraft.getInstance();
       Font font = minecraft.font;
       int centerX = screenWidth / 2;
-      int centerY = screenHeight / 2;
+      // Au-dessus du viseur, qui reste libre.
+      int centerY = screenHeight / 3;
 
       float titleScale = 1.0F;
       if (tierAnimStartMs > 0L) {
@@ -225,7 +227,19 @@ public class QiHudOverlay
       guiGraphics.pose().translate(centerX, centerY, 0.0);
       guiGraphics.pose().scale(titleScale, titleScale, 1.0F);
       guiGraphics.pose().translate(-centerX, -centerY, 0.0);
-      guiGraphics.drawCenteredString(font, levelUpTierName, centerX, centerY, 0xFFFFFFFF);
+      float alpha = Mth.clamp((levelUpDisplayUntilMs - now) / (float) CultivationSettings.HUD_FADE_DURATION_MS, 0.0F, 1.0F);
+      // Sous une opacité de 4/255, Minecraft dessine le texte opaque.
+      if (alpha > 0.05F) {
+        Component titre = Component.literal(levelUpTierName);
+        titre = isTierShown ? UiSkin.titreDePage(titre) : UiSkin.grandTitre(titre);
+        guiGraphics.drawCenteredString(font, titre, centerX, centerY, UiSkin.fade(UiTheme.TEXT_TITLE, alpha));
+        if (isTierShown) {
+          CultivationTier royaume = CultivationTier.getFromLevel(CultivationTier.getTierIndexFromSublevel(level));
+          if (!PouvoirRoyaume.aVenir(royaume)) {
+            guiGraphics.drawCenteredString(font, UiSkin.noteDePage(PouvoirRoyaume.nom(royaume)), centerX, centerY + 18, UiSkin.fade(UiTheme.TEXT, alpha));
+          }
+        }
+      }
       guiGraphics.pose().popPose();
     }
   }

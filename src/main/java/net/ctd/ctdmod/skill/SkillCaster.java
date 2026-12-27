@@ -40,6 +40,10 @@ public final class SkillCaster {
     /** Ticks a press that comes too early is kept. */
     private static final int PATIENCE = 5;
     private static final int NOTHING = -1;
+    /** Ticks between two changes of set. */
+    public static final int SET_DELAY = 20;
+    /** How many of them the server forgives: what a player sends does not always take the same time to come. */
+    private static final int SET_EARLY = 5;
 
     /** Why a skill is not cast. Someone who is busy knows it already: they are not told. */
     public enum Refusal {
@@ -70,6 +74,9 @@ public final class SkillCaster {
     /** The same for the one that is still wanted. */
     private boolean letGoEarly;
 
+    /** Ticks before the set can change again. */
+    private int settles;
+
     public SkillCaster(Player body) {
         this.body = body;
     }
@@ -81,6 +88,25 @@ public final class SkillCaster {
     /** What is in a slot, if it still exists. */
     public static Optional<Skill> inSlot(Player player, int slot) {
         return SkillKnowledge.of(player).at(slot).flatMap(id -> Skills.get(player.registryAccess(), id));
+    }
+
+    // ------------------------------------------------------------------ the sets
+
+    public boolean canChangeSet() {
+        return settles <= (body instanceof ServerPlayer ? SET_EARLY : 0);
+    }
+
+    /** Takes another set at hand, a second after the last one at the soonest. The skill under way goes on. Tells whether it changed. */
+    public boolean changeSet(int set) {
+        PlayerSkills skills = SkillKnowledge.of(body);
+        if (!PlayerSkills.isSet(set) || set == skills.set() || !canChangeSet()) {
+            return false;
+        }
+        body.setData(CTDAttachments.SKILLS, skills.use(set));
+        settles = SET_DELAY;
+        // it was asked from the other set
+        wanted = NOTHING;
+        return true;
     }
 
     // ------------------------------------------------------------------ whether they can
@@ -252,6 +278,7 @@ public final class SkillCaster {
     }
 
     public void tick() {
+        settles = Math.max(0, settles - 1);
         advance();
         if (wanted == NOTHING) {
             return;

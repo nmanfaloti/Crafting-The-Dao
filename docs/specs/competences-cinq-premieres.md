@@ -21,6 +21,7 @@ Des compétences de Qi à apprendre, qui ne dépendent pas de l'arme en main. El
 
 ### Lancer
 - On équipe **trois compétences** au plus parmi celles apprises. Une touche par place : **C, I et Y** par défaut.
+- **Trois sets** de trois places : une même compétence peut être dans plusieurs. **H** prend le set suivant qui n'est pas vide, une fois par seconde au plus (`SkillCaster.SET_DELAY`) ; une demande trop tôt attend son tour. Dans l'écran, **1, 2 et 3** ouvrent un set, qui reste en main à la fermeture. Une ancienne sauvegarde donne le premier set.
 - **Touches réglables** : les trois places et l'écran sont dans Options > Contrôles > Commandes, dans la catégorie du mod, avec un nom traduit. Les textes en jeu (infobulles, écran, messages) montrent la touche choisie, jamais une lettre écrite en dur.
 - Écran « Compétences » (touche **U** par défaut) : la liste à gauche, les trois places à droite, clic ou glisser-déposer. Les compétences non apprises y sont grisées, avec leur royaume.
 - **Pas de repos entre deux lancers** : tant qu'on a assez de Qi, on relance. Le coût est donc la seule limite, avec le temps du geste.

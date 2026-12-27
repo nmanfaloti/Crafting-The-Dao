@@ -26,11 +26,26 @@ public final class LifeBar {
     private LifeBar() {
     }
 
+    /** Draws parts of a bar. */
+    @FunctionalInterface
+    private interface Drawing {
+        void draw(float health, SlantPainter.Look look, float added);
+    }
+
     public static void draw(GuiGraphics graphics, LocalPlayer player, UiBlade.Place place, float alpha) {
+        draw(player, (health, look, added) -> BLADE.draw(graphics, place, health, look, added, ADDED, alpha));
+    }
+
+    private static void draw(LocalPlayer player, Drawing drawing) {
         float health = Math.max(0, player.getHealth());
         float added = player.getAbsorptionAmount();
         float whole = Math.max(player.getMaxHealth(), health + added);
-        BLADE.draw(graphics, place, health / whole, beating(look(player), health / player.getMaxHealth()), added / whole, ADDED, alpha);
+        drawing.draw(health / whole, beating(look(player), health / player.getMaxHealth()), added / whole);
+    }
+
+    /** The same life as a beam. */
+    public static void beam(GuiGraphics graphics, LocalPlayer player, UiBlade.Place place, float alpha) {
+        draw(player, (health, look, added) -> BLADE.beam(graphics, place, health, look, added, ADDED, alpha));
     }
 
     public static BladeText.Numbers numbers(LocalPlayer player) {

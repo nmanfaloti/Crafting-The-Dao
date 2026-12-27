@@ -1,16 +1,12 @@
 package net.ctd.ctdmod.client.combat;
 
-import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.client.ClientConfig;
-import net.ctd.ctdmod.client.ui.CTDScreen;
-import net.ctd.ctdmod.client.ui.UiAnchor;
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiTheme;
-import net.ctd.ctdmod.client.ui.widget.UiButton;
 import net.ctd.ctdmod.client.ui.widget.UiChoice;
-import net.ctd.ctdmod.client.ui.widget.UiLabel;
-import net.ctd.ctdmod.client.ui.widget.UiPanel;
 import net.ctd.ctdmod.combat.foe.DummyBlows;
 import net.ctd.ctdmod.combat.foe.DummyRhythm;
 import net.ctd.ctdmod.combat.foe.TrainingDummyBlockEntity;
@@ -23,9 +19,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** How a training dummy strikes: all the choices in sight, what each one trains, and whether redstone wakes it. */
-public final class DummyScreen extends CTDScreen {
+public final class DummyScreen extends PageScreen {
     private static final int WIDTH = 250;
-    private static final int BUTTON = 18;
     private static final int LINES = 4;
     private static final int PARTS = 10;
     private static final int DONE = 80;
@@ -47,15 +42,16 @@ public final class DummyScreen extends CTDScreen {
 
     @Override
     protected void build() {
-        add(UiPanel.column(PARTS,
-                UiContainer.column(LINES, UiLabel.of(title).color(UiTheme.TEXT_TITLE),
-                        UiLabel.of(() -> text(dummy.isAwake() ? "awake" : "asleep")).color(() -> dummy.isAwake() ? UiTheme.GOOD_TEXT : UiTheme.WARNING).wrap(WIDTH)),
-                UiContainer.column(LINES, UiLabel.of(text("blows")),
-                        new UiChoice<>(WIDTH, BUTTON, DummyBlows.values(), DummyBlows::displayName, DummyScreen::color, dummy::blows, blows -> choose(blows, dummy.rhythm())),
-                        UiLabel.of(() -> dummy.blows().description()).color(UiTheme.TEXT_HINT).wrap(WIDTH)),
-                UiContainer.column(LINES, UiLabel.of(text("rhythm")),
-                        new UiChoice<>(WIDTH, BUTTON, DummyRhythm.values(), DummyRhythm::displayName, rhythm -> UiTheme.TEXT, dummy::rhythm, rhythm -> choose(dummy.blows(), rhythm))),
-                new UiButton(DONE, BUTTON, CommonComponents.GUI_DONE, this::onClose)), UiAnchor.CENTER, 0);
+        int inner = pageWidth(WIDTH);
+        addPage(UiContainer.column(PARTS,
+                UiContainer.column(LINES, Page.heading(title, inner),
+                        Page.note(() -> text(dummy.isAwake() ? "awake" : "asleep")).color(() -> dummy.isAwake() ? UiTheme.GOOD_TEXT : UiTheme.WARNING).wrap(inner)),
+                Page.section(text("blows"), inner, UiContainer.column(LINES,
+                        new UiChoice<>(inner, Page.BUTTON_HEIGHT, DummyBlows.values(), blows -> Page.small(blows.displayName()), DummyScreen::color, dummy::blows, blows -> choose(blows, dummy.rhythm())),
+                        Page.note(() -> dummy.blows().description()).color(UiTheme.TEXT_HINT).wrap(inner))),
+                Page.section(text("rhythm"), inner,
+                        new UiChoice<>(inner, Page.BUTTON_HEIGHT, DummyRhythm.values(), rhythm -> Page.small(rhythm.displayName()), rhythm -> UiTheme.TEXT, dummy::rhythm, rhythm -> choose(dummy.blows(), rhythm))),
+                Page.button(DONE, CommonComponents.GUI_DONE, this::onClose)));
     }
 
     private static Component text(String key) {
@@ -83,22 +79,5 @@ public final class DummyScreen extends CTDScreen {
         if (dummy.isRemoved() || !minecraft.player.isAlive()) {
             onClose();
         }
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        }
-        if (minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
-            onClose();
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 }

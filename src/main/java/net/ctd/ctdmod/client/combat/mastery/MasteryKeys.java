@@ -25,12 +25,16 @@ public final class MasteryKeys {
         event.register(PAGE);
     }
 
+    public static void open() {
+        Minecraft.getInstance().setScreen(new MasteryScreen(Minecraft.getInstance().player));
+    }
+
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         while (PAGE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
-                minecraft.setScreen(new MasteryScreen(minecraft.player));
+                open();
             }
         }
     }

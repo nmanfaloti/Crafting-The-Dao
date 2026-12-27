@@ -11,6 +11,7 @@ import net.ctd.ctdmod.formation.phantom.PhantomBlocks;
 import net.ctd.ctdmod.formation.phantom.PhantomWalls;
 import net.ctd.ctdmod.mixin.BlockItemAccessor;
 import net.ctd.ctdmod.network.PhantomBlockPayload;
+import net.ctd.ctdmod.client.ui.UiSkin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -200,7 +201,7 @@ public final class PhantomPlacer {
     private static void renderCount(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if (count != null && !minecraft.options.hideGui) {
-            graphics.drawCenteredString(minecraft.font, count, graphics.guiWidth() / 2,
+            graphics.drawCenteredString(minecraft.font, UiSkin.texte(count), graphics.guiWidth() / 2,
                     graphics.guiHeight() - TEXT_HEIGHT, TEXT_COLOR);
         }
     }
