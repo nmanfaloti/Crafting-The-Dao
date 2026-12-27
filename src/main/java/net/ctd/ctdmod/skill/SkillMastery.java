@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.skill;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -26,6 +27,11 @@ public record SkillMastery(List<Integer> uses, float cheaper) {
     /** From 1 to {@link #ranks}. */
     public int rank(int used) {
         return 1 + (int) uses.stream().filter(needed -> used >= needed).count();
+    }
+
+    /** Casts needed in all for the next rank, if there is one. */
+    public OptionalInt next(int used) {
+        return uses.stream().mapToInt(Integer::intValue).filter(needed -> needed > used).min();
     }
 
     public int ranks() {
