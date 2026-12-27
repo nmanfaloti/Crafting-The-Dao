@@ -9,6 +9,9 @@ import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.combat.mastery.MasteryRules;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.StyleKnowledge;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor;
 
 /** The sign of the style one fights in, between life and Qi, and its name. */
@@ -22,6 +25,7 @@ final class SignPart implements HudPart {
     private static final float RING = 15.6f;
     private static final float RING_WIDTH = 1.2f;
     private static final int UP = 45;
+    private static final int NAME_GAP = 5;
     private static final float SIDE = 16;
 
     @Override
@@ -38,7 +42,18 @@ final class SignPart implements HudPart {
         UiSkin.motif(frame.graphics(), UiSkin.Motif.GLOW, x, y, RADIUS * 2.4f, RADIUS * 2.4f, UiSkin.fade(LIGHT, 0.35f * alpha));
         Signs.draw(frame.graphics(), Signs.of(style), x, y, SIDE, UiSkin.fade(UiTheme.TEXT_TITLE, alpha));
         if (!frame.narrow() && style.isPresent()) {
-            frame.write(UiSkin.titre(CombatStyles.title(style.get())), x - Frame.SIDE_FAR, frame.bottom() - Frame.LINE_TOP, UiTheme.TEXT_TITLE);
+            name(frame, CombatStyles.title(style.get()));
         }
+    }
+
+    /** Over the life. A long one is written smaller, to end before the sign. */
+    private static void name(Frame frame, Component style) {
+        float room = Frame.SIDE_FAR - RING - NAME_GAP;
+        float scale = Math.min(1, room / Minecraft.getInstance().font.width(UiSkin.titre(style)));
+        GuiGraphics graphics = frame.graphics();
+        graphics.pose().pushPose();
+        graphics.pose().translate(frame.middle() - Frame.SIDE_FAR, frame.bottom() - Frame.LINE_TOP + (1 - scale) * UiTheme.LINE_HEIGHT, 0);
+        UiSkin.avecEchelle(graphics, scale, () -> frame.write(UiSkin.titre(style), 0, 0, UiTheme.TEXT_TITLE));
+        graphics.pose().popPose();
     }
 }
