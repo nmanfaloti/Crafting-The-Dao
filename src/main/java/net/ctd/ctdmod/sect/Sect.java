@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.sect;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -32,14 +33,16 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
      * @param skill  how well they fight
      * @param style  of {@link net.ctd.ctdmod.combat.style.CombatStyles}; it tells their weapon
      * @param outfit what they wear
+     * @param arts   of Qi, that they cast
      * @param weapon what they fight with; without it, the one of those who wander in the same style
      */
-    public record Member(DuelSkill skill, String style, ResourceLocation outfit, Optional<Weapon> weapon) {
+    public record Member(DuelSkill skill, String style, ResourceLocation outfit, Optional<Weapon> weapon, List<Art> arts) {
         private static final Codec<Member> CODEC = RecordCodecBuilder.create(in -> in.group(
                 DuelSkill.CODEC.fieldOf("skill").forGetter(Member::skill),
                 Codec.STRING.fieldOf("style").forGetter(Member::style),
                 ResourceLocation.CODEC.fieldOf("outfit").forGetter(Member::outfit),
-                Weapon.CODEC.optionalFieldOf("weapon").forGetter(Member::weapon)).apply(in, Member::new));
+                Weapon.CODEC.optionalFieldOf("weapon").forGetter(Member::weapon),
+                Art.CODEC.listOf().optionalFieldOf("arts", List.of()).forGetter(Member::arts)).apply(in, Member::new));
     }
 
     /** @param drops chance that they leave it to the player who beats them */
@@ -47,6 +50,18 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
         private static final Codec<Weapon> CODEC = RecordCodecBuilder.create(in -> in.group(
                 BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(Weapon::item),
                 Codec.floatRange(0, 1).fieldOf("drops").forGetter(Weapon::drops)).apply(in, Weapon::new));
+    }
+
+    /** @param skill of the {@link net.ctd.ctdmod.skill.art.QiArt} kind @param drops chance that they leave its manual to the player who beats them */
+    public record Art(ResourceLocation skill, float drops) {
+        private static final Codec<Art> CODEC = RecordCodecBuilder.create(in -> in.group(
+                ResourceLocation.CODEC.fieldOf("skill").forGetter(Art::skill),
+                Codec.floatRange(0, 1).optionalFieldOf("drops", 0f).forGetter(Art::drops)).apply(in, Art::new));
+
+        /** @param draw from 0 to 1 */
+        public boolean isLeft(float draw) {
+            return draw < drops;
+        }
     }
 
     public static final Codec<Sect> CODEC = RecordCodecBuilder.create(in -> in.group(

@@ -15,6 +15,7 @@ SWORD = STYLE + "/flying_sword"
 KATANA, SCYTHE, SPEAR = STYLE + "/flying_katana", STYLE + "/flying_scythe", STYLE + "/flying_spear"
 DAGGERS, GAUNTLETS = STYLE + "/flying_daggers", STYLE + "/flying_gauntlets"
 BANNER = STYLE + "/soul_banner"
+CRESCENT = STYLE + "/petal_crescent"
 # two fingers of the right hand ahead, the left fist at the hip
 POINT = dict(turn=38, lean=3, side=0, nod=0, move=(0, 0.6, -1.6), hand_r=(6.2, 8.0, -0.2), hand_l=(3.4, -4.6, -7.6), foot_r=(2.2, 5.4, 0, 8), foot_l=(-2.8, -4.0, 0, 42))
 PALM_HIGH = dict(seen=0.8, turn=-8, hand_r=(1.6, 7.0, 3.2), hand_l=(-2.6, 6.0, -5.4))
@@ -97,6 +98,13 @@ GESTURES = {
         move(0.08, "in", turn=10, lean=2, move=(0, -0.6, -2.2), hand_r=(2.6, 3.4, 1.6)),
         move(0.10, "out", turn=-22, lean=0, move=(0, -1.0, -2.0), hand_r=(7.4, 5.4, 3.4), hand_l=(-1.6, -2.4, -7.8)),
         move(0.07, "smooth", turn=-30, lean=6, move=(0, -1.4, -3.2), hand_r=(6.4, 3.6, -5.6)), rest(0.34)]),
+    # the right hand is drawn low across to the left hip, the chest closed over it; the hips open, and its back sweeps the air to the right
+    CRESCENT: (STANCE, False, [
+        move(0.18, "smooth", seen=3, turn=50, lean=18, side=-4, move=(-0.6, -0.8, -4.6), hand_r=(-3.6, 4.8, -6.4), hand_l=(-6.4, -1.4, -5.8), foot_r=(3.2, 4.4, 0, 0), foot_l=(-3.4, -4.6, 0, 45)),
+        move(0.14, "smooth", turn=57, lean=20, move=(-0.8, -1.2, -5.2)),
+        move(0.08, "line", seen=2, turn=-30, lean=14, side=5, move=(0.6, 2.6, -4.2), hand_r=(9.6, 5.2, -1.8), hand_l=(-7.4, -2.6, -4.6), foot_r=(3.6, 7.2, 0, -15)),
+        move(0.07, "out", turn=-42, lean=12, move=(0.8, 2.8, -4.4), hand_r=(10.4, 2.4, 0.6)),
+        move(0.14, "smooth", turn=-44), rest(0.24)]),
     # the pole is raised in both hands, a knee up; foot and pole land together; the left hand stays on it, the right one names who the souls go to
     BANNER: (STANCE, False, [
         move(0.12, "in", seen=2, turn=-16, lean=12, move=(0, -0.6, -3.6), hand_r=(0.5, 5.6, -3.4), hand_l=(-3.6, 5.0, -7.4), foot_r=(3.4, -4.4, 0, -30), foot_l=(-3.0, 3.6, 0, 0)),
@@ -108,9 +116,9 @@ GESTURES = {
 }
 FISTS = {INNER_FIST: "r"}
 # when a foot falls, in seconds
-STOMPS = {INNER_FIST: [0.26], LIGHTNING_STEP: [0.15, 0.30, 0.50], PALM: [0.22], BANNER: [0.40]}
+STOMPS = {INNER_FIST: [0.26], LIGHTNING_STEP: [0.15, 0.30, 0.50], PALM: [0.22], CRESCENT: [0.38], BANNER: [0.40]}
 # when the hand strikes, in seconds; no hand does in the step, in the palm, with the sword nor with the banner
-CUTS = {INNER_FIST: (0.22, 0.30), LIGHTNING_STEP: (0, 0), PALM: (0, 0), PALM + "_held": (0, 0), SWORD: (0, 0), SWORD + "_guide": (0, 0), SWORD + "_call": (0, 0), KATANA: (0, 0), SCYTHE: (0, 0), SPEAR: (0, 0), DAGGERS: (0, 0), GAUNTLETS: (0, 0), BANNER: (0, 0)}
+CUTS = {INNER_FIST: (0.22, 0.30), LIGHTNING_STEP: (0, 0), PALM: (0, 0), PALM + "_held": (0, 0), SWORD: (0, 0), SWORD + "_guide": (0, 0), SWORD + "_call": (0, 0), KATANA: (0, 0), SCYTHE: (0, 0), SPEAR: (0, 0), DAGGERS: (0, 0), GAUNTLETS: (0, 0), BANNER: (0, 0), CRESCENT: (0, 0)}
 # the moment from which a gesture waits for its key
 HOLDS = {PALM: 2}
 

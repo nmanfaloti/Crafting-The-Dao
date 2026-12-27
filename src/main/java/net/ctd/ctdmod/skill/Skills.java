@@ -26,6 +26,11 @@ public final class Skills {
         }).toList();
     }
 
+    /** Those that anyone may come across: no sect keeps them. */
+    public static List<ResourceLocation> common(RegistryAccess registries) {
+        return all(registries).stream().filter(id -> get(registries, id).filter(skill -> skill.sect().isEmpty()).isPresent()).toList();
+    }
+
     public static Component title(ResourceLocation id) {
         return Component.translatable(id.toLanguageKey("skill"));
     }

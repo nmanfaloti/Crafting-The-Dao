@@ -176,7 +176,7 @@ public final class SkillCaster {
         if (body instanceof ServerPlayer player) {
             show(player, cue());
             if (!back) {
-                skill.effect().begin(player, rank);
+                skill.effect().begin(player, cast.gesture, rank);
             }
         }
         return true;

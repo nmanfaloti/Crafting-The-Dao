@@ -30,6 +30,9 @@ import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.SectMember;
 import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.ctd.ctdmod.sect.outfit.OutfitItem;
+import net.ctd.ctdmod.skill.Skill;
+import net.ctd.ctdmod.skill.SkillManualItem;
+import net.ctd.ctdmod.skill.Skills;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -167,6 +170,11 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     public void take(ResourceLocation path, boolean hostile) {
         entityData.set(PATH, path.toString());
         this.hostile = hostile;
+    }
+
+    /** What their sect taught them, besides the use of their weapon. */
+    private List<Skill> arts() {
+        return member().flatMap(place -> place.rules(registryAccess())).stream().flatMap(rules -> rules.arts().stream()).flatMap(art -> Skills.get(registryAccess(), art.skill()).stream()).toList();
     }
 
     /** Their place in a sect, if they have one: see {@link Sect#enlist}. */
@@ -366,7 +374,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
         Fighter fighter = Fighter.of(this);
         if (mind == null) {
-            mind = new DuelMind(this);
+            mind = new DuelMind(this, this::arts);
         }
         if (isNoAi()) {
             mind.calm();
@@ -444,7 +452,12 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         }
         if (byPlayer) {
             leaveClothes();
+            leaveManuals();
         }
+    }
+
+    private void leaveManuals() {
+        member().flatMap(place -> place.rules(registryAccess())).ifPresent(rules -> rules.arts().stream().filter(art -> art.isLeft(random.nextFloat())).forEach(art -> spawnAtLocation(SkillManualItem.of(art.skill()))));
     }
 
     private void leaveClothes() {

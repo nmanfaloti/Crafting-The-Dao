@@ -9,7 +9,13 @@
       "weapon": {
         "item": "ctdmod:mont_hua_disciple_sword",
         "drops": 0.15
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:petal_crescent",
+          "drops": 0.05
+        }
+      ]
     },
     "expert": {
       "skill": "expert",
@@ -18,7 +24,13 @@
       "weapon": {
         "item": "ctdmod:mont_hua_expert_sword",
         "drops": 0.1
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:petal_crescent",
+          "drops": 0.05
+        }
+      ]
     },
     "master": {
       "skill": "master",
@@ -27,7 +39,12 @@
       "weapon": {
         "item": "ctdmod:mont_hua_master_sword",
         "drops": 0.05
-      }
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:petal_crescent"
+        }
+      ]
     }
   }
 }

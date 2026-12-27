@@ -6,6 +6,9 @@ import net.ctd.ctdmod.combat.action.RouseAction;
 import net.ctd.ctdmod.combat.Clash;
 import net.ctd.ctdmod.combat.action.ClashAction;
 import net.ctd.ctdmod.combat.action.TossedAction;
+import java.util.List;
+import java.util.function.Supplier;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.combat.CombatInput;
@@ -19,6 +22,8 @@ import net.ctd.ctdmod.combat.action.TechniqueAction;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
+import net.ctd.ctdmod.skill.Skill;
+import net.ctd.ctdmod.skill.art.ArtAction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +67,7 @@ final class DuelMind {
 
     private final Mob body;
     private final Fighter fighter;
+    private final ArtMind arts;
     private int rest;
     private int blows;
     private int next;
@@ -82,13 +88,16 @@ final class DuelMind {
     @Nullable
     private CombatAction wasted;
 
-    DuelMind(Mob body) {
+    /** @param arts of Qi that it knows */
+    DuelMind(Mob body, Supplier<List<Skill>> arts) {
         this.body = body;
+        this.arts = new ArtMind(body, arts);
         this.fighter = Fighter.of(body);
     }
 
     /** Nobody to fight any more. */
     void calm() {
+        arts.calm();
         blows = 0;
         seen = null;
         attacking = false;
@@ -100,6 +109,7 @@ final class DuelMind {
 
     void tick(LivingEntity target, DuelTraits traits) {
         rest--;
+        arts.tick(traits.skill());
         CombatStyle rules = fighter.rules();
         if (rules == null || !fighter.isFree() || fighter.isBroken()) {
             body.getNavigation().stop();
@@ -118,12 +128,14 @@ final class DuelMind {
             turns.pass(body);
         }
         boolean mine = turns.ask(body, target, rest <= 0);
-        turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction ? COMMITTED : FOLLOWS);
+        turnTo(target, fighter.action() instanceof StrikeAction strike && strike.age() >= strike.profile().from() - 1 || fighter.action() instanceof TechniqueAction || fighter.action() instanceof ArtAction art && art.isCommitted() ? COMMITTED : FOLLOWS);
         riposte(target, traits, rules);
         defend(target, traits);
         await(target, traits, mine);
         if (fighter.action() == null || fighter.action().yields(CombatInput.STRIKE) && !(fighter.action() instanceof GuardAction)) {
-            attack(target, traits, rules, mine);
+            if (!mine || fighter.action() != null || !arts.cast(fighter, target, traits.skill())) {
+                attack(target, traits, rules, mine);
+            }
             if (isAttack(fighter.action())) {
                 attacking = true;
                 turns.attack(body);
@@ -137,7 +149,7 @@ final class DuelMind {
     }
 
     private static boolean isAttack(@Nullable CombatAction action) {
-        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof FeintAction;
+        return action instanceof StrikeAction || action instanceof TechniqueAction || action instanceof LeapAction || action instanceof FeintAction || action instanceof ArtAction;
     }
 
     private void turnTo(LivingEntity target, float speed) {

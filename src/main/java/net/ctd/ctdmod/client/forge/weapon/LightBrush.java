@@ -23,9 +23,9 @@ import org.joml.Vector3f;
  * Paints light in the frame of the caster of a power: x to their left, y up, z ahead, in blocks. Everything goes in one
  * draw call, so what is painted first is behind.
  */
-final class LightBrush {
+public final class LightBrush {
     /** The order is the number the shader knows them by. */
-    enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL, HALF_MOON, FULLMOON }
+    public enum Light { SLASH, CUT, STAR, SPARK, SMOKE, RIFT, BLADE, SHOCK, GROUND, MOON, PILLAR, NIGHT, FLAME, SCALES, PETAL, ECLIPSE, EYE, TAIJI, SHARD, SEAL, MOLTEN, SIGIL, VEIL, HALF_MOON, FULLMOON }
 
     /** Room between two numbers packed with the texture coordinates; the square itself goes from 1 to 3. */
     private static final int PACK = 4;
@@ -37,7 +37,7 @@ final class LightBrush {
     private final Vector3f eye;
     private final BufferBuilder out;
 
-    LightBrush(Matrix4f frame) {
+    public LightBrush(Matrix4f frame) {
         this.frame = frame;
         this.eye = new Matrix4f(frame).invert().transformPosition(new Vector3f());
         this.out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -62,7 +62,7 @@ final class LightBrush {
                 .setColor(Math.round(Mth.clamp(strength, 0, 1) * 255) << 24 | rgb);
     }
 
-    void quad(Light light, Vector3f at, Vector3f u, Vector3f v, int rgb, float strength, int seed) {
+    public void quad(Light light, Vector3f at, Vector3f u, Vector3f v, int rgb, float strength, int seed) {
         if (strength < 0.004f) {
             return;
         }
@@ -73,12 +73,12 @@ final class LightBrush {
     }
 
     /** 0 at the eye of the viewer, 1 from the given distance on: light that crosses the eye must not blind. */
-    float away(Vector3f p, float distance) {
+    public float away(Vector3f p, float distance) {
         return Math.min(1, eye.distance(p) / distance);
     }
 
     /** Turned to the viewer. */
-    void facing(Light light, Vector3f at, float size, float turn, int rgb, float strength, int seed) {
+    public void facing(Light light, Vector3f at, float size, float turn, int rgb, float strength, int seed) {
         if (light == Light.STAR) {                       // seen through the eyes of the caster, it would hide everything
             size = Math.min(size, 0.6f * eye.distance(at));
         }
@@ -86,7 +86,7 @@ final class LightBrush {
     }
 
     /** Turned to the viewer, not as high as wide. */
-    void oval(Light light, Vector3f at, float halfWidth, float halfHeight, float turn, int rgb, float strength, int seed) {
+    public void oval(Light light, Vector3f at, float halfWidth, float halfHeight, float turn, int rgb, float strength, int seed) {
         Vector3f toEye = new Vector3f(eye).sub(at);
         if (toEye.lengthSquared() < 0.04f) {
             return;
@@ -102,11 +102,11 @@ final class LightBrush {
     }
 
     /** Lying on the ground. */
-    void ground(Light light, float x, float y, float z, float size, int rgb, float strength, int seed) {
+    public void ground(Light light, float x, float y, float z, float size, int rgb, float strength, int seed) {
         ground(light, x, y, z, size, 0, rgb, strength, seed);
     }
 
-    void ground(Light light, float x, float y, float z, float size, float turn, int rgb, float strength, int seed) {
+    public void ground(Light light, float x, float y, float z, float size, float turn, int rgb, float strength, int seed) {
         float c = size * Mth.cos(turn);
         float s = size * Mth.sin(turn);
         quad(light, v(x, y, z), v(c, 0, s), v(-s, 0, c), rgb, strength, seed);
@@ -122,7 +122,7 @@ final class LightBrush {
     }
 
     /** A number along a ribbon, 0 at its first point, 1 at its last. */
-    interface Along {
+    public interface Along {
         float at(float progress);
     }
 
@@ -131,7 +131,7 @@ final class LightBrush {
      *
      * @param whole whether the light is stretched over it all; if not, it is repeated on each part
      */
-    void ribbon(Light light, Vector3f[] p, Along halfWidth, int rgb, Along strength, boolean whole, int seed) {
+    public void ribbon(Light light, Vector3f[] p, Along halfWidth, int rgb, Along strength, boolean whole, int seed) {
         int last = p.length - 1;
         Vector3f before = null;
         for (int i = 0; i <= last; i++) {
@@ -199,7 +199,7 @@ final class LightBrush {
     }
 
     /** From one point to another, as wide as asked across the view. */
-    void line(Light light, Vector3f from, Vector3f to, float halfWidth, int rgb, float strength, int seed) {
+    public void line(Light light, Vector3f from, Vector3f to, float halfWidth, int rgb, float strength, int seed) {
         Vector3f middle = new Vector3f(from).add(to).mul(0.5f);
         Vector3f half = new Vector3f(to).sub(from).mul(0.5f);
         Vector3f side = new Vector3f(half).cross(new Vector3f(eye).sub(middle));
@@ -218,7 +218,7 @@ final class LightBrush {
      * @param from angle of the tail, in radians
      * @param to   angle of the head
      */
-    void sweep(Vector3f centre, Vector3f u, Vector3f w, float inner, float outer, float from, float to, int rgb, float strength, int seed) {
+    public void sweep(Vector3f centre, Vector3f u, Vector3f w, float inner, float outer, float from, float to, int rgb, float strength, int seed) {
         int parts = Math.max(2, Mth.ceil(Math.abs(to - from) * 9));
         for (int i = 0; i < parts; i++) {
             float k = (float) i / parts;
@@ -232,7 +232,7 @@ final class LightBrush {
     }
 
     /** The trail of a blade whose two ends went through these points, its head last. */
-    void trail(Light light, Vector3f[] inner, Vector3f[] outer, int rgb, float strength, int seed) {
+    public void trail(Light light, Vector3f[] inner, Vector3f[] outer, int rgb, float strength, int seed) {
         int last = outer.length - 1;
         for (int i = 0; i < last; i++) {
             float v0 = 2f * i / last - 1;
@@ -260,7 +260,7 @@ final class LightBrush {
         quad(Light.NIGHT, undo.transformPosition(ahead), undo.transformDirection(right), undo.transformDirection(up), rgb, strength, 0);
     }
 
-    void paint() {
+    public void paint() {
         MeshData mesh = out.build();
         if (mesh == null) {
             return;
