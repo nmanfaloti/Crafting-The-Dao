@@ -1,0 +1,91 @@
+# Spec : les neuf autres sectes, deuxième version
+
+Statut : **proposée le 2026-12-27, à valider.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
+
+## Règle : une forme d'attaque par secte
+| Secte | Ce qu'elle est seule à faire | Comment on lui résiste |
+|---|---|---|
+| Peng | Tigres vivants, sol fendu | Sauter la fente, faire charger le tigre dans le vide |
+| Shaolin | Mains géantes, cloche qui renvoie les coups | Cesser de frapper quand la cloche sonne |
+| Yang | Longues lignes, lances plantées qu'il va rechercher | Rester de côté, passer sous la garde |
+| Wudang | Tourne autour de lui, attire, rend la force reçue | Attendre, feinter, frapper après son geste |
+| Tang | Pièges, fils, aiguilles, poison | Regarder où l'on marche, couper les fils |
+| Taoïstes | Talismans posés que la foudre relie | Sortir des lignes, détruire un talisman |
+| Namgung | Épées géantes plantées, le ciel qui pèse | S'abriter derrière les épées qu'il a plantées |
+| Dongying | Coupe d'abord, la blessure s'ouvre après ; eau | Quitter la trace avant qu'elle s'ouvre |
+| Démon Céleste | Feu noir qui reste au sol, lumière dévorée | Garder un coin de sol propre |
+
+## Styles et arts
+« V » : technique du style. « Secret » : V maintenu.
+
+**Peng, « Le tigre descend la montagne » (sabre, coups propres).** 3 coups lourds, le dernier fend le sol. V : bond puis fente. Secret : trois entailles énormes.
+- Disciple, *Griffe du tigre* : une patte de tigre s'abat devant lui (remplace les entailles volantes).
+- Expert, *Le Tigre bondit* : gardé ; s'il rate, le tigre se retourne une fois.
+- Maître, *Cinq Tigres* : gardé ; ils encerclent, puis sautent dans un ordre qu'on voit.
+
+**Shaolin, « Dix-huit mains de l'arhat » (gantelets).** 6 coups : paumes, coudes, épaule. V : encaisse un coup et le rend. Secret : dix-huit frappes, la dernière à deux mains.
+- Disciple, *Paume aux cent pas* : gardée.
+- Expert, *Cloche d'Or* : plus d'onde ; une cloche l'entoure 2 s et renvoie les coups reçus.
+- Maître, *Paume du Bouddha* : gardée ; une seconde main remonte du sol.
+
+**Yang, « La lance de la famille » (lance).** 5 coups, piques longues et balayage. V : fausse retraite, puis estoc en se retournant. Secret : sept estocs en un souffle.
+- Disciple, *La Percée* : gardée.
+- Expert, *Fleurs de poirier* : la lance est lancée, se plante, il la rejoint d'un bond.
+- Maître, *Sept Bannières* : sept lances plantées ; il file de l'une à l'autre.
+
+**Wudang, « Épée du Faîte suprême » (épée).** 5 coups lents et ronds, sans arrêt entre eux. V : colle à la lame adverse et la détourne. Secret : un cercle rend tout ce qu'il a paré.
+- Disciple, *Fil d'encre* : un trait d'encre s'enroule autour de la cible et la tire (remplace les croissants).
+- Expert, *Cercle sans fin* : gardé ; il fait tourner ceux qui y sont.
+- Maître, *Les Deux Principes* : deux moitiés, noire et blanche ; seule la couleur annoncée frappe, puis elles s'inversent.
+
+**Tang, « Mille mains cachées » (dagues).** 6 coups très vifs, avec lancer. V : fumée et recul en laissant un piège. Secret : douze dagues, puis les rappelle.
+- Disciple, *Éventail d'aiguilles* : gardé.
+- Expert, *Le Nid s'éveille* : des fils tendus entre des pieux ; les toucher ralentit et empoisonne.
+- Maître, *Pluie de Fleurs* : plus de cercles au sol ; un anneau d'aiguilles se referme avec un seul passage.
+
+**Taoïstes, « Épée des sept étoiles » (épée).** 5 coups, pas en zigzag. V : colle un talisman sur la cible, il éclate au coup suivant. Secret : sept pas, sept éclairs.
+- Disciple, *Talisman de foudre* : gardé.
+- Expert, *Cinq Tonnerres* : cinq talismans en l'air ; la foudre passe de l'un à l'autre.
+- Maître, *Grande Ourse* : la constellation se trace au sol, chaque trait devient un mur d'éclairs.
+
+**Namgung, « L'épée de l'Empereur » (épée).** 4 coups droits et lourds. V : pose sa pression, la cible est ralentie. Secret : une seule taille, de très haut.
+- Disciple, *Colonne d'azur* : une épée tombe et reste plantée.
+- Expert, *Décret du Ciel* : le ciel s'abaisse ; on ne peut plus sauter, il faut sortir.
+- Maître, *Le ciel partagé* : plus de géant ; les épées plantées se renversent l'une après l'autre.
+
+**Dongying, « L'éclair muet » (katana).** 4 coups au dégainé. V : disparaît, la coupe s'ouvre une demi-seconde plus tard. Secret : rengaine, et toutes les coupes s'ouvrent ensemble.
+- Disciple, *Iai* : gardé.
+- Expert, *Cent coupes sous la pluie* : les coupes restent en l'air, puis s'ouvrent.
+- Maître, *Mer fendue* : gardée ; la vague se sépare et laisse un passage.
+
+**Démon Céleste, « Démon des cieux » (épée), et l'ancien à la faux.** 5 coups qui laissent du feu noir. V : traverse les flammes. Secret : tout le feu au sol revient à la lame.
+- Disciple, *Suie* : une traînée au sol prend feu (remplace le croissant).
+- Expert, *Mâchoires du Fléau* : gardées.
+- Maître, *Soleil noir* : plus d'onde ; il dévore la lumière, seules les ombres protègent.
+- Ancien, *Le Glas* : plus d'onde ; à chaque coup de cloche la faux change de côté. *La Porte des Morts* : gardée.
+
+## Chefs et leurs mondes
+Trois phases, comme au Mont Hua, avec des épreuves propres.
+| Chef | Monde | Moment fort |
+|---|---|---|
+| Peng | Forêt de bambous, clair de lune | Il disparaît dans les bambous, seuls les yeux du tigre se voient |
+| Shaolin | Temple d'or au-dessus des nuages | Des mains géantes ferment la cour, il faut trouver l'écart |
+| Yang | Champ de bataille au couchant, bannières | Une charge de lances traverse le champ |
+| Wudang | Lac d'encre, tout en noir et blanc | Le sol noir et le sol blanc s'inversent |
+| Tang | Jardin de nuit, fleurs empoisonnées | Les lanternes s'éteignent une à une |
+| Taoïstes | Plateau au milieu des étoiles | La constellation change et déplace les murs d'éclairs |
+| Namgung | Palais dans un ciel d'azur | Une épée grande comme une tour tombe ; s'abriter |
+| Dongying | Mer calme, lune géante, pluie | Il marche sur l'eau, la marée monte |
+| Démon Céleste | Trône sous une éclipse rouge | La lumière rétrécit autour des joueurs |
+
+## Ordre et lots
+Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.
+
+## Critères d'acceptation
+- Aucune forme d'attaque ne sert à deux sectes.
+- Joueur immobile touché ; joueur qui bouge peut tout éviter.
+- Aucune figure humaine dessinée : hologrammes seulement.
+- Personne ne reste coincé dans un monde, aucun objet perdu.
+
+## Hors périmètre
+Équilibrage, tenues et armes des chefs (images à montrer avant), structures, entrée dans une secte.
