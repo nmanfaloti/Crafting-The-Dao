@@ -1,0 +1,27 @@
+{
+  "mesh": "ctdmod:item/cultivation_book",
+  "glow": 0.6,
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.5,
+      "front": -0.24,
+      "color": "#3A6AD8",
+      "strength": 0.55
+    },
+    {
+      "effect": "rays",
+      "size": 0.5,
+      "front": -0.26,
+      "color": "#8FC4FF",
+      "strength": 0.45
+    },
+    {
+      "effect": "sparks",
+      "size": 0.42,
+      "front": 0.3,
+      "color": "#FFE7A6",
+      "strength": 0.7
+    }
+  ]
+}

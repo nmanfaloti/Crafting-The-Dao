@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the signs of the combat interface: one white picture per Chinese character, tinted by the code.
+"""Draws the signs of the combat interface and of the book of cultivation: one white picture per Chinese character, tinted by the code.
 
 Usage: python tools/ui/signs.py <font with Chinese characters>
 The current ones come from Noto Sans CJK (SIL Open Font License), which Blender ships in datafiles/fonts.
@@ -15,7 +15,7 @@ SIDE = 96
 OVERSAMPLE = 4
 # Thickens the strokes, or they vanish on a small screen
 STROKE = 0.018
-OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/ctdmod/textures/gui/combat/sign"
+OUTPUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/ctdmod/textures/gui"
 SMOOTH = '{\n  "texture": {\n    "blur": true,\n    "clamp": true\n  }\n}\n'
 
 SIGNS = {
@@ -29,6 +29,12 @@ SIGNS = {
     "scythe": "鐮", "scythe/harvest": "禾", "scythe/harvest_technique": "輪", "scythe/harvest_secret": "終",
     "daggers": "匕", "daggers/claws": "爪", "daggers/claws_technique": "裂", "daggers/claws_secret": "影",
     "bow": "弓", "bow/moon": "月", "bow/moon_technique": "躍", "bow/moon_secret": "雨",
+}
+# The way, and one for each realm
+REALMS = {
+    "dao": "道", "mortal_body": "凡", "body_refining": "體", "qi_gathering": "氣", "foundation_establishment": "基", "golden_core": "丹",
+    "nascent_soul": "嬰", "soul_formation": "神", "mahayana": "乘", "grand_ascension": "昇", "tribulation_transcendence": "劫",
+    "dao_refinement": "煉", "dao_integration": "合", "dao_fusion": "融", "heavenly_dao": "天",
 }
 
 
@@ -47,7 +53,8 @@ def draw(font, sign):
 
 def main():
     font = ImageFont.truetype(sys.argv[1], round(SIDE * OVERSAMPLE * 0.84))
-    for name, sign in SIGNS.items():
+    signs = {f"combat/sign/{name}": sign for name, sign in SIGNS.items()} | {f"cultivation/sign/{name}": sign for name, sign in REALMS.items()}
+    for name, sign in signs.items():
         path = OUTPUT / f"{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         draw(font, sign).save(path)

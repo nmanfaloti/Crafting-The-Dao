@@ -17,6 +17,7 @@ import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.combat.style.StyleManualItem;
+import net.ctd.ctdmod.items.cultivation.LivreCultivationItem;
 import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
@@ -98,6 +99,12 @@ public class CTDItems {
             "formation_treatise",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_treatise"),
             properties -> new FormationTreatiseItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<LivreCultivationItem> CULTIVATION_BOOK = item(
+            "cultivation_book",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cultivation_book"),
+            properties -> new LivreCultivationItem(properties.stacksTo(1))
     );
 
     public static final ItemDefinition<net.neoforged.neoforge.common.DeferredSpawnEggItem> WANDERING_CULTIVATOR_EGG = item(
