@@ -1,0 +1,22 @@
+<!DOCTYPE html><body style="margin:0;background:#000"><canvas id=c></canvas><script type="importmap">{"imports":{"three":"./r/node_modules/three/build/three.module.js"}}</script>
+<script type=module>import*as T from'three';
+const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight,n=(k,d)=>(q.get(k)||d).split(',').map(Number),night=q.get('t')=='n';
+const R=new T.WebGLRenderer({canvas:c,antialias:!q.get('d'),preserveDrawingBuffer:true});R.setPixelRatio(+(q.get('pr')||(q.get('d')?1:1.5)));R.setSize(W,H);
+R.shadowMap.enabled=true;R.shadowMap.type=q.get('d')?T.BasicShadowMap:T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=night?1.25:1.1;
+const S=new T.Scene(),sky=new T.Color(night?0x35304f:0xbfd4e6);S.background=sky;S.fog=new T.Fog(sky,+(q.get('f0')||160),+(q.get('f1')||520));
+const b=await(await fetch((q.get('o')||'out')+'/mesh.bin')).arrayBuffer(),[v,i,dry]=new Uint32Array(b,0,4);let o=16;const F=k=>{const a=new Float32Array(b,o,k);o+=k*4;return a};
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(F(v*3),3));g.setAttribute('uv',new T.BufferAttribute(F(v*2),2));
+const ib=new T.InterleavedBuffer(F(v*6),6);g.setAttribute('color',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('lit',new T.InterleavedBufferAttribute(ib,3,3));
+g.setIndex(new T.BufferAttribute(new Uint32Array(b,o,i),1));g.computeVertexNormals();
+const x=await new T.TextureLoader().loadAsync((q.get('o')||'out')+'/atlas.png');x.flipY=false;x.magFilter=x.minFilter=T.NearestFilter;x.generateMipmaps=false;x.colorSpace=T.SRGBColorSpace;
+const m=new T.MeshLambertMaterial({map:x,vertexColors:true,alphaTest:.4,side:T.DoubleSide});
+m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 lit;varying vec3 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=lit;');
+s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+reflectedLight.indirectDiffuse*=vL.x*(.12+.88*vL.y*vL.y);reflectedLight.directDiffuse*=.5+.5*vL.x;
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.62,.3)*pow(vL.z,2.2)*vL.x*${night?'1.5':'.75'};`)};
+g.addGroup(0,dry,0);g.addGroup(dry,i-dry,1);const mw=new T.MeshLambertMaterial({map:x,vertexColors:true,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide});const M=new T.Mesh(g,[m,mw]);M.castShadow=M.receiveShadow=true;S.add(M);
+const G=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshLambertMaterial({color:night?0x4d5f33:0x64853f}));G.rotation.x=-Math.PI/2;G.position.y=+(q.get("gy")||-.02);G.receiveShadow=true;if(!q.get('ng'))S.add(G);
+S.add(new T.HemisphereLight(night?0x8f8fd0:0xd9e8ff,night?0x3a3040:0x8a7a62,night?1.1:1.9));
+const L=new T.DirectionalLight(night?0xffa066:0xfff0d6,night?1.3:3.1);const sp=n('sun',night?'-280,150,-130':'-190,260,-160'),tg=q.get('v1')?[0,20,100]:[0,40,170];L.position.set(tg[0]+sp[0],tg[1]+sp[1],tg[2]+sp[2]);L.target.position.set(...tg);S.add(L,L.target);
+L.castShadow=true;L.shadow.mapSize.set(q.get('d')?2048:4096,q.get('d')?2048:4096);Object.assign(L.shadow.camera,{left:-230,right:230,top:230,bottom:-230,near:1,far:900});L.shadow.bias=-.0006;L.shadow.normalBias=.06;
+const C=new T.PerspectiveCamera(+(q.get('fov')||45),W/H,.2,1500);C.position.set(...n('p','0,60,-120'));C.lookAt(...n('a','0,20,90'));if(q.get('cut')){R.clippingPlanes=[new T.Plane(new T.Vector3(0,-1,0),+q.get('cut'))]}R.render(S,C);document.title='ok';</script>
