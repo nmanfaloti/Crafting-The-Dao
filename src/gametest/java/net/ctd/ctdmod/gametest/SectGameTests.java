@@ -113,7 +113,7 @@ public class SectGameTests {
 
     @GameTest(template = "empty")
     public static void theyFollowThePathOfTheirSect(GameTestHelper h) {
-        Map<String, String> weapons = Map.of("mont_hua", "sword", "demon_celeste", "sword", "tang", "daggers", "shaolin", "gauntlets", "wudang", "sword", "peng", "sword", "yang", "spear", "taoistes", "sword",
+        Map<String, String> weapons = Map.of("mont_hua", "sword", "demon_celeste", "sword", "tang", "daggers", "shaolin", "gauntlets", "wudang", "sword", "peng", "sabre", "yang", "spear", "taoistes", "sword",
                 "namgung", "sword", "dongying", "katana");
         weapons.forEach((sect, weapon) -> {
             WanderingCultivator one = member(h, sect, "expert");

@@ -21,6 +21,8 @@ import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.LineShape;
+import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.ClosingShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
@@ -76,8 +78,8 @@ public class LeaderFightGameTests {
         Vec3 middle = h.absoluteVec(new Vec3(4.5, 1, 4.5));
         eachPhase(h, (rules, phase) -> ownArts(phase).forEach(art -> {
             ScoreShape shape = (ScoreShape) art.shape();
-            // one stands far from the middle for what closes on it
-            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : 7);
+            // one stands far from the middle for what closes on it, and on this side of the wall of the test for what runs over the ground
+            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape ? 3 : 7);
             Score score = written(h, shape, middle, prey);
             check(h, score.beats().stream().anyMatch(beat -> touches(beat, body(new Vec3(prey.x, ground(score, prey), prey.z)))), shape + " misses who does not move");
         }));
@@ -102,6 +104,16 @@ public class LeaderFightGameTests {
                 case BlastShape blast -> check(h, blast.radius() * blast.finale() + 0.3 <= RUN * blast.timing().warn(), "nobody can leave it: " + blast);
                 case FieldShape field -> check(h, field.radius() + 0.3 <= RUN * field.timing().warn(), "nobody can leave it: " + field);
                 case ClosingShape closing -> check(h, closing.to() >= 8 && (closing.from() - closing.to()) / closing.closes() < RUN / 3, "too narrow or too fast: " + closing);
+                case RollerShape beast when beast.high() <= 1 -> {
+                    check(h, 2 * Math.PI * 5 * beast.spread() / 360 / (beast.count() - 1) > beast.width() + 1.2, "no room between two clefts: " + beast);
+                    // over it all the time that it passes under them
+                    check(h, clears(written(h, beast, middle, middle.add(0, 0, 4)), new Vec3(middle.x, written(h, beast, middle, middle).ground(middle).y, middle.z + 4), beast), "nobody jumps over " + beast);
+                }
+                case RollerShape beast -> {
+                    check(h, beast.width() / 2 + 0.3 <= RUN * beast.timing().warn(), "no time to leave: " + beast);
+                    check(h, beast.timing().gap() >= (beast.width() / 2 + 0.3) / RUN, "no time between two: " + beast);
+                }
+                case LineShape line -> check(h, line.width() / 2 + 0.3 <= RUN * line.timing().warn(), "no time to leave: " + line);
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }
         }));
@@ -127,6 +139,12 @@ public class LeaderFightGameTests {
             }
             check(h, avoided, "nobody jumps over " + wheel + " from " + far + " blocks");
         }
+    }
+
+    /** Whether there is a moment to jump that spares them. */
+    private static boolean clears(Score score, Vec3 feet, RollerShape cleft) {
+        List<Integer> hits = score.beats().stream().filter(beat -> touches(beat, body(feet))).map(Beat::at).distinct().sorted().toList();
+        return !hits.isEmpty() && java.util.stream.IntStream.rangeClosed(hits.getFirst() - 8, hits.getFirst()).anyMatch(leaves -> clears(score, feet, leaves, hits.getLast()));
     }
 
     private static boolean clears(Score score, Vec3 feet, int leaves, int until) {

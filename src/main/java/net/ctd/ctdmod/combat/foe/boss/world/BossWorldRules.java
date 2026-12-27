@@ -66,7 +66,7 @@ final class BossWorldRules {
         int alone = !fights || hasLord(player.serverLevel(), middle) ? 0 : ALONE.getOrDefault(player, 0) + LOOK;
         ALONE.put(player, alone);
         if (alone == STAYS - VEIL) {
-            Passage.veil(List.of(player), VEIL);
+            Passage.veil(List.of(player), VEIL, player.level().dimension());
         }
         if (alone >= STAYS) {
             ALONE.remove(player);

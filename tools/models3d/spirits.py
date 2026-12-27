@@ -1,5 +1,5 @@
 """What the greatest flames are made of: a dragon, a tree and its leaves, crystals of ice, the petals of a lotus,
-the tiger of the Peng, and the plum tree of Mount Hua.
+the tiger of the Peng and its paw, and the plum tree of Mount Hua.
 They have no texture: the game covers them with fire (shader "spirit"), which only needs their texture coordinates:
 u goes from one side to the other, v along the shape, both 0 to 1. Run after ctd3d.py and creatures.py, then
 
@@ -173,6 +173,55 @@ def tiger():
         along = (p.x + 2.45) / 4.0
         return high * (1 - leg) + (0.25 + 0.55 * inner) * leg, along * (1 - leg) + (0.30 + 0.45 * p.z + (0.25 if p.x > 0 else 0)) * leg
     return fuse("tiger", o, 0.0135, 1), skin
+
+# ============================================================================= PAW
+@spirit(2600, far=900)
+def paw():
+    """The fore paw of a tiger much greater than TIGER, its sole on the origin and its claws towards +X, 1 wide; its arm goes up and
+    ends in fire. u and v as for the tiger: its hide is the same."""
+    o, sharp = [], []
+    b = lambda c, s, r=(0, 0, 0), d=3: o.append(ball("pw", c, s, r, d))
+    s = lambda p, r, f=1.0, n=26, sides=14: o.append(sweep("pw", p, r, sides, n, f))
+    b((0.00, 0, 0.23), (0.40, 0.44, 0.23), (0, 6, 0))
+    b((-0.14, 0, 0.32), (0.28, 0.33, 0.24))
+    b((0.00, 0, 0.05), (0.20, 0.22, 0.07))                                   # the great pad
+    for c in range(4):
+        a = math.radians(-42 + 28 * c)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        root = Vector((0.06, 0, 0.22)) + d * 0.28
+        far = 0.26 if c in (1, 2) else 0.21
+        b(tuple(root), (0.21, 0.135, 0.175), (0, 0, math.degrees(a)))        # knuckle, then the end of the toe
+        tip = root + d * far + Vector((0, 0, -0.03))
+        b(tuple(tip), (0.175, 0.135, 0.155), (0, 0, math.degrees(a)))
+        b(tuple(tip + Vector((0, 0, -0.13))), (0.10, 0.075, 0.055))
+        q = tip + d * 0.10 + Vector((0, 0, 0.055))
+        o.append(sweep("pc", [q, q + d * 0.13 + Vector((0, 0, 0.035)), q + d * 0.25 - Vector((0, 0, 0.04)), q + d * 0.31 - Vector((0, 0, 0.20))], [0.056, 0.050, 0.034, 0.003], 9, 14, 0.72))
+        sharp += [(q + d * 0.13, 0.13), (q + d * 0.26 - Vector((0, 0, 0.08)), 0.16)]
+    q = Vector((-0.20, 0.30, 0.42))                                          # the claw of the wrist
+    b(tuple(q), (0.10, 0.08, 0.10))
+    o.append(sweep("pc", [q + Vector((0.03, 0.05, 0)), q + Vector((0.12, 0.10, 0)), q + Vector((0.18, 0.11, -0.12))], [0.036, 0.028, 0.002], 8, 9))
+    sharp.append((q + Vector((0.14, 0.11, -0.04)), 0.11))
+    s([(-0.12, 0, 0.30), (-0.28, 0, 0.60), (-0.46, 0, 0.92), (-0.62, 0, 1.24)], [0.32, 0.235, 0.215, 0.20], 0.94, 50, 22)
+    for row in range(4):                                                     # the arm comes apart in tongues of fire
+        for i in range(9):
+            a = 2 * math.pi * (i + 0.5 * (row % 2)) / 9
+            d = Vector((0.75 * math.cos(a), math.sin(a), 0.5 * math.cos(a)))
+            t = row / 3
+            r = Vector((-0.30 - 0.28 * t, 0, 0.62 + 0.56 * t)) + d * 0.15
+            high = 0.42 + 0.30 * t + 0.22 * ((i * 5 + row * 3) % 4) / 3
+            up = Vector((-0.46, 0, 0.89)) * high
+            s([r, r + d * 0.09 + up * 0.35, r + d * 0.05 + up * 0.75, r + d * 0.10 + up], [0.095, 0.080, 0.042, 0.003], 0.6, 14, 8)
+
+    def skin(p):
+        if any((p - at).length < near for at, near in sharp):
+            return 2.5, 0.5
+        up = max(0, min(1, (p.z - 0.35) / 0.4))
+        round_ = 0.62 + 0.30 * max(0, min(1, (0.30 - p.x) / 0.7))
+        return max(0.05, min(1, p.z / 0.34)) * 0.62 * (1 - up) + round_ * up, 0.28 + 0.20 * p.z + 0.10 * p.x * (1 - up)
+    return fuse("paw", o, 0.018, 1), skin
+
+
+
 
 # ============================================================================= TREE
 def _branches():

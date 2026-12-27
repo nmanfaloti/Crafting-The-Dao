@@ -12,13 +12,14 @@ import net.ctd.ctdmod.combat.boon.Blossoms;
 import net.ctd.ctdmod.combat.boon.Mountain;
 import net.ctd.ctdmod.combat.boon.Shadows;
 import net.ctd.ctdmod.combat.boon.Swallows;
+import net.ctd.ctdmod.combat.boon.Lurking;
 import net.ctd.ctdmod.combat.boon.Vanished;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /** Finds how each kind of boon looks. A new one only has to be added to {@link #LOOKS}. */
 public final class BoonLights {
-    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.of(Swallows.KEY, SwallowFlock::new, Mountain.KEY, MountainAura::new, Shadows.KEY, ShadowGloom::new, Blossoms.KEY, BlossomVeil::new, Vanished.KEY, BlossomVeil::new);
+    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.of(Swallows.KEY, SwallowFlock::new, Mountain.KEY, MountainAura::new, Shadows.KEY, ShadowGloom::new, Blossoms.KEY, BlossomVeil::new, Vanished.KEY, BlossomVeil::new, Lurking.KEY, LeafVeil::new);
     private static final List<BoonLight> LIT = new ArrayList<>();
 
     private BoonLights() {

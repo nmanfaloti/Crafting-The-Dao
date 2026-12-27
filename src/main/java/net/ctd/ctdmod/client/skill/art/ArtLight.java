@@ -13,6 +13,14 @@ import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimations;
 import net.ctd.ctdmod.combat.Fighter;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.world.level.block.state.properties.BambooLeaves;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BambooStalkBlock;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
@@ -38,6 +46,8 @@ public final class ArtLight {
     /** The same for the trees, that are many, and the height of their model. */
     private static final float LIGHTER = 13;
     private static final float PLUM_HIGH = 8;
+    /** Width of the model of a paw. */
+    private static final float PAW_WIDE = 1.2f;
     /** Height of someone, in blocks. */
     public static final float BODY_HIGH = 1.875f;
 
@@ -135,6 +145,59 @@ public final class ArtLight {
         Vector3f foot = local(feet);
         stack.mulPose(new Matrix4f().translation(foot).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ((float) Math.asin(Mth.clamp(way.y, -1, 1))).scale(size));
         TigerBody.render(stack, fx.buffers(), gait, foot.lengthSquared() > FAR * FAR, rgb, eyes, shown, seed);
+        stack.popPose();
+        if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+            now.endBatch();
+        }
+    }
+
+    /**
+     * The paw of a giant tiger, painted at once, under all the light.
+     *
+     * @param sole  the middle of what it stands on
+     * @param raise how far its claws are lifted, in radians
+     * @param wide  in blocks
+     */
+    public void paw(Vec3 sole, Vec3 way, float raise, float wide, int rgb, float shown) {
+        Vector3f at = local(sole);
+        PoseStack stack = fx.pose();
+        stack.pushPose();
+        stack.mulPose(new Matrix4f().translation(at).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ(raise).scale(wide / PAW_WIDE));
+        Spirit.render(Spirit.Shape.PAW, at.lengthSquared() > FAR * FAR, Spirit.Matter.FUR, stack, fx.buffers(), rgb, shown);
+        stack.popPose();
+        if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+            now.endBatch();
+        }
+    }
+
+    /** The eyes of a tiger that is not seen, slit by slit. @param open 0 to 1 */
+    public void eyes(Vec3 feet, Vec3 way, float size, float open, int rgb, float shown) {
+        Vec3 side = way.cross(new Vec3(0, 1, 0));
+        Vec3 brow = feet.add(way.scale(TigerBody.JAWS * size)).add(0, TigerBody.HIGH * size, 0);
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 in = brow.add(side.scale(s * 0.09 * size));
+            Vec3 out = brow.add(side.scale(s * 0.34 * size)).add(0, 0.10 * size, 0);
+            line(Light.PETAL, in, out, 0.13f * size * open, rgb, shown, 1);
+            line(Light.CUT, in, out, 0.20f * size * open, 0xFFFFFF, 0.8f * shown, 2);
+            facing(Light.STAR, in.lerp(out, 0.5), 0.42f * size * open, 0, rgb, 0.55f * shown, 3);
+        }
+    }
+
+    /** A stalk of bamboo, painted at once, under all the light. @param lean in radians, 0 when it stands */
+    public void stalk(Vec3 foot, Vec3 way, float lean, int high, float thick) {
+        Vector3f at = local(foot);
+        PoseStack stack = fx.pose();
+        stack.pushPose();
+        stack.mulPose(new Matrix4f().translation(at).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ(-lean).scale(thick, 1, thick));
+        for (int y = 0; y < high; y++) {
+            int under = high - 1 - y;
+            BlockState state = Blocks.BAMBOO.defaultBlockState().setValue(BambooStalkBlock.AGE, 1)
+                    .setValue(BambooStalkBlock.LEAVES, under < 3 ? BambooLeaves.LARGE : under < 6 ? BambooLeaves.SMALL : BambooLeaves.NONE);
+            stack.pushPose();
+            stack.translate(-0.5f, y, -0.5f);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, stack, fx.buffers(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            stack.popPose();
+        }
         stack.popPose();
         if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
             now.endBatch();

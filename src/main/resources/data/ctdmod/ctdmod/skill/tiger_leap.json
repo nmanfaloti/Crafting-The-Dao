@@ -31,14 +31,15 @@
     "look": "tiger_leap",
     "shape": {
       "kind": "roller",
-      "range": 16,
+      "range": 15,
       "width": 3.6,
       "depth": 3,
       "high": 4,
-      "speed": 0.75,
-      "delay": 4,
+      "speed": 0.95,
+      "delay": 8,
       "push": 0.9,
-      "lift": 0.35
+      "lift": 0.35,
+      "turns": 13
     }
   }
 }

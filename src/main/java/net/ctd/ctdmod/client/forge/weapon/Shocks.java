@@ -5,14 +5,27 @@ import org.joml.Vector3f;
 import net.ctd.ctdmod.client.combat.MoonCut;
 import net.ctd.ctdmod.client.combat.anim.Shock;
 import net.ctd.ctdmod.client.fx.WorldEffects;
+import net.ctd.ctdmod.combat.feat.RiftWay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Brings the {@link Shock}s of a movement into the world, in the light of the weapon that strikes. */
 public final class Shocks {
+    /** How far above the ground they may still be when their blow meets it, in blocks. */
+    private static final double LANDS = 5;
+
     private Shocks() {
+    }
+
+    /** Where they stand, or will in an instant: someone who is watched lands a little late. */
+    private static Vec3 under(LivingEntity body) {
+        Vec3 feet = body.position();
+        HitResult ground = body.level().clip(new ClipContext(feet.add(0, 0.1, 0), feet.subtract(0, LANDS, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+        return ground.getType() == HitResult.Type.MISS ? feet : ground.getLocation();
     }
 
     public static void show(LivingEntity body, Shock shock) {
@@ -22,7 +35,9 @@ public final class Shocks {
         int rgb = BladeTrail.light(body);
         switch (shock.kind()) {
             case QUAKE -> {
-                BlockPos under = BlockPos.containing(at.x, body.getOnPos().getY(), at.z);
+                Vec3 ground = under(body);
+                at = new Vec3(at.x, ground.y + shock.up(), at.z);
+                BlockPos under = BlockPos.containing(at.x, ground.y - 0.2, at.z);
                 if (!body.level().getBlockState(under).isAir()) {
                     WorldEffects.add(new QuakeShock(body.level(), at, under, shock.size(), rgb, BladeTrail.hasLight(body) ? rgb : 0));
                 }
@@ -54,6 +69,19 @@ public final class Shocks {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
                 WorldEffects.add(new PetalCrescent(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
+            case RIFT -> {
+                float turned = yaw + shock.roll() * Mth.DEG_TO_RAD;
+                Vec3 way = new Vec3(-Mth.sin(turned), 0, Mth.cos(turned));
+                Vec3 from = RiftWay.next(body.level(), body, under(body), way, shock.ahead());
+                if (from != null) {
+                    WorldEffects.add(new RiftShock(body, from, way, shock.size()));
+                }
+            }
+            case GASH -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f along = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new GashShock(at, heading.toVector3f(), along, shock.size()));
             }
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;

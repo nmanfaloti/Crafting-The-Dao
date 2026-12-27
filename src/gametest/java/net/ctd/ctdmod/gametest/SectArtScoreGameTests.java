@@ -90,7 +90,7 @@ public class SectArtScoreGameTests {
             count[0]++;
             check(h, skill.sect().isPresent() && skill.gesture().strike() < skill.gesture().length(), "an art without a sect or an end");
         });
-        check(h, count[0] == 36, "three by sect, two for the elder and four for the head of Mount Hua: " + count[0]);
+        check(h, count[0] == 39, "three by sect, two for the elder, four for the head of Mount Hua and three for that of the Peng: " + count[0]);
         h.succeed();
     }
 
@@ -239,7 +239,7 @@ public class SectArtScoreGameTests {
     public static void aRollerStrikesEachAsItPasses(GameTestHelper h) {
         ServerPlayer p = author(h, 1.5);
         Husk near = mob(h, EntityType.HUSK, p, 0, 2), far = mob(h, EntityType.HUSK, p, 0, 6);
-        unleash(p, new RollerShape(RollerShape.Pattern.FAN, 7, 1, 2, 1, 3, 0.5f, 0, 0, 0, new Timing(0, 0, 0), NONE));
+        unleash(p, new RollerShape(RollerShape.Pattern.FAN, 7, 1, 2, 1, 3, 0.5f, 0, 0, 0, 0, new Timing(0, 0, 0), NONE));
         h.runAfterDelay(5, () -> check(h, hurt(near) && !hurt(far), "it takes time"));
         h.runAfterDelay(18, () -> {
             check(h, hurt(far), "it goes on");
@@ -248,15 +248,31 @@ public class SectArtScoreGameTests {
         });
     }
 
+    @GameTest(template = "empty")
+    public static void aTigerTurnsBackOnceOnWhomItMissed(GameTestHelper h) {
+        ServerPlayer p = author(h, 1.5);
+        Husk prey = mob(h, EntityType.HUSK, p, 2.5, 2.5);
+        prey.setTarget(p);
+        unleash(p, new RollerShape(RollerShape.Pattern.FAN, 5, 1, 1.4f, 1, 3, 1, 0, 0, 6, 0, new Timing(2, 0, 0), NONE));
+        h.runAfterDelay(8, () -> check(h, !hurt(prey), "it went by"));
+        h.runAfterDelay(26, () -> {
+            check(h, hurt(prey), "then it came back");
+            check(h, prey.getMaxHealth() - prey.getHealth() <= DAMAGE, "and took them once");
+            h.succeed();
+        });
+    }
+
     /** The same fight, that never leaves for another world. */
     static LeaderFight here(WanderingCultivator one) {
         Leadership all = one.leads().orElseThrow().rules();
-        return new LeaderFight(one, new Leadership(all.vigor(), all.arena(), all.phases(), all.ultimate(), all.turn(), all.held(), all.leaves(), all.experience(), Optional.empty()), null);
+        return new LeaderFight(one, new Leadership(all.vigor(), all.arena(), all.phases(), all.ultimate(), all.turn(), all.held(), all.leaves(), all.experience(), Optional.empty(), all.bar()), null);
     }
 
-    static WanderingCultivator head(GameTestHelper h) {
+    static WanderingCultivator head(GameTestHelper h) { return head(h, "mont_hua"); }
+
+    static WanderingCultivator head(GameTestHelper h, String sect) {
         WanderingCultivator one = CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
-        Sect.enlist(one, h.getLevel().registryAccess().registryOrThrow(CTDRegistries.SECT).getHolderOrThrow(Sect.key(ResourceLocation.parse("ctdmod:mont_hua"))), "leader");
+        Sect.enlist(one, h.getLevel().registryAccess().registryOrThrow(CTDRegistries.SECT).getHolderOrThrow(Sect.key(ResourceLocation.parse("ctdmod:" + sect))), "leader");
         Vec3 at = h.absoluteVec(new Vec3(4.5, 2, 6.5));
         one.moveTo(at.x, at.y, at.z, 180, 0);
         one.goalSelector.removeAllGoals(goal -> true);
@@ -341,7 +357,7 @@ public class SectArtScoreGameTests {
         for (int i = 0; i < rules.arena().forgets(); i++) fight.tick();
         check(h, one.getHealth() == 400 && fight.phase() == 0, "as if nobody had come: " + one.getHealth() + ", removed " + one.isRemoved() + ", watched by " + fight.watchers().size());
         one.discard();
-        h.getLevel().getEntitiesOfClass(WanderingCultivator.class, h.getBounds().inflate(10)).forEach(LivingEntity::discard);
+        h.getLevel().getEntitiesOfClass(WanderingCultivator.class, h.getBounds()).forEach(LivingEntity::discard);
         h.succeed();
     }
 

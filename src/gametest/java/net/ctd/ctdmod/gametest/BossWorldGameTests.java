@@ -8,6 +8,7 @@ import static net.ctd.ctdmod.gametest.SectArtScoreGameTests.head;
 import java.util.List;
 import java.util.function.Consumer;
 
+import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.combat.foe.boss.LeaderFight;
@@ -194,6 +195,50 @@ public class BossWorldGameTests {
                 p.discard();
                 h.succeed();
             });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "boss_world_6", timeoutTicks = 6000)
+    public static void theHeadOfThePengHidesInTheForest(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        pass(h, head(h, "peng"), p, lord -> {
+            ServerLevel there = p.serverLevel();
+            BlockPos middle = BlockPos.containing(lord.exile().orElseThrow().middle());
+            check(h, there.dimension().location().getPath().equals("bamboo_grove"), "in their own world: " + there.dimension().location());
+            int stalks = 0;
+            for (int degrees = 0; degrees < 360; degrees++) {
+                double x = Math.cos(Math.toRadians(degrees)), z = Math.sin(Math.toRadians(degrees));
+                boolean closed = false;
+                for (double far = 24; far < 29 && !closed; far += 0.25) {
+                    BlockPos at = middle.offset((int) Math.floor(x * far), 1, (int) Math.floor(z * far));
+                    closed = !there.getBlockState(at).getCollisionShape(there, at).isEmpty();
+                }
+                check(h, closed, "open at " + degrees + " degrees");
+                for (int far = 28; far < 45; far++) {
+                    if (there.getBlockState(middle.offset((int) (x * far), 2, (int) (z * far))).is(Blocks.BAMBOO)) {
+                        stalks++;
+                        break;
+                    }
+                }
+            }
+            check(h, stalks == 360, "bamboo on all sides: " + stalks);
+            // all they are asked is to last until the hunt begins
+            p.setInvulnerable(true);
+            Fighter fighter = Fighter.of(lord);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying() && fighter.boon() != null && fighter.boon().isAway(), "nobody sees them: " + waited);
+            int hidden = 0;
+            while (lord.leads().orElseThrow().isTrying() && hidden++ < 400) {
+                lord.tick();
+            }
+            check(h, hidden > 150 && hidden < 260, "for a while: " + hidden);
+            check(h, (fighter.boon() == null || !fighter.boon().isAway()) && fighter.isBroken(), "then they are there again, out of breath");
+            lord.discard();
+            p.discard();
+            h.succeed();
         });
     }
 }

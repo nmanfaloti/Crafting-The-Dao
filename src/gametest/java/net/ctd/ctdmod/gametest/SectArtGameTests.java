@@ -161,7 +161,7 @@ public class SectArtGameTests {
         near.setTarget(p);
         art(h, Ward.WEAPON).unleash(near, 1, () -> { });
         check(h, hurt(p), "the one they fight");
-        h.getLevel().getEntitiesOfClass(WanderingCultivator.class, p.getBoundingBox().inflate(10)).forEach(LivingEntity::discard);
+        h.getLevel().getEntitiesOfClass(WanderingCultivator.class, h.getBounds()).forEach(LivingEntity::discard);
         h.succeed();
     }
 
