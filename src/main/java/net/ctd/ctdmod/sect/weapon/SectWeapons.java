@@ -39,7 +39,7 @@ public final class SectWeapons {
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CTDMod.MODID);
 
-    /** Sect by sect, from the disciple to the master. */
+    /** Sect by sect, from the disciple to the master. A new one goes at the end: the code of a weapon is its place. */
     public static final List<Make> MAKES = new ArrayList<>();
     public static final List<DeferredItem<SectWeaponItem>> ALL = new ArrayList<>();
 
@@ -57,6 +57,7 @@ public final class SectWeapons {
         ranks("shaolin", WeaponKind.GAUNTLETS);
         ranks("demon_celeste", WeaponKind.SWORD);
         REAPER = weapon("demon_celeste", "reaper", WeaponKind.SCYTHE, MASTER);
+        ranks("dongying", WeaponKind.KATANA);
     }
 
     private SectWeapons() {

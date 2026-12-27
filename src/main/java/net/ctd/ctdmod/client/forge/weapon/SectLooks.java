@@ -24,6 +24,7 @@ final class SectLooks {
             "yang", ranks(0xF07060, YangSpear::disciple, YangSpear::expert, YangSpear::master),
             "tang", ranks(0x70D890, TangDagger::disciple, TangDagger::expert, TangDagger::master),
             "shaolin", ranks(0xF0C060, ShaolinGauntlet::disciple, ShaolinGauntlet::expert, ShaolinGauntlet::master),
+            "dongying", ranks(0xA8C4F4, DongyingKatana::disciple, DongyingKatana::expert, DongyingKatana::master),
             "demon_celeste", new Colours(0xE03A3A, Map.of("disciple", HeavenlyDemonSword::disciple, "expert", HeavenlyDemonSword::expert, "master", HeavenlyDemonSword::master, "reaper", MourningScythe::new)));
 
     private SectLooks() {
@@ -31,6 +32,18 @@ final class SectLooks {
 
     private static Colours ranks(int tint, Supplier<Relique> disciple, Supplier<Relique> expert, Supplier<Relique> master) {
         return new Colours(tint, Map.of("disciple", disciple, "expert", expert, "master", master));
+    }
+
+    /** What the blades of Dongying are put away in, by the code of the weapon. */
+    static Map<Integer, WeaponLook> scabbards() {
+        Map<String, Supplier<Relique>> models = Map.of("disciple", DongyingScabbard::disciple, "expert", DongyingScabbard::expert, "master", DongyingScabbard::master);
+        Map<Integer, WeaponLook> all = new HashMap<>();
+        for (SectWeapons.Make make : SectWeapons.MAKES) {
+            if (make.kind() == WeaponKind.KATANA) {
+                all.put(make.code(), new WeaponLook(models.get(make.rank()), SECTS.get(make.sect().getPath()).tint(), 0, 1, 0));
+            }
+        }
+        return all;
     }
 
     /** By the code of the weapon, from those of the forge. */

@@ -9,7 +9,7 @@ Chaque membre d'une secte se bat avec l'arme de sa secte et de son rang, et peut
 
 | Sujet | Choix |
 |---|---|
-| Nombre | 28 : neuf sectes, trois rangs, plus la faux de l'ancien du Démon Céleste |
+| Nombre | 31 : dix sectes, trois rangs, plus la faux de l'ancien du Démon Céleste |
 | Aspect | Réaliste, sculpté, pierres serties ; les pierres des maîtres vivent un peu |
 | Dégâts | Un peu plus par rang : 7, 8, 9 pour une épée (une arme Mortelle fait 7) |
 | Butin | Comme les tenues : 15 % disciple, 10 % expert, 5 % maître |
@@ -25,6 +25,7 @@ Chaque membre d'une secte se bat avec l'arme de sa secte et de son rang, et peut
 | Yang | Lance |
 | Tang | Dagues |
 | Shaolin | Gantelets |
+| Dongying | Katana, avec un fourreau par rang |
 | Ancien du Démon Céleste | Faux |
 
 ## Découpage

@@ -67,7 +67,7 @@ public class SectGameTests {
     @GameTest(template = "empty")
     public static void everyRankHasItsOutfit(GameTestHelper h) {
         List<Holder.Reference<Sect>> all = Sect.all(h.getLevel().registryAccess()).toList();
-        check(h, all.size() == 9, "nine sects, not " + all.size());
+        check(h, all.size() == 10, "ten sects, not " + all.size());
         for (Holder.Reference<Sect> sect : all) {
             sect.value().members().forEach((rank, member) -> {
                 String who = rank + " of " + sect.key().location();
@@ -111,10 +111,10 @@ public class SectGameTests {
     @GameTest(template = "empty")
     public static void theyFollowThePathOfTheirSect(GameTestHelper h) {
         Map<String, String> weapons = Map.of("mont_hua", "sword", "demon_celeste", "sword", "tang", "daggers", "shaolin", "gauntlets", "wudang", "sword", "peng", "sword", "yang", "spear", "taoistes", "sword",
-                "namgung", "sword");
+                "namgung", "sword", "dongying", "katana");
         weapons.forEach((sect, weapon) -> {
             WanderingCultivator one = member(h, sect, "expert");
-            String path = sect.equals("demon_celeste") ? "demonic" : sect.equals("tang") ? "unorthodox" : "orthodox";
+            String path = sect.equals("demon_celeste") ? "demonic" : sect.equals("tang") || sect.equals("dongying") ? "unorthodox" : "orthodox";
             check(h, one.pathId().equals(id(path)) && one.isHostile() == !path.equals("orthodox"), "path of " + sect);
             check(h, CombatStyles.of(one.getMainHandItem()).filter(weapon::equals).isPresent(), "weapon of " + sect + ", not " + one.getMainHandItem());
             check(h, one.skill() == DuelSkill.EXPERT, "skill");

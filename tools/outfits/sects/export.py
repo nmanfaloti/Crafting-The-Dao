@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pieces import BARE, CHEST, LEGS, PERSON, PIECES, is_bare, piece
 from tailor import PIVOTS, Box, sheet
 
-SECTS = ("mont_hua", "demon_celeste", "tang", "shaolin", "wudang", "peng", "yang", "taoistes", "namgung")
+SECTS = ("mont_hua", "demon_celeste", "tang", "shaolin", "wudang", "peng", "yang", "taoistes", "namgung", "dongying")
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../src/main/resources/assets/ctdmod")
 PARTS = list(PIVOTS)
 # where the skins of the game keep each part

@@ -3,7 +3,7 @@
 Statut : **validée et codée.** Décisions prises par QCM le 2026-12-26. Les 28 tenues sont validées sur images (`tools/outfits/sects`). Complète `wandering-cultivators.md`.
 
 ## Objectif
-Donner un visage aux neuf sectes : leurs membres portent leur tenue en volume, et on peut la gagner en les battant puis la porter soi-même.
+Donner un visage aux dix sectes : leurs membres portent leur tenue en volume, et on peut la gagner en les battant puis la porter soi-même.
 
 ## Décisions
 
