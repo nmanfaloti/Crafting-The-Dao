@@ -1,0 +1,25 @@
+{
+  "realm": 10,
+  "qi": 0.15,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.15
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:diamond_body",
+    "share": 0.5,
+    "ticks": 160,
+    "longer": 20
+  }
+}

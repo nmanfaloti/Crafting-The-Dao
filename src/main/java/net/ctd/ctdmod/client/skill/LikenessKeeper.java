@@ -24,6 +24,8 @@ public final class LikenessKeeper {
     private static final int AWAITED = 20;
     /** Ticks a name stays hidden after the last image. */
     private static final int NAMELESS = 2;
+    /** Ticks before a double takes the looks of its author: they have done their gesture by then, and smoke hides it until it does. */
+    private static final int STANDS_UP = 9;
 
     private record Kept(Likeness likeness, long since) {
     }
@@ -58,7 +60,7 @@ public final class LikenessKeeper {
     @Nullable
     static Likeness of(LightningImage image, float partialTick) {
         Kept kept = IMAGES.get(image.getId());
-        if (kept == null && image.tickCount > 1 && image.level().getEntity(image.owner()) instanceof LivingEntity owner) {
+        if (kept == null && image.tickCount > (image.isShadow() ? STANDS_UP : 1) && image.level().getEntity(image.owner()) instanceof LivingEntity owner) {
             take(owner, image.getId(), partialTick);
             kept = IMAGES.get(image.getId());
         }

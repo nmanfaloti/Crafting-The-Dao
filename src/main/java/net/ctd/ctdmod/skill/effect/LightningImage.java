@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -34,8 +35,11 @@ import net.minecraft.world.phys.Vec3;
 /** An image that a player leaves behind: it does nothing but stand there, and stuns whoever strikes it. It bursts then, or goes away by itself. */
 public final class LightningImage extends LivingEntity {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(LightningImage.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> SHADOW = SynchedEntityData.defineId(LightningImage.class, EntityDataSerializers.BOOLEAN);
     /** How far its end is seen from, in blocks. */
     private static final double SEEN = 48;
+    /** Ticks between two times a double draws the monsters. */
+    private static final int AGAIN = 10;
 
     @Nullable
     private ServerPlayer caster;
@@ -43,6 +47,10 @@ public final class LightningImage extends LivingEntity {
     private int stun;
     /** All those of the same cast. */
     private List<LightningImage> together = List.of();
+    /** What it is when it is no lightning, and what it can still take then, in half hearts. */
+    @Nullable
+    private ShadowClone shadow;
+    private float strength;
     /** The monsters that take it for its caster. */
     private final List<Mob> fooled = new ArrayList<>();
 
@@ -66,15 +74,37 @@ public final class LightningImage extends LivingEntity {
         return image;
     }
 
+    /** A double that stays longer, takes some blows and never stops drawing the monsters. */
+    static LightningImage stand(ServerPlayer caster, ShadowClone shadow, int rank) {
+        LightningImage clone = leave(caster, caster.position(), new LightningStep.Images(shadow.lasts(rank), 0, shadow.draws(), 1), new ArrayList<>());
+        clone.together.add(clone);
+        clone.shadow = shadow;
+        clone.entityData.set(SHADOW, true);
+        clone.strength = shadow.strength();
+        fool(caster, clone.together, shadow.draws());
+        return clone;
+    }
+
+    /** Whether some monster takes it for its caster. */
+    boolean fools() {
+        return !fooled.isEmpty();
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(OWNER, 0);
+        builder.define(SHADOW, false);
     }
 
     /** The number of the player it looks like. */
     public int owner() {
         return entityData.get(OWNER);
+    }
+
+    /** Whether it is a double of the clone, and no lightning. */
+    public boolean isShadow() {
+        return entityData.get(SHADOW);
     }
 
     @Override
@@ -84,6 +114,8 @@ public final class LightningImage extends LivingEntity {
             LikenessKeeper.stands(this);
         } else if (caster == null || caster.isRemoved() || caster.level() != level() || tickCount >= life) {
             end(null);
+        } else if (shadow != null && tickCount % AGAIN == 0) {
+            fool(caster, together, shadow.draws());
         }
     }
 
@@ -101,7 +133,9 @@ public final class LightningImage extends LivingEntity {
     }
 
     private void attract(Mob mob) {
-        fooled.add(mob);
+        if (!fooled.contains(mob)) {
+            fooled.add(mob);
+        }
         aim(mob, this);
     }
 
@@ -131,6 +165,11 @@ public final class LightningImage extends LivingEntity {
         if (striker != null && (striker == caster || caster != null && caster.isAlliedTo(striker))) {
             return false;
         }
+        strength -= amount;
+        if (shadow != null && strength > 0) {
+            playSound(SoundEvents.PLAYER_HURT);
+            return true;
+        }
         end(striker instanceof LivingEntity living ? living : null);
         return true;
     }
@@ -143,8 +182,12 @@ public final class LightningImage extends LivingEntity {
     /** @param striker who made it burst, if someone did */
     private void end(@Nullable LivingEntity striker) {
         discard();
-        CTDNetworking.sendNear((ServerLevel) level(), position(), SEEN,
-                new LightningImagePayload(position(), striker == null ? LightningImagePayload.NOBODY : striker.getId(), stun));
+        if (shadow == null) {
+            CTDNetworking.sendNear((ServerLevel) level(), position(), SEEN,
+                    new LightningImagePayload(position(), striker == null ? LightningImagePayload.NOBODY : striker.getId(), stun));
+        } else if (caster != null && caster.level() == level()) {
+            shadow.burst(caster, this);
+        }
         for (Mob mob : fooled) {
             if (wants(mob, this)) {
                 nearest(together, mob).ifPresentOrElse(other -> other.attract(mob), () -> {

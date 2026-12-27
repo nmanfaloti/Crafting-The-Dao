@@ -19,6 +19,7 @@ import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.minigame.MiniGameManager;
 import net.ctd.ctdmod.network.CombatCuePayload;
 import net.ctd.ctdmod.network.LetGoSkillPayload;
+import net.ctd.ctdmod.skill.effect.SoulDeparture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,6 +123,9 @@ public final class SkillCaster {
         }
         if (callsBack(skill)) {
             return Optional.empty();
+        }
+        if (SoulDeparture.isAway(body)) {
+            return Optional.of(Refusal.BUSY);
         }
         if (!body.hasInfiniteMaterials()
                 && CultivationTier.getTierIndexFromSublevel(body.getData(CTDAttachments.CULTIVATION).level()) < skill.realm()) {
