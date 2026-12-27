@@ -11,6 +11,7 @@ import net.ctd.ctdmod.combat.foe.boss.world.BossWorld;
 import net.ctd.ctdmod.skill.art.QiArt;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.BossEvent;
 
 /**
  * How the head of a sect fights.
@@ -19,8 +20,11 @@ import net.minecraft.util.ExtraCodecs;
  * @param turn   the art that opens each other phase: nothing can hurt them meanwhile
  * @param leaves the arts one of which they always leave the manual of
  * @param world  where they take the fight to
+ * @param bar    the colour of their life
  */
-public record Leadership(Vigor vigor, Arena arena, List<Phase> phases, Ultimate ultimate, QiArt turn, int held, List<ResourceLocation> leaves, int experience, Optional<BossWorld> world) {
+public record Leadership(Vigor vigor, Arena arena, List<Phase> phases, Ultimate ultimate, QiArt turn, int held, List<ResourceLocation> leaves, int experience, Optional<BossWorld> world, BossEvent.BossBarColor bar) {
+    private static final Codec<BossEvent.BossBarColor> COLOR = Codec.STRING.xmap(BossEvent.BossBarColor::byName, BossEvent.BossBarColor::getName);
+
     /**
      * @param health   in half hearts, against one player
      * @param more     what each other player adds to it, as a share
@@ -59,14 +63,16 @@ public record Leadership(Vigor vigor, Arena arena, List<Phase> phases, Ultimate 
      * @param lasts ticks
      * @param opens ticks they are then helpless
      * @param rises how high over the ground they stand, in blocks
+     * @param hides whether nobody sees them meanwhile
      */
-    public record Trial(int first, int every, int lasts, int opens, float rises, List<Wave> waves) {
+    public record Trial(int first, int every, int lasts, int opens, float rises, boolean hides, List<Wave> waves) {
         private static final Codec<Trial> CODEC = RecordCodecBuilder.create(in -> in.group(
                 ExtraCodecs.POSITIVE_INT.fieldOf("first").forGetter(Trial::first),
                 ExtraCodecs.POSITIVE_INT.fieldOf("every").forGetter(Trial::every),
                 ExtraCodecs.POSITIVE_INT.fieldOf("lasts").forGetter(Trial::lasts),
                 ExtraCodecs.POSITIVE_INT.fieldOf("opens").forGetter(Trial::opens),
                 Codec.floatRange(0, 6).fieldOf("rises").forGetter(Trial::rises),
+                Codec.BOOL.optionalFieldOf("hides", false).forGetter(Trial::hides),
                 ExtraCodecs.nonEmptyList(Wave.CODEC.listOf()).fieldOf("waves").forGetter(Trial::waves)).apply(in, Trial::new));
     }
 
@@ -122,7 +128,8 @@ public record Leadership(Vigor vigor, Arena arena, List<Phase> phases, Ultimate 
             ExtraCodecs.POSITIVE_INT.fieldOf("held").forGetter(Leadership::held),
             ResourceLocation.CODEC.listOf().fieldOf("leaves").forGetter(Leadership::leaves),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("experience").forGetter(Leadership::experience),
-            BossWorld.CODEC.optionalFieldOf("world").forGetter(Leadership::world)).apply(in, Leadership::new));
+            BossWorld.CODEC.optionalFieldOf("world").forGetter(Leadership::world),
+            COLOR.optionalFieldOf("bar", BossEvent.BossBarColor.PINK).forGetter(Leadership::bar)).apply(in, Leadership::new));
 
     /** The phase that this share of their health belongs to. */
     public int phaseAt(float health) {

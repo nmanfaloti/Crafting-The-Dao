@@ -52,6 +52,8 @@ public final class Spirit {
         HEART,
         /** Standing on the origin, looking along X, see {@link TigerBody}. */
         TIGER,
+        /** The fore paw of a greater one, its sole on the origin and its claws towards X, about 1.2 wide. */
+        PAW,
         /** The wood of a plum tree, about 8 high, its foot at the origin. */
         PLUM,
         /** The flowers of {@link #PLUM}. */

@@ -47,7 +47,11 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A plum blossom of light opens where the blade ends. */
         BLOSSOM("blossom"),
         /** The cut of a crescent, that leaves petals. */
-        PETALS("petals");
+        PETALS("petals"),
+        /** The ground splits ahead, {@code roll} degrees to the right. */
+        RIFT("rift"),
+        /** The air is torn by three great claws, drawn as a crescent is. */
+        GASH("gash");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

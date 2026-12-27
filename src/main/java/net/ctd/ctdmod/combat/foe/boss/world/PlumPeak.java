@@ -24,7 +24,6 @@ final class PlumPeak implements Places.Place {
     /** Where one can stand, and how far the ground goes, in blocks. */
     private static final int ARENA = 25;
     private static final int TOP = 31;
-    private static final int WALL = 26;
     /** How deep the mountain goes: the clouds hide the rest. */
     private static final int DEEP = 52;
     private static final int THICK = 4;
@@ -54,7 +53,7 @@ final class PlumPeak implements Places.Place {
             double angle = Mth.TWO_PI * (i + 0.95) / 6;
             rock(level, middle.offset(Mth.floor(Math.cos(angle) * 28), 0, Mth.floor(Math.sin(angle) * 28)), 2 + i % 3, noise);
         }
-        wall(level, middle);
+        Enclosure.raise(level, middle, ARENA, CEILING, there -> there.is(Blocks.PINK_PETALS));
     }
 
     /** Plants may have grown over the ground. */
@@ -197,34 +196,6 @@ final class PlumPeak implements Places.Place {
             if (out < 0.8 + 0.2 * random.nextDouble() && (off.y > -0.35 * high || random.nextInt(3) == 0) && level.getBlockState(pos).isAir()) {
                 put(level, pos.immutable(), leaves);
             }
-        }
-    }
-
-    // ------------------------------------------------------------------ what keeps everyone in
-
-    private static void wall(ServerLevel level, BlockPos middle) {
-        BlockState barrier = Blocks.BARRIER.defaultBlockState();
-        int high = CEILING;
-        for (int x = -WALL - 1; x <= WALL + 1; x++) {
-            for (int z = -WALL - 1; z <= WALL + 1; z++) {
-                double far = Math.sqrt(x * x + z * z);
-                if (far <= ARENA || far > WALL + 0.8) {
-                    if (far <= ARENA) {
-                        putIn(level, middle.offset(x, high, z), barrier);
-                    }
-                    continue;
-                }
-                for (int y = 0; y <= high; y++) {
-                    putIn(level, middle.offset(x, y, z), barrier);
-                }
-            }
-        }
-    }
-
-    private static void putIn(ServerLevel level, BlockPos pos, BlockState barrier) {
-        BlockState there = level.getBlockState(pos);
-        if (there.isAir() || there.is(Blocks.PINK_PETALS)) {
-            put(level, pos, barrier);
         }
     }
 }

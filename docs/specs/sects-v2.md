@@ -1,6 +1,6 @@
 # Spec : les neuf autres sectes, deuxième version
 
-Statut : **proposée le 2026-12-27, à valider.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
+Statut : **validée le 2026-12-27. Peng en cours.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
 
 ## Règle : une forme d'attaque par secte
 | Secte | Ce qu'elle est seule à faire | Comment on lui résiste |
@@ -77,6 +77,14 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 | Namgung | Palais dans un ciel d'azur | Une épée grande comme une tour tombe ; s'abriter |
 | Dongying | Mer calme, lune géante, pluie | Il marche sur l'eau, la marée monte |
 | Démon Céleste | Trône sous une éclipse rouge | La lumière rétrécit autour des joueurs |
+
+### Chef des Peng (détail)
+- **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements lourds, *Griffe du tigre*, *Le Tigre bondit*.
+- **Phase 2** (65 à 30 %) : clairière sous la lune, bambous tout autour. Il ajoute *Cinq Tigres* et *La montagne se déchire* (cinq fentes de feu à sauter).
+- **La chasse** (épreuve, phases 2 et 3) : il disparaît, on ne peut plus le toucher. Des yeux s'allument au bord de la clairière, chaque paire est un tigre qui va charger. Entre deux charges, le sol se fend en étoile. Il revient essoufflé.
+- **Phase 3** (sous 30 %) : la lune devient ambre et s'ouvre comme un œil. Des bambous géants tombent en travers de la clairière. *Chasse au clair de lune* s'ajoute.
+- **Ultime**, *Le Tigre blanc* : haut comme une maison, il charge, se retourne, puis revient d'un autre côté.
+- Il laisse un manuel parmi *La montagne se déchire*, *Chasse au clair de lune*, *Le Tigre blanc*.
 
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.

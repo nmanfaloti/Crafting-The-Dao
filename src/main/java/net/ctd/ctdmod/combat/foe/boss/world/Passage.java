@@ -5,6 +5,8 @@ import java.util.function.BiConsumer;
 
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.network.PetalVeilPayload;
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -22,9 +24,9 @@ public final class Passage {
     private Passage() {
     }
 
-    /** Petals begin to fall before the eyes of these. */
-    public static void veil(List<ServerPlayer> players, int ticks) {
-        players.stream().filter(player -> player.connection != null && player.connection.hasChannel(PetalVeilPayload.TYPE)).forEach(player -> PacketDistributor.sendToPlayer(player, new PetalVeilPayload(ticks)));
+    /** Petals, or what there is in that world, begin to fall before the eyes of these. */
+    public static void veil(List<ServerPlayer> players, int ticks, ResourceKey<Level> world) {
+        players.stream().filter(player -> player.connection != null && player.connection.hasChannel(PetalVeilPayload.TYPE)).forEach(player -> PacketDistributor.sendToPlayer(player, new PetalVeilPayload(ticks, world)));
     }
 
     /**

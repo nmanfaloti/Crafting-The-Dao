@@ -66,7 +66,7 @@ public final class ThrownWeapon implements WorldEffect {
             ThrownWeapon thrown = new ThrownWeapon(body, weapon.code(), way);
             AWAY.put(body.getId(), thrown);
             WorldEffects.add(thrown);
-            WorldEffects.add(new Furrow(level, way.start(), way.end(), way.out()));
+            WorldEffects.add(new Furrow(level, way.start(), way.end(), way.out(), true));
             WorldEffects.sound(way.start(), SoundEvents.TRIDENT_THROW.value(), 1, 0.6f);
         }
     }

@@ -37,6 +37,7 @@ import combat_left as left  # noqa: E402
 import combat_scythe as scythe  # noqa: E402
 import combat_pair as pair  # noqa: E402
 import combat_plum as plum  # noqa: E402
+import combat_tiger as tiger  # noqa: E402
 from combat_inherit import inherit  # noqa: E402
 from combat_moments import move, rest  # noqa: E402
 
@@ -92,7 +93,7 @@ IMPACTS = {**spear.IMPACTS}
 SLASHES = {**swallow.SLASHES}
 
 # the weapons that tell all of theirs in one place
-WEAPONS = (katana, scythe, daggers, bow, plum)
+WEAPONS = (katana, scythe, daggers, bow, plum, tiger)
 # the moment from which a movement goes back to rest, when that takes more than the last one; and the weapons that only cut with one edge
 RESTS, ONE_EDGE = {}, set()
 # where only the head turns

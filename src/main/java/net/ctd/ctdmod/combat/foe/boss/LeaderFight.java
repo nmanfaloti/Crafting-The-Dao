@@ -73,7 +73,7 @@ public final class LeaderFight {
         untried = firstTrial();
         // they may have been left in the air
         body.setNoGravity(false);
-        bar = new ServerBossEvent(body.getDisplayName(), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS);
+        bar = new ServerBossEvent(body.getDisplayName(), rules.bar(), BossEvent.BossBarOverlay.PROGRESS);
     }
 
     /** Gives someone the strength of a leader, once. */
@@ -256,7 +256,7 @@ public final class LeaderFight {
         if (world != null) {
             passing = world.passes();
             held = Math.max(held, passing + 1);
-            Passage.veil(around(), passing);
+            Passage.veil(around(), passing, world.dimension());
         }
         falling = 0;
         gathered = rules.ultimate().every() / 2;

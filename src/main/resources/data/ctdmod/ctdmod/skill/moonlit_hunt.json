@@ -1,0 +1,49 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:peng",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 12,
+    "posture": 30,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#33486E",
+      "bright": "#FFB53A"
+    },
+    "look": "eyes_in_the_dark",
+    "shape": {
+      "kind": "roller",
+      "pattern": "converge",
+      "range": 18,
+      "count": 4,
+      "spread": 13,
+      "width": 2.8,
+      "depth": 3,
+      "high": 4,
+      "speed": 1.2,
+      "delay": 20,
+      "gap": 9,
+      "warn": 18,
+      "push": 0.45,
+      "lift": 0.35
+    }
+  }
+}

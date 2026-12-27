@@ -2,5 +2,10 @@
   "values": [
     "#ctdmod:swords",
     "#minecraft:axes"
+  ],
+  "remove": [
+    "ctdmod:peng_disciple_sabre",
+    "ctdmod:peng_expert_sabre",
+    "ctdmod:peng_master_sabre"
   ]
 }

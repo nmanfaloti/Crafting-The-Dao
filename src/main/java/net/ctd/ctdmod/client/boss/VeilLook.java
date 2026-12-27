@@ -1,0 +1,27 @@
+package net.ctd.ctdmod.client.boss;
+
+import java.util.Map;
+
+import org.joml.Vector3f;
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.Level;
+
+/**
+ * What flies before the eyes on the way to a world. A new one only has to be added to {@link #ALL}.
+ *
+ * @param leaf 0 the petals of a plum tree, 1 long leaves
+ * @param low  colours of what is behind them all, at the bottom and at the top
+ * @param deep and those of each of them
+ */
+record VeilLook(float leaf, Vector3f low, Vector3f high, Vector3f deep, Vector3f bright, SoundEvent sound) {
+    private static final VeilLook PETALS = new VeilLook(0, new Vector3f(0.98f, 0.72f, 0.80f), new Vector3f(1, 0.90f, 0.93f), new Vector3f(0.95f, 0.42f, 0.60f), new Vector3f(1, 0.86f, 0.91f), SoundEvents.CHERRY_LEAVES_BREAK);
+    private static final VeilLook LEAVES = new VeilLook(1, new Vector3f(0.02f, 0.05f, 0.06f), new Vector3f(0.06f, 0.13f, 0.16f), new Vector3f(0.07f, 0.20f, 0.12f), new Vector3f(0.40f, 0.58f, 0.32f), SoundEvents.BAMBOO_BREAK);
+    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES);
+
+    static VeilLook of(ResourceKey<Level> world) {
+        return ALL.getOrDefault(world, PETALS);
+    }
+}

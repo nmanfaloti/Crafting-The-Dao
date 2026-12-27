@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The ground a wheel ploughs: pieces of it rise at both sides of its way as it passes, lean outwards, then sink back. No block changes. */
+/** The ground that something ploughs, a wheel or a blow: pieces of it rise at both sides of its way as it passes, lean outwards, then sink back. No block changes. */
 final class Furrow implements WorldEffect {
     /** Blocks between two stones of a side. */
     private static final float EVERY = 0.5f;
@@ -38,7 +38,7 @@ final class Furrow implements WorldEffect {
     /** How far above and below the feet the ground is looked for, in blocks. */
     private static final int STEP = 2;
 
-    /** @param born when the wheel passes there, in ticks */
+    /** @param born when it passes there, in ticks */
     private record Stone(Vec3 at, BlockPos block, BlockState ground, float size, float side, float lean, float turn, float born) {
     }
 
@@ -49,8 +49,8 @@ final class Furrow implements WorldEffect {
     private final List<Stone> stones = new ArrayList<>();
     private int age;
 
-    /** @param ticks how long the wheel takes to go from one place to the other */
-    Furrow(Level level, Vec3 from, Vec3 to, int ticks) {
+    /** @param ticks how long it takes to go from one place to the other @param slows whether it does as it goes, as a wheel does */
+    Furrow(Level level, Vec3 from, Vec3 to, int ticks, boolean slows) {
         this.level = level;
         middle = from.lerp(to, 0.5);
         length = ticks + STAY + Mth.ceil(SINK);
@@ -60,8 +60,7 @@ final class Furrow implements WorldEffect {
         RandomSource random = level.random;
         double far = to.subtract(from).horizontalDistance();
         for (float d = 1; d < far; d += EVERY) {
-            // the wheel slows down as it goes: this is when it is there
-            float born = ticks * (float) (Math.asin(d / far) / Mth.HALF_PI);
+            float born = ticks * (float) (slows ? Math.asin(d / far) / Mth.HALF_PI : d / far);
             for (int side = -1; side <= 1; side += 2) {
                 add(from.add(way.scale(d + random.nextFloat() * EVERY)).add(aside.scale(side * ASIDE * (0.8 + 0.5 * random.nextFloat()))), side, born, random);
             }

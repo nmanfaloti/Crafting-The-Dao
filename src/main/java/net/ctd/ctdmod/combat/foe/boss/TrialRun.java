@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.combat.foe.boss;
 
+import javax.annotation.Nullable;
+
+import net.ctd.ctdmod.combat.boon.Lurking;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Reappear;
 import net.ctd.ctdmod.combat.action.HoverAction;
@@ -20,6 +23,8 @@ final class TrialRun {
     private final int rank;
     private final double high;
     private final HoverAction pose = new HoverAction();
+    @Nullable
+    private Lurking lurking;
     private int age;
 
     /** @param home the middle of their place, that they go back to first */
@@ -31,6 +36,10 @@ final class TrialRun {
         high = body.getY() + rules.rises();
         body.setNoGravity(true);
         Fighter.of(body).begin(pose);
+        if (rules.hides()) {
+            lurking = new Lurking(rules.lasts());
+            Fighter.of(body).grant(lurking);
+        }
     }
 
     /** One tick more. Tells whether it goes on. */
@@ -50,6 +59,10 @@ final class TrialRun {
     }
 
     private void strike(Leadership.Wave wave) {
+        if (body.getTarget() != null) {
+            body.lookAt(body.getTarget(), 360, 360);
+            body.setYBodyRot(body.getYRot());
+        }
         pose.swing(Fighter.of(body), wave.movement());
         wave.art().unleash(body, rank, () -> { });
     }
@@ -58,5 +71,9 @@ final class TrialRun {
     void land() {
         body.setNoGravity(false);
         pose.stop();
+        if (lurking != null) {
+            lurking.leave(Fighter.of(body));
+            lurking = null;
+        }
     }
 }

@@ -1,0 +1,71 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:peng",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 24,
+    "posture": 60,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#C9DCF5",
+      "bright": "#FFF3D6"
+    },
+    "look": "white_tiger",
+    "shape": {
+      "kind": "chain",
+      "steps": [
+        {
+          "shape": {
+            "kind": "roller",
+            "range": 30,
+            "delay": 26,
+            "turns": 20,
+            "scar": 2,
+            "width": 11,
+            "depth": 9,
+            "high": 9,
+            "speed": 1.25,
+            "push": 0.9,
+            "lift": 0.6
+          }
+        },
+        {
+          "after": 100,
+          "shape": {
+            "kind": "roller",
+            "pattern": "converge",
+            "range": 30,
+            "spread": 18,
+            "delay": 26,
+            "warn": 22,
+            "scar": 2,
+            "width": 11,
+            "depth": 9,
+            "high": 9,
+            "speed": 1.25,
+            "push": 0.9,
+            "lift": 0.6
+          }
+        }
+      ]
+    }
+  }
+}

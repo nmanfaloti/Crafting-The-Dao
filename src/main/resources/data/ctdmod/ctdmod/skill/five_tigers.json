@@ -37,14 +37,14 @@
       "width": 3.2,
       "depth": 3,
       "high": 4,
-      "speed": 0.8,
+      "speed": 1.0,
       "spread": 9,
-      "delay": 12,
-      "gap": 7,
+      "delay": 22,
+      "gap": 9,
       "push": 0.5,
       "lift": 0.35,
       "scar": 1,
-      "warn": 10
+      "warn": 12
     }
   }
 }
