@@ -9,6 +9,8 @@
         { "name": "Fury", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "Above", "type": "float", "count": 1, "values": [ 30.0 ] },
         { "name": "Drift", "type": "float", "count": 2, "values": [ 0.0, 0.0 ] },
+        { "name": "Gloom", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Dark", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
         { "name": "Veil", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }

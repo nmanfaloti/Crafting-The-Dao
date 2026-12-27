@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.combat.foe.boss.LeaderFight;
 import net.ctd.ctdmod.combat.foe.boss.world.BossWorld;
 import net.ctd.ctdmod.combat.foe.boss.world.Passage;
 import net.ctd.ctdmod.data.CTDAttachments;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -44,10 +46,12 @@ public class BossWorldGameTests {
     private static void pass(GameTestHelper h, WanderingCultivator one, ServerPlayer p, Consumer<WanderingCultivator> then) {
         TestLevels.open(h.getLevel().getServer(), one.leads().orElseThrow().rules().world().orElseThrow().dimension());
         one.setHealth(0.6f * one.getMaxHealth());
+        LeaderFight before = one.leads().orElseThrow();
         for (int i = 0; i < GONE && !one.isRemoved(); i++) {
             one.tick();
         }
         check(h, one.isRemoved() && BossWorld.is(p.level()), "they left together");
+        check(h, before.watchers().isEmpty(), "the bar of the fight they left is gone: " + before.watchers().size());
         p.hasChangedDimension();                                             // what their game answers once it is there
         meet(h, p, then);
     }
@@ -165,6 +169,31 @@ public class BossWorldGameTests {
             p.discard();
             q.discard();
             h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "boss_world_3", timeoutTicks = 6000)
+    public static void whatGrewThereIsGoneForTheNextFight(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        pass(h, head(h), p, lord -> {
+            ServerLevel there = p.serverLevel();
+            BlockPos here = BlockPos.containing(lord.exile().orElseThrow().middle());
+            // the next one takes the first place that is free: this one, or that of an earlier test
+            List<BlockPos> built = List.of(here, new BlockPos(0, here.getY(), 0));
+            built.forEach(middle -> there.setBlockAndUpdate(middle.offset(4, 1, 4), Blocks.OAK_LOG.defaultBlockState()));
+            lord.discard();
+            live(p, 100);
+            check(h, p.level() == h.getLevel(), "the first fight is over");
+            pass(h, head(h), p, next -> {
+                BlockPos middle = BlockPos.containing(next.exile().orElseThrow().middle());
+                BlockPos grown = middle.offset(4, 1, 4);
+                check(h, built.contains(middle), "at a place where someone fought: " + middle);
+                check(h, there.getBlockState(grown).isAir() && !there.getBlockState(grown.below(2)).isAir(), "only what does not belong there is gone: " + there.getBlockState(grown));
+                next.discard();
+                live(p, 100);
+                p.discard();
+                h.succeed();
+            });
         });
     }
 }

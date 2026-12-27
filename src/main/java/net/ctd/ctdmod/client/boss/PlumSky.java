@@ -3,6 +3,7 @@ package net.ctd.ctdmod.client.boss;
 import java.io.IOException;
 
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -120,6 +121,11 @@ final class PlumSky extends DimensionSpecialEffects {
         RenderSystem.disableBlend();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
+        // the game has not turned the world to the camera yet
+        Matrix4fStack view = RenderSystem.getModelViewStack();
+        view.pushMatrix();
+        view.mul(modelView);
+        RenderSystem.applyModelViewMatrix();
         begin(partialTick, camera, CLOUDS, false);
         BufferBuilder box = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
         for (int axis = 0; axis < 3; axis++) {
@@ -133,6 +139,8 @@ final class PlumSky extends DimensionSpecialEffects {
             }
         }
         draw(box);
+        view.popMatrix();
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         return true;
@@ -164,6 +172,9 @@ final class PlumSky extends DimensionSpecialEffects {
             return;                                                                 // the eyes are in it
         }
         begin(partialTick, event.getCamera(), height, veil);
+        // the sky behind was darkened as a whole
+        shader.safeGetUniform("Gloom").set(WorldEffects.gloom(event.getCamera().getPosition(), partialTick));
+        shader.safeGetUniform("Dark").set(WorldEffects.dark());
         BufferBuilder flat = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
         flat.addVertex(-SHEET, y, -SHEET);
         flat.addVertex(-SHEET, y, SHEET);
@@ -177,6 +188,7 @@ final class PlumSky extends DimensionSpecialEffects {
         shader.safeGetUniform("Fury").set(Mth.lerp(partialTick, furyBefore, fury));
         shader.safeGetUniform("Above").set(Math.max(1, (float) eyes.y - height));
         shader.safeGetUniform("Drift").set((float) eyes.x, (float) eyes.z);
+        shader.safeGetUniform("Gloom").set(0f);
         shader.safeGetUniform("Veil").set(veil ? 1f : 0f);
         RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderTexture(0, Aura.NOISE);

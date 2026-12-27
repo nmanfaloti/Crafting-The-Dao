@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat.foe.boss;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -293,6 +294,11 @@ public final class LeaderFight {
         body.getAttribute(Attributes.MAX_HEALTH).setBaseValue(rules.vigor().health());
         body.setHealth(body.getMaxHealth());
         body.getNavigation().moveTo(home.x, home.y, home.z, GOES_BACK);
+    }
+
+    /** Those who see their bar. */
+    public Collection<ServerPlayer> watchers() {
+        return bar.getPlayers();
     }
 
     public void end() {

@@ -1,5 +1,5 @@
 """What the greatest flames are made of: a dragon, a tree and its leaves, crystals of ice, the petals of a lotus,
-and the tiger of the Peng.
+the tiger of the Peng, and the plum tree of Mount Hua.
 They have no texture: the game covers them with fire (shader "spirit"), which only needs their texture coordinates:
 u goes from one side to the other, v along the shape, both 0 to 1. Run after ctd3d.py and creatures.py, then
 
@@ -237,6 +237,80 @@ def leaves():
                     for loop, (u, v) in zip(f.loops, ((k, j), (k + 1, j), (k + 1, j + 1), (k, j + 1))):
                         loop[layer].uv = (u / 2, v / 2)
     return mesh("leaves", bm), None
+
+
+# ============================================================================= PLUM TREE
+def _plum():
+    """The skeleton of an old plum tree, about 8 high: [(points, radii)], and the places where it blooms."""
+    limbs, blooms = [], []
+    trunk = [(0, 0, -0.3), (0.10, 0.05, 0.7), (0.62, 0.10, 1.7), (0.50, -0.25, 2.7), (-0.15, -0.35, 3.5), (-0.35, 0.05, 4.4), (0.05, 0.30, 5.2)]
+    limbs.append((trunk, [0.62, 0.50, 0.44, 0.40, 0.34, 0.27, 0.18]))
+
+    def branch(at, way, length, thick, level):
+        # it goes out crooked, then rises
+        points, p, d = [at], Vector(at), Vector(way).normalized()
+        for i in range(5):
+            d = (d + Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-0.45, 0.75))) * 0.42).normalized()
+            p = p + d * length / 5
+            points.append(tuple(p))
+            if level < 2 or i > 2:
+                blooms.append(tuple(p))
+        limbs.append((points, [thick, thick * 0.86, thick * 0.70, thick * 0.55, thick * 0.38, thick * 0.16]))
+        if level:
+            for i in (2, 3, 5):
+                a = random.uniform(0, 2 * math.pi)
+                branch(points[i], d * 0.8 + Vector((math.cos(a), math.sin(a), random.uniform(-0.1, 0.6))) * 0.9, length * 0.55, thick * 0.50, level - 1)
+    for i, (at, a, long) in enumerate(((2, 0.2, 2.3), (3, 3.6, 2.8), (4, 1.9, 2.7), (4, 5.0, 2.4), (5, 3.0, 2.4), (5, 0.7, 2.6), (6, 4.2, 1.9), (6, 1.6, 1.8))):
+        branch(trunk[at], (math.cos(a), math.sin(a), 0.30 + 0.12 * (i % 3)), long, 0.21, 2 if i % 2 else 1)
+    return limbs, blooms
+
+
+@spirit(1700, far=650)
+def plum():
+    """Its wood: a twisted trunk and crooked branches, its foot at the origin."""
+    limbs, _ = _plum()
+    pieces = [sweep("limb", p, r, 7, 14 if r[0] < 0.4 else 40) for p, r in limbs]
+    for i in range(6):                                                       # roots that hold the ground, and climb round the trunk
+        a = 2 * math.pi * i / 6
+        at = lambda far, turn_, z, lean=0: (lean + far * math.cos(a + turn_), far * math.sin(a + turn_), z)
+        pieces.append(sweep("root", [at(1.7, -0.4, -0.2), at(1.05, -0.2, 0.06), at(0.52, 0.1, 0.42, 0.05), at(0.26, 0.5, 1.1, 0.30), at(0.10, 0.8, 1.7, 0.60)], [0.05, 0.14, 0.24, 0.26, 0.20], 7, 24))
+    return fuse("plum", pieces, 0.055, 1), lambda p: (abs(math.atan2(p.y, p.x)) / math.pi, min(1, max(0, p.z / 8)))
+
+
+def _blooms(name, share, size):
+    """Flowers of five petals round the branches. u, v: on each petal, from its root."""
+    _, places = _plum()
+    bm = bmesh.new()
+    layer = bm.loops.layers.uv.new()
+    for place in places:
+        for i in range(3):
+            d = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0.2, 1))).normalized()
+            wide, turn_ = size * random.uniform(0.75, 1.15), random.uniform(0, 6.28)
+            if random.random() > share:
+                continue
+            middle = Vector(place) + d * random.uniform(0.08, 0.42)
+            x = d.cross(Vector((0.3, 0.2, 1))).normalized()
+            y = d.cross(x)
+            for k in range(5):
+                a = turn_ + 2 * math.pi * k / 5
+                out, side = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a)
+                rows = [[bm.verts.new(middle + out * wide * far + side * wide * half * u + d * wide * up) for u in (-1, 1)] for far, half, up in ((0.04, 0.10, 0), (0.62, 0.40, 0.10), (1.0, 0.24, 0.26))]
+                for j in range(2):
+                    f = bm.faces.new((rows[j][0], rows[j][1], rows[j + 1][1], rows[j + 1][0]))
+                    for loop, uv in zip(f.loops, ((0, j / 2), (1, j / 2), (1, j / 2 + 0.5), (0, j / 2 + 0.5))):
+                        loop[layer].uv = uv
+    return mesh(name, bm), None
+
+
+@spirit(0)
+def blossoms():
+    return _blooms("blossoms", 0.30, 0.50)
+
+
+@spirit(0)
+def blossoms_far():
+    """Fewer, but larger."""
+    return _blooms("blossoms_far", 0.17, 0.66)
 
 
 # ============================================================================= ICE

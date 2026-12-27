@@ -3,6 +3,7 @@ package net.ctd.ctdmod.alchemy.flame;
 import java.util.Optional;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.foe.boss.world.BossWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -32,7 +33,7 @@ final class FlameScars {
     }
 
     private static boolean allowed(ServerLevel level) {
-        return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return !BossWorld.is(level) && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     /** A bowl of ground is gone. */
@@ -78,6 +79,9 @@ final class FlameScars {
 
     /** Plants grow at a few places of this circle, as with bone meal; bare grass stays bare. */
     static void grow(ServerLevel level, Vec3 centre, float radius, int places) {
+        if (BossWorld.is(level)) {
+            return;                                                             // such a place stays as it is
+        }
         for (int i = 0; i < places; i++) {
             BlockPos column = somewhere(level.random, centre, radius);
             for (int dy = LEVELS; dy >= -LEVELS; dy--) {

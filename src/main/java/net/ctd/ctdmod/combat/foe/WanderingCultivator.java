@@ -473,12 +473,18 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         return super.isInvulnerableTo(source) || leader != null && leader.isUntouched() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
+    /** Also when they go to another world or when nobody is near any more, which {@link #remove} does not hear of. */
     @Override
-    public void remove(RemovalReason reason) {
-        super.remove(reason);
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
         if (leader != null) {
             leader.end();
         }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
         if (exile != null && reason.shouldDestroy() && level() instanceof ServerLevel there) {
             exile.free(there);
         }

@@ -105,6 +105,15 @@ public final class WorldEffects {
         }
     }
 
+    /** How dark the sky is, for what belongs to it but is drawn later: 0 to 1, towards {@link #dark}. */
+    public static float gloom(Vec3 eyes, float partialTick) {
+        return Math.min(1, strongest(eyes, effect -> effect.gloom(partialTick)));
+    }
+
+    public static Vector3f dark() {
+        return new Vector3f(DARK_RED, DARK_GREEN, DARK_BLUE);
+    }
+
     /** The sky itself has its own colour: without this only the horizon would get dark. */
     @SubscribeEvent
     static void onSky(RenderLevelStageEvent event) {
@@ -112,7 +121,7 @@ public final class WorldEffects {
             return;
         }
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float gloom = strongest(event.getCamera().getPosition(), effect -> effect.gloom(partialTick));
+        float gloom = gloom(event.getCamera().getPosition(), partialTick);
         if (gloom > 0.01f) {
             RenderType veil = RenderType.debugQuads();
             MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();

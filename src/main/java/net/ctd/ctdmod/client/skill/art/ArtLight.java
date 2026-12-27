@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.ctd.ctdmod.client.vfx.Spirit;
+import net.ctd.ctdmod.skill.art.ArtColor;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.client.vfx.TigerBody;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
@@ -32,6 +35,9 @@ public final class ArtLight {
     private static final int KNOTS = 7;
     /** From there on the lighter model is enough, in blocks. */
     private static final float FAR = 28;
+    /** The same for the trees, that are many, and the height of their model. */
+    private static final float LIGHTER = 13;
+    private static final float PLUM_HIGH = 8;
     /** Height of someone, in blocks. */
     public static final float BODY_HIGH = 1.875f;
 
@@ -129,6 +135,26 @@ public final class ArtLight {
         Vector3f foot = local(feet);
         stack.mulPose(new Matrix4f().translation(foot).rotateY((float) Math.atan2(-way.z, way.x)).rotateZ((float) Math.asin(Mth.clamp(way.y, -1, 1))).scale(size));
         TigerBody.render(stack, fx.buffers(), gait, foot.lengthSquared() > FAR * FAR, rgb, eyes, shown, seed);
+        stack.popPose();
+        if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+            now.endBatch();
+        }
+    }
+
+    /** A plum tree in bloom, painted at once, under all the light. @param high in blocks @param open how far its flowers are, 0 to 1 */
+    public void plum(Vec3 foot, float turn, float high, float open, ArtColor color, float shown, float time) {
+        Vector3f at = local(foot);
+        boolean far = at.lengthSquared() > LIGHTER * LIGHTER;
+        PoseStack stack = fx.pose();
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(Axis.YP.rotation(turn));
+        stack.scale(high / PLUM_HIGH, high / PLUM_HIGH, high / PLUM_HIGH);
+        Spirit.render(Spirit.Shape.PLUM, far, Spirit.Matter.BARK, stack, fx.buffers(), color.deep(), shown);
+        Spirit.render(Spirit.Shape.BLOSSOMS, far, Spirit.Matter.BLOOM, stack, fx.buffers(), color.deep(), open * shown, (point, normal) -> {
+            float gust = Mth.sin(time * 0.08f + point.x * 0.6f + point.z * 0.4f + turn);
+            point.add(0.06f * gust, 0.04f * Mth.sin(time * 0.13f + point.x * 2), 0.05f * gust);
+        });
         stack.popPose();
         if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
             now.endBatch();

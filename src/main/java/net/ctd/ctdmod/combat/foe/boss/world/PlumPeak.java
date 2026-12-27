@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.combat.foe.boss.world;
 
+import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -32,6 +34,9 @@ final class PlumPeak implements Places.Place {
     /** The tree stands outside of what one can reach. */
     private static final double TREE = 30;
     private static final int TRUNK = 24;
+    private static final int CEILING = TRUNK - 6;
+    /** All that belongs over the ground. */
+    private static final Set<Block> OWN = Set.of(Blocks.BARRIER, Blocks.PINK_PETALS, Blocks.CHERRY_WOOD, Blocks.CHERRY_LEAVES, Blocks.CALCITE, Blocks.DIORITE, Blocks.STONE, Blocks.ANDESITE);
 
     @Override
     public void build(ServerLevel level, BlockPos middle) {
@@ -50,6 +55,17 @@ final class PlumPeak implements Places.Place {
             rock(level, middle.offset(Mth.floor(Math.cos(angle) * 28), 0, Mth.floor(Math.sin(angle) * 28)), 2 + i % 3, noise);
         }
         wall(level, middle);
+    }
+
+    /** Plants may have grown over the ground. */
+    @Override
+    public void tidy(ServerLevel level, BlockPos middle) {
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-TOP, 0, -TOP), middle.offset(TOP, CEILING - 1, TOP))) {
+            BlockState there = level.getBlockState(pos);
+            if (!there.isAir() && !OWN.contains(there.getBlock())) {
+                put(level, pos.immutable(), Blocks.AIR.defaultBlockState());
+            }
+        }
     }
 
     private static void put(ServerLevel level, BlockPos pos, BlockState state) {
@@ -188,7 +204,7 @@ final class PlumPeak implements Places.Place {
 
     private static void wall(ServerLevel level, BlockPos middle) {
         BlockState barrier = Blocks.BARRIER.defaultBlockState();
-        int high = TRUNK - 6;
+        int high = CEILING;
         for (int x = -WALL - 1; x <= WALL + 1; x++) {
             for (int z = -WALL - 1; z <= WALL + 1; z++) {
                 double far = Math.sqrt(x * x + z * z);

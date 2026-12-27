@@ -16,6 +16,9 @@ public final class Places {
     public interface Place {
         /** @param middle where the feet of whoever stands in its middle are */
         void build(ServerLevel level, BlockPos middle);
+
+        /** Takes away what others left there, before a new fight. */
+        void tidy(ServerLevel level, BlockPos middle);
     }
 
     private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak());
@@ -49,6 +52,8 @@ public final class Places {
         BlockPos middle = BlockPos.containing(middle(number));
         if (level.getBlockState(middle.below()).isAir()) {
             ALL.get(name).build(level, middle);
+        } else {
+            ALL.get(name).tidy(level, middle);
         }
         return number;
     }

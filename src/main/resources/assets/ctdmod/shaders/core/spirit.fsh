@@ -108,6 +108,27 @@ void main() {
             light += mix(tint.rgb, vec3(1.0, 0.92, 0.70), 0.45) * pow(rim, 2.6) * 0.95;
             cover = 0.95;
         }
+    } else if (kind == 7) {                              // BARK: nearly black, cracked, with the colour of the art deep in it
+        float grain = soft(vec2(skin.x * 13.0 + soft(skin * vec2(5.0, 11.0)) * 2.5, skin.y * 16.0));
+        float fine = soft(vec2(skin.x * 34.0, skin.y * 60.0));
+        float furrow = smoothstep(0.36, 0.16, grain);
+        float climb = soft(vec2(skin.x * 5.0, skin.y * 7.0 - t * 1.6));
+        light = mix(vec3(0.075, 0.045, 0.060), vec3(0.36, 0.24, 0.27), day * day * (0.35 + 0.45 * grain + 0.20 * fine));
+        light += tint.rgb * furrow * (0.18 + 0.85 * smoothstep(0.35, 0.85, climb));
+        light += mix(tint.rgb, vec3(1.0), 0.35) * pow(rim, 3.0) * 0.42;
+        cover = 1.0;
+    } else if (kind == 8) {                              // BLOOM: a small petal with a round tip, deep at its root
+        float across = abs(skin.x - 0.5) * 2.0;
+        float tip = max(0.0, (skin.y - 0.55) / 0.45);
+        if (across * across + tip * tip > 1.0) {
+            discard;
+        }
+        float vein = pow(0.5 + 0.5 * cos(across * 11.0), 4.0) * (1.0 - skin.y);
+        vec3 pale = mix(tint.rgb, vec3(1.0, 0.95, 0.97), 0.62);
+        light = mix(tint.rgb * 0.62, pale, smoothstep(0.05, 0.75, skin.y)) * (0.46 + 0.50 * day);
+        light += tint.rgb * (0.10 + 0.20 * vein);
+        light += vec3(1.0, 0.86, 0.55) * smoothstep(0.16, 0.04, skin.y) * 0.5;                  // its heart
+        cover = 0.96;
     } else {                                             // POD: gold in the light of the lotus
         light = mix(vec3(0.75, 0.42, 0.20), vec3(1.0, 0.90, 0.55), day * 0.6 + skin.y * 0.4);
         light += mix(tint.rgb, vec3(1.0), 0.5) * (pow(rim, 2.0) * 0.6 + 0.20 + 0.15 * sin(t * 2.0));

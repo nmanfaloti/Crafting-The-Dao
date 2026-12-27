@@ -7,6 +7,8 @@ uniform float GameTime;
 uniform float Fury;                                      // 0 a morning of spring, 1 a red sky
 uniform float Above;                                     // height of the eyes over the clouds, in blocks
 uniform vec2 Drift;                                      // where the eyes are, in blocks
+uniform float Gloom;                                     // how far everything is darkened, towards Dark
+uniform vec3 Dark;
 uniform float Veil;                                      // 0 the whole picture, 1 only the crests of a thin layer
 
 in vec3 direction;
@@ -16,6 +18,11 @@ const vec3 SUN = vec3(0.309, 0.216, -0.926);
 
 float noise(vec2 p) {
     return texture(Sampler0, p).r;
+}
+
+// Round the horizon: the turn must hold a whole number of times in the picture, or it would show where it closes.
+float ring(float x, float y) {
+    return textureLod(Sampler0, vec2(x, y), 0.0).r;
 }
 
 float billows(vec2 p, float t) {
@@ -54,13 +61,13 @@ vec3 peaks(vec3 c, vec3 d) {
     float around = atan(d.z, d.x) / 6.2831853;
     for (int i = 0; i < 3; i++) {
         float far = float(i);
-        float a = around * (3.0 + 2.0 * (2.0 - far));
-        float crest = noise(vec2(a * 0.31 + far * 0.37, 0.13 + far * 0.21));
-        float teeth = noise(vec2(a * 1.7, 0.6 + far * 0.13)) * 0.30 + noise(vec2(a * 5.3, 0.9)) * 0.10;
+        float many = 3.0 - far;
+        float crest = ring(around * max(1.0, many - 1.0) + far * 0.37, 0.13 + far * 0.21);
+        float teeth = ring(around * (many * 4.0), 0.6 + far * 0.13) * 0.30 + ring(around * (many * 12.0), 0.9) * 0.10;
         float top = (smoothstep(0.42, 0.75, crest) * 0.30 + 0.05) * (0.55 + teeth) * (0.6 + 0.35 * (2.0 - far) * 0.6) - 0.015;
         float inside = smoothstep(top + 0.002, top - 0.002, d.y);
         vec3 stone = mix(mood(vec3(0.98, 0.79, 0.86), vec3(0.72, 0.13, 0.13)), mood(vec3(0.42, 0.45, 0.68), vec3(0.20, 0.02, 0.06)), 0.28 + 0.24 * (2.0 - far) * 0.5);
-        stone += 0.10 * (noise(vec2(a * 3.1, d.y * 3.0)) - 0.4);
+        stone += 0.10 * (ring(around * (many * 7.0), d.y * 3.0) - 0.4);
         vec3 foot = mood(vec3(1.0, 0.86, 0.89), vec3(0.60, 0.10, 0.12));
         c = mix(c, mix(foot, stone, smoothstep(0.0, 0.085, d.y)), inside);
     }
@@ -86,11 +93,12 @@ void main() {
     vec3 d = normalize(direction);
     if (d.y < 0.0) {
         fragColor = sea(d, t);
+        fragColor.rgb = mix(fragColor.rgb, Dark, Gloom);
         return;
     }
     vec3 c = peaks(streaks(heaven(d), d, t), d);
     // the clouds rise over the horizon here and there
-    float bank = 0.022 * noise(vec2(atan(d.z, d.x) * 1.1, 0.35 + t * 0.0004));
+    float bank = 0.022 * ring(atan(d.z, d.x) / 6.2831853 * 7.0, 0.35 + t * 0.0004);
     c = mix(sea(vec3(d.x, -0.004, d.z), t).rgb, c, smoothstep(bank * 0.4, bank + 0.012, d.y));
     fragColor = vec4(c, 1.0);
 }

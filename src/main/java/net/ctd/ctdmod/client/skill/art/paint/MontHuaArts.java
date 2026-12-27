@@ -249,10 +249,11 @@ public final class MontHuaArts {
         }
     }
 
-    /** Trees of light as high as a tower close a ring; their flowers fall as blades. */
+    /** Plum trees as high as a tower close a ring; their flowers fall as blades. */
     private static final class Forest implements ArtPainter {
         private static final float HIGH = 10;
-        private static final int CROWN = 7;
+        /** Petals that fly from each of them to the next. */
+        private static final int CROWD = 14;
 
         @Override
         public Light motes() {
@@ -269,22 +270,18 @@ public final class MontHuaArts {
             for (Mark mark : scene.marks(0)) {
                 float grown = ramp(time, mark.from() + mark.index() % 4, Math.max(6, mark.at() - mark.from() - 3));
                 float shown = grown * (1 - ramp(time, mark.until() - 14, 14));
-                float high = HIGH * (0.85f + 0.15f * Mth.sin(mark.index() * 2.3f)) * grown;
-                Vec3 side = aside(mark.way());
-                Vec3 bend = up(mark.place(), high * 0.45).add(side.scale(0.5 * Mth.sin(mark.index() * 1.9f)));
-                Vec3 top = up(mark.place(), high * 0.8).add(mark.way().scale(0.8));
-                light.line(Light.INK, mark.place(), bend, 0.75f, scene.deep(), shown, mark.index());
-                light.line(Light.INK, bend, top, 0.55f, scene.deep(), shown, mark.index() + 1);
-                light.line(Light.CUT, mark.place(), bend, 0.14f, scene.bright(), shown, 1);
-                light.line(Light.CUT, bend, top, 0.10f, scene.bright(), shown, 2);
-                for (int i = 0; i < CROWN; i++) {
-                    float angle = i * 2.4f + mark.index();
-                    Vec3 at = top.add(side.scale(1.9 * Mth.cos(angle) * grown)).add(0, 1.3 * Mth.sin(angle) + 0.6, 0).add(mark.way().scale(0.7 * Mth.sin(i * 1.7f)));
-                    light.line(Light.INK, top, at, 0.16f, scene.deep(), shown, i);
-                    light.facing(Light.FLOWER, at, 1.25f * grown, angle + 0.05f * Mth.sin(time * 0.1f + i), i % 3 == 0 ? scene.bright() : scene.deep(), 0.95f * shown, i);
-                }
+                float open = ramp(time, mark.at() - 6, 14);
+                float high = HIGH * (0.85f + 0.15f * Mth.sin(mark.index() * 2.3f)) * (0.35f + 0.65f * grown);
+                light.plum(mark.place(), mark.index() * 2.4f, high, open, scene.color(), shown, time);
                 light.ground(Light.GROUND, mark.place(), 1.8f, mark.index(), scene.deep(), shown, mark.index());
-                light.quad(Light.VEIL, up(mark.place(), 1.6), side.scale(mark.size()), UP.scale(1.6), scene.deep(), 0.7f * shown, 1);
+                // between two trees, the wind carries their petals round the ring
+                Vec3 side = aside(mark.way());
+                for (int i = 0; i < CROWD; i++) {
+                    float along = Mth.frac(i * 0.618f + 0.022f * time) * 2 - 1;
+                    Vec3 at = up(mark.place(), 0.4 + 4.2 * Mth.frac(i * 0.37f + 0.11f * mark.index()) + 0.25 * Mth.sin(0.15f * time + i)).add(side.scale(along * mark.size()));
+                    Vec3 half = side.scale(0.30).add(0, 0.14 * Mth.sin(0.2f * time + 2 * i), 0);
+                    light.line(Light.PETAL, at.subtract(half), at.add(half), 0.28f, i % 3 == 0 ? scene.bright() : scene.deep(), shown * (1 - along * along), i);
+                }
             }
             for (Mark mark : scene.marks(1)) {
                 scene.announce(light, mark, time);
