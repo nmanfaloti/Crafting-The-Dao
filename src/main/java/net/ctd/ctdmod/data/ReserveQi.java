@@ -95,6 +95,13 @@ public final class ReserveQi {
         }
     }
 
+    /** Remplit la réserve comme le ferait ce nombre de ticks de repos. Attend elle aussi la fin de la pause. */
+    public static void aider(ServerPlayer player, float ticks) {
+        if (player.getData(CTDAttachments.RESERVE_PAUSE) == 0 || MeditationServerHandler.estEnMeditation(player)) {
+            rendre(player, max(player) * ticks / CultivationSettings.RESERVE_TICKS_REPOS);
+        }
+    }
+
     private static void changer(ServerPlayer player, float manquante) {
         if (manquante <= 0) {
             player.removeData(CTDAttachments.RESERVE_MANQUANTE);

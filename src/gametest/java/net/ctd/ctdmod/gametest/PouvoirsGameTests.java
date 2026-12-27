@@ -6,7 +6,11 @@ import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.formation.Cooldowns;
+import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.guest.GuestActions;
+import net.ctd.ctdmod.formation.guest.Invitations;
 import net.ctd.ctdmod.menu.InventaireAmeMenu;
+import net.ctd.ctdmod.pouvoir.AuraSuppression;
 import net.ctd.ctdmod.pouvoir.InventaireAme;
 import net.ctd.ctdmod.pouvoir.PasEspace;
 import net.minecraft.core.BlockPos;
@@ -14,6 +18,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,7 +35,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/** Les pouvoirs de royaume qui ont une touche. */
+/** Les pouvoirs des royaumes 7, 9, 10 et 11. */
 @GameTestHolder(CTDMod.MODID)
 @PrefixGameTestTemplate(false)
 public class PouvoirsGameTests {
@@ -259,9 +269,9 @@ public class PouvoirsGameTests {
     @GameTest(template = "empty", batch = "formations", timeoutTicks = 400)
     public static void spaceStepDoesNotLeaveAPrison(GameTestHelper h) {
         FormationScene.play(h, "pas_prison", s -> {
-            ServerPlayer owner = s.player("owner", net.ctd.ctdmod.formation.FormationLevel.GRANDMASTER, new BlockPos(0, 0, 1));
+            ServerPlayer owner = s.player("owner", FormationLevel.GRANDMASTER, new BlockPos(0, 0, 1));
             s.run(owner, FormationScene.formation("five_elements_prison"), BlockPos.ZERO, 3);
-            ServerPlayer captive = s.player("captive", net.ctd.ctdmod.formation.FormationLevel.NOVICE, new BlockPos(0, 0, 2));
+            ServerPlayer captive = s.player("captive", FormationLevel.NOVICE, new BlockPos(0, 0, 2));
             royaume(captive, ESPACE);
             captive.moveTo(captive.getX(), captive.getY(), captive.getZ(), Direction.SOUTH.toYRot(), 0);
             s.ticks(40);
@@ -271,6 +281,133 @@ public class PouvoirsGameTests {
             PasEspace.faire(captive);
             check(h, captive.getZ() == avant, "does not leave: " + (captive.getZ() - avant));
             check(h, ReserveQi.valeur(captive) == qi, "and pays nothing");
+        });
+    }
+
+    // LA FOUDRE DIVINE
+
+    private static final int FOUDRE = 10;
+    /** Assez de coups pour que la foudre tombe : sinon, moins d'une chance sur un milliard. */
+    private static final int COUPS = 60;
+
+    private static Zombie zombie(GameTestHelper h, ServerPlayer p, double x) {
+        Zombie zombie = CombatGameTests.mob(h, EntityType.ZOMBIE, p, x, 1.5);
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        zombie.setHealth(1000);
+        return zombie;
+    }
+
+    /** Coups portés en tombant, donc critiques, ou bien au sol. */
+    private static void frapper(ServerPlayer p, LivingEntity cible, boolean critique) {
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setSprinting(false);
+        for (int i = 0; i < COUPS; i++) {
+            p.setOnGround(!critique);
+            p.fallDistance = critique ? 1 : 0;
+            ((net.ctd.ctdmod.mixin.LivingEntityAccessor) p).ctdmod$setAttackStrengthTicker(1000);
+            cible.invulnerableTime = 0;
+            p.attack(cible);
+        }
+    }
+
+    private static void foudre(GameTestHelper h, int royaume, boolean critique, boolean attendue) {
+        ServerPlayer p = CombatGameTests.player(h);
+        royaume(p, royaume);
+        Zombie zombie = zombie(h, p, 0);
+        frapper(p, zombie, critique);
+        float apres = zombie.getHealth();
+        check(h, apres < 1000, "the blows land");
+        h.runAfterDelay(2, () -> {
+            float perdu = apres - zombie.getHealth();
+            check(h, attendue ? perdu > 1 : perdu <= 0, "lightning took " + perdu);
+            zombie.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void criticalHitsCallLightning(GameTestHelper h) {
+        foudre(h, FOUDRE, true, true);
+    }
+
+    @GameTest(template = "empty")
+    public static void otherHitsCallNoLightning(GameTestHelper h) {
+        foudre(h, FOUDRE, false, false);
+    }
+
+    @GameTest(template = "empty")
+    public static void lightningNeedsTribulationTranscendence(GameTestHelper h) {
+        foudre(h, FOUDRE - 1, true, false);
+    }
+
+    // L'AURA DE SUPPRESSION
+
+    private static final int AURA = 11;
+
+    /** Ce que perd la victime d'un coup de 10 donné par cette créature. */
+    private static float coup(LivingEntity attaquant, LivingEntity victime) {
+        victime.setHealth(victime.getMaxHealth());
+        victime.invulnerableTime = 0;
+        float avant = victime.getHealth();
+        victime.hurt(attaquant.damageSources().mobAttack(attaquant), 10);
+        return avant - victime.getHealth();
+    }
+
+    @GameTest(template = "empty", batch = "aura")
+    public static void auraWeakensMonstersNearby(GameTestHelper h) {
+        ServerPlayer p = player(h, AURA - 1);
+        p.setPos(h.absoluteVec(new Vec3(4, 2, 4)));
+        Zombie zombie = zombie(h, p, 1);
+        Cow vache = CombatGameTests.mob(h, EntityType.COW, p, -1, 1);
+        AuraSuppression.battre(p);
+        check(h, !zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "nothing before Dao Refinement");
+        float plein = coup(zombie, vache);
+        royaume(p, AURA);
+        AuraSuppression.battre(p);
+        check(h, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "monsters are slowed");
+        check(h, !vache.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "cattle is not");
+        float faible = coup(zombie, vache);
+        check(h, Math.abs(faible - plein * AuraSuppression.DEGATS_ENNEMIS) < .01, "30% less: " + faible + " of " + plein);
+        zombie.setPos(zombie.position().add(0, AuraSuppression.RAYON + 2, 0));
+        check(h, Math.abs(coup(zombie, vache) - plein) < .01, "not from farther away");
+        royaume(p, 1);
+        zombie.discard();
+        vache.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "formations", timeoutTicks = 400)
+    public static void auraHelpsGuestsAndSparesPassersBy(GameTestHelper h) {
+        FormationScene.play(h, "aura", s -> {
+            ServerPlayer maitre = s.player("maitre", FormationLevel.GRANDMASTER, new BlockPos(0, 0, 1));
+            ServerPlayer autre = s.player("autre", FormationLevel.NOVICE, new BlockPos(0, 0, 3));
+            royaume(maitre, AURA);
+            royaume(autre, 3);
+            autre.removeData(CTDAttachments.RESERVE_MANQUANTE);
+            ReserveQi.consommer(autre, 50);
+            float avant = ReserveQi.valeur(autre);
+
+            AuraSuppression.battre(autre);
+            AuraSuppression.battre(maitre);
+            check(h, ReserveQi.valeur(autre) == avant, "a stranger gets nothing");
+            check(h, !autre.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "and is left alone");
+
+            maitre.setLastHurtByMob(autre);
+            AuraSuppression.battre(maitre);
+            check(h, autre.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "unless they fight");
+            autre.removeAllEffects();
+
+            GuestActions.add(maitre, autre.getGameProfile().getName());
+            check(h, Invitations.isGuestOf(autre, maitre.getUUID()), "invited");
+            AuraSuppression.battre(maitre);
+            check(h, !autre.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a guest is spared");
+            AuraSuppression.battre(autre);
+            check(h, ReserveQi.valeur(autre) == avant, "but still waits after spending Qi");
+            autre.setData(CTDAttachments.RESERVE_PAUSE, 0);
+            AuraSuppression.battre(autre);
+            float gain = ReserveQi.valeur(autre) - avant;
+            float attendu = ReserveQi.max(autre) * 20 / CultivationSettings.RESERVE_TICKS_REPOS * AuraSuppression.RECHARGE_ALLIES;
+            check(h, Math.abs(gain - attendu) < .01, "then recovers faster: " + gain);
         });
     }
 }

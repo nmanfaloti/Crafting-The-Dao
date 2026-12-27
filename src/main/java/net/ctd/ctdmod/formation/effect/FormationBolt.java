@@ -24,7 +24,8 @@ public final class FormationBolt {
                 FormationStrike.runeDamageOf(formation, damage));
     }
 
-    private static void show(ServerLevel level, Vec3 place) {
+    /** Only what is seen and heard of it. */
+    public static void show(ServerLevel level, Vec3 place) {
         PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(BlockPos.containing(place)),
                 new BoltPayload(place));
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, place.x, place.y + 0.5, place.z, 10, 0.3, 0.4, 0.3, 0.1);
