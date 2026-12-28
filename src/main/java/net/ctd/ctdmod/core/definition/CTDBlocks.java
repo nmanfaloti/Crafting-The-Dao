@@ -264,7 +264,7 @@ public class CTDBlocks {
      * @param group         The creative tab for the block's item, or {@code null}.
      * @return A {@link BlockDefinition} for the block and its item.
      */
-    private static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier, final ResourceKey<CreativeModeTab> group){
+    static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier, final ResourceKey<CreativeModeTab> group){
         return block(englishName, id, blockSupplier, null, group);
     }
 

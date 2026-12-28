@@ -45,6 +45,11 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, HundredVenomsEffect> HUNDRED_VENOMS =
             DR.register("hundred_venoms", HundredVenomsEffect::new);
 
+    /** Comes back once from death, see {@code Longevity}. */
+    public static final DeferredHolder<MobEffect, MobEffect> LONGEVITY = DR.register("longevity",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFC94A) {
+            });
+
     /** Entities that do not move with their speed attribute, see {@code SlowedFlightHandler}. */
     public static final TagKey<EntityType<?>> IGNORES_SPEED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ignores_movement_speed"));

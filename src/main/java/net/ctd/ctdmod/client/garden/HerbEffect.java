@@ -13,6 +13,7 @@ import net.ctd.ctdmod.network.HerbEffectPayload;
 import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -66,6 +67,10 @@ public final class HerbEffect implements WorldEffect {
                 sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 0.8f);
                 sound(SoundEvents.BELL_RESONATE, 0.5f, 1.5f);
             }
+            case TREE -> {
+                sound(SoundEvents.CHERRY_LEAVES_PLACE, 1.6f, 0.6f);
+                sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 0.7f);
+            }
             case CUT -> sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 0.8f, 1.5f);
             case SOILED -> sound(SoundEvents.FIRE_EXTINGUISH, 0.35f, 0.6f);
             case FLOW -> sound(SoundEvents.SOUL_ESCAPE.value(), 0.5f, 1.4f);
@@ -91,6 +96,13 @@ public final class HerbEffect implements WorldEffect {
             sound(told.rgb() == Constitution.LIGHTNING.color() ? SoundEvents.LIGHTNING_BOLT_IMPACT
                     : told.rgb() == Constitution.INDESTRUCTIBLE.color() ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.PLAYER_HURT_FREEZE, 1.4f, 0.8f);
             sound(SoundEvents.PLAYER_LEVELUP, 0.9f, 0.7f);
+        }
+        if (kind == Kind.TREE && age < 60) {
+            for (int i = 0; i < 4; i++) {
+                float angle = age * 0.35f + i * Mth.HALF_PI;
+                double far = 1.2 + 2.6 * age / 60;
+                level.addParticle(ParticleTypes.CHERRY_LEAVES, told.at().x + Mth.cos(angle) * far, told.at().y + 1 + 9.0 * age / 60, told.at().z + Mth.sin(angle) * far, 0, 0, 0);
+            }
         }
         if (kind == Kind.CROSSED && age == MEETS) {
             sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.7f);
@@ -141,6 +153,7 @@ public final class HerbEffect implements WorldEffect {
         switch (kind) {
             case GROWN -> grown(brush, at, now);
             case ANCESTRAL -> ancestral(brush, at, now);
+            case TREE -> tree(brush, at, now);
             case CUT -> cut(brush, at, now);
             case SOILED -> soiled(brush, at, now);
             case FLOW -> flow(brush, at, now);
@@ -198,6 +211,20 @@ public final class HerbEffect implements WorldEffect {
         brush.flat(Effect.THREADS, at.add(0, LIFT, 0), 1.5f * opens, GOLD, 0.8f * left, seed);
         brush.facing(Effect.RAYS, at.add(0, 0.7, 0), 1.5f * opens, PALE_GOLD, 0.55f * left, seed);
         brush.facing(Effect.SPARKS, at.add(0, 1.2, 0), 1.7f, GOLD, 0.9f * Mth.sin(Mth.PI * over(now, 6, 64)), seed + 2);
+    }
+
+    /** Streams of Qi climb along the new trunk, as high as the tree. */
+    private void tree(FxBrush brush, Vec3 at, float now) {
+        float left = 1 - over(now, 55, 25);
+        for (int i = 0; i < 4; i++) {
+            climb(brush, at, Mth.HALF_PI * i, 1.7f, 1.3f, -1.4f, 9, over(now, 3 * i, 50) * 1.5f, 0.55f, 0.2f, i % 2 == 0 ? told.rgb() : PALE_JADE, left);
+        }
+        for (int i = 0; i < 2; i++) {
+            float wide = eased(over(now, 9 * i, 30));
+            brush.flat(Effect.WAVE, at.add(0, LIFT, 0), 0.5f + (5 - 1.6f * i) * wide, i == 0 ? told.rgb() : JADE, 1 - wide, seed + i);
+        }
+        brush.flat(Effect.THREADS, at.add(0, LIFT, 0), 2.6f * eased(over(now, 0, 20)), JADE, 0.8f * left, seed);
+        brush.facing(Effect.GLOW, at.add(0, 6, 0), 4, told.rgb(), 0.45f * Mth.sin(Mth.PI * over(now, 14, 60)), seed);
     }
 
     /** A crescent of jade, across the way the player looks. */

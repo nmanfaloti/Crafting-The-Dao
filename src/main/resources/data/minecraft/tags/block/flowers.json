@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#ctdmod:spirit_herbs"
+    "#ctdmod:spirit_herbs",
+    "ctdmod:immortal_peach_leaves"
   ]
 }

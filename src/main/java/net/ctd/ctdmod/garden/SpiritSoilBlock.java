@@ -58,6 +58,10 @@ public class SpiritSoilBlock extends Block implements InsightProvider {
         return state.getBlock() instanceof SpiritSoilBlock ? state.getValue(QI) : 0;
     }
 
+    public static boolean isFull(Level level, BlockPos ground) {
+        return qi(level, ground) == GardenSettings.FULL;
+    }
+
     /** An herb took a point of its Qi. */
     static void drink(Level level, BlockPos ground) {
         int qi = qi(level, ground);

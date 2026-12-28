@@ -33,6 +33,8 @@ public record HerbEffectPayload(Kind kind, int body, Vec3 at, Vec3 from, int rgb
         GROWN(30),
         /** The last one. */
         ANCESTRAL(70),
+        /** A sapling becomes a tree. */
+        TREE(80),
         /** Cut with jade: its Qi stays whole. */
         CUT(16),
         /** Cut with anything else: its Qi leaks. */

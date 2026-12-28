@@ -14,6 +14,7 @@ import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDInsects;
 import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.core.definition.CTDOrchard;
 import net.ctd.ctdmod.core.definition.CTDRemedies;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.garden.SpiritBee;
@@ -40,7 +41,8 @@ import net.minecraft.network.chat.Component;
 final class PagesHerboriste {
     private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
         new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
-        new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17));
+        new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17),
+        new PagesLivre.Chapitre("arbres", 23));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -62,7 +64,7 @@ final class PagesHerboriste {
         PagesHerboriste::elever, PagesHerboriste::fioles,
         PagesHerboriste::remedes, PagesHerboriste::preparer, PagesHerboriste::infusions, PagesHerboriste::cataplasmes,
         PagesHerboriste::jardin, PagesHerboriste::voisines, PagesHerboriste::elements, PagesHerboriste::abeilles,
-        PagesHerboriste::ruche, PagesHerboriste::croiser);
+        PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter);
 
     private PagesHerboriste() {
     }
@@ -294,5 +296,21 @@ final class PagesHerboriste {
         plume.point(mot("jardin.croiser.pollen"));
         plume.point(mot("jardin.croiser.naitre"));
         plume.point(mot("jardin.croiser.trouver"));
+    }
+
+    // LES ARBRES
+
+    private static void arbres(Plume plume) {
+        plume.titre(mot("arbres"));
+        plume.point(mot("arbres.lents"));
+        plume.point(mot("arbres.terre", CTDBlocks.SPIRIT_SOIL.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("arbres.or"));
+    }
+
+    private static void recolter(Plume plume) {
+        plume.titre(mot("arbres.recolte"));
+        plume.objet(CTDOrchard.SPIRIT_PEACH.stack(), mot("arbres.recolte.peche"));
+        plume.objet(CTDOrchard.TEA_LEAVES.stack(), mot("arbres.recolte.the"));
+        plume.objet(CTDOrchard.JADE_BAMBOO.stack(), mot("arbres.recolte.bambou"));
     }
 }
