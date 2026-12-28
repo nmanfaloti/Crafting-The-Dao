@@ -93,6 +93,11 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(CTDClientMod::registerMenuScreens);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.insect.InsectPainter::registerModels);
+        // The liquid of a vial has the colour of its venom
+        container.getEventBus().addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) -> event.register(
+                (vial, layer) -> layer == 1 ? net.minecraft.util.FastColor.ARGB32.opaque(net.ctd.ctdmod.insect.VenomItem.venom(vial).kind().color()) : -1,
+                net.ctd.ctdmod.core.definition.CTDInsects.VENOM.get()));
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(PhantomPlacer::registerLayer);
         container.getEventBus().addListener(RuneSlotHighlight::registerLayer);
@@ -166,6 +171,10 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.INSECT_JAR.get(), net.ctd.ctdmod.client.insect.InsectJarRenderer::new);
+        for (net.ctd.ctdmod.insect.InsectKind kind : net.ctd.ctdmod.insect.InsectKind.values()) {
+            event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDInsects.type(kind), net.ctd.ctdmod.client.insect.InsectRenderer::new);
+        }
         event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), net.ctd.ctdmod.client.combat.foe.CultivatorRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLYING_SWORD.get(), net.ctd.ctdmod.client.skill.FlyingSwordRenderer::new);
         event.registerEntityRenderer(CTDEntities.PLANTED_BANNER.get(), net.ctd.ctdmod.client.skill.PlantedBannerRenderer::new);

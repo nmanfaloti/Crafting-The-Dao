@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.cultivation.CultivationKeys;
 import net.ctd.ctdmod.client.cultivation.PouvoirRoyaume;
+import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
@@ -14,6 +15,8 @@ import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.GainQi;
 import net.ctd.ctdmod.herb.HerbAge;
 import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.herb.PoisonHerbBlock;
+import net.ctd.ctdmod.insect.InsectSettings;
 import net.ctd.ctdmod.skill.SkillManualItem;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.minecraft.Util;
@@ -26,9 +29,9 @@ final class PagesLivre {
     private static final int TICKS_PAR_SECONDE = 20;
     /** Les chapitres du sommaire, et la page où chacun commence. */
     private static final List<Chapitre> CHAPITRES = List.of(new Chapitre("mediter", 3), new Chapitre("lieux", 5), new Chapitre("royaumes", 7),
-        new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("herbes", 13), new Chapitre("tribulation", 17), new Chapitre("touches", 19));
+        new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("herbes", 13), new Chapitre("insectes", 18), new Chapitre("tribulation", 19), new Chapitre("touches", 21));
     /** Le premier royaume est à la page suivante ; chacun en prend deux. */
-    private static final int AVANT_ROYAUMES = 20;
+    private static final int AVANT_ROYAUMES = 22;
     /** Durée d'un tour des schémas : la réserve s'y remplit une fois au repos, puis attend. */
     private static final int TOUR_MS = 14000;
     private static final float PLEINE = 0.86f;
@@ -50,7 +53,7 @@ final class PagesLivre {
             PagesLivre::royaumes, PagesLivre::listeRoyaumes,
             PagesLivre::schemaReserve, PagesLivre::reserve,
             PagesLivre::schemaToxicite, PagesLivre::toxicite,
-            PagesLivre::pousse, PagesLivre::herbes, PagesLivre::herbesCommunes, PagesLivre::herbesRares,
+            PagesLivre::pousse, PagesLivre::herbes, PagesLivre::herbesCommunes, PagesLivre::herbesRares, PagesLivre::herbesVenins, PagesLivre::insectes,
             plume -> film(plume, "tribulation", Film.TRIBULATION), PagesLivre::tribulation,
             PagesLivre::touches, PagesLivre::touchesCombat));
         for (CultivationTier royaume : CultivationTier.values()) {
@@ -208,7 +211,7 @@ final class PagesLivre {
     /** Celles des pilules, et ce qu'il leur faut. */
     private static void herbesCommunes(Plume plume) {
         plume.titre(mot("herbes.communes"));
-        CTDHerbs.all().stream().filter(herbe -> herbe.item().get().constitution().isEmpty())
+        CTDHerbs.all().stream().filter(herbe -> herbe.item().get().constitution().isEmpty() && !(herbe.plant().get() instanceof PoisonHerbBlock))
             .forEach(herbe -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), herbe.plant().get().need().description()));
     }
 
@@ -219,6 +222,23 @@ final class PagesLivre {
             .ifPresent(don -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), don.displayName())));
         plume.trait();
         plume.note(mot("herbes.manger"));
+    }
+
+    private static void herbesVenins(Plume plume) {
+        plume.titre(mot("herbes.venins"));
+        CTDHerbs.all().stream().filter(herbe -> herbe.plant().get() instanceof PoisonHerbBlock)
+            .forEach(herbe -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), herbe.plant().get().need().description()));
+        plume.trait();
+        plume.note(mot("herbes.toucher"));
+    }
+
+    private static void insectes(Plume plume) {
+        plume.titre(mot("insectes"));
+        plume.point(mot("insectes.attraper", CTDBlocks.INSECT_JAR.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("insectes.nourrir"));
+        plume.point(mot("insectes.venin", InsectSettings.DIGESTION / TICKS_PAR_MINUTE));
+        plume.point(mot("insectes.arme", InsectSettings.BLOWS));
+        plume.point(mot("insectes.grandir"));
     }
 
     private static void tribulation(Plume plume) {

@@ -97,6 +97,13 @@ public class CTDBlockEntities {
             CTDBlocks.ELEMENTAL_RUNE
         );
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.insect.InsectJarEntity> INSECT_JAR =
+        create(
+            "insect_jar",
+            net.ctd.ctdmod.insect.InsectJarEntity.class,
+            CTDBlocks.INSECT_JAR
+        );
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above

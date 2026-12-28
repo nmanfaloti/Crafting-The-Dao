@@ -39,6 +39,13 @@ PALETTES.update({
     "thunder": ("#4d1c96", "#6f2fc8", "#9350ef", "#b983ff", "#dcbcff", "#ffffff"),
     "blood_leaf": ("#1a0508", "#360a10", "#5a101a", "#851a25", "#b93034", "#ea6153"),
     "blood": ("#2c0507", "#560b10", "#87131a", "#b92427", "#e04a3a", "#ff8a62"),
+    "heart_leaf": ("#0d2614", "#17401d", "#27602a", "#43823a", "#74ab52", "#b3d583"),
+    "heart_flower": ("#8a3c06", "#c96a0c", "#f09a1a", "#ffc53d", "#ffe98f"),
+    "aconite_leaf": ("#0b1518", "#14272a", "#1f3d3d", "#305852", "#4d7c6d", "#83ab93"),
+    "aconite": ("#0d0a24", "#1c1547", "#33246f", "#523a9c", "#7f63c9", "#b9a4ef"),
+    "venom": ("#2f6a10", "#5ba81a", "#93dc2f", "#d3ff7a"),
+    "moon_leaf": ("#131c33", "#1f2f4e", "#30486b", "#4b6a8c", "#7596b0", "#adc8d4"),
+    "moon": ("#5a5f9c", "#8e92cc", "#c0c4ee", "#e4e7ff", "#ffffff"),
     "ember": ("#7a1a08", "#c8400f", "#ff7a1c", "#ffc04a", "#fff0b0"),
     "ice": ("#1e4a78", "#3576ad", "#5fa6d8", "#98d2f2", "#cdeefc", "#ffffff"),
     "ice_leaf": ("#143a55", "#1f5877", "#317f9d", "#55a9bf", "#8fd3dc", "#c9f3f3"),
@@ -362,9 +369,116 @@ def ice_flower(stage):
     return p
 
 
+def heartbreak(stage):
+    """A vine that climbs on itself, with trumpets of a warm yellow: nothing says that it kills."""
+    p = Plant(stage, 8)
+    high, turns, wide = ((4, 0.6, 0.8), (8, 1.2, 1.7), (12, 1.8, 2.3), (14, 2.3, 2.7))[stage]
+    strands = 1 if stage == SPROUT else 2
+    for s in range(strands):
+        path = []
+        for i in range(90):
+            t = i / 89
+            a = s * math.pi + turns * 2 * math.pi * t
+            r = wide * (1 - 0.45 * t) if stage else 0.4
+            q = (r * math.cos(a), r * math.sin(a), high * t)
+            path.append((q, a))
+            p.put(q, colour("heart_leaf", 0.8 + 1.4 * t + 0.4 * blotch(*q, 2)))
+        for k in range(1, 2 + 2 * stage):
+            q, a = path[min(89, int(89 * k / (1 + 2 * stage)))]
+            for side in (-0.5, 0.6):                                # leaves by pairs, shaped like hearts
+                p.leaf(q, a + side * 1.5, 2.6 + 0.5 * stage, 2.5 if stage else 1.6, "heart_leaf", 0.35, 0.7, 2.6 + 0.3 * (k % 2))
+        if stage >= YOUNG:
+            for k in range(stage + (1 if p.old else 0)):
+                q, a = path[int(89 * (0.35 + 0.62 * k / max(1, stage)))] if k <= stage else path[-1]
+                out = (math.cos(a), math.sin(a))
+                for d in range(4):                                  # a trumpet, that opens outwards
+                    c = (q[0] + out[0] * (1.4 + d), q[1] + out[1] * (1.4 + d), q[2] + 0.9 + 0.25 * d)
+                    if d < 3:
+                        p.ball(c, 0.7 + 0.2 * d, "heart_flower", 0.6 + d, p.old and d == 0)
+                    else:
+                        for u in range(-2, 3):
+                            for w in range(-2, 3):
+                                if abs(u) + abs(w) <= 2:
+                                    heart = u == 0 and w == 0
+                                    p.put((c[0] - out[1] * u, c[1] + out[0] * u, c[2] + w), colour("berry", 1.5) if heart else colour("heart_flower", 2.8 + 0.5 * abs(w)), p.old and not heart)
+    return p
+
+
+def hood(p, at, a, glow):
+    """A flower of aconite: a monk's hood over a drop of venom."""
+    out = (math.cos(a), math.sin(a))
+    x, y, z = at
+    p.ball((x + out[0] * 0.9, y + out[1] * 0.9, z + 0.5), 1.25, "aconite", 2.6, squash=1.15)
+    p.put((x + out[0] * 2.1, y + out[1] * 2.1, z + 0.2), colour("aconite", 4.4))
+    p.put((x + out[0] * 1.6, y + out[1] * 1.6, z - 0.9), colour("venom", 2.6 if glow else 1.4), True)
+
+
+def aconite(stage):
+    """Hooded flowers, almost black, along a straight stem over leaves cut like claws."""
+    p = Plant(stage, 9)
+    high = (3, 8, 12, 14)[stage]
+    for a in around(3 + 2 * stage, 0.3):
+        for side in (-0.35, 0, 0.35):
+            p.leaf((0, 0, 1 + 0.4 * stage), a + side, (2.6, 4.0, 5.2, 5.8)[stage] * (1 if side == 0 else 0.8), 1.1, "aconite_leaf", 0.5, 0.6, 2.4 + side)
+    p.stem((0, 0, 0), (0, 0, high), "aconite_leaf", 1.2)
+    if stage >= YOUNG:
+        count = {YOUNG: 3, MATURE: 7, ANCESTRAL: 10}[stage]
+        for i in range(count):
+            t = i / count
+            hood(p, (0, 0, high * (0.45 + 0.55 * t)), i * 2.4, p.old)
+        p.ball((0, 0, high + 0.4), 0.9, "aconite", 3.4)
+    if stage >= MATURE:                                             # a second, lower stem
+        for sx, sy, h in ((-3.4, 1.6, 7), (3.2, 2.0, 9))[0 if p.old else 1:]:
+            p.stem((sx * 0.3, sy * 0.3, 0), (sx, sy, h), "aconite_leaf", 1.2)
+            for i in range(3):
+                hood(p, (sx, sy, h - 3 + i * 1.7), i * 2.1 + sx, p.old)
+    return p
+
+
+def trumpet(p, at, length, wide, old):
+    """A white trumpet that hangs with its mouth down, a pale light inside."""
+    x, y, z = at
+    for d in range(length):
+        t = d / max(1, length - 1)
+        r = 0.7 + (wide - 0.7) * t ** 1.8
+        for u in range(-5, 6):
+            for w in range(-5, 6):
+                far = math.hypot(u + 0.5, w + 0.5)
+                if far <= r and (far > r - 1.1 or d < 2):
+                    p.put((x + u, y + w, z - d), colour("gold", 3.6) if old and d == length - 1 else colour("moon", 0.8 + 3 * t + 0.4 * blotch(u, w, d, 2)), t > 0.55)
+    p.put((x, y, z - length + 1), colour("moon", 4), True)
+
+
+def datura(stage):
+    """A low bush that only wakes under the moon; its flowers hang like lanterns."""
+    p = Plant(stage, 10)
+    high = (3, 7, 11, 13)[stage]
+    if stage == SPROUT:
+        p.stem((0, 0, 0), (0, 0, high), "moon_leaf", 1.6)
+        for a in around(3, 0.5):
+            p.leaf((0, 0, high), a, 3.0, 1.9, "moon_leaf", 0.6, 0.5, 2.6)
+        return p
+    p.stem((0, 0, 0), (0.4, 0, high), "moon_leaf", 0.8, (0.8, 0.4, 0), 0.0 if stage == YOUNG else 0.6)
+    arms = 2 + stage
+    for i, a in enumerate(around(arms, 0.4)):
+        z = high * (0.62 + 0.3 * (i % 2))
+        reach = 3.0 + 0.7 * stage
+        tip = (reach * math.cos(a), reach * math.sin(a), z + 1.6)
+        p.stem((0.2, 0, z - 1.5), tip, "moon_leaf", 1.2, (0, 0, 0.9))
+        for b in (a - 0.8, a + 0.8, a + math.pi):
+            p.leaf(tip, b, 3.0 + 0.3 * stage, 2.4, "moon_leaf", 0.5, 0.7, 2.5 + 0.3 * (i % 2))
+        if i % 2 == 0 or stage >= MATURE:
+            size = {YOUNG: (4, 1.7), MATURE: (5, 2.1), ANCESTRAL: (6, 2.5)}[stage]
+            trumpet(p, (tip[0] * 0.92, tip[1] * 0.92, tip[2] - 1), min(size[0], int(tip[2]) - 1), size[1], p.old)
+    for b in around(5, 0.1):
+        p.leaf((0.4, 0, high), b, 3.4 + 0.3 * stage, 2.5, "moon_leaf", 0.6, 0.55, 3.0)
+    return p
+
+
 PLANTS = {
     "ginseng": ginseng, "millennial_ginger": ginger, "spirit_dew_grass": dew_grass, "shadow_mushroom": mushroom,
     "thunder_essence_fruit": thunder_fruit, "primordial_blood_ginger": blood_ginger, "ice_soul_flower": ice_flower,
+    "heartbreak_grass": heartbreak, "black_aconite": aconite, "moon_datura": datura,
 }
 
 
@@ -516,9 +630,55 @@ def picked_flower(stage):
     return centred(p, 1)
 
 
+def heartbreak_sprig(stage):
+    p = Plant(stage, 28)
+    k = (0, 0.85, 1.0, 1.12)[stage]
+    p.stem((-1, 0, -8), (0.5, 0, 6 * k), "heart_leaf", 1.2, (2.2, 0, 0))
+    for i in range(2 + stage):
+        z = -5.5 + 9 * k * i / (1 + stage)
+        side = 1 if i % 2 else -1
+        p.leaf((0.8, 0, z), 0 if side > 0 else math.pi, 5.2 * k, 3.2, "heart_leaf", 0.55, 0.5, 2.7)
+    for i, (x, z) in enumerate(((0.5, 6), (-4.2, 3.4), (4.8, 2.0), (-3.2, 7.4))[:1 + stage]):
+        p.stem((0.8, 0, z - 3), (x, 0, z), "heart_leaf", 2.0)
+        for u in range(-3, 4):
+            for w in range(-3, 4):
+                if abs(u) + abs(w) <= 3 and not (abs(u) == 3 or abs(w) == 3) or (u, w) in ((0, 3), (3, 0), (-3, 0), (0, -3)):
+                    heart = abs(u) + abs(w) <= 1
+                    p.put((x + u, -1.5 + 0.3 * (abs(u) + abs(w)), z + w), colour("berry", 1 + (u + w) % 2) if heart else colour("heart_flower", 1.6 + 0.8 * (abs(u) + abs(w))), p.old and not heart)
+    return p
+
+
+def aconite_spike(stage):
+    p = Plant(stage, 29)
+    k = (0, 0.85, 1.0, 1.1)[stage]
+    p.stem((0, 0, -8), (0, 0, 7 * k), "aconite_leaf", 1.6)
+    for a in (0.2, 2.9):
+        for side in (-0.4, 0, 0.4):
+            p.leaf((0, 0, -5), a + side, 5.0 * k, 1.3, "aconite_leaf", 0.7, 0.4, 2.8)
+    count = (0, 5, 8, 11)[stage]
+    for i in range(count):
+        hood(p, (0, 0, -2 + 8.6 * k * i / count), i * 2.4, p.old)
+    p.ball((0, 0, 7.4 * k), 1.0, "aconite", 3.6)
+    return p
+
+
+def datura_flower(stage):
+    p = Plant(stage, 30)
+    k = (0, 0.85, 1.0, 1.12)[stage]
+    p.stem((2, 0, 8), (0, 0, 4 * k), "moon_leaf", 1.6, (0.8, 0, 0.6))
+    for a in (0.3, 2.7, 4.3):
+        p.leaf((0.6, 0, 5 * k), a, 5.2 * k, 2.8, "moon_leaf", 0.4, 0.6, 2.8)
+    trumpet(p, (0, 0, 4 * k), round(10 * k), 4.6 * k, p.old)
+    for a in around(5, 0.3):                                        # five points around the mouth
+        q = (5.0 * k * math.cos(a), 5.0 * k * math.sin(a), 4 * k - round(10 * k) + 1.5)
+        p.ball(q, 0.9, "gold" if p.old else "moon", 3.2, True)
+    return centred(p, -1)
+
+
 PICKED = {
     "ginseng": ginseng_root, "millennial_ginger": ginger_root, "spirit_dew_grass": dew_sprig, "shadow_mushroom": picked_mushroom,
     "thunder_essence_fruit": picked_fruit, "primordial_blood_ginger": blood_root, "ice_soul_flower": picked_flower,
+    "heartbreak_grass": heartbreak_sprig, "black_aconite": aconite_spike, "moon_datura": datura_flower,
 }
 
 
@@ -655,7 +815,7 @@ def picture_of(p, size=11, turn=0.0):
 
 def look(path):
     size, rows = 7, []
-    for name in PLANTS:
+    for name in (sys.argv[4:] or PLANTS):
         rows.append([picture_of(PLANTS[name](s), size) for s in range(4)] + [centred_look(PICKED[name](s), size) for s in (1, 2, 3)])
     w = size * 26
     sheet = Image.new("RGBA", (w * 7, w * len(rows)), (58, 66, 52, 255))

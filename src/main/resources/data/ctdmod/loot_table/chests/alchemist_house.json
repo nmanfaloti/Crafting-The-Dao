@@ -191,6 +191,21 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:heartbreak_grass_seeds",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:black_aconite_seeds",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:moon_datura_seeds",
+          "weight": 1
         }
       ]
     }

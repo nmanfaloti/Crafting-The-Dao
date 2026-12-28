@@ -142,6 +142,39 @@ BREAD = ("................",
          "....aaaa........",
          "................")
 
+VIAL = ("................",
+        "......RRRR......",
+        "......RrrR......",
+        ".......ee.......",
+        "......dccd......",
+        "......d..e......",
+        ".....d....e.....",
+        "....d......e....",
+        "...d........e...",
+        "...c........e...",
+        "...c........d...",
+        "...c........d...",
+        "...b........c...",
+        "....b......c....",
+        ".....bbbbbb.....",
+        "................")
+LIQUID = ("................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "....ccdddcbc....",
+          "....bdeddccb....",
+          "....bdddcccb....",
+          "....bcdcccbb....",
+          "....abccbbba....",
+          ".....aabbaa.....",
+          "................",
+          "................")
+
 RED = {"R": "#a3222a"}
 PALETTES = {
     "root": ("#4a2d15", "#8a5e34", "#c19560", "#eed9ab"),
@@ -153,6 +186,11 @@ PALETTES = {
     "ice": ("#1e4a78", "#4d93c8", "#a5daf5", "#ffffff"),
     "jade": ("#0a3f2e", "#125d43", "#1c7d59", "#339c70", "#6fcb9b", "#c8f3d6"),
     "sludge": ("#1a1f0c", "#2f3a12", "#4d5d1a", "#74892a", "#a5b83e", "#dce98a"),
+    "glass": ("#3b4a55", "#5d7280", "#86a0ad", "#b3ccd6", "#e9f7fb"),
+    "light": ("#8a8a8a", "#b0b0b0", "#cfcfcf", "#e8e8e8", "#ffffff"),
+    "heart": ("#5a2503", "#a4520a", "#e08a1c", "#ffd566"),
+    "aconite": ("#0d0a24", "#33246f", "#6a4db5", "#b9a4ef"),
+    "moon": ("#2a3358", "#5a639c", "#a9aee6", "#ffffff"),
     "bread": ("#3b2a12", "#6f5422", "#9c7c35", "#b9a551", "#cfc873", "#e6e6a2"),
 }
 
@@ -208,6 +246,8 @@ def mote():
 def main():
     pictures = {
         "ginseng_seeds": (SEEDS, "root"), "spirit_dew_grass_seeds": (SEEDS, "dew"), "ice_soul_flower_seeds": (SEEDS, "ice"),
+        "heartbreak_grass_seeds": (SEEDS, "heart"), "black_aconite_seeds": (SEEDS, "aconite"), "moon_datura_seeds": (SEEDS, "moon"),
+        "venom_vial": (VIAL, "glass", {"R": "#6b3f1d", "r": "#9a6233"}), "venom_liquid": (LIQUID, "light"),
         "millennial_ginger_seeds": (BUDS, "ginger"), "primordial_blood_ginger_seeds": (BUDS, "blood"),
         "shadow_mushroom_seeds": (SPORES, "spore"), "thunder_essence_fruit_seeds": (STONE, "storm"),
         "jade_shears": (SHEARS, "jade", {**RED, "G": "#ffd95e", "g": "#b9761c"}), "toxic_sludge": (SLUDGE, "sludge"),

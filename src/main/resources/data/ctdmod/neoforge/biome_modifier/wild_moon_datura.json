@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_moon_datura",
+  "features": "ctdmod:wild_moon_datura",
+  "step": "vegetal_decoration"
+}

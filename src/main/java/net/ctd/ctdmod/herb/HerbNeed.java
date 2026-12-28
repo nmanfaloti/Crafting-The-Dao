@@ -52,6 +52,20 @@ public enum HerbNeed {
             return level.isThundering() ? STORM_SPEED : 1;
         }
     },
+    /** The open sky at night. */
+    MOON {
+        @Override
+        public boolean isMet(LevelReader level, BlockPos pos) {
+            long hour = level instanceof Level world ? world.getDayTime() % Level.TICKS_PER_DAY : 0;
+            return level.canSeeSky(pos) && hour >= DUSK && hour < DAWN;
+        }
+
+        /** It only has half of the time. */
+        @Override
+        public float speed(Level level, BlockPos pos) {
+            return MOON_SPEED;
+        }
+    },
     NONE {
         @Override
         public boolean isMet(LevelReader level, BlockPos pos) {
@@ -63,6 +77,9 @@ public enum HerbNeed {
     private static final int DIM = 7;
     public static final int WATER_REACH = 4;
     private static final float STORM_SPEED = 5;
+    private static final int DUSK = 13000;
+    private static final int DAWN = 23000;
+    private static final float MOON_SPEED = 2;
 
     /** Clients do not know which formations water the ground. */
     public abstract boolean isMet(LevelReader level, BlockPos pos);

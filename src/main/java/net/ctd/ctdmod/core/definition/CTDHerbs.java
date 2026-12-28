@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
@@ -16,6 +17,7 @@ import net.ctd.ctdmod.herb.HerbSeedItem;
 import net.ctd.ctdmod.herb.JadeBreadItem;
 import net.ctd.ctdmod.herb.JadeShearsItem;
 import net.ctd.ctdmod.herb.JadeWheat;
+import net.ctd.ctdmod.herb.PoisonHerbBlock;
 import net.ctd.ctdmod.herb.SandalwoodBoxItem;
 import net.ctd.ctdmod.herb.WildHerbFeature;
 import net.ctd.ctdmod.items.CTDBaseItem;
@@ -56,6 +58,10 @@ public final class CTDHerbs {
     public static final Herb SPIRIT_DEW_GRASS = common("Spirit Dew Grass", "spirit_dew_grass", HerbNeed.WATER, SoundType.WET_GRASS);
     public static final Herb SHADOW_MUSHROOM = common("Shadow Mushroom", "shadow_mushroom", HerbNeed.DARK, SoundType.FUNGUS);
 
+    public static final Herb HEARTBREAK_GRASS = poison("Heartbreak Grass", "heartbreak_grass", HerbNeed.LIGHT, SoundType.CAVE_VINES);
+    public static final Herb BLACK_ACONITE = poison("Black Aconite", "black_aconite", HerbNeed.DARK, SoundType.CROP);
+    public static final Herb MOON_DATURA = poison("Moon Datura", "moon_datura", HerbNeed.MOON, SoundType.AZALEA_LEAVES);
+
     public static final Herb THUNDER_ESSENCE_FRUIT = rare("Thunder Essence Fruit", "thunder_essence_fruit", HerbNeed.SKY, SoundType.AZALEA_LEAVES, Constitution.LIGHTNING);
     public static final Herb PRIMORDIAL_BLOOD_GINGER = rare("Primordial Blood Ginger", "primordial_blood_ginger", HerbNeed.NONE, SoundType.NETHER_WART, Constitution.INDESTRUCTIBLE);
     public static final Herb ICE_SOUL_FLOWER = rare("Ice Soul Flower", "ice_soul_flower", HerbNeed.NONE, SoundType.AMETHYST_CLUSTER, Constitution.PURE_HEART);
@@ -88,19 +94,27 @@ public final class CTDHerbs {
     }
 
     private static Herb common(String name, String path, HerbNeed need, SoundType sound) {
-        return herb(name, path, need, sound, Optional.empty());
+        return herb(name, path, need, sound, Optional.empty(), HerbBlock::new);
     }
 
     private static Herb rare(String name, String path, HerbNeed need, SoundType sound, Constitution constitution) {
-        return herb(name, path, need, sound, Optional.of(constitution));
+        return herb(name, path, need, sound, Optional.of(constitution), HerbBlock::new);
     }
 
-    private static Herb herb(String name, String path, HerbNeed need, SoundType sound, Optional<Constitution> constitution) {
+    private static Herb poison(String name, String path, HerbNeed need, SoundType sound) {
+        return herb(name, path, need, sound, Optional.empty(), PoisonHerbBlock::new);
+    }
+
+    private interface BlockFactory {
+        HerbBlock make(BlockBehaviour.Properties properties, HerbNeed need, Supplier<HerbItem> herb, boolean common);
+    }
+
+    private static Herb herb(String name, String path, HerbNeed need, SoundType sound, Optional<Constitution> constitution, BlockFactory block) {
         ItemDefinition<HerbItem> item = CTDItems.item(name, id(path),
                 properties -> new HerbItem(properties.stacksTo(PICKED), constitution), CTDCreativeTabIds.ALCHEMY);
         // Its drops depend on its age: see HerbBlock
         DeferredBlock<HerbBlock> plant = CTDBlocks.DR.registerBlock(path,
-                properties -> new HerbBlock(properties, need, item::get, constitution.isEmpty()),
+                properties -> block.make(properties, need, item::get, constitution.isEmpty()),
                 plant(sound).mapColor(MapColor.PLANT).randomTicks().noLootTable().lightLevel(HerbBlock::light));
         ItemDefinition<HerbSeedItem> seeds = CTDItems.item(name + " Seeds", id(path + "_seeds"),
                 properties -> new HerbSeedItem(plant.get(), properties), CTDCreativeTabIds.ALCHEMY);

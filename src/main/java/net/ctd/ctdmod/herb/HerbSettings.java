@@ -25,6 +25,9 @@ public final class HerbSettings {
     /** Share of the strength of a pill left when one of its herbs was soiled. */
     public static final float SOILED_POTENCY = 0.5f;
 
+    /** Ticks of poison from a poison herb touched without jade. */
+    static final int POISON_TICKS = 100;
+
     /** Ticks to eat an herb that gives a constitution. */
     static final int EAT_TICKS = 40;
 

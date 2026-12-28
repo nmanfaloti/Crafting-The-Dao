@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_forest",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "ctdmod:bamboo_grove"
+  ]
+}
