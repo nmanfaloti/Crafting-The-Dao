@@ -43,6 +43,50 @@
         "Name": "minecraft:blackstone"
       }
     },
-    "depth": 4
+    "depth": 6,
+    "gorge": 14,
+    "strata": [
+      {
+        "Name": "minecraft:blackstone"
+      },
+      {
+        "Name": "minecraft:blackstone"
+      },
+      {
+        "Name": "minecraft:smooth_basalt"
+      },
+      {
+        "Name": "minecraft:blackstone"
+      },
+      {
+        "Name": "minecraft:deepslate"
+      },
+      {
+        "Name": "minecraft:smooth_basalt"
+      }
+    ],
+    "bottom": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:magma_block"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "minecraft:lava"
+          },
+          "weight": 6
+        },
+        {
+          "data": {
+            "Name": "minecraft:blackstone"
+          },
+          "weight": 2
+        }
+      ]
+    }
   }
 }

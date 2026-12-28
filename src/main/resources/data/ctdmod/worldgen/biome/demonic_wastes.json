@@ -107,7 +107,9 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "ctdmod:land/fangs",
+      "ctdmod:land/skeletons"
     ],
     [
       "minecraft:monster_room",
@@ -155,6 +157,7 @@
       "minecraft:glow_lichen",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
+      "ctdmod:land/giant_dead_trees",
       "ctdmod:land/dead_trees",
       "ctdmod:land/demon_growth",
       "ctdmod:land/bones"

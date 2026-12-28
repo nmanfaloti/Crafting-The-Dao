@@ -4,6 +4,31 @@
     "most": 4,
     "lowest": 38,
     "highest": 79,
-    "wide": 6.0
+    "wide": 6.0,
+    "strata": [],
+    "top": {
+      "Name": "minecraft:moss_block"
+    },
+    "tree": {
+      "wood": {
+        "Name": "minecraft:spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 4,
+      "highest": 8,
+      "bends": 0.4,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:cloud_pine_needles",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "plants": true
   }
 }

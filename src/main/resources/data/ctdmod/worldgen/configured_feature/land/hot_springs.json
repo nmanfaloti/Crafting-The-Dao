@@ -1,4 +1,29 @@
 {
   "type": "ctdmod:hot_spring",
-  "config": {}
+  "config": {
+    "floor": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "ctdmod:hot_spring_stone"
+      }
+    },
+    "rim": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:calcite"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "minecraft:diorite"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "lilies": false
+  }
 }

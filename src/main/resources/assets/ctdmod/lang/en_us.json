@@ -2194,5 +2194,8 @@
   "block.ctdmod.maple_sapling": "Maple Sapling",
   "block.ctdmod.hot_spring_stone": "Hot Spring Stone",
   "livre.ctdmod.lieux.terres": "Qi is dense on the Celestial Peaks. In the Demonic Wastes it comes faster still, but it poisons.",
-  "block.ctdmod.cloud_pine_needles": "Cloud Pine Needles"
+  "block.ctdmod.cloud_pine_needles": "Cloud Pine Needles",
+  "block.ctdmod.plum_blossoms": "Plum Blossoms",
+  "block.ctdmod.bamboo_canopy": "Bamboo Canopy",
+  "block.ctdmod.giant_bamboo": "Giant Bamboo"
 }

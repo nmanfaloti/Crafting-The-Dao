@@ -4,11 +4,11 @@ Cinq biomes du monde ordinaire, chacun avec son ciel, son sol, ses plantes et so
 
 | Terre | Où elle naît | Qi | Ce qu'on y trouve | Sectes (`sect_home/…`) |
 |---|---|---|---|---|
-| Monts des Pruniers (`plum_mountains`) | hauteurs tempérées et sèches | pur, × 1,5 | cerisiers, Pêchers d'Immortalité, théiers, ginseng | mont_hua, wudang, taoistes |
-| Mer de Bambous (`bamboo_sea`) | forêts chaudes, la moitié la plus chaude | pur, × 1,5 | Bambou de Jade, théiers, herbes à poison, Mille-pattes d'Azur | peng, tang |
+| Monts des Pruniers (`plum_mountains`) | hauteurs tempérées et sèches | pur, × 1,5 | pruniers millénaires géants, rochers, terrasses, bassins, Pêchers d'Immortalité, théiers, ginseng | mont_hua, wudang, taoistes |
+| Mer de Bambous (`bamboo_sea`) | forêts chaudes, la moitié la plus chaude | pur, × 1,5 | bambous géants (jusqu'à 41 blocs), sentiers, rayons de soleil, Bambou de Jade, théiers, herbes à poison, Mille-pattes d'Azur | peng, tang |
 | Pics Célestes (`celestial_peaks`) | sommets et pentes tempérés | dense, × 2,5 | piliers de roche géants, cascades, îles flottantes, grands pins, fruit du tonnerre, fleur de glace | namgung, shaolin |
-| Vallée de Braise (`ember_valley`) | savanes les plus sèches | ordinaire | érables rouges et dorés, sources chaudes, gingembre, datura | yang, dongying |
-| Landes Démoniaques (`demonic_wastes`) | une partie des forêts noires | corrompu, × 3, + 1 de toxicité à chaque gain | arbres morts, ossements, herbes à poison, beaucoup de monstres | demon_celeste |
+| Vallée de Braise (`ember_valley`) | savanes les plus sèches | ordinaire | canyon et piliers à strates, érables géants, sources chaudes en terrasses, gingembre, datura | yang, dongying |
+| Landes Démoniaques (`demonic_wastes`) | une partie des forêts noires | corrompu, × 3, + 1 de toxicité à chaque gain | crocs de roche, crevasses de lave, squelettes colossaux, arbres morts géants, herbes à poison, beaucoup de monstres | demon_celeste |
 
 ## Où elles sont
 
@@ -35,9 +35,11 @@ n'est pas touchée. Il suffit d'y demander `biome.is(...)`.
 `tools/lands.py` écrit les biomes, les plantes, les tags, le butin et les images. Dans une étape, les plantes de tous les biomes
 doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles du jeu d'abord, puis les nôtres dans l'ordre de `OURS`.
 
-- `GroundFeature` remplace l'herbe et la terre par le sol de la terre.
+- `GroundFeature` : le sol, avec au choix des terrasses, une gorge, des strates et des sentiers. `LandNoise` trace gorges et sentiers d'un chunk à l'autre.
+- `GiantTreeFeature`, `GiantBambooFeature`, `SpringTerracesFeature`, `FangsFeature`, `SkeletonFeature` : les grandes pièces, à 15 blocs au plus de leur centre.
 - `CrookedTreeFeature` : pins tordus, arbres morts, ossements.
 - `StonePillarsFeature` : groupes de 1 à 4 piliers, hauts de 38 à 79 blocs, avec corniches, pins, lianes et parfois une cascade.
 - `FloatingRockFeature` : île de 1 à 4 lobes, chacun avec sa hauteur et ses racines ; lianes, pins, parfois une source.
-- `client/land/ValleyMist` : nappes de brume dans les creux des Pics Célestes, qui s'effacent à moins de 7 blocs du joueur.
-- `HotSpringFeature`. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.
+- `client/land/ValleyMist` : nappes de brume, d'une couleur par terre, qui s'effacent à moins de 7 blocs du joueur.
+- `client/land/LightShaft` : rayons de soleil sous les bambous, le jour et sans pluie.
+- `HotSpringFeature` : bassin simple, chaud ou à nénuphars. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.

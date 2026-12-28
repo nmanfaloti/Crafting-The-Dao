@@ -2,6 +2,7 @@ package net.ctd.ctdmod.worldgen.land;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDLands;
 import net.minecraft.core.BlockPos;
@@ -29,13 +30,19 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
     /**
      * @param most how many together at most
      * @param wide half the width of the tallest, give or take
+     * @param strata the colors of the rock, one for each height; none for pale stone in streaks
+     * @param tree   what grows on them
      */
-    public record Pillars(int most, int lowest, int highest, float wide) implements FeatureConfiguration {
+    public record Pillars(int most, int lowest, int highest, float wide, List<BlockState> strata, BlockState top, CrookedTreeFeature.Tree tree, boolean plants) implements FeatureConfiguration {
         public static final Codec<Pillars> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(1, 6).fieldOf("most").forGetter(Pillars::most),
                 Codec.intRange(4, 100).fieldOf("lowest").forGetter(Pillars::lowest),
                 Codec.intRange(4, 100).fieldOf("highest").forGetter(Pillars::highest),
-                Codec.floatRange(1, 6).fieldOf("wide").forGetter(Pillars::wide)
+                Codec.floatRange(1, 6).fieldOf("wide").forGetter(Pillars::wide),
+                BlockState.CODEC.listOf().optionalFieldOf("strata", List.of()).forGetter(Pillars::strata),
+                BlockState.CODEC.fieldOf("top").forGetter(Pillars::top),
+                CrookedTreeFeature.Tree.CODEC.fieldOf("tree").forGetter(Pillars::tree),
+                Codec.BOOL.optionalFieldOf("plants", true).forGetter(Pillars::plants)
         ).apply(instance, Pillars::new));
     }
 
@@ -61,17 +68,17 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
             float angle = turn + i * Mth.TWO_PI / Math.max(1, count - 1);
             int x = middle.getX() + Math.round(Mth.cos(angle) * away);
             int z = middle.getZ() + Math.round(Mth.sin(angle) * away);
-            BlockPos foot = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
+            BlockPos foot = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
             int high = i == 0 ? tallest : Math.round(tallest * (0.35f + 0.5f * random.nextFloat()));
             float wide = pillars.wide * (i == 0 ? 0.8f + random.nextFloat() * 0.4f : 0.45f + random.nextFloat() * 0.35f);
             if (foot.getY() + high + 24 < level.getMaxBuildHeight()) {
-                pillar(level, random, foot, high, wide, i == 0 && pillars.wide > 4 && random.nextFloat() < WATERFALL);
+                pillar(level, random, pillars, foot, high, wide, i == 0 && pillars.wide > 4 && pillars.strata.isEmpty() && random.nextFloat() < WATERFALL);
             }
         }
         return true;
     }
 
-    private static void pillar(WorldGenLevel level, RandomSource random, BlockPos foot, int high, float wide, boolean waterfall) {
+    private static void pillar(WorldGenLevel level, RandomSource random, Pillars pillars, BlockPos foot, int high, float wide, boolean waterfall) {
         float turn = random.nextFloat() * Mth.TWO_PI;
         int ribs = 5 + random.nextInt(4);
         int ledge = 9 + random.nextInt(6);
@@ -88,14 +95,16 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
                     BlockPos at = foot.offset(x, y, z);
                     boolean top = y == high - 1 || far > wide * rib * width(y + 1, high, ledge, turn, angle);
                     if (y >= 0 || !level.getBlockState(at).isSolid()) {
-                        level.setBlock(at, top ? Blocks.MOSS_BLOCK.defaultBlockState() : rock(random, y, angle, turn), Block.UPDATE_CLIENTS);
+                        level.setBlock(at, top ? pillars.top : pillars.strata.isEmpty() ? rock(random, y, angle, turn) : GroundFeature.strata(pillars.strata, at), Block.UPDATE_CLIENTS);
                     }
                 }
             }
         }
-        grow(level, random, foot, high, reach);
+        if (pillars.plants) {
+            grow(level, random, pillars, foot, high, reach);
+        }
         if (wide > 2 || random.nextInt(3) == 0) {
-            CrookedTreeFeature.grow(level, random, foot.above(high), wide > 4.5f ? pine(7, 11, 5) : pine(3, 5, 3));
+            CrookedTreeFeature.grow(level, random, foot.above(high), sized(pillars.tree, wide > 4.5f ? 7 : 3, wide > 4.5f ? 11 : 5, wide > 4.5f ? 5 : 3));
         }
         if (waterfall) {
             fall(level, foot.above(high - 1), random.nextFloat() * Mth.TWO_PI, reach + 2);
@@ -118,16 +127,16 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
     }
 
     /** Moss, flowers and small pines on the ledges, vines under them. */
-    private static void grow(WorldGenLevel level, RandomSource random, BlockPos foot, int high, int reach) {
+    private static void grow(WorldGenLevel level, RandomSource random, Pillars pillars, BlockPos foot, int high, int reach) {
         int pines = high > 25 ? 2 + random.nextInt(3) : 0;
         for (int i = 0; i < reach * high * 3; i++) {
             BlockPos at = foot.offset(random.nextInt(2 * reach + 3) - reach - 1, random.nextInt(high + 1), random.nextInt(2 * reach + 3) - reach - 1);
             if (!level.isEmptyBlock(at)) {
                 continue;
             }
-            if (level.getBlockState(at.below()).is(Blocks.MOSS_BLOCK)) {
+            if (level.getBlockState(at.below()).is(pillars.top.getBlock())) {
                 if (pines > 0 && at.getY() > foot.getY() + high / 3 && at.getY() < foot.getY() + high - 6 && level.isEmptyBlock(at.above(3))) {
-                    CrookedTreeFeature.grow(level, random, at, pine(3, 4, 3));
+                    CrookedTreeFeature.grow(level, random, at, sized(pillars.tree, 3, 4, 3));
                     pines--;
                 } else {
                     level.setBlock(at, plant(random), Block.UPDATE_CLIENTS);
@@ -142,6 +151,10 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
                 }
             }
         }
+    }
+
+    private static CrookedTreeFeature.Tree sized(CrookedTreeFeature.Tree tree, int lowest, int highest, int crown) {
+        return new CrookedTreeFeature.Tree(tree.wood(), tree.leaves(), lowest, highest, tree.bends(), crown);
     }
 
     static BlockState plant(RandomSource random) {

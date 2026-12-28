@@ -1,0 +1,34 @@
+{
+  "type": "ctdmod:stone_pillars",
+  "config": {
+    "most": 3,
+    "lowest": 12,
+    "highest": 30,
+    "wide": 4.4,
+    "strata": [],
+    "top": {
+      "Name": "minecraft:moss_block"
+    },
+    "tree": {
+      "wood": {
+        "Name": "minecraft:cherry_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 4,
+      "highest": 8,
+      "bends": 0.5,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:plum_blossoms",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "plants": true
+  }
+}

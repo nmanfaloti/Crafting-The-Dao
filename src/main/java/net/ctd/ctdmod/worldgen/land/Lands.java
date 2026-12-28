@@ -29,12 +29,11 @@ public final class Lands {
     /** The cells of the game, from cold to hot and from dry to wet: where each starts. */
     private static final float[] TEMPERATURES = {-1, -0.45f, -0.15f, 0.2f, 0.55f};
     private static final float[] HUMIDITIES = {-1, -0.35f, -0.1f, 0.1f, 0.3f};
-    private static final Set<Integer> ANY = Set.of();
 
     private static final List<Share> SHARES = List.of(
             new Share(PLUM_MOUNTAINS, Set.of(2), Set.of(0, 1), Part.WHOLE, Biomes.CHERRY_GROVE, Biomes.MEADOW),
             new Share(BAMBOO_SEA, Set.of(3), Set.of(2), Part.WARMER, Biomes.FOREST),
-            new Share(CELESTIAL_PEAKS, Set.of(2), ANY, Part.WHOLE, Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS, Biomes.SNOWY_SLOPES, Biomes.GROVE),
+            new Share(CELESTIAL_PEAKS, Set.of(1, 2), Set.of(0, 1, 2), Part.WHOLE, Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS, Biomes.SNOWY_SLOPES, Biomes.GROVE),
             new Share(EMBER_VALLEY, Set.of(3), Set.of(0), Part.WHOLE, Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU),
             new Share(DEMONIC_WASTES, Set.of(2), Set.of(4), Part.STRANGE, Biomes.DARK_FOREST));
 

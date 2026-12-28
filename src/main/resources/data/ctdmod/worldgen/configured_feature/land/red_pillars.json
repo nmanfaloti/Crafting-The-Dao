@@ -1,0 +1,77 @@
+{
+  "type": "ctdmod:stone_pillars",
+  "config": {
+    "most": 4,
+    "lowest": 18,
+    "highest": 44,
+    "wide": 4.4,
+    "strata": [
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:brown_terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:yellow_terracotta"
+      }
+    ],
+    "top": {
+      "Name": "minecraft:red_sandstone"
+    },
+    "tree": {
+      "wood": {
+        "Name": "minecraft:dark_oak_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 4,
+      "highest": 8,
+      "bends": 0.5,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:red_maple_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "plants": false
+  }
+}

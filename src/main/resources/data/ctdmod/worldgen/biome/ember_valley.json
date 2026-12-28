@@ -144,6 +144,8 @@
     ],
     [
       "minecraft:amethyst_geode",
+      "ctdmod:land/red_pillars",
+      "ctdmod:land/spring_terraces",
       "ctdmod:land/hot_springs"
     ],
     [
@@ -194,6 +196,7 @@
       "minecraft:patch_grass_savanna",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
+      "ctdmod:land/giant_maples",
       "ctdmod:land/maples",
       "ctdmod:land/maple_grass"
     ],

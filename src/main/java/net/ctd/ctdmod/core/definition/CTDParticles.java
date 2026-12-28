@@ -34,6 +34,9 @@ public final class CTDParticles {
     /** A wide bank of mist that lies in a valley. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MIST_BANK = simple("mist_bank");
 
+    /** A ray of sun between leaves. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHT_SHAFT = simple("light_shaft");
+
     /** A puff of mist, of any color. */
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = DR.register("mist", () -> new ParticleType<ColorParticleOption>(false) {
         @Override

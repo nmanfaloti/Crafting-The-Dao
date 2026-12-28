@@ -9,6 +9,7 @@
     },
     "lowest": 5,
     "highest": 10,
-    "bends": 0.55
+    "bends": 0.55,
+    "crown": 3
   }
 }

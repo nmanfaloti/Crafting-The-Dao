@@ -10,6 +10,7 @@
     "lowest": 4,
     "highest": 9,
     "bends": 0.45,
+    "crown": 3,
     "leaves": {
       "Name": "ctdmod:cloud_pine_needles",
       "Properties": {
