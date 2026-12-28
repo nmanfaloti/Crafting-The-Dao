@@ -79,6 +79,9 @@ public class LandmarkStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         Terrain terrain = new Terrain(context);
+        if (!terrain.isHome()) {
+            return Optional.empty();
+        }
         return switch (site) {
             case FLAT -> terrain.flat(half(context, 0)).map(at -> new GenerationStub(at, pieces -> single(context, pieces, at, Direction.Plane.HORIZONTAL.getRandomDirection(context.random()), true)));
             case CLIFF -> terrain.cliff().map(spot -> new GenerationStub(spot.at(), pieces -> single(context, pieces, spot.at(), spot.out(), true)));
