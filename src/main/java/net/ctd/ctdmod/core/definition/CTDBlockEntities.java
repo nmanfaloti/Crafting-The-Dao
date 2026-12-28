@@ -104,6 +104,12 @@ public class CTDBlockEntities {
             CTDBlocks.INSECT_JAR
         );
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.remedy.DryingRackEntity> DRYING_RACK =
+        create("drying_rack", net.ctd.ctdmod.remedy.DryingRackEntity.class, CTDBlocks.DRYING_RACK);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.remedy.MortarEntity> MORTAR =
+        create("mortar", net.ctd.ctdmod.remedy.MortarEntity.class, CTDBlocks.MORTAR);
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above

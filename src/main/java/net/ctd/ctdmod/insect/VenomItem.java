@@ -56,7 +56,11 @@ public class VenomItem extends Item {
         }
         if (!level.isClientSide()) {
             VenomCoating.coat(weapon, vial, player);
-            ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(Items.GLASS_BOTTLE));
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (vial.isEmpty()) {
+                return InteractionResultHolder.success(bottle); // In its place: the game clears the hand after the last vial
+            }
+            ItemHandlerHelper.giveItemToPlayer(player, bottle);
         }
         return InteractionResultHolder.sidedSuccess(vial, level.isClientSide());
     }

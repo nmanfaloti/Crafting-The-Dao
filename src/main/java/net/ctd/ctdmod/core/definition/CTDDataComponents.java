@@ -127,6 +127,11 @@ public class CTDDataComponents {
         DR.register("venom_coating", () -> DataComponentType.<net.ctd.ctdmod.insect.VenomCoating>builder()
             .persistent(net.ctd.ctdmod.insect.VenomCoating.CODEC).networkSynchronized(net.ctd.ctdmod.insect.VenomCoating.STREAM_CODEC).build());
 
+    /** The good of a dried herb, and of what is made of it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.remedy.Remedy>> REMEDY =
+        DR.register("remedy", () -> DataComponentType.<net.ctd.ctdmod.remedy.Remedy>builder()
+            .persistent(net.ctd.ctdmod.remedy.Remedy.CODEC).networkSynchronized(net.ctd.ctdmod.remedy.Remedy.STREAM_CODEC).build());
+
     /** Age of a picked herb. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.HerbAge>> HERB_AGE =
         DR.register("herb_age", () -> DataComponentType.<net.ctd.ctdmod.herb.HerbAge>builder()

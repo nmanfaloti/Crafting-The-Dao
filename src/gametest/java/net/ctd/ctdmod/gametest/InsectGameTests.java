@@ -114,7 +114,7 @@ public class InsectGameTests {
             ItemStack sword = new ItemStack(Items.IRON_SWORD);
             p.setItemInHand(InteractionHand.MAIN_HAND, sword);
             p.setItemInHand(InteractionHand.OFF_HAND, CTDInsects.VENOM.get().of(new Venom(InsectKind.ICE_SILKWORM, HerbStage.ANCESTRAL)));
-            p.getOffhandItem().use(s.level, p, InteractionHand.OFF_HAND);
+            p.gameMode.useItem(p, s.level, p.getOffhandItem(), InteractionHand.OFF_HAND);
             check(h, p.getInventory().countItem(Items.GLASS_BOTTLE) == 1 && !(p.getOffhandItem().getItem() instanceof VenomItem), "the vial is emptied");
             Husk husk = s.mob(EntityType.HUSK, new BlockPos(3, 2, 3));
             for (int i = 0; i < InsectSettings.BLOWS; i++) {
@@ -171,6 +171,24 @@ public class InsectGameTests {
             boolean midnight = HerbNeed.MOON.isMet(s.level, s.at(new BlockPos(2, 4, 2)));
             s.level.setDayTime(hour);
             check(h, !noon && midnight, "a moon herb grows at night: " + noon + " " + midnight);
+        });
+    }
+
+    /** By a true click: the game clears the hand once its stack is used up. */
+    @GameTest(template = "empty")
+    public static void theLastJarAndTheLastVialAreNotLost(GameTestHelper h) {
+        FormationScene.play(h, "last", s -> {
+            ServerPlayer p = s.player("p", FormationLevel.NOVICE, new BlockPos(2, 2, 2));
+            VenomousInsect insect = s.mob(CTDInsects.type(InsectKind.BLACK_SCORPION), new BlockPos(3, 2, 3));
+            p.setItemInHand(InteractionHand.MAIN_HAND, CTDBlocks.INSECT_JAR.stack());
+            p.interactOn(insect, InteractionHand.MAIN_HAND);
+            check(h, insect.isRemoved() && p.getInventory().items.stream().filter(stack -> stack.has(CTDDataComponents.JARRED_INSECT.get())).count() == 1, "the only jar holds the insect");
+
+            p.getInventory().clearContent();
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+            p.setItemInHand(InteractionHand.MAIN_HAND, CTDInsects.VENOM.get().of(Venom.DEFAULT));
+            p.gameMode.useItem(p, s.level, p.getMainHandItem(), InteractionHand.MAIN_HAND);
+            check(h, p.getOffhandItem().has(CTDDataComponents.VENOM_COATING.get()) && p.getInventory().countItem(Items.GLASS_BOTTLE) == 1, "the last vial leaves its bottle");
         });
     }
 }

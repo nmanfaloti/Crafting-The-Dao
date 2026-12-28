@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ctdmod:item/dried_herb",
+    "layer1": "ctdmod:item/dried_herb_tint"
+  }
+}

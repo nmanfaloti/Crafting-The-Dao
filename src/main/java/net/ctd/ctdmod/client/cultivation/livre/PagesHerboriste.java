@@ -12,6 +12,7 @@ import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDInsects;
 import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.core.definition.CTDRemedies;
 import net.ctd.ctdmod.herb.HerbAge;
 import net.ctd.ctdmod.herb.HerbStage;
 import net.ctd.ctdmod.herb.PoisonHerbBlock;
@@ -19,13 +20,18 @@ import net.ctd.ctdmod.herb.guardian.GuardianKind;
 import net.ctd.ctdmod.insect.InsectKind;
 import net.ctd.ctdmod.insect.InsectSettings;
 import net.ctd.ctdmod.insect.Venom;
+import net.ctd.ctdmod.remedy.Remedy;
+import net.ctd.ctdmod.remedy.RemedyItem;
+import net.ctd.ctdmod.remedy.RemedyKind;
+import net.ctd.ctdmod.remedy.RemedySettings;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 
-/** Ce qui est écrit dans le Manuel de l'Herboriste : les herbes, les bêtes qui les gardent, les insectes et leurs venins. */
+/** Ce qui est écrit dans le Manuel de l'Herboriste : les herbes, les bêtes qui les gardent, les insectes, leurs venins et les remèdes. */
 final class PagesHerboriste {
     private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
-        new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10));
+        new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
+        new PagesLivre.Chapitre("remedes", 13));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -42,7 +48,8 @@ final class PagesHerboriste {
     static final List<Consumer<Plume>> TOUTES = List.of(PagesHerboriste::garde, PagesHerboriste::sommaire,
         PagesHerboriste::pousse, PagesHerboriste::herbes, PagesHerboriste::communes, PagesHerboriste::rares,
         PagesHerboriste::betes, PagesHerboriste::gardiens, PagesHerboriste::venins, PagesHerboriste::insectes,
-        PagesHerboriste::elever, PagesHerboriste::fioles);
+        PagesHerboriste::elever, PagesHerboriste::fioles,
+        PagesHerboriste::remedes, PagesHerboriste::preparer, PagesHerboriste::infusions, PagesHerboriste::cataplasmes);
 
     private PagesHerboriste() {
     }
@@ -176,5 +183,38 @@ final class PagesHerboriste {
         }
         plume.trait();
         plume.note(mot("fioles.arme", InsectSettings.BLOWS));
+    }
+
+    // LES REMÈDES
+
+    private static void remedes(Plume plume) {
+        plume.titre(mot("remedes"));
+        plume.point(mot("remedes.secher", CTDBlocks.DRYING_RACK.block().getName().withColor(Plume.VERMILLON), RemedySettings.DRYING / TICKS_PAR_MINUTE));
+        plume.point(mot("remedes.piler", CTDBlocks.MORTAR.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("remedes.finir"));
+    }
+
+    private static void preparer(Plume plume) {
+        plume.titre(mot("remedes.outils"));
+        plume.objet(CTDBlocks.DRYING_RACK.stack(), mot("remedes.outils.sechoir"));
+        plume.objet(CTDBlocks.MORTAR.stack(), mot("remedes.outils.mortier"));
+        plume.trait();
+        plume.note(mot("remedes.stade"));
+        plume.note(mot("remedes.autrui"));
+    }
+
+    private static void infusions(Plume plume) {
+        remedesDe(plume, "infusions", "infusion", CTDRemedies.INFUSION.get());
+    }
+
+    private static void cataplasmes(Plume plume) {
+        remedesDe(plume, "cataplasmes", "poultice", CTDRemedies.POULTICE.get());
+    }
+
+    private static void remedesDe(Plume plume, String titre, String forme, RemedyItem objet) {
+        plume.titre(mot("remedes." + titre));
+        for (RemedyKind sorte : RemedyKind.values()) {
+            plume.objet(objet.of(new Remedy(sorte, HerbStage.ANCESTRAL), 1), Component.translatable("tooltip.ctdmod." + forme + "." + sorte.getSerializedName()));
+        }
     }
 }

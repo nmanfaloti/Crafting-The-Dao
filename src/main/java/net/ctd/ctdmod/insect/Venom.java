@@ -8,7 +8,6 @@ import net.ctd.ctdmod.alchemy.pill.effect.HundredVenomsEffect;
 import net.ctd.ctdmod.herb.Constitution;
 import net.ctd.ctdmod.herb.Constitutions;
 import net.ctd.ctdmod.herb.HerbStage;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,19 +17,16 @@ import net.minecraft.world.entity.player.Player;
 
 /** What an insect gives: the older it is, the stronger. */
 public record Venom(InsectKind kind, HerbStage stage) {
-    private static final Codec<HerbStage> STAGE = Codec.stringResolver(stage -> stage.name().toLowerCase(java.util.Locale.ROOT),
-            name -> java.util.Arrays.stream(HerbStage.values()).filter(stage -> stage.name().equalsIgnoreCase(name)).findFirst().orElse(null));
-
     public static final Venom DEFAULT = new Venom(InsectKind.BLACK_SCORPION, HerbStage.YOUNG);
 
     public static final Codec<Venom> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             InsectKind.CODEC.fieldOf("kind").forGetter(Venom::kind),
-            STAGE.optionalFieldOf("stage", HerbStage.YOUNG).forGetter(Venom::stage)
+            HerbStage.CODEC.optionalFieldOf("stage", HerbStage.YOUNG).forGetter(Venom::stage)
     ).apply(instance, Venom::new));
 
     public static final StreamCodec<ByteBuf, Venom> STREAM_CODEC = StreamCodec.composite(
             InsectKind.STREAM_CODEC, Venom::kind,
-            ByteBufCodecs.idMapper(i -> HerbStage.values()[Math.floorMod(i, HerbStage.values().length)], HerbStage::ordinal), Venom::stage,
+            HerbStage.STREAM_CODEC, Venom::stage,
             Venom::new);
 
     /** Whether no venom has a hold on this body. */

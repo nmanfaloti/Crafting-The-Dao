@@ -751,6 +751,14 @@ def joined(texts):
     return out
 
 
+def filled(picture):
+    """What no face uses takes the colours of the plant: the bits that fly when it breaks are cut anywhere in the picture."""
+    pixels = np.array(picture)
+    used = pixels.any(axis=2)
+    pixels[~used] = pixels[used][np.random.default_rng(5).integers(0, used.sum(), (~used).sum())]
+    return Image.fromarray(pixels)
+
+
 def write_block(p, name):
     shapes = [(n, c) for n, c in (("plant", p.v), ("glow", p.glow)) if c]
     # a face between a part that shines and one that does not is never seen: each hides those of the other
@@ -765,7 +773,7 @@ def write_block(p, name):
         "automatic_culling": False, "emissive_ambient": True, "transform": {"translation": [0.5, 0, 0.5], "origin": "corner"},
         "textures": {"texture": f"ctdmod:{path}", "particle": f"ctdmod:{path}"}}, indent=2) + "\n")
     pathlib.Path(ASSETS + f"textures/{path}.png").parent.mkdir(parents=True, exist_ok=True)
-    picture.save(ASSETS + f"textures/{path}.png")
+    filled(picture).save(ASSETS + f"textures/{path}.png")
     return sum(m[1] for m in meshes)
 
 

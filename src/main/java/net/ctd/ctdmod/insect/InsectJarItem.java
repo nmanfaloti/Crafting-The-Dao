@@ -31,11 +31,18 @@ public class InsectJarItem extends BlockItem {
             return InteractionResult.PASS;
         }
         if (!player.level().isClientSide()) {
-            ItemStack full = new ItemStack(this);
-            full.set(CTDDataComponents.JARRED_INSECT.get(), JarredInsect.caught(insect.kind(), insect.stage()));
+            JarredInsect caught = JarredInsect.caught(insect.kind(), insect.stage());
             insect.discard();
-            player.getItemInHand(hand).consume(1, player);
-            ItemHandlerHelper.giveItemToPlayer(player, full);
+            ItemStack held = player.getItemInHand(hand);
+            if (held.getCount() == 1 && !player.hasInfiniteMaterials()) {
+                // The game clears the hand once its stack is used up, even if something else is there by then
+                held.set(CTDDataComponents.JARRED_INSECT.get(), caught);
+            } else {
+                held.consume(1, player);
+                ItemStack full = new ItemStack(this);
+                full.set(CTDDataComponents.JARRED_INSECT.get(), caught);
+                ItemHandlerHelper.giveItemToPlayer(player, full);
+            }
             player.level().playSound(null, target.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8f, 0.8f);
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide());

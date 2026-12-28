@@ -33,6 +33,8 @@ public final class LivreScreen extends PageScreen {
     private static final int BORD = 4;
     private static final float PLUS_GRAND = 2;
     private static final int DUREE_MS = 320;
+    /** La feuille qui tourne passe devant les plantes, les bêtes et les objets dessinés sur les pages du dessous. */
+    private static final int FEUILLE = 400;
 
     private static final int PAPIER_HAUT = 0xFFF1E7CC;
     private static final int PAPIER_BAS = 0xFFE4D5AE;
@@ -181,7 +183,7 @@ public final class LivreScreen extends PageScreen {
         float vue = Math.max(0.01f, Math.abs(Mth.cos(temps * Mth.PI)));
         boolean droite = levee == avance;
         graphics.pose().pushPose();
-        graphics.pose().translate(milieu(), 0, 0);
+        graphics.pose().translate(milieu(), 0, FEUILLE);
         graphics.pose().scale(vue, 1, 1);
         graphics.pose().translate(-milieu(), 0, 0);
         page(graphics, levee ? quittee : livre.ouverte(), droite, false);
