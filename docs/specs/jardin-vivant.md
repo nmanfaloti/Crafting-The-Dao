@@ -37,5 +37,24 @@ Une abeille spirituelle chargée de pollen va à une herbe compatible, à 8 bloc
 
 Elles ne poussent que dans la Terre Spirituelle et jamais à l'état sauvage. Le manuel (pages 17 à 22) ne dit pas lesquelles s'unissent ; le Lorgnon signale seulement qu'une herbe proche répond.
 
+## Effets visuels
+`HerbEffects` (serveur) envoie un `HerbEffectPayload` aux joueurs à 40 blocs ; `client/garden/HerbEffect` le dessine.
+
+| Moment | Ce qu'on voit |
+|---|---|
+| Nouveau stade | trois fils de Qi montent autour de la plante |
+| Millénaire | pilier d'or, ondes, réseau de lumière au sol |
+| Coupe au sécateur | croissant de jade, grains de Qi qui retombent |
+| Coupe à la main | fumée sale : le Qi se perd |
+| Veine vers la terre | trois courants plongent dans la terre, qui tourbillonne |
+| Cristal dans la terre | éclats qui s'enfoncent, réseau de jade |
+| Croisement | deux fils s'enroulent, un lotus de lumière s'ouvre |
+| Infusion, miel | la sève court sous la peau (`BodyLight.Skin.SAP`), dans la couleur du remède |
+| Cataplasme | deux anneaux descendent le long du corps |
+| Lame enduite | gouttes de venin projetées |
+| Constitution | le Qi converge 2,5 s, puis éclate : foudre, feu ou lotus selon la constitution |
+
+À la première personne, ce qui tourne autour du corps passe plus loin, pour rester devant les yeux.
+
 ## Images
 `tools/garden_models.py` (terre, ruche, couche de l'abeille), `tools/models3d/spirit_herbs.py` (herbes), `tools/herb_icons.py` (graines, miel).

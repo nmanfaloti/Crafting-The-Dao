@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.remedy;
 
+import net.ctd.ctdmod.herb.HerbEffects;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -38,7 +40,9 @@ public class InfusionItem extends RemedyItem {
             return stack;
         }
         if (player instanceof ServerPlayer drinker) {
-            remedy(stack).drink(drinker);
+            Remedy remedy = remedy(stack);
+            remedy.drink(drinker);
+            HerbEffects.show(Kind.DRUNK, drinker, remedy.kind().color());
         }
         player.getCooldowns().addCooldown(this, RemedySettings.INFUSION_COOLDOWN);
         return ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE), false);

@@ -4,16 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
-import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.herb.HerbBlock;
+import net.ctd.ctdmod.herb.HerbEffects;
 import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Two herbs that give a third one, once a spirit bee has brought the pollen of one to the other, whichever comes first. */
 public record Crossing(CTDHerbs.Herb one, CTDHerbs.Herb other, CTDHerbs.Herb child) {
@@ -61,8 +61,7 @@ public record Crossing(CTDHerbs.Herb one, CTDHerbs.Herb other, CTDHerbs.Herb chi
         BlockPos spot = free.get(random.nextInt(free.size()));
         level.setBlockAndUpdate(spot, sprout);
         SpiritSoilBlock.drink(level, spot.below());
-        level.playSound(null, spot, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1, 1.3f);
-        level.sendParticles(CTDParticles.HERB_MOTE.get(), spot.getX() + 0.5, spot.getY() + 0.4, spot.getZ() + 0.5, 24, 0.3, 0.3, 0.3, 0.03);
+        HerbEffects.show(level, Kind.CROSSED, spot, Vec3.atBottomCenterOf(herb), crossing.get().child().plant().get().element().color());
         return true;
     }
 }

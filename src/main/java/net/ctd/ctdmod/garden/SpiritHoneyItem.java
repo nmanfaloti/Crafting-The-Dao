@@ -2,7 +2,9 @@ package net.ctd.ctdmod.garden;
 
 import java.util.List;
 import net.ctd.ctdmod.data.ReserveQi;
+import net.ctd.ctdmod.herb.HerbEffects;
 import net.ctd.ctdmod.items.CTDBaseItem;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.ctd.ctdmod.toxicity.ToxicityManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.Level;
 
 /** Honey of the spirit bees: gives Qi back, drives poison out and washes a little of the toxicity of pills. */
 public class SpiritHoneyItem extends CTDBaseItem {
+    private static final int HONEY = 0xFFB52E;
     private static final FoodProperties FOOD = new FoodProperties.Builder().nutrition(6).saturationModifier(0.4f).alwaysEdible().build();
 
     public SpiritHoneyItem(Properties properties) {
@@ -61,6 +64,7 @@ public class SpiritHoneyItem extends CTDBaseItem {
             ReserveQi.rendre(player, ReserveQi.max(player) * GardenSettings.HONEY_QI);
             ToxicityManager.add(player, -GardenSettings.HONEY_TOXICITY);
             player.removeEffect(MobEffects.POISON);
+            HerbEffects.show(Kind.DRUNK, player, HONEY);
         }
         ItemStack left = super.finishUsingItem(stack, level, entity);
         if (!(entity instanceof Player player) || player.hasInfiniteMaterials()) {

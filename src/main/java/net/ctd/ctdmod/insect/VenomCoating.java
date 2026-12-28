@@ -6,7 +6,8 @@ import io.netty.buffer.ByteBuf;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
-import net.minecraft.core.particles.DustParticleOptions;
+import net.ctd.ctdmod.herb.HerbEffects;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +19,6 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -69,8 +69,7 @@ public record VenomCoating(Venom venom, int blows) {
         }
         LivingEntity victim = event.getEntity();
         coating.venom.strike(victim, attacker);
-        level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(coating.venom.kind().color()).toVector3f(), 0.9f),
-                victim.getX(), victim.getY(0.6), victim.getZ(), 6, 0.2, 0.25, 0.2, 0);
+        HerbEffects.show(Kind.VENOM, victim, coating.venom.kind().color());
         if (coating.blows > 1) {
             weapon.set(CTDDataComponents.VENOM_COATING.get(), new VenomCoating(coating.venom, coating.blows - 1));
         } else {

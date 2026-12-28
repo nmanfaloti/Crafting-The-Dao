@@ -1,11 +1,9 @@
 package net.ctd.ctdmod.herb;
 
+import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
-
-import com.mojang.serialization.MapCodec;
-
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.garden.Crossing;
@@ -14,6 +12,7 @@ import net.ctd.ctdmod.garden.Neighbours;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -130,10 +130,20 @@ public class HerbBlock extends BushBlock implements InsightProvider {
             level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) + 1), Block.UPDATE_CLIENTS);
             CommonHooks.fireCropGrowPost(level, pos, state);
             Garden.grown(level, pos, random);
+            HerbEffects.grown(level, pos, years(state), years(state) + HerbAge.CENTURY, element.color());
         }
     }
 
     // CUTTING
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && years(state) >= HerbStage.YOUNG.years()) {
+            Kind kind = player.getMainHandItem().is(JadeShearsItem.CUTTERS) ? Kind.CUT : Kind.SOILED;
+            HerbEffects.show(level, kind, pos, player.position(), element.color());
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
 
     /** Its age is that of the plant. Only {@link JadeShearsItem#CUTTERS} keep it pure. */
     @Override

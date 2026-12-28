@@ -102,6 +102,17 @@ void main() {
         float feet = mix(1.0, smoothstep(0.05, 0.60, high + 0.25 * (streaks - 0.5)), second);
         light = (vec3(0.42, 0.72, 1.0) * (0.10 + streaks * 0.28) + vec3(0.80, 0.93, 1.0) * rim * 0.80) * feet;
         hides = (0.16 + 0.22 * rim) * feet;
+    } else if (skin == 5) {                                                 // SAP
+        vec3 pure = clamp(abs(mod(second * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+        vec3 tint = mix(vec3(1.0), pure, 0.78);
+        float wave = grown * 1.35 - 0.12;
+        float reached = smoothstep(wave + 0.02, wave - 0.12, high);
+        vec3 q = place * vec3(4.2, 2.0, 4.2) + vec3(0.0, -time * 0.9, 0.0);
+        q += (noise(place * 3.5 + 7.0) - 0.5) * 1.8;
+        float stream = smoothstep(0.80, 0.98, 1.0 - abs(2.0 * noise(q) - 1.0));
+        float front = exp(-pow((high - wave) * 13.0, 2.0));
+        light = tint * (stream * 0.75 + rim * 0.60 + 0.07) * reached + mix(tint, vec3(1.0), 0.6) * (stream * stream * 0.25 * reached + front * 0.45);
+        hides = 0.14 * reached;
     } else {                                                                // RIM
         light = mix(vec3(0.36, 0.78, 1.0), vec3(0.85, 0.96, 1.0), rim) * (rim * 0.85 + 0.07);
     }

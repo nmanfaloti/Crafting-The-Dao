@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.remedy;
 
-import net.minecraft.core.particles.DustParticleOptions;
+import net.ctd.ctdmod.herb.HerbEffects;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 /** Powder on paper, for oneself or, with a click, for another player or an animal. */
 public class PoulticeItem extends RemedyItem {
@@ -26,8 +26,7 @@ public class PoulticeItem extends RemedyItem {
         if (healer.level() instanceof ServerLevel level) {
             Remedy remedy = remedy(stack);
             remedy.lay(body);
-            level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(remedy.kind().color()).toVector3f(), 0.9f),
-                    body.getX(), body.getY(0.6), body.getZ(), 12, 0.3, 0.35, 0.3, 0);
+            HerbEffects.show(Kind.LAID, body, remedy.kind().color());
             level.playSound(null, body.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8f, 1.2f);
         }
         stack.consume(1, healer);

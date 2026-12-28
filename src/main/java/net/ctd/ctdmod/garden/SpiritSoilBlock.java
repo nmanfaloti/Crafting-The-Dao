@@ -1,14 +1,17 @@
 package net.ctd.ctdmod.garden;
 
+import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.VeinesSpirituelles;
+import net.ctd.ctdmod.herb.HerbEffects;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Earth that holds Qi, which herbs drink as they grow. Spirit crystals fill it at once, a spirit vein nearby little by little. */
 public class SpiritSoilBlock extends Block implements InsightProvider {
@@ -73,7 +77,7 @@ public class SpiritSoilBlock extends Block implements InsightProvider {
             int grade = ItemGrade.clamp(GradedItemStack.getGradeFromStack(stack));
             server.setBlockAndUpdate(pos, state.setValue(QI, Math.min(GardenSettings.FULL, state.getValue(QI) + grade)));
             server.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1, 0.7f);
-            server.sendParticles(CTDParticles.QI_GLINT.get(), pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 10, 0.3, 0.1, 0.3, 0.02);
+            HerbEffects.show(level, Kind.FILLED, pos.above(), 0);
             stack.consume(1, player);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
@@ -86,14 +90,17 @@ public class SpiritSoilBlock extends Block implements InsightProvider {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (random.nextFloat() < GardenSettings.VEIN && hasVein(level, pos)) {
-            level.setBlockAndUpdate(pos, state.setValue(QI, state.getValue(QI) + 1));
+        if (random.nextFloat() < GardenSettings.VEIN) {
+            vein(level, pos).ifPresent(vein -> {
+                level.setBlockAndUpdate(pos, state.setValue(QI, state.getValue(QI) + 1));
+                HerbEffects.show(level, Kind.FLOW, pos.above(), Vec3.atCenterOf(vein), 0);
+            });
         }
     }
 
-    private static boolean hasVein(Level level, BlockPos pos) {
+    private static Optional<BlockPos> vein(Level level, BlockPos pos) {
         int range = CultivationSettings.SPIRIT_VEIN_RANGE;
-        return BlockPos.findClosestMatch(pos, range, range, near -> level.isLoaded(near) && level.getBlockState(near).is(VeinesSpirituelles.VEINES)).isPresent();
+        return BlockPos.findClosestMatch(pos, range, range, near -> level.isLoaded(near) && level.getBlockState(near).is(VeinesSpirituelles.VEINES));
     }
 
     @Override
@@ -118,7 +125,7 @@ public class SpiritSoilBlock extends Block implements InsightProvider {
         int qi = qi(context.level(), context.pos());
         tooltip.status(Component.translatable(KEY + "qi", qi, GardenSettings.FULL));
         if (qi < GardenSettings.FULL) {
-            tooltip.nextStep(Component.translatable(KEY + (hasVein(context.level(), context.pos()) ? "vein" : "crystal")));
+            tooltip.nextStep(Component.translatable(KEY + (vein(context.level(), context.pos()).isPresent() ? "vein" : "crystal")));
         }
     }
 }

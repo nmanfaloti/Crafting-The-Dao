@@ -2,6 +2,7 @@ package net.ctd.ctdmod.garden;
 
 import java.util.EnumSet;
 import net.ctd.ctdmod.core.definition.CTDGarden;
+import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -44,6 +45,15 @@ public class SpiritBee extends Bee {
 
     public boolean delivered() {
         return delivered;
+    }
+
+    /** Pollen falls behind it as it flies. */
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide() && hasNectar() && random.nextInt(3) == 0) {
+            level().addParticle(CTDParticles.HERB_MOTE.get(), getRandomX(0.4), getY(0.3), getRandomZ(0.4), 0, 0, 0);
+        }
     }
 
     /** The herb its pollen comes from. */
