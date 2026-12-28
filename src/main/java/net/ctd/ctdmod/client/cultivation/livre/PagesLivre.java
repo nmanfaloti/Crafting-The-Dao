@@ -120,7 +120,7 @@ final class PagesLivre {
     private static void lieux(Plume plume) {
         plume.point(mot("lieux.veine", (int) CultivationSettings.SPIRIT_VEIN_MULTIPLIER, CultivationSettings.SPIRIT_VEIN_RANGE));
         plume.point(mot("lieux.biome", pourcent(CultivationSettings.PURE_BIOME_MULTIPLIER - 1)));
-        plume.point(mot("lieux.cristal", (int) CultivationSettings.SPIRIT_CRYSTAL_TICKS / TICKS_PAR_SECONDE));
+        plume.point(mot("lieux.cristal", (int) CultivationSettings.SPIRIT_CRYSTAL_TICKS / TICKS_PAR_SECONDE, CultivationSettings.SPIRIT_CRYSTAL_FUSION));
         plume.note(mot("lieux.cumul"));
     }
 

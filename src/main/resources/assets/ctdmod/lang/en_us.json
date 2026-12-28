@@ -825,7 +825,7 @@
   "livre.ctdmod.lieux": "Where to meditate",
   "livre.ctdmod.lieux.veine": "Near a Spirit Vein, %2$s blocks away or less: %1$s times more Qi.",
   "livre.ctdmod.lieux.biome": "In a pure place (frozen peaks, jungle, dark forest, old growth forests): %s%% more Qi.",
-  "livre.ctdmod.lieux.cristal": "A Spirit Crystal is worth %s seconds of meditation.",
+  "livre.ctdmod.lieux.cristal": "A Spirit Crystal stands for %1$s seconds of meditation. Four crystals laid in a diamond make one of the next grade, worth %2$s times more.",
   "livre.ctdmod.lieux.cumul": "The first two stack.",
   "livre.ctdmod.royaumes": "The realms",
   "livre.ctdmod.royaumes.1": "The path has %s realms. Each has 4 stages: Early, Mid, Late and Peak.",

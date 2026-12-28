@@ -819,7 +819,7 @@
   "livre.ctdmod.lieux": "Où méditer",
   "livre.ctdmod.lieux.veine": "Près d'une Veine Spirituelle, à %2$s blocs ou moins : %1$s fois plus de Qi.",
   "livre.ctdmod.lieux.biome": "Dans un lieu pur (pics gelés, jungle, forêt noire, vieilles forêts) : %s %% de Qi en plus.",
-  "livre.ctdmod.lieux.cristal": "Un Cristal spirituel remplace %s secondes de méditation.",
+  "livre.ctdmod.lieux.cristal": "Un Cristal spirituel remplace %1$s secondes de méditation. Quatre cristaux posés en losange en font un du rang suivant, qui vaut %2$s fois plus.",
   "livre.ctdmod.lieux.cumul": "Les deux premiers se cumulent.",
   "livre.ctdmod.royaumes": "Les royaumes",
   "livre.ctdmod.royaumes.1": "La voie compte %s royaumes. Chacun a 4 stades : Early, Mid, Late et Peak.",

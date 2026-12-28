@@ -77,6 +77,9 @@ public final class CultivationSettings {
     /** Durée de méditation que remplace un Cristal d'Esprit, en ticks (30 s). */
     public static final double SPIRIT_CRYSTAL_TICKS = 600.0;
 
+    /** Cristaux d'un rang qu'il faut pour en faire un du rang suivant ; il vaut autant qu'eux. */
+    public static final int SPIRIT_CRYSTAL_FUSION = 4;
+
     /** Délai entre deux Cristaux d'Esprit, en ticks. */
     public static final int SPIRIT_CRYSTAL_COOLDOWN_TICKS = 20;
 

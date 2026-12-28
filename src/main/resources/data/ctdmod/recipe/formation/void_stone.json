@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "ctdmod:spirit_crystal"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "P": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "pattern": [
+    "COC",
+    "OPO",
+    "COC"
+  ],
+  "result": {
+    "id": "ctdmod:void_stone",
+    "count": 1
+  }
+}

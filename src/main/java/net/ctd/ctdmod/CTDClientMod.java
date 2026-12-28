@@ -45,10 +45,14 @@ import net.ctd.ctdmod.client.render.formation.phantom.PhantomPlacer;
 import net.ctd.ctdmod.client.render.formation.puppet.StonePuppetRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDEntities;
+import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -134,6 +138,9 @@ public class CTDClientMod {
         event.enqueueWork(() -> {
             CraftingAnimations.registerDefaults();
             MiniGameScreens.registerDefaults();
+            // Chaque rang de cristal a sa couleur
+            ItemProperties.register(CTDItems.SPIRIT_CRYSTAL.get(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "grade"),
+                    (stack, level, holder, seed) -> GradedItemStack.getGradeFromStack(stack));
         });
     }
 

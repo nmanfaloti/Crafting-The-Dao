@@ -69,10 +69,10 @@ public class CTDItems {
             properties -> new LorgnetteItem(properties.stacksTo(1))
     );
 
-    public static final ItemDefinition<Item> SPIRIT_CRYSTAL = item(
+    public static final ItemDefinition<SpiritCrystal> SPIRIT_CRYSTAL = item(
             "Spirit Crystal",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
-            properties -> new SpiritCrystal(properties)
+            SpiritCrystal::new
     );
 
     /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
