@@ -71,7 +71,7 @@ public class HerbItem extends CTDBaseItem implements AuraSource, LookSource {
         HerbAge age = HerbAge.of(stack).on(HerbAge.today(player.level()));
         String why = constitution.isEmpty() ? "no_constitution" : Constitutions.has(player, constitution.get()) ? "already"
                 : age.stage() != HerbStage.ANCESTRAL ? "too_young" : age.pure() ? "" : "soiled";
-        return why.isEmpty() ? Optional.empty() : Optional.of(Component.translatable("message.ctdmod.herb." + why, HerbAge.OLDEST));
+        return why.isEmpty() ? Optional.empty() : Optional.of(Component.translatable("message.ctdmod.herb." + why));
     }
 
     @Override
@@ -113,11 +113,6 @@ public class HerbItem extends CTDBaseItem implements AuraSource, LookSource {
     // LOOKS
 
     @Override
-    public Component getName(ItemStack stack) {
-        return Component.translatable("item.ctdmod.herb.aged", super.getName(stack), HerbAge.of(stack).years());
-    }
-
-    @Override
     public int auraLevel(ItemStack stack) {
         return HerbAge.of(stack).stage().aura();
     }
@@ -137,7 +132,7 @@ public class HerbItem extends CTDBaseItem implements AuraSource, LookSource {
             lines.add(Component.translatable(KEY + "soiled").withStyle(ChatFormatting.RED));
         }
         if (!age.isKept() && age.years() > HerbAge.CENTURY) {
-            lines.add(Component.translatable(KEY + "ages", HerbAge.CENTURY).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable(KEY + "ages").withStyle(ChatFormatting.GRAY));
         }
     }
 }

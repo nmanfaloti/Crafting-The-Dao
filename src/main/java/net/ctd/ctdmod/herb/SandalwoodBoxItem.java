@@ -165,7 +165,7 @@ public class SandalwoodBoxItem extends Item implements AuraSource {
         BoxedHerbs contents = contents(box);
         lines.add(Component.translatable("tooltip.ctdmod.box.count", contents.count(), BoxedHerbs.CAPACITY).withStyle(ChatFormatting.GRAY));
         for (ItemStack herb : contents.herbs()) {
-            lines.add(Component.translatable("tooltip.ctdmod.box.herb", herb.getCount(), herb.getHoverName())
+            lines.add(Component.translatable("tooltip.ctdmod.box.herb", herb.getCount(), herb.getHoverName(), HerbAge.of(herb).stage().displayName())
                     .withStyle(HerbAge.of(herb).stage() == HerbStage.ANCESTRAL ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
         }
         lines.add(Component.translatable("tooltip.ctdmod.box.hint").withStyle(ChatFormatting.DARK_GRAY));

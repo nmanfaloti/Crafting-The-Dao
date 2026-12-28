@@ -161,7 +161,7 @@ public class HerbBlock extends BushBlock implements InsightProvider {
     public void addInsight(InsightTooltip tooltip, InsightContext context) {
         BlockState state = context.level().getBlockState(context.pos());
         int years = years(state);
-        tooltip.status(Component.translatable(KEY + "age", years, HerbStage.of(years).displayName()));
+        tooltip.status(HerbStage.of(years).displayName());
         if (years < HerbAge.OLDEST && !need.isMet(context.level(), context.pos())) {
             tooltip.problem(need.description());
         }
