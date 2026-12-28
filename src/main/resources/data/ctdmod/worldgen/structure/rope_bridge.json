@@ -1,0 +1,12 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:bamboo_sea"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "site": "rope_bridge",
+  "templates": [],
+  "sink": 0
+}

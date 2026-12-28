@@ -1,0 +1,14 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:celestial_peaks"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "site": "sky",
+  "templates": [
+    "ctdmod:land/sky_temple"
+  ],
+  "sink": 0
+}

@@ -40,7 +40,7 @@ public final class LandNoise {
      *
      * @param hollow how many blocks lower than around it is, less than 0 for a crest
      */
-    static BlockState cliff(BlockPos at, double hollow) {
+    public static BlockState cliff(BlockPos at, double hollow) {
         double tone = (at.getY() - FOOT) / TALL - Mth.clamp(0.3 * hollow, -0.9, 1.1)
                 + 0.7 * NOISE.getValue(at.getX() * 0.025, at.getZ() * 0.025 + at.getY() * 0.012)
                 + 0.45 * NOISE.getValue(at.getX() * 0.14, at.getZ() * 0.14 + at.getY() * 0.015)

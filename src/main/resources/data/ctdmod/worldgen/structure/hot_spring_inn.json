@@ -1,0 +1,14 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:ember_valley"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "site": "flat",
+  "templates": [
+    "ctdmod:land/hot_spring_inn"
+  ],
+  "sink": 1
+}

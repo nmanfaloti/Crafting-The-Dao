@@ -1,0 +1,15 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:plum_mountains"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "site": "stairway",
+  "templates": [
+    "ctdmod:land/plum_gate",
+    "ctdmod:land/hill_shrine"
+  ],
+  "sink": 0
+}

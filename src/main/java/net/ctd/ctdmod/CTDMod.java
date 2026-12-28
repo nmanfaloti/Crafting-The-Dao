@@ -107,6 +107,7 @@ public class CTDMod {
         CTDAttachments.DR.register(modEventBus);
         CTDParticles.DR.register(modEventBus);
         CTDFeatures.DR.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDLandmarks.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

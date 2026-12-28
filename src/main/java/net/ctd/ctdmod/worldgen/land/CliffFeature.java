@@ -2,6 +2,7 @@ package net.ctd.ctdmod.worldgen.land;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.ctd.ctdmod.worldgen.landmark.LandmarkStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -48,6 +49,9 @@ public class CliffFeature extends Feature<CliffFeature.Cliff> {
         for (int i = 0; i < TRIES; i++) {
             BlockPos edge = context.origin().offset(random.nextInt(16), 0, random.nextInt(16));
             edge = edge.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, edge.getX(), edge.getZ()) - 1);
+            if (LandmarkStructure.isTaken(level, edge)) {
+                continue;
+            }
             Direction out = Direction.Plane.HORIZONTAL.getRandomDirection(random);
             BlockPos beyond = edge.relative(out);
             if (!level.getBlockState(edge).isSolidRender(level, edge) || !level.isEmptyBlock(edge.above()) || !level.isEmptyBlock(beyond) || drop(level, edge, out) < VINES) {

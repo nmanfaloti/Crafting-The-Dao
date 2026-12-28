@@ -134,7 +134,7 @@ def grounds():
 
 # WHAT GROWS
 
-ON_GROUND = [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}]
+ON_GROUND = [{"type": "minecraft:in_square"}, {"type": "ctdmod:away_from_buildings"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}]
 
 
 def placed(name, feature, *how, more=()):
