@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * Server to clients: the light of a skill that belongs to no sect.
  *
  * @param body  whom it stays on, or {@link #NOBODY}
- * @param at    where it is when it stays on nobody
+ * @param at    where it is when it stays on nobody, and where it comes from
  * @param ticks how long it lasts
  */
 public record SkillLightPayload(Kind kind, int body, Vec3 at, int ticks) implements CustomPacketPayload {
@@ -38,6 +38,11 @@ public record SkillLightPayload(Kind kind, int body, Vec3 at, int ticks) impleme
     /** On a body. */
     public static void show(Kind kind, LivingEntity body, int ticks) {
         CTDNetworking.sendNear((ServerLevel) body.level(), body.position(), SEEN, new SkillLightPayload(kind, body.getId(), body.position(), ticks));
+    }
+
+    /** On a body, from the one who gives it. */
+    public static void show(Kind kind, LivingEntity body, Vec3 from, int ticks) {
+        CTDNetworking.sendNear((ServerLevel) body.level(), body.position(), SEEN, new SkillLightPayload(kind, body.getId(), from, ticks));
     }
 
     /** At a place. */

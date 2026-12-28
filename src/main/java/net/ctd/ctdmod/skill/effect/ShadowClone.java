@@ -77,7 +77,8 @@ public record ShadowClone(int life, int longer, float strength, float draws, flo
     /** It goes, and hurts the enemies of its author who stood too near. */
     void burst(ServerPlayer caster, LightningImage clone) {
         Vec3 at = clone.position();
-        SkillLightPayload.show(SkillLightPayload.Kind.BURST, caster.serverLevel(), at, SMOKE);
+        // its number tells what it looked like
+        SkillLightPayload.show(SkillLightPayload.Kind.BURST, clone, SMOKE);
         for (LivingEntity foe : clone.level().getEntitiesOfClass(LivingEntity.class, clone.getBoundingBox().inflate(radius),
                 body -> body.distanceToSqr(at) <= radius * radius && clone.hasLineOfSight(body) && FlameTargets.isFoe(caster, body))) {
             InnerBlast.hurt(caster, foe, InnerBlast.damage("skill_strike"), damage);

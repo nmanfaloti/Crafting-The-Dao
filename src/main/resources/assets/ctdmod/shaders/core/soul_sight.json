@@ -1,0 +1,11 @@
+{
+    "vertex": "ctdmod:soul_sight",
+    "fragment": "ctdmod:soul_sight",
+    "samplers": [ { "name": "Sampler0" } ],
+    "uniforms": [
+        { "name": "GameTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Seen", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Wave", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Aspect", "type": "float", "count": 1, "values": [ 1.7 ] }
+    ]
+}

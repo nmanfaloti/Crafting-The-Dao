@@ -389,8 +389,8 @@ public final class CombatAnimator {
         return animator == null || animator.body != entity || !animator.visible ? null : animator.shown;
     }
 
-    /** Someone is drawn in another pose than their own, as long as this lasts: for their images. */
-    public static void impose(LivingEntity entity, BodyPose pose, Runnable drawing) {
+    /** Someone is drawn in another pose than their own, as long as this lasts: for their images. @param pose nothing for someone who does not fight */
+    public static void impose(LivingEntity entity, @Nullable BodyPose pose, Runnable drawing) {
         imposedOn = entity;
         imposed = pose;
         try {
@@ -404,6 +404,9 @@ public final class CombatAnimator {
     /** Called after the usual pose of a player. Angles in degrees. Tells whether the model was moved. */
     public static boolean pose(LivingEntity entity, PlayerModel<?> model, float walk, float yaw, float pitch) {
         if (entity == imposedOn) {
+            if (imposed == null) {
+                return false;
+            }
             imposed.apply(model);
             CombatBodyLayer.dress(model);
             return true;

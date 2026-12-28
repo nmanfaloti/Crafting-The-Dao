@@ -6,6 +6,7 @@ import java.util.Map;
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.combat.anim.CombatAnimator;
 import net.ctd.ctdmod.skill.effect.LightningImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,8 +25,8 @@ public final class LikenessKeeper {
     private static final int AWAITED = 20;
     /** Ticks a name stays hidden after the last image. */
     private static final int NAMELESS = 2;
-    /** Ticks before a double takes the looks of its author: they have done their gesture by then, and smoke hides it until it does. */
-    private static final int STANDS_UP = 9;
+    /** Ticks before a double takes the looks of its author: the smoke is thick by then. */
+    static final int STANDS_UP = 3;
 
     private record Kept(Likeness likeness, long since) {
     }
@@ -61,9 +62,21 @@ public final class LikenessKeeper {
     static Likeness of(LightningImage image, float partialTick) {
         Kept kept = IMAGES.get(image.getId());
         if (kept == null && image.tickCount > (image.isShadow() ? STANDS_UP : 1) && image.level().getEntity(image.owner()) instanceof LivingEntity owner) {
-            take(owner, image.getId(), partialTick);
+            if (image.isShadow()) {
+                // it stands at ease, whatever gesture its author has not finished
+                CombatAnimator.impose(owner, null, () -> take(owner, image.getId(), partialTick));
+            } else {
+                take(owner, image.getId(), partialTick);
+            }
             kept = IMAGES.get(image.getId());
         }
+        return kept == null ? null : kept.likeness;
+    }
+
+    /** What an image that is no more looked like. */
+    @Nullable
+    static Likeness last(int image) {
+        Kept kept = IMAGES.get(image);
         return kept == null ? null : kept.likeness;
     }
 
