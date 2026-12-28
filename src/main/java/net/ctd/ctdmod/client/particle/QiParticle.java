@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.CherryParticle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
@@ -207,6 +208,8 @@ public abstract class QiParticle extends TextureSheetParticle {
                 avecImage(new Aspire(level, x, y, z, vx, vy, vz), images));
             event.registerSpriteSet(CTDParticles.HERB_MOTE.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 avecImage(new HerbMote(level, x, y, z), images));
+            event.registerSpriteSet(CTDParticles.MAPLE_LEAF.get(), images -> (type, level, x, y, z, vx, vy, vz) -> new CherryParticle(level, x, y, z, images) {
+            });
             event.registerSpriteSet(CTDParticles.QI_GLINT.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 new Eclat(level, x, y, z, vx, vy, vz, images));
         }

@@ -4,6 +4,8 @@
     "minecraft:windswept_hills",
     "minecraft:forest",
     "minecraft:birch_forest",
-    "minecraft:old_growth_birch_forest"
+    "minecraft:old_growth_birch_forest",
+    "ctdmod:plum_mountains",
+    "ctdmod:bamboo_sea"
   ]
 }

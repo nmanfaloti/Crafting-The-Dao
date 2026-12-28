@@ -28,6 +28,9 @@ public final class CTDParticles {
     /** A golden mote that rises slowly from an ancestral herb. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HERB_MOTE = simple("herb_mote");
 
+    /** A leaf of the maples, that falls as the petals of the cherry tree do. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MAPLE_LEAF = simple("maple_leaf");
+
     /** A puff of mist, of any color. */
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = DR.register("mist", () -> new ParticleType<ColorParticleOption>(false) {
         @Override

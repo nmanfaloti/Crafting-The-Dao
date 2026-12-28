@@ -2183,5 +2183,15 @@
   "livre.ctdmod.arbres.recolte": "Harvesting",
   "livre.ctdmod.arbres.recolte.peche": "Hangs under the leaves. The pit sometimes stays in the hand.",
   "livre.ctdmod.arbres.recolte.the": "Picked again and again. Dawn gives twice as much.",
-  "livre.ctdmod.arbres.recolte.bambou": "Cut it above its foot: it grows back."
+  "livre.ctdmod.arbres.recolte.bambou": "Cut it above its foot: it grows back.",
+  "biome.ctdmod.plum_mountains": "Plum Mountains",
+  "biome.ctdmod.bamboo_sea": "Bamboo Sea",
+  "biome.ctdmod.celestial_peaks": "Celestial Peaks",
+  "biome.ctdmod.ember_valley": "Ember Valley",
+  "biome.ctdmod.demonic_wastes": "Demonic Wastes",
+  "block.ctdmod.red_maple_leaves": "Red Maple Leaves",
+  "block.ctdmod.golden_maple_leaves": "Golden Maple Leaves",
+  "block.ctdmod.maple_sapling": "Maple Sapling",
+  "block.ctdmod.hot_spring_stone": "Hot Spring Stone",
+  "livre.ctdmod.lieux.terres": "Qi is dense on the Celestial Peaks. In the Demonic Wastes it comes faster still, but it poisons."
 }

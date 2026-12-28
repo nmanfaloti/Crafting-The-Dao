@@ -1,0 +1,51 @@
+{
+  "type": "ctdmod:ground",
+  "config": {
+    "biome": "ctdmod:ember_valley",
+    "top": {
+      "type": "minecraft:noise_provider",
+      "seed": 2417,
+      "scale": 0.06,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0,
+          0.6
+        ]
+      },
+      "states": [
+        {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:coarse_dirt"
+        },
+        {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:red_sandstone"
+        },
+        {
+          "Name": "minecraft:terracotta"
+        },
+        {
+          "Name": "minecraft:coarse_dirt"
+        }
+      ]
+    },
+    "under": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:terracotta"
+      }
+    },
+    "depth": 4
+  }
+}

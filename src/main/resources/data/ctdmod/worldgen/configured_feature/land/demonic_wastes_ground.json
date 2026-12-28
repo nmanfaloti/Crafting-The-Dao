@@ -1,0 +1,48 @@
+{
+  "type": "ctdmod:ground",
+  "config": {
+    "biome": "ctdmod:demonic_wastes",
+    "top": {
+      "type": "minecraft:noise_provider",
+      "seed": 2417,
+      "scale": 0.06,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0,
+          0.6
+        ]
+      },
+      "states": [
+        {
+          "Name": "minecraft:soul_soil"
+        },
+        {
+          "Name": "minecraft:blackstone"
+        },
+        {
+          "Name": "minecraft:mud"
+        },
+        {
+          "Name": "minecraft:blackstone"
+        },
+        {
+          "Name": "minecraft:soul_soil"
+        },
+        {
+          "Name": "minecraft:coarse_dirt"
+        },
+        {
+          "Name": "minecraft:mud"
+        }
+      ]
+    },
+    "under": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:blackstone"
+      }
+    },
+    "depth": 4
+  }
+}

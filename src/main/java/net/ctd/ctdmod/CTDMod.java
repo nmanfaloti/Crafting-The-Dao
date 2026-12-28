@@ -77,6 +77,7 @@ public class CTDMod {
         net.ctd.ctdmod.core.definition.CTDRemedies.init();
         net.ctd.ctdmod.core.definition.CTDGarden.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDOrchard.register();
+        net.ctd.ctdmod.core.definition.CTDLands.register();
         net.ctd.ctdmod.core.definition.CTDGuardians.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         net.ctd.ctdmod.forge.Forge.register(modEventBus);

@@ -2,6 +2,7 @@
   "values": [
     "#minecraft:is_jungle",
     "#minecraft:is_savanna",
-    "minecraft:mangrove_swamp"
+    "minecraft:mangrove_swamp",
+    "ctdmod:ember_valley"
   ]
 }

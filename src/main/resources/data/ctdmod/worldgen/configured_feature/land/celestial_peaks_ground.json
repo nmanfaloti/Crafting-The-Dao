@@ -1,0 +1,54 @@
+{
+  "type": "ctdmod:ground",
+  "config": {
+    "biome": "ctdmod:celestial_peaks",
+    "top": {
+      "type": "minecraft:noise_provider",
+      "seed": 2417,
+      "scale": 0.06,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0,
+          0.6
+        ]
+      },
+      "states": [
+        {
+          "Name": "minecraft:stone"
+        },
+        {
+          "Name": "minecraft:calcite"
+        },
+        {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:stone"
+        },
+        {
+          "Name": "minecraft:calcite"
+        },
+        {
+          "Name": "minecraft:andesite"
+        }
+      ]
+    },
+    "under": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:stone"
+      }
+    },
+    "depth": 5
+  }
+}

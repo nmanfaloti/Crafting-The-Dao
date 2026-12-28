@@ -1,0 +1,14 @@
+{
+  "type": "ctdmod:crooked_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:dark_oak_wood",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "lowest": 5,
+    "highest": 10,
+    "bends": 0.55
+  }
+}

@@ -7,6 +7,8 @@
     "minecraft:river",
     "minecraft:flower_forest",
     "minecraft:cherry_grove",
-    "minecraft:birch_forest"
+    "minecraft:birch_forest",
+    "ctdmod:plum_mountains",
+    "ctdmod:bamboo_sea"
   ]
 }

@@ -2181,5 +2181,15 @@
   "livre.ctdmod.arbres.recolte": "Récolter",
   "livre.ctdmod.arbres.recolte.peche": "Pend sous les feuilles. Le noyau reste parfois en main.",
   "livre.ctdmod.arbres.recolte.the": "Se cueille encore et encore. L'aube en donne deux fois plus.",
-  "livre.ctdmod.arbres.recolte.bambou": "Coupe-le au-dessus du pied : il repart."
+  "livre.ctdmod.arbres.recolte.bambou": "Coupe-le au-dessus du pied : il repart.",
+  "biome.ctdmod.plum_mountains": "Monts des Pruniers",
+  "biome.ctdmod.bamboo_sea": "Mer de Bambous",
+  "biome.ctdmod.celestial_peaks": "Pics Célestes",
+  "biome.ctdmod.ember_valley": "Vallée de Braise",
+  "biome.ctdmod.demonic_wastes": "Landes Démoniaques",
+  "block.ctdmod.red_maple_leaves": "Feuilles d'Érable Rouge",
+  "block.ctdmod.golden_maple_leaves": "Feuilles d'Érable Doré",
+  "block.ctdmod.maple_sapling": "Pousse d'Érable",
+  "block.ctdmod.hot_spring_stone": "Pierre de Source Chaude",
+  "livre.ctdmod.lieux.terres": "Le Qi est dense sur les Pics Célestes. Dans les Landes Démoniaques il vient plus vite encore, mais il empoisonne."
 }

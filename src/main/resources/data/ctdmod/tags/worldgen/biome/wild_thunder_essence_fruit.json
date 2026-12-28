@@ -3,6 +3,7 @@
     "#minecraft:is_hill",
     "minecraft:stony_peaks",
     "minecraft:windswept_savanna",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "ctdmod:celestial_peaks"
   ]
 }

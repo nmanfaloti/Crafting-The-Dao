@@ -1,0 +1,14 @@
+{
+  "type": "ctdmod:crooked_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:bone_block",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "lowest": 2,
+    "highest": 4,
+    "bends": 1.0
+  }
+}
