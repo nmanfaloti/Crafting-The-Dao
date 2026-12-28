@@ -1,9 +1,14 @@
 package net.ctd.ctdmod.worldgen.landmark;
 
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -19,8 +24,15 @@ final class Terrain {
     private static final int AROUND = 56;
     private static final int TRIES = 70;
     private static final int UNEVEN = 6;
+    /** The terrain is drawn in cells this high: cut elsewhere, a column would not be the same. */
+    private static final int CELL = 8;
+    private static final int WINDOW = 32;
     private static final int VOID = 22;
     private static final int CLIFF = 16;
+    /** How far from its edge a cliff is looked for. */
+    private static final int BRINK = 14;
+    /** Measuring takes a few milliseconds each time, and the world waits: no more cliffs than this. */
+    private static final int MEASURED = 12;
     private static final int LONGEST = 58;
     private static final int SHORTEST = 22;
     private static final int STAIRS = 34;
@@ -39,10 +51,27 @@ final class Terrain {
 
     private final Structure.GenerationContext context;
     private final WorldgenRandom random;
+    /** The same places are asked for again and again, and each answer is dear. */
+    private final Long2IntOpenHashMap drawn = new Long2IntOpenHashMap();
+    private final Long2IntOpenHashMap measured = new Long2IntOpenHashMap();
 
     Terrain(Structure.GenerationContext context) {
         this.context = context;
         this.random = context.random();
+    }
+
+    /** Whether the land it belongs to is anywhere near: most of the world is not worth a search. */
+    boolean isHome() {
+        BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
+        for (int x = -AROUND; x <= AROUND; x += AROUND) {
+            for (int z = -AROUND; z <= AROUND; z += AROUND) {
+                BlockPos at = middle.offset(x, 0, z);
+                if (context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(at.getX()), QuartPos.fromBlock(rough(at)), QuartPos.fromBlock(at.getZ()), context.randomState().sampler()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private int rough(BlockPos at) {
@@ -50,12 +79,30 @@ final class Terrain {
     }
 
     private int rough(int x, int z) {
-        return Mth.floor(128 + 128 * context.randomState().router().depth().compute(new DensityFunction.SinglePointContext(x, 128, z)));
+        return drawn.computeIfAbsent(ChunkPos.asLong(x, z), key -> Mth.floor(128 + 128 * context.randomState().router().depth().compute(new DensityFunction.SinglePointContext(x, 128, z))));
     }
 
     /** The highest block of ground. */
     BlockPos surface(int x, int z) {
-        return new BlockPos(x, context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()), z);
+        return new BlockPos(x, measured.computeIfAbsent(ChunkPos.asLong(x, z), key -> measure(x, z)), z);
+    }
+
+    /** Only the part of the column where the ground should be; all of it when it is not there. */
+    private int measure(int x, int z) {
+        int middle = Mth.floorDiv(rough(x, z), CELL) * CELL;
+        int low = Math.max(context.heightAccessor().getMinBuildHeight(), middle - WINDOW);
+        int high = Math.min(context.heightAccessor().getMaxBuildHeight(), middle + WINDOW);
+        if (high > low) {
+            int y = highest(x, z, LevelHeightAccessor.create(low, high - low));
+            if (y >= low && y < high - 1) {
+                return y;
+            }
+        }
+        return highest(x, z, context.heightAccessor());
+    }
+
+    private int highest(int x, int z, LevelHeightAccessor where) {
+        return context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, where, context.randomState());
     }
 
     private BlockPos surface(BlockPos at) {
@@ -89,27 +136,49 @@ final class Terrain {
     }
 
     Optional<Spot> cliff() {
-        for (int i = 0; i < TRIES * 3; i++) {
+        int looked = 0;
+        for (int i = 0; i < TRIES * 3 && looked < MEASURED; i++) {
             BlockPos at = anywhere();
             int y = rough(at);
             for (Direction out : Direction.Plane.HORIZONTAL) {
-                if (y < DRY + CLIFF || rough(at.relative(out, 14)) > y - CLIFF || Math.abs(rough(at.relative(out, -7)) - y) > 5) {
+                if (y < DRY + CLIFF || rough(at.relative(out, BRINK)) > y - CLIFF || Math.abs(rough(at.relative(out, -7)) - y) > 5
+                        || rough(at.relative(out, -7).relative(out.getClockWise(), 6)) > y + 6 || rough(at.relative(out, -7).relative(out.getClockWise(), -6)) > y + 6) {
                     continue;
                 }
-                BlockPos edge = surface(at);
-                for (int step = 1; step < 14; step++) {
-                    BlockPos next = surface(at.relative(out, step));
-                    if (next.getY() < edge.getY() - 2 && surface(at.relative(out, step + 2)).getY() < edge.getY() - 7) {
-                        if (isWalled(edge, out)) {
-                            break;
-                        }
-                        return Optional.of(new Spot(edge, out));
-                    }
-                    edge = next;
+                looked++;
+                BlockPos edge = lip(at, out);
+                if (edge != null && !isWalled(edge, out)) {
+                    return Optional.of(new Spot(edge, out));
                 }
             }
         }
         return Optional.empty();
+    }
+
+    /** The last step before the void, found by halves: measuring every step would take far longer. */
+    @Nullable
+    private BlockPos lip(BlockPos at, Direction out) {
+        int near = 0;
+        int far = BRINK;
+        int top = surface(at).getY();
+        int bottom = surface(at.relative(out, far)).getY();
+        if (bottom > top - 10) {
+            return null;
+        }
+        while (far - near > 1) {
+            int half = (near + far) / 2;
+            if (surface(at.relative(out, half)).getY() > (top + bottom) / 2) {
+                near = half;
+            } else {
+                far = half;
+            }
+        }
+        while (near > 0 && surface(at.relative(out, near - 1)).getY() > surface(at.relative(out, near)).getY() + 1) {
+            near--;
+        }
+        BlockPos edge = surface(at.relative(out, near));
+        boolean falls = surface(at.relative(out, near + 1)).getY() < edge.getY() - 1 && surface(at.relative(out, near + 3)).getY() < edge.getY() - 7;
+        return falls ? edge : null;
     }
 
     /** Whether the mountain goes on up right behind, or beside: one would have to cut into it. */
@@ -209,7 +278,10 @@ final class Terrain {
         int[] heights = new int[STAIRS];
         heights[0] = surface(foot).getY();
         for (int step = 1; step < STAIRS; step++) {
-            heights[step] = Mth.clamp(surface(foot.relative(up, step)).getY(), heights[step - 1], heights[step - 1] + 1);
+            // One step in two is measured, the other lies between
+            int y = step % 2 == 0 ? surface(foot.relative(up, step)).getY()
+                    : (surface(foot.relative(up, step - 1)).getY() + surface(foot.relative(up, step + 1)).getY() + 1) / 2;
+            heights[step] = Mth.clamp(y, heights[step - 1], heights[step - 1] + 1);
         }
         return heights;
     }
