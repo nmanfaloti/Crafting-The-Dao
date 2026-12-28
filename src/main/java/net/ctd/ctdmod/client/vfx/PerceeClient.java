@@ -179,6 +179,12 @@ public final class PerceeClient {
         return e == null ? 1 : e.percee.opacite(e.temps(partiel()));
     }
 
+    /** Fermeture des paupières d'un joueur en transition, 0 en dehors. */
+    static float paupieres(Entity entite) {
+        EnCours e = de(entite);
+        return e == null ? 0 : e.percee.paupieres(e.temps(partiel()));
+    }
+
     /** Vrai si l'ombre du joueur, dessinée à sa position réelle, ne serait pas sous ses pieds. */
     public static boolean sansOmbre(Entity entite) {
         EnCours e = de(entite);
