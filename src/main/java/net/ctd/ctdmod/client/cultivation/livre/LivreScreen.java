@@ -3,7 +3,6 @@ package net.ctd.ctdmod.client.cultivation.livre;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
-import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.ui.SlantPainter;
 import net.ctd.ctdmod.client.ui.UiSkin;
@@ -13,7 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 /** Le livre de cultivation ouvert : deux pages de papier, que l'on tourne. Il se rouvre où on l'a laissé. */
@@ -27,8 +28,10 @@ public final class LivreScreen extends PageScreen {
     private static final int MARGE = 15;
     /** Sous le texte, pour le numéro de la page. */
     private static final int BAS = 22;
-    /** Place sous le livre, pour les touches. */
-    private static final int AIDE = 15;
+    /** Les flèches des livres du jeu, dans les coins du bas. */
+    private static final int FLECHE_LARGE = 23;
+    private static final int FLECHE_HAUTE = 13;
+    private static final int FLECHE_MARGE = 9;
     private static final int BORD = 4;
     private static final float PLUS_GRAND = 2;
     private static final int DUREE_MS = 320;
@@ -87,7 +90,7 @@ public final class LivreScreen extends PageScreen {
 
     private float echelle() {
         float large = 2 * (LARGEUR + TRANCHE + COUVERTURE + BORD);
-        float haute = HAUTEUR + COUVERTURE * 2 + RUBAN_HAUT + AIDE + BORD;
+        float haute = HAUTEUR + COUVERTURE * 2 + RUBAN_HAUT + BORD * 2;
         return Math.min(PLUS_GRAND, Math.min(width / large, height / haute));
     }
 
@@ -96,7 +99,7 @@ public final class LivreScreen extends PageScreen {
     }
 
     private int haut() {
-        return Math.round((height / echelle() - AIDE + RUBAN_HAUT - HAUTEUR) / 2);
+        return Math.round((height / echelle() + RUBAN_HAUT - HAUTEUR) / 2);
     }
 
     private int gauche(boolean droite) {
@@ -112,10 +115,9 @@ public final class LivreScreen extends PageScreen {
         graphics.pose().pushPose();
         graphics.pose().scale(echelle, echelle, 1);
         livre(graphics);
+        fleche(graphics, false, mouseX / echelle, mouseY / echelle);
+        fleche(graphics, true, mouseX / echelle, mouseY / echelle);
         graphics.pose().popPose();
-        Component aide = Component.translatable("livre.ctdmod.aide");
-        Component ecrite = font.width(UiSkin.texte(aide)) <= width - BORD * 2 ? UiSkin.texte(aide) : Page.small(Page.fit(font, aide, width - BORD * 2));
-        graphics.drawString(font, ecrite, (width - font.width(ecrite)) / 2, Math.round((haut() + HAUTEUR + COUVERTURE + BORD) * echelle), UiTheme.TEXT, true);
     }
 
     private void livre(GuiGraphics graphics) {
@@ -131,6 +133,35 @@ public final class LivreScreen extends PageScreen {
             tourner(graphics, Mth.sin(temps * Mth.HALF_PI));
         }
         ruban(graphics);
+    }
+
+    /** Le bouton qui tourne la page, là où il en reste une ; il rougit sous la souris. */
+    private void fleche(GuiGraphics graphics, boolean droite, double mouseX, double mouseY) {
+        if (tourne(droite)) {
+            // L'image du jeu est claire comme le papier : l'encre la rend lisible
+            int encre = surFleche(droite, mouseX, mouseY) ? Plume.VERMILLON : Plume.ENCRE_PALE;
+            graphics.setColor(FastColor.ARGB32.red(encre) / 255f, FastColor.ARGB32.green(encre) / 255f, FastColor.ARGB32.blue(encre) / 255f, 1);
+            graphics.blitSprite(ResourceLocation.withDefaultNamespace("widget/page_" + (droite ? "forward" : "backward")),
+                flecheX(droite), flecheY(), FLECHE_LARGE, FLECHE_HAUTE);
+            graphics.setColor(1, 1, 1, 1);
+        }
+    }
+
+    private boolean tourne(boolean droite) {
+        return droite ? ouverte < derniere() : ouverte > 0;
+    }
+
+    private int flecheX(boolean droite) {
+        return droite ? milieu() + LARGEUR - FLECHE_MARGE - FLECHE_LARGE : milieu() - LARGEUR + FLECHE_MARGE;
+    }
+
+    private int flecheY() {
+        return haut() + HAUTEUR - FLECHE_MARGE - FLECHE_HAUTE;
+    }
+
+    private boolean surFleche(boolean droite, double mouseX, double mouseY) {
+        return tourne(droite) && mouseX >= flecheX(droite) && mouseX < flecheX(droite) + FLECHE_LARGE
+            && mouseY >= flecheY() && mouseY < flecheY() + FLECHE_HAUTE;
     }
 
     /** La feuille se lève d'un côté, puis retombe de l'autre avec ce qui est écrit à son dos. */
@@ -246,7 +277,7 @@ public final class LivreScreen extends PageScreen {
         }
     }
 
-    /** Un lien, le marque-page, ou le bord d'une page pour la tourner. */
+    /** Une flèche, un lien ou le marque-page. */
     @Override
     public boolean mouseClicked(double sourisX, double sourisY, int button) {
         double mouseX = sourisX / echelle();
@@ -254,6 +285,12 @@ public final class LivreScreen extends PageScreen {
         if (mouseX >= rubanX() && mouseX < rubanX() + RUBAN_LARGE && mouseY < haut() && mouseY >= haut() - COUVERTURE - RUBAN_HAUT) {
             aller(duJoueur());
             return true;
+        }
+        for (boolean cote : new boolean[] {false, true}) {
+            if (surFleche(cote, mouseX, mouseY)) {
+                aller(ouverte + (cote ? 1 : -1));
+                return true;
+            }
         }
         if (Math.abs(mouseX - milieu()) > LARGEUR || mouseY < haut() || mouseY > haut() + HAUTEUR) {
             return super.mouseClicked(sourisX, sourisY, button);
@@ -266,8 +303,7 @@ public final class LivreScreen extends PageScreen {
                 return true;
             }
         }
-        aller(ouverte + (droite ? 1 : -1));
-        return true;
+        return super.mouseClicked(sourisX, sourisY, button);
     }
 
     @Override
