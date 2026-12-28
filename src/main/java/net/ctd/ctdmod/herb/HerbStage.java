@@ -1,6 +1,12 @@
 package net.ctd.ctdmod.herb;
 
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
+import java.util.Locale;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /** How far a spirit herb has grown. */
 public enum HerbStage {
@@ -8,6 +14,11 @@ public enum HerbStage {
     YOUNG(100, 0),
     MATURE(500, 2),
     ANCESTRAL(1000, 4);
+
+    public static final Codec<HerbStage> CODEC = Codec.stringResolver(HerbStage::path,
+            path -> Arrays.stream(values()).filter(stage -> stage.path().equals(path)).findFirst().orElse(null));
+    public static final StreamCodec<ByteBuf, HerbStage> STREAM_CODEC =
+            ByteBufCodecs.idMapper(i -> values()[Math.floorMod(i, values().length)], HerbStage::ordinal);
 
     private final int years;
     private final int aura;
@@ -31,7 +42,11 @@ public enum HerbStage {
         return years >= ANCESTRAL.years ? ANCESTRAL : years >= MATURE.years ? MATURE : years >= YOUNG.years ? YOUNG : SPROUT;
     }
 
+    private String path() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
     public Component displayName() {
-        return Component.translatable("herb.ctdmod.stage." + name().toLowerCase(java.util.Locale.ROOT));
+        return Component.translatable("herb.ctdmod.stage." + path());
     }
 }

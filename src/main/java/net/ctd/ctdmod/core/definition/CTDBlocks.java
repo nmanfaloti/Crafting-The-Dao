@@ -109,6 +109,22 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Herbs hang there to dry. */
+    public static final BlockDefinition<net.ctd.ctdmod.remedy.DryingRackBlock> DRYING_RACK = block(
+            "Drying Rack",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "drying_rack"),
+            props -> new net.ctd.ctdmod.remedy.DryingRackBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Turns dried herbs to powder. */
+    public static final BlockDefinition<net.ctd.ctdmod.remedy.MortarBlock> MORTAR = block(
+            "Mortar",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "mortar"),
+            props -> new net.ctd.ctdmod.remedy.MortarBlock(props.noOcclusion().mapColor(MapColor.STONE).strength(1.5f).sound(SoundType.STONE)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     /** A body of straw to learn to fight. */
     public static final BlockDefinition<TrainingDummyBlock> TRAINING_DUMMY = block(
             "Training Dummy",

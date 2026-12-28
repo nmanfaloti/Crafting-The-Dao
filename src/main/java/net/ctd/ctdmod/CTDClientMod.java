@@ -98,6 +98,7 @@ public class CTDClientMod {
         container.getEventBus().addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) -> event.register(
                 (vial, layer) -> layer == 1 ? net.minecraft.util.FastColor.ARGB32.opaque(net.ctd.ctdmod.insect.VenomItem.venom(vial).kind().color()) : -1,
                 net.ctd.ctdmod.core.definition.CTDInsects.VENOM.get()));
+        net.ctd.ctdmod.client.remedy.RemedyClient.register(container.getEventBus());
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(PhantomPlacer::registerLayer);
         container.getEventBus().addListener(RuneSlotHighlight::registerLayer);
