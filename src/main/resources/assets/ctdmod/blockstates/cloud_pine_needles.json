@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "ctdmod:block/cloud_pine_needles"
-    }
+    "": [
+      {
+        "model": "ctdmod:block/cloud_pine_needles"
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_1"
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_1",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_1",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_1",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_2"
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_2",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_2",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_2",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_3"
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_3",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_3",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/cloud_pine_needles_3",
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "ctdmod:block/red_maple_leaves"
-    }
+    "": [
+      {
+        "model": "ctdmod:block/red_maple_leaves"
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_1"
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_1",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_1",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_1",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_2"
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_2",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_2",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_2",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_3"
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_3",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_3",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/red_maple_leaves_3",
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,7 +1,100 @@
 {
   "variants": {
-    "": {
-      "model": "ctdmod:block/giant_bamboo"
+    "east=false,joint=false,north=false,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0000"
+    },
+    "east=false,joint=true,north=false,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0000_joint"
+    },
+    "east=false,joint=false,north=false,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0001"
+    },
+    "east=false,joint=true,north=false,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0001_joint"
+    },
+    "east=false,joint=false,north=false,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0010"
+    },
+    "east=false,joint=true,north=false,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0010_joint"
+    },
+    "east=false,joint=false,north=false,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0011"
+    },
+    "east=false,joint=true,north=false,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0011_joint"
+    },
+    "east=true,joint=false,north=false,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0100"
+    },
+    "east=true,joint=true,north=false,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0100_joint"
+    },
+    "east=true,joint=false,north=false,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0101"
+    },
+    "east=true,joint=true,north=false,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0101_joint"
+    },
+    "east=true,joint=false,north=false,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0110"
+    },
+    "east=true,joint=true,north=false,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/0110_joint"
+    },
+    "east=true,joint=false,north=false,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0111"
+    },
+    "east=true,joint=true,north=false,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/0111_joint"
+    },
+    "east=false,joint=false,north=true,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1000"
+    },
+    "east=false,joint=true,north=true,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1000_joint"
+    },
+    "east=false,joint=false,north=true,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1001"
+    },
+    "east=false,joint=true,north=true,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1001_joint"
+    },
+    "east=false,joint=false,north=true,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1010"
+    },
+    "east=false,joint=true,north=true,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1010_joint"
+    },
+    "east=false,joint=false,north=true,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1011"
+    },
+    "east=false,joint=true,north=true,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1011_joint"
+    },
+    "east=true,joint=false,north=true,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1100"
+    },
+    "east=true,joint=true,north=true,south=false,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1100_joint"
+    },
+    "east=true,joint=false,north=true,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1101"
+    },
+    "east=true,joint=true,north=true,south=false,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1101_joint"
+    },
+    "east=true,joint=false,north=true,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1110"
+    },
+    "east=true,joint=true,north=true,south=true,west=false": {
+      "model": "ctdmod:block/giant_bamboo/1110_joint"
+    },
+    "east=true,joint=false,north=true,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1111"
+    },
+    "east=true,joint=true,north=true,south=true,west=true": {
+      "model": "ctdmod:block/giant_bamboo/1111_joint"
     }
   }
 }

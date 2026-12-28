@@ -43,3 +43,5 @@ doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles
 - `client/land/ValleyMist` : nappes de brume, d'une couleur par terre, qui s'effacent à moins de 7 blocs du joueur.
 - `client/land/LightShaft` : rayons de soleil sous les bambous, le jour et sans pluie.
 - `HotSpringFeature` : bassin simple, chaud ou à nénuphars. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.
+- `GiantBambooBlock` : textures connectées. Chaque bloc sait quels côtés continuent dans son voisin (`north`, `east`, `south`, `west`) et s'il porte un anneau (`joint`). Deux tiges générées côte à côte restent séparées ; posés à la main, les blocs se raccordent toujours.
+- Feuillages et Pierre de Source Chaude : quatre textures tirées au hasard et tournées, pour qu'aucun motif ne se répète.

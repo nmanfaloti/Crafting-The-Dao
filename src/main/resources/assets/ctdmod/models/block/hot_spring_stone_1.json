@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ctdmod:block/land/hot_spring_stone_1"
+  }
+}

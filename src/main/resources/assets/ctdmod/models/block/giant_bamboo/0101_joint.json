@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "ctdmod:block/land/bamboo/side_00",
+    "up": "ctdmod:block/land/bamboo/end_0101",
+    "down": "ctdmod:block/land/bamboo/end_0101",
+    "north": "ctdmod:block/land/bamboo/side_11_joint",
+    "south": "ctdmod:block/land/bamboo/side_11_joint",
+    "east": "ctdmod:block/land/bamboo/side_00_joint",
+    "west": "ctdmod:block/land/bamboo/side_00_joint"
+  }
+}

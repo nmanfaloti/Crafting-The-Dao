@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "ctdmod:block/plum_blossoms"
-    }
+    "": [
+      {
+        "model": "ctdmod:block/plum_blossoms"
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_1"
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_1",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_1",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_1",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_2"
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_2",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_2",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_2",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_3"
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_3",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_3",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/plum_blossoms_3",
+        "y": 270
+      }
+    ]
   }
 }

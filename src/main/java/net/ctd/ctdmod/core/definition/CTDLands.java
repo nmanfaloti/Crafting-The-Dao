@@ -7,6 +7,7 @@ import net.ctd.ctdmod.worldgen.land.CrookedTreeFeature;
 import net.ctd.ctdmod.worldgen.land.FloatingRockFeature;
 import net.ctd.ctdmod.worldgen.land.GroundFeature;
 import net.ctd.ctdmod.worldgen.land.GiantTreeFeature;
+import net.ctd.ctdmod.worldgen.land.GiantBambooBlock;
 import net.ctd.ctdmod.worldgen.land.GiantBambooFeature;
 import net.ctd.ctdmod.worldgen.land.SpringTerracesFeature;
 import net.ctd.ctdmod.worldgen.land.FangsFeature;
@@ -18,7 +19,6 @@ import net.ctd.ctdmod.worldgen.land.StonePillarsFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CherryLeavesBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -43,8 +43,8 @@ public final class CTDLands {
             properties -> new CherryLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES).mapColor(MapColor.CRIMSON_STEM)), CTDCreativeTabIds.ALCHEMY);
     public static final BlockDefinition<LeavesBlock> BAMBOO_CANOPY = CTDBlocks.block("Bamboo Canopy", id("bamboo_canopy"),
             properties -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
-    public static final BlockDefinition<Block> GIANT_BAMBOO = CTDBlocks.block("Giant Bamboo", id("giant_bamboo"),
-            properties -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_BLOCK).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
+    public static final BlockDefinition<GiantBambooBlock> GIANT_BAMBOO = CTDBlocks.block("Giant Bamboo", id("giant_bamboo"),
+            properties -> new GiantBambooBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_BLOCK).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
     public static final BlockDefinition<SaplingBlock> MAPLE_SAPLING = CTDBlocks.block("Maple Sapling", id("maple_sapling"),
             properties -> new SaplingBlock(MAPLE, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING).mapColor(MapColor.COLOR_RED)), CTDCreativeTabIds.ALCHEMY);
     public static final BlockDefinition<HotSpringStone> HOT_SPRING_STONE = CTDBlocks.block("Hot Spring Stone", id("hot_spring_stone"),

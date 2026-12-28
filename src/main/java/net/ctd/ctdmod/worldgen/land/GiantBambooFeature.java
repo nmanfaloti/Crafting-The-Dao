@@ -1,7 +1,10 @@
 package net.ctd.ctdmod.worldgen.land;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.ctd.ctdmod.core.definition.CTDLands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -33,15 +36,16 @@ public class GiantBambooFeature extends Feature<NoneFeatureConfiguration> {
         float way = random.nextFloat() * Mth.TWO_PI;
         float lean = 2 + random.nextFloat() * 5;
         BlockPos at = foot;
+        Set<BlockPos> stalk = new HashSet<>();
         for (int y = -1; y < high; y++) {
             float up = Math.max(0, (float) y / high);
             float out = lean * up * up * up;
             at = foot.offset(Math.round(Mth.cos(way) * out), y, Math.round(Mth.sin(way) * out));
-            stalk(level, at);
+            stalk(level, stalk, at);
             if (thick && y < high * 0.8f) {
-                stalk(level, at.east());
-                stalk(level, at.south());
-                stalk(level, at.east().south());
+                stalk(level, stalk, at.east());
+                stalk(level, stalk, at.south());
+                stalk(level, stalk, at.east().south());
             }
             if (up > 0.5f && random.nextFloat() < 0.35f + up * 0.4f) {
                 spray(level, random, at, random.nextFloat() * Mth.TWO_PI, 2 + random.nextInt(3));
@@ -50,13 +54,26 @@ public class GiantBambooFeature extends Feature<NoneFeatureConfiguration> {
         for (int i = 0; i < 4; i++) {
             spray(level, random, at, way + (i - 1.5f) * 0.8f, 3 + random.nextInt(3));
         }
+        join(level, stalk, foot.getY() + random.nextInt(4));
         return true;
     }
 
-    private static void stalk(WorldGenLevel level, BlockPos at) {
+    private static void stalk(WorldGenLevel level, Set<BlockPos> stalk, BlockPos at) {
         BlockState there = level.getBlockState(at);
         if (there.canBeReplaced() || there.getBlock() instanceof LeavesBlock) {
             level.setBlock(at, CTDLands.GIANT_BAMBOO.block().defaultBlockState(), Block.UPDATE_CLIENTS);
+            stalk.add(at.immutable());
+        }
+    }
+
+    /** Only with itself: two stalks that touch stay two. */
+    private static void join(WorldGenLevel level, Set<BlockPos> stalk, int rings) {
+        for (BlockPos at : stalk) {
+            BlockState state = CTDLands.GIANT_BAMBOO.block().defaultBlockState().setValue(GiantBambooBlock.JOINT, GiantBambooBlock.isJoint(at.getY(), rings));
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                state = GiantBambooBlock.joined(state, side, stalk.contains(at.relative(side)));
+            }
+            level.setBlock(at, state, Block.UPDATE_CLIENTS);
         }
     }
 

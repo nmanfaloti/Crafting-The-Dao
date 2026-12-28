@@ -308,6 +308,8 @@ def loot():
 
 # PICTURES
 
+LOOKS = 4
+
 RED = ("#7a1420", "#a8202a", "#cf3a2c", "#e8663a", "#ffa05a")
 GOLDEN = ("#8f4a10", "#c06a14", "#e08e22", "#f4b43c", "#ffdc78")
 HAND = ("..x..", "x.x.x", "xxxxx", ".xxx.", "..s..")
@@ -333,9 +335,9 @@ def leaves(tones, seed):
 PINE = ("#27583f", "#3b7a50", "#5f9f63", "#8dc07c", "#c3e2a0")
 
 
-def needles():
+def needles(seed):
     """Tufts of needles, lit from above."""
-    chance = random.Random(11)
+    chance = random.Random(seed)
     image = blank()
     for x in range(16):
         for y in range(16):
@@ -353,9 +355,9 @@ BAMBOO_TONES = ("#1f6b45", "#2f9160", "#4db67c", "#7ed49a", "#bff0bd")
 CANOPY_TONES = ("#2f7d3e", "#48a04c", "#6cc25c", "#9adb74", "#d3f3a0")
 
 
-def blossoms():
+def blossoms(seed):
     """Five petals round a golden heart, crowded together."""
-    chance = random.Random(6)
+    chance = random.Random(seed)
     image = blank()
     for x in range(16):
         for y in range(16):
@@ -369,9 +371,9 @@ def blossoms():
     return image
 
 
-def canopy():
+def canopy(seed):
     """Long thin leaves that hang."""
-    chance = random.Random(9)
+    chance = random.Random(seed)
     image = blank()
     for x in range(16):
         for y in range(16):
@@ -384,23 +386,56 @@ def canopy():
     return image
 
 
-def bamboo_side():
+def bamboo_side(left, right, joint):
+    """One side of the stalk. @param left, right if it goes on in the next block: then the light goes on too"""
     image = blank()
-    round_ = (0, 1, 1, 2, 2, 3, 3, 4, 3, 3, 2, 2, 2, 1, 1, 0)
+    wide = 16 * (1 + left + right)
+    start = 16 if left else 0
     for y in range(16):
         for x in range(16):
-            tone = round_[x] - (y in (1, 14)) - (y == 15) * 2
-            put(image, x, y, "#d9f7c8" if y == 0 and 2 < x < 13 else BAMBOO_TONES[max(0, tone)])
+            across = (start + x + 0.5) / wide
+            light = max(0, 1 - abs(across - 0.38) / (0.38 if across < 0.38 else 0.62)) ** 0.8 * 3.6
+            fiber = 0.35 if ((start + x) * 7 + 3) % 11 == 0 else 0
+            tone = int(light - fiber + (0.5 if (x + y) % 2 else 0))
+            if joint and y in (0, 1, 2, 3):
+                edge = min(across, 1 - across) * wide < 1
+                put(image, x, y, BAMBOO_TONES[0] if y == 3 or edge else ("#e8fbd6", "#cdeeb4", BAMBOO_TONES[max(1, min(4, tone))])[y])
+            else:
+                put(image, x, y, BAMBOO_TONES[max(0, min(4, tone))])
     return image
 
 
-def bamboo_end():
+def bamboo_end(north, east, south, west):
+    """The cut: a thick wall round a hollow, open towards the blocks it goes on in."""
     image = blank()
     for y in range(16):
         for x in range(16):
-            far = max(abs(x - 7.5), abs(y - 7.5))
-            put(image, x, y, BAMBOO_TONES[1] if far > 7 else BAMBOO_TONES[3] if far > 5 else "#d9f7c8" if far > 4 else BAMBOO_TONES[0])
+            far = min(99 if west else x, 99 if east else 15 - x, 99 if north else y, 99 if south else 15 - y)
+            put(image, x, y, BAMBOO_TONES[1] if far < 1 else BAMBOO_TONES[3] if far < 3 else "#d9f7c8" if far < 4 else BAMBOO_TONES[0])
     return image
+
+
+def giant_bamboo():
+    """Sides seen from outside: what is on the left of each, and on the right."""
+    flags = (False, True)
+    for left in flags:
+        for right in flags:
+            for joint in flags:
+                save(bamboo_side(left, right, joint), f"block/land/bamboo/side_{left:d}{right:d}{'_joint' if joint else ''}")
+    variants = {}
+    for n, e, s, w in ((n, e, s, w) for n in flags for e in flags for s in flags for w in flags):
+        end = f"{n:d}{e:d}{s:d}{w:d}"
+        save(bamboo_end(n, e, s, w), f"block/land/bamboo/end_{end}")
+        for joint in flags:
+            path = f"block/giant_bamboo/{end}{'_joint' if joint else ''}"
+            side = {"north": (e, w), "south": (w, e), "east": (s, n), "west": (n, s)}
+            model(path, {"parent": "minecraft:block/cube", "textures": {
+                "particle": "ctdmod:block/land/bamboo/side_00", "up": f"ctdmod:block/land/bamboo/end_{end}", "down": f"ctdmod:block/land/bamboo/end_{s:d}{e:d}{n:d}{w:d}",
+                **{face: f"ctdmod:block/land/bamboo/side_{left:d}{right:d}{'_joint' if joint else ''}" for face, (left, right) in side.items()}}})
+            key = ",".join(f"{name}={str(value).lower()}" for name, value in (("east", e), ("joint", joint), ("north", n), ("south", s), ("west", w)))
+            variants[key] = {"model": f"ctdmod:{path}"}
+    state("giant_bamboo", {"variants": variants})
+    model("item/giant_bamboo", {"parent": "ctdmod:block/giant_bamboo/0000_joint"})
 
 
 def shaft():
@@ -448,38 +483,37 @@ def sapling():
     return image
 
 
-def spring():
+def spring(seed):
     """Pale stone where minerals drew rings."""
-    chance = random.Random(4)
+    chance = random.Random(seed)
     image = blank()
+    middle = (chance.randrange(16), chance.randrange(16))
     tones = ("#c9b79c", "#dccdb2", "#ebe0c8", "#f6eedc")
     for x in range(16):
         for y in range(16):
-            ring = ((x - 5) ** 2 + (y - 9) ** 2) ** 0.5
+            ring = ((x - middle[0]) ** 2 + (y - middle[1]) ** 2) ** 0.5
             put(image, x, y, "#d98f5a" if int(ring) in (4, 9) and chance.random() < 0.7 else tones[chance.choice((0, 1, 1, 2, 2, 3))])
     return image
 
 
 def art():
-    for name, image in (("red_maple_leaves", leaves(RED, 3)), ("golden_maple_leaves", leaves(GOLDEN, 8)), ("cloud_pine_needles", needles()), ("plum_blossoms", blossoms()), ("bamboo_canopy", canopy())):
-        save(image, f"block/land/{name}")
-        model(f"block/{name}", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped", "textures": {"all": f"ctdmod:block/land/{name}"}})
-        state(name, {"variants": {"": {"model": f"ctdmod:block/{name}"}}})
+    several = {"red_maple_leaves": lambda seed: leaves(RED, seed), "golden_maple_leaves": lambda seed: leaves(GOLDEN, seed), "cloud_pine_needles": needles,
+               "plum_blossoms": blossoms, "bamboo_canopy": canopy, "hot_spring_stone": spring}
+    for name, draw in several.items():
+        # The game picks one of them, turned one way or another, for each place: no pattern comes back
+        shape = {"parent": "minecraft:block/cube_all"} if name == "hot_spring_stone" else {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped"}
+        for i in range(LOOKS):
+            save(draw(3 + 5 * i), f"block/land/{name}{f'_{i}' if i else ''}")
+            model(f"block/{name}{f'_{i}' if i else ''}", {**shape, "textures": {"all": f"ctdmod:block/land/{name}{f'_{i}' if i else ''}"}})
+        state(name, {"variants": {"": [{"model": f"ctdmod:block/{name}{f'_{i}' if i else ''}", **({"y": turn} if turn else {})} for i in range(LOOKS) for turn in (0, 90, 180, 270)]}})
         model(f"item/{name}", {"parent": f"ctdmod:block/{name}"})
     save(sapling(), "block/land/maple_sapling")
     model("block/maple_sapling", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": "ctdmod:block/land/maple_sapling"}})
     model("item/maple_sapling", {"parent": "minecraft:item/generated", "textures": {"layer0": "ctdmod:block/land/maple_sapling"}})
-    save(bamboo_side(), "block/land/giant_bamboo")
-    save(bamboo_end(), "block/land/giant_bamboo_end")
-    model("block/giant_bamboo", {"parent": "minecraft:block/cube_column", "textures": {"side": "ctdmod:block/land/giant_bamboo", "end": "ctdmod:block/land/giant_bamboo_end"}})
-    model("item/giant_bamboo", {"parent": "ctdmod:block/giant_bamboo"})
-    state("giant_bamboo", {"variants": {"": {"model": "ctdmod:block/giant_bamboo"}}})
+    giant_bamboo()
     shaft().save(ASSETS / "textures/particle/light_shaft.png")
     (ASSETS / "particles/light_shaft.json").write_text(json.dumps({"textures": ["ctdmod:light_shaft"]}, indent=2) + "\n")
-    save(spring(), "block/land/hot_spring_stone")
-    model("block/hot_spring_stone", {"parent": "minecraft:block/cube_all", "textures": {"all": "ctdmod:block/land/hot_spring_stone"}})
-    model("item/hot_spring_stone", {"parent": "ctdmod:block/hot_spring_stone"})
-    for name in ("maple_sapling", "hot_spring_stone"):
+    for name in ("maple_sapling",):
         state(name, {"variants": {"": {"model": f"ctdmod:block/{name}"}}})
     for i, tones in enumerate((RED, GOLDEN, RED)):
         image = falling(tones)
