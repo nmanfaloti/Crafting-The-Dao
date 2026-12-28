@@ -74,6 +74,7 @@ public class CTDMod {
         CTDDataComponents.DR.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDHerbs.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDInsects.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDGuardians.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         net.ctd.ctdmod.forge.Forge.register(modEventBus);
         net.ctd.ctdmod.sect.outfit.SectOutfits.register(modEventBus);

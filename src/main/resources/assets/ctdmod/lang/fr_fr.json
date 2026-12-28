@@ -2014,5 +2014,16 @@
   "livre.ctdmod.insectes.nourrir": "Donnez-lui une herbe vénéneuse ou de la Boue Toxique.",
   "livre.ctdmod.insectes.venin": "Après %s minutes, prenez son venin avec une fiole en verre.",
   "livre.ctdmod.insectes.arme": "Le venin sur une arme dure %s coups.",
-  "livre.ctdmod.insectes.grandir": "Bien nourri, il grandit, et son venin devient plus fort."
+  "livre.ctdmod.insectes.grandir": "Bien nourri, il grandit, et son venin devient plus fort.",
+  "entity.ctdmod.white_tiger": "Tigre Blanc",
+  "item.ctdmod.white_tiger_spawn_egg": "Œuf de Tigre Blanc",
+  "entity.ctdmod.jade_serpent": "Serpent de Jade",
+  "item.ctdmod.jade_serpent_spawn_egg": "Œuf de Serpent de Jade",
+  "entity.ctdmod.frost_wolf": "Loup de Givre",
+  "item.ctdmod.frost_wolf_spawn_egg": "Œuf de Loup de Givre",
+  "entity.ctdmod.thunder_qilin": "Qilin de Foudre",
+  "item.ctdmod.thunder_qilin_spawn_egg": "Œuf de Qilin de Foudre",
+  "entity.ctdmod.ember_lion": "Lion de Braise",
+  "item.ctdmod.ember_lion_spawn_egg": "Œuf de Lion de Braise",
+  "livre.ctdmod.herbes.gardiens": "Une bête garde les plus fortes : approchez accroupi."
 }

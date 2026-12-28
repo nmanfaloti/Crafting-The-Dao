@@ -786,9 +786,10 @@ def write_item(p, path):
 
 
 # ============================================================================= A LOOK AT THEM
-def picture_of(p, size=11, turn=0.0):
-    """Seen from the front, a little from above and from the side, as in the inventory."""
-    img = Image.new("RGBA", (size * 26, size * 26), (0, 0, 0, 0))
+def picture_of(p, size=11, turn=0.0, room=(26, 26), foot=(13, 19)):
+    """Seen from the front, a little from above and from the side, as in the inventory. In pixels of the model: how large the
+    picture is, and where the origin is in it."""
+    img = Image.new("RGBA", (size * room[0], size * room[1]), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     cells = {**p.v, **p.glow}
     a = math.radians(30 + turn)
@@ -796,7 +797,7 @@ def picture_of(p, size=11, turn=0.0):
 
     def at(x, y, z):
         u, w = x * c + y * s, -x * s + y * c
-        return size * (13 + u), size * (19 - z * math.cos(tilt) - w * math.sin(tilt))
+        return size * (foot[0] + u), size * (foot[1] - z * math.cos(tilt) - w * math.sin(tilt))
 
     def depth(q):
         x, y, z = q

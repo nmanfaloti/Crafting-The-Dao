@@ -175,8 +175,8 @@ PARTS = {f.__name__: f for f in (azure_head, azure_body, azure_tail, azure_leg, 
                                  scorpion_sting, silk_head, silk_body, silk_tail)}
 
 
-def write(p, name):
-    path = f"insect/{name}"
+def write(p, name, folder="insect"):
+    path = f"{folder}/{name}"
     shapes = [(n, c) for n, c in (("shell", p.v), ("glow", p.glow)) if c]
     meshes, picture = voxel.build(*[(cubes(c), 1 / 16) for _, c in shapes])
     lines = joined([(n, m[0]) for (n, _), m in zip(shapes, meshes)])

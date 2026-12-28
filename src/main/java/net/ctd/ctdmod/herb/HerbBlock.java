@@ -74,6 +74,11 @@ public class HerbBlock extends BushBlock implements InsightProvider {
         return need;
     }
 
+    /** Whether it gives a constitution. */
+    public boolean isRare() {
+        return !common;
+    }
+
     public static int years(BlockState state) {
         return state.getValue(AGE) * HerbAge.CENTURY;
     }

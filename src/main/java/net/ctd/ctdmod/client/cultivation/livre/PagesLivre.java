@@ -222,6 +222,7 @@ final class PagesLivre {
             .ifPresent(don -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), don.displayName())));
         plume.trait();
         plume.note(mot("herbes.manger"));
+        plume.note(mot("herbes.gardiens"));
     }
 
     private static void herbesVenins(Plume plume) {

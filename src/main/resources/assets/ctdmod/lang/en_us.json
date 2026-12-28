@@ -2016,5 +2016,16 @@
   "livre.ctdmod.insectes.nourrir": "Give it a poison herb or Toxic Sludge.",
   "livre.ctdmod.insectes.venin": "After %s minutes, take its venom with a glass bottle.",
   "livre.ctdmod.insectes.arme": "Venom on a weapon lasts %s blows.",
-  "livre.ctdmod.insectes.grandir": "Well fed, it grows, and its venom gets stronger."
+  "livre.ctdmod.insectes.grandir": "Well fed, it grows, and its venom gets stronger.",
+  "entity.ctdmod.white_tiger": "White Tiger",
+  "item.ctdmod.white_tiger_spawn_egg": "White Tiger Spawn Egg",
+  "entity.ctdmod.jade_serpent": "Jade Serpent",
+  "item.ctdmod.jade_serpent_spawn_egg": "Jade Serpent Spawn Egg",
+  "entity.ctdmod.frost_wolf": "Frost Wolf",
+  "item.ctdmod.frost_wolf_spawn_egg": "Frost Wolf Spawn Egg",
+  "entity.ctdmod.thunder_qilin": "Thunder Qilin",
+  "item.ctdmod.thunder_qilin_spawn_egg": "Thunder Qilin Spawn Egg",
+  "entity.ctdmod.ember_lion": "Ember Lion",
+  "item.ctdmod.ember_lion_spawn_egg": "Ember Lion Spawn Egg",
+  "livre.ctdmod.herbes.gardiens": "A beast guards the strongest: sneak to come close."
 }

@@ -24,20 +24,21 @@
       },
       {
         "data": 500,
-        "weight": 30
+        "weight": 60
       },
       {
         "data": 600,
-        "weight": 10
+        "weight": 25
       },
       {
         "data": 800,
-        "weight": 7
+        "weight": 12
       },
       {
         "data": 1000,
-        "weight": 3
+        "weight": 6
       }
-    ]
+    ],
+    "guardian": "frost_wolf"
   }
 }

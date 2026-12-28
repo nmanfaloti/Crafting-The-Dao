@@ -3,49 +3,25 @@ package net.ctd.ctdmod.client.insect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
-import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.creature.PartPainter;
 import net.ctd.ctdmod.insect.InsectKind;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Puts the parts of an insect together (made by {@code tools/models3d/venom_insects.py}) and moves them. Everything here is in
- * pixels of the model, from its middle on the ground; its head is towards +z.
+ * Puts the parts of an insect together (made by {@code tools/models3d/venom_insects.py}) and moves them.
  */
-public final class InsectPainter {
-    private static final List<String> PARTS = List.of("azure_head", "azure_body", "azure_tail", "azure_leg", "scorpion_body", "scorpion_leg",
+public final class InsectPainter extends PartPainter {
+    public static final String FOLDER = "insect";
+    public static final List<String> PARTS = List.of("azure_head", "azure_body", "azure_tail", "azure_leg", "scorpion_body", "scorpion_leg",
             "scorpion_claw", "scorpion_tail", "scorpion_sting", "silk_head", "silk_body", "silk_tail");
-    private static final float PIXEL = 1 / 16f;
     private static final int RINGS = 6;
     /** How far a ring is behind the one before. */
     private static final float WAVE = 0.75f;
 
-    private final PoseStack pose;
-    private final MultiBufferSource buffers;
-    private final int light;
-    private final int overlay;
-
     /** @param pose at the middle of the insect, on the ground, in blocks */
     public InsectPainter(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        this.pose = pose;
-        this.buffers = buffers;
-        this.light = light;
-        this.overlay = overlay;
-    }
-
-    public static void registerModels(ModelEvent.RegisterAdditional event) {
-        PARTS.forEach(part -> event.register(model(part)));
-    }
-
-    private static ModelResourceLocation model(String part) {
-        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "insect/" + part));
+        super(FOLDER, pose, buffers, light, overlay);
     }
 
     /**
@@ -134,15 +110,5 @@ public final class InsectPainter {
             part(part, 0, 0, 0.5f);
             pose.popPose();
         }
-    }
-
-    private void part(String part, float x, float y, float z) {
-        pose.pushPose();
-        pose.translate(x, y, z);
-        pose.scale(16, 16, 16);
-        Minecraft game = Minecraft.getInstance();
-        game.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)), null,
-                game.getModelManager().getModel(model(part)), 1, 1, 1, light, overlay, ModelData.EMPTY, null);
-        pose.popPose();
     }
 }
