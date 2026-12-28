@@ -56,6 +56,7 @@ doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles
 
 - `GroundFeature` : le sol, avec au choix des terrasses, une gorge, des strates et des sentiers. `LandNoise` trace gorges et sentiers d'un chunk à l'autre.
 - `GiantTreeFeature`, `GiantBambooFeature`, `SpringTerracesFeature`, `FangsFeature`, `SkeletonFeature` : les grandes pièces, à 15 blocs au plus de leur centre.
+- `Footing` : le vrai sol, quoi qu'il porte déjà. Toute grande pièce s'y pose, jamais sur une autre. Une crevasse ne creuse pas sous ce qu'un chunk voisin a déjà posé.
 - `CrookedTreeFeature` : pins tordus, arbres morts, ossements.
 - `StonePillarsFeature` : les piliers rouges de la Vallée de Braise, dont les racines descendent jusqu'au sol.
 - `CliffFeature` : sur les falaises des deux montagnes, lianes, arbres penchés au bord et cascades.

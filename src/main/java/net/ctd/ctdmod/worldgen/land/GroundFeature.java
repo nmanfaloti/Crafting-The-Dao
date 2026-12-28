@@ -78,7 +78,7 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
         ChunkPos chunk = new ChunkPos(context.origin());
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-                BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+                BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
                 if (level.getBiome(at).is(context.config().biome)) {
                     column(level, context.random(), at, context.config());
                 }
@@ -94,9 +94,11 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
     private static void column(WorldGenLevel level, RandomSource random, BlockPos surface, Ground ground) {
         int from = surface.getY();
         boolean dry = level.getFluidState(surface).isEmpty() && from > LOWEST;
-        float cut = ground.gorge > 0 ? LandNoise.gorge(surface.getX(), surface.getZ()) : 0;
+        // The chunk next to this one may already be done: what it stood here keeps its ground
+        boolean carries = level.getBlockState(surface.above()).isSolid();
+        float cut = ground.gorge > 0 && !carries ? LandNoise.gorge(surface.getX(), surface.getZ()) : 0;
         int to = from;
-        if (dry && ground.terrace > 0) {
+        if (dry && ground.terrace > 0 && !carries) {
             float step = (float) Math.floorMod(from, ground.terrace) / ground.terrace;
             to = from - Math.floorMod(from, ground.terrace) + Math.round(ground.terrace * step * step * step * step);
         }

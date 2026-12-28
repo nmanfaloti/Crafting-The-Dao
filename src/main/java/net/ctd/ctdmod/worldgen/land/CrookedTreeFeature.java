@@ -42,7 +42,7 @@ public class CrookedTreeFeature extends Feature<CrookedTreeFeature.Tree> {
     public boolean place(FeaturePlaceContext<Tree> context) {
         BlockPos foot = context.origin();
         WorldGenLevel level = context.level();
-        if (!level.getBlockState(foot.below()).isFaceSturdy(level, foot.below(), Direction.UP) || !level.getBlockState(foot).canBeReplaced() || !level.getFluidState(foot).isEmpty()) {
+        if (!level.getBlockState(foot.below()).isFaceSturdy(level, foot.below(), Direction.UP) || !level.getBlockState(foot).canBeReplaced() || !level.getFluidState(foot).isEmpty() || Footing.isPerched(level, foot)) {
             return false;
         }
         grow(level, context.random(), foot, context.config());

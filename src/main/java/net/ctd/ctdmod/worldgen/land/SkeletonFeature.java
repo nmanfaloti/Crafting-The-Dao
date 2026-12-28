@@ -54,7 +54,7 @@ public class SkeletonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         RandomSource random = context.random();
         BlockPos middle = context.origin();
-        if (!context.level().getFluidState(middle).isEmpty()) {
+        if (!context.level().getFluidState(middle).isEmpty() || Footing.isPerched(context.level(), middle)) {
             return false;
         }
         float way = random.nextFloat() * Mth.TWO_PI;

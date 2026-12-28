@@ -114,7 +114,7 @@ public class GiantTreeFeature extends Feature<GiantTreeFeature.Giant> {
         RandomSource random = context.random();
         BlockPos foot = context.origin();
         Giant tree = context.config();
-        if (!level.getFluidState(foot).isEmpty() || !level.getBlockState(foot.below()).isSolid() || foot.getY() + 50 > level.getMaxBuildHeight()) {
+        if (!level.getFluidState(foot).isEmpty() || Footing.isPerched(level, foot) || !level.getBlockState(foot.below()).isSolid() || foot.getY() + 50 > level.getMaxBuildHeight()) {
             return false;
         }
         Brush brush = new Brush(level, random, foot, tree);

@@ -134,11 +134,14 @@ def grounds():
 
 # WHAT GROWS
 
+"""So wide that they must start far from a building, or it would cut them in two."""
+WIDE = ("fangs", "skeletons", "red_pillars", "spring_terraces", "floating_rocks")
 ON_GROUND = [{"type": "minecraft:in_square"}, {"type": "ctdmod:away_from_buildings"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}]
 
 
 def placed(name, feature, *how, more=()):
-    write(f"ctdmod/worldgen/placed_feature/land/{name}", {"feature": feature, "placement": [*how, *ON_GROUND, *more]})
+    away = {**ON_GROUND[1], "distance": 16} if name.startswith("giant_") and name != "giant_bamboos" or name in WIDE else ON_GROUND[1]
+    write(f"ctdmod/worldgen/placed_feature/land/{name}", {"feature": feature, "placement": [*how, ON_GROUND[0], away, *ON_GROUND[2:], *more]})
 
 
 def count(n):

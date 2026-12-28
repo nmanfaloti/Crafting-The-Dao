@@ -23,7 +23,7 @@ Onze bâtiments, hors sectes. Le joueur les découvre : aucun guide ne les annon
   dans ce cas, ne plus relancer l'outil pour lui, il écraserait la retouche.
 - `worldgen/landmark/Terrain` cherche le site : lecture rapide de la hauteur théorique, puis mesure réelle de ce qui est retenu.
 - `LandmarkPiece` pose un modèle et prolonge ses poteaux et ses murs jusqu'au sol. `BridgePiece` et `StairwayPiece` sont calculés, car leur longueur dépend du terrain.
-- `ctdmod:away_from_buildings` : rien ne pousse sur un bâtiment ni à moins de 5 blocs.
+- `ctdmod:away_from_buildings` : rien ne pousse sur un bâtiment ni à moins de 5 blocs ; 16 blocs pour les grandes pièces (crocs, squelettes, arbres géants), que le bâtiment couperait en deux.
 - Fréquence : `worldgen/structure_set/<terre>`, un essai tous les 13 chunks environ, un seul bâtiment par essai.
 - `/locate structure ctdmod:<nom>` donne le chunk de départ : le bâtiment peut être jusqu'à 56 blocs plus loin.
 

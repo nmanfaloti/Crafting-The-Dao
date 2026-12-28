@@ -9,7 +9,8 @@
       "type": "minecraft:in_square"
     },
     {
-      "type": "ctdmod:away_from_buildings"
+      "type": "ctdmod:away_from_buildings",
+      "distance": 16
     },
     {
       "type": "minecraft:heightmap",

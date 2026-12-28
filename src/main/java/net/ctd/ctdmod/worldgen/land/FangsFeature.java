@@ -7,7 +7,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -15,6 +14,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 /** Black fangs that come out of the earth, all bent the same way, as a jaw about to close. Fire still runs in their cracks. */
 public class FangsFeature extends Feature<NoneFeatureConfiguration> {
     private static final int REACH = 15;
+
+    /** Where its base starts, and how far down it goes to find the ground on a slope. */
+    private static final int ROOT = -6;
+    private static final int DEEPEST = 28;
 
     public FangsFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -33,7 +36,7 @@ public class FangsFeature extends Feature<NoneFeatureConfiguration> {
             float size = 1 - Math.abs(i - (count - 1) / 2f) / count * 1.3f;
             int x = middle.getX() + Math.round(-Mth.sin(way) * along);
             int z = middle.getZ() + Math.round(Mth.cos(way) * along);
-            BlockPos foot = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
+            BlockPos foot = Footing.ground(level, x, z);
             fang(level, random, middle, foot, way, Math.round(tallest * size * (0.8f + random.nextFloat() * 0.3f)), (1.6f + tallest * 0.075f) * size);
         }
         return true;
@@ -42,7 +45,7 @@ public class FangsFeature extends Feature<NoneFeatureConfiguration> {
     private static void fang(WorldGenLevel level, RandomSource random, BlockPos middle, BlockPos foot, float way, int high, float wide) {
         float bend = high * (0.35f + random.nextFloat() * 0.15f);
         float turn = random.nextFloat() * Mth.TWO_PI;
-        for (int y = -6; y < high; y++) {
+        for (int y = ROOT; y < high; y++) {
             float up = Math.max(0, (float) y / high);
             float thick = wide * (float) Math.pow(1 - up, 0.7) + 0.3f;
             float out = bend * up * up;
@@ -55,6 +58,9 @@ public class FangsFeature extends Feature<NoneFeatureConfiguration> {
                 if (Mth.sqrt(x * x + z * z) <= thick * (1 + 0.15f * Mth.sin(5 * angle + turn + y * 0.12f))
                         && Math.abs(at.getX() - middle.getX()) <= REACH && Math.abs(at.getZ() - middle.getZ()) <= REACH) {
                     level.setBlock(at, rock(random, angle, up, y, turn), Block.UPDATE_CLIENTS);
+                    for (int down = 1; y == ROOT && down < DEEPEST && !level.getBlockState(at.below(down)).isSolid(); down++) {
+                        level.setBlock(at.below(down), Blocks.BLACKSTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
                 }
             }
         }

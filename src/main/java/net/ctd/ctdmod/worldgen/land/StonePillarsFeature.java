@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
@@ -68,7 +67,7 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
             float angle = turn + i * Mth.TWO_PI / Math.max(1, count - 1);
             int x = middle.getX() + Math.round(Mth.cos(angle) * away);
             int z = middle.getZ() + Math.round(Mth.sin(angle) * away);
-            BlockPos foot = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
+            BlockPos foot = Footing.ground(level, x, z);
             int high = i == 0 ? tallest : Math.round(tallest * (0.35f + 0.5f * random.nextFloat()));
             float wide = pillars.wide * (i == 0 ? 0.8f + random.nextFloat() * 0.4f : 0.45f + random.nextFloat() * 0.35f);
             if (foot.getY() + high + 24 < level.getMaxBuildHeight()) {

@@ -21,8 +21,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 
 /** Something built in the lands of cultivation. It looks for the place it was made for: the edge of a cliff, the top of a pillar, a gap to cross. */
 public class LandmarkStructure extends Structure {
-    /** No tree grows this close. */
-    private static final int CLEARING = 5;
+    /** No small tree grows this close, and nothing so wide that clearing the place would cut it in two starts this far. */
+    public static final int CLOSE = 5;
+    public static final int FAR = 16;
     private static final int SCATTERED = 9;
     private static final int APART = 9;
 
@@ -126,7 +127,7 @@ public class LandmarkStructure extends Structure {
 
     @Override
     public BoundingBox adjustBoundingBox(BoundingBox box) {
-        return super.adjustBoundingBox(box).inflatedBy(CLEARING);
+        return super.adjustBoundingBox(box).inflatedBy(FAR);
     }
 
     @Override
@@ -134,13 +135,13 @@ public class LandmarkStructure extends Structure {
         return CTDLandmarks.STRUCTURE.get();
     }
 
-    /** Whether something is, or will be, built here: nothing else should grow. */
-    public static boolean isTaken(WorldGenLevel level, BlockPos at) {
+    /** Whether something is, or will be, built within this distance, {@link #FAR} at most. */
+    public static boolean isTaken(WorldGenLevel level, BlockPos at, int distance) {
         if (!(level instanceof WorldGenRegion region)) {
             return false;
         }
         for (StructureStart start : region.getLevel().structureManager().forWorldGenRegion(region).startsForStructure(new ChunkPos(at), structure -> structure instanceof LandmarkStructure)) {
-            BoundingBox box = start.getBoundingBox();
+            BoundingBox box = start.getBoundingBox().inflatedBy(distance - FAR);
             if (at.getX() >= box.minX() && at.getX() <= box.maxX() && at.getZ() >= box.minZ() && at.getZ() <= box.maxZ()) {
                 return true;
             }

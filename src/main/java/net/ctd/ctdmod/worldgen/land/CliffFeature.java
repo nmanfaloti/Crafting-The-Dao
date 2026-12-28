@@ -49,7 +49,7 @@ public class CliffFeature extends Feature<CliffFeature.Cliff> {
         for (int i = 0; i < TRIES; i++) {
             BlockPos edge = context.origin().offset(random.nextInt(16), 0, random.nextInt(16));
             edge = edge.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, edge.getX(), edge.getZ()) - 1);
-            if (LandmarkStructure.isTaken(level, edge)) {
+            if (LandmarkStructure.isTaken(level, edge, LandmarkStructure.CLOSE)) {
                 continue;
             }
             Direction out = Direction.Plane.HORIZONTAL.getRandomDirection(random);
