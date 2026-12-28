@@ -6,7 +6,7 @@ Cinq biomes du monde ordinaire, chacun avec son ciel, son sol, ses plantes et so
 |---|---|---|---|---|
 | Monts des Pruniers (`plum_mountains`) | hauteurs tempérées et sèches | pur, × 1,5 | cerisiers, Pêchers d'Immortalité, théiers, ginseng | mont_hua, wudang, taoistes |
 | Mer de Bambous (`bamboo_sea`) | forêts chaudes, la moitié la plus chaude | pur, × 1,5 | Bambou de Jade, théiers, herbes à poison, Mille-pattes d'Azur | peng, tang |
-| Pics Célestes (`celestial_peaks`) | sommets et pentes tempérés | dense, × 2,5 | rochers flottants, pins tordus, fruit du tonnerre, fleur de glace | namgung, shaolin |
+| Pics Célestes (`celestial_peaks`) | sommets et pentes tempérés | dense, × 2,5 | piliers de roche géants, cascades, îles flottantes, grands pins, fruit du tonnerre, fleur de glace | namgung, shaolin |
 | Vallée de Braise (`ember_valley`) | savanes les plus sèches | ordinaire | érables rouges et dorés, sources chaudes, gingembre, datura | yang, dongying |
 | Landes Démoniaques (`demonic_wastes`) | une partie des forêts noires | corrompu, × 3, + 1 de toxicité à chaque gain | arbres morts, ossements, herbes à poison, beaucoup de monstres | demon_celeste |
 
@@ -37,4 +37,5 @@ doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles
 
 - `GroundFeature` remplace l'herbe et la terre par le sol de la terre.
 - `CrookedTreeFeature` : pins tordus, arbres morts, ossements.
+- `StonePillarsFeature` : groupes de 1 à 4 piliers, hauts de 38 à 79 blocs, avec corniches, pins, lianes et parfois une cascade.
 - `FloatingRockFeature`, `HotSpringFeature`. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.

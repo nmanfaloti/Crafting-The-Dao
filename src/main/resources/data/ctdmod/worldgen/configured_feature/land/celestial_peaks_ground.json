@@ -18,25 +18,19 @@
           "Name": "minecraft:stone"
         },
         {
-          "Name": "minecraft:calcite"
+          "Name": "minecraft:moss_block"
         },
         {
-          "Name": "minecraft:grass_block",
-          "Properties": {
-            "snowy": "false"
-          }
+          "Name": "minecraft:moss_block"
         },
         {
-          "Name": "minecraft:grass_block",
-          "Properties": {
-            "snowy": "false"
-          }
+          "Name": "minecraft:moss_block"
+        },
+        {
+          "Name": "minecraft:moss_block"
         },
         {
           "Name": "minecraft:stone"
-        },
-        {
-          "Name": "minecraft:calcite"
         },
         {
           "Name": "minecraft:andesite"

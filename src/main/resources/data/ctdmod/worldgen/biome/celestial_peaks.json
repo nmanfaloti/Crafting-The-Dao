@@ -1,14 +1,14 @@
 {
   "has_precipitation": true,
-  "temperature": 0.25,
-  "downfall": 0.6,
+  "temperature": 0.7,
+  "downfall": 0.8,
   "effects": {
     "sky_color": 5939455,
     "fog_color": 14479359,
     "water_color": 6272767,
     "water_fog_color": 6272767,
-    "grass_color": 8373402,
-    "foliage_color": 7320974,
+    "grass_color": 8179578,
+    "foliage_color": 6273144,
     "particle": {
       "options": {
         "type": "ctdmod:mist",
@@ -138,6 +138,7 @@
     ],
     [
       "minecraft:amethyst_geode",
+      "ctdmod:land/stone_pillars",
       "ctdmod:land/floating_rocks"
     ],
     [

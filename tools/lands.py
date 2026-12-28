@@ -80,8 +80,8 @@ def biomes():
     biome("bamboo_sea", 0.8, 0.9, "#7fc8c4", "#b9e6d2", "#2fae92", "#4fae5c", "#3f9f5a", "music.overworld.bamboo_jungle", mist("#a8f0d0", 0.16), 0.0009,
           ("glow_lichen", "patch_grass_jungle", "brown_mushroom_normal", "red_mushroom_normal", "patch_sugar_cane"), ("jade_groves", "bamboo_ferns"),
           [mob("panda", 40, 1, 2), mob("parrot", 20, 1, 2), mob("chicken", 10, 2, 4), mob("ocelot", 4, 1, 2)])
-    biome("celestial_peaks", 0.25, 0.6, "#5aa0ff", "#dcefff", "#5fb6ff", "#7fc49a", "#6fb58e", "music.overworld.jagged_peaks", mist("#ffffff", 0.2), 0.0016,
-          ("glow_lichen", "patch_grass_plain"), ("sky_pines",), [mob("goat", 10, 1, 3), mob("llama", 4, 2, 3)], high=True, stands=("floating_rocks",))
+    biome("celestial_peaks", 0.7, 0.8, "#5aa0ff", "#dcefff", "#5fb6ff", "#7ccf7a", "#5fb878", "music.overworld.jagged_peaks", mist("#ffffff", 0.2), 0.0016,
+          ("glow_lichen", "patch_grass_plain"), ("sky_pines",), [mob("goat", 10, 1, 3), mob("llama", 4, 2, 3)], high=True, stands=("stone_pillars", "floating_rocks"))
     biome("ember_valley", 0.95, 0.3, "#f0b27c", "#f6c08c", "#58b4c4", "#c9963c", "#c8602c", "music.overworld.badlands", {"type": "minecraft:white_ash"}, 0.0016,
           ("glow_lichen", "patch_tall_grass", "patch_grass_savanna", "brown_mushroom_normal", "red_mushroom_normal"), ("maples", "maple_grass"),
           [mob("horse", 4, 2, 5), mob("sheep", 8, 2, 4), mob("cow", 6, 2, 4), mob("fox", 6, 1, 2)], rain=False, stands=("hot_springs",))
@@ -115,7 +115,7 @@ def grounds():
     grass, moss = block("grass_block", snowy="false"), block("moss_block")
     ground("plum_mountains", patches([grass] * 6, [block("stone"), grass, grass]), simple("dirt"), 3)
     ground("bamboo_sea", patches([moss, block("podzol", snowy="false"), grass], [grass, moss, block("podzol", snowy="false")]), simple("dirt"), 3)
-    ground("celestial_peaks", patches([block("stone"), block("calcite"), grass], [grass, block("stone"), block("calcite"), block("andesite")]), simple("stone"), 5)
+    ground("celestial_peaks", patches([block("stone"), moss, moss], [moss, moss, block("stone"), block("andesite")]), simple("stone"), 5)
     ground("ember_valley", patches([grass, block("coarse_dirt"), grass], [block("red_sandstone"), block("terracotta"), block("coarse_dirt")]), simple("terracotta"), 4)
     ground("demonic_wastes", patches([block("soul_soil"), block("blackstone"), block("mud")], [block("blackstone"), block("soul_soil"), block("coarse_dirt"), block("mud")]),
            simple("blackstone"), 4)
@@ -192,7 +192,7 @@ def flora():
     patch("demon_growth", 40, 7, weighted((block("crimson_roots"), 6), (block("dead_bush"), 3), (block("wither_rose"), 1)), count(3))
     write("ctdmod/worldgen/configured_feature/land/bones", {"type": "ctdmod:crooked_tree", "config": {"wood": block("bone_block", axis="y"), "lowest": 2, "highest": 4, "bends": 1.0}})
     placed("bones", "ctdmod:land/bones", rare(4))
-    for name, kind, how in (("floating_rocks", "floating_rock", rare(9)), ("hot_springs", "hot_spring", rare(3))):
+    for name, kind, how in (("stone_pillars", "stone_pillars", rare(5)), ("floating_rocks", "floating_rock", rare(9)), ("hot_springs", "hot_spring", rare(3))):
         write(f"ctdmod/worldgen/configured_feature/land/{name}", {"type": f"ctdmod:{kind}", "config": {}})
         placed(name, f"ctdmod:land/{name}", how)
 

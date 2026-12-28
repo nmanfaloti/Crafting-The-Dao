@@ -15,11 +15,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 /** A rock that Qi holds up in the air: grass and a bent pine on it, roots of stone under it, and sometimes spirit stones. */
 public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int LOWEST = 12;
-    private static final int HIGHEST = 30;
+    private static final int LOWEST = 24;
+    private static final int HIGHEST = 55;
     private static final float STONES = 0.35f;
     private static final CrookedTreeFeature.Tree PINE = new CrookedTreeFeature.Tree(Blocks.SPRUCE_LOG.defaultBlockState(),
-            Optional.of(Blocks.SPRUCE_LEAVES.defaultBlockState()), 3, 5, 0.5f);
+            Optional.of(Blocks.SPRUCE_LEAVES.defaultBlockState()), 5, 8, 0.45f, 4);
 
     public FloatingRockFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -29,10 +29,10 @@ public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        float wide = 4 + random.nextFloat() * 5;
+        float wide = 5 + random.nextFloat() * 7;
         int deep = Math.round(wide * (1.1f + random.nextFloat() * 0.7f));
         BlockPos top = context.origin().above(Mth.nextInt(random, LOWEST, HIGHEST) + deep);
-        if (top.getY() + 14 > level.getMaxBuildHeight() || !level.isEmptyBlock(top) || !level.isEmptyBlock(top.below(deep + 3))) {
+        if (top.getY() + 20 > level.getMaxBuildHeight() || !level.isEmptyBlock(top) || !level.isEmptyBlock(top.below(deep + 3))) {
             return false;
         }
         float turn = random.nextFloat() * Mth.TWO_PI;
@@ -61,10 +61,7 @@ public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState rock(RandomSource random, int depth, int down) {
         if (depth == 0) {
-            return Blocks.GRASS_BLOCK.defaultBlockState();
-        }
-        if (depth == 1 && down > 2) {
-            return Blocks.DIRT.defaultBlockState();
+            return Blocks.MOSS_BLOCK.defaultBlockState();
         }
         return (random.nextInt(5) == 0 ? Blocks.CALCITE : random.nextInt(4) == 0 ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState();
     }

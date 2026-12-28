@@ -9,6 +9,7 @@ import net.ctd.ctdmod.worldgen.land.GroundFeature;
 import net.ctd.ctdmod.worldgen.land.HotSpringFeature;
 import net.ctd.ctdmod.worldgen.land.HotSpringStone;
 import net.ctd.ctdmod.worldgen.land.MapleLeavesBlock;
+import net.ctd.ctdmod.worldgen.land.StonePillarsFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +37,7 @@ public final class CTDLands {
     public static final DeferredHolder<Feature<?>, GroundFeature> GROUND = CTDFeatures.DR.register("ground", GroundFeature::new);
     public static final DeferredHolder<Feature<?>, CrookedTreeFeature> CROOKED_TREE = CTDFeatures.DR.register("crooked_tree", CrookedTreeFeature::new);
     public static final DeferredHolder<Feature<?>, FloatingRockFeature> FLOATING_ROCK = CTDFeatures.DR.register("floating_rock", FloatingRockFeature::new);
+    public static final DeferredHolder<Feature<?>, StonePillarsFeature> STONE_PILLARS = CTDFeatures.DR.register("stone_pillars", StonePillarsFeature::new);
     public static final DeferredHolder<Feature<?>, HotSpringFeature> HOT_SPRING = CTDFeatures.DR.register("hot_spring", HotSpringFeature::new);
 
     private CTDLands() {

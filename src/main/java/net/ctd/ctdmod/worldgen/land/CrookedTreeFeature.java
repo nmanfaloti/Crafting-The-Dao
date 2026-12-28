@@ -19,14 +19,18 @@ import net.minecraft.world.phys.Vec3;
 
 /** A tree bent by the wind: a trunk that leans, branches that go their own way, and flat clouds of needles at their ends. Without leaves it is a dead one. */
 public class CrookedTreeFeature extends Feature<CrookedTreeFeature.Tree> {
-    /** @param bends how much it leans, in blocks for each block it climbs */
-    public record Tree(BlockState wood, Optional<BlockState> leaves, int lowest, int highest, float bends) implements FeatureConfiguration {
+    /**
+     * @param bends how much it leans, in blocks for each block it climbs
+     * @param crown how wide its highest cloud is; the others and the branches follow
+     */
+    public record Tree(BlockState wood, Optional<BlockState> leaves, int lowest, int highest, float bends, int crown) implements FeatureConfiguration {
         public static final Codec<Tree> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BlockState.CODEC.fieldOf("wood").forGetter(Tree::wood),
                 BlockState.CODEC.optionalFieldOf("leaves").forGetter(Tree::leaves),
                 Codec.intRange(2, 16).fieldOf("lowest").forGetter(Tree::lowest),
                 Codec.intRange(2, 16).fieldOf("highest").forGetter(Tree::highest),
-                Codec.floatRange(0, 1).fieldOf("bends").forGetter(Tree::bends)
+                Codec.floatRange(0, 1).fieldOf("bends").forGetter(Tree::bends),
+                Codec.intRange(2, 6).optionalFieldOf("crown", 3).forGetter(Tree::crown)
         ).apply(instance, Tree::new));
     }
 
@@ -57,13 +61,13 @@ public class CrookedTreeFeature extends Feature<CrookedTreeFeature.Tree> {
             way += (random.nextFloat() - 0.5f) * 1.6f;
             if (i >= high / 2 - 1 && i < high - 1 && random.nextFloat() < 0.75f) {
                 next += 2 + random.nextFloat();
-                float length = 2 + random.nextFloat() * 2.5f;
+                float length = (2 + random.nextFloat() * 2.5f) * tree.crown / 3;
                 Vec3 tip = at.add(Mth.cos(next) * length, 0.6 + random.nextFloat() * 1.4, Mth.sin(next) * length);
                 line(level, at, tip, tree.wood);
-                cloud(level, random, tip, 2, tree);
+                cloud(level, random, tip, tree.crown - 1, tree);
             }
         }
-        cloud(level, random, at, 3, tree);
+        cloud(level, random, at, tree.crown, tree);
     }
 
     /** Logs all along, turned the way they go. */
