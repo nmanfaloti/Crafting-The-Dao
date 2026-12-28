@@ -2,6 +2,7 @@ package net.ctd.ctdmod.gametest;
 
 import java.util.List;
 
+import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.FusionOrder;
 import net.ctd.ctdmod.alchemy.OpeningGesture;
@@ -43,9 +44,9 @@ public class RefiningStagesGameTests {
 
     @GameTest(template = "empty")
     public static void fusionOrderCountsMistakes(GameTestHelper h) {
-        FusionOrder f = new FusionOrder(List.of(new ItemStack(Items.APPLE, 2), new ItemStack(Items.SUGAR), new ItemStack(Items.KELP)));
+        FusionOrder f = new FusionOrder(List.of(new ItemStack(CTDHerbs.GINSENG.item().get(), 2), new ItemStack(Items.SUGAR), new ItemStack(Items.KELP)));
         check(h, f.steps(false).size() == 3 && f.steps(false).stream().allMatch(s -> s.stack().isEmpty()), "unknown order hidden");
-        check(h, f.steps(true).get(0).stack().is(Items.APPLE), "known order shown");
+        check(h, f.steps(true).get(0).stack().is(CTDHerbs.GINSENG.item().get()), "known order shown");
         check(h, f.floating().size() == 3 && f.places() == 3, "all float");
         f.pick(7);
         f.pick(-1);
@@ -56,7 +57,7 @@ public class RefiningStagesGameTests {
         check(h, pick != null && !pick.right() && f.mistakes() == 1, "kelp too early");
         f.pick(kelp);
         check(h, f.pollNews() == null && f.mistakes() == 1 && f.floating().size() == 2, "not twice");
-        f.pick(placeOf(f, Items.APPLE));
+        f.pick(placeOf(f, CTDHerbs.GINSENG.item().get()));
         check(h, f.pollNews().right(), "apple in turn");
         check(h, f.steps(false).get(0).stack().is(Items.KELP) && f.steps(false).get(2).stack().isEmpty(), "history shown");
         f.pick(placeOf(f, Items.SUGAR));
@@ -66,24 +67,24 @@ public class RefiningStagesGameTests {
 
     @GameTest(template = "empty")
     public static void sameIngredientTwice(GameTestHelper h) {
-        FusionOrder f = new FusionOrder(List.of(new ItemStack(Items.APPLE), new ItemStack(Items.MELON_SLICE), new ItemStack(Items.APPLE)));
+        FusionOrder f = new FusionOrder(List.of(new ItemStack(CTDHerbs.GINSENG.item().get()), new ItemStack(Items.MELON_SLICE), new ItemStack(CTDHerbs.GINSENG.item().get())));
         check(h, f.floating().size() == 3 && f.isNeeded(), "three things float");
-        f.pick(placeOf(f, Items.APPLE));
+        f.pick(placeOf(f, CTDHerbs.GINSENG.item().get()));
         check(h, f.pollNews().right(), "either apple first");
-        f.pick(placeOf(f, Items.APPLE));
+        f.pick(placeOf(f, CTDHerbs.GINSENG.item().get()));
         check(h, !f.pollNews().right() && f.mistakes() == 1, "second apple before the melon");
         check(h, f.steps(true).get(2).added() && !f.steps(true).get(1).added(), "it takes its own step");
         f.pick(placeOf(f, Items.MELON_SLICE));
         check(h, f.pollNews().right() && f.isComplete(), "melon still right");
-        check(h, !new FusionOrder(List.of(new ItemStack(Items.APPLE), new ItemStack(Items.APPLE))).isNeeded(), "no order with one kind");
+        check(h, !new FusionOrder(List.of(new ItemStack(CTDHerbs.GINSENG.item().get()), new ItemStack(CTDHerbs.GINSENG.item().get()))).isNeeded(), "no order with one kind");
 
         var recipe = (net.ctd.ctdmod.recipe.AlchemyRecipe) h.getLevel().getRecipeManager().byKey(HEALING).orElseThrow().value();
-        var one = new net.ctd.ctdmod.recipe.AlchemyInput(List.of(new ItemStack(Items.APPLE), new ItemStack(Items.GLISTERING_MELON_SLICE)), net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+        var one = new net.ctd.ctdmod.recipe.AlchemyInput(List.of(new ItemStack(CTDHerbs.GINSENG.item().get()), new ItemStack(CTDHerbs.SPIRIT_DEW_GRASS.item().get())), net.neoforged.neoforge.fluids.FluidStack.EMPTY);
         check(h, recipe.computeConsumption(one) == null && java.util.Arrays.stream(recipe.computeMissing(one)).sum() == 1, "one apple is missing");
-        var plenty = new net.ctd.ctdmod.recipe.AlchemyInput(List.of(new ItemStack(Items.GLISTERING_MELON_SLICE, 3), new ItemStack(Items.APPLE, 5)), net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+        var plenty = new net.ctd.ctdmod.recipe.AlchemyInput(List.of(new ItemStack(CTDHerbs.SPIRIT_DEW_GRASS.item().get(), 3), new ItemStack(CTDHerbs.GINSENG.item().get(), 5)), net.neoforged.neoforge.fluids.FluidStack.EMPTY);
         check(h, java.util.Arrays.equals(recipe.computeConsumption(plenty), new int[] {1, 2}), "takes 1 melon and 2 apples");
         var order = recipe.fusionOrder(plenty, 9);
-        check(h, order.size() == 3 && order.get(0).is(Items.APPLE) && order.get(1).is(Items.GLISTERING_MELON_SLICE) && order.get(2).is(Items.APPLE)
+        check(h, order.size() == 3 && order.get(0).is(CTDHerbs.GINSENG.item().get()) && order.get(1).is(CTDHerbs.SPIRIT_DEW_GRASS.item().get()) && order.get(2).is(CTDHerbs.GINSENG.item().get())
                 && order.stream().allMatch(x -> x.getCount() == 1), "apple, melon, apple: " + order);
         h.succeed();
     }
@@ -126,8 +127,8 @@ public class RefiningStagesGameTests {
         h.setBlock(CORE.below(), Blocks.CAMPFIRE);
         h.setBlock(CORE, CTDBlocks.ALCHEMY_CAULDRON.block());
         AlchemyCauldronEntity be = h.getBlockEntity(CORE);
-        be.addObject(new ItemStack(Items.GLISTERING_MELON_SLICE), null);
-        be.addObject(new ItemStack(Items.APPLE, 2), null);
+        be.addObject(new ItemStack(CTDHerbs.SPIRIT_DEW_GRASS.item().get()), null);
+        be.addObject(new ItemStack(CTDHerbs.GINSENG.item().get(), 2), null);
         return be;
     }
 
@@ -153,14 +154,14 @@ public class RefiningStagesGameTests {
                 game.onInput(p.getUUID(), s.temperature() < s.zoneCenter() ? MiniGameInput.press(0) : MiniGameInput.release(0));
             } else if (s.stage() == Stage.FUSION && !fused[0]) {
                 check(h, be.isFusing() && !be.isLidClosed(), "lid open for the fusion");
-                check(h, count(p, Items.APPLE) == 0 && be.getInventory().inputList().get(1).getCount() == 2, "nothing given back");
+                check(h, count(p, CTDHerbs.GINSENG.item().get()) == 0 && be.getInventory().inputList().get(1).getCount() == 2, "nothing given back");
                 check(h, s.fusion().steps().get(0).stack().isEmpty(), "order unknown the first time");
                 check(h, s.fusion().pos().equals(be.getBlockPos()), "position sent");
                 ItemStack held = new ItemStack(Items.DIRT, 3);
                 check(h, be.getInventory().insertInput(held, false).getCount() == 3, "pot locked");
-                send(game, p, wrong ? Items.GLISTERING_MELON_SLICE : Items.APPLE);
-                send(game, p, wrong ? Items.APPLE : Items.GLISTERING_MELON_SLICE);
-                send(game, p, Items.APPLE);
+                send(game, p, wrong ? CTDHerbs.SPIRIT_DEW_GRASS.item().get() : CTDHerbs.GINSENG.item().get());
+                send(game, p, wrong ? CTDHerbs.GINSENG.item().get() : CTDHerbs.SPIRIT_DEW_GRASS.item().get());
+                send(game, p, CTDHerbs.GINSENG.item().get());
                 fused[0] = true;
             } else if (s.stage() == Stage.OPENING && s.opening().ready()
                     && Math.abs(s.opening().needle() - s.opening().zoneCenter()) < s.opening().zoneWidth() / 2) {
@@ -198,11 +199,11 @@ public class RefiningStagesGameTests {
             if (s.stage() == Stage.EXTRACTION) {
                 game.onInput(p.getUUID(), s.temperature() < s.zoneCenter() ? MiniGameInput.press(0) : MiniGameInput.release(0));
             } else if (s.stage() == Stage.FUSION && be.isRefining()) {
-                send(game, p, Items.GLISTERING_MELON_SLICE);
+                send(game, p, CTDHerbs.SPIRIT_DEW_GRASS.item().get());
                 p.setShiftKeyDown(true);
                 be.useDuringFusion(p);
                 check(h, !be.isRefining() && !be.isFusing(), "stopped");
-                check(h, be.getInventory().inputList().get(0).is(Items.GLISTERING_MELON_SLICE)
+                check(h, be.getInventory().inputList().get(0).is(CTDHerbs.SPIRIT_DEW_GRASS.item().get())
                         && be.getInventory().inputList().get(1).getCount() == 2, "nothing lost");
                 h.succeed();
             }

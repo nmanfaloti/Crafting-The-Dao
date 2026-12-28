@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/insect/silk_body.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/insect/silk_body",
+    "particle": "ctdmod:block/insect/silk_body"
+  }
+}

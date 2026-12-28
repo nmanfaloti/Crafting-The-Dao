@@ -1,0 +1,180 @@
+package net.ctd.ctdmod.client.cultivation.livre;
+
+import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.TICKS_PAR_MINUTE;
+import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.mot;
+
+import java.util.List;
+import java.util.function.Consumer;
+import net.ctd.ctdmod.client.creature.BeastPainter;
+import net.ctd.ctdmod.client.insect.InsectPainter;
+import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.ctd.ctdmod.core.definition.CTDGuardians;
+import net.ctd.ctdmod.core.definition.CTDHerbs;
+import net.ctd.ctdmod.core.definition.CTDInsects;
+import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.herb.HerbAge;
+import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.herb.PoisonHerbBlock;
+import net.ctd.ctdmod.herb.guardian.GuardianKind;
+import net.ctd.ctdmod.insect.InsectKind;
+import net.ctd.ctdmod.insect.InsectSettings;
+import net.ctd.ctdmod.insect.Venom;
+import net.minecraft.Util;
+import net.minecraft.network.chat.Component;
+
+/** Ce qui est écrit dans le Manuel de l'Herboriste : les herbes, les bêtes qui les gardent, les insectes et leurs venins. */
+final class PagesHerboriste {
+    private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
+        new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10));
+    /** Temps passé sur chaque créature dessinée. */
+    private static final int PAR_CREATURE_MS = 4000;
+    private static final float TICK_MS = 50;
+    /** Combien de blocs tiennent dans la largeur de la page, et la hauteur gardée pour la créature, en blocs. */
+    private static final float BETE = 4.8f;
+    private static final float BETE_HAUTE = 2.3f;
+    private static final float INSECTE = 3.2f;
+    private static final float INSECTE_HAUT = 1.2f;
+    private static final float PAS = 0.3f;
+
+    /** Côté d'un bloc, pour la plante dessinée. */
+    private static final int PLANTE = 64;
+
+    static final List<Consumer<Plume>> TOUTES = List.of(PagesHerboriste::garde, PagesHerboriste::sommaire,
+        PagesHerboriste::pousse, PagesHerboriste::herbes, PagesHerboriste::communes, PagesHerboriste::rares,
+        PagesHerboriste::betes, PagesHerboriste::gardiens, PagesHerboriste::venins, PagesHerboriste::insectes,
+        PagesHerboriste::elever, PagesHerboriste::fioles);
+
+    private PagesHerboriste() {
+    }
+
+    /** Celle des créatures que montre la page en ce moment, chacune à son tour. */
+    private static <T> T enCours(T[] toutes) {
+        return toutes[(int) (Util.getMillis() / PAR_CREATURE_MS % toutes.length)];
+    }
+
+    private static float age() {
+        return Util.getMillis() % 3_600_000 / TICK_MS;
+    }
+
+    private static void garde(Plume plume) {
+        plume.espace(plume.reste() / 6);
+        plume.plante(CTDHerbs.GINSENG.plant().get(), HerbStage.ANCESTRAL, PLANTE);
+        plume.espace(6);
+        plume.titre(Livre.HERBORISTE.titre());
+        plume.noteCentree(mot("herboriste.garde"));
+    }
+
+    private static void sommaire(Plume plume) {
+        plume.titre(mot("sommaire"));
+        CHAPITRES.forEach(chapitre -> plume.lien(mot(chapitre.nom()), chapitre.page(), 13, Plume.ENCRE));
+    }
+
+    // LES HERBES
+
+    /** Un ginseng qui grandit, d'un stade à l'autre. */
+    private static void pousse(Plume plume) {
+        plume.titre(mot("herbes"));
+        HerbStage[] stades = HerbStage.values();
+        float part = PagesLivre.remplissage();
+        HerbStage stade = stades[Math.min(stades.length - 1, (int) (part * stades.length))];
+        plume.espace(8);
+        plume.plante(CTDHerbs.GINSENG.plant().get(), stade, PLANTE);
+        plume.espace(4);
+        plume.noteCentree(stade.displayName());
+        plume.espace(4);
+        plume.jauge(part);
+        plume.note(mot("herbes.stades"));
+    }
+
+    private static void herbes(Plume plume) {
+        plume.point(mot("herbes.sol"));
+        plume.point(mot("herbes.temps", Component.translatable("formation.ctdmod.eternal_spring").withColor(Plume.VERMILLON)));
+        plume.point(mot("herbes.couper", CTDHerbs.JADE_SHEARS.get().getDescription().copy().withColor(Plume.VERMILLON)));
+        plume.point(mot("herbes.garder", CTDHerbs.SANDALWOOD_BOX.get().getDescription().copy().withColor(Plume.VERMILLON)));
+    }
+
+    /** Celles des pilules, et ce qu'il leur faut. */
+    private static void communes(Plume plume) {
+        plume.titre(mot("herbes.communes"));
+        CTDHerbs.all().stream().filter(herbe -> herbe.item().get().constitution().isEmpty() && !(herbe.plant().get() instanceof PoisonHerbBlock))
+            .forEach(herbe -> besoin(plume, herbe));
+    }
+
+    private static void besoin(Plume plume, CTDHerbs.Herb herbe) {
+        plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), herbe.plant().get().need().description());
+    }
+
+    /** Celles qui changent un corps, et en quoi. */
+    private static void rares(Plume plume) {
+        plume.titre(mot("herbes.rares"));
+        CTDHerbs.all().forEach(herbe -> herbe.item().get().constitution()
+            .ifPresent(don -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), don.displayName())));
+        plume.trait();
+        plume.note(mot("herbes.manger"));
+    }
+
+    // LEURS GARDIENS
+
+    private static void betes(Plume plume) {
+        plume.titre(mot("gardiens"));
+        GuardianKind bete = enCours(GuardianKind.values());
+        float age = age();
+        plume.creature(BETE, BETE_HAUTE, (pose, buffers, lumiere, teinte) -> new BeastPainter(pose, buffers, lumiere, teinte)
+            .draw(bete, new BeastPainter.Pose(age * PAS, PAS, age, 0, 0, 0, 0)));
+        plume.sousTitreCentre(CTDGuardians.type(bete).getDescription());
+        plume.espace(4);
+        plume.noteCentree(mot("gardiens.1"));
+    }
+
+    /** La même bête : son allure et ce qu'on trouve près d'elle. Ce qu'elle fait, le joueur le découvre. */
+    private static void gardiens(Plume plume) {
+        GuardianKind bete = enCours(GuardianKind.values());
+        plume.sousTitre(CTDGuardians.type(bete).getDescription());
+        plume.espace(3);
+        plume.texte(mot("gardiens." + bete.getSerializedName()));
+        plume.trait();
+        plume.sousTitre(mot("gardiens.veille"));
+        plume.espace(2);
+        plume.rangee(CTDGuardians.herbs(bete).stream().map(herbe -> herbe.item().get().ofYears(HerbAge.OLDEST)).toList());
+        plume.sousTitre(mot("gardiens.laisse"));
+        plume.espace(2);
+        plume.rangee(List.of(CTDItems.SPIRIT_CRYSTAL.stack(1)));
+    }
+
+    // LES VENINS
+
+    private static void venins(Plume plume) {
+        plume.titre(mot("herbes.venins"));
+        CTDHerbs.all().stream().filter(herbe -> herbe.plant().get() instanceof PoisonHerbBlock).forEach(herbe -> besoin(plume, herbe));
+        plume.trait();
+        plume.note(mot("herbes.toucher"));
+    }
+
+    private static void insectes(Plume plume) {
+        plume.titre(mot("insectes"));
+        InsectKind insecte = enCours(InsectKind.values());
+        float age = age();
+        plume.espace(6);
+        plume.creature(INSECTE, INSECTE_HAUT, (pose, buffers, lumiere, teinte) -> new InsectPainter(pose, buffers, lumiere, teinte)
+            .draw(insecte, age * PAS, PAS, age));
+        plume.sousTitreCentre(insecte.displayName());
+        plume.noteCentree(mot("insectes." + insecte.getSerializedName()));
+    }
+
+    private static void elever(Plume plume) {
+        plume.titre(mot("insectes.elever"));
+        plume.point(mot("insectes.attraper", CTDBlocks.INSECT_JAR.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("insectes.nourrir"));
+        plume.point(mot("insectes.venin", InsectSettings.DIGESTION / TICKS_PAR_MINUTE));
+        plume.point(mot("insectes.grandir"));
+    }
+
+    private static void fioles(Plume plume) {
+        plume.titre(mot("fioles"));
+        for (InsectKind insecte : InsectKind.values()) {
+            plume.objet(CTDInsects.VENOM.get().of(new Venom(insecte, HerbStage.ANCESTRAL)), Component.translatable("tooltip.ctdmod.venom." + insecte.getSerializedName()));
+        }
+        plume.trait();
+        plume.note(mot("fioles.arme", InsectSettings.BLOWS));
+    }
+}

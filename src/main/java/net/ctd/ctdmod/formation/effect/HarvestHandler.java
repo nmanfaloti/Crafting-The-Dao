@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.rune.RuneValues;
@@ -92,13 +93,14 @@ public final class HarvestHandler {
     }
 
     /**
-     * Harvests a ripe plant without anyone, and puts it back with one of its seeds. The harvest falls on the ground.
+     * Harvests a ripe plant without anyone, and puts it back with one of its seeds. The harvest falls on the ground. Qi cuts as
+     * cleanly as jade: spirit herbs stay pure.
      *
      * @param times what the harvest is multiplied by
      */
     public static void harvest(ServerLevel level, BlockPos pos, int times) {
         BlockState plant = level.getBlockState(pos);
-        List<ItemStack> drops = new ArrayList<>(Block.getDrops(plant, level, pos, null));
+        List<ItemStack> drops = new ArrayList<>(Block.getDrops(plant, level, pos, null, null, CTDHerbs.JADE_SHEARS.stack(1)));
         drops.forEach(drop -> drop.setCount(drop.getCount() * times));
         RandomSource random = level.getRandom();
         if (!drops.isEmpty() && random.nextFloat() < chance(level, pos, RuneValues.HARVEST_CHANCE)) {

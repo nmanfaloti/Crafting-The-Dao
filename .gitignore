@@ -34,3 +34,4 @@ repo
 copilot-instructions.md
 
 launch.json
+__pycache__/

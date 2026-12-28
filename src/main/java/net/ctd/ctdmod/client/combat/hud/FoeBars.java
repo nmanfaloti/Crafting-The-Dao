@@ -127,7 +127,7 @@ public final class FoeBars {
             LIVES.computeIfAbsent(body, now -> new UiBlade()).beam(graphics, new UiBlade.Place(at.x - half, at.y - GAP - high, 2 * half, high, false), body.getHealth() / body.getMaxHealth(), LifeBar.LIFE, 1);
             if (named) {
                 var font = Minecraft.getInstance().font;
-                var name = UiSkin.titre(body.getDisplayName());
+                var name = UiSkin.texte(body.getDisplayName());
                 graphics.drawString(font, name.getVisualOrderText(), at.x - font.width(name) / 2f, at.y - GAP - high - NAME_HEIGHT, NAME, true);
             }
         }

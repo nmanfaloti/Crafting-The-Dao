@@ -2,16 +2,15 @@ package net.ctd.ctdmod.client.page;
 
 import java.util.Locale;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.ui.PixelArt;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 
 /** A small sign in the middle of a square. */
 public final class PageSign extends UiElement {
@@ -37,17 +36,7 @@ public final class PageSign extends UiElement {
 
         @Override
         public void draw(GuiGraphics graphics, float x, float y, float side, int color) {
-            graphics.setColor(FastColor.ARGB32.red(color) / 255f, FastColor.ARGB32.green(color) / 255f,
-                    FastColor.ARGB32.blue(color) / 255f, FastColor.ARGB32.alpha(color) / 255f);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            graphics.pose().pushPose();
-            graphics.pose().translate(x - side / 2, y - side / 2, 0);
-            graphics.pose().scale(side, side, 1);
-            graphics.blit(texture, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1);
-            graphics.pose().popPose();
-            RenderSystem.disableBlend();
-            graphics.setColor(1, 1, 1, 1);
+            PixelArt.draw(graphics, texture, PixelArt.Kind.SIGN, x - side / 2, y - side / 2, side, side, color);
         }
 
         /** The same, turned to point down. */

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.cultivation;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Optional;
+import java.util.Set;
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.client.hud.CultivationPanel;
 import net.ctd.ctdmod.client.hud.ReserveHud;
@@ -23,6 +24,8 @@ import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.ctd.ctdmod.client.ui.widget.UiSpacer;
+import net.ctd.ctdmod.herb.Constitution;
+import net.ctd.ctdmod.herb.Constitutions;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationSettings;
@@ -30,6 +33,7 @@ import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FastColor;
 
 /** Où en est le joueur : à gauche les quatorze royaumes et leurs pouvoirs, à droite son état et le royaume choisi. */
 final class CultivationScreen extends PageScreen {
@@ -85,7 +89,7 @@ final class CultivationScreen extends PageScreen {
         addPage(UiContainer.row(COLUMN_GAP,
             UiContainer.column(GAP, Page.heading(texte("realms"), gauche), liste),
             UiContainer.column(GAP * 2, etat, new UiScrollPanel(hauteur - etat.height() - GAP * 2, 0, new UiSpacer(droite - SCROLLBAR, 0),
-                new UiLive<>(() -> new Choix(choisi, actuel()), choix -> detail(droite - SCROLLBAR))))));
+                new UiLive<>(() -> new Choix(choisi, actuel(), Constitutions.of(minecraft.player)), choix -> detail(droite - SCROLLBAR))))));
         liste.measure(font);
         montrerChoisi();
     }
@@ -132,7 +136,7 @@ final class CultivationScreen extends PageScreen {
     }
 
     /** Ce dont le détail est fait. */
-    private record Choix(CultivationTier royaume, CultivationTier actuel) {
+    private record Choix(CultivationTier royaume, CultivationTier actuel, Set<Constitution> constitutions) {
     }
 
     private UiElement detail(int largeur) {
@@ -146,7 +150,17 @@ final class CultivationScreen extends PageScreen {
             textes.add(Page.note(texte("locked", choisi.getName())).color(UiTheme.WARNING).wrap(largeur));
         }
         UiLabel nom = Page.title(PouvoirRoyaume.aVenir(choisi) ? Component.literal(choisi.getName()) : PouvoirRoyaume.nom(choisi));
-        return UiContainer.column(GAP, UiContainer.column(1, nom, new PageRule(largeur, UiTheme.PANEL_BORDER)), textes);
+        return UiContainer.column(GAP, UiContainer.column(1, nom, new PageRule(largeur, UiTheme.PANEL_BORDER)), textes, constitutions(largeur));
+    }
+
+    /** Ce que des herbes rares ont fait de son corps, ou rien. */
+    private UiElement constitutions(int largeur) {
+        UiContainer dons = UiContainer.column(GAP);
+        Constitutions.of(minecraft.player).forEach(don -> dons.add(UiContainer.column(LINE_GAP,
+            Page.note(don.displayName()).color(FastColor.ARGB32.opaque(don.color())).wrap(largeur),
+            Page.note(don.description()).color(UiTheme.TEXT_HINT).wrap(largeur))));
+        return Constitutions.of(minecraft.player).isEmpty() ? dons : UiContainer.column(GAP, new UiSpacer(0, GAP),
+            UiContainer.column(1, Page.title(texte("constitutions")), new PageRule(largeur, UiTheme.PANEL_BORDER)), dons);
     }
 
     // CE QUE FAIT LE JOUEUR

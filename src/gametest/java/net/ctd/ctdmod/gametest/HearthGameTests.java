@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.gametest;
 
+import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.alchemy.*;
 import net.ctd.ctdmod.alchemy.flame.*;
 import net.ctd.ctdmod.alchemy.pill.*;
@@ -84,7 +85,7 @@ public class HearthGameTests {
         AlchemyCauldronEntity pot = h.getBlockEntity(AT.above());
         FlameHearthEntity hearth = h.getBlockEntity(AT);
         BlockPos potPos = h.absolutePos(AT.above());
-        for (Item i : new Item[] {Items.APPLE, Items.GLISTERING_MELON_SLICE, Items.APPLE}) pot.addObject(new ItemStack(i), friend);
+        for (Item i : new Item[] {CTDHerbs.GINSENG.item().get(), CTDHerbs.SPIRIT_DEW_GRASS.item().get(), CTDHerbs.GINSENG.item().get()}) pot.addObject(new ItemStack(i), friend);
         click(h, owner, ItemStack.EMPTY);
         Vec3 home = owner.position();
         owner.moveTo(home.x + 100, home.y, home.z);
@@ -114,7 +115,7 @@ public class HearthGameTests {
         h.setBlock(AT.above(), CTDBlocks.ALCHEMY_CAULDRON.block());
         ServerPlayer p = player(h, 9);
         AlchemyCauldronEntity pot = h.getBlockEntity(AT.above());
-        for (Item i : new Item[] {Items.APPLE, Items.GLISTERING_MELON_SLICE, Items.APPLE}) pot.addObject(new ItemStack(i), p);
+        for (Item i : new Item[] {CTDHerbs.GINSENG.item().get(), CTDHerbs.SPIRIT_DEW_GRASS.item().get(), CTDHerbs.GINSENG.item().get()}) pot.addObject(new ItemStack(i), p);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check(h, h.getBlockState(AT).getValue(FlameHearthBlock.SUPPORTS), "supports under a single pot");
         check(h, !pot.tryRefine(p), "no flame yet");

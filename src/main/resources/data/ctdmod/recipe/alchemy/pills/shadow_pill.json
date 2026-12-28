@@ -3,19 +3,25 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:ink_sac"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:shadow_mushroom",
+        "min_years": 100
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:fermented_spider_eye"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:spirit_dew_grass",
+        "min_years": 100
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:ink_sac"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:shadow_mushroom",
+        "min_years": 100
       },
       "count": 1
     }

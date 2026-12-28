@@ -110,6 +110,11 @@ abstract class Percee {
     void poser(PlayerModel<?> m, float t) {
     }
 
+    /** Fermeture des paupières du joueur : 0 pour des yeux ouverts, 1 pour des yeux clos. */
+    float paupieres(float t) {
+        return 0;
+    }
+
     /** Couleur du ciel à l'horizon (ARGB, l'alpha donne la force du mélange) ; 0 pour aucune. */
     int brume(float t) {
         return 0;

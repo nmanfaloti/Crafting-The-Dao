@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.network;
 
+import net.ctd.ctdmod.herb.guardian.GuardianPowerPayload;
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +30,8 @@ public final class CTDNetworking {
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(CTDMod.MODID);
+
+        registrar.playToClient(GuardianPowerPayload.TYPE, GuardianPowerPayload.STREAM_CODEC, GuardianPowerPayload::handle);
 
         registrar.playToClient(
             SyncCultivationPayload.TYPE,

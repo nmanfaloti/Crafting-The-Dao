@@ -10,12 +10,9 @@ import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiButton;
 import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiTextField;
-import net.ctd.ctdmod.mixin.FontAccessor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 
 /**
@@ -54,7 +51,7 @@ public final class Page {
 
     /** A text in the small letters of the pages, also in an element with a font of its own. */
     public static Component small(Component text) {
-        return Component.empty().append(UiSkin.noteDePage(text));
+        return Component.empty().append(UiSkin.texte(text));
     }
 
     public static UiLabel note(Component text) {
@@ -98,7 +95,7 @@ public final class Page {
 
     /** A text cut where its small letters would go out of a width. */
     public static Component fit(Font font, Component text, int width) {
-        return fit(font, text, width, UiSkin::noteDePage);
+        return fit(font, text, width, UiSkin::texte);
     }
 
     /** @param look the letters it will have, which it does not have yet */
@@ -140,11 +137,8 @@ public final class Page {
         return new UiButton(width, BUTTON_HEIGHT, small(label), action);
     }
 
-    /** What is written in it has the small letters too. The screen must be given its box. */
+    /** The screen must be given its box. */
     public static UiTextField field(Font font, int width, Component hint, int maxLength) {
-        ResourceLocation letters = UiSkin.noteDePage(Component.empty()).getStyle().getFont();
-        FontAccessor fonts = (FontAccessor) font;
-        return new UiTextField(new Font(id -> fonts.ctdmod$fontSet(id.equals(Style.DEFAULT_FONT) ? letters : id), false),
-                width, BUTTON_HEIGHT, hint, maxLength);
+        return new UiTextField(font, width, BUTTON_HEIGHT, hint, maxLength);
     }
 }

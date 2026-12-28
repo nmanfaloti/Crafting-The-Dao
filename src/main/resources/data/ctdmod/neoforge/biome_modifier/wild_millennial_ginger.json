@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_millennial_ginger",
+  "features": "ctdmod:wild_millennial_ginger",
+  "step": "vegetal_decoration"
+}

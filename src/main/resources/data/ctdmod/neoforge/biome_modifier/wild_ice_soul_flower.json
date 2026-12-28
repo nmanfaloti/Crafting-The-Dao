@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_ice_soul_flower",
+  "features": "ctdmod:wild_ice_soul_flower",
+  "step": "vegetal_decoration"
+}

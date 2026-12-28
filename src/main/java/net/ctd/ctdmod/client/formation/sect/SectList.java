@@ -99,7 +99,7 @@ final class SectList {
         UiLabel count = Page.title(Component.literal(Integer.toString(block.count()))).color(UiTheme.TEXT_HINT);
         int room = width - PageRow.PADDING * 2 - (SIGN + SIGN_GAP) * SIGNS - COUNT_WIDTH;
         UiContainer line = UiContainer.row(SIGN_GAP, new PageSign(arrow, SIGN, UiTheme.TEXT_TITLE),
-                Page.title(Page.fit(font, Component.literal(block.group().name()), room, UiSkin::titre)), count);
+                Page.title(Page.fit(font, Component.literal(block.group().name()), room, UiSkin::texte)), count);
         if (block.hasProblem()) {
             line.add(new PageSign(PageSign.Drawing.of(UiSkin.Motif.DANGER), SIGN, UiTheme.DANGER_TEXT));
         }
@@ -129,7 +129,7 @@ final class SectList {
                         UiContainer.column(1, Page.note(Page.fit(font, line.name(), room)),
                                 UiContainer.row(0, Page.note(state).color(colorOf(line.entry().state())),
                                         Page.hint(Page.fit(font, energy,
-                                                room - font.width(UiSkin.noteDePage(state)))))))));
+                                                room - font.width(UiSkin.texte(state)))))))));
     }
 
     static int colorOf(SectState state) {

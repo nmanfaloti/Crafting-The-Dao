@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -55,6 +56,8 @@ public final class StyleWheel {
     private static final int LINE_ROOM = 6;
     /** The sign of a style over its name, and the level under it. */
     private static final int SIGN = 16;
+    /** A longer name takes several lines, to stay in its part. */
+    private static final int NAME_WIDTH = 72;
     private static final int SIGN_OVER = 10;
     private static final int NAME_UNDER = 4;
 
@@ -213,12 +216,17 @@ public final class StyleWheel {
             float at = TOP + (float) i / count;
             int x = Math.round(painter.x((INNER + OUTER) / 2f, at));
             boolean learned = StyleKnowledge.of(player).knows(styles.get(i));
-            int y = Math.round(painter.y((INNER + OUTER) / 2f, at)) - UiTheme.LINE_HEIGHT / 2 + (learned ? NAME_UNDER : 0);
+            List<FormattedCharSequence> name = font.split(UiSkin.texte(CombatStyles.title(styles.get(i))), NAME_WIDTH);
+            int y = Math.round(painter.y((INNER + OUTER) / 2f, at)) - name.size() * UiTheme.LINE_HEIGHT / 2 + (learned ? NAME_UNDER : 0);
             int color = i == aimed ? UiTheme.HIGHLIGHT : styles.get(i).equals(current) ? UiTheme.TEXT_TITLE : UiTheme.TEXT;
-            graphics.drawCenteredString(font, UiSkin.titre(CombatStyles.title(styles.get(i))), x, y, color);
+            int under = y;
+            for (FormattedCharSequence line : name) {
+                graphics.drawCenteredString(font, line, x, under, color);
+                under += UiTheme.LINE_HEIGHT;
+            }
             if (learned) {
                 Signs.draw(graphics, Signs.of(Optional.of(styles.get(i))), x, y - SIGN_OVER, SIGN, color);
-                graphics.drawCenteredString(font, UiSkin.note(StyleKnowledge.of(player).progress(styles.get(i)).level().title()), x, y + UiTheme.LINE_HEIGHT + 1, UiTheme.TEXT_HINT);
+                graphics.drawCenteredString(font, UiSkin.texte(StyleKnowledge.of(player).progress(styles.get(i)).level().title()), x, under + 1, UiTheme.TEXT_HINT);
             }
         }
         Component hint = aimed < 0 ? Component.translatable("combat.ctdmod.style_wheel.hint") : Component.translatable("combat.ctdmod.style_wheel.take", CombatStyles.title(styles.get(aimed)));

@@ -31,7 +31,7 @@ final class ArmorSign {
             return;
         }
         Font font = Minecraft.getInstance().font;
-        Component number = UiSkin.nombreMoyen(Component.literal(Integer.toString(armor)));
+        Component number = UiSkin.texte(Component.literal(Integer.toString(armor)));
         float width = SIDE + APART + font.width(number);
         float least = BladeText.widthOfNow(life) + CLEAR;
         float most = place.width() - BladeText.widthOfMost(life) - CLEAR - width;

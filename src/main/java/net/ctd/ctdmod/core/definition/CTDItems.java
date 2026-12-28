@@ -69,10 +69,10 @@ public class CTDItems {
             properties -> new LorgnetteItem(properties.stacksTo(1))
     );
 
-    public static final ItemDefinition<Item> SPIRIT_CRYSTAL = item(
+    public static final ItemDefinition<SpiritCrystal> SPIRIT_CRYSTAL = item(
             "Spirit Crystal",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
-            properties -> new SpiritCrystal(properties)
+            SpiritCrystal::new
     );
 
     /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
@@ -105,6 +105,12 @@ public class CTDItems {
             "cultivation_book",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cultivation_book"),
             properties -> new LivreCultivationItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<net.ctd.ctdmod.items.cultivation.ManuelHerboristeItem> HERBALIST_MANUAL = item(
+            "herbalist_manual",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "herbalist_manual"),
+            properties -> new net.ctd.ctdmod.items.cultivation.ManuelHerboristeItem(properties.stacksTo(1))
     );
 
     public static final ItemDefinition<net.neoforged.neoforge.common.DeferredSpawnEggItem> WANDERING_CULTIVATOR_EGG = item(

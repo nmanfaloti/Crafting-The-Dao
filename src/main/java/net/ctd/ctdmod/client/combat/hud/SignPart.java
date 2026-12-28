@@ -49,11 +49,11 @@ final class SignPart implements HudPart {
     /** Over the life. A long one is written smaller, to end before the sign. */
     private static void name(Frame frame, Component style) {
         float room = Frame.SIDE_FAR - RING - NAME_GAP;
-        float scale = Math.min(1, room / Minecraft.getInstance().font.width(UiSkin.titre(style)));
+        float scale = UiSkin.echelleNette(Math.min(1, room / Minecraft.getInstance().font.width(UiSkin.texte(style))));
         GuiGraphics graphics = frame.graphics();
         graphics.pose().pushPose();
         graphics.pose().translate(frame.middle() - Frame.SIDE_FAR, frame.bottom() - Frame.LINE_TOP + (1 - scale) * UiTheme.LINE_HEIGHT, 0);
-        UiSkin.avecEchelle(graphics, scale, () -> frame.write(UiSkin.titre(style), 0, 0, UiTheme.TEXT_TITLE));
+        UiSkin.avecEchelle(graphics, scale, () -> frame.write(UiSkin.texte(style), 0, 0, UiTheme.TEXT_TITLE));
         graphics.pose().popPose();
     }
 }

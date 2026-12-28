@@ -19,8 +19,8 @@ import net.minecraft.network.chat.Component;
 
 /** Ce qui est écrit dans le livre. Les nombres viennent des réglages : ils restent justes quand l'équilibrage change. */
 final class PagesLivre {
-    private static final int TICKS_PAR_MINUTE = 1200;
-    private static final int TICKS_PAR_SECONDE = 20;
+    static final int TICKS_PAR_MINUTE = 1200;
+    static final int TICKS_PAR_SECONDE = 20;
     /** Les chapitres du sommaire, et la page où chacun commence. */
     private static final List<Chapitre> CHAPITRES = List.of(new Chapitre("mediter", 3), new Chapitre("lieux", 5), new Chapitre("royaumes", 7),
         new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("tribulation", 13), new Chapitre("touches", 15));
@@ -32,7 +32,7 @@ final class PagesLivre {
 
     static final List<Consumer<Plume>> TOUTES = toutes();
 
-    private record Chapitre(String nom, int page) {
+    record Chapitre(String nom, int page) {
     }
 
     private PagesLivre() {
@@ -66,7 +66,7 @@ final class PagesLivre {
         return Minecraft.getInstance().player.getData(CTDAttachments.CULTIVATION);
     }
 
-    private static Component mot(String cle, Object... details) {
+    static Component mot(String cle, Object... details) {
         return Component.translatable("livre.ctdmod." + cle, details);
     }
 
@@ -77,6 +77,11 @@ final class PagesLivre {
     /** Où en est le tour des schémas, de 0 à 1. */
     private static float tour() {
         return Util.getMillis() % TOUR_MS / (float) TOUR_MS;
+    }
+
+    /** Une jauge qui se remplit, puis reste pleine un moment. */
+    static float remplissage() {
+        return Math.min(1, tour() / PLEINE);
     }
 
     private static void film(Plume plume, String chapitre, Film film) {
@@ -106,6 +111,8 @@ final class PagesLivre {
         plume.sousTitre(mot("votre_royaume"));
         CultivationTier royaume = royaumeDuJoueur();
         plume.lien(Component.literal(royaume.getName()), page(royaume), 13, Plume.ENCRE);
+        plume.espace(6);
+        plume.note(mot("sommaire.herboriste", Livre.HERBORISTE.titre().copy().withColor(Plume.VERMILLON)));
     }
 
     private static void mediter(Plume plume) {
@@ -120,7 +127,7 @@ final class PagesLivre {
     private static void lieux(Plume plume) {
         plume.point(mot("lieux.veine", (int) CultivationSettings.SPIRIT_VEIN_MULTIPLIER, CultivationSettings.SPIRIT_VEIN_RANGE));
         plume.point(mot("lieux.biome", pourcent(CultivationSettings.PURE_BIOME_MULTIPLIER - 1)));
-        plume.point(mot("lieux.cristal", (int) CultivationSettings.SPIRIT_CRYSTAL_TICKS / TICKS_PAR_SECONDE));
+        plume.point(mot("lieux.cristal", (int) CultivationSettings.SPIRIT_CRYSTAL_TICKS / TICKS_PAR_SECONDE, CultivationSettings.SPIRIT_CRYSTAL_FUSION));
         plume.note(mot("lieux.cumul"));
     }
 
@@ -143,7 +150,7 @@ final class PagesLivre {
     private static void schemaReserve(Plume plume) {
         plume.titre(mot("reserve"));
         plume.espace(20);
-        float repos = Math.min(1, tour() / PLEINE);
+        float repos = remplissage();
         float vitesse = CultivationSettings.RESERVE_TICKS_REPOS / (float) CultivationSettings.RESERVE_TICKS_MEDITATION;
         plume.mesure(mot("reserve.schema.repos"), mot("minutes", CultivationSettings.RESERVE_TICKS_REPOS / TICKS_PAR_MINUTE), repos);
         plume.espace(12);
@@ -161,7 +168,7 @@ final class PagesLivre {
     private static void schemaToxicite(Plume plume) {
         plume.titre(mot("toxicite"));
         plume.espace(20);
-        float part = Math.min(1, tour() / PLEINE);
+        float part = remplissage();
         int valeur = (int) (part * ToxicitySettings.MAX);
         plume.mesure(Component.translatable("hud.ctdmod.toxicity"), Component.literal(Integer.toString(valeur)), part);
         plume.espace(6);

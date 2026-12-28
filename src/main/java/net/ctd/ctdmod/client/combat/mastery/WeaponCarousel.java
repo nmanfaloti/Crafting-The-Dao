@@ -28,7 +28,7 @@ final class WeaponCarousel {
     }
 
     /** How far from the middle the ones around it are, and how large, by their place. */
-    private static final float[] PLACES = {0, 50, 95, 137, 172};
+    private static final float[] PLACES = {0, 54, 107, 159, 200};
     private static final float[] SIDES = {30, 22, 20, 18, 14};
     private static final float RADIUS = 19;
     private static final float RING = 22;
@@ -44,7 +44,7 @@ final class WeaponCarousel {
     private static final float BAR_GAP = 1;
     private static final float BAR_HEIGHT = 1.2f;
     private static final int EMPTY = 0xFF3C3E60;
-    private static final int ARROWS = 162;
+    private static final int ARROWS = 190;
     private static final int ARROW = 9;
     /** Share of the way left that is still to go after this many milliseconds: half. */
     private static final float HALF_MS = 55;
@@ -161,7 +161,7 @@ final class WeaponCarousel {
             graphics.pose().popPose();
             graphics.flush();
         });
-        Component name = near > 0.5f ? UiSkin.titre(entry.name()) : UiSkin.petitNombre(entry.name());
+        Component name = UiSkin.texte(entry.name());
         int color = !entry.learned() ? UNKNOWN_NAME : near > 0.5f ? UiTheme.TEXT_TITLE : UiTheme.TEXT;
         graphics.drawString(font, name.getVisualOrderText(), left - font.width(name) / 2f, y + Mth.lerp(near, NAME, CHOSEN_NAME), UiSkin.fade(color, seen), true);
         if (near < 0.5f && entry.learned()) {

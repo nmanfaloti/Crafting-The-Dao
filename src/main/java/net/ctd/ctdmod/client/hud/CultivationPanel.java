@@ -169,7 +169,7 @@ public final class CultivationPanel {
 
     private void dessiner(GuiGraphics graphics, int screenWidth, LocalPlayer player, Contenu c, long maintenant) {
         Font font = Minecraft.getInstance().font;
-        Component titre = UiSkin.titre(c.titre);
+        Component titre = UiSkin.texte(c.titre);
         Component statut = UiSkin.texte(c.statut);
 
         int largeurBas = font.width(statut);
@@ -201,7 +201,7 @@ public final class CultivationPanel {
         float passage = ancienTitre == null ? 2 : 2 * Mth.clamp((maintenant - titreMs) / DUREE_TITRE_MS, 0, 1);
         if (passage < 1) {
             float depart = (float) Mth.smoothstep(passage);
-            ecrire(graphics, font, UiSkin.titre(ancienTitre), -GLISSE * depart, UiTheme.TEXT, entree * (1 - depart) * vivacite);
+            ecrire(graphics, font, UiSkin.texte(ancienTitre), -GLISSE * depart, UiTheme.TEXT, entree * (1 - depart) * vivacite);
         } else {
             float arrivee = (float) Mth.smoothstep(passage - 1);
             ecrire(graphics, font, titre, GLISSE * (1 - entree * arrivee), FastColor.ARGB32.lerp(arrivee, UiTheme.PROGRESS, UiTheme.TEXT),

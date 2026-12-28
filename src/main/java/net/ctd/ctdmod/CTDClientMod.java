@@ -45,10 +45,14 @@ import net.ctd.ctdmod.client.render.formation.phantom.PhantomPlacer;
 import net.ctd.ctdmod.client.render.formation.puppet.StonePuppetRenderer;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDEntities;
+import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.menu.CTDMenus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -89,6 +93,11 @@ public class CTDClientMod {
         container.getEventBus().addListener(CTDClientMod::onClientSetup);
         container.getEventBus().addListener(CTDClientMod::registerRenderers);
         container.getEventBus().addListener(CTDClientMod::registerMenuScreens);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.creature.PartPainter::registerModels);
+        // The liquid of a vial has the colour of its venom
+        container.getEventBus().addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) -> event.register(
+                (vial, layer) -> layer == 1 ? net.minecraft.util.FastColor.ARGB32.opaque(net.ctd.ctdmod.insect.VenomItem.venom(vial).kind().color()) : -1,
+                net.ctd.ctdmod.core.definition.CTDInsects.VENOM.get()));
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(PhantomPlacer::registerLayer);
         container.getEventBus().addListener(RuneSlotHighlight::registerLayer);
@@ -98,6 +107,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(HiddenPartsView::onModelsBaked);
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.combat.anim.CombatAnimations::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.ui.PixelArt::register);
         net.ctd.ctdmod.client.forge.weapon.WeaponClient.register(container.getEventBus());
         net.ctd.ctdmod.client.sect.OutfitClient.register(container.getEventBus());
         container.getEventBus().addListener(ItemLooks::registerItems);
@@ -134,6 +144,9 @@ public class CTDClientMod {
         event.enqueueWork(() -> {
             CraftingAnimations.registerDefaults();
             MiniGameScreens.registerDefaults();
+            // Chaque rang de cristal a sa couleur
+            ItemProperties.register(CTDItems.SPIRIT_CRYSTAL.get(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "grade"),
+                    (stack, level, holder, seed) -> GradedItemStack.getGradeFromStack(stack));
         });
     }
 
@@ -158,6 +171,13 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.INSECT_JAR.get(), net.ctd.ctdmod.client.insect.InsectJarRenderer::new);
+        for (net.ctd.ctdmod.herb.guardian.GuardianKind kind : net.ctd.ctdmod.herb.guardian.GuardianKind.values()) {
+            event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDGuardians.type(kind), net.ctd.ctdmod.client.creature.GuardianRenderer::new);
+        }
+        for (net.ctd.ctdmod.insect.InsectKind kind : net.ctd.ctdmod.insect.InsectKind.values()) {
+            event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDInsects.type(kind), net.ctd.ctdmod.client.insect.InsectRenderer::new);
+        }
         event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), net.ctd.ctdmod.client.combat.foe.CultivatorRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLYING_SWORD.get(), net.ctd.ctdmod.client.skill.FlyingSwordRenderer::new);
         event.registerEntityRenderer(CTDEntities.PLANTED_BANNER.get(), net.ctd.ctdmod.client.skill.PlantedBannerRenderer::new);

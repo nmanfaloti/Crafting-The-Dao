@@ -78,7 +78,7 @@ public abstract class CTDContainerScreen<M extends AbstractContainerMenu> extend
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, UiSkin.grandTitre(title), TITLE_X, TITLE_Y, UiTheme.TEXT_TITLE, true);
-        graphics.drawString(font, UiSkin.titre(playerInventoryTitle), inventoryLabelX, inventoryLabelY, UiTheme.TEXT_TITLE, true);
+        graphics.drawString(font, UiSkin.texte(playerInventoryTitle), inventoryLabelX, inventoryLabelY, UiTheme.TEXT_TITLE, true);
     }
 
     @Override

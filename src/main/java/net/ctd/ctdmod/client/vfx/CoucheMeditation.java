@@ -20,7 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Ce que le modèle du joueur n'a pas : des bras et des jambes pliés, et des paupières closes. */
+/** Ce que le modèle du joueur n'a pas : des bras et des jambes pliés. */
 @EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CoucheMeditation extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
@@ -68,8 +68,5 @@ public final class CoucheMeditation extends RenderLayer<AbstractClientPlayer, Pl
         manches.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
         pantalon.montrer(OutfitClient.shows(joueur, PlayerModelPart.RIGHT_PANTS_LEG), OutfitClient.shows(joueur, PlayerModelPart.LEFT_PANTS_LEG));
         pantalon.placer(modele, assise).renderToBuffer(pile, tampon, lumiere, superposition, -1);
-
-        Corps.paupieres(modele.head, Yeux.de(texture), pile.last(), source.getBuffer(RenderType.entityCutoutNoCull(texture)), lumiere, superposition,
-            PoseMeditation.paupieres(assise));
     }
 }

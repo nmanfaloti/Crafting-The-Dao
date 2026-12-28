@@ -116,6 +116,9 @@ final class FormationScene implements AutoCloseable {
         return mob;
     }
 
+    /** Where a block of the scene is in the world. */
+    BlockPos at(BlockPos block) { return ORIGIN.offset(block); }
+
     private Vec3 over(BlockPos at) { return Vec3.atBottomCenterOf(ORIGIN.offset(at)); }
 
     /** A core with its plan, its flags and this many crystals, turned off. */

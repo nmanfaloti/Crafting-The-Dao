@@ -3,7 +3,7 @@ package net.ctd.ctdmod.insight;
 import net.minecraft.network.chat.Component;
 
 /**
- * Implemented by a block entity that shows information to players looking at it (like Create's
+ * Implemented by a block entity, or a block without one, that shows information to players looking at it (like Create's
  * goggle information). Called on the client every frame while looked at: read only synced data.
  */
 public interface InsightProvider {

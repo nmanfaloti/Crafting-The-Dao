@@ -33,7 +33,7 @@ final class SkillsPart implements HudPart {
         if (IntStream.range(0, PlayerSkills.SETS).filter(set -> !skills.isEmpty(set)).count() > 1) {
             int x = frame.middle() - BESIDE - PlayerSkills.SLOTS * APART + SET_NEARER;
             int y = frame.bottom() - UP;
-            frame.writeMiddle(UiSkin.titre(Component.literal(Integer.toString(skills.set() + 1))), x, y - 4, UiTheme.TEXT);
+            frame.writeMiddle(UiSkin.texte(Component.literal(Integer.toString(skills.set() + 1))), x, y - 4, UiTheme.TEXT);
         }
         for (int slot = 0; slot < PlayerSkills.SLOTS; slot++) {
             if (SkillCaster.inSlot(frame.player(), slot).isPresent()) {

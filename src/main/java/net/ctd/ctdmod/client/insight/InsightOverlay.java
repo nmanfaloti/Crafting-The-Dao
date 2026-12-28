@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.insight;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiSkin;
@@ -50,6 +51,12 @@ public final class InsightOverlay {
     private InsightOverlay() {
     }
 
+    @Nullable
+    private static InsightProvider providerAt(InsightContext context) {
+        return context.level().getBlockEntity(context.pos()) instanceof InsightProvider entity ? entity
+                : context.level().getBlockState(context.pos()).getBlock() instanceof InsightProvider block ? block : null;
+    }
+
     public static void register(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ID, InsightOverlay::render);
     }
@@ -62,7 +69,8 @@ public final class InsightOverlay {
             return;
         }
         InsightContext context = lookedAt(minecraft);
-        if (context == null || !(context.level().getBlockEntity(context.pos()) instanceof InsightProvider provider)) {
+        InsightProvider provider = context == null ? null : providerAt(context);
+        if (provider == null) {
             return;
         }
 

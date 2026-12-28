@@ -100,6 +100,15 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Where a venomous insect is raised. */
+    public static final BlockDefinition<net.ctd.ctdmod.insect.InsectJarBlock> INSECT_JAR = block(
+            "Insect Jar",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "insect_jar"),
+            props -> new net.ctd.ctdmod.insect.InsectJarBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.GLASS)),
+            net.ctd.ctdmod.insect.InsectJarItem::new,
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     /** A body of straw to learn to fight. */
     public static final BlockDefinition<TrainingDummyBlock> TRAINING_DUMMY = block(
             "Training Dummy",

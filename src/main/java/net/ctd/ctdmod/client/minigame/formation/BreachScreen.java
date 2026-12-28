@@ -49,7 +49,9 @@ public class BreachScreen extends MiniGameScreen<SealView> {
 
     @Override
     protected void build() {
-        int side = Math.min(LARGEST_SEAL, height - HOTBAR_HEIGHT - GAP);
+        UiElement keys = keys();
+        keys.measure(font);
+        int side = Math.min(LARGEST_SEAL, Math.min(height - HOTBAR_HEIGHT - GAP, width - 2 * (keys.width() + SIDE_GAP + GAP)));
         UiSeal seal = new UiSeal(side, this::state, this::previousState, this::lerp,
                 BreachRules.of(minecraft.level).elements());
         int middle = (height - HOTBAR_HEIGHT + GAP) / 2;
@@ -58,7 +60,7 @@ public class BreachScreen extends MiniGameScreen<SealView> {
                 middle - side / 2));
         add(beside < MIN_TITLE_WIDTH ? UiContainer.column(GAP, mistakes(), found()) : page(beside),
                 (element, screenWidth, screenHeight) -> element.setPosition(Page.MARGIN, Page.MARGIN));
-        add(keys(), (element, screenWidth, screenHeight) -> element.setPosition(
+        add(keys, (element, screenWidth, screenHeight) -> element.setPosition(
                 (screenWidth + side) / 2 + SIDE_GAP, Page.MARGIN + KEYS_TOP));
     }
 

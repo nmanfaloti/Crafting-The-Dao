@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_black_aconite",
+  "features": "ctdmod:wild_black_aconite",
+  "step": "vegetal_decoration"
+}

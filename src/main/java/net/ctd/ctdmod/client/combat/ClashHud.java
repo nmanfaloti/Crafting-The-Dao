@@ -48,7 +48,7 @@ public final class ClashHud {
         graphics.fill(x - BAR - 1, top - 1, x + BAR + 1, top + BAR_HEIGHT + 1, UiTheme.PANEL_BACKGROUND);
         graphics.fill(Math.min(x, edge), top, Math.max(x, edge), top + BAR_HEIGHT, clash.lead() >= 0 ? GOOD : BAD);
         graphics.fill(x, top - 2, x + 1, top + BAR_HEIGHT + 2, MOVING);
-        graphics.drawCenteredString(Minecraft.getInstance().font, UiSkin.titre(Component.translatable("combat.ctdmod.clash")), x, top + BAR_HEIGHT + 5, STILL);
+        graphics.drawCenteredString(Minecraft.getInstance().font, UiSkin.texte(Component.translatable("combat.ctdmod.clash")), x, top + BAR_HEIGHT + 5, STILL);
     }
 
     private static void ring(GuiGraphics graphics, int x, int y, float radius, int thick, int color) {

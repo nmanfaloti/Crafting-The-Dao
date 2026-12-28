@@ -30,7 +30,7 @@ public final class MasteryLines {
         Trial trial = style.flatMap(name -> StyleMastery.trial(player, name)).orElse(null);
         int done = style.map(MasteryNews::done).orElse(0);
         if (trial != null && done > 0) {
-            write(graphics, UiSkin.titre(MasteryWords.of("trial.count", done, trial.count())), right, y, LevelRing.LIT, alpha);
+            write(graphics, UiSkin.texte(MasteryWords.of("trial.count", done, trial.count())), right, y, LevelRing.LIT, alpha);
             y -= LINE;
         }
         List<MasteryNews.Gain> gains = MasteryNews.gains();

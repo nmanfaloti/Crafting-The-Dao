@@ -44,24 +44,24 @@ public final class BladeText {
 
     /** What the large number and what is beside it take. */
     static float widthOfNow(Numbers numbers) {
-        float now = width(UiSkin.nombre(Component.literal(numbers.now)));
-        return numbers.beside.isEmpty() ? now : now + APART + width(UiSkin.petitNombre(Component.literal(numbers.beside)));
+        float now = width(UiSkin.texte(Component.literal(numbers.now)));
+        return numbers.beside.isEmpty() ? now : now + APART + width(UiSkin.texte(Component.literal(numbers.beside)));
     }
 
     static float widthOfMost(Numbers numbers) {
-        return width(UiSkin.petitNombre(Component.literal(numbers.most)));
+        return width(UiSkin.texte(Component.literal(numbers.most)));
     }
 
     private static void write(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float from, float foot, int most, float alpha) {
         if (alpha <= READABLE) {
             return;
         }
-        Component now = UiSkin.nombre(Component.literal(numbers.now));
+        Component now = UiSkin.texte(Component.literal(numbers.now));
         put(graphics, now, place, from, foot, UiSkin.fade(UiTheme.TEXT, alpha), place.mirrored());
         if (!numbers.beside.isEmpty()) {
-            put(graphics, UiSkin.petitNombre(Component.literal(numbers.beside)), place, from + width(now) + APART, foot, UiSkin.fade(numbers.besideColor, alpha), place.mirrored());
+            put(graphics, UiSkin.texte(Component.literal(numbers.beside)), place, from + width(now) + APART, foot, UiSkin.fade(numbers.besideColor, alpha), place.mirrored());
         }
-        put(graphics, UiSkin.petitNombre(Component.literal(numbers.most)), place, from, foot, UiSkin.fade(most, alpha), !place.mirrored());
+        put(graphics, UiSkin.texte(Component.literal(numbers.most)), place, from, foot, UiSkin.fade(most, alpha), !place.mirrored());
     }
 
     /** @param right whether {@code from} is counted from the right end */

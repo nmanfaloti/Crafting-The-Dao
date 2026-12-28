@@ -57,7 +57,7 @@ final class BossBar {
             graphics.fill(mark, y, mark + 1, y + HEIGHT, UiTheme.PANEL_BACKGROUND);
         }
         var font = Minecraft.getInstance().font;
-        Component name = UiSkin.titre(boss.getName());
+        Component name = UiSkin.texte(boss.getName());
         graphics.drawString(font, name.getVisualOrderText(), (graphics.guiWidth() - font.width(name)) / 2f, y - NAME_UP - 3, UiTheme.TEXT_TITLE, true);
     }
 
