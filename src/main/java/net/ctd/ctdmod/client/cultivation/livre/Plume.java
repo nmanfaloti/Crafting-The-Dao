@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -90,6 +91,31 @@ final class Plume {
         y += 4;
     }
 
+    /** Dessine une créature, du milieu de ses pieds, en blocs. */
+    interface Peintre {
+        void peindre(PoseStack pose, MultiBufferSource buffers, int lumiere, int teinte);
+    }
+
+    /** Une créature de trois quarts, sur un trait de sol. @param blocs dans la largeur de la page @param hauts la hauteur, en blocs */
+    void creature(float blocs, float hauts, Peintre peintre) {
+        float bloc = largeur / blocs;
+        int haut = Math.round(bloc * hauts);
+        PoseStack place = graphics.pose();
+        place.pushPose();
+        place.translate(largeur / 2f, y + haut - 4, PROFONDEUR);
+        place.scale(bloc, -bloc, bloc);
+        place.mulPose(Axis.XP.rotationDegrees(12));
+        place.mulPose(Axis.YP.rotationDegrees(-55));
+        Lighting.setupForEntityInInventory();
+        peintre.peindre(place, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        graphics.flush();
+        Lighting.setupFor3DItems();
+        place.popPose();
+        y += haut + 4;
+        graphics.fill(largeur / 8, y, largeur * 7 / 8, y + 2, ENCRE_PALE);
+        y += 8;
+    }
+
     /** Un objet du jeu, son nom à côté et une note dessous. */
     void objet(ItemStack objet, Component note) {
         int haut = y;
@@ -111,6 +137,11 @@ final class Plume {
 
     void sousTitre(Component texte) {
         ecrire(UiSkin.texte(texte), 0, VERMILLON);
+        y += 1;
+    }
+
+    void sousTitreCentre(Component texte) {
+        centrer(UiSkin.texte(texte), LIGNE, VERMILLON);
         y += 1;
     }
 

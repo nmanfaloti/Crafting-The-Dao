@@ -91,6 +91,14 @@ public class HerbGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void theManualIsMadeOfABookAndSeeds(GameTestHelper h) {
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(new ItemStack(net.minecraft.world.item.Items.BOOK), new ItemStack(net.minecraft.world.item.Items.WHEAT_SEEDS)));
+        var made = h.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, h.getLevel());
+        check(h, made.isPresent() && made.get().value().assemble(input, h.getLevel().registryAccess()).is(net.ctd.ctdmod.core.definition.CTDItems.HERBALIST_MANUAL.asItem()), "a manual: " + made);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void everyHerbGrowsWild(GameTestHelper h) {
         for (CTDHerbs.Herb herb : CTDHerbs.all()) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "wild_" + herb.plant().getId().getPath());

@@ -6,17 +6,11 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.cultivation.CultivationKeys;
 import net.ctd.ctdmod.client.cultivation.PouvoirRoyaume;
-import net.ctd.ctdmod.core.definition.CTDBlocks;
-import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.GainQi;
-import net.ctd.ctdmod.herb.HerbAge;
-import net.ctd.ctdmod.herb.HerbStage;
-import net.ctd.ctdmod.herb.PoisonHerbBlock;
-import net.ctd.ctdmod.insect.InsectSettings;
 import net.ctd.ctdmod.skill.SkillManualItem;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.minecraft.Util;
@@ -25,22 +19,20 @@ import net.minecraft.network.chat.Component;
 
 /** Ce qui est écrit dans le livre. Les nombres viennent des réglages : ils restent justes quand l'équilibrage change. */
 final class PagesLivre {
-    private static final int TICKS_PAR_MINUTE = 1200;
-    private static final int TICKS_PAR_SECONDE = 20;
+    static final int TICKS_PAR_MINUTE = 1200;
+    static final int TICKS_PAR_SECONDE = 20;
     /** Les chapitres du sommaire, et la page où chacun commence. */
     private static final List<Chapitre> CHAPITRES = List.of(new Chapitre("mediter", 3), new Chapitre("lieux", 5), new Chapitre("royaumes", 7),
-        new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("herbes", 13), new Chapitre("insectes", 18), new Chapitre("tribulation", 19), new Chapitre("touches", 21));
+        new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("tribulation", 13), new Chapitre("touches", 15));
     /** Le premier royaume est à la page suivante ; chacun en prend deux. */
-    private static final int AVANT_ROYAUMES = 22;
+    private static final int AVANT_ROYAUMES = 16;
     /** Durée d'un tour des schémas : la réserve s'y remplit une fois au repos, puis attend. */
     private static final int TOUR_MS = 14000;
     private static final float PLEINE = 0.86f;
-    /** Côté d'un bloc, pour la plante dessinée. */
-    private static final int PLANTE = 64;
 
     static final List<Consumer<Plume>> TOUTES = toutes();
 
-    private record Chapitre(String nom, int page) {
+    record Chapitre(String nom, int page) {
     }
 
     private PagesLivre() {
@@ -53,7 +45,6 @@ final class PagesLivre {
             PagesLivre::royaumes, PagesLivre::listeRoyaumes,
             PagesLivre::schemaReserve, PagesLivre::reserve,
             PagesLivre::schemaToxicite, PagesLivre::toxicite,
-            PagesLivre::pousse, PagesLivre::herbes, PagesLivre::herbesCommunes, PagesLivre::herbesRares, PagesLivre::herbesVenins, PagesLivre::insectes,
             plume -> film(plume, "tribulation", Film.TRIBULATION), PagesLivre::tribulation,
             PagesLivre::touches, PagesLivre::touchesCombat));
         for (CultivationTier royaume : CultivationTier.values()) {
@@ -75,7 +66,7 @@ final class PagesLivre {
         return Minecraft.getInstance().player.getData(CTDAttachments.CULTIVATION);
     }
 
-    private static Component mot(String cle, Object... details) {
+    static Component mot(String cle, Object... details) {
         return Component.translatable("livre.ctdmod." + cle, details);
     }
 
@@ -86,6 +77,11 @@ final class PagesLivre {
     /** Où en est le tour des schémas, de 0 à 1. */
     private static float tour() {
         return Util.getMillis() % TOUR_MS / (float) TOUR_MS;
+    }
+
+    /** Une jauge qui se remplit, puis reste pleine un moment. */
+    static float remplissage() {
+        return Math.min(1, tour() / PLEINE);
     }
 
     private static void film(Plume plume, String chapitre, Film film) {
@@ -115,6 +111,8 @@ final class PagesLivre {
         plume.sousTitre(mot("votre_royaume"));
         CultivationTier royaume = royaumeDuJoueur();
         plume.lien(Component.literal(royaume.getName()), page(royaume), 13, Plume.ENCRE);
+        plume.espace(6);
+        plume.note(mot("sommaire.herboriste", Livre.HERBORISTE.titre().copy().withColor(Plume.VERMILLON)));
     }
 
     private static void mediter(Plume plume) {
@@ -152,7 +150,7 @@ final class PagesLivre {
     private static void schemaReserve(Plume plume) {
         plume.titre(mot("reserve"));
         plume.espace(20);
-        float repos = Math.min(1, tour() / PLEINE);
+        float repos = remplissage();
         float vitesse = CultivationSettings.RESERVE_TICKS_REPOS / (float) CultivationSettings.RESERVE_TICKS_MEDITATION;
         plume.mesure(mot("reserve.schema.repos"), mot("minutes", CultivationSettings.RESERVE_TICKS_REPOS / TICKS_PAR_MINUTE), repos);
         plume.espace(12);
@@ -170,7 +168,7 @@ final class PagesLivre {
     private static void schemaToxicite(Plume plume) {
         plume.titre(mot("toxicite"));
         plume.espace(20);
-        float part = Math.min(1, tour() / PLEINE);
+        float part = remplissage();
         int valeur = (int) (part * ToxicitySettings.MAX);
         plume.mesure(Component.translatable("hud.ctdmod.toxicity"), Component.literal(Integer.toString(valeur)), part);
         plume.espace(6);
@@ -184,62 +182,6 @@ final class PagesLivre {
         plume.trait();
         plume.point(mot("toxicite.deviation", (int) ToxicitySettings.MAX, pourcent(ToxicitySettings.DEVIATION_QI_LOSS)));
         plume.point(mot("toxicite.baisse", (int) ToxicitySettings.MEDITATION_DECAY_PER_MINUTE, (int) ToxicitySettings.SLEEP_DECAY));
-    }
-
-    /** Un ginseng qui grandit, d'un stade à l'autre. */
-    private static void pousse(Plume plume) {
-        plume.titre(mot("herbes"));
-        HerbStage[] stades = HerbStage.values();
-        float part = Math.min(1, tour() / PLEINE);
-        HerbStage stade = stades[Math.min(stades.length - 1, (int) (part * stades.length))];
-        plume.espace(8);
-        plume.plante(CTDHerbs.GINSENG.plant().get(), stade, PLANTE);
-        plume.espace(4);
-        plume.noteCentree(stade.displayName());
-        plume.espace(4);
-        plume.jauge(part);
-        plume.note(mot("herbes.stades"));
-    }
-
-    private static void herbes(Plume plume) {
-        plume.point(mot("herbes.sol"));
-        plume.point(mot("herbes.temps", Component.translatable("formation.ctdmod.eternal_spring").withColor(Plume.VERMILLON)));
-        plume.point(mot("herbes.couper", CTDHerbs.JADE_SHEARS.get().getDescription().copy().withColor(Plume.VERMILLON)));
-        plume.point(mot("herbes.garder", CTDHerbs.SANDALWOOD_BOX.get().getDescription().copy().withColor(Plume.VERMILLON)));
-    }
-
-    /** Celles des pilules, et ce qu'il leur faut. */
-    private static void herbesCommunes(Plume plume) {
-        plume.titre(mot("herbes.communes"));
-        CTDHerbs.all().stream().filter(herbe -> herbe.item().get().constitution().isEmpty() && !(herbe.plant().get() instanceof PoisonHerbBlock))
-            .forEach(herbe -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), herbe.plant().get().need().description()));
-    }
-
-    /** Celles qui changent un corps, et en quoi. */
-    private static void herbesRares(Plume plume) {
-        plume.titre(mot("herbes.rares"));
-        CTDHerbs.all().forEach(herbe -> herbe.item().get().constitution()
-            .ifPresent(don -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), don.displayName())));
-        plume.trait();
-        plume.note(mot("herbes.manger"));
-        plume.note(mot("herbes.gardiens"));
-    }
-
-    private static void herbesVenins(Plume plume) {
-        plume.titre(mot("herbes.venins"));
-        CTDHerbs.all().stream().filter(herbe -> herbe.plant().get() instanceof PoisonHerbBlock)
-            .forEach(herbe -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), herbe.plant().get().need().description()));
-        plume.trait();
-        plume.note(mot("herbes.toucher"));
-    }
-
-    private static void insectes(Plume plume) {
-        plume.titre(mot("insectes"));
-        plume.point(mot("insectes.attraper", CTDBlocks.INSECT_JAR.block().getName().withColor(Plume.VERMILLON)));
-        plume.point(mot("insectes.nourrir"));
-        plume.point(mot("insectes.venin", InsectSettings.DIGESTION / TICKS_PAR_MINUTE));
-        plume.point(mot("insectes.arme", InsectSettings.BLOWS));
-        plume.point(mot("insectes.grandir"));
     }
 
     private static void tribulation(Plume plume) {

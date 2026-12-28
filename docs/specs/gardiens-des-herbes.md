@@ -22,3 +22,6 @@ quand le monde se génère. Une herbe plantée par un joueur n'a pas de gardien.
 
 Pour en croiser plus, les herbes sauvages mûres sont passées de 5 à 10 % environ. Dans un monde généré (graine 7), 23 gardiens
 trouvés sur trois zones de 19 chunks de côté qui se recouvrent en partie, dont une majorité sous terre.
+
+Les herbes, les gardiens, les insectes et leurs venins sont décrits dans le **Manuel de l'Herboriste** (`herbalist_manual`, un livre et des
+graines de blé) : `client/cultivation/livre/PagesHerboriste`. Le Livre de Cultivation y renvoie depuis son sommaire.

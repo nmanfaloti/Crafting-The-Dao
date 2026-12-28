@@ -34,7 +34,6 @@ public final class LivreScreen extends PageScreen {
     private static final float PLUS_GRAND = 2;
     private static final int DUREE_MS = 320;
 
-    private static final int CUIR = 0xFF141C3E;
     private static final int PAPIER_HAUT = 0xFFF1E7CC;
     private static final int PAPIER_BAS = 0xFFE4D5AE;
     private static final int TRANCHE_CLAIRE = 0xFFD9C89C;
@@ -44,30 +43,34 @@ public final class LivreScreen extends PageScreen {
     private static final int RUBAN_LARGE = 9;
     private static final int RUBAN_HAUT = 12;
 
-    /** La double page ouverte, gardée d'une lecture à l'autre. */
-    private static int ouverte;
-
+    private final Livre livre;
     private final List<Plume.Lien> liens = new ArrayList<>();
     /** Combien de ces liens sont sur la page de gauche. */
     private int liensAGauche;
     private int lienChoisi = -1;
-    private int quittee = ouverte;
+    private int quittee;
     private long tourneeA;
 
-    private LivreScreen() {
-        super(Component.translatable("item.ctdmod.cultivation_book"));
+    private LivreScreen(Livre livre) {
+        super(livre.titre());
+        this.livre = livre;
+        quittee = livre.ouverte();
     }
 
     public static void ouvrir() {
-        Minecraft.getInstance().setScreen(new LivreScreen());
+        Minecraft.getInstance().setScreen(new LivreScreen(Livre.CULTIVATION));
+    }
+
+    public static void ouvrirHerboriste() {
+        Minecraft.getInstance().setScreen(new LivreScreen(Livre.HERBORISTE));
     }
 
     @Override
     protected void build() {
     }
 
-    private static int derniere() {
-        return (PagesLivre.TOUTES.size() - 1) / 2;
+    private int derniere() {
+        return (livre.pages().size() - 1) / 2;
     }
 
     private static int doublePage(int page) {
@@ -127,15 +130,17 @@ public final class LivreScreen extends PageScreen {
         reliure(graphics);
         liens.clear();
         float temps = (Util.getMillis() - tourneeA) / (float) DUREE_MS;
-        if (quittee == ouverte || temps >= 1) {
-            quittee = ouverte;
-            page(graphics, ouverte, false, true);
+        if (quittee == livre.ouverte() || temps >= 1) {
+            quittee = livre.ouverte();
+            page(graphics, livre.ouverte(), false, true);
             liensAGauche = liens.size();
-            page(graphics, ouverte, true, true);
+            page(graphics, livre.ouverte(), true, true);
         } else {
             tourner(graphics, Mth.sin(temps * Mth.HALF_PI));
         }
-        ruban(graphics);
+        if (livre.suitLeJoueur()) {
+            ruban(graphics);
+        }
     }
 
     /** Le bouton qui tourne la page, là où il en reste une ; il rougit sous la souris. */
@@ -151,7 +156,7 @@ public final class LivreScreen extends PageScreen {
     }
 
     private boolean tourne(boolean droite) {
-        return droite ? ouverte < derniere() : ouverte > 0;
+        return droite ? livre.ouverte() < derniere() : livre.ouverte() > 0;
     }
 
     private int flecheX(boolean droite) {
@@ -169,9 +174,9 @@ public final class LivreScreen extends PageScreen {
 
     /** La feuille se lève d'un côté, puis retombe de l'autre avec ce qui est écrit à son dos. */
     private void tourner(GuiGraphics graphics, float temps) {
-        boolean avance = ouverte > quittee;
-        page(graphics, avance ? quittee : ouverte, false, false);
-        page(graphics, avance ? ouverte : quittee, true, false);
+        boolean avance = livre.ouverte() > quittee;
+        page(graphics, avance ? quittee : livre.ouverte(), false, false);
+        page(graphics, avance ? livre.ouverte() : quittee, true, false);
         boolean levee = temps < 0.5f;
         float vue = Math.max(0.01f, Math.abs(Mth.cos(temps * Mth.PI)));
         boolean droite = levee == avance;
@@ -179,7 +184,7 @@ public final class LivreScreen extends PageScreen {
         graphics.pose().translate(milieu(), 0, 0);
         graphics.pose().scale(vue, 1, 1);
         graphics.pose().translate(-milieu(), 0, 0);
-        page(graphics, levee ? quittee : ouverte, droite, false);
+        page(graphics, levee ? quittee : livre.ouverte(), droite, false);
         graphics.fill(gauche(droite), haut(), gauche(droite) + LARGEUR, haut() + HAUTEUR, UiSkin.fade(PLI, 1 - vue));
         graphics.pose().popPose();
     }
@@ -189,9 +194,9 @@ public final class LivreScreen extends PageScreen {
         int large = LARGEUR + TRANCHE + COUVERTURE;
         int y = haut() - COUVERTURE;
         int hauteur = HAUTEUR + COUVERTURE * 2;
-        graphics.fill(milieu() - large, y, milieu() + large, y + hauteur, CUIR);
+        graphics.fill(milieu() - large, y, milieu() + large, y + hauteur, livre.cuir());
         graphics.renderOutline(milieu() - large, y, large * 2, hauteur, UiTheme.BORDER);
-        int lues = 1 + Math.round((TRANCHE - 2f) * ouverte / derniere());
+        int lues = 1 + Math.round((TRANCHE - 2f) * livre.ouverte() / derniere());
         for (int i = 0; i < TRANCHE; i++) {
             int couleur = i % 2 == 0 ? TRANCHE_SOMBRE : TRANCHE_CLAIRE;
             if (i < lues) {
@@ -210,7 +215,7 @@ public final class LivreScreen extends PageScreen {
         new SlantPainter(graphics, x, haut(), LARGEUR, HAUTEUR, 0, droite).shine(0.88f, 1, PLI);
         graphics.flush();
         int numero = doublePage * 2 + (droite ? 2 : 1);
-        if (numero > PagesLivre.TOUTES.size()) {
+        if (numero > livre.pages().size()) {
             return;
         }
         graphics.pose().pushPose();
@@ -222,7 +227,7 @@ public final class LivreScreen extends PageScreen {
             float lettres = lettres();
             Plume plume = new Plume(graphics, font, (int) ((LARGEUR - MARGE * 2) / lettres), (int) ((HAUTEUR - MARGE - BAS) / lettres),
                 suivie ? liens : new ArrayList<>(), suivie ? lienChoisi : -1);
-            PagesLivre.TOUTES.get(numero - 1).accept(plume);
+            livre.pages().get(numero - 1).accept(plume);
             plume.numero(numero);
         });
         graphics.pose().popPose();
@@ -231,23 +236,24 @@ public final class LivreScreen extends PageScreen {
     /** Le marque-page dépasse du côté où se trouve le royaume du joueur. */
     private void ruban(GuiGraphics graphics) {
         int x = rubanX();
-        int bas = haut() + (duJoueur() == ouverte ? 6 : -COUVERTURE + 1);
+        int bas = haut() + (duJoueur() == livre.ouverte() ? 6 : -COUVERTURE + 1);
         graphics.fill(x, haut() - COUVERTURE - RUBAN_HAUT, x + RUBAN_LARGE, bas, RUBAN);
         graphics.fill(x + 1, haut() - COUVERTURE - RUBAN_HAUT, x + 2, bas, UiSkin.fade(0xFFFFFFFF, 0.25f));
     }
 
     private int rubanX() {
-        boolean droite = duJoueur() == ouverte ? PagesLivre.page(PagesLivre.royaumeDuJoueur()) % 2 == 0 : duJoueur() > ouverte;
+        boolean droite = duJoueur() == livre.ouverte() ? PagesLivre.page(PagesLivre.royaumeDuJoueur()) % 2 == 0 : duJoueur() > livre.ouverte();
         return milieu() + (droite ? 1 : -1) * LARGEUR * 3 / 4 - RUBAN_LARGE / 2;
     }
 
     // CE QUE FAIT LE JOUEUR
 
     private void aller(int doublePage) {
+        int ouverte = livre.ouverte();
         int voulue = Math.clamp(doublePage, 0, derniere());
         if (voulue != ouverte) {
             quittee = ouverte;
-            ouverte = voulue;
+            livre.ouvrirA(voulue);
             tourneeA = Util.getMillis();
             lienChoisi = -1;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
@@ -257,10 +263,10 @@ public final class LivreScreen extends PageScreen {
     @Override
     public boolean keyPressed(int touche, int scanCode, int modifiers) {
         switch (touche) {
-            case InputConstants.KEY_LEFT, InputConstants.KEY_PAGEUP -> aller(ouverte - 1);
-            case InputConstants.KEY_RIGHT, InputConstants.KEY_PAGEDOWN -> aller(ouverte + 1);
+            case InputConstants.KEY_LEFT, InputConstants.KEY_PAGEUP -> aller(livre.ouverte() - 1);
+            case InputConstants.KEY_RIGHT, InputConstants.KEY_PAGEDOWN -> aller(livre.ouverte() + 1);
             case InputConstants.KEY_HOME -> aller(0);
-            case InputConstants.KEY_END -> aller(duJoueur());
+            case InputConstants.KEY_END -> aller(livre.suitLeJoueur() ? duJoueur() : derniere());
             case InputConstants.KEY_UP -> choisir(-1);
             case InputConstants.KEY_DOWN -> choisir(1);
             case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
@@ -286,13 +292,13 @@ public final class LivreScreen extends PageScreen {
     public boolean mouseClicked(double sourisX, double sourisY, int button) {
         double mouseX = sourisX / echelle();
         double mouseY = sourisY / echelle();
-        if (mouseX >= rubanX() && mouseX < rubanX() + RUBAN_LARGE && mouseY < haut() && mouseY >= haut() - COUVERTURE - RUBAN_HAUT) {
+        if (livre.suitLeJoueur() && mouseX >= rubanX() && mouseX < rubanX() + RUBAN_LARGE && mouseY < haut() && mouseY >= haut() - COUVERTURE - RUBAN_HAUT) {
             aller(duJoueur());
             return true;
         }
         for (boolean cote : new boolean[] {false, true}) {
             if (surFleche(cote, mouseX, mouseY)) {
-                aller(ouverte + (cote ? 1 : -1));
+                aller(livre.ouverte() + (cote ? 1 : -1));
                 return true;
             }
         }
@@ -312,7 +318,7 @@ public final class LivreScreen extends PageScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        aller(ouverte - (int) Math.signum(scrollY));
+        aller(livre.ouverte() - (int) Math.signum(scrollY));
         return true;
     }
 }

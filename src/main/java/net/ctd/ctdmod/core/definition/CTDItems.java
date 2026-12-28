@@ -107,6 +107,12 @@ public class CTDItems {
             properties -> new LivreCultivationItem(properties.stacksTo(1))
     );
 
+    public static final ItemDefinition<net.ctd.ctdmod.items.cultivation.ManuelHerboristeItem> HERBALIST_MANUAL = item(
+            "herbalist_manual",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "herbalist_manual"),
+            properties -> new net.ctd.ctdmod.items.cultivation.ManuelHerboristeItem(properties.stacksTo(1))
+    );
+
     public static final ItemDefinition<net.neoforged.neoforge.common.DeferredSpawnEggItem> WANDERING_CULTIVATOR_EGG = item(
             "wandering_cultivator_spawn_egg",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "wandering_cultivator_spawn_egg"),
