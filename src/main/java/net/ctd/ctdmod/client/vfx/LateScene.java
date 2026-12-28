@@ -24,11 +24,27 @@ public final class LateScene {
 
     private static final List<Waiting> WAITING = new ArrayList<>();
 
+    private static boolean closed;
+
     private LateScene() {
+    }
+
+    /** Draws something of which nothing is kept for the end of the frame. */
+    public static void without(Runnable drawing) {
+        boolean before = closed;
+        closed = true;
+        try {
+            drawing.run();
+        } finally {
+            closed = before;
+        }
     }
 
     /** Draws this at the end of the frame, from the place where {@code pose} is now. */
     public static void add(PoseStack pose, BiConsumer<PoseStack, MultiBufferSource> drawing) {
+        if (closed) {
+            return;
+        }
         PoseStack kept = new PoseStack();
         kept.last().pose().set(pose.last().pose());
         kept.last().normal().set(pose.last().normal());

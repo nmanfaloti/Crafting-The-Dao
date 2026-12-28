@@ -45,7 +45,7 @@ final class TargetOutline {
     private static final float LIGHT = 8;
     private static final int BUFFER = 1536;
     /** What is not part of a body leaves no trace. */
-    private static final VertexConsumer NOTHING = new Nothing();
+    static final VertexConsumer NOTHING = new Nothing();
 
     @Nullable
     private static FlyingSword sword;
@@ -96,7 +96,8 @@ final class TargetOutline {
         line(screen, bounds(target.getBoundingBox().move(at.subtract(target.position())).inflate(ARMS), new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()), screen));
     }
 
-    private static RenderTarget fit(@Nullable RenderTarget target, RenderTarget screen) {
+    /** One as large as the screen. */
+    static RenderTarget fit(@Nullable RenderTarget target, RenderTarget screen) {
         if (target == null) {
             return new TextureTarget(screen.width, screen.height, true, Minecraft.ON_OSX);
         }

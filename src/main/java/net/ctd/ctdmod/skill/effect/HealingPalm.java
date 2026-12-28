@@ -66,7 +66,7 @@ public record HealingPalm(float reach, float heal, float growth, float self) imp
         for (Holder<MobEffect> poison : POISONS) {
             cured |= body.removeEffect(poison);
         }
-        SkillLightPayload.show(SkillLightPayload.Kind.HEAL, body, LIGHT);
+        SkillLightPayload.show(SkillLightPayload.Kind.HEAL, body, caster.position(), LIGHT);
         return cured || body.getHealth() > before;
     }
 }

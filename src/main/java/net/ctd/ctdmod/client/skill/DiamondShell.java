@@ -207,6 +207,7 @@ public final class DiamondShell extends RenderLayer<AbstractClientPlayer, Player
     /** On an arm that the player sees with their own eyes, over it. @param arm as it has just been drawn */
     public static void onArm(PoseStack stack, MultiBufferSource buffers, AbstractClientPlayer player, ModelPart arm, HumanoidArm side) {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        SkillLight.onArm(stack, buffers, player, arm, partialTick);
         float grown = grown(player, partialTick);
         DiamondShell layer = LAYERS.get(player.getSkin().model());
         if (grown <= 0 || layer == null) {

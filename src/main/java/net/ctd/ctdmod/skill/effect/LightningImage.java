@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -167,7 +168,9 @@ public final class LightningImage extends LivingEntity {
         }
         strength -= amount;
         if (shadow != null && strength > 0) {
-            playSound(SoundEvents.PLAYER_HURT);
+            // it makes no noise by itself
+            level().playSound(null, blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1, 1);
+            level().broadcastDamageEvent(this, source);
             return true;
         }
         end(striker instanceof LivingEntity living ? living : null);
