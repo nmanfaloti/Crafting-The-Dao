@@ -28,3 +28,9 @@ Onze bâtiments, hors sectes. Le joueur les découvre : aucun guide ne les annon
 - `/locate structure ctdmod:<nom>` donne le chunk de départ : le bâtiment peut être jusqu'à 56 blocs plus loin.
 
 `LandmarkGameTests` vérifie que chacun trouve un site dans un vrai monde, au moins une fois sur cinq.
+
+## Coût
+
+Chercher un site se fait sur un seul fil, et tout le monde attend. Mesurer une hauteur réelle prend environ 2 ms, lire la hauteur théorique presque rien :
+filtrer d'abord avec `rough`, mesurer le moins possible, et ne rien chercher hors de sa terre (`Terrain.isHome`).
+Mesuré le 28-12-2026, en moyenne dans les cinq terres : 25,7 ms par chunk sans les terres, 44,0 avec, 30,5 après ces filtres.
