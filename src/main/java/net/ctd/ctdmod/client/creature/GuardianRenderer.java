@@ -55,10 +55,11 @@ public class GuardianRenderer extends EntityRenderer<HerbGuardian> {
         }
         pose.scale(size, size, size);
         float now = guardian.tickCount + partialTick;
+        float drawn = guardian.drawnBack(partialTick);
         new BeastPainter(pose, buffers, light, LivingEntityRenderer.getOverlayCoords(guardian, 0)).draw(guardian.kind(), new BeastPainter.Pose(
                 guardian.walkAnimation.position(partialTick), Math.min(1, guardian.walkAnimation.speed(partialTick)), now,
-                -Mth.clamp(Mth.wrapDegrees(head - body), -HEAD_TURNS, HEAD_TURNS), Mth.lerp(partialTick, guardian.xRotO, guardian.getXRot()),
-                lying(guardian, now), guardian.getAttackAnim(partialTick)));
+                -Mth.clamp(Mth.wrapDegrees(head - body), -HEAD_TURNS, HEAD_TURNS), Mth.lerp(partialTick, guardian.xRotO, guardian.getXRot()) - 34 * Math.max(0, drawn),
+                lying(guardian, now), Math.max(guardian.getAttackAnim(partialTick), 0.5f * Math.max(0, -drawn))));
         pose.popPose();
         super.render(guardian, yaw, partialTick, pose, buffers, light);
     }

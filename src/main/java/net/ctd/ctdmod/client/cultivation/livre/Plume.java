@@ -129,6 +129,18 @@ final class Plume {
         y = Math.max(y, haut + IMAGE * OBJET) + 5;
     }
 
+    /** Des objets côte à côte, sans leur nom. */
+    void rangee(List<ItemStack> objets) {
+        for (int i = 0; i < objets.size(); i++) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(i * (IMAGE * OBJET + 6), y, 0);
+            graphics.pose().scale(OBJET, OBJET, 1);
+            graphics.renderItem(objets.get(i), 0, 0);
+            graphics.pose().popPose();
+        }
+        y += IMAGE * OBJET + 8;
+    }
+
     /** Le titre d'une page et son trait. */
     void titre(Component texte) {
         centrer(UiSkin.grandTitre(texte), LIGNE_TITRE, VERMILLON);

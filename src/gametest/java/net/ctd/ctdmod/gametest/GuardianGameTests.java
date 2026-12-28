@@ -47,6 +47,10 @@ public class GuardianGameTests {
             HerbGuardian guardian = guardian(s, GuardianKind.WHITE_TIGER, herb);
             ServerPlayer thief = s.player("p", FormationLevel.NOVICE, new BlockPos(2, 2, 2));
             check(h, guardian.getTarget() == null && guardian.isPersistenceRequired(), "calm beside its herb");
+            guardian.setTarget(thief);
+            check(h, guardian.isWithinRestriction(herb.offset(12, 0, 0)), "it chases an enemy far from its herb");
+            guardian.setTarget(null);
+            check(h, !guardian.isWithinRestriction(herb.offset(12, 0, 0)), "then it comes back");
             CommonHooks.fireBlockBreak(s.level, thief.gameMode.getGameModeForPlayer(), thief, herb, s.level.getBlockState(herb));
             check(h, guardian.getTarget() == thief, "it hunts the thief");
             s.level.removeBlock(herb, false);
@@ -85,13 +89,64 @@ public class GuardianGameTests {
         });
     }
 
+    /** Plays the whole of a great blow; the enemy moves by {@code flees} once it has begun, if there is one, and again after each bolt. */
+    private static ServerPlayer blow(FormationScene s, GuardianKind kind, net.minecraft.world.phys.Vec3 flees) {
+        ServerPlayer p = s.player(kind.name().substring(0, 4).toLowerCase() + (flees == null ? "a" : "b"), FormationLevel.NOVICE, new BlockPos(4, 2, 7));
+        HerbGuardian guardian = s.mob(CTDGuardians.type(kind), new BlockPos(4, 2, 1));
+        guardian.setStage(HerbStage.YOUNG);
+        guardian.setTarget(p);
+        guardian.power().begin(p);
+        for (int i = 0; guardian.power().canContinueToUse(); i++) {
+            if (flees != null && (i == 2 || kind == GuardianKind.THUNDER_QILIN && i % 12 == 2)) {
+                p.setPos(p.position().add(flees));
+            }
+            guardian.power().tick();
+        }
+        guardian.discard();
+        return p;
+    }
+
+    @GameTest(template = "empty")
+    public static void theGreatBlowHits(GameTestHelper h) {
+        FormationScene.play(h, "gb", s -> {
+            for (GuardianKind kind : GuardianKind.values()) {
+                ServerPlayer p = blow(s, kind, null);
+                check(h, p.getHealth() < p.getMaxHealth(), kind + " hits who stays there: " + p.getHealth());
+                boolean marked = switch (kind) {
+                    case WHITE_TIGER -> p.getDeltaMovement().y > 0.3;
+                    case JADE_SERPENT -> p.hasEffect(MobEffects.POISON);
+                    case FROST_WOLF -> p.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 2;
+                    case THUNDER_QILIN -> p.hasEffect(net.ctd.ctdmod.core.definition.CTDMobEffects.STUNNED);
+                    case EMBER_LION -> p.isOnFire();
+                };
+                check(h, marked, kind + " leaves its mark");
+                p.setPos(p.position().add(0, 60, 0));
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void theGreatBlowCanBeAvoided(GameTestHelper h) {
+        FormationScene.play(h, "ga", s -> {
+            for (GuardianKind kind : GuardianKind.values()) {
+                ServerPlayer p = blow(s, kind, switch (kind) {
+                    case FROST_WOLF -> new net.minecraft.world.phys.Vec3(0, 1, 0);
+                    case EMBER_LION -> new net.minecraft.world.phys.Vec3(1.3, 0, 0);
+                    default -> new net.minecraft.world.phys.Vec3(4, 0, 0);
+                });
+                check(h, p.getHealth() == p.getMaxHealth(), kind + " misses who moves: " + p.getHealth());
+                p.setPos(p.position().add(0, 60, 0));
+            }
+        });
+    }
+
     /** The features as the world uses them: every herb has a beast, and only a strong one calls it. */
     @GameTest(template = "empty")
     public static void everyWildHerbHasItsGuardian(GameTestHelper h) {
         var features = h.getLevel().registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         CTDHerbs.all().forEach(herb -> {
             var feature = features.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "wild_" + herb.plant().getId().getPath()));
-            check(h, feature != null && feature.config() instanceof WildHerbFeature.Config config && config.guardian().isPresent(), herb.plant().getId() + " has a guardian");
+            check(h, feature != null && feature.config() instanceof WildHerbFeature.Config config && config.guardian().filter(kind -> CTDGuardians.herbs(kind).contains(herb)).isPresent(), herb.plant().getId() + " has the guardian told in the manual");
         });
         BlockPos herb = h.absolutePos(HERB);
         for (int x = -3; x <= 3; x++) {

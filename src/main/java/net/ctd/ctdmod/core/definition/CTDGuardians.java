@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.core.definition;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.herb.guardian.GuardianKind;
@@ -45,6 +46,17 @@ public final class CTDGuardians {
 
     public static EntityType<HerbGuardian> type(GuardianKind kind) {
         return GUARDIANS.get(kind).get();
+    }
+
+    /** The herbs it guards, as the {@code wild_<herb>} features have them. */
+    public static List<CTDHerbs.Herb> herbs(GuardianKind kind) {
+        return switch (kind) {
+            case WHITE_TIGER -> List.of(CTDHerbs.GINSENG, CTDHerbs.MILLENNIAL_GINGER, CTDHerbs.MOON_DATURA);
+            case JADE_SERPENT -> List.of(CTDHerbs.SPIRIT_DEW_GRASS, CTDHerbs.SHADOW_MUSHROOM, CTDHerbs.HEARTBREAK_GRASS, CTDHerbs.BLACK_ACONITE);
+            case FROST_WOLF -> List.of(CTDHerbs.ICE_SOUL_FLOWER);
+            case THUNDER_QILIN -> List.of(CTDHerbs.THUNDER_ESSENCE_FRUIT);
+            case EMBER_LION -> List.of(CTDHerbs.PRIMORDIAL_BLOOD_GINGER);
+        };
     }
 
     /** To call before the items are registered. */

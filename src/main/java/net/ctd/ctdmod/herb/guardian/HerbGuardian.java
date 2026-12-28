@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -71,10 +72,14 @@ public class HerbGuardian extends PathfinderMob {
     private boolean lostHerb;
     private int rage;
     private int still;
+    private final GuardianPower power;
+    /** On the client: ticks since it began to gather its strength, or less than 0. */
+    private int gathering = -1;
 
     public HerbGuardian(EntityType<? extends HerbGuardian> type, Level level, GuardianKind kind) {
         super(type, level);
         this.kind = kind;
+        power = new GuardianPower(this);
         xpReward = 20;
         if (kind == GuardianKind.EMBER_LION) {
             setPathfindingMalus(PathType.LAVA, 8);
@@ -95,11 +100,12 @@ public class HerbGuardian extends PathfinderMob {
     /** Not in registerGoals: the kind is not known yet when it runs. */
     private void addGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, power);
         if (kind == GuardianKind.WHITE_TIGER || kind == GuardianKind.FROST_WOLF) {
-            goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.42f));
+            goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.42f));
         }
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, true));
-        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1));
+        goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.25, true));
+        goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6, 0.0008f));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 14));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -134,6 +140,17 @@ public class HerbGuardian extends PathfinderMob {
     public void guard(BlockPos herb) {
         this.herb = herb.immutable();
         restrictTo(this.herb, GuardianSettings.ROAMS);
+    }
+
+    /** It stays by its herb in peace only: an enemy is chased farther, see {@link GuardianSettings#CHASES}. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(target);
+        if (getTarget() != null) {
+            clearRestriction();
+        } else if (herb != null) {
+            restrictTo(herb, GuardianSettings.ROAMS);
+        }
     }
 
     public Optional<BlockPos> herb() {
@@ -198,6 +215,40 @@ public class HerbGuardian extends PathfinderMob {
 
     private boolean isFree() {
         return lostHerb && !hasCustomName();
+    }
+
+    // ITS GREAT BLOW
+
+    public GuardianPower power() {
+        return power;
+    }
+
+    /** On the client: it begins to gather its strength. */
+    public void gather() {
+        if (gathering < 0) {
+            gathering = 0;
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (gathering >= 0 && ++gathering > GuardianSettings.GATHERS + kind.lasts()) {
+            gathering = -1;
+        }
+    }
+
+    /** How far it is drawn back for its great blow, 0 to 1; below 0 while it gives it, down to -1. */
+    public float drawnBack(float partialTick) {
+        float now = gathering + partialTick;
+        if (gathering < 0) {
+            return 0;
+        }
+        if (now < GuardianSettings.GATHERS) {
+            return Mth.sin(Mth.HALF_PI * now / GuardianSettings.GATHERS);
+        }
+        float given = (now - GuardianSettings.GATHERS) / kind.lasts();
+        return -Mth.clamp(Math.min(given * 8, (1 - given) * 4), 0, 1);
     }
 
     // ITS STRENGTH

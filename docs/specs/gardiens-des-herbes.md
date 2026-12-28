@@ -20,6 +20,22 @@ quand le monde se génère. Une herbe plantée par un joueur n'a pas de gardien.
 - L'herbe et son gardien : champ `guardian` de `worldgen/configured_feature/wild_<herbe>.json`.
 - Modèles : `tools/models3d/spirit_beasts.py`, animés par `client/creature/BeastPainter`.
 
+## Leur grande attaque
+
+`GuardianPower`, dessinée par `client/creature/GuardianPowerEffect` (message `GuardianPowerPayload`). La bête prend son élan pendant
+1,2 s et le sol montre où l'attaque tombera : qui bouge à temps n'est pas touché. La première vient au bout de 2 s de combat, puis
+toutes les 7 à 10 s.
+
+| Gardien | Attaque | Portée | Effet | Esquive |
+|---|---|---|---|---|
+| Tigre Blanc | bond qui fend le sol, rayon 3 | 12 | dégâts × 1,5, projette en l'air | sortir du cercle |
+| Serpent de Jade | souffle de venin, cône de 8 blocs | 8 | dégâts × 0,5 deux ou trois fois, poison | passer sur le côté |
+| Loup de Givre | onde de givre au sol, 7 blocs | 7 | dégâts × 1, Lenteur III, gel | sauter |
+| Qilin de Foudre | trois éclairs, là où était la cible | 14 | dégâts × 1, fige | ne pas s'arrêter |
+| Lion de Braise | trois sillons de feu de 10 blocs | 10 | dégâts × 1,2, enflamme | se glisser entre eux |
+
+**Le manuel n'en dit rien**, ni comment battre une bête : il décrit son allure, ses herbes et ce qu'elle laisse. Le joueur découvre le reste.
+
 Pour en croiser plus, les herbes sauvages mûres sont passées de 5 à 10 % environ. Dans un monde généré (graine 7), 23 gardiens
 trouvés sur trois zones de 19 chunks de côté qui se recouvrent en partie, dont une majorité sous terre.
 

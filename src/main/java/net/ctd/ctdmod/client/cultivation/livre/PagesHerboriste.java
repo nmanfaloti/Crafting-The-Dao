@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.client.cultivation.livre;
 
 import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.TICKS_PAR_MINUTE;
-import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.TICKS_PAR_SECONDE;
 import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.mot;
 
 import java.util.List;
@@ -12,11 +11,11 @@ import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDInsects;
+import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.herb.HerbAge;
 import net.ctd.ctdmod.herb.HerbStage;
 import net.ctd.ctdmod.herb.PoisonHerbBlock;
 import net.ctd.ctdmod.herb.guardian.GuardianKind;
-import net.ctd.ctdmod.herb.guardian.GuardianSettings;
 import net.ctd.ctdmod.insect.InsectKind;
 import net.ctd.ctdmod.insect.InsectSettings;
 import net.ctd.ctdmod.insect.Venom;
@@ -123,17 +122,23 @@ final class PagesHerboriste {
         plume.creature(BETE, BETE_HAUTE, (pose, buffers, lumiere, teinte) -> new BeastPainter(pose, buffers, lumiere, teinte)
             .draw(bete, new BeastPainter.Pose(age * PAS, PAS, age, 0, 0, 0, 0)));
         plume.sousTitreCentre(CTDGuardians.type(bete).getDescription());
-        plume.noteCentree(mot("gardiens." + bete.getSerializedName()));
-        plume.espace(3);
-        plume.noteCentree(mot("gardiens." + bete.getSerializedName() + ".herbes"));
+        plume.espace(4);
+        plume.noteCentree(mot("gardiens.1"));
     }
 
+    /** La même bête : son allure et ce qu'on trouve près d'elle. Ce qu'elle fait, le joueur le découvre. */
     private static void gardiens(Plume plume) {
-        plume.texte(mot("gardiens.1"));
-        plume.point(mot("gardiens.approche", (int) GuardianSettings.NOTICES));
-        plume.point(mot("gardiens.accroupi"));
-        plume.point(mot("gardiens.vol", GuardianSettings.RAGE / TICKS_PAR_SECONDE));
-        plume.point(mot("gardiens.force"));
+        GuardianKind bete = enCours(GuardianKind.values());
+        plume.sousTitre(CTDGuardians.type(bete).getDescription());
+        plume.espace(3);
+        plume.texte(mot("gardiens." + bete.getSerializedName()));
+        plume.trait();
+        plume.sousTitre(mot("gardiens.veille"));
+        plume.espace(2);
+        plume.rangee(CTDGuardians.herbs(bete).stream().map(herbe -> herbe.item().get().ofYears(HerbAge.OLDEST)).toList());
+        plume.sousTitre(mot("gardiens.laisse"));
+        plume.espace(2);
+        plume.rangee(List.of(CTDItems.SPIRIT_CRYSTAL.stack(1)));
     }
 
     // LES VENINS
