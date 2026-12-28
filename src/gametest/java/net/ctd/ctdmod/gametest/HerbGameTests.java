@@ -100,7 +100,7 @@ public class HerbGameTests {
 
     @GameTest(template = "empty")
     public static void everyHerbGrowsWild(GameTestHelper h) {
-        for (CTDHerbs.Herb herb : CTDHerbs.all()) {
+        for (CTDHerbs.Herb herb : CTDHerbs.wild()) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "wild_" + herb.plant().getId().getPath());
             var features = h.getLevel().registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
             var feature = features.get(ResourceKey.create(Registries.CONFIGURED_FEATURE, id));

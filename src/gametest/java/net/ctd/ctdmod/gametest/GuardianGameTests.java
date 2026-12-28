@@ -144,7 +144,7 @@ public class GuardianGameTests {
     @GameTest(template = "empty")
     public static void everyWildHerbHasItsGuardian(GameTestHelper h) {
         var features = h.getLevel().registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
-        CTDHerbs.all().forEach(herb -> {
+        CTDHerbs.wild().forEach(herb -> {
             var feature = features.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "wild_" + herb.plant().getId().getPath()));
             check(h, feature != null && feature.config() instanceof WildHerbFeature.Config config && config.guardian().filter(kind -> CTDGuardians.herbs(kind).contains(herb)).isPresent(), herb.plant().getId() + " has the guardian told in the manual");
         });

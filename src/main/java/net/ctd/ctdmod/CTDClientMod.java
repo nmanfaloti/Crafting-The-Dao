@@ -176,6 +176,7 @@ public class CTDClientMod {
         for (net.ctd.ctdmod.herb.guardian.GuardianKind kind : net.ctd.ctdmod.herb.guardian.GuardianKind.values()) {
             event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDGuardians.type(kind), net.ctd.ctdmod.client.creature.GuardianRenderer::new);
         }
+        event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDGarden.SPIRIT_BEE.get(), net.ctd.ctdmod.client.garden.SpiritBeeRenderer::new);
         for (net.ctd.ctdmod.insect.InsectKind kind : net.ctd.ctdmod.insect.InsectKind.values()) {
             event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDInsects.type(kind), net.ctd.ctdmod.client.insect.InsectRenderer::new);
         }

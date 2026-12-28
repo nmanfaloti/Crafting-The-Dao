@@ -44,7 +44,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
  * bends, walks and wears what the body does. To be drawn once the world is.
  */
 @EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-final class BodyLight {
+public final class BodyLight {
     /** The order is the number the shader knows them by. */
     enum Skin {
         /** Veins of life, that a wave lights from the feet up. */
@@ -56,7 +56,9 @@ final class BodyLight {
         /** A soul, clear and cold. The second number makes its feet vanish. */
         SOUL,
         /** Only its rim. */
-        RIM
+        RIM,
+        /** The Qi of an herb, that runs under the skin. The second number is its hue. */
+        SAP
     }
 
     /** How far from the body, in blocks. */
@@ -131,6 +133,12 @@ final class BodyLight {
         Matrix4f frame = new Matrix4f(stack.last().pose()).rotateY(-Mth.rotLerp(partialTick, body.yBodyRotO, body.yBodyRot) * Mth.DEG_TO_RAD);
         draw(stack, frame, body.getBbHeight(), skin, grown, second, strength, (pose, into) ->
                 renderer.render(body, Mth.rotLerp(partialTick, body.yRotO, body.getYRot()), partialTick, pose, into, LightTexture.FULL_BRIGHT));
+    }
+
+    /** The Qi of an herb of this colour, on someone. */
+    public static void on(LivingEntity body, float partialTick, int rgb, float grown, float strength) {
+        float[] hue = java.awt.Color.RGBtoHSB(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, null);
+        on(body, 0, partialTick, Skin.SAP, grown, hue[0], strength);
     }
 
     /** On what someone looked like. @param stack where their feet are, from the eye */

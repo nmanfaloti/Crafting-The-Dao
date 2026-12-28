@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "ctdmod:block/spirit_soil_3",
+    "side": "ctdmod:block/spirit_soil_side_3",
+    "bottom": "ctdmod:block/spirit_soil_0"
+  }
+}

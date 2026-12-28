@@ -4,18 +4,15 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.Stuns;
-import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
 import net.ctd.ctdmod.tribulation.EpreuveTribulation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -72,8 +69,7 @@ public final class Constitutions {
         player.sendSystemMessage(Component.translatable("message.ctdmod.herb.awakened",
                 constitution.displayName().copy().withColor(constitution.color())));
         player.sendSystemMessage(constitution.description());
-        player.serverLevel().sendParticles(CTDParticles.QI_GLINT.get(), player.getX(), player.getY(0.5), player.getZ(), 60, 0.4, 0.7, 0.4, 0.08);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.7f);
+        HerbEffects.show(Kind.AWAKENED, player, constitution.color());
     }
 
     /** What is left of the toxicity a player should receive. */

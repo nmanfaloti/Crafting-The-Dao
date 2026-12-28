@@ -31,6 +31,7 @@ public final class CTDNetworking {
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(CTDMod.MODID);
 
+        registrar.playToClient(HerbEffectPayload.TYPE, HerbEffectPayload.STREAM_CODEC, HerbEffectPayload::handle);
         registrar.playToClient(GuardianPowerPayload.TYPE, GuardianPowerPayload.STREAM_CODEC, GuardianPowerPayload::handle);
 
         registrar.playToClient(
