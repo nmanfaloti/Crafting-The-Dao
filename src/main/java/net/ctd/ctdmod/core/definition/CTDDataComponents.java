@@ -132,6 +132,15 @@ public class CTDDataComponents {
         DR.register("remedy", () -> DataComponentType.<net.ctd.ctdmod.remedy.Remedy>builder()
             .persistent(net.ctd.ctdmod.remedy.Remedy.CODEC).networkSynchronized(net.ctd.ctdmod.remedy.Remedy.STREAM_CODEC).build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Quality>> DISH_QUALITY =
+        DR.register("dish_quality", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Quality>builder()
+            .persistent(net.ctd.ctdmod.cuisine.Quality.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Quality.STREAM_CODEC).build());
+
+    /** What is on a table. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Feast>> FEAST =
+        DR.register("feast", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Feast>builder()
+            .persistent(net.ctd.ctdmod.cuisine.Feast.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Feast.STREAM_CODEC).build());
+
     /** Age of a picked herb. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.HerbAge>> HERB_AGE =
         DR.register("herb_age", () -> DataComponentType.<net.ctd.ctdmod.herb.HerbAge>builder()

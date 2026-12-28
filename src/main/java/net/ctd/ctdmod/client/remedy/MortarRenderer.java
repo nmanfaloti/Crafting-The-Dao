@@ -33,7 +33,8 @@ public class MortarRenderer implements BlockEntityRenderer<MortarEntity> {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "remedy/" + name));
     }
 
-    private static void draw(ModelResourceLocation model, int color, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    /** A model of its own, in this colour. */
+    public static void draw(ModelResourceLocation model, int color, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft game = Minecraft.getInstance();
         game.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)), null,
                 game.getModelManager().getModel(model), (color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f, (color & 0xFF) / 255f, light, overlay, ModelData.EMPTY, null);

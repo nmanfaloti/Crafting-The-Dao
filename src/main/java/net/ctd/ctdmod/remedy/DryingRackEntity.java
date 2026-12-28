@@ -90,7 +90,7 @@ public class DryingRackEntity extends RemedyBlockEntity {
     }
 
     @Override
-    Iterable<ItemStack> contents() {
+    protected Iterable<ItemStack> contents() {
         return java.util.stream.IntStream.range(0, HOOKS).mapToObj(this::on).toList();
     }
 

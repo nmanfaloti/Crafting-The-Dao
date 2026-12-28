@@ -131,6 +131,22 @@ final class Plume {
         y = Math.max(y, haut + IMAGE * OBJET) + 5;
     }
 
+    /** Un objet, son nom, et dessous ce qu'il faut pour le faire. */
+    void recette(ItemStack objet, List<ItemStack> parts) {
+        int haut = y;
+        int gauche = Math.round(IMAGE * OBJET) + 5;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, y, 0);
+        graphics.pose().scale(OBJET, OBJET, 1);
+        graphics.renderItem(objet, 0, 0);
+        graphics.pose().popPose();
+        ecrire(UiSkin.texte(objet.getHoverName()), gauche, ENCRE);
+        for (int i = 0; i < parts.size(); i++) {
+            graphics.renderItem(parts.get(i), gauche + i * (IMAGE + 2), y);
+        }
+        y = Math.max(y + IMAGE, haut + Math.round(IMAGE * OBJET)) + 6;
+    }
+
     /** Des objets côte à côte, sans leur nom. */
     void rangee(List<ItemStack> objets) {
         rangee(objets, 0);

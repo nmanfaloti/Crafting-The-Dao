@@ -4,11 +4,13 @@ import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.TICKS_PAR_MINUT
 import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.mot;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.creature.BeastPainter;
 import net.ctd.ctdmod.client.insect.InsectPainter;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.ctd.ctdmod.core.definition.CTDCuisine;
 import net.ctd.ctdmod.core.definition.CTDGarden;
 import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
@@ -16,6 +18,7 @@ import net.ctd.ctdmod.core.definition.CTDInsects;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDOrchard;
 import net.ctd.ctdmod.core.definition.CTDRemedies;
+import net.ctd.ctdmod.cuisine.Dish;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.garden.SpiritBee;
 import net.ctd.ctdmod.herb.HerbAge;
@@ -42,7 +45,7 @@ final class PagesHerboriste {
     private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
         new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
         new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17),
-        new PagesLivre.Chapitre("arbres", 23));
+        new PagesLivre.Chapitre("arbres", 23), new PagesLivre.Chapitre("cuisine", 25));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -55,6 +58,8 @@ final class PagesHerboriste {
     private static final float ABEILLE_HAUTE = 1.2f;
     private static final float PAS = 0.3f;
 
+    private static final int PLATS_PAR_PAGE = 4;
+
     /** Côté d'un bloc, pour la plante dessinée. */
     private static final int PLANTE = 64;
 
@@ -64,7 +69,8 @@ final class PagesHerboriste {
         PagesHerboriste::elever, PagesHerboriste::fioles,
         PagesHerboriste::remedes, PagesHerboriste::preparer, PagesHerboriste::infusions, PagesHerboriste::cataplasmes,
         PagesHerboriste::jardin, PagesHerboriste::voisines, PagesHerboriste::elements, PagesHerboriste::abeilles,
-        PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter);
+        PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter,
+        PagesHerboriste::cuisine, PagesHerboriste::platsLegers, PagesHerboriste::platsNourrissants, PagesHerboriste::banquet);
 
     private PagesHerboriste() {
     }
@@ -312,5 +318,38 @@ final class PagesHerboriste {
         plume.objet(CTDOrchard.SPIRIT_PEACH.stack(), mot("arbres.recolte.peche"));
         plume.objet(CTDOrchard.TEA_LEAVES.stack(), mot("arbres.recolte.the"));
         plume.objet(CTDOrchard.JADE_BAMBOO.stack(), mot("arbres.recolte.bambou"));
+    }
+
+    // LA CUISINE
+
+    private static void cuisine(Plume plume) {
+        plume.titre(mot("cuisine"));
+        plume.point(mot("cuisine.marmite", CTDBlocks.COOKING_POT.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("cuisine.feu"));
+        plume.point(mot("cuisine.moment"));
+        plume.point(mot("cuisine.age"));
+    }
+
+    private static void platsLegers(Plume plume) {
+        plats(plume, "cuisine.plats", 0);
+    }
+
+    private static void platsNourrissants(Plume plume) {
+        plats(plume, "cuisine.plats.suite", PLATS_PAR_PAGE);
+    }
+
+    private static void plats(Plume plume, String titre, int premier) {
+        plume.titre(mot(titre));
+        Arrays.stream(Dish.values()).skip(premier).limit(PLATS_PAR_PAGE)
+            .forEach(plat -> plume.recette(CTDCuisine.dish(plat).getDefaultInstance(), plat.ingredients()));
+    }
+
+    private static void banquet(Plume plume) {
+        plume.titre(mot("cuisine.banquet"));
+        plume.point(mot("cuisine.banquet.remplir", CTDBlocks.FEAST.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("cuisine.banquet.part"));
+        plume.point(mot("cuisine.banquet.convives"));
+        plume.trait();
+        plume.note(mot("cuisine.un"));
     }
 }

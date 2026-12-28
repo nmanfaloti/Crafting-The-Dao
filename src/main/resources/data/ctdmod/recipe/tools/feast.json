@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "T": {
+      "tag": "minecraft:wool_carpets"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "ctdmod:feast",
+    "count": 1
+  }
+}
