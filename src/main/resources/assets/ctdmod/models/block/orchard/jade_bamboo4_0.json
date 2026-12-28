@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/bamboo4_age0",
+  "textures": {
+    "all": "ctdmod:block/orchard/jade_bamboo",
+    "particle": "ctdmod:block/orchard/jade_bamboo"
+  }
+}

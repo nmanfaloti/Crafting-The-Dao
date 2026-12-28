@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:cliff",
+  "config": {
+    "falls": 0.16,
+    "trees": 4,
+    "vines": true,
+    "tree": {
+      "wood": {
+        "Name": "minecraft:spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 4,
+      "highest": 8,
+      "bends": 0.4,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:cloud_pine_needles",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    }
+  }
+}

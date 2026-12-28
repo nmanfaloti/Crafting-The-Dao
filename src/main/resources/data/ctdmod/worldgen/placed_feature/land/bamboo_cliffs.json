@@ -1,0 +1,8 @@
+{
+  "feature": "ctdmod:land/bamboo_cliffs",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

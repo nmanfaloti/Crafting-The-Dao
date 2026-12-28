@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:cliff",
+  "config": {
+    "falls": 0.12,
+    "trees": 2,
+    "vines": true,
+    "tree": {
+      "wood": {
+        "Name": "minecraft:cherry_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 4,
+      "highest": 8,
+      "bends": 0.5,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:plum_blossoms",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    }
+  }
+}

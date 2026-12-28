@@ -1,0 +1,23 @@
+{
+  "type": "ctdmod:crooked_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:spruce_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "lowest": 4,
+    "highest": 9,
+    "bends": 0.45,
+    "crown": 3,
+    "leaves": {
+      "Name": "ctdmod:cloud_pine_needles",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    }
+  }
+}

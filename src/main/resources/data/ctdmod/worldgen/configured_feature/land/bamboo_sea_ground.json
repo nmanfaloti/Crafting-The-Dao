@@ -1,0 +1,87 @@
+{
+  "type": "ctdmod:ground",
+  "config": {
+    "biome": "ctdmod:bamboo_sea",
+    "top": {
+      "type": "minecraft:noise_provider",
+      "seed": 2417,
+      "scale": 0.06,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0,
+          0.6
+        ]
+      },
+      "states": [
+        {
+          "Name": "minecraft:moss_block"
+        },
+        {
+          "Name": "minecraft:podzol",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        },
+        {
+          "Name": "minecraft:moss_block"
+        },
+        {
+          "Name": "minecraft:podzol",
+          "Properties": {
+            "snowy": "false"
+          }
+        }
+      ]
+    },
+    "under": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dirt"
+      }
+    },
+    "depth": 3,
+    "cliffs": true,
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:dirt_path"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "minecraft:gravel"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "minecraft:moss_block"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:cobblestone"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

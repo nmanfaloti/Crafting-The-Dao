@@ -1,0 +1,175 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": {
+        "type": "minecraft:add",
+        "argument1": "minecraft:overworld/ridges_folded",
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "minecraft:overworld/ridges_folded",
+              "points": [
+                {
+                  "location": -0.9,
+                  "value": 0,
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.6,
+                  "value": 0.32,
+                  "derivative": 0.0
+                }
+              ]
+            }
+          },
+          "argument2": {
+            "type": "minecraft:noise",
+            "noise": "ctdmod:pillars",
+            "xz_scale": 0.45,
+            "y_scale": 0.0
+          }
+        }
+      },
+      "points": [
+        {
+          "location": -1,
+          "value": -0.5547,
+          "derivative": 0.0
+        },
+        {
+          "location": -0.93,
+          "value": -0.5234,
+          "derivative": 0.4664
+        },
+        {
+          "location": -0.85,
+          "value": -0.4844,
+          "derivative": 0.124
+        },
+        {
+          "location": -0.3,
+          "value": -0.4453,
+          "derivative": 0.1383
+        },
+        {
+          "location": -0.22,
+          "value": -0.2344,
+          "derivative": 0.3066
+        },
+        {
+          "location": 0.02,
+          "value": -0.1953,
+          "derivative": 0.3072
+        },
+        {
+          "location": 0.1,
+          "value": 0.0234,
+          "derivative": 0.1886
+        },
+        {
+          "location": 0.5,
+          "value": 0.0625,
+          "derivative": 0.0957
+        },
+        {
+          "location": 1,
+          "value": 0.1094,
+          "derivative": 0.0
+        }
+      ]
+    }
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": {
+          "type": "minecraft:noise",
+          "noise": "ctdmod:spurs",
+          "xz_scale": 1.3,
+          "y_scale": 0.0
+        },
+        "points": [
+          {
+            "location": 0.3,
+            "value": 0.0,
+            "derivative": 0.0
+          },
+          {
+            "location": 0.38,
+            "value": 0.3438,
+            "derivative": 0.2176
+          },
+          {
+            "location": 0.8,
+            "value": 0.3906,
+            "derivative": 0.0
+          }
+        ]
+      }
+    },
+    "argument2": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": {
+          "type": "minecraft:add",
+          "argument1": "minecraft:overworld/ridges_folded",
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": "minecraft:overworld/ridges_folded",
+                "points": [
+                  {
+                    "location": -0.9,
+                    "value": 0,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": -0.6,
+                    "value": 0.32,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            },
+            "argument2": {
+              "type": "minecraft:noise",
+              "noise": "ctdmod:pillars",
+              "xz_scale": 0.45,
+              "y_scale": 0.0
+            }
+          }
+        },
+        "points": [
+          {
+            "location": -0.88,
+            "value": 0,
+            "derivative": 0.0
+          },
+          {
+            "location": -0.75,
+            "value": 1,
+            "derivative": 0.0
+          },
+          {
+            "location": -0.36,
+            "value": 1,
+            "derivative": 0.0
+          },
+          {
+            "location": -0.26,
+            "value": 0,
+            "derivative": 0.0
+          }
+        ]
+      }
+    }
+  }
+}

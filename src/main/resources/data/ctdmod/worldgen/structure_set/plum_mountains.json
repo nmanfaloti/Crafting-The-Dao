@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "ctdmod:tea_pavilion",
+      "weight": 1
+    },
+    {
+      "structure": "ctdmod:hill_stairway",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 13,
+    "separation": 6,
+    "salt": 2417001
+  }
+}

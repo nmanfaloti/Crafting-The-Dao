@@ -1,0 +1,23 @@
+{
+  "type": "ctdmod:crooked_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:cherry_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "lowest": 4,
+    "highest": 8,
+    "bends": 0.5,
+    "crown": 4,
+    "leaves": {
+      "Name": "ctdmod:plum_blossoms",
+      "Properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false"
+      }
+    }
+  }
+}

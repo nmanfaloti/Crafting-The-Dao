@@ -1,0 +1,18 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:demonic_wastes"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "site": "scatter",
+  "templates": [
+    "ctdmod:land/great_sword",
+    "ctdmod:land/leaning_sword",
+    "ctdmod:land/broken_sword",
+    "ctdmod:land/torn_banner",
+    "ctdmod:land/fallen_mound"
+  ],
+  "sink": 4
+}

@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:cliff",
+  "config": {
+    "falls": 0.05,
+    "trees": 2,
+    "vines": false,
+    "tree": {
+      "wood": {
+        "Name": "minecraft:dark_oak_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 3,
+      "highest": 6,
+      "bends": 0.5,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:red_maple_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    }
+  }
+}

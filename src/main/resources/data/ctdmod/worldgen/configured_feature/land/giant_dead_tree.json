@@ -1,0 +1,15 @@
+{
+  "type": "ctdmod:giant_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:dark_oak_wood",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": [],
+    "lowest": 20,
+    "highest": 30,
+    "wide": 2.2
+  }
+}

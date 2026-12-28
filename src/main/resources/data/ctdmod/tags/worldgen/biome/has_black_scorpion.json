@@ -2,6 +2,8 @@
   "values": [
     "minecraft:desert",
     "#minecraft:is_badlands",
-    "#minecraft:is_savanna"
+    "#minecraft:is_savanna",
+    "ctdmod:ember_valley",
+    "ctdmod:demonic_wastes"
   ]
 }

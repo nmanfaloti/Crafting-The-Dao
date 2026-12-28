@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_immortal_peach",
+  "features": "ctdmod:wild_immortal_peach",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,28 @@
+{
+  "type": "ctdmod:cliff",
+  "config": {
+    "falls": 0.12,
+    "trees": 2,
+    "vines": true,
+    "tree": {
+      "wood": {
+        "Name": "minecraft:jungle_log",
+        "Properties": {
+          "axis": "y"
+        }
+      },
+      "lowest": 3,
+      "highest": 5,
+      "bends": 0.5,
+      "crown": 3,
+      "leaves": {
+        "Name": "ctdmod:bamboo_canopy",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    }
+  }
+}

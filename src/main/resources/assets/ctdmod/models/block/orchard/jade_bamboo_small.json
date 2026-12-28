@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/bamboo_small_leaves",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "texture": "ctdmod:block/orchard/jade_bamboo_small",
+    "particle": "ctdmod:block/orchard/jade_bamboo_small"
+  }
+}

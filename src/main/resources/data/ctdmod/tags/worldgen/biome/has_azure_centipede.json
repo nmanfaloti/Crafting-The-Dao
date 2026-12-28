@@ -4,6 +4,7 @@
     "#minecraft:is_forest",
     "minecraft:swamp",
     "minecraft:mangrove_swamp",
-    "ctdmod:bamboo_grove"
+    "ctdmod:bamboo_grove",
+    "ctdmod:bamboo_sea"
   ]
 }

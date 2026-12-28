@@ -1,0 +1,101 @@
+{
+  "type": "minecraft:mul",
+  "argument1": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "ctdmod:land/temperature",
+      "points": [
+        {
+          "location": -0.45,
+          "value": 0,
+          "derivative": 0.0
+        },
+        {
+          "location": -0.38,
+          "value": 1,
+          "derivative": 0.0
+        },
+        {
+          "location": -0.22,
+          "value": 1,
+          "derivative": 0.0
+        },
+        {
+          "location": -0.15,
+          "value": 0,
+          "derivative": 0.0
+        }
+      ]
+    }
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "ctdmod:land/humidity",
+        "points": [
+          {
+            "location": -0.35,
+            "value": 0,
+            "derivative": 0.0
+          },
+          {
+            "location": -0.27999999999999997,
+            "value": 1,
+            "derivative": 0.0
+          },
+          {
+            "location": 0.03,
+            "value": 1,
+            "derivative": 0.0
+          },
+          {
+            "location": 0.1,
+            "value": 0,
+            "derivative": 0.0
+          }
+        ]
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": "minecraft:overworld/erosion",
+          "points": [
+            {
+              "location": -0.12,
+              "value": 1,
+              "derivative": 0.0
+            },
+            {
+              "location": 0.05,
+              "value": 0,
+              "derivative": 0.0
+            }
+          ]
+        }
+      },
+      "argument2": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": "minecraft:overworld/continents",
+          "points": [
+            {
+              "location": -0.13,
+              "value": 0,
+              "derivative": 0.0
+            },
+            {
+              "location": 0.0,
+              "value": 1,
+              "derivative": 0.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

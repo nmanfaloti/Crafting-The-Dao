@@ -6,6 +6,7 @@
     "minecraft:grove",
     "minecraft:snowy_slopes",
     "minecraft:frozen_peaks",
-    "minecraft:jagged_peaks"
+    "minecraft:jagged_peaks",
+    "ctdmod:celestial_peaks"
   ]
 }

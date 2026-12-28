@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "ctdmod:hot_spring_inn",
+      "weight": 1
+    },
+    {
+      "structure": "ctdmod:old_forge",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 13,
+    "separation": 6,
+    "salt": 2440758
+  }
+}
