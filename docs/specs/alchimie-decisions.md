@@ -61,7 +61,7 @@ Précisions prises en codant (2026-12-23) :
 - Indépendant de la cultivation, mais un haut palier de cultivation donne un petit bonus d'XP.
 - **Manuels** : un rouleau par recette, consommé quand on l'apprend. Sources : marchands, boss, structure ajoutée aux villages (maison supplémentaire ou autre), et plus tard les sectes.
 - **Par essais** : on peut raffiner une recette inconnue ; une réussite l'apprend.
-- Ingrédients vanilla pour l'instant.
+- Ingrédients : les herbes spirituelles, voir `agriculture-spirituelle.md`.
 
 ### Réalisé (chantier 3)
 
@@ -111,7 +111,7 @@ Précisions prises en codant (2026-12-23) :
   `/ctd dev birth <pilule> <grade 1-4> [rang 1-4]` et `/ctd dev fail sludge|explosion`.
 
 ## Plus tard (hors de ces chantiers)
-- Âge des herbes et Sécateur de Jade : pilier Agriculture (prévoir le champ « âge » dans les recettes).
+- ~~Âge des herbes et Sécateur de Jade~~ : fait, voir `agriculture-spirituelle.md`.
 - Marteau de forge (assemblage, réparation au marteau) : pilier Forge.
 - Chaudron du Dragon lié à l'âme.
 - Matériaux du mod pour les chaudrons (vanilla pour l'instant).

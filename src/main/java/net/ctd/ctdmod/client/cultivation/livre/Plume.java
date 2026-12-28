@@ -1,14 +1,23 @@
 package net.ctd.ctdmod.client.cultivation.livre;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.List;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.hud.Signs;
 import net.ctd.ctdmod.client.ui.UiSkin;
+import net.ctd.ctdmod.herb.HerbBlock;
+import net.ctd.ctdmod.herb.HerbStage;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 /** Écrit à l'encre sur une page du livre, de haut en bas. Le papier est clair : ni ombre ni lettres fines. */
 final class Plume {
@@ -20,6 +29,11 @@ final class Plume {
     private static final int LIGNE = 11;
     private static final int LIGNE_TITRE = 14;
     private static final int RETRAIT = 7;
+    /** Devant la page, comme les objets des inventaires. */
+    private static final int PROFONDEUR = 150;
+    private static final int IMAGE = 16;
+    /** Combien de fois sa taille d'inventaire fait un objet du livre. */
+    private static final int OBJET = 2;
 
     private final GuiGraphics graphics;
     private final Font font;
@@ -55,7 +69,38 @@ final class Plume {
 
     void signe(String nom, int cote, int couleur) {
         Signs.draw(graphics, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/gui/cultivation/sign/" + nom + ".png"), largeur / 2f, y + cote / 2f, cote, couleur);
-        y += cote + 4;
+        y += cote + 1;
+    }
+
+    /** Une herbe en terre, en volume comme dans le monde, sur un trait de sol. */
+    void plante(HerbBlock herbe, HerbStage stade, int cote) {
+        PoseStack place = graphics.pose();
+        place.pushPose();
+        place.translate(largeur / 2f, y + cote, PROFONDEUR);
+        place.scale(cote, -cote, cote);
+        place.mulPose(Axis.XP.rotationDegrees(15));
+        place.mulPose(Axis.YP.rotationDegrees(30));
+        place.translate(-0.5f, 0, -0.5f);
+        Lighting.setupFor3DItems();
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(herbe.aged(stade.years()), place, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        graphics.flush();
+        place.popPose();
+        y += cote + 1;
+        graphics.fill((largeur - cote) / 2 - 8, y, (largeur + cote) / 2 + 8, y + 2, ENCRE_PALE);
+        y += 4;
+    }
+
+    /** Un objet du jeu, son nom à côté et une note dessous. */
+    void objet(ItemStack objet, Component note) {
+        int haut = y;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, y, 0);
+        graphics.pose().scale(OBJET, OBJET, 1);
+        graphics.renderItem(objet, 0, 0);
+        graphics.pose().popPose();
+        ecrire(UiSkin.texte(objet.getHoverName()), IMAGE * OBJET + 5, ENCRE);
+        ecrire(UiSkin.texte(note), IMAGE * OBJET + 5, ENCRE_PALE);
+        y = Math.max(y, haut + IMAGE * OBJET) + 5;
     }
 
     /** Le titre d'une page et son trait. */

@@ -6,11 +6,14 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.cultivation.CultivationKeys;
 import net.ctd.ctdmod.client.cultivation.PouvoirRoyaume;
+import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.GainQi;
+import net.ctd.ctdmod.herb.HerbAge;
+import net.ctd.ctdmod.herb.HerbStage;
 import net.ctd.ctdmod.skill.SkillManualItem;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.minecraft.Util;
@@ -23,12 +26,14 @@ final class PagesLivre {
     private static final int TICKS_PAR_SECONDE = 20;
     /** Les chapitres du sommaire, et la page où chacun commence. */
     private static final List<Chapitre> CHAPITRES = List.of(new Chapitre("mediter", 3), new Chapitre("lieux", 5), new Chapitre("royaumes", 7),
-        new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("tribulation", 13), new Chapitre("touches", 15));
+        new Chapitre("reserve", 9), new Chapitre("toxicite", 11), new Chapitre("herbes", 13), new Chapitre("tribulation", 17), new Chapitre("touches", 19));
     /** Le premier royaume est à la page suivante ; chacun en prend deux. */
-    private static final int AVANT_ROYAUMES = 16;
+    private static final int AVANT_ROYAUMES = 20;
     /** Durée d'un tour des schémas : la réserve s'y remplit une fois au repos, puis attend. */
     private static final int TOUR_MS = 14000;
     private static final float PLEINE = 0.86f;
+    /** Côté d'un bloc, pour la plante dessinée. */
+    private static final int PLANTE = 64;
 
     static final List<Consumer<Plume>> TOUTES = toutes();
 
@@ -45,6 +50,7 @@ final class PagesLivre {
             PagesLivre::royaumes, PagesLivre::listeRoyaumes,
             PagesLivre::schemaReserve, PagesLivre::reserve,
             PagesLivre::schemaToxicite, PagesLivre::toxicite,
+            PagesLivre::pousse, PagesLivre::herbes, PagesLivre::herbesCommunes, PagesLivre::herbesRares,
             plume -> film(plume, "tribulation", Film.TRIBULATION), PagesLivre::tribulation,
             PagesLivre::touches, PagesLivre::touchesCombat));
         for (CultivationTier royaume : CultivationTier.values()) {
@@ -175,6 +181,44 @@ final class PagesLivre {
         plume.trait();
         plume.point(mot("toxicite.deviation", (int) ToxicitySettings.MAX, pourcent(ToxicitySettings.DEVIATION_QI_LOSS)));
         plume.point(mot("toxicite.baisse", (int) ToxicitySettings.MEDITATION_DECAY_PER_MINUTE, (int) ToxicitySettings.SLEEP_DECAY));
+    }
+
+    /** Un ginseng qui grandit, d'un stade à l'autre. */
+    private static void pousse(Plume plume) {
+        plume.titre(mot("herbes"));
+        HerbStage[] stades = HerbStage.values();
+        float part = Math.min(1, tour() / PLEINE);
+        HerbStage stade = stades[Math.min(stades.length - 1, (int) (part * stades.length))];
+        plume.espace(8);
+        plume.plante(CTDHerbs.GINSENG.plant().get(), stade, PLANTE);
+        plume.espace(4);
+        plume.noteCentree(stade.displayName());
+        plume.espace(4);
+        plume.jauge(part);
+        plume.note(mot("herbes.stades"));
+    }
+
+    private static void herbes(Plume plume) {
+        plume.point(mot("herbes.sol"));
+        plume.point(mot("herbes.temps", Component.translatable("formation.ctdmod.eternal_spring").withColor(Plume.VERMILLON)));
+        plume.point(mot("herbes.couper", CTDHerbs.JADE_SHEARS.get().getDescription().copy().withColor(Plume.VERMILLON)));
+        plume.point(mot("herbes.garder", CTDHerbs.SANDALWOOD_BOX.get().getDescription().copy().withColor(Plume.VERMILLON)));
+    }
+
+    /** Celles des pilules, et ce qu'il leur faut. */
+    private static void herbesCommunes(Plume plume) {
+        plume.titre(mot("herbes.communes"));
+        CTDHerbs.all().stream().filter(herbe -> herbe.item().get().constitution().isEmpty())
+            .forEach(herbe -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), herbe.plant().get().need().description()));
+    }
+
+    /** Celles qui changent un corps, et en quoi. */
+    private static void herbesRares(Plume plume) {
+        plume.titre(mot("herbes.rares"));
+        CTDHerbs.all().forEach(herbe -> herbe.item().get().constitution()
+            .ifPresent(don -> plume.objet(herbe.item().get().ofYears(HerbAge.OLDEST), don.displayName())));
+        plume.trait();
+        plume.note(mot("herbes.manger"));
     }
 
     private static void tribulation(Plume plume) {

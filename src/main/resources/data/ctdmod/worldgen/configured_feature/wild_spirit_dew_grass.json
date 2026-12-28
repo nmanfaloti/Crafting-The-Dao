@@ -2,9 +2,9 @@
   "type": "ctdmod:wild_herb",
   "config": {
     "herb": "ctdmod:spirit_dew_grass",
-    "tries": 24,
+    "tries": 64,
     "most": 4,
-    "spread": 5,
+    "spread": 7,
     "ages": [
       {
         "data": 100,
