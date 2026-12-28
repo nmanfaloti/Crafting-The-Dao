@@ -94,7 +94,9 @@ public class CrookedTreeFeature extends Feature<CrookedTreeFeature.Tree> {
             double far = Math.hypot(at.getX() - tip.getX(), at.getZ() - tip.getZ()) + up * 1.3;
             if (far <= wide - 0.4 + random.nextFloat() * 0.6 && isFree(level, at) && !level.getBlockState(at).is(tree.wood.getBlock())) {
                 BlockState leaves = tree.leaves.get();
-                level.setBlock(at, leaves.hasProperty(LeavesBlock.DISTANCE) ? leaves.setValue(LeavesBlock.DISTANCE, Mth.clamp(at.distManhattan(tip), 1, 6)) : leaves, Block.UPDATE_CLIENTS);
+                int steps = at.distManhattan(tip);
+                // Too far from the wood they would fall: those stay for good
+                level.setBlock(at, leaves.setValue(LeavesBlock.DISTANCE, Mth.clamp(steps, 1, 7)).setValue(LeavesBlock.PERSISTENT, steps > 6), Block.UPDATE_CLIENTS);
             }
         }
     }

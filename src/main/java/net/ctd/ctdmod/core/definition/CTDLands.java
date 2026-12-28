@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -29,6 +30,8 @@ public final class CTDLands {
 
     public static final BlockDefinition<MapleLeavesBlock> RED_MAPLE_LEAVES = leaves("Red Maple Leaves", "red_maple_leaves", MapColor.COLOR_RED);
     public static final BlockDefinition<MapleLeavesBlock> GOLDEN_MAPLE_LEAVES = leaves("Golden Maple Leaves", "golden_maple_leaves", MapColor.COLOR_ORANGE);
+    public static final BlockDefinition<LeavesBlock> CLOUD_PINE_NEEDLES = CTDBlocks.block("Cloud Pine Needles", id("cloud_pine_needles"),
+            properties -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
     public static final BlockDefinition<SaplingBlock> MAPLE_SAPLING = CTDBlocks.block("Maple Sapling", id("maple_sapling"),
             properties -> new SaplingBlock(MAPLE, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING).mapColor(MapColor.COLOR_RED)), CTDCreativeTabIds.ALCHEMY);
     public static final BlockDefinition<HotSpringStone> HOT_SPRING_STONE = CTDBlocks.block("Hot Spring Stone", id("hot_spring_stone"),

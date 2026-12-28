@@ -21,7 +21,7 @@ ORES = ("ore_dirt ore_gravel ore_granite_upper ore_granite_lower ore_diorite_upp
         "ore_tuff ore_coal_upper ore_coal_lower ore_iron_upper ore_iron_middle ore_iron_small ore_gold ore_gold_lower ore_redstone "
         "ore_redstone_lower ore_diamond ore_diamond_medium ore_diamond_large ore_diamond_buried ore_lapis ore_lapis_buried ore_copper "
         "underwater_magma disk_sand disk_clay disk_gravel").split()
-OURS = ("plum_trees", "plum_peaches", "plum_petals", "jade_groves", "bamboo_ferns", "sky_pines", "maples", "maple_grass", "dead_trees", "demon_growth", "bones")
+OURS = ("plum_trees", "plum_peaches", "plum_petals", "jade_groves", "bamboo_ferns", "sky_pines", "sky_meadows", "maples", "maple_grass", "dead_trees", "demon_growth", "bones")
 
 
 def write(path, content):
@@ -81,7 +81,7 @@ def biomes():
           ("glow_lichen", "patch_grass_jungle", "brown_mushroom_normal", "red_mushroom_normal", "patch_sugar_cane"), ("jade_groves", "bamboo_ferns"),
           [mob("panda", 40, 1, 2), mob("parrot", 20, 1, 2), mob("chicken", 10, 2, 4), mob("ocelot", 4, 1, 2)])
     biome("celestial_peaks", 0.7, 0.8, "#5aa0ff", "#dcefff", "#5fb6ff", "#7ccf7a", "#5fb878", "music.overworld.jagged_peaks", mist("#ffffff", 0.2), 0.0016,
-          ("glow_lichen", "patch_grass_plain"), ("sky_pines",), [mob("goat", 10, 1, 3), mob("llama", 4, 2, 3)], high=True, stands=("stone_pillars", "floating_rocks"))
+          ("glow_lichen", "patch_grass_plain"), ("sky_pines", "sky_meadows"), [mob("goat", 10, 1, 3), mob("llama", 4, 2, 3)], high=True, stands=("stone_pillars", "stone_teeth", "boulders", "floating_rocks"))
     biome("ember_valley", 0.95, 0.3, "#f0b27c", "#f6c08c", "#58b4c4", "#c9963c", "#c8602c", "music.overworld.badlands", {"type": "minecraft:white_ash"}, 0.0016,
           ("glow_lichen", "patch_tall_grass", "patch_grass_savanna", "brown_mushroom_normal", "red_mushroom_normal"), ("maples", "maple_grass"),
           [mob("horse", 4, 2, 5), mob("sheep", 8, 2, 4), mob("cow", 6, 2, 4), mob("fox", 6, 1, 2)], rain=False, stands=("hot_springs",))
@@ -179,8 +179,15 @@ def flora():
     patch("plum_petals", 96, 6, weighted(*petals), count(4))
     placed("jade_groves", "ctdmod:wild_jade_bamboo", count(7))
     patch("bamboo_ferns", 40, 7, weighted((block("fern"), 6), (block("short_grass"), 3), (block("azalea"), 1)), count(3))
-    crooked("sky_pine", "spruce_log", "spruce_leaves", 5, 9, 0.45)
-    placed("sky_pines", "ctdmod:land/sky_pine", rare(2))
+    crooked("sky_pine", "spruce_log", "ctdmod:cloud_pine_needles", 4, 9, 0.45)
+    placed("sky_pines", "ctdmod:land/sky_pine", count(3))
+    patch("sky_meadows", 64, 7, weighted((block("short_grass"), 9), (block("fern"), 6), (block("azalea"), 2), (block("flowering_azalea"), 2), (block("oxeye_daisy"), 2),
+                                         (block("cornflower"), 1), (block("lily_of_the_valley"), 1), (block("moss_carpet"), 3)), count(7))
+    for name, most, low, high, wide, how in (("stone_pillars", 4, 38, 79, 6.0, rare(5)), ("stone_teeth", 5, 6, 20, 2.6, rare(2))):
+        write(f"ctdmod/worldgen/configured_feature/land/{name}", {"type": "ctdmod:stone_pillars", "config": {"most": most, "lowest": low, "highest": high, "wide": wide}})
+        placed(name, f"ctdmod:land/{name}", how)
+    write("ctdmod/worldgen/configured_feature/land/boulders", {"type": "minecraft:forest_rock", "config": {"state": block("mossy_cobblestone")}})
+    placed("boulders", "ctdmod:land/boulders", rare(2))
     tree("maple_red", "red_maple_leaves", 6)
     tree("maple_golden", "golden_maple_leaves", 5)
     write("ctdmod/worldgen/configured_feature/land/maples", {"type": "minecraft:random_selector", "config": {
@@ -192,7 +199,7 @@ def flora():
     patch("demon_growth", 40, 7, weighted((block("crimson_roots"), 6), (block("dead_bush"), 3), (block("wither_rose"), 1)), count(3))
     write("ctdmod/worldgen/configured_feature/land/bones", {"type": "ctdmod:crooked_tree", "config": {"wood": block("bone_block", axis="y"), "lowest": 2, "highest": 4, "bends": 1.0}})
     placed("bones", "ctdmod:land/bones", rare(4))
-    for name, kind, how in (("stone_pillars", "stone_pillars", rare(5)), ("floating_rocks", "floating_rock", rare(9)), ("hot_springs", "hot_spring", rare(3))):
+    for name, kind, how in (("floating_rocks", "floating_rock", rare(5)), ("hot_springs", "hot_spring", rare(3))):
         write(f"ctdmod/worldgen/configured_feature/land/{name}", {"type": f"ctdmod:{kind}", "config": {}})
         placed(name, f"ctdmod:land/{name}", how)
 
@@ -232,9 +239,9 @@ def tags():
     tag(game + "without_wandering_trader_spawns", DEMON)
     for structure in ("mineshaft", "trial_chambers", "ruined_portal_standard"):
         tag(game + f"has_structure/{structure}", *(LANDS if structure != "ruined_portal_standard" else (BAMBOO, EMBER, DEMON)))
-    tag("minecraft/tags/block/leaves", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves")
-    tag("minecraft/tags/item/leaves", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves")
-    tag("minecraft/tags/block/mineable/hoe", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves")
+    tag("minecraft/tags/block/leaves", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves", "ctdmod:cloud_pine_needles")
+    tag("minecraft/tags/item/leaves", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves", "ctdmod:cloud_pine_needles")
+    tag("minecraft/tags/block/mineable/hoe", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves", "ctdmod:cloud_pine_needles")
     tag("minecraft/tags/block/saplings", "ctdmod:maple_sapling")
     tag("minecraft/tags/item/saplings", "ctdmod:maple_sapling")
     tag("minecraft/tags/block/mineable/pickaxe", "ctdmod:hot_spring_stone")
@@ -246,6 +253,8 @@ def loot():
     for name in ("red_maple_leaves", "golden_maple_leaves"):
         text = json.dumps(cut).replace("immortal_peach_leaves", name).replace("peach_pit", "maple_sapling").replace("0.02", "0.05")
         write(f"ctdmod/loot_table/blocks/{name}", json.loads(text))
+    text = json.dumps(cut).replace("immortal_peach_leaves", "cloud_pine_needles").replace("ctdmod:peach_pit", "minecraft:spruce_sapling")
+    write("ctdmod/loot_table/blocks/cloud_pine_needles", json.loads(text))
     for name in ("maple_sapling", "hot_spring_stone"):
         write(f"ctdmod/loot_table/blocks/{name}", {"type": "minecraft:block", "random_sequence": f"ctdmod:blocks/{name}", "pools": [
             {"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"ctdmod:{name}"}], "conditions": whole}]})
@@ -272,6 +281,36 @@ def leaves(tones, seed):
             for x, c in enumerate(row):
                 if c == "x":
                     put(image, x0 + x, y0 + y, tones[min(4, tone + ((x, y) == (2, 1)))])
+    return image
+
+
+PINE = ("#27583f", "#3b7a50", "#5f9f63", "#8dc07c", "#c3e2a0")
+
+
+def needles():
+    """Tufts of needles, lit from above."""
+    chance = random.Random(11)
+    image = blank()
+    for x in range(16):
+        for y in range(16):
+            if chance.random() < 0.7:
+                put(image, x, y, PINE[chance.choice((0, 0, 1))])
+    for _ in range(20):
+        x0, y0 = chance.randrange(16), chance.randrange(16)
+        for dx, dy, tone in ((0, 0, 3), (-1, 0, 2), (1, 0, 2), (0, -1, 4), (-2, -1, 3), (2, -1, 3), (-1, 1, 1), (1, 1, 1)):
+            put(image, x0 + dx, y0 + dy, PINE[tone])
+    return image
+
+
+def bank(seed):
+    """A flat bank of mist, in big soft steps."""
+    chance = random.Random(seed)
+    puffs = [(chance.uniform(14, 50), chance.uniform(28, 37), chance.uniform(9, 15)) for _ in range(9)]
+    image = Image.new("RGBA", (64, 64))
+    for y in range(64):
+        for x in range(64):
+            thick = sum(max(0, 1 - ((x - px) ** 2 + ((y - py) * 1.7) ** 2) / (r * r)) ** 1.5 for px, py, r in puffs)
+            image.putpixel((x, y), (244, 250, 255, min(230, int(thick * 9) * 16)))
     return image
 
 
@@ -309,8 +348,8 @@ def spring():
 
 
 def art():
-    for name, tones, seed in (("red_maple_leaves", RED, 3), ("golden_maple_leaves", GOLDEN, 8)):
-        save(leaves(tones, seed), f"block/land/{name}")
+    for name, image in (("red_maple_leaves", leaves(RED, 3)), ("golden_maple_leaves", leaves(GOLDEN, 8)), ("cloud_pine_needles", needles())):
+        save(image, f"block/land/{name}")
         model(f"block/{name}", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped", "textures": {"all": f"ctdmod:block/land/{name}"}})
         state(name, {"variants": {"": {"model": f"ctdmod:block/{name}"}}})
         model(f"item/{name}", {"parent": f"ctdmod:block/{name}"})
@@ -325,6 +364,9 @@ def art():
     for i, tones in enumerate((RED, GOLDEN, RED)):
         image = falling(tones)
         (image if i < 2 else image.transpose(Image.Transpose.ROTATE_90)).save(ASSETS / f"textures/particle/maple_leaf_{i}.png")
+    for i in range(3):
+        bank(i).save(ASSETS / f"textures/particle/mist_bank_{i}.png")
+    (ASSETS / "particles/mist_bank.json").write_text(json.dumps({"textures": [f"ctdmod:mist_bank_{i}" for i in range(3)]}, indent=2) + "\n")
     (ASSETS / "particles/maple_leaf.json").write_text(json.dumps({"textures": [f"ctdmod:maple_leaf_{i}" for i in range(3)]}, indent=2) + "\n")
 
 

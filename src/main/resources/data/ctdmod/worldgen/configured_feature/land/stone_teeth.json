@@ -1,0 +1,9 @@
+{
+  "type": "ctdmod:stone_pillars",
+  "config": {
+    "most": 5,
+    "lowest": 6,
+    "highest": 20,
+    "wide": 2.6
+  }
+}

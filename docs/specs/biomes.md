@@ -38,4 +38,6 @@ doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles
 - `GroundFeature` remplace l'herbe et la terre par le sol de la terre.
 - `CrookedTreeFeature` : pins tordus, arbres morts, ossements.
 - `StonePillarsFeature` : groupes de 1 à 4 piliers, hauts de 38 à 79 blocs, avec corniches, pins, lianes et parfois une cascade.
-- `FloatingRockFeature`, `HotSpringFeature`. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.
+- `FloatingRockFeature` : île de 1 à 4 lobes, chacun avec sa hauteur et ses racines ; lianes, pins, parfois une source.
+- `client/land/ValleyMist` : nappes de brume dans les creux des Pics Célestes, qui s'effacent à moins de 7 blocs du joueur.
+- `HotSpringFeature`. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.

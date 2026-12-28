@@ -1,6 +1,9 @@
 package net.ctd.ctdmod.worldgen.land;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.ctd.ctdmod.core.definition.CTDLands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -13,44 +16,56 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.material.Fluids;
 
 /** Tall pillars of pale stone, close together: ribbed by the rain, with ledges where moss and pines hold on, and water that falls from the highest. */
-public class StonePillarsFeature extends Feature<NoneFeatureConfiguration> {
+public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
     private static final int ROOTS = 14;
     /** How far from the middle a pillar may stand: with its own width, no farther than the game lets a feature reach. */
     private static final float APART = 8;
     private static final float WATERFALL = 0.45f;
-    private static final CrookedTreeFeature.Tree PINE = pine(7, 11, 5);
-    private static final CrookedTreeFeature.Tree CLIFF_PINE = pine(3, 4, 3);
 
-    public StonePillarsFeature() {
-        super(NoneFeatureConfiguration.CODEC);
+    /**
+     * @param most how many together at most
+     * @param wide half the width of the tallest, give or take
+     */
+    public record Pillars(int most, int lowest, int highest, float wide) implements FeatureConfiguration {
+        public static final Codec<Pillars> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(1, 6).fieldOf("most").forGetter(Pillars::most),
+                Codec.intRange(4, 100).fieldOf("lowest").forGetter(Pillars::lowest),
+                Codec.intRange(4, 100).fieldOf("highest").forGetter(Pillars::highest),
+                Codec.floatRange(1, 6).fieldOf("wide").forGetter(Pillars::wide)
+        ).apply(instance, Pillars::new));
     }
 
-    private static CrookedTreeFeature.Tree pine(int lowest, int highest, int crown) {
-        return new CrookedTreeFeature.Tree(Blocks.SPRUCE_LOG.defaultBlockState(), Optional.of(Blocks.SPRUCE_LEAVES.defaultBlockState()), lowest, highest, 0.4f, crown);
+    public StonePillarsFeature() {
+        super(Pillars.CODEC);
+    }
+
+    static CrookedTreeFeature.Tree pine(int lowest, int highest, int crown) {
+        return new CrookedTreeFeature.Tree(Blocks.SPRUCE_LOG.defaultBlockState(), Optional.of(CTDLands.CLOUD_PINE_NEEDLES.block().defaultBlockState()), lowest, highest, 0.4f, crown);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public boolean place(FeaturePlaceContext<StonePillarsFeature.Pillars> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos middle = context.origin();
-        int count = 1 + random.nextInt(4);
+        Pillars pillars = context.config();
+        int count = 1 + random.nextInt(pillars.most);
         float turn = random.nextFloat() * Mth.TWO_PI;
-        int tallest = 38 + random.nextInt(42);
+        int tallest = Mth.nextInt(random, pillars.lowest, pillars.highest);
         for (int i = 0; i < count; i++) {
-            float away = i == 0 ? 0 : APART * (0.7f + 0.3f * random.nextFloat());
+            float away = i == 0 ? 0 : APART * Math.min(1, pillars.wide / 4) * (0.7f + 0.3f * random.nextFloat());
             float angle = turn + i * Mth.TWO_PI / Math.max(1, count - 1);
             int x = middle.getX() + Math.round(Mth.cos(angle) * away);
             int z = middle.getZ() + Math.round(Mth.sin(angle) * away);
             BlockPos foot = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
             int high = i == 0 ? tallest : Math.round(tallest * (0.35f + 0.5f * random.nextFloat()));
-            float wide = i == 0 ? 5 + random.nextFloat() * 2.5f : 2.8f + random.nextFloat() * 2.2f;
+            float wide = pillars.wide * (i == 0 ? 0.8f + random.nextFloat() * 0.4f : 0.45f + random.nextFloat() * 0.35f);
             if (foot.getY() + high + 24 < level.getMaxBuildHeight()) {
-                pillar(level, random, foot, high, wide, i == 0 && random.nextFloat() < WATERFALL);
+                pillar(level, random, foot, high, wide, i == 0 && pillars.wide > 4 && random.nextFloat() < WATERFALL);
             }
         }
         return true;
@@ -79,7 +94,9 @@ public class StonePillarsFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         grow(level, random, foot, high, reach);
-        CrookedTreeFeature.grow(level, random, foot.above(high), wide > 4.5f ? PINE : CLIFF_PINE);
+        if (wide > 2 || random.nextInt(3) == 0) {
+            CrookedTreeFeature.grow(level, random, foot.above(high), wide > 4.5f ? pine(7, 11, 5) : pine(3, 5, 3));
+        }
         if (waterfall) {
             fall(level, foot.above(high - 1), random.nextFloat() * Mth.TWO_PI, reach + 2);
         }
@@ -102,7 +119,7 @@ public class StonePillarsFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Moss, flowers and small pines on the ledges, vines under them. */
     private static void grow(WorldGenLevel level, RandomSource random, BlockPos foot, int high, int reach) {
-        int pines = 2 + random.nextInt(3);
+        int pines = high > 25 ? 2 + random.nextInt(3) : 0;
         for (int i = 0; i < reach * high * 3; i++) {
             BlockPos at = foot.offset(random.nextInt(2 * reach + 3) - reach - 1, random.nextInt(high + 1), random.nextInt(2 * reach + 3) - reach - 1);
             if (!level.isEmptyBlock(at)) {
@@ -110,10 +127,10 @@ public class StonePillarsFeature extends Feature<NoneFeatureConfiguration> {
             }
             if (level.getBlockState(at.below()).is(Blocks.MOSS_BLOCK)) {
                 if (pines > 0 && at.getY() > foot.getY() + high / 3 && at.getY() < foot.getY() + high - 6 && level.isEmptyBlock(at.above(3))) {
-                    CrookedTreeFeature.grow(level, random, at, CLIFF_PINE);
+                    CrookedTreeFeature.grow(level, random, at, pine(3, 4, 3));
                     pines--;
                 } else {
-                    level.setBlock(at, (random.nextInt(4) == 0 ? Blocks.FLOWERING_AZALEA : random.nextInt(3) == 0 ? Blocks.FERN : Blocks.SHORT_GRASS).defaultBlockState(), Block.UPDATE_CLIENTS);
+                    level.setBlock(at, plant(random), Block.UPDATE_CLIENTS);
                 }
                 continue;
             }
@@ -125,6 +142,16 @@ public class StonePillarsFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+    }
+
+    static BlockState plant(RandomSource random) {
+        return (switch (random.nextInt(9)) {
+            case 0 -> Blocks.FLOWERING_AZALEA;
+            case 1 -> Blocks.AZALEA;
+            case 2, 3 -> Blocks.FERN;
+            case 4 -> Blocks.OXEYE_DAISY;
+            default -> Blocks.SHORT_GRASS;
+        }).defaultBlockState();
     }
 
     /** A spring at the edge of the top, that finds its own way down. */

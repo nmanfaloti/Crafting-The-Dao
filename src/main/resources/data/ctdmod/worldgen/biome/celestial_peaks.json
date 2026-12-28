@@ -139,6 +139,8 @@
     [
       "minecraft:amethyst_geode",
       "ctdmod:land/stone_pillars",
+      "ctdmod:land/stone_teeth",
+      "ctdmod:land/boulders",
       "ctdmod:land/floating_rocks"
     ],
     [
@@ -189,7 +191,8 @@
     [
       "minecraft:glow_lichen",
       "minecraft:patch_grass_plain",
-      "ctdmod:land/sky_pines"
+      "ctdmod:land/sky_pines",
+      "ctdmod:land/sky_meadows"
     ],
     [
       "minecraft:freeze_top_layer"

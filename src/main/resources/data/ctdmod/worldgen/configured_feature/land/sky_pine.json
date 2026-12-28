@@ -7,11 +7,11 @@
         "axis": "y"
       }
     },
-    "lowest": 5,
+    "lowest": 4,
     "highest": 9,
     "bends": 0.45,
     "leaves": {
-      "Name": "minecraft:spruce_leaves",
+      "Name": "ctdmod:cloud_pine_needles",
       "Properties": {
         "distance": "7",
         "persistent": "false",
