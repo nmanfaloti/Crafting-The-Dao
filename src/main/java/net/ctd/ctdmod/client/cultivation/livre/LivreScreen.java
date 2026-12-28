@@ -19,8 +19,6 @@ import net.minecraft.util.Mth;
 
 /** Le livre de cultivation ouvert : deux pages de papier, que l'on tourne. Il se rouvre où on l'a laissé. */
 public final class LivreScreen extends PageScreen {
-    /** Agrandit ce qui est écrit, par rapport au livre. */
-    private static final float LETTRES = 1.25f;
     private static final int LARGEUR = 196;
     private static final int HAUTEUR = 240;
     private static final int COUVERTURE = 6;
@@ -92,6 +90,11 @@ public final class LivreScreen extends PageScreen {
         float large = 2 * (LARGEUR + TRANCHE + COUVERTURE + BORD);
         float haute = HAUTEUR + COUVERTURE * 2 + RUBAN_HAUT + BORD * 2;
         return Math.min(PLUS_GRAND, Math.min(width / large, height / haute));
+    }
+
+    /** Taille des lettres par rapport au livre : la plus grande, sans dépasser la sienne, qui garde leurs pixels carrés. */
+    private float lettres() {
+        return UiSkin.echelleNette(echelle()) / echelle();
     }
 
     private int milieu() {
@@ -215,8 +218,9 @@ public final class LivreScreen extends PageScreen {
         // Les lettres doivent connaître leur vraie taille à l'écran pour rester nettes
         float echelle = echelle();
         graphics.pose().scale(1 / echelle, 1 / echelle, 1);
-        UiSkin.avecEchelle(graphics, LETTRES * echelle, () -> {
-            Plume plume = new Plume(graphics, font, (int) ((LARGEUR - MARGE * 2) / LETTRES), (int) ((HAUTEUR - MARGE - BAS) / LETTRES),
+        UiSkin.avecEchelle(graphics, UiSkin.echelleNette(echelle), () -> {
+            float lettres = lettres();
+            Plume plume = new Plume(graphics, font, (int) ((LARGEUR - MARGE * 2) / lettres), (int) ((HAUTEUR - MARGE - BAS) / lettres),
                 suivie ? liens : new ArrayList<>(), suivie ? lienChoisi : -1);
             PagesLivre.TOUTES.get(numero - 1).accept(plume);
             plume.numero(numero);
@@ -296,7 +300,7 @@ public final class LivreScreen extends PageScreen {
             return super.mouseClicked(sourisX, sourisY, button);
         }
         boolean droite = mouseX >= milieu();
-        double hauteur = (mouseY - haut() - MARGE) / LETTRES;
+        double hauteur = (mouseY - haut() - MARGE) / lettres();
         for (Plume.Lien lien : droite ? liens.subList(liensAGauche, liens.size()) : liens.subList(0, Math.min(liensAGauche, liens.size()))) {
             if (hauteur >= lien.haut() && hauteur < lien.bas()) {
                 aller(doublePage(lien.page()));

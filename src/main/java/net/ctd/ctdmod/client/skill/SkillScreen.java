@@ -237,7 +237,7 @@ final class SkillScreen extends PageScreen {
             tab.tooltip(text("set", one + 1));
             sets.add(tab);
         }
-        UiElement atHand = UiContainer.column(GAP, Page.heading(new PageSides(width, Page.title(Page.fit(font, text("slots"), width - SetTab.WIDTH * PlayerSkills.SETS - GAP, UiSkin::titre)), sets), width), UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
+        UiElement atHand = UiContainer.column(GAP, Page.heading(new PageSides(width, Page.title(Page.fit(font, text("slots"), width - SetTab.WIDTH * PlayerSkills.SETS - GAP, UiSkin::texte)), sets), width), UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
         atHand.measure(font);
         return UiContainer.column(GAP, new UiScrollPanel(height - atHand.height() - GAP, 0, new UiSpacer(width - SCROLLBAR, 0),
                 new UiLive<>(() -> new Shown(chosen, skills()), now -> detail(width - SCROLLBAR))), atHand);
@@ -286,7 +286,7 @@ final class SkillScreen extends PageScreen {
         if (known) {
             int ranks = skill.mastery().ranks();
             int uses = skills().uses(id);
-            UiContainer mastery = UiContainer.column(LINE_GAP, new PageSides(width, Page.note(text("mastery.value", rank, ranks)), new PagePips(rank, ranks)));
+            UiContainer mastery = UiContainer.column(LINE_GAP, Page.note(text("mastery.value", rank, ranks)), new PagePips(rank, ranks));
             skill.mastery().next(uses).ifPresent(needed -> mastery.add(Page.hint(text("mastery.next", uses, needed)).wrap(width)));
             all.add(Page.section(text("mastery"), width, mastery));
         }

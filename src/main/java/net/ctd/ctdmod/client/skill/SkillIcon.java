@@ -1,7 +1,7 @@
 package net.ctd.ctdmod.client.skill;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 
+import net.ctd.ctdmod.client.ui.PixelArt;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.skill.Skill;
 import net.ctd.ctdmod.skill.Skills;
@@ -14,7 +14,6 @@ import net.minecraft.util.FastColor;
 public final class SkillIcon {
     public static final int KNOWN = 0xFF8FF0D0;
     public static final int UNKNOWN = 0xFF5D6478;
-    private static final int TEXTURE = 128;
     /** The colours of the sects are for names: a sign is clearer. */
     private static final float CLEARER = 0.35f;
 
@@ -31,10 +30,6 @@ public final class SkillIcon {
 
     public static void draw(GuiGraphics graphics, ResourceLocation skill, int x, int y, int side, int color) {
         ResourceLocation texture = skill.withPath(name -> "textures/gui/skill/" + name + ".png");
-        graphics.setColor(FastColor.ARGB32.red(color) / 255f, FastColor.ARGB32.green(color) / 255f, FastColor.ARGB32.blue(color) / 255f, FastColor.ARGB32.alpha(color) / 255f);
-        RenderSystem.enableBlend();
-        graphics.blit(texture, x, y, side, side, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
-        RenderSystem.disableBlend();
-        graphics.setColor(1, 1, 1, 1);
+        PixelArt.draw(graphics, texture, PixelArt.Kind.SIGN, x, y, side, side, color);
     }
 }

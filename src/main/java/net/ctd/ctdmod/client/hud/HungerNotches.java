@@ -60,7 +60,7 @@ final class HungerNotches {
         graphics.blitSprite(sick ? SICK_ICON : ICON, right - ICON_SIDE, Math.round(y) - ICON_UP, ICON_SIDE, ICON_SIDE);
         RenderSystem.disableBlend();
         Font font = Minecraft.getInstance().font;
-        Component number = UiSkin.nombre(Component.literal(Integer.toString(food)));
+        Component number = UiSkin.texte(Component.literal(Integer.toString(food)));
         float from = right - NUMBER_RIGHT - font.width(number);
         graphics.drawString(font, number.getVisualOrderText(), from, y - NUMBER_UP, food <= LOW ? UiTheme.DANGER_TEXT : UiTheme.TEXT, true);
         return from;

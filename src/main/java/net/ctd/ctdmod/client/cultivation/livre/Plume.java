@@ -65,7 +65,7 @@ final class Plume {
     }
 
     void sousTitre(Component texte) {
-        ecrire(UiSkin.titre(texte), 0, VERMILLON);
+        ecrire(UiSkin.texte(texte), 0, VERMILLON);
         y += 1;
     }
 
@@ -112,7 +112,7 @@ final class Plume {
     void seuil(int valeur, Component effet, boolean passe) {
         int encre = passe ? VERMILLON : ENCRE_PALE;
         graphics.fill(0, y + 1, 2, y + 9, encre);
-        graphics.drawString(font, UiSkin.nombreMoyen(Component.literal(Integer.toString(valeur))), 6, y, encre, false);
+        graphics.drawString(font, UiSkin.texte(Component.literal(Integer.toString(valeur))), 6, y, encre, false);
         graphics.drawString(font, UiSkin.texte(effet), 30, y, encre, false);
         y += LIGNE + 6;
     }

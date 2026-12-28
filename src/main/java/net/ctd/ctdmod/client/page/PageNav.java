@@ -68,7 +68,7 @@ public final class PageNav {
 
     private static List<Nom> placer(Font font, int largeurEcran, List<ModPage> pages, int ecart, boolean avecTouches) {
         List<Nom> sansPlace = pages.stream().map(page -> {
-            Component texte = UiSkin.titre(page.nom());
+            Component texte = UiSkin.texte(page.nom());
             Component touche = avecTouches ? page.touche().filter(une -> !une.isUnbound())
                 .map(une -> Page.small(une.getTranslatedKeyMessage())).orElse(Component.empty()) : Component.empty();
             int largeurTouche = font.width(touche);

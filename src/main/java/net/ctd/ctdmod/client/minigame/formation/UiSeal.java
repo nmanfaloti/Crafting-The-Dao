@@ -3,9 +3,9 @@ package net.ctd.ctdmod.client.minigame.formation;
 import java.util.List;
 import java.util.function.Supplier;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.ctd.ctdmod.client.render.formation.FormationVertices;
+import net.ctd.ctdmod.client.ui.PixelArt;
 import net.ctd.ctdmod.client.ui.RoundPainter;
 import net.ctd.ctdmod.client.ui.UiContext;
 import net.ctd.ctdmod.client.ui.UiElement;
@@ -202,12 +202,8 @@ final class UiSeal extends UiElement {
     private void drawElement(RoundPainter painter, int element, float distance, float turn, float size, float alpha) {
         GuiGraphics graphics = painter.graphics();
         UiSkin.avecOpacite(graphics, alpha, () -> {
-            RenderSystem.enableBlend();
-            graphics.pose().pushPose();
-            graphics.pose().translate(painter.x(distance, turn) - size / 2, painter.y(distance, turn) - size / 2, 0);
-            graphics.pose().scale(size, size, 1);
-            graphics.blit(elements.get(element), 0, 0, 1, 1, 0, 0, 1, 1, 1, 1);
-            graphics.pose().popPose();
+            PixelArt.draw(graphics, elements.get(element), PixelArt.Kind.SOFT, painter.x(distance, turn) - size / 2,
+                    painter.y(distance, turn) - size / 2, size, size, 0xFFFFFFFF);
         });
     }
 }

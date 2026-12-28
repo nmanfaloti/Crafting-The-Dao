@@ -236,7 +236,7 @@ public class QiHudOverlay
         if (isTierShown) {
           CultivationTier royaume = CultivationTier.getFromLevel(CultivationTier.getTierIndexFromSublevel(level));
           if (!PouvoirRoyaume.aVenir(royaume)) {
-            guiGraphics.drawCenteredString(font, UiSkin.noteDePage(PouvoirRoyaume.nom(royaume)), centerX, centerY + 18, UiSkin.fade(UiTheme.TEXT, alpha));
+            guiGraphics.drawCenteredString(font, UiSkin.texte(PouvoirRoyaume.nom(royaume)), centerX, centerY + 18, UiSkin.fade(UiTheme.TEXT, alpha));
           }
         }
       }

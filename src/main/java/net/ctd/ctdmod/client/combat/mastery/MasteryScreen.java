@@ -62,7 +62,9 @@ public final class MasteryScreen extends PageScreen {
     private static final int TOP = 91;
     private static final int RULE = 17;
     private static final int LINE = 11;
-    private static final int WORTH_LINE = 14;
+    private static final int WORTH_GAP = 1;
+    /** Between a deed and its points. */
+    private static final int WORTH_APART = 6;
     private static final int TECHNIQUE = 43;
     private static final float TECHNIQUE_RADIUS = 14;
     private static final float TECHNIQUE_SIDE = 19;
@@ -122,7 +124,7 @@ public final class MasteryScreen extends PageScreen {
     // ------------------------------------------------------------------ what is asked
 
     private float fit() {
-        return FILLS * Math.min((float) width / WIDTH, (float) (height - navRoom()) / HEIGHT);
+        return UiSkin.echelleNette(FILLS * Math.min((float) width / WIDTH, (float) (height - navRoom()) / HEIGHT));
     }
 
     /** Where it starts, under the names of the pages. */
@@ -215,7 +217,7 @@ public final class MasteryScreen extends PageScreen {
         for (MasteryLevel level : MasteryLevel.values()) {
             float turn = -0.25f + (level.ordinal() + 0.5f) / count;
             float x = painter.x(LEVELS_FROM, turn);
-            Component name = UiSkin.titre(level.title());
+            Component name = UiSkin.texte(level.title());
             int color = learned && progress.level().reaches(level) ? UiTheme.TEXT_TITLE : OFF;
             write(graphics, name, x < MIDDLE ? x - font.width(name) : x, painter.y(LEVELS_FROM, turn) - 4, color);
         }
@@ -231,7 +233,7 @@ public final class MasteryScreen extends PageScreen {
         }
         MasteryLevel next = progress.level().next();
         Component points = !learned ? MasteryWords.of("unknown") : next == null ? progress.level().title() : MasteryWords.of("points", progress.level().title(), progress.points(), rules.asks(next));
-        middle(graphics, UiSkin.titre(points), MIDDLE, POINTS_Y, learned ? UiTheme.TEXT : UiTheme.TEXT_HINT);
+        middle(graphics, UiSkin.texte(points), MIDDLE, POINTS_Y, learned ? UiTheme.TEXT : UiTheme.TEXT_HINT);
     }
 
     private void drawTechniques(GuiGraphics graphics, String style, StyleProgress progress, boolean learned) {
@@ -242,7 +244,7 @@ public final class MasteryScreen extends PageScreen {
         drawTechnique(graphics, style, Signs.SECRET, MasteryWords.secret(style), open ? MasteryWords.of("kept") : MasteryWords.of("kept.from", MasteryLevel.MASTER.title()), y + TECHNIQUE, open);
         boolean whole = learned && progress.level() == MasteryLevel.UNITY;
         int top = y + 2 * TECHNIQUE - 8;
-        write(graphics, UiSkin.titre(MasteryLevel.UNITY.title()), LEFT, top, whole ? UiTheme.TEXT_TITLE : OFF);
+        write(graphics, UiSkin.texte(MasteryLevel.UNITY.title()), LEFT, top, whole ? UiTheme.TEXT_TITLE : OFF);
         paragraph(graphics, MasteryWords.opens(style, MasteryLevel.UNITY), LEFT, top + LINE + 2, whole ? UiTheme.TEXT : UiTheme.TEXT_HINT);
     }
 
@@ -258,14 +260,14 @@ public final class MasteryScreen extends PageScreen {
             UiSkin.motif(graphics, UiSkin.Motif.LOCK, x + TECHNIQUE_RADIUS * 0.75f, y + TECHNIQUE_RADIUS * 0.75f, LOCK, LOCK, UiTheme.TEXT_HINT);
         }
         int text = LEFT + 2 * (int) TECHNIQUE_RADIUS + 9;
-        write(graphics, UiSkin.titre(name), text, y - 10, open ? UiTheme.TEXT : OFF);
+        write(graphics, UiSkin.texte(name), text, y - 10, open ? UiTheme.TEXT : OFF);
         int after = key(graphics, MasteryWords.button(), text, y + 2);
-        write(graphics, UiSkin.noteDePage(how), after + KEY_MARGIN + 1, y + 4, UiTheme.TEXT_HINT);
+        write(graphics, UiSkin.texte(how), after + KEY_MARGIN + 1, y + 4, UiTheme.TEXT_HINT);
     }
 
     /** A key as it is on a keyboard; tells where it ends. */
     private int key(GuiGraphics graphics, Component name, int x, int y) {
-        Component text = UiSkin.noteDePage(name);
+        Component text = UiSkin.texte(name);
         int end = x + Math.max(KEY_HEIGHT, font.width(text) + 2 * KEY_MARGIN);
         graphics.fill(x, y, end, y + KEY_HEIGHT, KEY_GROUND);
         graphics.renderOutline(x, y, end - x, KEY_HEIGHT, UiTheme.BORDER_FAINT);
@@ -288,7 +290,7 @@ public final class MasteryScreen extends PageScreen {
         y = paragraph(graphics, trial == null ? MasteryWords.opens(style, next) : MasteryWords.trial(style, next), RIGHT, y, UiTheme.TEXT) + 2;
         boolean waits = StyleMastery.trial(player, style).isPresent();
         Component how = waits ? MasteryWords.of("trial.open", MasteryNews.done(style), trial.count()) : MasteryWords.of("from", rules.asks(next));
-        write(graphics, UiSkin.noteDePage(how), RIGHT, y, waits ? LevelRing.LIT : UiTheme.TEXT_HINT);
+        write(graphics, UiSkin.texte(how), RIGHT, y, waits ? LevelRing.LIT : UiTheme.TEXT_HINT);
     }
 
     private void drawWorth(GuiGraphics graphics, MasteryRules rules) {
@@ -296,10 +298,9 @@ public final class MasteryScreen extends PageScreen {
         for (List<String> deeds : WORTH) {
             int least = deeds.stream().mapToInt(rules::worth).min().orElse(0);
             int most = deeds.stream().mapToInt(rules::worth).max().orElse(0);
-            Component points = UiSkin.nombreMoyen(least == most ? MasteryWords.of("worth.points", most) : MasteryWords.of("worth.between", least, most));
-            write(graphics, UiSkin.noteDePage(MasteryWords.of("worth." + deeds.getFirst())), RIGHT, y, UiTheme.TEXT);
+            Component points = UiSkin.texte(least == most ? MasteryWords.of("worth.points", most) : MasteryWords.of("worth.between", least, most));
             write(graphics, points, RIGHT + COLUMN - font.width(points), y, LevelRing.LIT);
-            y += WORTH_LINE;
+            y = paragraph(graphics, MasteryWords.of("worth." + deeds.getFirst()), RIGHT, y, COLUMN - font.width(points) - WORTH_APART, UiTheme.TEXT) + WORTH_GAP;
         }
         paragraph(graphics, MasteryWords.of("worth.vary"), RIGHT, y + 2, UiTheme.TEXT_HINT);
     }
@@ -314,7 +315,11 @@ public final class MasteryScreen extends PageScreen {
     }
 
     private int paragraph(GuiGraphics graphics, Component text, int x, int y, int color) {
-        for (FormattedCharSequence line : font.split(UiSkin.noteDePage(text), COLUMN)) {
+        return paragraph(graphics, text, x, y, COLUMN, color);
+    }
+
+    private int paragraph(GuiGraphics graphics, Component text, int x, int y, int width, int color) {
+        for (FormattedCharSequence line : font.split(UiSkin.texte(text), width)) {
             graphics.drawString(font, line, x, y, color, true);
             y += LINE;
         }

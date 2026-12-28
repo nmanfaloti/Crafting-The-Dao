@@ -20,7 +20,7 @@ final class SetTab extends UiElement {
     private final Runnable onPress;
 
     SetTab(int set, BooleanSupplier open, BooleanSupplier empty, Runnable onPress) {
-        number = UiSkin.titre(Component.literal(Integer.toString(set + 1)));
+        number = UiSkin.texte(Component.literal(Integer.toString(set + 1)));
         this.open = open;
         this.empty = empty;
         this.onPress = onPress;

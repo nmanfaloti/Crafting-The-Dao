@@ -102,6 +102,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(HiddenPartsView::onModelsBaked);
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.combat.anim.CombatAnimations::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.ui.PixelArt::register);
         net.ctd.ctdmod.client.forge.weapon.WeaponClient.register(container.getEventBus());
         net.ctd.ctdmod.client.sect.OutfitClient.register(container.getEventBus());
         container.getEventBus().addListener(ItemLooks::registerItems);

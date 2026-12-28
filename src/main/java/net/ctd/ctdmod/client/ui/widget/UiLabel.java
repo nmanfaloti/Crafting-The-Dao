@@ -22,7 +22,7 @@ public class UiLabel extends UiElement {
     /** A font, the height of its lines and how far down they start, so that big letters stay inside the label. */
     private enum Look {
         TEXT(UiSkin::texte, UiTheme.LINE_HEIGHT, 0),
-        TITLE(UiSkin::titre, UiTheme.LINE_HEIGHT, 0),
+        TITLE(UiSkin::texte, UiTheme.LINE_HEIGHT, 0),
         HEADING(UiSkin::grandTitre, 13, 3);
 
         private final UnaryOperator<Component> font;
