@@ -31,9 +31,13 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
     private static final int STEEP = 7;
     private static final int LOOSE = 5;
     private static final int SHORE = 65;
+    /** How hollow the rock must be for the rain to stain it. */
+    private static final double STAIN = 3;
     /** Deep enough to hide the rock on the side of each step. */
     private static final int SNOW = 5;
     private static final Block[] SCREE = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.STONE, Blocks.STONE, Blocks.ANDESITE, Blocks.GRAVEL};
+    private static final Block[] RED_SCREE = {Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA};
+    private static final Block[] RED_SHORES = {Blocks.RED_SAND, Blocks.RED_SAND, Blocks.RED_SAND, Blocks.COARSE_DIRT, Blocks.GRASS_BLOCK};
     private static final Block[] SHORES = {Blocks.GRAVEL, Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.GRASS_BLOCK, Blocks.MOSS_BLOCK, Blocks.CLAY};
 
     /**
@@ -120,7 +124,8 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
                 continue;
             }
             BlockStateProvider provider = i > 0 ? ground.under : bottom ? ground.bottom.get() : path ? ground.path.get() : ground.top;
-            BlockState state = shape != null ? i == 0 || alpine && i < SNOW && shape.steep < STEEP + 5 ? mountain(random, at, shape, alpine, provider.getState(random, at)) : LandNoise.cliff(at, shape.hollow)
+            BlockState state = shape != null ? i == 0 || alpine && i < SNOW && shape.steep < STEEP + 5 ? mountain(random, at, shape, alpine, ground, provider.getState(random, at))
+                    : shape.steep < LOOSE && ground.strata.isEmpty() ? provider.getState(random, at) : rock(ground, at, shape)
                     : i > 0 && !ground.strata.isEmpty() ? strata(ground.strata, at) : provider.getState(random, at);
             level.setBlock(at, state, Block.UPDATE_CLIENTS);
         }
@@ -148,17 +153,29 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
     }
 
     /** What one walks on, on a mountain: snow, grass, or on the way to bare rock the loose stones between them. */
-    private static BlockState mountain(RandomSource random, BlockPos at, Shape shape, boolean alpine, BlockState grown) {
+    private static BlockState mountain(RandomSource random, BlockPos at, Shape shape, boolean alpine, Ground ground, BlockState grown) {
+        boolean red = !ground.strata.isEmpty();
         if (shape.steep >= (alpine ? STEEP + 5 : STEEP)) {
-            return !alpine && LandNoise.isMossy(at) ? Blocks.MOSS_BLOCK.defaultBlockState() : LandNoise.cliff(at, shape.hollow);
+            return !alpine && !red && LandNoise.isMossy(at) ? Blocks.MOSS_BLOCK.defaultBlockState() : rock(ground, at, shape);
         }
         if (alpine) {
             return Blocks.SNOW_BLOCK.defaultBlockState();
         }
         if (at.getY() <= SHORE) {
-            return SHORES[random.nextInt(SHORES.length)].defaultBlockState();
+            return any(random, red ? RED_SHORES : SHORES);
         }
-        return shape.steep >= LOOSE ? SCREE[random.nextInt(SCREE.length)].defaultBlockState() : grown;
+        return shape.steep >= LOOSE ? any(random, red ? RED_SCREE : SCREE) : grown;
+    }
+
+    private static BlockState any(RandomSource random, Block[] blocks) {
+        return blocks[random.nextInt(blocks.length)].defaultBlockState();
+    }
+
+    private static BlockState rock(Ground ground, BlockPos at, Shape shape) {
+        if (ground.strata.isEmpty()) {
+            return LandNoise.cliff(at, shape.hollow);
+        }
+        return shape.hollow > STAIN ? Blocks.BROWN_TERRACOTTA.defaultBlockState() : strata(ground.strata, at);
     }
 
     /** The color of the rock at this height: layers that wave a little from place to place. */

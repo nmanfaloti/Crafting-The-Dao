@@ -2,6 +2,7 @@ package net.ctd.ctdmod.gametest;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.data.GainQi;
@@ -17,6 +18,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -63,8 +65,18 @@ public class LandGameTests {
         CTDMod.LOGGER.info(told.toString());
         for (ResourceKey<Biome> land : Lands.ALL) {
             float share = 100f * found.getOrDefault(land, 0) / all;
-            check(h, share > 0.3f && share < (land == Lands.PLUM_MOUNTAINS ? 8 : 5), told.toString());
+            check(h, share > 0.3f && share < 8, told.toString());
         }
+        h.succeed();
+    }
+
+    /** The lands take room from the biomes of the game, never all of it. */
+    @GameTest(template = "empty")
+    public static void noBiomeOfTheGameIsLost(GameTestHelper h) {
+        var left = h.getLevel().registryAccess().registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD).parameters().values().stream().map(entry -> entry.getSecond().unwrapKey().orElseThrow()).collect(Collectors.toSet());
+        Lands.without(MultiNoiseBiomeSourceParameterList::knownPresets).get(MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD).values()
+                .forEach(entry -> check(h, left.contains(entry.getSecond()), entry.getSecond().location() + " is still somewhere"));
         h.succeed();
     }
 

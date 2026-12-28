@@ -25,10 +25,11 @@ public class CliffFeature extends Feature<CliffFeature.Cliff> {
      * @param falls how often a high cliff has a waterfall
      * @param trees how many trees at most on the edges of a chunk
      */
-    public record Cliff(float falls, int trees, CrookedTreeFeature.Tree tree) implements FeatureConfiguration {
+    public record Cliff(float falls, int trees, boolean vines, CrookedTreeFeature.Tree tree) implements FeatureConfiguration {
         public static final Codec<Cliff> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0, 1).fieldOf("falls").forGetter(Cliff::falls),
                 Codec.intRange(0, 16).fieldOf("trees").forGetter(Cliff::trees),
+                Codec.BOOL.optionalFieldOf("vines", true).forGetter(Cliff::vines),
                 CrookedTreeFeature.Tree.CODEC.fieldOf("tree").forGetter(Cliff::tree)
         ).apply(instance, Cliff::new));
     }
@@ -59,7 +60,7 @@ public class CliffFeature extends Feature<CliffFeature.Cliff> {
             } else if (trees > 0 && random.nextInt(3) == 0) {
                 CrookedTreeFeature.grow(level, random, edge.above(), cliff.tree);
                 trees--;
-            } else {
+            } else if (cliff.vines) {
                 int length = 3 + random.nextInt(10);
                 for (int down = 0; down < length && level.isEmptyBlock(beyond.below(down)) && level.getBlockState(edge.below(down)).isSolidRender(level, edge.below(down)); down++) {
                     level.setBlock(beyond.below(down), Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(out.getOpposite()), true), Block.UPDATE_CLIENTS);

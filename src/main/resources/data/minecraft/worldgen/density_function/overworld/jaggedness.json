@@ -17,7 +17,15 @@
             "argument2": {
               "type": "minecraft:add",
               "argument1": "ctdmod:land/plum_place",
-              "argument2": "ctdmod:land/celestial_place"
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": "ctdmod:land/celestial_place",
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": "ctdmod:land/bamboo_place",
+                  "argument2": "ctdmod:land/ember_place"
+                }
+              }
             }
           }
         }

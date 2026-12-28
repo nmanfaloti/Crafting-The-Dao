@@ -1,6 +1,6 @@
 """
-The mountains of two lands, in the very function that gives the game its height: a range of ridges and valleys for the Plum Mountains, a
-forest of pillars for the Celestial Peaks. Each goes back to the game's own height at the edge of its climate, see Lands.java.
+The shape of four lands, in the very function that gives the game its height: a range of ridges and valleys for the Plum Mountains, a
+forest of pillars for the Celestial Peaks, waves of hills for the Bamboo Sea, a canyon in three steps for the Ember Valley. Each goes back to the game's own height at the edge of its climate, see Lands.java.
 
     python tools/mountains.py        (plain Python)
 
@@ -53,12 +53,12 @@ def blocks(over, points):
     return curve(over, [(x, y / 128) for x, y in points])
 
 
-def where(temperature, humidity):
+def where(temperature, humidity, worn=(-0.12, 0.05), inland=(-0.13, 0.0)):
     """1 in the heart of the climate, 0 at its edges: the numbers are those of the cells in Lands.java."""
     (cold, hot), (dry, wet) = temperature, humidity
     dryness = [(wet - 0.09, 1), (wet, 0)] if dry <= -1 else [(dry, 0), (dry + 0.07, 1), (wet - 0.07, 1), (wet, 0)]
     return mul(curve("ctdmod:land/temperature", [(cold, 0), (cold + 0.07, 1), (hot - 0.07, 1), (hot, 0)]), curve("ctdmod:land/humidity", dryness),
-               curve("minecraft:overworld/erosion", [(-0.12, 1), (0.05, 0)]), curve("minecraft:overworld/continents", [(-0.13, 0), (0.0, 1)]))
+               curve("minecraft:overworld/erosion", [(worn[0], 1), (worn[1], 0)]), curve("minecraft:overworld/continents", [(inland[0], 0), (inland[1], 1)]))
 
 
 def cached(function):
@@ -91,13 +91,29 @@ def main():
     write("ctdmod/worldgen/density_function/land/plum_place", where((-0.15, 0.2), (-0.35, 0.1)))
     write("ctdmod/worldgen/density_function/land/celestial_place", where((-0.45, -0.15), (-0.35, 0.1)))
 
-    elsewhere = add(1.0, mul(-1.0, add("ctdmod:land/plum_place", "ctdmod:land/celestial_place")))
+    # Waves of hills, and here and there a round peak of stone that stands out of the bamboos
+    waves = blocks(noise("spurs", 0.9), [(-0.6, -6), (-0.1, 4), (0.25, 20), (0.6, 34)])
+    domes = blocks(noise("pillars", 0.42), [(0.34, 0), (0.42, 16), (0.52, 50), (0.75, 66)])
+    write("ctdmod/worldgen/density_function/land/bamboo_waves", add(
+        heights(RIDGES, [(-1, 57), (-0.93, 61), (-0.75, 68), (0, 76), (1, 90)]), mul(curve(RIDGES, [(-0.9, 0), (-0.55, 1)]), add(waves, domes))))
+    # The river, a wide floor, then two walls with a shelf between; gullies bite into the walls, and flat-topped buttes stay on the floor
+    bitten = add(RIDGES, mul(curve(RIDGES, [(-0.9, 0), (-0.6, 0.32)]), noise("pillars", 0.45)))
+    walls = heights(bitten, [(-1, 57), (-0.93, 61), (-0.85, 66), (-0.3, 71), (-0.22, 98), (0.02, 103), (0.1, 131), (0.5, 136), (1, 142)])
+    buttes = mul(blocks(noise("spurs", 1.3), [(0.3, 0), (0.38, 44), (0.8, 50)]), curve(bitten, [(-0.88, 0), (-0.75, 1), (-0.36, 1), (-0.26, 0)]))
+    write("ctdmod/worldgen/density_function/land/ember_canyon", add(walls, buttes))
+    low = (0.33, 0.45)
+    write("ctdmod/worldgen/density_function/land/bamboo_place", where((0.2, 0.55), (-0.1, 0.3), low, (0.03, 0.1)))
+    write("ctdmod/worldgen/density_function/land/ember_place", where((0.2, 0.55), (-1, -0.35), low))
+
+    shapes = {"plum_place": "plum_range", "celestial_place": "celestial_pillars", "bamboo_place": "bamboo_waves", "ember_place": "ember_canyon"}
+    places = add(*(f"ctdmod:land/{place}" for place in shapes))
+    elsewhere = add(1.0, mul(-1.0, places))
     write("minecraft/worldgen/density_function/overworld/offset", cached(add(
         mul(elsewhere, vanilla("offset")),
-        mul("ctdmod:land/plum_place", "ctdmod:land/plum_range"), mul("ctdmod:land/celestial_place", "ctdmod:land/celestial_pillars"))))
+        *(mul(f"ctdmod:land/{place}", f"ctdmod:land/{shape}") for place, shape in shapes.items()))))
     # The game puts needles of stone on its own peaks: ours have their shape already, up to their very edge
     write("minecraft/worldgen/density_function/overworld/jaggedness", cached(mul(
-        {"type": "minecraft:clamp", "min": 0.0, "max": 1.0, "input": add(1.0, mul(-6.0, add("ctdmod:land/plum_place", "ctdmod:land/celestial_place")))}, vanilla("jaggedness"))))
+        {"type": "minecraft:clamp", "min": 0.0, "max": 1.0, "input": add(1.0, mul(-6.0, places))}, vanilla("jaggedness"))))
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ ORES = ("ore_dirt ore_gravel ore_granite_upper ore_granite_lower ore_diorite_upp
         "ore_tuff ore_coal_upper ore_coal_lower ore_iron_upper ore_iron_middle ore_iron_small ore_gold ore_gold_lower ore_redstone "
         "ore_redstone_lower ore_diamond ore_diamond_medium ore_diamond_large ore_diamond_buried ore_lapis ore_lapis_buried ore_copper "
         "underwater_magma disk_sand disk_clay disk_gravel").split()
-OURS = ("giant_plums", "plum_trees", "red_plums", "plum_peaches", "plum_petals", "giant_bamboos", "jade_groves", "bamboo_ferns", "sky_pines", "sky_meadows", "giant_maples", "maples", "maple_grass", "giant_dead_trees", "dead_trees", "demon_growth", "bones")
+OURS = ("giant_plums", "plum_trees", "red_plums", "plum_peaches", "plum_petals", "giant_bamboos", "jade_groves", "bamboo_ferns", "sky_pines", "sky_meadows", "giant_maples", "maples", "golden_maples", "maple_grass", "giant_dead_trees", "dead_trees", "demon_growth", "bones")
 
 
 def write(path, content):
@@ -49,7 +49,7 @@ MONSTERS = [mob("spider", 100, 4, 4), mob("zombie", 95, 4, 4), mob("zombie_villa
 
 
 def biome(name, temperature, downfall, sky, fog, water, grass, leaves, music, particle, chance, plants, ours, creatures,
-          rain=True, monsters=None, high=False, stands=(), sound=None):
+          rain=True, monsters=None, high=False, lava=False, stands=(), sound=None):
     """@param plants of the game @param ours from OURS @param stands what stands there before plants"""
     effects = {"sky_color": color(sky), "fog_color": color(fog), "water_color": color(water), "water_fog_color": color(water),
                "grass_color": color(grass), "foliage_color": color(leaves), "particle": {"options": particle, "probability": chance},
@@ -62,9 +62,9 @@ def biome(name, temperature, downfall, sky, fog, water, grass, leaves, music, pa
         "spawners": {"ambient": [mob("bat", 10, 8, 8)], "creature": creatures, "monster": monsters or MONSTERS, "misc": [], "axolotls": [],
                      "underground_water_creature": [mob("glow_squid", 10, 4, 6)], "water_ambient": [], "water_creature": []},
         "spawn_costs": {}, "carvers": {"air": vanilla(("cave", "cave_extra_underground", "canyon"))},
-        "features": [[f"ctdmod:land/{name}_ground"], vanilla(("lake_lava_underground",) if high else ("lake_lava_underground", "lake_lava_surface")),
+        "features": [[f"ctdmod:land/{name}_ground"], vanilla(("lake_lava_underground", "lake_lava_surface") if lava else ("lake_lava_underground",)),
                      ["minecraft:amethyst_geode"] + [f"ctdmod:land/{one}" for one in stands], vanilla(("monster_room", "monster_room_deep")), [], [],
-                     vanilla(ORES + (["ore_emerald"] if high else [])), ["minecraft:ore_infested"] if high else [], vanilla(("spring_water",) if high else ("spring_water", "spring_lava")),
+                     vanilla(ORES + (["ore_emerald"] if high else [])), ["minecraft:ore_infested"] if high else [], vanilla(("spring_water", "spring_lava") if lava else ("spring_water",)),
                      vanilla(plants) + [f"ctdmod:land/{one}" for one in sorted(ours, key=OURS.index)], ["minecraft:freeze_top_layer"]]})
 
 
@@ -79,14 +79,14 @@ def biomes():
           [mob("rabbit", 6, 2, 4), mob("sheep", 6, 2, 4), mob("pig", 2, 1, 2), mob("fox", 4, 1, 2)], high=True, stands=("plum_cliffs", "plum_pools"))
     biome("bamboo_sea", 0.8, 0.9, "#7fc8c4", "#b9e6d2", "#2fae92", "#4fae5c", "#3f9f5a", "music.overworld.bamboo_jungle", mist("#a8f0d0", 0.16), 0.0009,
           ("glow_lichen", "patch_grass_jungle", "brown_mushroom_normal", "red_mushroom_normal", "patch_sugar_cane"), ("giant_bamboos", "jade_groves", "bamboo_ferns"),
-          [mob("panda", 40, 1, 2), mob("parrot", 20, 1, 2), mob("chicken", 10, 2, 4), mob("ocelot", 4, 1, 2)])
+          [mob("panda", 40, 1, 2), mob("parrot", 20, 1, 2), mob("chicken", 10, 2, 4), mob("ocelot", 4, 1, 2)], stands=("bamboo_cliffs", "bamboo_pools"))
     biome("celestial_peaks", 0.7, 0.8, "#5aa0ff", "#dcefff", "#5fb6ff", "#7ccf7a", "#5fb878", "music.overworld.jagged_peaks", mist("#ffffff", 0.2), 0.0016,
           ("glow_lichen", "patch_grass_plain"), ("sky_pines", "sky_meadows"), [mob("goat", 10, 1, 3), mob("llama", 4, 2, 3)], high=True, stands=("sky_cliffs", "boulders", "floating_rocks"))
     biome("ember_valley", 0.95, 0.3, "#f0b27c", "#f6c08c", "#58b4c4", "#c9963c", "#c8602c", "music.overworld.badlands", {"type": "minecraft:white_ash"}, 0.0016,
-          ("glow_lichen", "patch_tall_grass", "patch_grass_savanna", "brown_mushroom_normal", "red_mushroom_normal"), ("giant_maples", "maples", "maple_grass"),
-          [mob("horse", 4, 2, 5), mob("sheep", 8, 2, 4), mob("cow", 6, 2, 4), mob("fox", 6, 1, 2)], rain=False, stands=("red_pillars", "spring_terraces", "hot_springs"))
+          ("glow_lichen", "patch_tall_grass", "patch_grass_savanna", "brown_mushroom_normal", "red_mushroom_normal"), ("giant_maples", "maples", "golden_maples", "maple_grass"),
+          [mob("horse", 4, 2, 5), mob("sheep", 8, 2, 4), mob("cow", 6, 2, 4), mob("fox", 6, 1, 2)], rain=False, stands=("ember_cliffs", "red_pillars", "spring_terraces", "hot_springs"))
     biome("demonic_wastes", 1.2, 0.1, "#4a1018", "#5c1a20", "#5a0f1c", "#4c3a34", "#5a2a2a", "music.nether.crimson_forest", {"type": "minecraft:crimson_spore"}, 0.012,
-          ("glow_lichen", "brown_mushroom_normal", "red_mushroom_normal"), ("giant_dead_trees", "dead_trees", "demon_growth", "bones"), [], rain=False, stands=("fangs", "skeletons"), sound="ambient.soul_sand_valley.loop",
+          ("glow_lichen", "brown_mushroom_normal", "red_mushroom_normal"), ("giant_dead_trees", "dead_trees", "demon_growth", "bones"), [], rain=False, lava=True, stands=("fangs", "skeletons"), sound="ambient.soul_sand_valley.loop",
           monsters=[mob("zombie", 120, 2, 4), mob("skeleton", 120, 2, 4), mob("spider", 60, 2, 3), mob("witch", 30, 1, 1), mob("enderman", 25, 1, 2), mob("creeper", 40, 1, 2)])
 
 
@@ -111,18 +111,22 @@ def simple(name, **properties):
     return {"type": "minecraft:simple_state_provider", "state": block(name, **properties)}
 
 
-STRATA = [block(name) for name in ("terracotta", "terracotta", "orange_terracotta", "red_sandstone", "red_sandstone", "red_terracotta", "terracotta", "white_terracotta",
-                                   "orange_terracotta", "orange_terracotta", "red_terracotta", "brown_terracotta", "terracotta", "yellow_terracotta")]
+def bands(*layers):
+    """Rock in broad bands: how many blocks of each, from the lowest."""
+    return [block(name) for name, thick in layers for _ in range(thick)]
+
+
+STRATA = bands(("red_terracotta", 4), ("terracotta", 5), ("brown_terracotta", 1), ("orange_terracotta", 5), ("red_sandstone", 4), ("white_terracotta", 1), ("terracotta", 4),
+               ("red_terracotta", 3), ("orange_terracotta", 6), ("yellow_terracotta", 1), ("red_sandstone", 5), ("white_terracotta", 2), ("orange_terracotta", 2))
 
 
 def grounds():
     grass, moss = block("grass_block", snowy="false"), block("moss_block")
     ground("plum_mountains", patches([grass] * 6, [moss, grass, grass]), weighted((block("stone"), 6), (block("mossy_cobblestone"), 2), (block("andesite"), 1)), 4, cliffs=True, alpine=186)
-    ground("bamboo_sea", patches([moss, block("podzol", snowy="false"), grass], [grass, moss, block("podzol", snowy="false")]), simple("dirt"), 3,
+    ground("bamboo_sea", patches([moss, block("podzol", snowy="false"), grass], [grass, moss, block("podzol", snowy="false")]), simple("dirt"), 3, cliffs=True,
            path=weighted((block("dirt_path"), 5), (block("gravel"), 2), (block("moss_block"), 1), (block("cobblestone"), 1)))
     ground("celestial_peaks", patches([block("stone"), moss, moss], [moss, moss, block("stone"), block("andesite")]), simple("stone"), 5, cliffs=True)
-    ground("ember_valley", patches([grass, block("coarse_dirt"), grass], [block("red_sandstone"), block("terracotta"), block("coarse_dirt")]), simple("terracotta"), 5, terrace=7, gorge=22, strata=STRATA,
-           bottom=weighted((block("red_sand"), 6), (block("coarse_dirt"), 2), (block("magma_block"), 1)))
+    ground("ember_valley", patches([grass, grass, grass], [grass, block("coarse_dirt"), block("red_sandstone")]), simple("terracotta"), 5, cliffs=True, strata=STRATA)
     ground("demonic_wastes", patches([block("soul_soil"), block("blackstone"), block("mud")], [block("blackstone"), block("soul_soil"), block("coarse_dirt"), block("mud")]),
            simple("blackstone"), 6, gorge=14, strata=[block(one) for one in ("blackstone", "blackstone", "smooth_basalt", "blackstone", "deepslate", "smooth_basalt")],
             bottom=weighted((block("magma_block"), 5), (block("lava"), 6), (block("blackstone"), 2)))
@@ -141,9 +145,9 @@ def count(n):
     return {"type": "minecraft:count", "count": n}
 
 
-def groves(most):
-    """In groves that thin out towards clearings, by the noise of the game."""
-    return {"type": "minecraft:noise_based_count", "noise_to_count_ratio": most, "noise_factor": 70.0, "noise_offset": 0.05}
+def groves(most, more=0.05):
+    """In groves that thin out towards clearings, by the noise of the game. Less than 0: where the others are not."""
+    return {"type": "minecraft:noise_based_count", "noise_to_count_ratio": most, "noise_factor": 70.0, "noise_offset": more}
 
 
 def rare(n):
@@ -212,21 +216,23 @@ def flora():
     placed("red_plums", "ctdmod:land/red_plum", groves(8), more=[cherry])
     giant("giant_plum", "cherry_wood", ("ctdmod:plum_blossoms", "ctdmod:plum_blossoms", "cherry_leaves"), 24, 32, 2.6)
     placed("giant_plums", "ctdmod:land/giant_plum", rare(14), more=[cherry])
-    for name, falls, trees, on in (("plum_cliffs", 0.12, 2, tree_of("cherry_log", "ctdmod:plum_blossoms", 0.5)), ("sky_cliffs", 0.16, 4, tree_of("spruce_log", "ctdmod:cloud_pine_needles", 0.4))):
-        write(f"ctdmod/worldgen/configured_feature/land/{name}", {"type": "ctdmod:cliff", "config": {"falls": falls, "trees": trees, "tree": on}})
+    for name, falls, trees, vines, on in (("plum_cliffs", 0.12, 2, True, tree_of("cherry_log", "ctdmod:plum_blossoms", 0.5)), ("sky_cliffs", 0.16, 4, True, tree_of("spruce_log", "ctdmod:cloud_pine_needles", 0.4)),
+                                           ("bamboo_cliffs", 0.12, 2, True, tree_of("jungle_log", "ctdmod:bamboo_canopy", 0.5, 3, 5)), ("ember_cliffs", 0.05, 2, False, tree_of("dark_oak_log", "ctdmod:red_maple_leaves", 0.5, 3, 6))):
+        write(f"ctdmod/worldgen/configured_feature/land/{name}", {"type": "ctdmod:cliff", "config": {"falls": falls, "trees": trees, "vines": vines, "tree": on}})
         write(f"ctdmod/worldgen/placed_feature/land/{name}", {"feature": f"ctdmod:land/{name}", "placement": [{"type": "minecraft:biome"}]})
     pool("plum_pools", weighted((block("clay"), 1), (block("moss_block"), 2)), weighted((block("moss_block"), 3), (block("mossy_cobblestone"), 1)), rare(2), True)
+    pool("bamboo_pools", weighted((block("clay"), 2), (block("mud"), 1)), weighted((block("moss_block"), 4), (block("mossy_cobblestone"), 1)), rare(3), True)
     write("ctdmod/worldgen/configured_feature/land/giant_bamboos", {"type": "ctdmod:giant_bamboo", "config": {}})
-    placed("giant_bamboos", "ctdmod:land/giant_bamboos", count(8))
+    placed("giant_bamboos", "ctdmod:land/giant_bamboos", groves(10, 0.3))
     giant("giant_maple", "dark_oak_wood", ("ctdmod:red_maple_leaves", "ctdmod:red_maple_leaves", "ctdmod:golden_maple_leaves"), 24, 32, 2.6)
-    placed("giant_maples", "ctdmod:land/giant_maple", rare(12))
-    pillars("red_pillars", 4, 18, 44, 4.4, tree_of("dark_oak_log", "ctdmod:red_maple_leaves", 0.5), rare(6), top="red_sandstone", strata=STRATA, plants=False)
+    placed("giant_maples", "ctdmod:land/giant_maple", rare(16))
+    pillars("red_pillars", 4, 12, 26, 3.4, tree_of("dark_oak_log", "ctdmod:red_maple_leaves", 0.5), rare(18), top="red_sandstone", strata=STRATA, plants=False)
     giant("giant_dead_tree", "dark_oak_wood", (), 20, 30, 2.2)
     placed("giant_dead_trees", "ctdmod:land/giant_dead_tree", rare(10))
-    for name, kind, how in (("spring_terraces", "spring_terraces", rare(14)), ("fangs", "fangs", rare(4)), ("skeletons", "skeleton", rare(45))):
+    for name, kind, how in (("spring_terraces", "spring_terraces", rare(7)), ("fangs", "fangs", rare(4)), ("skeletons", "skeleton", rare(45))):
         write(f"ctdmod/worldgen/configured_feature/land/{name}", {"type": f"ctdmod:{kind}", "config": {}})
         placed(name, f"ctdmod:land/{name}", how)
-    pool("hot_springs", simple("ctdmod:hot_spring_stone"), weighted((block("calcite"), 2), (block("diorite"), 1)), rare(4), False)
+    pool("hot_springs", simple("ctdmod:hot_spring_stone"), weighted((block("calcite"), 2), (block("diorite"), 1)), rare(9), False)
     placed("plum_peaches", "ctdmod:immortal_peach_tree", rare(5), more=[cherry])
     petals = [(block("pink_petals", facing=way, flower_amount=str(n)), 1) for way in ("north", "south", "east", "west") for n in (2, 3, 4)]
     patch("plum_petals", 96, 6, weighted(*petals), count(4))
@@ -240,9 +246,9 @@ def flora():
     placed("boulders", "ctdmod:land/boulders", rare(2))
     tree("maple_red", "red_maple_leaves", 6)
     tree("maple_golden", "golden_maple_leaves", 5)
-    write("ctdmod/worldgen/configured_feature/land/maples", {"type": "minecraft:random_selector", "config": {
-        "features": [{"chance": 0.35, "feature": {"feature": "ctdmod:land/maple_golden", "placement": []}}], "default": {"feature": "ctdmod:land/maple_red", "placement": []}}})
-    placed("maples", "ctdmod:land/maples", groves(7), more=[survives("oak_sapling", stage="0")])
+    # Each its own groves, red here and golden there, with clearings between
+    placed("maples", "ctdmod:land/maple_red", groves(9, -0.1), more=[survives("oak_sapling", stage="0")])
+    placed("golden_maples", "ctdmod:land/maple_golden", groves(-9, 0.25), more=[survives("oak_sapling", stage="0")])
     patch("maple_grass", 48, 7, weighted((block("short_grass"), 5), (block("fern"), 2), (block("dead_bush"), 1)), count(3))
     crooked("dead_tree", "dark_oak_wood", None, 5, 10, 0.55)
     placed("dead_trees", "ctdmod:land/dead_tree", rare(2))
@@ -356,8 +362,9 @@ def needles(seed):
 
 
 PLUM_TONES = ("#6e1238", "#a81f50", "#d83a6c", "#f4709a", "#ffc0d2")
-BAMBOO_TONES = ("#1f6b45", "#2f9160", "#4db67c", "#7ed49a", "#bff0bd")
-CANOPY_TONES = ("#2f7d3e", "#48a04c", "#6cc25c", "#9adb74", "#d3f3a0")
+BAMBOO_TONES = ("#24784a", "#36a266", "#58c884", "#8ce2a2", "#cdf8c4")
+"""Lighter than they look: BambooColors makes them darker or more golden from place to place."""
+CANOPY_TONES = ("#38904a", "#56b45a", "#7ed46c", "#aeea86", "#e2fbb0")
 
 
 def blossoms(seed):
@@ -434,11 +441,13 @@ def giant_bamboo():
         for joint in flags:
             path = f"block/giant_bamboo/{end}{'_joint' if joint else ''}"
             side = {"north": (e, w), "south": (w, e), "east": (s, n), "west": (n, s)}
-            model(path, {"parent": "minecraft:block/cube", "textures": {
+            model(path, {"parent": "ctdmod:block/land/tinted_cube", "textures": {
                 "particle": "ctdmod:block/land/bamboo/side_00", "up": f"ctdmod:block/land/bamboo/end_{end}", "down": f"ctdmod:block/land/bamboo/end_{s:d}{e:d}{n:d}{w:d}",
                 **{face: f"ctdmod:block/land/bamboo/side_{left:d}{right:d}{'_joint' if joint else ''}" for face, (left, right) in side.items()}}})
             key = ",".join(f"{name}={str(value).lower()}" for name, value in (("east", e), ("joint", joint), ("north", n), ("south", s), ("west", w)))
             variants[key] = {"model": f"ctdmod:{path}"}
+    model("block/land/tinted_cube", {"parent": "minecraft:block/block", "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+        face: {"texture": f"#{face}", "cullface": face, "tintindex": 0} for face in ("down", "up", "north", "south", "west", "east")}}]})
     state("giant_bamboo", {"variants": variants})
     model("item/giant_bamboo", {"parent": "ctdmod:block/giant_bamboo/0000_joint"})
 

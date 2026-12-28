@@ -53,6 +53,7 @@
       }
     },
     "depth": 3,
+    "cliffs": true,
     "path": {
       "type": "minecraft:weighted_state_provider",
       "entries": [

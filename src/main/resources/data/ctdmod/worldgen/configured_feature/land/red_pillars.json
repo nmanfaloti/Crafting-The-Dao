@@ -2,15 +2,51 @@
   "type": "ctdmod:stone_pillars",
   "config": {
     "most": 4,
-    "lowest": 18,
-    "highest": 44,
-    "wide": 4.4,
+    "lowest": 12,
+    "highest": 26,
+    "wide": 3.4,
     "strata": [
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
       {
         "Name": "minecraft:terracotta"
       },
       {
         "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:brown_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
       },
       {
         "Name": "minecraft:orange_terracotta"
@@ -22,10 +58,73 @@
         "Name": "minecraft:red_sandstone"
       },
       {
-        "Name": "minecraft:red_terracotta"
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
       },
       {
         "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:red_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:orange_terracotta"
+      },
+      {
+        "Name": "minecraft:yellow_terracotta"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:red_sandstone"
+      },
+      {
+        "Name": "minecraft:white_terracotta"
       },
       {
         "Name": "minecraft:white_terracotta"
@@ -35,18 +134,6 @@
       },
       {
         "Name": "minecraft:orange_terracotta"
-      },
-      {
-        "Name": "minecraft:red_terracotta"
-      },
-      {
-        "Name": "minecraft:brown_terracotta"
-      },
-      {
-        "Name": "minecraft:terracotta"
-      },
-      {
-        "Name": "minecraft:yellow_terracotta"
       }
     ],
     "top": {

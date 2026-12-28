@@ -32,14 +32,17 @@ public final class Lands {
 
     private static final List<Share> SHARES = List.of(
             new Share(PLUM_MOUNTAINS, Set.of(2), Set.of(1, 2), Part.MOUNTAINS),
-            new Share(BAMBOO_SEA, Set.of(3), Set.of(2), Part.WARMER, Biomes.FOREST),
+            new Share(BAMBOO_SEA, Set.of(3), Set.of(2, 3), Part.INLAND),
             new Share(CELESTIAL_PEAKS, Set.of(1), Set.of(1, 2), Part.MOUNTAINS),
-            new Share(EMBER_VALLEY, Set.of(3), Set.of(0), Part.WHOLE, Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU),
+            new Share(EMBER_VALLEY, Set.of(3), Set.of(0), Part.LOWLANDS),
             new Share(DEMONIC_WASTES, Set.of(2), Set.of(4), Part.STRANGE, Biomes.DARK_FOREST));
 
     /** Of the game: the ground is worn flat above it. */
     private static final float MOUNTAIN_EROSION = 0.05f;
+    /** Of the game: above it come marshes and shattered hills. */
+    private static final float LOWLAND_EROSION = 0.45f;
     private static final float COAST = -0.19f;
+    private static final float INLAND = 0.03f;
     private static final ThreadLocal<Boolean> AWAY = ThreadLocal.withInitial(() -> false);
 
     private Lands() {
@@ -56,13 +59,14 @@ public final class Lands {
     }
 
     private enum Part {
-        WHOLE,
         /** Only where the ground is of the other kind, that the game calls weird. */
         STRANGE,
-        /** Only the warmer half: the biome of the game keeps the other. */
-        WARMER,
         /** Whatever the biome, wherever the ground is mountainous, from the valley to the crest. Their shape is made by tools/mountains.py, in the same cells. */
-        MOUNTAINS
+        MOUNTAINS,
+        /** The same, and where the ground is gentler too. */
+        LOWLANDS,
+        /** The same, away from the sea. */
+        INLAND
     }
 
     /**
@@ -76,14 +80,13 @@ public final class Lands {
         }
 
         boolean takes(Climate.ParameterPoint climate, ResourceKey<Biome> biome) {
-            return (part == Part.MOUNTAINS ? isMountain(climate, biome) : from.contains(biome)) && temperatures.contains(cell(TEMPERATURES, climate.temperature()))
-                    && (humidities.isEmpty() || humidities.contains(cell(HUMIDITIES, climate.humidity())))
-                    && (part != Part.STRANGE || climate.weirdness().max() > 0);
+            return (part == Part.STRANGE ? from.contains(biome) && climate.weirdness().max() > 0 : isShaped(climate, biome, part == Part.MOUNTAINS ? MOUNTAIN_EROSION : LOWLAND_EROSION, part == Part.INLAND ? INLAND : COAST)) && temperatures.contains(cell(TEMPERATURES, climate.temperature()))
+                    && (humidities.isEmpty() || humidities.contains(cell(HUMIDITIES, climate.humidity())));
         }
 
-        private static boolean isMountain(Climate.ParameterPoint climate, ResourceKey<Biome> biome) {
+        private static boolean isShaped(Climate.ParameterPoint climate, ResourceKey<Biome> biome, float worn, float shore) {
             return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER && climate.depth().min() == climate.depth().max()
-                    && climate.erosion().max() <= Climate.quantizeCoord(MOUNTAIN_EROSION) && climate.continentalness().min() >= Climate.quantizeCoord(COAST);
+                    && climate.erosion().max() <= Climate.quantizeCoord(worn) && climate.continentalness().min() >= Climate.quantizeCoord(shore);
         }
 
         private static int cell(float[] starts, Climate.Parameter parameter) {
@@ -103,28 +106,12 @@ public final class Lands {
         return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path));
     }
 
-    private static void settle(Share share, Pair<Climate.ParameterPoint, ResourceKey<Biome>> entry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> table) {
-        Climate.ParameterPoint climate = entry.getFirst();
-        if (share.part != Part.WARMER) {
-            table.accept(Pair.of(climate, share.land));
-            return;
-        }
-        Climate.Parameter temperature = climate.temperature();
-        long middle = (temperature.min() + temperature.max()) / 2;
-        table.accept(Pair.of(warmed(climate, new Climate.Parameter(temperature.min(), middle)), entry.getSecond()));
-        table.accept(Pair.of(warmed(climate, new Climate.Parameter(middle, temperature.max())), share.land));
-    }
-
-    private static Climate.ParameterPoint warmed(Climate.ParameterPoint climate, Climate.Parameter temperature) {
-        return new Climate.ParameterPoint(temperature, climate.humidity(), climate.continentalness(), climate.erosion(), climate.depth(), climate.weirdness(), climate.offset());
-    }
-
     /** What the game puts in its table of climates, once each land took its share. */
     public static Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> settled(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> table) {
         if (AWAY.get()) {
             return table;
         }
         return entry -> SHARES.stream().filter(share -> share.takes(entry.getFirst(), entry.getSecond())).findFirst()
-                .ifPresentOrElse(share -> settle(share, entry, table), () -> table.accept(entry));
+                .ifPresentOrElse(share -> table.accept(Pair.of(entry.getFirst(), share.land)), () -> table.accept(entry));
     }
 }

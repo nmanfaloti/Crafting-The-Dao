@@ -3,6 +3,7 @@
   "config": {
     "falls": 0.12,
     "trees": 2,
+    "vines": true,
     "tree": {
       "wood": {
         "Name": "minecraft:cherry_log",

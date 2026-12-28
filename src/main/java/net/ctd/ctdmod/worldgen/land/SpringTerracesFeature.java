@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 /** Hot water that comes out on top of a white hill it built itself, and goes down from basin to basin. */
 public class SpringTerracesFeature extends Feature<NoneFeatureConfiguration> {
     private static final int REACH = 14;
+    private static final int UNEVEN = 3;
     private static final float BASIN = 2.7f;
     /** From where, in its basin, the rim starts. */
     private static final float RIM = 0.62f;
@@ -29,7 +30,7 @@ public class SpringTerracesFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos middle = context.origin();
-        if (!level.getFluidState(middle.below()).isEmpty()) {
+        if (!level.getFluidState(middle.below()).isEmpty() || !isFlat(level, middle)) {
             return false;
         }
         int steps = 4 + random.nextInt(2);
@@ -41,6 +42,19 @@ public class SpringTerracesFeature extends Feature<NoneFeatureConfiguration> {
                 if (step < steps) {
                     column(level, random, middle.offset(x, steps - step, z), far - step > RIM || isEdge(x, z, turn, step));
                 }
+            }
+        }
+        return true;
+    }
+
+    /** On a slope its lower side would be a wall. */
+    private static boolean isFlat(WorldGenLevel level, BlockPos middle) {
+        for (int i = 0; i < 16; i++) {
+            int out = i % 2 == 0 ? REACH : REACH / 2;
+            int x = middle.getX() + Math.round(Mth.cos(i * Mth.TWO_PI / 16) * out);
+            int z = middle.getZ() + Math.round(Mth.sin(i * Mth.TWO_PI / 16) * out);
+            if (Math.abs(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - middle.getY()) > UNEVEN) {
+                return false;
             }
         }
         return true;

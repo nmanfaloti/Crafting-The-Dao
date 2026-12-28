@@ -5,9 +5,9 @@ Cinq biomes du monde ordinaire, chacun avec son ciel, son sol, ses plantes et so
 | Terre | Où elle naît | Qi | Ce qu'on y trouve | Sectes (`sect_home/…`) |
 |---|---|---|---|---|
 | Monts des Pruniers (`plum_mountains`) | montagnes tempérées | pur, × 1,5 | chaîne de montagnes aux sommets enneigés, falaises, cascades, pruniers millénaires géants, bassins, Pêchers d'Immortalité, théiers, ginseng | mont_hua, wudang, taoistes |
-| Mer de Bambous (`bamboo_sea`) | forêts chaudes, la moitié la plus chaude | pur, × 1,5 | bambous géants (jusqu'à 41 blocs), sentiers, rayons de soleil, Bambou de Jade, théiers, herbes à poison, Mille-pattes d'Azur | peng, tang |
+| Mer de Bambous (`bamboo_sea`) | terres chaudes et humides, loin de la mer | pur, × 1,5 | collines en vagues, pitons de roche ronds, bambous géants (jusqu'à 46 blocs), bassins, sentiers, rayons de soleil, Bambou de Jade, théiers, herbes à poison, Mille-pattes d'Azur | peng, tang |
 | Pics Célestes (`celestial_peaks`) | montagnes fraîches | dense, × 2,5 | forêt de piliers de roche enracinés dans la vallée, cascades, îles flottantes, grands pins, fruit du tonnerre, fleur de glace | namgung, shaolin |
-| Vallée de Braise (`ember_valley`) | savanes les plus sèches | ordinaire | canyon et piliers à strates, érables géants, sources chaudes en terrasses, gingembre, datura | yang, dongying |
+| Vallée de Braise (`ember_valley`) | terres chaudes et sèches | ordinaire | canyon à deux étages, buttes, roche en larges bandes, érables géants, sources chaudes en terrasses, gingembre, datura | yang, dongying |
 | Landes Démoniaques (`demonic_wastes`) | une partie des forêts noires | corrompu, × 3, + 1 de toxicité à chaque gain | crocs de roche, crevasses de lave, squelettes colossaux, arbres morts géants, herbes à poison, beaucoup de monstres | demon_celeste |
 
 ## Où elles sont
@@ -16,20 +16,22 @@ Cinq biomes du monde ordinaire, chacun avec son ciel, son sol, ses plantes et so
 place de quelques biomes dans une case de cette table. `OverworldBiomesMixin` branche cela, car aucun pack de données ne peut
 compléter cette table. Rien ne disparaît : chaque biome d'origine garde ses autres cases.
 
-Part mesurée sur trois mondes (`LandGameTests`), océans compris : Monts des Pruniers 6,4 %, Pics Célestes 3,9 %, les trois autres de 0,9 % à 1,2 %.
-Les deux montagnes ont besoin de place : plus petites, elles n'étaient que des buttes isolées. Le test échoue sous 0,3 %, et au-dessus de 8 %
-pour les Pruniers ou de 5 % pour les autres.
+Part mesurée sur trois mondes (`LandGameTests`), océans compris : Monts des Pruniers 6,4 %, Pics Célestes 3,9 %, Mer de Bambous 3,1 %, les deux autres 1,1 %.
+Les montagnes ont besoin de place : plus petites, elles n'étaient que des buttes isolées. Le test échoue sous 0,3 %, et au-dessus de 8 %.
+Un autre test vérifie que chaque biome du jeu existe encore quelque part.
 
 Un monde déjà commencé ne change pas là où il est déjà créé ; les nouvelles régions reçoivent les terres.
 
-## Le relief des deux montagnes
+## Le relief de quatre terres
 
 `tools/mountains.py` écrit les fonctions de densité : ce n'est pas un décor posé après coup, c'est le terrain lui-même. Il remplace
-`minecraft:overworld/offset` (la hauteur) et `minecraft:overworld/jaggedness` (les pics dentelés, coupés chez nous). `land/plum_place` et
-`land/celestial_place` valent 1 au cœur de chaque terre et 0 à son bord : ailleurs, la hauteur reste celle du jeu.
+`minecraft:overworld/offset` (la hauteur) et `minecraft:overworld/jaggedness` (les pics dentelés, coupés chez nous). `land/…_place`
+vaut 1 au cœur de chaque terre et 0 à son bord : ailleurs, la hauteur reste celle du jeu.
 
 - `land/plum_range` : rivières et collines, puis une chaîne de crêtes larges dont les sommets montent et descendent (jusque vers y = 245).
 - `land/celestial_pillars` : vallée, puis piliers aux parois raides.
+- `land/bamboo_waves` : collines en vagues, et quelques pitons ronds.
+- `land/ember_canyon` : rivière, fond large, deux parois avec une corniche entre elles, buttes au sommet plat.
 - Une crête de quelques blocs de large devient une rangée de piquets : garder les courbes larges.
 - **Conflit possible** avec un autre mod ou pack de données qui remplace ces deux mêmes fonctions (Terralith, par exemple) : un seul des deux gagne.
 
@@ -62,4 +64,5 @@ doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles
 - `client/land/LightShaft` : rayons de soleil sous les bambous, le jour et sans pluie.
 - `HotSpringFeature` : bassin simple, chaud ou à nénuphars. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.
 - `GiantBambooBlock` : textures connectées. Chaque bloc sait quels côtés continuent dans son voisin (`north`, `east`, `south`, `west`) et s'il porte un anneau (`joint`). Deux tiges générées côte à côte restent séparées ; posés à la main, les blocs se raccordent toujours.
+- `client/land/BambooColors` : couleur des bambous d'un bosquet à l'autre, des vieux (bleutés) aux jeunes (dorés). `LandNoise.grove` règle aussi leur hauteur.
 - Feuillages et Pierre de Source Chaude : quatre textures tirées au hasard et tournées, pour qu'aucun motif ne se répète.

@@ -3,6 +3,7 @@
   "config": {
     "falls": 0.16,
     "trees": 4,
+    "vines": true,
     "tree": {
       "wood": {
         "Name": "minecraft:spruce_log",

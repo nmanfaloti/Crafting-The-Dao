@@ -53,6 +53,11 @@ public final class LandNoise {
         return NOISE.getValue(at.getX() * 0.08 + 300, at.getY() * 0.1 + at.getZ() * 0.08) > 0.42;
     }
 
+    /** From -1 to 1, slowly: where the bamboos are old and tall, and the color of their leaves. */
+    public static double grove(int x, int z) {
+        return Mth.clamp(NOISE.getValue(x * 0.011 - 70, z * 0.011) + 0.25 * NOISE.getValue(x * 0.05, z * 0.05 + 40), -1, 1);
+    }
+
     static double wave(int x, int z) {
         return NOISE.getValue(x * 0.02, z * 0.02);
     }

@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "ctdmod:block/land/tinted_cube",
   "textures": {
     "particle": "ctdmod:block/land/bamboo/side_00",
     "up": "ctdmod:block/land/bamboo/end_1111",
