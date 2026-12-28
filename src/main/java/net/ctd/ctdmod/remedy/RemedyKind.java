@@ -19,7 +19,10 @@ public enum RemedyKind implements StringRepresentable {
     GINGER(0xE2703A),
     DEW(0x5CC7B4),
     MUSHROOM(0x8E6BC4),
-    ANTIDOTE(0x86B83C);
+    ANTIDOTE(0x86B83C),
+    DAWN(0xFFC23C),
+    LILY(0xB9C4F2),
+    LINGZHI(0xB3262B);
 
     public static final Codec<RemedyKind> CODEC = StringRepresentable.fromEnum(RemedyKind::values);
     public static final StreamCodec<ByteBuf, RemedyKind> STREAM_CODEC =
@@ -36,6 +39,11 @@ public enum RemedyKind implements StringRepresentable {
         return color;
     }
 
+    /** Whether its herb comes from a crossing: the manual does not tell of it. */
+    public boolean isCrossed() {
+        return this == DAWN || this == LILY || this == LINGZHI;
+    }
+
     /** What this fresh herb becomes, or empty if it is not one that is dried. */
     public static Optional<RemedyKind> of(ItemStack herb) {
         return CTDHerbs.all().stream().filter(known -> herb.is(known.item().get())).findFirst().map(RemedyKind::of);
@@ -44,7 +52,8 @@ public enum RemedyKind implements StringRepresentable {
     private static RemedyKind of(CTDHerbs.Herb herb) {
         return herb.plant().get() instanceof PoisonHerbBlock ? ANTIDOTE : herb == CTDHerbs.GINSENG ? GINSENG
                 : herb == CTDHerbs.MILLENNIAL_GINGER ? GINGER : herb == CTDHerbs.SPIRIT_DEW_GRASS ? DEW
-                : herb == CTDHerbs.SHADOW_MUSHROOM ? MUSHROOM : null;
+                : herb == CTDHerbs.SHADOW_MUSHROOM ? MUSHROOM
+                : herb == CTDHerbs.DAWN_GINSENG ? DAWN : herb == CTDHerbs.MOON_DEW_LILY ? LILY : herb == CTDHerbs.BLOOD_LINGZHI ? LINGZHI : null;
     }
 
     /** @param form the item it is in, as in its id */

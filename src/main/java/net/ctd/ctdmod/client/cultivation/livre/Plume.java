@@ -22,6 +22,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** Écrit à l'encre sur une page du livre, de haut en bas. Le papier est clair : ni ombre ni lettres fines. */
 final class Plume {
+    /** Largeur gardée pour le nom d'une rangée. */
+    private static final int NOM = 60;
     static final int ENCRE = 0xFF24160C;
     static final int ENCRE_PALE = 0xFF5E472E;
     static final int VERMILLON = 0xFF9A2318;
@@ -131,14 +133,25 @@ final class Plume {
 
     /** Des objets côte à côte, sans leur nom. */
     void rangee(List<ItemStack> objets) {
+        rangee(objets, 0);
+        y += IMAGE * OBJET + 8;
+    }
+
+    /** La même, après un nom écrit sur la même ligne. */
+    void rangee(Component nom, List<ItemStack> objets) {
+        graphics.drawString(font, UiSkin.texte(nom), 0, y + (IMAGE * OBJET - font.lineHeight) / 2, ENCRE, false);
+        rangee(objets, NOM);
+        y += IMAGE * OBJET + 4;
+    }
+
+    private void rangee(List<ItemStack> objets, int gauche) {
         for (int i = 0; i < objets.size(); i++) {
             graphics.pose().pushPose();
-            graphics.pose().translate(i * (IMAGE * OBJET + 6), y, 0);
+            graphics.pose().translate(gauche + i * (IMAGE * OBJET + 6), y, 0);
             graphics.pose().scale(OBJET, OBJET, 1);
             graphics.renderItem(objets.get(i), 0, 0);
             graphics.pose().popPose();
         }
-        y += IMAGE * OBJET + 8;
     }
 
     /** Le titre d'une page et son trait. */

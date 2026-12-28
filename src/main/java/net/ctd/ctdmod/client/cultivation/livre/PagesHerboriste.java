@@ -3,16 +3,20 @@ package net.ctd.ctdmod.client.cultivation.livre;
 import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.TICKS_PAR_MINUTE;
 import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.mot;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.creature.BeastPainter;
 import net.ctd.ctdmod.client.insect.InsectPainter;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.ctd.ctdmod.core.definition.CTDGarden;
 import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDInsects;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDRemedies;
+import net.ctd.ctdmod.forge.ForgeElement;
+import net.ctd.ctdmod.garden.SpiritBee;
 import net.ctd.ctdmod.herb.HerbAge;
 import net.ctd.ctdmod.herb.HerbStage;
 import net.ctd.ctdmod.herb.PoisonHerbBlock;
@@ -25,13 +29,18 @@ import net.ctd.ctdmod.remedy.RemedyItem;
 import net.ctd.ctdmod.remedy.RemedyKind;
 import net.ctd.ctdmod.remedy.RemedySettings;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 
-/** Ce qui est écrit dans le Manuel de l'Herboriste : les herbes, les bêtes qui les gardent, les insectes, leurs venins et les remèdes. */
+/**
+ * Ce qui est écrit dans le Manuel de l'Herboriste : les herbes, les bêtes qui les gardent, les insectes, leurs venins, les
+ * remèdes et le jardin. Les herbes croisées n'y sont pas : le joueur les découvre.
+ */
 final class PagesHerboriste {
     private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
         new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
-        new PagesLivre.Chapitre("remedes", 13));
+        new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -40,6 +49,8 @@ final class PagesHerboriste {
     private static final float BETE_HAUTE = 2.3f;
     private static final float INSECTE = 3.2f;
     private static final float INSECTE_HAUT = 1.2f;
+    private static final float ABEILLE = 2;
+    private static final float ABEILLE_HAUTE = 1.2f;
     private static final float PAS = 0.3f;
 
     /** Côté d'un bloc, pour la plante dessinée. */
@@ -49,7 +60,9 @@ final class PagesHerboriste {
         PagesHerboriste::pousse, PagesHerboriste::herbes, PagesHerboriste::communes, PagesHerboriste::rares,
         PagesHerboriste::betes, PagesHerboriste::gardiens, PagesHerboriste::venins, PagesHerboriste::insectes,
         PagesHerboriste::elever, PagesHerboriste::fioles,
-        PagesHerboriste::remedes, PagesHerboriste::preparer, PagesHerboriste::infusions, PagesHerboriste::cataplasmes);
+        PagesHerboriste::remedes, PagesHerboriste::preparer, PagesHerboriste::infusions, PagesHerboriste::cataplasmes,
+        PagesHerboriste::jardin, PagesHerboriste::voisines, PagesHerboriste::elements, PagesHerboriste::abeilles,
+        PagesHerboriste::ruche, PagesHerboriste::croiser);
 
     private PagesHerboriste() {
     }
@@ -103,7 +116,7 @@ final class PagesHerboriste {
     /** Celles des pilules, et ce qu'il leur faut. */
     private static void communes(Plume plume) {
         plume.titre(mot("herbes.communes"));
-        CTDHerbs.all().stream().filter(herbe -> herbe.item().get().constitution().isEmpty() && !(herbe.plant().get() instanceof PoisonHerbBlock))
+        CTDHerbs.wild().stream().filter(herbe -> herbe.item().get().constitution().isEmpty() && !(herbe.plant().get() instanceof PoisonHerbBlock))
             .forEach(herbe -> besoin(plume, herbe));
     }
 
@@ -214,7 +227,72 @@ final class PagesHerboriste {
     private static void remedesDe(Plume plume, String titre, String forme, RemedyItem objet) {
         plume.titre(mot("remedes." + titre));
         for (RemedyKind sorte : RemedyKind.values()) {
+            if (sorte.isCrossed()) {
+                continue;
+            }
             plume.objet(objet.of(new Remedy(sorte, HerbStage.ANCESTRAL), 1), Component.translatable("tooltip.ctdmod." + forme + "." + sorte.getSerializedName()));
         }
+    }
+
+    // LE JARDIN
+
+    private static void jardin(Plume plume) {
+        plume.titre(mot("jardin"));
+        plume.point(mot("jardin.terre", CTDBlocks.SPIRIT_SOIL.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("jardin.charger", CTDItems.SPIRIT_CRYSTAL.get().getDescription().copy().withColor(Plume.VERMILLON)));
+        plume.point(mot("jardin.boire"));
+    }
+
+    private static void voisines(Plume plume) {
+        plume.titre(mot("jardin.voisines"));
+        plume.point(mot("jardin.voisines.element"));
+        plume.point(mot("jardin.voisines.nourrir"));
+        plume.point(mot("jardin.voisines.etouffer"));
+    }
+
+    /** Les herbes sauvages de chaque élément. */
+    private static void elements(Plume plume) {
+        plume.titre(mot("jardin.elements"));
+        for (ForgeElement element : ForgeElement.values()) {
+            plume.rangee(element.displayName().copy().withColor(Plume.ENCRE), CTDHerbs.wild().stream().filter(herbe -> herbe.plant().get().element() == element)
+                .map(herbe -> herbe.item().get().ofYears(HerbAge.OLDEST)).toList());
+        }
+    }
+
+    private static void abeilles(Plume plume) {
+        plume.titre(mot("jardin.abeilles"));
+        float age = age();
+        plume.espace(6);
+        plume.creature(ABEILLE, ABEILLE_HAUTE, (pose, buffers, lumiere, teinte) -> abeille(pose, buffers, lumiere, age));
+        plume.sousTitreCentre(CTDGarden.SPIRIT_BEE.get().getDescription());
+        plume.noteCentree(mot("jardin.abeilles.note"));
+    }
+
+    /** Une vraie abeille, qui n'est pas dans le monde. */
+    private static void abeille(PoseStack pose, MultiBufferSource buffers, int lumiere, float age) {
+        Minecraft jeu = Minecraft.getInstance();
+        SpiritBee abeille = CTDGarden.SPIRIT_BEE.get().create(jeu.level);
+        abeille.setOnGround(false);
+        abeille.tickCount = (int) age;
+        pose.pushPose();
+        pose.translate(0, 0.35 + 0.05 * Math.sin(age * 0.1), 0);
+        jeu.getEntityRenderDispatcher().getRenderer(abeille).render(abeille, 0, age % 1, pose, buffers, lumiere);
+        pose.popPose();
+    }
+
+    private static void ruche(Plume plume) {
+        plume.titre(mot("jardin.ruche"));
+        plume.objet(CTDBlocks.SPIRIT_HIVE.stack(), mot("jardin.ruche.faire"));
+        plume.objet(CTDGarden.SPIRIT_HONEY.stack(), Component.translatable("tooltip.ctdmod.spirit_honey"));
+        plume.trait();
+        plume.note(mot("jardin.ruche.miel"));
+        plume.note(mot("jardin.ruche.fumee"));
+    }
+
+    private static void croiser(Plume plume) {
+        plume.titre(mot("jardin.croiser"));
+        plume.point(mot("jardin.croiser.pollen"));
+        plume.point(mot("jardin.croiser.naitre"));
+        plume.point(mot("jardin.croiser.trouver"));
     }
 }

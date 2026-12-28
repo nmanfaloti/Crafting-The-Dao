@@ -3,6 +3,7 @@ package net.ctd.ctdmod.remedy;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.data.ReserveQi;
@@ -13,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,6 +60,9 @@ public record Remedy(RemedyKind kind, HerbStage stage) {
                 cure(player);
                 give(player, CTDMobEffects.HUNDRED_VENOMS, pick(RemedySettings.IMMUNITY_TICKS), 0);
             }
+            case DAWN -> give(player, MobEffects.DAMAGE_BOOST, pick(RemedySettings.STRENGTH_TICKS), 0);
+            case LILY -> give(player, CTDMobEffects.ACCUMULATION, RemedySettings.CALM_TICKS, CTDMobEffects.toAmplifier(pick(RemedySettings.CALM)));
+            case LINGZHI -> give(player, MobEffects.HEALTH_BOOST, RemedySettings.LIFE_TICKS, pick(RemedySettings.LIFE));
         }
     }
 
@@ -75,6 +80,9 @@ public record Remedy(RemedyKind kind, HerbStage stage) {
             }
             case MUSHROOM -> give(body, MobEffects.ABSORPTION, RemedySettings.ABSORPTION_TICKS, pick(RemedySettings.ABSORPTION));
             case ANTIDOTE -> cure(body);
+            case DAWN -> give(body, MobEffects.REGENERATION, pick(RemedySettings.REGENERATION_TICKS), 0);
+            case LILY -> purify(body);
+            case LINGZHI -> body.heal(pick(RemedySettings.GREAT_HEAL));
         }
     }
 
@@ -88,6 +96,12 @@ public record Remedy(RemedyKind kind, HerbStage stage) {
         warm(body);
         body.removeEffect(MobEffects.POISON);
         body.removeEffect(CTDMobEffects.STUNNED);
+    }
+
+    private static void purify(LivingEntity body) {
+        warm(body);
+        List.copyOf(body.getActiveEffects()).stream().map(MobEffectInstance::getEffect)
+                .filter(effect -> effect.value().getCategory() == MobEffectCategory.HARMFUL).forEach(body::removeEffect);
     }
 
     private static void give(LivingEntity body, Holder<MobEffect> effect, int ticks, int amplifier) {

@@ -110,6 +110,9 @@ public class CTDBlockEntities {
     public static final DeferredBlockEntityType<net.ctd.ctdmod.remedy.MortarEntity> MORTAR =
         create("mortar", net.ctd.ctdmod.remedy.MortarEntity.class, CTDBlocks.MORTAR);
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.garden.SpiritHiveEntity> SPIRIT_HIVE =
+        create("spirit_hive", net.ctd.ctdmod.garden.SpiritHiveEntity.class, CTDBlocks.SPIRIT_HIVE);
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above

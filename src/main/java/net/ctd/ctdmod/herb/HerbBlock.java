@@ -7,6 +7,10 @@ import java.util.function.Supplier;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.core.definition.CTDParticles;
+import net.ctd.ctdmod.forge.ForgeElement;
+import net.ctd.ctdmod.garden.Crossing;
+import net.ctd.ctdmod.garden.Garden;
+import net.ctd.ctdmod.garden.Neighbours;
 import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
@@ -45,16 +49,19 @@ public class HerbBlock extends BushBlock implements InsightProvider {
     private static final int MOTES = 2;
 
     private final HerbNeed need;
+    private final ForgeElement element;
     private final Supplier<HerbItem> herb;
     private final boolean common;
 
     /**
+     * @param element see {@link net.ctd.ctdmod.garden.Neighbours}
      * @param herb   what it gives, from its first century on
      * @param common whether it may give a second seed: a rare herb never does
      */
-    public HerbBlock(Properties properties, HerbNeed need, Supplier<HerbItem> herb, boolean common) {
+    public HerbBlock(Properties properties, HerbNeed need, ForgeElement element, Supplier<HerbItem> herb, boolean common) {
         super(properties);
         this.need = need;
+        this.element = element;
         this.herb = herb;
         this.common = common;
         registerDefaultState(stateDefinition.any().setValue(AGE, 0));
@@ -62,7 +69,7 @@ public class HerbBlock extends BushBlock implements InsightProvider {
 
     @Override
     protected MapCodec<? extends HerbBlock> codec() {
-        return simpleCodec(properties -> new HerbBlock(properties, need, herb, common));
+        return simpleCodec(properties -> new HerbBlock(properties, need, element, herb, common));
     }
 
     @Override
@@ -72,6 +79,11 @@ public class HerbBlock extends BushBlock implements InsightProvider {
 
     public HerbNeed need() {
         return need;
+    }
+
+    /** By which its neighbours help it or harm it. */
+    public ForgeElement element() {
+        return element;
     }
 
     /** Whether it gives a constitution. */
@@ -113,10 +125,11 @@ public class HerbBlock extends BushBlock implements InsightProvider {
         if (!level.isAreaLoaded(pos, 1) || !need.isMet(level, pos)) {
             return;
         }
-        boolean grows = random.nextFloat() < HerbSettings.chance(years(state)) * need.speed(level, pos);
+        boolean grows = random.nextFloat() < HerbSettings.chance(years(state)) * need.speed(level, pos) * Garden.speed(level, pos, element);
         if (CommonHooks.canCropGrow(level, pos, state, grows)) {
             level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) + 1), Block.UPDATE_CLIENTS);
             CommonHooks.fireCropGrowPost(level, pos, state);
+            Garden.grown(level, pos, random);
         }
     }
 
@@ -169,6 +182,16 @@ public class HerbBlock extends BushBlock implements InsightProvider {
         tooltip.status(HerbStage.of(years).displayName());
         if (years < HerbAge.OLDEST && !need.isMet(context.level(), context.pos())) {
             tooltip.problem(need.description());
+        }
+        Neighbours neighbours = Neighbours.of(context.level(), context.pos(), element);
+        if (neighbours.helping() > 0) {
+            tooltip.detail(Component.translatable(KEY + "helped", neighbours.helping()));
+        }
+        if (neighbours.harming() > 0) {
+            tooltip.problem(Component.translatable(KEY + "harmed", neighbours.harming()));
+        }
+        if (Crossing.mate(context.level(), context.pos(), state).isPresent()) {
+            tooltip.detail(Component.translatable(KEY + "mate"));
         }
         if (years >= HerbStage.YOUNG.years()) {
             tooltip.nextStep(Component.translatable(KEY + "cut"));

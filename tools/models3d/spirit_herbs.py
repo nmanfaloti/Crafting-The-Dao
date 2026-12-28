@@ -49,6 +49,12 @@ PALETTES.update({
     "ember": ("#7a1a08", "#c8400f", "#ff7a1c", "#ffc04a", "#fff0b0"),
     "ice": ("#1e4a78", "#3576ad", "#5fa6d8", "#98d2f2", "#cdeefc", "#ffffff"),
     "ice_leaf": ("#143a55", "#1f5877", "#317f9d", "#55a9bf", "#8fd3dc", "#c9f3f3"),
+    "dawn_leaf": ("#24300c", "#3b4d14", "#5a6f1e", "#82952c", "#b3b944", "#e4dc7c"),
+    "dawn": ("#a3240c", "#e0501a", "#ff8a2a", "#ffc04a", "#ffe89a", "#fffbe0"),
+    "lily_leaf": ("#0c2433", "#143c4c", "#1f5a66", "#368083", "#66aea6", "#aadfcf"),
+    "lily": ("#7f8fd6", "#aebcf0", "#d3dcfb", "#eef3ff", "#ffffff"),
+    "lingzhi": ("#2c0509", "#560a12", "#86141c", "#b3262b", "#d6493c", "#f08560"),
+    "lingzhi_rim": ("#a8743a", "#d3a55c", "#f0d193", "#fff0c9"),
     "gold": ("#8a4a08", "#bd7410", "#e09a1c", "#f7bd32", "#ffd95e", "#fff0a8"),
     "sandal": ("#2e120c", "#4b1f14", "#6d301d", "#8f4428", "#b06037", "#cd8350"),
     "wheat": ("#0a3f2e", "#125d43", "#1c7d59", "#339c70", "#5cbd8c", "#93dcb1", "#d8f8e2"),
@@ -475,10 +481,108 @@ def datura(stage):
     return p
 
 
+def dawn_ginseng(stage):
+    """Leaves of old gold around a flower like the rising sun, on a root that glows from within."""
+    p = Plant(stage, 11)
+    high, hands, size = ((3, 1, 2.6), (6, 3, 3.8), (8, 4, 4.6), (9, 5, 5.2))[stage]
+    if stage >= MATURE:
+        p.ball((0, 0, 0.4), 2.2 if stage == MATURE else 2.8, "root", 3.4, squash=0.8)
+        for a in around(4, 0.2):
+            p.stem((0, 0, 1), (3.8 * math.cos(a), 3.8 * math.sin(a), 0.1), "dawn" if p.old else "root", 1.6)
+    p.stem((0, 0, 0), (0, 0, high), "dawn_leaf", 1.6)
+    for h, a in enumerate(around(hands, 0.3) if hands > 1 else [0.0]):
+        reach = 0 if hands == 1 else 2.8 + 0.4 * stage
+        tip = (reach * math.cos(a), reach * math.sin(a), high - 2.5 + (h % 2))
+        p.stem((0, 0, high - 4 if stage else high - 1), tip, "dawn_leaf", 1.8, (0, 0, 0.6))
+        for i, b in enumerate(around(5 if stage else 3, a)):
+            p.leaf(tip, b, size * (0.9 if i in (0, 1, 4) else 0.6), 1.7, "dawn_leaf", 0.3, 0.7, 2.4 + 0.4 * (h % 2), vein="dawn")
+    if stage >= YOUNG:                                              # the sun: rays all around a disc
+        top = high + (2 if stage == YOUNG else 3)
+        p.stem((0, 0, high), (0, 0, top), "dawn_leaf", 2.4)
+        rays, length = {YOUNG: (6, 2.4), MATURE: (10, 4.4), ANCESTRAL: (12, 5.6)}[stage]
+        for i, a in enumerate(around(rays, 0.1)):
+            p.leaf((0, 0, top), a, length * (1 if i % 2 == 0 else 0.75), 1.5, "dawn", 0.55, 0.1, 1.2 + 0.7 * (i % 2), vein="")
+        p.ball((0, 0, top + 0.8), {YOUNG: 1.1, MATURE: 1.7, ANCESTRAL: 2.1}[stage], "dawn", 3.6, True, squash=0.8)
+    return p
+
+
+def bloom(p, at, r, petals=6, turn=0.0):
+    """An open lily, a pearl of dew in its heart."""
+    for ring, (steep, length) in enumerate(((0.5, r), (1.1, r * 0.72))):
+        for i, a in enumerate(around(petals, turn + ring * math.pi / petals)):
+            p.leaf(at, a, length, 2.2, "lily", steep, 0.25, 1.2 + 0.9 * ring, vein="gold" if i % 2 else "")
+    p.ball((at[0], at[1], at[2] + r * 0.45), 0.9 if r < 5 else 1.35, "drop", 1.9, True)
+
+
+def moon_lily(stage):
+    """Round leaves close to the ground, and pale flowers above that hold the dew of the night."""
+    p = Plant(stage, 12)
+    pads = {SPROUT: 2, YOUNG: 4, MATURE: 6, ANCESTRAL: 7}[stage]
+    for i, a in enumerate(around(pads, 0.4)):
+        reach = (2.0, 3.0, 4.0, 4.6)[stage] * (1 if i % 2 else 0.72)
+        r = (1.6, 2.1, 2.6, 3.0)[stage] * (0.85 if i % 2 else 1)
+        x, y, z = reach * math.cos(a), reach * math.sin(a), 1 + (i * 2) % 3
+        p.stem((0, 0, 0), (x, y, z), "lily_leaf", 1.2)
+        for u in range(-4, 5):
+            for w in range(-4, 5):
+                far = math.hypot(u, w)
+                notch = abs(math.atan2(w, u) - math.atan2(math.sin(a), math.cos(a))) < 0.35 and far > 0.8
+                if far <= r and not notch:
+                    edge = far > r - 0.9
+                    c = colour("drop", 1.6) if p.old and edge and (u + w) % 3 == 0 else colour("lily_leaf", 2.4 + (1.1 if edge else 0) + 0.6 * blotch(u, w, i, 1.7))
+                    p.put((x + u, y + w, z + (1 if edge and stage >= MATURE else 0)), c, p.old and edge and (u + w) % 3 == 0)
+    if stage == SPROUT:
+        p.stem((0, 0, 0), (0, 0, 3.6), "lily_leaf", 2.4)
+        return p
+    flowers = {YOUNG: ((0, 0, 8, 3.4),), MATURE: ((0.5, 0, 11, 5.2), (-4, -2.4, 7, 3.2)),
+               ANCESTRAL: ((0.5, 0.4, 13, 6.0), (-4.4, -2.6, 9, 3.8), (4.2, -3.2, 7, 3.4))}[stage]
+    for i, (x, y, z, r) in enumerate(flowers):
+        p.stem((x * 0.2, y * 0.2, 0), (x, y, z), "lily_leaf", 1.8, (0.7 * (1 if i % 2 else -1), 0, 0), 0.6 if i == 0 and stage >= MATURE else 0.0)
+        bloom(p, (x, y, z), r, 6, i * 0.5)
+    return p
+
+
+def shelf(p, at, r, face, old):
+    """A cap of lingzhi: half a disc, lacquered in rings, with a pale rim."""
+    x, y, z = at
+    ux, uy = math.cos(face), math.sin(face)
+    n = int(r) + 2
+    for u in range(-n, n + 1):
+        for w in range(-n, n + 1):
+            out, side = u * ux + w * uy, -u * uy + w * ux
+            far = math.hypot(out, side * 0.86)
+            if far > r or out < -0.35 * r:
+                continue
+            t = far / r
+            up = round(0.9 * (1 - t) + 0.8 * max(0, t - 0.55))
+            if t > 1 - 1.15 / r:
+                p.put((x + u, y + w, z + up), colour("gold" if old else "lingzhi_rim", 3 + 0.5 * blotch(u, w, 0, 1.5)), old)
+            else:
+                rings = 0.9 * math.cos(far * 2.3)
+                p.put((x + u, y + w, z + up), colour("lingzhi", 2.8 + rings + 0.4 * blotch(u, w, 1, 2)))
+                p.put((x + u, y + w, z + up - 1), colour("lingzhi_rim", 0.7 + 0.5 * blotch(u, w, 2, 1.5)))
+
+
+def lingzhi(stage):
+    """Lacquered caps one above the other, like the steps of a temple."""
+    p = Plant(stage, 13)
+    caps = {SPROUT: ((0, 0, 2, 1.7, -1.4),), YOUNG: ((0, 0, 5, 3.6, -1.2), (1, 0, 2, 2.2, 0.6)),
+            MATURE: ((0, 0.5, 9, 5.2, -1.4), (-1, 0, 5, 3.8, -2.7), (1, 0, 3, 3.4, 0.1)),
+            ANCESTRAL: ((0, 0.8, 12, 6.2, -1.4), (-1, 0.4, 8, 4.8, -2.7), (1, 0.4, 5, 4.4, 0.0), (0, 1, 3, 3.6, 1.7))}[stage]
+    if stage >= MATURE:
+        p.moss(3.6 + stage * 0.3, "lingzhi", 0.8)
+    for x, y, z, r, face in caps:
+        p.stem((0, 1 if stage else 0, 0), (x, y, z), "lingzhi", 1.0, (0.5 * math.cos(face), 0.4, 0), 0.8 if stage >= YOUNG else 0.0)
+    for x, y, z, r, face in reversed(caps):
+        shelf(p, (x, y, z), r, face, p.old)
+    return p
+
+
 PLANTS = {
     "ginseng": ginseng, "millennial_ginger": ginger, "spirit_dew_grass": dew_grass, "shadow_mushroom": mushroom,
     "thunder_essence_fruit": thunder_fruit, "primordial_blood_ginger": blood_ginger, "ice_soul_flower": ice_flower,
     "heartbreak_grass": heartbreak, "black_aconite": aconite, "moon_datura": datura,
+    "dawn_ginseng": dawn_ginseng, "moon_dew_lily": moon_lily, "blood_lingzhi": lingzhi,
 }
 
 
@@ -675,10 +779,46 @@ def datura_flower(stage):
     return centred(p, -1)
 
 
+def dawn_root(stage):
+    """The root of the dawn: a body with its limbs, a small sun on its head."""
+    p = Plant(stage, 41)
+    k = (0, 0.8, 1.0, 1.1)[stage]
+    p.ball((0, 0, 0), 3.0 * k, "root", 2.8, squash=1.35)
+    for x, z, bend in ((-3.6, -7.6, 0.8), (3.2, -7.2, -0.8), (-6, -1.2, 1.4), (6, -2, 1.2))[:2 + stage]:
+        p.stem((0.3 * x, 0, -1.5 if z < -3 else 1.4), (x * k, 0, z * k), "root", 2.6, (0, 0, bend * 0.4), 0.8)
+    veins(p, "dawn", 0.07)
+    for i, a in enumerate(around(8 + 2 * stage, 0.2)):
+        p.leaf((0, 0, 4.4 * k), a, (3.2 + (i % 2)) * k, 1.4, "dawn", 0.8, 0.1, 1.3 + 0.6 * (i % 2), vein="")
+    p.ball((0, 0, 5.6 * k), 1.6 * k, "dawn", 3.8, True)
+    return p
+
+
+def picked_lily(stage):
+    p = Plant(stage, 42)
+    k = (0, 0.8, 0.95, 1.05)[stage]
+    p.stem((1, 0, -8), (0, 0, 0), "lily_leaf", 1.8, (0.9, 0, 0), 0.6)
+    for a in (0.2, 2.8):
+        p.leaf((0.8, 0, -6), a, 5.4 * k, 2.8, "lily_leaf", 0.6, 0.4, 2.8, vein="drop")
+    bloom(p, (0, 0, -0.5), 7.0 * k)
+    return p
+
+
+def picked_lingzhi(stage):
+    p = Plant(stage, 43)
+    k = (0, 0.8, 1.0, 1.12)[stage]
+    p.stem((1.5, 1, -8), (0, 1, 1), "lingzhi", 1.4, (1.4, 0, 0), 0.8)
+    if stage >= MATURE:
+        p.stem((1.2, 1, -4), (4, 0, -2), "lingzhi", 1.4)
+        shelf(p, (4, 0, -2), 3.4, -0.9, p.old)
+    shelf(p, (0, 1.5, 2), 6.8 * k, -1.6, p.old)
+    return p
+
+
 PICKED = {
     "ginseng": ginseng_root, "millennial_ginger": ginger_root, "spirit_dew_grass": dew_sprig, "shadow_mushroom": picked_mushroom,
     "thunder_essence_fruit": picked_fruit, "primordial_blood_ginger": blood_root, "ice_soul_flower": picked_flower,
     "heartbreak_grass": heartbreak_sprig, "black_aconite": aconite_spike, "moon_datura": datura_flower,
+    "dawn_ginseng": dawn_root, "moon_dew_lily": picked_lily, "blood_lingzhi": picked_lingzhi,
 }
 
 

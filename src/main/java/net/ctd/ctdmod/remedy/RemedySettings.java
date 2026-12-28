@@ -33,10 +33,20 @@ public final class RemedySettings {
     static final int[] NIGHT_VISION_TICKS = {2 * MINUTE, 4 * MINUTE, 8 * MINUTE};
     static final int[] IMMUNITY_TICKS = {MINUTE, 3 * MINUTE, 6 * MINUTE};
 
+    static final int[] STRENGTH_TICKS = {2 * MINUTE, 4 * MINUTE, 8 * MINUTE};
+    /** Percent more Qi from meditation, for longer than ginseng. */
+    static final int[] CALM = {20, 35, 50};
+    static final int CALM_TICKS = 10 * MINUTE;
+    /** Levels of the effect: two hearts each, from the first one. */
+    static final int[] LIFE = {0, 1, 2};
+    static final int LIFE_TICKS = 10 * MINUTE;
+
     // POULTICES
 
     static final int[] HEAL = {4, 7, 10};
     static final int[] SMALL_HEAL = {2, 3, 4};
+    static final int[] GREAT_HEAL = {7, 11, 16};
+    static final int[] REGENERATION_TICKS = {10 * SECOND, 20 * SECOND, 40 * SECOND};
     static final int[] FIRE_RESISTANCE_TICKS = {10 * SECOND, 20 * SECOND, 40 * SECOND};
     /** Levels of the effect: two hearts each, from the first one. */
     static final int[] ABSORPTION = {0, 1, 2};

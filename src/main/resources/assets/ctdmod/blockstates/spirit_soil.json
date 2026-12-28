@@ -1,0 +1,72 @@
+{
+  "variants": {
+    "qi=0": [
+      {
+        "model": "ctdmod:block/spirit_soil_0"
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_0",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_0",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_0",
+        "y": 270
+      }
+    ],
+    "qi=1": [
+      {
+        "model": "ctdmod:block/spirit_soil_1"
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_1",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_1",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_1",
+        "y": 270
+      }
+    ],
+    "qi=2": [
+      {
+        "model": "ctdmod:block/spirit_soil_2"
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_2",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_2",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_2",
+        "y": 270
+      }
+    ],
+    "qi=3": [
+      {
+        "model": "ctdmod:block/spirit_soil_3"
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_3",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_3",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/spirit_soil_3",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " D ",
+    "DCD",
+    " D "
+  ],
+  "key": {
+    "D": {
+      "tag": "minecraft:dirt"
+    },
+    "C": {
+      "item": "ctdmod:spirit_crystal"
+    }
+  },
+  "result": {
+    "id": "ctdmod:spirit_soil",
+    "count": 4
+  }
+}

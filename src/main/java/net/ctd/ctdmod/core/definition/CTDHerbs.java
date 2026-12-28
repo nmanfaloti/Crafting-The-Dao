@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
+import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.herb.AgedHerbIngredient;
 import net.ctd.ctdmod.herb.Constitution;
 import net.ctd.ctdmod.herb.HerbBlock;
@@ -46,25 +47,32 @@ public final class CTDHerbs {
             INGREDIENTS.register("aged_herb", () -> new IngredientType<>(AgedHerbIngredient.CODEC, AgedHerbIngredient.STREAM_CODEC));
     public static final DeferredHolder<Feature<?>, WildHerbFeature> WILD_HERB = FEATURES.register("wild_herb", WildHerbFeature::new);
 
-    /** @param plant in the ground; its item is the seeds */
-    public record Herb(DeferredBlock<HerbBlock> plant, ItemDefinition<HerbSeedItem> seeds, ItemDefinition<HerbItem> item) {
+    /**
+     * @param plant in the ground; its item is the seeds
+     * @param wild  whether it grows by itself in the world: the others come from a {@link net.ctd.ctdmod.garden.Crossing}
+     */
+    public record Herb(DeferredBlock<HerbBlock> plant, ItemDefinition<HerbSeedItem> seeds, ItemDefinition<HerbItem> item, boolean wild) {
     }
 
     private static final List<Herb> HERBS = new ArrayList<>();
     private static final int PICKED = 16;
 
-    public static final Herb GINSENG = common("Ginseng", "ginseng", HerbNeed.LIGHT, SoundType.CROP);
-    public static final Herb MILLENNIAL_GINGER = common("Millennial Ginger", "millennial_ginger", HerbNeed.LIGHT, SoundType.CROP);
-    public static final Herb SPIRIT_DEW_GRASS = common("Spirit Dew Grass", "spirit_dew_grass", HerbNeed.WATER, SoundType.WET_GRASS);
-    public static final Herb SHADOW_MUSHROOM = common("Shadow Mushroom", "shadow_mushroom", HerbNeed.DARK, SoundType.FUNGUS);
+    public static final Herb GINSENG = common("Ginseng", "ginseng", HerbNeed.LIGHT, ForgeElement.EARTH, SoundType.CROP);
+    public static final Herb MILLENNIAL_GINGER = common("Millennial Ginger", "millennial_ginger", HerbNeed.LIGHT, ForgeElement.FIRE, SoundType.CROP);
+    public static final Herb SPIRIT_DEW_GRASS = common("Spirit Dew Grass", "spirit_dew_grass", HerbNeed.WATER, ForgeElement.WATER, SoundType.WET_GRASS);
+    public static final Herb SHADOW_MUSHROOM = common("Shadow Mushroom", "shadow_mushroom", HerbNeed.DARK, ForgeElement.WOOD, SoundType.FUNGUS);
 
-    public static final Herb HEARTBREAK_GRASS = poison("Heartbreak Grass", "heartbreak_grass", HerbNeed.LIGHT, SoundType.CAVE_VINES);
-    public static final Herb BLACK_ACONITE = poison("Black Aconite", "black_aconite", HerbNeed.DARK, SoundType.CROP);
-    public static final Herb MOON_DATURA = poison("Moon Datura", "moon_datura", HerbNeed.MOON, SoundType.AZALEA_LEAVES);
+    public static final Herb HEARTBREAK_GRASS = poison("Heartbreak Grass", "heartbreak_grass", HerbNeed.LIGHT, ForgeElement.FIRE, SoundType.CAVE_VINES);
+    public static final Herb BLACK_ACONITE = poison("Black Aconite", "black_aconite", HerbNeed.DARK, ForgeElement.WATER, SoundType.CROP);
+    public static final Herb MOON_DATURA = poison("Moon Datura", "moon_datura", HerbNeed.MOON, ForgeElement.METAL, SoundType.AZALEA_LEAVES);
 
-    public static final Herb THUNDER_ESSENCE_FRUIT = rare("Thunder Essence Fruit", "thunder_essence_fruit", HerbNeed.SKY, SoundType.AZALEA_LEAVES, Constitution.LIGHTNING);
-    public static final Herb PRIMORDIAL_BLOOD_GINGER = rare("Primordial Blood Ginger", "primordial_blood_ginger", HerbNeed.NONE, SoundType.NETHER_WART, Constitution.INDESTRUCTIBLE);
-    public static final Herb ICE_SOUL_FLOWER = rare("Ice Soul Flower", "ice_soul_flower", HerbNeed.NONE, SoundType.AMETHYST_CLUSTER, Constitution.PURE_HEART);
+    public static final Herb THUNDER_ESSENCE_FRUIT = rare("Thunder Essence Fruit", "thunder_essence_fruit", HerbNeed.SKY, ForgeElement.WOOD, SoundType.AZALEA_LEAVES, Constitution.LIGHTNING);
+    public static final Herb PRIMORDIAL_BLOOD_GINGER = rare("Primordial Blood Ginger", "primordial_blood_ginger", HerbNeed.NONE, ForgeElement.FIRE, SoundType.NETHER_WART, Constitution.INDESTRUCTIBLE);
+    public static final Herb ICE_SOUL_FLOWER = rare("Ice Soul Flower", "ice_soul_flower", HerbNeed.NONE, ForgeElement.WATER, SoundType.AMETHYST_CLUSTER, Constitution.PURE_HEART);
+
+    public static final Herb DAWN_GINSENG = crossed("Dawn Ginseng", "dawn_ginseng", HerbNeed.LIGHT, ForgeElement.FIRE, SoundType.CROP);
+    public static final Herb MOON_DEW_LILY = crossed("Moon Dew Lily", "moon_dew_lily", HerbNeed.WATER, ForgeElement.METAL, SoundType.WET_GRASS);
+    public static final Herb BLOOD_LINGZHI = crossed("Blood Lingzhi", "blood_lingzhi", HerbNeed.DARK, ForgeElement.WOOD, SoundType.FUNGUS);
 
     public static final ItemDefinition<JadeShearsItem> JADE_SHEARS = CTDItems.item("Jade Shears", id("jade_shears"),
             properties -> new JadeShearsItem(properties.durability(250)), CTDCreativeTabIds.ALCHEMY);
@@ -93,38 +101,46 @@ public final class CTDHerbs {
         return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().sound(sound).pushReaction(PushReaction.DESTROY);
     }
 
-    private static Herb common(String name, String path, HerbNeed need, SoundType sound) {
-        return herb(name, path, need, sound, Optional.empty(), HerbBlock::new);
+    private static Herb common(String name, String path, HerbNeed need, ForgeElement element, SoundType sound) {
+        return herb(name, path, need, element, sound, Optional.empty(), HerbBlock::new, true);
     }
 
-    private static Herb rare(String name, String path, HerbNeed need, SoundType sound, Constitution constitution) {
-        return herb(name, path, need, sound, Optional.of(constitution), HerbBlock::new);
+    private static Herb rare(String name, String path, HerbNeed need, ForgeElement element, SoundType sound, Constitution constitution) {
+        return herb(name, path, need, element, sound, Optional.of(constitution), HerbBlock::new, true);
     }
 
-    private static Herb poison(String name, String path, HerbNeed need, SoundType sound) {
-        return herb(name, path, need, sound, Optional.empty(), PoisonHerbBlock::new);
+    private static Herb poison(String name, String path, HerbNeed need, ForgeElement element, SoundType sound) {
+        return herb(name, path, need, element, sound, Optional.empty(), PoisonHerbBlock::new, true);
+    }
+
+    private static Herb crossed(String name, String path, HerbNeed need, ForgeElement element, SoundType sound) {
+        return herb(name, path, need, element, sound, Optional.empty(), HerbBlock::new, false);
     }
 
     private interface BlockFactory {
-        HerbBlock make(BlockBehaviour.Properties properties, HerbNeed need, Supplier<HerbItem> herb, boolean common);
+        HerbBlock make(BlockBehaviour.Properties properties, HerbNeed need, ForgeElement element, Supplier<HerbItem> herb, boolean common);
     }
 
-    private static Herb herb(String name, String path, HerbNeed need, SoundType sound, Optional<Constitution> constitution, BlockFactory block) {
+    private static Herb herb(String name, String path, HerbNeed need, ForgeElement element, SoundType sound, Optional<Constitution> constitution, BlockFactory block, boolean wild) {
         ItemDefinition<HerbItem> item = CTDItems.item(name, id(path),
                 properties -> new HerbItem(properties.stacksTo(PICKED), constitution), CTDCreativeTabIds.ALCHEMY);
         // Its drops depend on its age: see HerbBlock
         DeferredBlock<HerbBlock> plant = CTDBlocks.DR.registerBlock(path,
-                properties -> block.make(properties, need, item::get, constitution.isEmpty()),
+                properties -> block.make(properties, need, element, item::get, constitution.isEmpty()),
                 plant(sound).mapColor(MapColor.PLANT).randomTicks().noLootTable().lightLevel(HerbBlock::light));
         ItemDefinition<HerbSeedItem> seeds = CTDItems.item(name + " Seeds", id(path + "_seeds"),
                 properties -> new HerbSeedItem(plant.get(), properties), CTDCreativeTabIds.ALCHEMY);
-        Herb herb = new Herb(plant, seeds, item);
+        Herb herb = new Herb(plant, seeds, item, wild);
         HERBS.add(herb);
         return herb;
     }
 
     public static List<Herb> all() {
         return Collections.unmodifiableList(HERBS);
+    }
+
+    public static List<Herb> wild() {
+        return HERBS.stream().filter(Herb::wild).toList();
     }
 
     /** To call before the blocks and items are registered. */

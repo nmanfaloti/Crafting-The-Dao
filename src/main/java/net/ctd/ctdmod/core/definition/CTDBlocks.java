@@ -109,6 +109,22 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Holds Qi for the herbs. */
+    public static final BlockDefinition<net.ctd.ctdmod.garden.SpiritSoilBlock> SPIRIT_SOIL = block(
+            "Spirit Soil",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_soil"),
+            props -> new net.ctd.ctdmod.garden.SpiritSoilBlock(props.mapColor(MapColor.DIRT).strength(0.6f).sound(SoundType.ROOTED_DIRT).lightLevel(net.ctd.ctdmod.garden.SpiritSoilBlock::light)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Where bees awaken. */
+    public static final BlockDefinition<net.ctd.ctdmod.garden.SpiritHiveBlock> SPIRIT_HIVE = block(
+            "Spirit Hive",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_hive"),
+            props -> new net.ctd.ctdmod.garden.SpiritHiveBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     /** Herbs hang there to dry. */
     public static final BlockDefinition<net.ctd.ctdmod.remedy.DryingRackBlock> DRYING_RACK = block(
             "Drying Rack",
