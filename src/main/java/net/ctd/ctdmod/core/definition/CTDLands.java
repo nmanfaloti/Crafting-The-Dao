@@ -3,6 +3,7 @@ package net.ctd.ctdmod.core.definition;
 import java.util.Optional;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
+import net.ctd.ctdmod.worldgen.land.CliffFeature;
 import net.ctd.ctdmod.worldgen.land.CrookedTreeFeature;
 import net.ctd.ctdmod.worldgen.land.FloatingRockFeature;
 import net.ctd.ctdmod.worldgen.land.GroundFeature;
@@ -59,6 +60,7 @@ public final class CTDLands {
     public static final DeferredHolder<Feature<?>, SpringTerracesFeature> SPRING_TERRACES = CTDFeatures.DR.register("spring_terraces", SpringTerracesFeature::new);
     public static final DeferredHolder<Feature<?>, FangsFeature> FANGS = CTDFeatures.DR.register("fangs", FangsFeature::new);
     public static final DeferredHolder<Feature<?>, SkeletonFeature> SKELETON = CTDFeatures.DR.register("skeleton", SkeletonFeature::new);
+    public static final DeferredHolder<Feature<?>, CliffFeature> CLIFF = CTDFeatures.DR.register("cliff", CliffFeature::new);
     public static final DeferredHolder<Feature<?>, HotSpringFeature> HOT_SPRING = CTDFeatures.DR.register("hot_spring", HotSpringFeature::new);
 
     private CTDLands() {

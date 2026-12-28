@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
@@ -26,6 +27,14 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 public class GroundFeature extends Feature<GroundFeature.Ground> {
     /** Under it the sea would come in. */
     private static final int LOWEST = 65;
+    /** From how many blocks up in five it is a cliff, and from how many the ground is loose. */
+    private static final int STEEP = 7;
+    private static final int LOOSE = 5;
+    private static final int SHORE = 65;
+    /** Deep enough to hide the rock on the side of each step. */
+    private static final int SNOW = 5;
+    private static final Block[] SCREE = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.STONE, Blocks.STONE, Blocks.ANDESITE, Blocks.GRAVEL};
+    private static final Block[] SHORES = {Blocks.GRAVEL, Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.GRASS_BLOCK, Blocks.MOSS_BLOCK, Blocks.CLAY};
 
     /**
      * @param top     what one walks on
@@ -34,10 +43,12 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
      * @param gorge   how deep the gorge is, 0 for none
      * @param strata  the colors of the rock, one for each height, instead of {@code under}
      * @param bottom  what lies at the bottom of the gorge
+     * @param cliffs  bare rock where it is steep, instead of the ground
+     * @param alpine  from what height, more or less, there is only snow and bare rock; 0 for never
      * @param path    what the paths are made of, none without paths
      */
     public record Ground(ResourceKey<Biome> biome, BlockStateProvider top, BlockStateProvider under, int depth, int terrace, int gorge,
-                         List<BlockState> strata, Optional<BlockStateProvider> bottom, Optional<BlockStateProvider> path) implements FeatureConfiguration {
+                         List<BlockState> strata, Optional<BlockStateProvider> bottom, Optional<BlockStateProvider> path, boolean cliffs, int alpine) implements FeatureConfiguration {
         public static final Codec<Ground> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceKey.codec(Registries.BIOME).fieldOf("biome").forGetter(Ground::biome),
                 BlockStateProvider.CODEC.fieldOf("top").forGetter(Ground::top),
@@ -47,7 +58,9 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
                 Codec.intRange(0, 32).optionalFieldOf("gorge", 0).forGetter(Ground::gorge),
                 BlockState.CODEC.listOf().optionalFieldOf("strata", List.of()).forGetter(Ground::strata),
                 BlockStateProvider.CODEC.optionalFieldOf("bottom").forGetter(Ground::bottom),
-                BlockStateProvider.CODEC.optionalFieldOf("path").forGetter(Ground::path)
+                BlockStateProvider.CODEC.optionalFieldOf("path").forGetter(Ground::path),
+                Codec.BOOL.optionalFieldOf("cliffs", false).forGetter(Ground::cliffs),
+                Codec.intRange(0, 320).optionalFieldOf("alpine", 0).forGetter(Ground::alpine)
         ).apply(instance, Ground::new));
     }
 
@@ -70,6 +83,10 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
         return true;
     }
 
+    private static boolean dry(WorldGenLevel level, BlockPos surface) {
+        return level.getFluidState(surface).isEmpty();
+    }
+
     private static void column(WorldGenLevel level, RandomSource random, BlockPos surface, Ground ground) {
         int from = surface.getY();
         boolean dry = level.getFluidState(surface).isEmpty() && from > LOWEST;
@@ -86,10 +103,14 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
         for (int y = from; y > to; y--) {
             level.setBlock(at.setY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        boolean cutRock = to < from || !ground.strata.isEmpty();
+        Shape shape = ground.cliffs && dry(level, surface) ? Shape.of(level, surface) : null;
+        boolean cliff = shape != null && shape.steep >= STEEP;
+        boolean alpine = ground.alpine > 0 && from > ground.alpine + 14 * LandNoise.wave(3 * surface.getX(), 3 * surface.getZ());
+        boolean cutRock = shape != null || to < from || !ground.strata.isEmpty();
         boolean path = ground.path.isPresent() && LandNoise.isPath(surface.getX(), surface.getZ());
         boolean bottom = dry && cut > 0.6f && ground.bottom.isPresent();
         int depth = ground.depth + (cut > -1 && ground.gorge > 0 && !ground.strata.isEmpty() ? ground.gorge : 0);
+        depth = Math.max(depth, cliff ? Math.min(shape.steep, 40) + 4 : 0);
         for (int i = 0; i < depth; i++) {
             BlockState there = level.getBlockState(at.setY(to - i));
             if (!there.is(BlockTags.DIRT) && !(cutRock && there.is(BlockTags.BASE_STONE_OVERWORLD)) && !(cutRock && there.is(BlockTags.SAND))) {
@@ -99,9 +120,45 @@ public class GroundFeature extends Feature<GroundFeature.Ground> {
                 continue;
             }
             BlockStateProvider provider = i > 0 ? ground.under : bottom ? ground.bottom.get() : path ? ground.path.get() : ground.top;
-            BlockState state = i > 0 && !ground.strata.isEmpty() ? strata(ground.strata, at) : provider.getState(random, at);
+            BlockState state = shape != null ? i == 0 || alpine && i < SNOW && shape.steep < STEEP + 5 ? mountain(random, at, shape, alpine, provider.getState(random, at)) : LandNoise.cliff(at, shape.hollow)
+                    : i > 0 && !ground.strata.isEmpty() ? strata(ground.strata, at) : provider.getState(random, at);
             level.setBlock(at, state, Block.UPDATE_CLIENTS);
         }
+    }
+
+    /**
+     * The ground around, as it was before anything grew.
+     *
+     * @param steep  how much it goes up and down, two steps around
+     * @param hollow how much lower than around it is, less than 0 for a crest
+     */
+    private record Shape(int steep, double hollow) {
+        static Shape of(WorldGenLevel level, BlockPos at) {
+            int high = Integer.MIN_VALUE;
+            int low = Integer.MAX_VALUE;
+            int sum = 0;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                int height = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, at.getX() + 2 * side.getStepX(), at.getZ() + 2 * side.getStepZ());
+                high = Math.max(high, height);
+                low = Math.min(low, height);
+                sum += height;
+            }
+            return new Shape(high - low, sum / 4.0 - level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, at.getX(), at.getZ()));
+        }
+    }
+
+    /** What one walks on, on a mountain: snow, grass, or on the way to bare rock the loose stones between them. */
+    private static BlockState mountain(RandomSource random, BlockPos at, Shape shape, boolean alpine, BlockState grown) {
+        if (shape.steep >= (alpine ? STEEP + 5 : STEEP)) {
+            return !alpine && LandNoise.isMossy(at) ? Blocks.MOSS_BLOCK.defaultBlockState() : LandNoise.cliff(at, shape.hollow);
+        }
+        if (alpine) {
+            return Blocks.SNOW_BLOCK.defaultBlockState();
+        }
+        if (at.getY() <= SHORE) {
+            return SHORES[random.nextInt(SHORES.length)].defaultBlockState();
+        }
+        return shape.steep >= LOOSE ? SCREE[random.nextInt(SCREE.length)].defaultBlockState() : grown;
     }
 
     /** The color of the rock at this height: layers that wave a little from place to place. */

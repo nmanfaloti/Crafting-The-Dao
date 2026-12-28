@@ -31,12 +31,15 @@ public final class Lands {
     private static final float[] HUMIDITIES = {-1, -0.35f, -0.1f, 0.1f, 0.3f};
 
     private static final List<Share> SHARES = List.of(
-            new Share(PLUM_MOUNTAINS, Set.of(2), Set.of(0, 1), Part.WHOLE, Biomes.CHERRY_GROVE, Biomes.MEADOW),
+            new Share(PLUM_MOUNTAINS, Set.of(2), Set.of(1, 2), Part.MOUNTAINS),
             new Share(BAMBOO_SEA, Set.of(3), Set.of(2), Part.WARMER, Biomes.FOREST),
-            new Share(CELESTIAL_PEAKS, Set.of(1, 2), Set.of(0, 1, 2), Part.WHOLE, Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS, Biomes.SNOWY_SLOPES, Biomes.GROVE),
+            new Share(CELESTIAL_PEAKS, Set.of(1), Set.of(1, 2), Part.MOUNTAINS),
             new Share(EMBER_VALLEY, Set.of(3), Set.of(0), Part.WHOLE, Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU),
             new Share(DEMONIC_WASTES, Set.of(2), Set.of(4), Part.STRANGE, Biomes.DARK_FOREST));
 
+    /** Of the game: the ground is worn flat above it. */
+    private static final float MOUNTAIN_EROSION = 0.05f;
+    private static final float COAST = -0.19f;
     private static final ThreadLocal<Boolean> AWAY = ThreadLocal.withInitial(() -> false);
 
     private Lands() {
@@ -57,7 +60,9 @@ public final class Lands {
         /** Only where the ground is of the other kind, that the game calls weird. */
         STRANGE,
         /** Only the warmer half: the biome of the game keeps the other. */
-        WARMER
+        WARMER,
+        /** Whatever the biome, wherever the ground is mountainous, from the valley to the crest. Their shape is made by tools/mountains.py, in the same cells. */
+        MOUNTAINS
     }
 
     /**
@@ -71,9 +76,14 @@ public final class Lands {
         }
 
         boolean takes(Climate.ParameterPoint climate, ResourceKey<Biome> biome) {
-            return from.contains(biome) && temperatures.contains(cell(TEMPERATURES, climate.temperature()))
+            return (part == Part.MOUNTAINS ? isMountain(climate, biome) : from.contains(biome)) && temperatures.contains(cell(TEMPERATURES, climate.temperature()))
                     && (humidities.isEmpty() || humidities.contains(cell(HUMIDITIES, climate.humidity())))
                     && (part != Part.STRANGE || climate.weirdness().max() > 0);
+        }
+
+        private static boolean isMountain(Climate.ParameterPoint climate, ResourceKey<Biome> biome) {
+            return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER && climate.depth().min() == climate.depth().max()
+                    && climate.erosion().max() <= Climate.quantizeCoord(MOUNTAIN_EROSION) && climate.continentalness().min() >= Climate.quantizeCoord(COAST);
         }
 
         private static int cell(float[] starts, Climate.Parameter parameter) {

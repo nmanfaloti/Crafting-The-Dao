@@ -91,6 +91,7 @@
       ]
     },
     "depth": 4,
-    "terrace": 5
+    "cliffs": true,
+    "alpine": 186
   }
 }

@@ -133,13 +133,11 @@
       "ctdmod:land/celestial_peaks_ground"
     ],
     [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "minecraft:lake_lava_underground"
     ],
     [
       "minecraft:amethyst_geode",
-      "ctdmod:land/stone_pillars",
-      "ctdmod:land/stone_teeth",
+      "ctdmod:land/sky_cliffs",
       "ctdmod:land/boulders",
       "ctdmod:land/floating_rocks"
     ],
@@ -185,8 +183,7 @@
       "minecraft:ore_infested"
     ],
     [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
+      "minecraft:spring_water"
     ],
     [
       "minecraft:glow_lichen",

@@ -139,12 +139,11 @@
       "ctdmod:land/plum_mountains_ground"
     ],
     [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "minecraft:lake_lava_underground"
     ],
     [
       "minecraft:amethyst_geode",
-      "ctdmod:land/plum_rocks",
+      "ctdmod:land/plum_cliffs",
       "ctdmod:land/plum_pools"
     ],
     [
@@ -189,8 +188,7 @@
       "minecraft:ore_infested"
     ],
     [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
+      "minecraft:spring_water"
     ],
     [
       "minecraft:glow_lichen",

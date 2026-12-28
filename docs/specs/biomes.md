@@ -4,9 +4,9 @@ Cinq biomes du monde ordinaire, chacun avec son ciel, son sol, ses plantes et so
 
 | Terre | Où elle naît | Qi | Ce qu'on y trouve | Sectes (`sect_home/…`) |
 |---|---|---|---|---|
-| Monts des Pruniers (`plum_mountains`) | hauteurs tempérées et sèches | pur, × 1,5 | pruniers millénaires géants, rochers, terrasses, bassins, Pêchers d'Immortalité, théiers, ginseng | mont_hua, wudang, taoistes |
+| Monts des Pruniers (`plum_mountains`) | montagnes tempérées | pur, × 1,5 | chaîne de montagnes aux sommets enneigés, falaises, cascades, pruniers millénaires géants, bassins, Pêchers d'Immortalité, théiers, ginseng | mont_hua, wudang, taoistes |
 | Mer de Bambous (`bamboo_sea`) | forêts chaudes, la moitié la plus chaude | pur, × 1,5 | bambous géants (jusqu'à 41 blocs), sentiers, rayons de soleil, Bambou de Jade, théiers, herbes à poison, Mille-pattes d'Azur | peng, tang |
-| Pics Célestes (`celestial_peaks`) | sommets et pentes tempérés | dense, × 2,5 | piliers de roche géants, cascades, îles flottantes, grands pins, fruit du tonnerre, fleur de glace | namgung, shaolin |
+| Pics Célestes (`celestial_peaks`) | montagnes fraîches | dense, × 2,5 | forêt de piliers de roche enracinés dans la vallée, cascades, îles flottantes, grands pins, fruit du tonnerre, fleur de glace | namgung, shaolin |
 | Vallée de Braise (`ember_valley`) | savanes les plus sèches | ordinaire | canyon et piliers à strates, érables géants, sources chaudes en terrasses, gingembre, datura | yang, dongying |
 | Landes Démoniaques (`demonic_wastes`) | une partie des forêts noires | corrompu, × 3, + 1 de toxicité à chaque gain | crocs de roche, crevasses de lave, squelettes colossaux, arbres morts géants, herbes à poison, beaucoup de monstres | demon_celeste |
 
@@ -16,9 +16,26 @@ Cinq biomes du monde ordinaire, chacun avec son ciel, son sol, ses plantes et so
 place de quelques biomes dans une case de cette table. `OverworldBiomesMixin` branche cela, car aucun pack de données ne peut
 compléter cette table. Rien ne disparaît : chaque biome d'origine garde ses autres cases.
 
-Part mesurée sur trois mondes (`LandGameTests`), océans compris : de 0,5 % à 1,2 % chacune. Le test échoue hors de 0,3 % à 2 %.
+Part mesurée sur trois mondes (`LandGameTests`), océans compris : Monts des Pruniers 6,4 %, Pics Célestes 3,9 %, les trois autres de 0,9 % à 1,2 %.
+Les deux montagnes ont besoin de place : plus petites, elles n'étaient que des buttes isolées. Le test échoue sous 0,3 %, et au-dessus de 8 %
+pour les Pruniers ou de 5 % pour les autres.
 
 Un monde déjà commencé ne change pas là où il est déjà créé ; les nouvelles régions reçoivent les terres.
+
+## Le relief des deux montagnes
+
+`tools/mountains.py` écrit les fonctions de densité : ce n'est pas un décor posé après coup, c'est le terrain lui-même. Il remplace
+`minecraft:overworld/offset` (la hauteur) et `minecraft:overworld/jaggedness` (les pics dentelés, coupés chez nous). `land/plum_place` et
+`land/celestial_place` valent 1 au cœur de chaque terre et 0 à son bord : ailleurs, la hauteur reste celle du jeu.
+
+- `land/plum_range` : rivières et collines, puis une chaîne de crêtes larges dont les sommets montent et descendent (jusque vers y = 245).
+- `land/celestial_pillars` : vallée, puis piliers aux parois raides.
+- Une crête de quelques blocs de large devient une rangée de piquets : garder les courbes larges.
+- **Conflit possible** avec un autre mod ou pack de données qui remplace ces deux mêmes fonctions (Terralith, par exemple) : un seul des deux gagne.
+
+`GroundFeature` habille ces pentes selon des règles de constructeurs : roche sombre au pied et dans les creux, claire en haut et sur les
+crêtes ; éboulis entre l'herbe et la falaise ; mousse par taches ; neige épaisse en altitude ; berges de gravier. Les arbres poussent
+en bosquets séparés de clairières.
 
 ## Le Qi
 
@@ -38,8 +55,9 @@ doivent se suivre dans un même ordre, sinon le jeu refuse de démarrer : celles
 - `GroundFeature` : le sol, avec au choix des terrasses, une gorge, des strates et des sentiers. `LandNoise` trace gorges et sentiers d'un chunk à l'autre.
 - `GiantTreeFeature`, `GiantBambooFeature`, `SpringTerracesFeature`, `FangsFeature`, `SkeletonFeature` : les grandes pièces, à 15 blocs au plus de leur centre.
 - `CrookedTreeFeature` : pins tordus, arbres morts, ossements.
-- `StonePillarsFeature` : groupes de 1 à 4 piliers, hauts de 38 à 79 blocs, avec corniches, pins, lianes et parfois une cascade.
-- `FloatingRockFeature` : île de 1 à 4 lobes, chacun avec sa hauteur et ses racines ; lianes, pins, parfois une source.
+- `StonePillarsFeature` : les piliers rouges de la Vallée de Braise, dont les racines descendent jusqu'au sol.
+- `CliffFeature` : sur les falaises des deux montagnes, lianes, arbres penchés au bord et cascades.
+- `FloatingRockFeature` : île de 2 à 5 lobes, entre y = 175 et 278, chacun avec sa hauteur et ses racines ; lianes, pins, parfois une source.
 - `client/land/ValleyMist` : nappes de brume, d'une couleur par terre, qui s'effacent à moins de 7 blocs du joueur.
 - `client/land/LightShaft` : rayons de soleil sous les bambous, le jour et sans pluie.
 - `HotSpringFeature` : bassin simple, chaud ou à nénuphars. La Pierre de Source Chaude fume sous l'eau et soigne qui s'y baigne.

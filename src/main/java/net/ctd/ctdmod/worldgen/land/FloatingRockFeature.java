@@ -21,12 +21,16 @@ import net.minecraft.world.level.material.Fluids;
  * top, teeth of stone below, and sometimes water that falls from it.
  */
 public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int LOWEST = 24;
-    private static final int HIGHEST = 55;
+    /** Between the pillars and over the clouds, and always this far above the ground. */
+    private static final int LOWEST = 175;
+    private static final int HIGHEST = 278;
+    private static final int ABOVE = 26;
+    /** How far from any rock it must stay. */
+    private static final int CLEAR = 13;
     /** With the lobes, no farther than the game lets a feature reach. */
     private static final int REACH = 15;
     private static final float STONES = 0.35f;
-    private static final float WATERFALL = 0.4f;
+    private static final float WATERFALL = 0.25f;
 
     public FloatingRockFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -48,13 +52,14 @@ public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos middle = context.origin().above(Mth.nextInt(random, LOWEST, HIGHEST));
-        if (middle.getY() + 30 > level.getMaxBuildHeight() || !level.isEmptyBlock(middle) || !level.isEmptyBlock(middle.below(12))) {
+        int ground = context.origin().getY();
+        BlockPos middle = context.origin().atY(Math.max(ground + ABOVE, Mth.nextInt(random, LOWEST, HIGHEST)));
+        if (middle.getY() + 30 > level.getMaxBuildHeight() || !isClear(level, middle)) {
             return false;
         }
-        Lobe[] lobes = new Lobe[1 + random.nextInt(4)];
+        Lobe[] lobes = new Lobe[2 + random.nextInt(4)];
         float turn = random.nextFloat() * Mth.TWO_PI;
-        lobes[0] = Lobe.some(random, 0, 0, 4 + random.nextFloat() * 5);
+        lobes[0] = Lobe.some(random, 0, 0, random.nextInt(3) == 0 ? 9 + random.nextFloat() * 3 : 4 + random.nextFloat() * 4);
         for (int i = 1; i < lobes.length; i++) {
             float away = lobes[0].wide * (0.6f + random.nextFloat() * 0.5f);
             float angle = turn + i * 2.1f + random.nextFloat();
@@ -68,6 +73,19 @@ public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         dress(level, random, middle, lobes[0].wide);
+        return true;
+    }
+
+    private static boolean isClear(WorldGenLevel level, BlockPos middle) {
+        for (int x = -CLEAR; x <= CLEAR; x += CLEAR) {
+            for (int z = -CLEAR; z <= CLEAR; z += CLEAR) {
+                for (int y = -16; y <= 8; y += 8) {
+                    if (!level.isEmptyBlock(middle.offset(x, y, z))) {
+                        return false;
+                    }
+                }
+            }
+        }
         return true;
     }
 
@@ -85,12 +103,13 @@ public class FloatingRockFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         for (int y = low; y <= high; y++) {
-            level.setBlock(at.above(y), y == high ? Blocks.MOSS_BLOCK.defaultBlockState() : rock(noise.getValue(x * 0.22, y * 0.09, z * 0.22)), Block.UPDATE_CLIENTS);
+            level.setBlock(at.above(y), y == high ? Blocks.MOSS_BLOCK.defaultBlockState() : rock(at.above(y), high - y, high - low), Block.UPDATE_CLIENTS);
         }
     }
 
-    private static BlockState rock(double vein) {
-        return (vein > 0.45 ? Blocks.CALCITE : vein < -0.5 ? Blocks.TUFF : vein < -0.15 ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState();
+    /** Light under the grass, dark at the tip of its roots. */
+    private static BlockState rock(BlockPos at, int down, int thick) {
+        return LandNoise.cliff(at.atY(190), 9.0 * down / Math.max(8, thick) - 2);
     }
 
     /** Trees, plants, vines that hang from the rim, a spring. */

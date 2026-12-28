@@ -63,7 +63,7 @@ public class LandGameTests {
         CTDMod.LOGGER.info(told.toString());
         for (ResourceKey<Biome> land : Lands.ALL) {
             float share = 100f * found.getOrDefault(land, 0) / all;
-            check(h, share > 0.3f && share < 2, told.toString());
+            check(h, share > 0.3f && share < (land == Lands.PLUM_MOUNTAINS ? 8 : 5), told.toString());
         }
         h.succeed();
     }

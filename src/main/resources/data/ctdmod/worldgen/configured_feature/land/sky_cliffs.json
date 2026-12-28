@@ -1,34 +1,27 @@
 {
-  "type": "ctdmod:stone_pillars",
+  "type": "ctdmod:cliff",
   "config": {
-    "most": 3,
-    "lowest": 12,
-    "highest": 30,
-    "wide": 4.4,
-    "strata": [],
-    "top": {
-      "Name": "minecraft:moss_block"
-    },
+    "falls": 0.16,
+    "trees": 4,
     "tree": {
       "wood": {
-        "Name": "minecraft:cherry_log",
+        "Name": "minecraft:spruce_log",
         "Properties": {
           "axis": "y"
         }
       },
       "lowest": 4,
       "highest": 8,
-      "bends": 0.5,
+      "bends": 0.4,
       "crown": 3,
       "leaves": {
-        "Name": "ctdmod:plum_blossoms",
+        "Name": "ctdmod:cloud_pine_needles",
         "Properties": {
           "distance": "7",
           "persistent": "false",
           "waterlogged": "false"
         }
       }
-    },
-    "plants": true
+    }
   }
 }

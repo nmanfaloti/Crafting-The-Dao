@@ -43,6 +43,7 @@
         "Name": "minecraft:stone"
       }
     },
-    "depth": 5
+    "depth": 5,
+    "cliffs": true
   }
 }

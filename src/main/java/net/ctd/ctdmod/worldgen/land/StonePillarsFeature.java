@@ -22,7 +22,7 @@ import net.minecraft.world.level.material.Fluids;
 
 /** Tall pillars of pale stone, close together: ribbed by the rain, with ledges where moss and pines hold on, and water that falls from the highest. */
 public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
-    private static final int ROOTS = 14;
+    private static final int ROOTS = 32;
     /** How far from the middle a pillar may stand: with its own width, no farther than the game lets a feature reach. */
     private static final float APART = 8;
     private static final float WATERFALL = 0.45f;
@@ -88,7 +88,7 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
                 float angle = (float) Mth.atan2(z, x);
                 float far = Mth.sqrt(x * x + z * z);
                 float rib = 1 + 0.10f * Mth.sin(ribs * angle + turn) + 0.12f * Mth.sin(2 * angle - turn);
-                for (int y = -ROOTS; y < high; y++) {
+                for (int y = roots(level, foot.offset(x, 0, z)); y < high; y++) {
                     if (far > wide * rib * width(y, high, ledge, turn, angle)) {
                         continue;
                     }
@@ -109,6 +109,15 @@ public class StonePillarsFeature extends Feature<StonePillarsFeature.Pillars> {
         if (waterfall) {
             fall(level, foot.above(high - 1), random.nextFloat() * Mth.TWO_PI, reach + 2);
         }
+    }
+
+    /** Down to the ground under this column, which may be much lower on a slope. */
+    private static int roots(WorldGenLevel level, BlockPos at) {
+        int down = -1;
+        while (down > -ROOTS && !level.getBlockState(at.above(down)).isSolid()) {
+            down--;
+        }
+        return down;
     }
 
     /** Wider at the foot, pinched under each ledge, and rounded at the very top. */

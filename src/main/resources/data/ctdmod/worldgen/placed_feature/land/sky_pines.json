@@ -2,8 +2,10 @@
   "feature": "ctdmod:land/sky_pine",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 3
+      "type": "minecraft:noise_based_count",
+      "noise_to_count_ratio": 9,
+      "noise_factor": 70.0,
+      "noise_offset": 0.05
     },
     {
       "type": "minecraft:in_square"

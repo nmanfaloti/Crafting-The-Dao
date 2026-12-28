@@ -1,5 +1,10 @@
 package net.ctd.ctdmod.worldgen.land;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
@@ -23,6 +28,29 @@ public final class LandNoise {
 
     public static boolean isPath(int x, int z) {
         return line(x + 5000, z, 0.009) < PATH;
+    }
+
+    /** From dark to light, each close to the next: no block stands out. */
+    private static final Block[] ROCK = {Blocks.DEEPSLATE, Blocks.TUFF, Blocks.STONE, Blocks.ANDESITE};
+    private static final int FOOT = 84;
+    private static final double TALL = 34;
+
+    /**
+     * The rock of a cliff: dark at its foot and in its hollows, light on its crests and at its top, with long vertical stains.
+     *
+     * @param hollow how many blocks lower than around it is, less than 0 for a crest
+     */
+    static BlockState cliff(BlockPos at, double hollow) {
+        double tone = (at.getY() - FOOT) / TALL - Mth.clamp(0.3 * hollow, -0.9, 1.1)
+                + 0.7 * NOISE.getValue(at.getX() * 0.025, at.getZ() * 0.025 + at.getY() * 0.012)
+                + 0.45 * NOISE.getValue(at.getX() * 0.14, at.getZ() * 0.14 + at.getY() * 0.015)
+                + 0.3 * NOISE.getValue(at.getX() * 0.6, at.getY() * 0.35 + at.getZ() * 0.6);
+        return ROCK[Mth.clamp(Mth.floor(tone), 0, ROCK.length - 1)].defaultBlockState();
+    }
+
+    /** Moss holds in stains on damp rock, never block by block. */
+    static boolean isMossy(BlockPos at) {
+        return NOISE.getValue(at.getX() * 0.08 + 300, at.getY() * 0.1 + at.getZ() * 0.08) > 0.42;
     }
 
     static double wave(int x, int z) {
