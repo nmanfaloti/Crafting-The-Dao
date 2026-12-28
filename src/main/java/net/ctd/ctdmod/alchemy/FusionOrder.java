@@ -11,6 +11,7 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import net.ctd.ctdmod.herb.HerbItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -128,7 +129,8 @@ public final class FusionOrder {
         throw new IllegalStateException("Nothing left to add");
     }
 
+    /** Nobody is asked to tell herbs of 100 and 200 years apart. */
     private static boolean isSame(ItemStack a, ItemStack b) {
-        return ItemStack.isSameItemSameComponents(a, b);
+        return a.getItem() instanceof HerbItem ? a.is(b.getItem()) : ItemStack.isSameItemSameComponents(a, b);
     }
 }

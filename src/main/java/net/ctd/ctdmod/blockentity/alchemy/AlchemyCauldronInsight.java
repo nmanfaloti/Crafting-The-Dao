@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.herb.HerbItem;
+import net.ctd.ctdmod.herb.HerbAge;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
@@ -28,7 +31,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * What the alchemy cauldron tells a player looking at it (see {@code docs/specs/lorgnon-tooltip.md}):
@@ -143,10 +145,15 @@ public final class AlchemyCauldronInsight {
     /** The inputs match no recipe yet: say so, and what the closest recipes still need. */
     private static void addIncomplete(WorkstationInventory inventory, Level level, InsightTooltip tooltip) {
         tooltip.problem(Component.translatable(KEY + "no_recipe"));
-        AlchemyInput input = new AlchemyInput(inventory.inputList(), FluidStack.EMPTY);
-        for (Candidate candidate : closestRecipes(input, level)) {
+        AlchemyInput input = AlchemyInput.today(inventory.inputList(), level);
+        List<Candidate> candidates = closestRecipes(input, level);
+        for (Candidate candidate : candidates) {
             tooltip.missing(Component.translatable(KEY + "missing",
                     candidate.recipe().result().getHoverName(), missingList(candidate)));
+        }
+        if (candidates.isEmpty() && input.items().stream().anyMatch(stack -> stack.getItem() instanceof HerbItem
+                && HerbAge.of(stack).stage() != HerbStage.ANCESTRAL)) {
+            tooltip.nextStep(Component.translatable(KEY + "older_herbs"));
         }
     }
 

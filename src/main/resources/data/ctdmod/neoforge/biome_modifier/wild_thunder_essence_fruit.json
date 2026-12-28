@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_thunder_essence_fruit",
+  "features": "ctdmod:wild_thunder_essence_fruit",
+  "step": "vegetal_decoration"
+}

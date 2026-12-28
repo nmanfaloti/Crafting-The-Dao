@@ -244,6 +244,17 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** What the rare herbs a player has eaten made of their body; kept on death. They are the only client to know it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<net.ctd.ctdmod.herb.Constitution>>> CONSTITUTIONS =
+        DR.register("constitutions", () ->
+            AttachmentType.<java.util.List<net.ctd.ctdmod.herb.Constitution>>builder(() -> java.util.List.of())
+                .serialize(net.ctd.ctdmod.herb.Constitution.CODEC.listOf())
+                .sync((holder, to) -> holder == to && to.connection.hasChannel(SyncAttachmentsPayload.TYPE),
+                    ByteBufCodecs.fromCodec(net.ctd.ctdmod.herb.Constitution.CODEC.listOf()).cast())
+                .copyOnDeath()
+                .build()
+        );
+
     /** Alchemist level and known alchemy recipes; kept on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.alchemy.alchemist.Alchemist>> ALCHEMIST =
         DR.register("alchemist", () ->

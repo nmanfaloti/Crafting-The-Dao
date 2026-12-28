@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "WCW",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "tag": "ctdmod:sandalwood"
+    },
+    "C": {
+      "item": "ctdmod:spirit_crystal"
+    }
+  },
+  "result": {
+    "id": "ctdmod:sandalwood_box",
+    "count": 1
+  }
+}

@@ -20,8 +20,9 @@ import net.minecraft.world.item.ItemStack;
  * @param pos            where the pot is, for the clients to aim at it
  * @param order          the ingredients in the order of the Fusion, with their counts; empty to skip it
  * @param maxPills       pills the alchemist can draw at best; 0 to skip the Opening
+ * @param maxGrade       best grade the ingredients allow
  * @param knowsRecipe    which players know the recipe, and so see the order
  */
 public record RefiningSetup(RefiningProfile profile, int requiredTicks, int rank, Supplier<FlameInfluence> flame,
-        float greenZoneBonus, BlockPos pos, List<ItemStack> order, int maxPills, Predicate<UUID> knowsRecipe) {
+        float greenZoneBonus, BlockPos pos, List<ItemStack> order, int maxPills, int maxGrade, Predicate<UUID> knowsRecipe) {
 }

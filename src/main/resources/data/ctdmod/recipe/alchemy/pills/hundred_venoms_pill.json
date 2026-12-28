@@ -3,19 +3,21 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:spider_eye"
+        "item": "ctdmod:toxic_sludge"
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:poisonous_potato"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:shadow_mushroom",
+        "min_years": 500
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:spider_eye"
+        "item": "ctdmod:toxic_sludge"
       },
       "count": 1
     }

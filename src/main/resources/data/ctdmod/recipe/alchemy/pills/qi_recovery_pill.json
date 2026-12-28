@@ -3,19 +3,17 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:lapis_lazuli"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:spirit_dew_grass",
+        "min_years": 100
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:sugar"
-      },
-      "count": 1
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:lapis_lazuli"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:spirit_dew_grass",
+        "min_years": 100
       },
       "count": 1
     }

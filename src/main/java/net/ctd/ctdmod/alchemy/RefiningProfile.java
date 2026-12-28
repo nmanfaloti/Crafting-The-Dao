@@ -106,8 +106,8 @@ public record RefiningProfile(
 
     /**
      * Grade from the mastery: 0 = failed, 1 = mortal, 2 = earthly, 3 = heavenly, 4 = divine.
-     * The flame may not allow the best ones (see {@link net.ctd.ctdmod.alchemy.flame.FlameInfluence#pillGrade}).
-     * TODO divine should also ask for a 1000-year herb, once it exists.
+     * The flame may not allow the best ones (see {@link net.ctd.ctdmod.alchemy.flame.FlameInfluence#pillGrade}), nor the
+     * herbs (see {@link net.ctd.ctdmod.recipe.AlchemyRecipe#maxGrade}).
      */
     public int gradeFor(float mastery) {
         if (mastery < failBelow) {

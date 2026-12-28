@@ -10,6 +10,8 @@
     "minecraft:bamboo",
     "minecraft:bamboo_sapling",
     "minecraft:kelp",
-    "minecraft:cave_vines"
+    "minecraft:cave_vines",
+    "#ctdmod:spirit_herbs",
+    "#ctdmod:spirit_herbs"
   ]
 }

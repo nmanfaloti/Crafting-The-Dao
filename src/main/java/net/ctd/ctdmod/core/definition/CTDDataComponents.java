@@ -112,6 +112,27 @@ public class CTDDataComponents {
             .networkSynchronized(net.ctd.ctdmod.alchemy.pill.VialContents.STREAM_CODEC)
             .build());
 
+    /** Age of a picked herb. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.HerbAge>> HERB_AGE =
+        DR.register("herb_age", () -> DataComponentType.<net.ctd.ctdmod.herb.HerbAge>builder()
+            .persistent(net.ctd.ctdmod.herb.HerbAge.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.herb.HerbAge.STREAM_CODEC)
+            .build());
+
+    /** Herbs held by a Sandalwood Box. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.BoxedHerbs>> BOXED_HERBS =
+        DR.register("boxed_herbs", () -> DataComponentType.<net.ctd.ctdmod.herb.BoxedHerbs>builder()
+            .persistent(net.ctd.ctdmod.herb.BoxedHerbs.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.herb.BoxedHerbs.STREAM_CODEC)
+            .build());
+
+    /** Present on a pill made from a soiled herb: it is weaker. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> SOILED =
+        DR.register("soiled", () -> DataComponentType.<net.minecraft.util.Unit>builder()
+            .persistent(Codec.unit(net.minecraft.util.Unit.INSTANCE))
+            .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE))
+            .build());
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
     }

@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.recipe;
 
+import java.util.stream.Stream;
+import java.util.stream.IntStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,10 +14,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import com.mojang.serialization.Codec;
 
+import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.herb.HerbItem;
+import net.ctd.ctdmod.herb.HerbAge;
+import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.RefiningProfile;
 import net.ctd.ctdmod.alchemy.pill.PillItem;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
+import net.minecraft.util.Unit;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -226,9 +234,27 @@ public record AlchemyRecipe(
 
     // RESULT
 
+    /** A pill made from a soiled herb is weaker, see {@link net.ctd.ctdmod.alchemy.pill.PillConsumption#potency}. */
     @Override
     public ItemStack assemble(AlchemyInput input, HolderLookup.Provider registries) {
-        return result.copy();
+        ItemStack made = result.copy();
+        if (makesPills() && usedHerbs(input).anyMatch(age -> !age.pure())) {
+            made.set(CTDDataComponents.SOILED.get(), Unit.INSTANCE);
+        }
+        return made;
+    }
+
+    /** Best grade these ingredients allow: only an ancestral herb can make a divine pill. */
+    public int maxGrade(AlchemyInput input) {
+        boolean divine = !makesPills() || usedHerbs(input).anyMatch(age -> age.stage() == HerbStage.ANCESTRAL);
+        return (divine ? ItemGrade.DIVINE : ItemGrade.HEAVENLY).level();
+    }
+
+    private Stream<HerbAge> usedHerbs(AlchemyInput input) {
+        int[] used = computeConsumption(input);
+        return used == null ? Stream.empty() : IntStream.range(0, used.length)
+                .filter(slot -> used[slot] > 0 && input.getItem(slot).getItem() instanceof HerbItem)
+                .mapToObj(slot -> HerbAge.of(input.getItem(slot)));
     }
 
     @Override

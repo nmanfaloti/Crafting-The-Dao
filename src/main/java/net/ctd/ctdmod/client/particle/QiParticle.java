@@ -165,6 +165,34 @@ public abstract class QiParticle extends TextureSheetParticle {
         }
     }
 
+    /** Rises slowly while it sways, and twinkles. */
+    private static final class HerbMote extends QiParticle {
+        private final double fromX;
+        private final double fromY;
+        private final double fromZ;
+        private final float phase;
+        private final float rise;
+
+        HerbMote(ClientLevel level, double x, double y, double z) {
+            super(level, x, y, z);
+            fromX = x;
+            fromY = y;
+            fromZ = z;
+            phase = random.nextFloat() * Mth.TWO_PI;
+            rise = 0.5F + random.nextFloat() * 0.6F;
+            lifetime = 50 + random.nextInt(40);
+            quadSize = 0.03F + random.nextFloat() * 0.03F;
+            alpha = 0;
+        }
+
+        @Override
+        protected void avancer(float t) {
+            float turn = phase + 5 * t;
+            setPos(fromX + 0.08 * Mth.cos(turn), fromY + rise * t, fromZ + 0.08 * Mth.sin(turn));
+            alpha = Mth.sin(Mth.PI * t) * (0.75F + 0.25F * Mth.sin(phase + 40 * t));
+        }
+    }
+
     @EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     static final class Enregistrement {
 
@@ -177,6 +205,8 @@ public abstract class QiParticle extends TextureSheetParticle {
                 avecImage(new Grain(level, x, y, z), images));
             event.registerSpriteSet(CTDParticles.QI_ABSORB.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 avecImage(new Aspire(level, x, y, z, vx, vy, vz), images));
+            event.registerSpriteSet(CTDParticles.HERB_MOTE.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
+                avecImage(new HerbMote(level, x, y, z), images));
             event.registerSpriteSet(CTDParticles.QI_GLINT.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 new Eclat(level, x, y, z, vx, vy, vz, images));
         }

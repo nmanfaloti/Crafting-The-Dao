@@ -9,13 +9,9 @@
     },
     {
       "ingredient": {
-        "item": "minecraft:amethyst_shard"
-      },
-      "count": 1
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:gold_ingot"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:millennial_ginger",
+        "min_years": 500
       },
       "count": 1
     },

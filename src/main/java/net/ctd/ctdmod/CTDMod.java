@@ -72,6 +72,7 @@ public class CTDMod {
         modEventBus.addListener(FormationTabContents::addPlans);
 
         CTDDataComponents.DR.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDHerbs.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         net.ctd.ctdmod.forge.Forge.register(modEventBus);
         net.ctd.ctdmod.sect.outfit.SectOutfits.register(modEventBus);

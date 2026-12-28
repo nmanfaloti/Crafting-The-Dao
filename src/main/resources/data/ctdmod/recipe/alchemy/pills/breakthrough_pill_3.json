@@ -3,19 +3,28 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:ender_pearl"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:ginseng",
+        "min_years": 1000
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:diamond"
+        "type": "neoforge:components",
+        "items": "ctdmod:spirit_crystal",
+        "components": {
+          "ctdmod:grade": 3
+        },
+        "strict": true
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:ender_pearl"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:millennial_ginger",
+        "min_years": 1000
       },
       "count": 1
     }

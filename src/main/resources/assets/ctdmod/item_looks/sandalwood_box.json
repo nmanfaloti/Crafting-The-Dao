@@ -1,0 +1,14 @@
+{
+  "mesh": "ctdmod:item/sandalwood_box",
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.46,
+      "y": 0.0,
+      "front": -0.06,
+      "color": "#FFC93C",
+      "strength": 0.6,
+      "min_grade": 4
+    }
+  ]
+}

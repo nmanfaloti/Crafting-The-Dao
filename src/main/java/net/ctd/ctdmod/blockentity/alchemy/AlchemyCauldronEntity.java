@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.blockentity.alchemy;
 
+import java.util.function.BiFunction;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
+import net.ctd.ctdmod.herb.HerbItem;
+import net.ctd.ctdmod.herb.HerbAge;
+import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.alchemy.AlchemyFlame;
 import net.ctd.ctdmod.alchemy.CauldronTier;
 import net.ctd.ctdmod.alchemy.FusionOrder;
@@ -67,7 +71,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
@@ -205,7 +208,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
 
     @Override
     protected AlchemyInput createRecipeInput() {
-        return new AlchemyInput(inventory.inputList(), FluidStack.EMPTY);
+        return AlchemyInput.today(inventory.inputList(), level);
     }
 
     // REFINING (mini-game host)
@@ -295,6 +298,7 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             player.displayClientMessage(Component.translatable("alchemy.ctdmod.busy"), true);
             return false;
         }
+        updateRecipe(); // Its herbs may have become too young since they were put in
         RecipeHolder<AlchemyRecipe> recipe = getCurrentRecipe();
         if (recipe == null) {
             return false;
@@ -328,12 +332,13 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
         RefiningGame game = new RefiningGame(new RefiningSetup(recipe.value().refining(), recipe.value().craftTime(),
                 recipe.value().rank(), () -> AlchemyFlame.influenceUnder(level, worldPosition), tier().greenZoneBonus() + alchemist.greenZoneBonus(), worldPosition,
                 recipe.value().fusionOrder(createRecipeInput(), MAX_FLOATING),
-                recipe.value().makesPills() ? alchemist.maxPills() : 0,
+                recipe.value().makesPills() ? alchemist.maxPills() : 0, recipe.value().maxGrade(createRecipeInput()),
                 viewer -> knowsRecipe(viewer, recipe.id())));
         refining = MiniGameManager.start(player, game, this);
         if (refining == null) {
             return false;
         }
+        changeHerbs(HerbAge::kept);
         purity = alchemist.purity();
         syncedStage = null;
         craftProgress = 0;
@@ -407,6 +412,22 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
             setChanged();
             return;
         }
+        finish(session, game, reason, recipe);
+        changeHerbs(HerbAge::aging);
+        updateRecipe();
+        setChanged();
+    }
+
+    /** Time stands still for the herbs on the fire, so that none becomes too young for the recipe there. */
+    private void changeHerbs(BiFunction<HerbAge, Long, HerbAge> change) {
+        for (ItemStack stack : inventory.inputList()) {
+            if (stack.getItem() instanceof HerbItem) {
+                HerbAge.set(stack, change.apply(HerbAge.of(stack), HerbAge.today(level)));
+            }
+        }
+    }
+
+    private void finish(MiniGameSession session, RefiningGame game, MiniGameEndReason reason, @Nullable RecipeHolder<AlchemyRecipe> recipe) {
         int color = pillColor(recipe);
         int mastery = Math.round(game.mastery() * 100);
         switch (reason) {
@@ -420,8 +441,10 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                     teach(session, recipe);
                 } else {
                     // Below the threshold the ingredients turn to sludge
-                    // TODO give "Boue Toxique" once the item exists
                     boolean saved = !loseIngredients(recipe);
+                    if (!saved) {
+                        DroppedItemIntake.eject(level, worldPosition, inventory.addOutput(CTDHerbs.TOXIC_SLUDGE.stack(1)));
+                    }
                     showFailure(false, color);
                     conclude(session, recipe, 0, saved ? Component.translatable("alchemy.ctdmod.failed_saved", mastery)
                             : Component.translatable("alchemy.ctdmod.failed", mastery));
@@ -437,8 +460,6 @@ public class AlchemyCauldronEntity extends CTDRecipeBlockEntity<AlchemyInput, Al
                 // Nothing is lost: the ingredients stay in the cauldron
             }
         }
-        updateRecipe();
-        setChanged();
     }
 
     /**

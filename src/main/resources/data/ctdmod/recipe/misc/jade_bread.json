@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JJJ"
+  ],
+  "key": {
+    "J": {
+      "item": "ctdmod:jade_wheat"
+    }
+  },
+  "result": {
+    "id": "ctdmod:jade_bread",
+    "count": 1
+  }
+}

@@ -15,6 +15,7 @@ import net.ctd.ctdmod.minigame.MiniGameInput;
 import net.ctd.ctdmod.minigame.MiniGameStatus;
 import net.ctd.ctdmod.minigame.MiniGameType;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
+import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -139,6 +140,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
     private final BlockPos pos;
     private final FusionOrder fusion;
     private final OpeningGesture opening;
+    private final int maxGrade;
 
     private Stage stage = Stage.EXTRACTION;
     private int settleTicks;
@@ -148,7 +150,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
 
     /** A refining of heat only, without Fusion nor Opening. */
     public RefiningGame(RefiningProfile profile, int requiredTicks, int rank, AlchemyFlame flame, float greenZoneBonus) {
-        this(new RefiningSetup(profile, requiredTicks, rank, flame::influence, greenZoneBonus, BlockPos.ZERO, List.of(), 0,
+        this(new RefiningSetup(profile, requiredTicks, rank, flame::influence, greenZoneBonus, BlockPos.ZERO, List.of(), 0, ItemGrade.max().level(),
                 player -> false));
     }
 
@@ -160,6 +162,7 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         this.greenZoneBonus = Math.max(0f, setup.greenZoneBonus());
         this.knowsRecipe = setup.knowsRecipe();
         this.pos = setup.pos();
+        this.maxGrade = setup.maxGrade();
         this.fusion = new FusionOrder(setup.order());
         this.opening = new OpeningGesture(setup.maxPills(), profile.openingSpeed() * rankSpeed(),
                 profile.openingWidth() * (1f + greenZoneBonus));
@@ -299,9 +302,9 @@ public final class RefiningGame implements MiniGame<RefiningGame.State> {
         return Math.max(1, opening.pills());
     }
 
-    /** Grade of the pill, see {@link RefiningProfile#gradeFor}. */
+    /** Grade of the pill, see {@link RefiningProfile#gradeFor}; neither the flame nor the herbs may allow the best ones. */
     public int grade() {
-        return Math.min(profile.gradeFor(mastery()), flame.get().pillGrade());
+        return Math.min(maxGrade, Math.min(profile.gradeFor(mastery()), flame.get().pillGrade()));
     }
 
     public int rank() {
