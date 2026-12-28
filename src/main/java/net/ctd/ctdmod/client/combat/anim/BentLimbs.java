@@ -8,18 +8,34 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.ctd.ctdmod.client.vfx.BrasPlies;
 import net.ctd.ctdmod.client.vfx.JambesPliees;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.player.PlayerModelPart;
 
 /** The arms and legs of a body that fights, with elbows and knees, and the clothes over them. */
 public final class BentLimbs {
     private final BrasPlies arms;
     private final BrasPlies sleeves;
-    private final JambesPliees legs = JambesPliees.peau();
+    private final JambesPliees legs;
     private final JambesPliees pants = JambesPliees.pantalon();
 
     public BentLimbs(boolean slim) {
+        legs = JambesPliees.peau();
         arms = BrasPlies.peau(slim);
         sleeves = BrasPlies.manches(slim);
+    }
+
+    /** Something that covers the limbs. @param thick how far it is from them, in pixels */
+    public BentLimbs(boolean slim, float thick) {
+        legs = JambesPliees.coque(thick);
+        arms = BrasPlies.coque(slim, thick);
+        sleeves = BrasPlies.manches(slim);
+    }
+
+    /** The limbs of someone who meditates. @param sits how far they are seated, 0 to 1 */
+    public void seated(HumanoidModel<?> model, float sits, PoseStack stack, VertexConsumer out) {
+        legs.placer(model, sits).renderToBuffer(stack, out, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
+        arms.placer(model, sits).renderToBuffer(stack, out, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
     }
 
     public void skin(HumanoidModel<?> model, BodyPose pose, PoseStack stack, VertexConsumer out, int light, int overlay) {

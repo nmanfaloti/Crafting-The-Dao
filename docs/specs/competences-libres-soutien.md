@@ -13,7 +13,7 @@ Statut : **codées le 2026-12-28.** Le principe est validé ; les royaumes et le
 ## Règles propres
 - **Sortie du corps** : seuls les yeux du joueur partent (`SoulFlight`, côté client). Pour le serveur, le corps ne bouge pas. L'âme ne traverse pas les murs : elle ne sert pas à voir les minerais. La même touche, le temps, un changement de dimension ou la première blessure la ramènent. Il faut avoir les pieds au sol. Aucune autre compétence pendant ce temps.
 - **Paume de soin** : entre joueurs, le jeu ne connaît que des rivaux ; elle soigne donc tout joueur visé. Jamais un ennemi du monde. Sans personne à soigner, le Qi est perdu et la maîtrise ne monte pas.
-- **Corps de diamant** : même effet `hardened` que les formations. Les deux ne s'ajoutent pas, le plus fort compte. Progresse au premier coup reçu.
+- **Corps de diamant** : même effet `hardened` que les formations. Les deux ne s'ajoutent pas, le plus fort compte. Progresse au premier coup reçu. À l'image, une coque de cristal taillé recouvre le corps (`client/skill/DiamondShell`, shader `diamond_shell`) : elle suit coudes, genoux, armure et méditation, pousse des pieds à la tête et blanchit sous les coups.
 - **Clone d'ombre** : un seul par joueur. Il ne trompe que les monstres qui visaient déjà son auteur.
 - **Sceau d'immobilité** : la cible peut encore frapper. Une esquive ou une déviation l'en sauve ; la même cible ne peut être scellée à nouveau que 5 s après la fin.
 

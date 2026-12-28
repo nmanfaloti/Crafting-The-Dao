@@ -46,6 +46,11 @@ public final class BrasPlies extends Model {
         return creer(40, 32, 48, 48, false, fin ? 3 : 4, .25F, 64);
     }
 
+    /** Une couche par-dessus les bras, de cette épaisseur en pixels. */
+    public static BrasPlies coque(boolean fin, float epaisseur) {
+        return creer(40, 16, 32, 48, false, fin ? 3 : 4, epaisseur, 64);
+    }
+
     /**
      * Mêmes proportions que le plastron de Minecraft, dont les manches s'arrêtent au coude : le peu qui descend plus bas
      * ferait une plaque isolée sur l'avant-bras.
@@ -75,7 +80,7 @@ public final class BrasPlies extends Model {
     }
 
     /** Reprend la place des bras du modèle, dont l'orientation est celle du haut du bras, et plie les coudes. */
-    BrasPlies placer(HumanoidModel<?> modele, float assise) {
+    public BrasPlies placer(HumanoidModel<?> modele, float assise) {
         droit.copyFrom(modele.rightArm);
         gauche.copyFrom(modele.leftArm);
         droit.getChild("avant_bras").setRotation(assise * PoseMeditation.COUDE_PLI, -assise * PoseMeditation.COUDE_DEDANS, 0);
