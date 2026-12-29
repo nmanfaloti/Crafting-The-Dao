@@ -13,10 +13,12 @@ import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.season.beast.AzureDragon;
+import net.ctd.ctdmod.season.beast.BlackTortoise;
 import net.ctd.ctdmod.season.beast.DivineBeast;
 import net.ctd.ctdmod.season.beast.DivineKind;
 import net.ctd.ctdmod.season.beast.SpringBud;
 import net.ctd.ctdmod.season.beast.TigerBlade;
+import net.ctd.ctdmod.season.beast.TortoiseSettings;
 import net.ctd.ctdmod.season.beast.VermilionBird;
 import net.ctd.ctdmod.season.beast.WhiteTiger;
 import net.minecraft.core.BlockPos;
@@ -30,7 +32,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
-/** What is always around a divine beast: the clouds and petals of the dragon and the life it takes from its lotuses, the fire the bird trails, the leaves and clouds of the tiger. */
+/** What is always around a divine beast: the clouds and petals of the dragon and the life it takes from its lotuses, the fire the bird trails, the leaves and clouds of the tiger,
+ * the snow and mist of the tortoise. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class BeastBreathing implements WorldEffect {
     private static final int MINT = 0x8FF0C8;
@@ -41,6 +44,7 @@ public final class BeastBreathing implements WorldEffect {
     private static final int ORANGE = 0xFF7A2A;
     private static final int GOLD = 0xFFC552;
     private static final int STEEL = 0xA9C4E6;
+    private static final int ICE = 0x7FE6FF;
     /** Places kept of each end of its wings and tail. */
     private static final int TRAIL = 16;
     private static final int BETWEEN = 4;
@@ -152,6 +156,24 @@ public final class BeastBreathing implements WorldEffect {
         }
     }
 
+    private void render(BlackTortoise tortoise, FxBrush brush, float now, float partialTick) {
+        Vec3 foot = tortoise.getPosition(partialTick);
+        float sunk = tortoise.sunk(partialTick);
+        for (int i = 0; i < 12; i++) {                                                      // cold mist rolls from under it
+            double turn = now * 0.008 + i * Mth.TWO_PI / 12;
+            double far = 7.6 + 0.8 * Math.sin(now * 0.03 + i * 2.1);
+            brush.facing(Effect.CUSHION, foot.add(far * Math.cos(turn), 0.2 + 0.25 * Math.sin(now * 0.04 + i), far * Math.sin(turn)), 2 + 0.4f * (i % 3), 0xDCEFFF, 0.42f, seed + i);
+        }
+        brush.facing(Effect.GLOW, BlackTortoiseRenderer.jaws(tortoise), 2.6f, ICE, 0.22f, seed);
+        if (tortoise.isLying() && tortoise.mode() == DivineBeast.Mode.FIGHTS) {             // one can climb now
+            for (int i = 0; i < TortoiseSettings.STEPS.length; i++) {
+                float beats = 0.55f + 0.45f * Mth.sin(now * 0.25f - i * 0.9f);
+                brush.flat(Effect.WAVE, foot.add(0, i + 1.1, 0), (float) TortoiseSettings.STEPS[i] + 0.1f, GOLD, 0.8f * sunk * beats, seed + i);
+            }
+            brush.facing(Effect.RAYS, foot.add(0, 6.4, 0), 4.5f, GOLD, 0.45f * sunk, seed + 7);
+        }
+    }
+
     private void render(TigerBlade blade, FxBrush brush, float partialTick) {
         Vec3 foot = blade.getPosition(partialTick);
         float lit = blade.isLit() ? 1 : 0;
@@ -178,6 +200,12 @@ public final class BeastBreathing implements WorldEffect {
             tick(bird);
         } else if (body instanceof WhiteTiger tiger) {
             tick(tiger);
+        } else if (body instanceof BlackTortoise tortoise) {
+            RandomSource random = tortoise.level().random;
+            for (int i = 0; i < 4; i++) {
+                Vec3 at = tortoise.position().add(9 * (2 * random.nextDouble() - 1), 4 + 9 * random.nextDouble(), 9 * (2 * random.nextDouble() - 1));
+                tortoise.level().addAlwaysVisibleParticle(ParticleTypes.SNOWFLAKE, true, at.x, at.y, at.z, 0.03 * random.nextGaussian(), -0.04, 0.03 * random.nextGaussian());
+            }
         }
         if (body instanceof AzureDragon dragon) {
             List<Vec3> links = dragon.body(1);
@@ -200,6 +228,8 @@ public final class BeastBreathing implements WorldEffect {
             render(bird, brush, partialTick);
         } else if (body instanceof WhiteTiger tiger) {
             render(tiger, brush, now, partialTick);
+        } else if (body instanceof BlackTortoise tortoise) {
+            render(tortoise, brush, now, partialTick);
         } else if (body instanceof TigerBlade blade) {
             render(blade, brush, partialTick);
         } else if (body instanceof AzureDragon dragon) {

@@ -72,6 +72,10 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.WhiteBlessing> WHITE_BLESSING =
             DR.register("white_blessing", net.ctd.ctdmod.season.beast.WhiteBlessing::new);
 
+    /** What the Black Tortoise gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.BlackBlessing> BLACK_BLESSING =
+            DR.register("black_blessing", net.ctd.ctdmod.season.beast.BlackBlessing::new);
+
     /** Entities that do not move with their speed attribute, see {@code SlowedFlightHandler}. */
     public static final TagKey<EntityType<?>> IGNORES_SPEED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ignores_movement_speed"));

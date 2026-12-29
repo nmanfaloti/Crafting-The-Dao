@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -44,7 +43,6 @@ public class WhiteTiger extends DivineBeast {
     private static final int FIELD = 5;
     /** Along its body, from its middle: its head, its shoulders and its hips. */
     private static final double[] PARTS = {5.4, 2.6, -2.8};
-    private static final int TALLEST_TREE = 40;
 
     private final BeastPart[] parts = new BeastPart[PARTS.length];
 
@@ -111,21 +109,9 @@ public class WhiteTiger extends DivineBeast {
         return mode() != Mode.LEAVES;
     }
 
-    /** The ground itself, under the trees. */
     @Override
     double ground(double x, double z) {
-        double top = super.ground(x, z);
-        BlockPos.MutableBlockPos at = BlockPos.containing(x, top - 1, z).mutable();
-        if (!level().hasChunkAt(at)) {
-            return top;
-        }
-        for (int i = 0; i < TALLEST_TREE; i++, at.move(0, -1, 0)) {
-            BlockState state = level().getBlockState(at);
-            if (!state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS) && !state.getCollisionShape(level(), at).isEmpty() || !state.getFluidState().isEmpty()) {
-                return at.getY() + 1;
-            }
-        }
-        return top;
+        return soil(x, z);
     }
 
     /** Through the air, for a leap. */

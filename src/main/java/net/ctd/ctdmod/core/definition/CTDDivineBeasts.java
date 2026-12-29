@@ -4,6 +4,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.season.beast.AzureDragon;
 import net.ctd.ctdmod.season.beast.BirdSettings;
+import net.ctd.ctdmod.season.beast.BlackTortoise;
 import net.ctd.ctdmod.season.beast.DivineBeast;
 import net.ctd.ctdmod.season.beast.DivineKind;
 import net.ctd.ctdmod.season.beast.DragonSettings;
@@ -11,6 +12,7 @@ import net.ctd.ctdmod.season.beast.EssenceItem;
 import net.ctd.ctdmod.season.beast.SpringBud;
 import net.ctd.ctdmod.season.beast.TigerBlade;
 import net.ctd.ctdmod.season.beast.TigerSettings;
+import net.ctd.ctdmod.season.beast.TortoiseSettings;
 import net.ctd.ctdmod.season.beast.VermilionBird;
 import net.ctd.ctdmod.season.beast.WhiteTiger;
 import net.minecraft.core.registries.Registries;
@@ -37,12 +39,16 @@ public final class CTDDivineBeasts {
                     .build(CTDMod.MODID + ":divine_white_tiger"));
     public static final DeferredHolder<EntityType<?>, EntityType<TigerBlade>> TIGER_BLADE = TYPES.register("tiger_blade", () ->
             EntityType.Builder.<TigerBlade>of(TigerBlade::new, MobCategory.MISC).sized(1, 4).noSave().fireImmune().clientTrackingRange(8).build(CTDMod.MODID + ":tiger_blade"));
+    public static final DeferredHolder<EntityType<?>, EntityType<BlackTortoise>> BLACK_TORTOISE = TYPES.register("divine_black_tortoise", () ->
+            EntityType.Builder.of(BlackTortoise::new, MobCategory.MISC).sized(TortoiseSettings.WIDTH, TortoiseSettings.HEIGHT).fireImmune().noSave().clientTrackingRange(20).updateInterval(1)
+                    .build(CTDMod.MODID + ":divine_black_tortoise"));
     public static final DeferredHolder<EntityType<?>, EntityType<SpringBud>> SPRING_BUD = TYPES.register("spring_bud", () ->
             EntityType.Builder.of(SpringBud::new, MobCategory.MISC).sized(1.6f, 1.5f).noSave().clientTrackingRange(8).build(CTDMod.MODID + ":spring_bud"));
 
     public static final ItemDefinition<EssenceItem> AZURE_ESSENCE = essence("Azure Essence", "azure_essence", DivineKind.AZURE_DRAGON);
     public static final ItemDefinition<EssenceItem> VERMILION_ESSENCE = essence("Vermilion Essence", "vermilion_essence", DivineKind.VERMILION_BIRD);
     public static final ItemDefinition<EssenceItem> WHITE_ESSENCE = essence("White Essence", "white_essence", DivineKind.WHITE_TIGER);
+    public static final ItemDefinition<EssenceItem> BLACK_ESSENCE = essence("Black Essence", "black_essence", DivineKind.BLACK_TORTOISE);
 
     private static ItemDefinition<EssenceItem> essence(String name, String id, DivineKind kind) {
         return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), properties -> new EssenceItem(properties, kind), CTDCreativeTabIds.ALCHEMY);
@@ -53,6 +59,7 @@ public final class CTDDivineBeasts {
             case AZURE_DRAGON -> AZURE_DRAGON.get();
             case VERMILION_BIRD -> VERMILION_BIRD.get();
             case WHITE_TIGER -> WHITE_TIGER.get();
+            case BLACK_TORTOISE -> BLACK_TORTOISE.get();
         };
     }
 
@@ -61,6 +68,7 @@ public final class CTDDivineBeasts {
             case AZURE_DRAGON -> AZURE_ESSENCE;
             case VERMILION_BIRD -> VERMILION_ESSENCE;
             case WHITE_TIGER -> WHITE_ESSENCE;
+            case BLACK_TORTOISE -> BLACK_ESSENCE;
         };
     }
 
@@ -74,6 +82,7 @@ public final class CTDDivineBeasts {
             event.put(AZURE_DRAGON.get(), DivineBeast.createAttributes().build());
             event.put(VERMILION_BIRD.get(), DivineBeast.createAttributes().build());
             event.put(WHITE_TIGER.get(), DivineBeast.createAttributes().build());
+            event.put(BLACK_TORTOISE.get(), DivineBeast.createAttributes().build());
             event.put(SPRING_BUD.get(), SpringBud.createAttributes().build());
         });
     }

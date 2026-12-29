@@ -1,6 +1,6 @@
 # Bêtes divines des saisons
 
-Une bête divine par saison. Deux sont faites : le **Dragon d'Azur** au printemps (Bois), puis l'**Oiseau Vermillon** en été (Feu), décrit à la fin. À venir : Tigre Blanc géant (automne, Métal), Tortue Noire (hiver, Eau), puis un objet unique fait des quatre essences.
+Une bête divine par saison. Les quatre sont faites : le **Dragon d'Azur** au printemps (Bois), puis, décrits à la suite, l'**Oiseau Vermillon** en été (Feu), le **Tigre Blanc** en automne (Métal) et la **Tortue Noire** en hiver (Eau). À venir : un objet unique fait des quatre essences.
 
 Paquet `season/beast`, dessin dans `client/season/beast`, modèles faits par `tools/models3d/azure_dragon.py`, icônes par `tools/season_art.py`.
 
@@ -78,3 +78,29 @@ Ce qui lui est propre est dans `WhiteTiger`, `TigerFight`, `TigerBlade` et `Tige
 Il bondit toujours après avoir planté ses lames.
 
 Essayer : `/ctd tiger`, `/ctd tiger leave`.
+
+---
+
+## La Tortue Noire (hiver, Eau)
+
+Ce qui lui est propre est dans `BlackTortoise`, `TortoiseFight` et `TortoiseSettings`. Modèles : `tools/models3d/black_tortoise.py`.
+
+- **Le signe** : une nuit polaire à toute heure, des aurores, et une carapace dessinée par des étoiles au-dessus du lieu (`black_sky`).
+- **Une île qui marche** : on peut monter sur sa carapace, quatre gradins d'un bloc. Elle emporte qui s'y tient ; en paix, elle l'emmène en promenade.
+- **Sous ses pas** : l'eau gèle, la neige se pose, des fleurs bleues et blanches poussent (pas si `mobGriefing` est faux).
+- **L'offrande** : un plat Céleste ou une herbe ancestrale d'Eau. Récompense : une Essence Noire et la **Carapace Noire** (+5 cœurs, souffle et nage de tortue, plus de gel, 3 jours).
+- **Où frapper** : la carapace laisse passer 10 % des dégâts, la tête 35 %, le serpent 35 % depuis le sol et **100 % si on est monté**.
+
+| Art | Signe | Effet |
+|---|---|---|
+| Séisme de glace | trois anneaux au sol | des pics sortent d'un anneau après l'autre, 11 dégâts. Puis **elle reste couchée 6,5 s**, ses gradins s'allument en or : c'est le moment de grimper |
+| Souffle de givre | un éventail, une ligne épaisse là où il commence | le serpent balaie le sol, 9 dégâts et ralentit ; à sauter. Aller et retour sous 50 % de vie |
+| Marée | deux passages dorés | une vague tout autour, 11 dégâts, repousse. Deux vagues sous 50 % de vie |
+| Morsure, sur son dos | un cercle qui se remplit | 7 dégâts et ralentit, toutes les 2,3 s |
+| Secousse, après 9,5 s sur son dos | les gradins clignotent | 4 dégâts et jette tout le monde à terre |
+
+Elle se couche au moins une fois tous les trois arts.
+
+Les morceaux de la carapace ne sont solides que du côté du joueur ; c'est son jeu qui le déplace avec elle. Le serveur ne sait que qui est dessus (`carries`).
+
+Essayer : `/ctd tortoise`, `/ctd tortoise leave`.

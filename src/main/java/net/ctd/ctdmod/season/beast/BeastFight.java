@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class BeastFight {
     /** One thing it does; REST is after each of the others. */
     public enum Step {
-        WANDER, DIVE, ROOTS, BREATH, FEATHERS, WAVES, EGG, POUNCE, CLAWS, BLADES, STUNNED, REST
+        WANDER, DIVE, ROOTS, BREATH, FEATHERS, WAVES, EGG, POUNCE, CLAWS, BLADES, STOMP, SWEEP, TIDE, SHAKE, STUNNED, REST
     }
 
     /** What will happen in a moment. */
@@ -172,7 +172,7 @@ public abstract class BeastFight {
     }
 
     /** Turns around them, a little above. */
-    private boolean wander(LivingEntity enemy) {
+    protected boolean wander(LivingEntity enemy) {
         beast.circle(over(enemy, 5), 13, 0.65);
         return age > wanders() && (beast.distanceTo(enemy) < BeastSettings.CLOSES_IN || age > BeastSettings.ALONE);
     }
@@ -239,7 +239,7 @@ public abstract class BeastFight {
     }
 
     /** Low and slow, close to them: the time to strike. */
-    private boolean rest(LivingEntity enemy) {
+    protected boolean rest(LivingEntity enemy) {
         Vec3 aside = beast.head().subtract(enemy.position()).multiply(1, 0, 1).normalize().scale(5);
         beast.glide(over(enemy, 2 + 0.2 * Math.sin(age * 0.15)).add(aside), age < 25 ? 0.8 : 0.12, enemy.getEyePosition());
         return age > rests() + 15;

@@ -163,6 +163,50 @@ MASK = [
 ]
 MASK_COLORS = {"o": "#1b1e2b", "k": "#2f3345", "3": "#d0d2da", "4": "#f4f4f0", "r": "#c2636a", "g": "#ff9d1c", "w": "#ffd84a"}
 
+# A drop of black water, with a plate of shell shining in it
+WATER = [
+    "................",
+    ".......oo.......",
+    "......o33o......",
+    "......o32o......",
+    ".....o3322o.....",
+    "....o332221o....",
+    "...o33cccc21o...",
+    "..o33c2222c21o..",
+    "..o3c22ww22c1o..",
+    ".o33c2wccw2c21o.",
+    ".o33c2wccw2c21o.",
+    ".o322c2ww2c211o.",
+    "..o222c22c211o..",
+    "...o222cc211o...",
+    "....ooo111ooo...",
+    ".......ooo......",
+]
+WATER_COLORS = {"o": "#070a14", "1": "#0f1a2e", "2": "#1a2f4c", "3": "#35597e", "c": "#4fd4ee", "w": "#e6feff"}
+
+# A shell seen from above, and the serpent around it
+SHELL = [
+    "......oooooo......",
+    "....oo2cccc2oo....",
+    "...o2c222222c2o...",
+    "..o2c2oooooo2c2o..",
+    ".o2c2o333333o2c2o.",
+    ".oc2o33o33o33o2co.",
+    "o2c2o3o3333o3o2c2o",
+    "oc2o3o33oo33o3o2co",
+    "oc2o33o3333o33o2co",
+    "oc2o33o3333o33o2co",
+    "oc2o3o33oo33o3o2co",
+    "o2c2o3o3333o3o2c2o",
+    ".oc2o33o33o33o2co.",
+    ".o2c2o333333o2cwo.",
+    "..o2c2oooooo2cwwao",
+    "...o2c222222cwwwo.",
+    "....oo2cccc2ooo...",
+    "......oooooo......",
+]
+SHELL_COLORS = {"o": "#070a14", "2": "#2d6f9f", "c": "#8fe6f8", "w": "#e6feff", "3": "#3b5a63", "a": "#ff9a2a"}
+
 # Seen flat, from the side, and folded
 LEAVES = [
     ["........", "...22...", "..2332..", ".233132.", ".231332.", "..2132..", "...1....", "..1....."],
@@ -187,6 +231,8 @@ if __name__ == "__main__":
     paint(ESSENCE, ESSENCE_COLORS, "item/azure_essence.png")
     paint(BLESSING, BLESSING_COLORS, "mob_effect/azure_blessing.png")
     paint(VERMILION, VERMILION_COLORS, "item/vermilion_essence.png")
+    paint(WATER, WATER_COLORS, "item/black_essence.png")
+    paint(SHELL, SHELL_COLORS, "mob_effect/black_blessing.png")
     paint(STEEL, STEEL_COLORS, "item/white_essence.png")
     paint(MASK, MASK_COLORS, "mob_effect/white_blessing.png")
     paint(FIRE, FIRE_COLORS, "mob_effect/vermilion_blessing.png")

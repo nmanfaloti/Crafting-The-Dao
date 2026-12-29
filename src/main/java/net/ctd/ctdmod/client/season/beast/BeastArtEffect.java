@@ -39,6 +39,7 @@ public final class BeastArtEffect implements WorldEffect {
     private static final Colors DRAGON = new Colors(GREEN, MINT, AZURE, PINK);
     private static final Colors BIRD = new Colors(0xFF7A2A, 0xFFE08A, 0xE8401C, 0xFFB03C);
     private static final Colors TIGER = new Colors(0xA9C4E6, 0xF4F7FF, 0xFFD070, 0xFFE9B0);
+    private static final Colors TORTOISE = new Colors(0x3FA8E0, 0xC8F6FF, 0x2F6FC0, 0xDDF2FF);
     private static final int GOLDEN_LEAF = 0xFFF2B13C;
     private static final int FADES = 14;
     private static final float ROOTS_RISE = 3;
@@ -62,6 +63,7 @@ public final class BeastArtEffect implements WorldEffect {
             case AZURE_DRAGON -> DRAGON;
             case VERMILION_BIRD -> BIRD;
             case WHITE_TIGER -> TIGER;
+            case BLACK_TORTOISE -> TORTOISE;
         };
         this.level = level;
         Vec3 way = told.to().subtract(told.from());
@@ -80,6 +82,7 @@ public final class BeastArtEffect implements WorldEffect {
         if (level != null) {
             WorldEffects.add(switch (told.art()) {
                 case POUNCE, CLAWS, BLADE, BREAK -> new TigerArtEffect(told, level);
+                case STOMP, SWEEP, TIDE, SHAKE, SNAP -> new TortoiseArtEffect(told, level);
                 case FEATHER, WAVE, BURNING, REBIRTH -> new BirdArtEffect(told, level);
                 default -> new BeastArtEffect(told, level);
             });
@@ -142,6 +145,7 @@ public final class BeastArtEffect implements WorldEffect {
             case AZURE_DRAGON -> ParticleTypes.CHERRY_LEAVES;
             case VERMILION_BIRD -> ParticleTypes.FLAME;
             case WHITE_TIGER -> ColorParticleOption.create(CTDParticles.LEAF.get(), GOLDEN_LEAF);
+            case BLACK_TORTOISE -> ParticleTypes.SNOWFLAKE;
         };
     }
 
@@ -306,7 +310,7 @@ public final class BeastArtEffect implements WorldEffect {
         brush.flat(Effect.WAVE, told.from().add(0, 0.2, 0), 2 + 10 * (1 - left), colors.soft, left, seed + 1);
         brush.facing(Effect.RAYS, at, 5 + 4 * blown, GOLD, left, seed + 2);
         float calm = Mth.clamp((now - 14) / 20, 0, 1) * Mth.clamp((told.lasts() + FADES - now) / 24, 0, 1);
-        brush.flat(told.kind() == DivineKind.WHITE_TIGER ? Effect.SWIRL : Effect.PURITY, told.from().add(0, 0.12, 0), 6 * calm, colors.soft, calm, seed + 3);
+        brush.flat(told.kind() == DivineKind.WHITE_TIGER || told.kind() == DivineKind.BLACK_TORTOISE ? Effect.SWIRL : Effect.PURITY, told.from().add(0, 0.12, 0), 6 * calm, colors.soft, calm, seed + 3);
         brush.facing(Effect.SPARKS, at, 4, colors.light, calm, seed + 4);
     }
 }

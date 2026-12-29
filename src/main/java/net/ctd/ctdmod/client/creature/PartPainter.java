@@ -9,6 +9,7 @@ import net.ctd.ctdmod.client.insect.InsectPainter;
 import net.ctd.ctdmod.client.season.beast.BirdPainter;
 import net.ctd.ctdmod.client.season.beast.DragonPainter;
 import net.ctd.ctdmod.client.season.beast.TigerPainter;
+import net.ctd.ctdmod.client.season.beast.TortoisePainter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -47,6 +48,7 @@ public abstract class PartPainter {
         register(event, DragonPainter.FOLDER, DragonPainter.PARTS);
         register(event, DragonPainter.FOLDER, BirdPainter.PARTS);
         register(event, DragonPainter.FOLDER, TigerPainter.PARTS);
+        register(event, DragonPainter.FOLDER, TortoisePainter.PARTS);
     }
 
     private static void register(ModelEvent.RegisterAdditional event, String folder, List<String> parts) {

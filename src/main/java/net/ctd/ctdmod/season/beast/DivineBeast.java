@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -54,6 +55,7 @@ public abstract class DivineBeast extends Mob {
     private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(DivineBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(DivineBeast.class, EntityDataSerializers.BOOLEAN);
     private static final int LOOKS = 10;
+    private static final int TALLEST_TREE = 40;
     /** How fast one that walks climbs, and comes down. */
     private static final double UP = 0.7;
     private static final double DOWN = 1.3;
@@ -94,6 +96,41 @@ public abstract class DivineBeast extends Mob {
 
     /** It flies over the land in peace: something happens under it. */
     public abstract void passes();
+
+    /** Whether one can stand on it. */
+    boolean isGround() {
+        return false;
+    }
+
+    /** Whether its parts can be touched. */
+    boolean isReachable() {
+        return isPickable();
+    }
+
+    /** Struck on one of its parts. */
+    boolean hurtAt(BeastPart part, DamageSource source, float amount) {
+        return hurt(source, amount);
+    }
+
+    /** Whether it has them on its back. */
+    protected boolean carries(Entity someone) {
+        return false;
+    }
+
+    /** How far its body goes around it, more than the others. */
+    protected double girth() {
+        return 0;
+    }
+
+    /** What its speed is multiplied by. */
+    protected double swiftness() {
+        return 1;
+    }
+
+    /** How fast one that walks goes up or down a slope this high. */
+    protected double climbs(double slope) {
+        return Mth.clamp(slope, -DOWN, UP);
+    }
 
     /** How far from who holds an offering it bows. */
     protected double bowsAt() {
@@ -163,7 +200,7 @@ public abstract class DivineBeast extends Mob {
         if (wanted.lengthSqr() > 0.01) {
             way = turned(way, wanted.normalize(), degrees * Mth.DEG_TO_RAD);
         }
-        pace += Mth.clamp(speed - pace, -0.06, 0.06);
+        pace += Mth.clamp(speed * swiftness() - pace, -0.06, 0.06);
         setPos(step(position().add(way.scale(pace))));
         face(way, 30);
     }
@@ -179,14 +216,14 @@ public abstract class DivineBeast extends Mob {
 
     /** One that walks follows the ground; it comes down to it from the sky as on a slope. */
     private Vec3 step(Vec3 next) {
-        return walks() ? new Vec3(next.x, getY() + Mth.clamp(ground(next.x, next.z) - getY(), -DOWN, UP), next.z) : next;
+        return walks() ? new Vec3(next.x, getY() + climbs(ground(next.x, next.z) - getY()), next.z) : next;
     }
 
     /** Goes there without turning away from what it looks at. */
     void glide(Vec3 goal, double speed, Vec3 looksAt) {
         Vec3 wanted = towards(goal);
         double far = wanted.length();
-        pace += Mth.clamp(Math.min(speed, far * 0.15) - pace, -0.05, 0.05);
+        pace += Mth.clamp(Math.min(speed * swiftness(), far * 0.15) - pace, -0.05, 0.05);
         setPos(step(far > 0.05 ? position().add(wanted.scale(Math.min(pace, far) / far)) : position()));
         Vec3 look = looksAt.subtract(head());
         if (look.lengthSqr() > 0.01) {
@@ -225,8 +262,28 @@ public abstract class DivineBeast extends Mob {
 
     /** Height of the ground there, or that of its place if it is not known. */
     double ground(double x, double z) {
+        return ground(level(), x, z);
+    }
+
+    private double ground(Level level, double x, double z) {
         BlockPos at = BlockPos.containing(x, 0, z);
-        return level().hasChunk(at.getX() >> 4, at.getZ() >> 4) ? level().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) : place.getY();
+        return level.hasChunk(at.getX() >> 4, at.getZ() >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) : place.getY();
+    }
+
+    /** The ground itself, under the trees. */
+    protected final double soil(double x, double z) {
+        double top = ground(level(), x, z);
+        BlockPos.MutableBlockPos at = BlockPos.containing(x, top - 1, z).mutable();
+        if (!level().hasChunkAt(at)) {
+            return top;
+        }
+        for (int i = 0; i < TALLEST_TREE; i++, at.move(0, -1, 0)) {
+            BlockState state = level().getBlockState(at);
+            if (!state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS) && !state.getCollisionShape(level(), at).isEmpty() || !state.getFluidState().isEmpty()) {
+                return at.getY() + 1;
+            }
+        }
+        return top;
     }
 
     /** Nothing but itself moves it. */
@@ -320,8 +377,10 @@ public abstract class DivineBeast extends Mob {
             Vec3 from = head().subtract(eyes).multiply(1, 0, 1);
             from = from.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : from.normalize();
             glide(eyes.add(from.scale(bowsAt())).add(0, 1.5 + 0.15 * Math.sin(tickCount * 0.08), 0), Mth.clamp(distanceTo(guest) * 0.05, 0.6, 1.3), eyes.add(0, -1.2, 0));
+        } else if (carries(guest)) {                                                         // it takes them for a ride
+            circle(place.getCenter(), BeastSettings.ROAMS, 0.5);
         } else {
-            circle(new Vec3(eyes.x, Math.max(ground(getX(), getZ()), eyes.y) + 5, eyes.z), BeastSettings.CIRCLES, 0.38);
+            circle(new Vec3(eyes.x, Math.max(ground(getX(), getZ()), eyes.y) + 5, eyes.z), BeastSettings.CIRCLES + girth(), 0.38);
         }
         if (random.nextInt(BeastSettings.PASSES_EVERY) == 0) {
             passes();
