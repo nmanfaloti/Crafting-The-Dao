@@ -19,8 +19,10 @@ public final class BirdPainter extends PartPainter {
     private static final int PLUME = 12;
     private static final int PLUMES = 6;
     /** Links of its neck, and how long one is. */
-    private static final int NECK = 3;
-    private static final float NECK_LINK = 7.4f;
+    private static final int NECK = 5;
+    private static final float NECK_LINK = 7;
+    private static final float HEAD_SIZE = 1.3f;
+    private static final float TALONS = 1.5f;
     /** How late the end of a wing is on the rest of it. */
     private static final float LAG = 0.9f;
 
@@ -46,7 +48,7 @@ public final class BirdPainter extends PartPainter {
     /** Its feathers are lights: they are hardly darker from below. */
     @Override
     protected float ownLight() {
-        return 0.75f;
+        return 0.55f;
     }
 
     private void toPixels(float size) {
@@ -72,6 +74,7 @@ public final class BirdPainter extends PartPainter {
             pose.pushPose();
             pose.translate(side * 4, -6, -5);
             turnX(Mth.lerp(how.upright * (1 - how.bowed), 62, 28) + 4 * Mth.sin(age * 0.08f + side));
+            pose.scale(TALONS, TALONS, TALONS);
             part("vermilion_leg", side < 0 ? 1 : 0, 0, 0);
             pose.popPose();
         }
@@ -94,14 +97,19 @@ public final class BirdPainter extends PartPainter {
         float low = Math.max(how.bowed * 0.75f, how.folded);
         float turned = lean;
         for (int i = 0; i < NECK; i++) {
-            float bend = Mth.lerp(low, i == 0 ? -46 - lean * 0.6f : 10, i == 0 ? -10 : 5) + 2.5f * Mth.sin(age * 0.06f - i * 0.8f);
+            float bend = Mth.lerp(low, i == 0 ? -52 - lean * 0.6f : -10 + 9 * i, i == 0 ? -12 : 5) + 2.5f * Mth.sin(age * 0.06f - i * 0.8f);
             turned += bend;
             turnX(bend);
+            float thick = 1.25f - 0.13f * i;                                                 // it gets thinner towards its head
+            pose.pushPose();
+            pose.scale(thick, thick, 1);
             part("vermilion_neck", 0, 0, 0);
+            pose.popPose();
             pose.translate(0, 0, NECK_LINK);
         }
         turnX(how.pitch - turned + 6 * how.bowed);
-        part("vermilion_head", 0, 0.5f, 3);
+        pose.scale(HEAD_SIZE, HEAD_SIZE, HEAD_SIZE);
+        part("vermilion_head", 0, 0.5f, 2);
         pose.popPose();
     }
 

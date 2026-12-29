@@ -4,12 +4,12 @@ package net.ctd.ctdmod.season.beast;
 public final class BirdSettings {
     // ITS BODY
     /** Size of a pixel of its models, in pixels of the game. */
-    public static final float SCALE = 2;
-    public static final float WIDTH = 4.6f;
-    public static final float HEIGHT = 3.6f;
+    public static final float SCALE = 2.5f;
+    public static final float WIDTH = 5.6f;
+    public static final float HEIGHT = 4.4f;
 
     /** How far from who holds an offering it bows. */
-    static final double BOWS_AT = 8.5;
+    static final double BOWS_AT = 11;
 
     // THE FIGHT
     /** Short: the flames over their eyes would hide the signs on the ground. */

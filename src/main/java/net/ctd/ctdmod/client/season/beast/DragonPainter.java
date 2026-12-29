@@ -19,6 +19,8 @@ public final class DragonPainter extends PartPainter {
     private static final int HIND_LEGS = 19;
     private static final int BLOOMS = 4;
     private static final int WHISKER = 8;
+    /** Larger than the body behind it. */
+    private static final float HEAD_SIZE = 1.3f;
     private static final double TOO_CLOSE = 2.4;
     /** A hair, for links that touch not to flicker. */
     private static final float APART = 0.012f;
@@ -37,11 +39,12 @@ public final class DragonPainter extends PartPainter {
      * @param eye   where it is seen from: the links around it are not drawn, for the view not to be inside them
      */
     void dragon(Vec3 head, Vec3 look, List<Vec3> body, float open, float age, Vec3 eye) {
-        at(head, look, 1);
+        at(head, look, HEAD_SIZE);
+        pose.scale(1, 1, HEAD_SIZE);
         part("azure_head", 0, 0, 0);
         pose.pushPose();
         pose.translate(0, -3, 3);
-        turnX(4 + 2 * Mth.sin(age * 0.07f) + 24 * open);
+        turnX(15 + 3 * Mth.sin(age * 0.07f) + 22 * open);
         part("azure_jaw", 0, 0, 0);
         pose.popPose();
         for (int side = -1; side <= 1; side += 2) {

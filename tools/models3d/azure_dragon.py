@@ -17,12 +17,13 @@ from venom_insects import at, merged, write
 from pixel_pots import PALETTES, blotch, colour
 
 PALETTES.update({
-    "azure": ("#083048", "#0d4c68", "#13708c", "#1c93aa", "#34b8c4", "#6fdad6", "#baf4e6"),
+    "azure": ("#030d16", "#072231", "#0b394c", "#11566a", "#1b7c8a", "#3cb0b0", "#a0ecdc"),
     "plate": ("#8f7a45", "#bfa562", "#e2cd8c", "#f6ebbd", "#fffbe6"),
-    "crest": ("#0d8a6a", "#1fbf83", "#5fe8a0", "#b2ffc4", "#f0ffe4"),
+    "crest": ("#062b2c", "#0c5549", "#1c9474", "#6be0b0", "#e6ffe4"),
     "bark": ("#3a2413", "#5a3a1e", "#80582c", "#a97f45", "#d1ab6c"),
     "blossom": ("#d9608c", "#f58fb0", "#ffbfd0", "#ffe6ec"),
-    "gold_eye": ("#c87a08", "#ffc22c", "#fff2a0"),
+    "gold_eye": ("#ff7a08", "#ffd23a", "#fffbd0"),
+    "thorn": ("#0b0d10", "#1b1d20", "#33322f", "#5a5346", "#96876a"),
 })
 
 
@@ -56,7 +57,7 @@ def flower(p, x, y, z, r=1):
     p.put((x, y, z), colour("gold_eye", 1), True)
 
 
-def branch(p, points, thick):
+def branch(p, points, thick, name="bark"):
     """A limb of wood through these places, thinner and thinner."""
     n = len(points) - 1
     for i in range(n):
@@ -71,7 +72,7 @@ def branch(p, points, thick):
                     for dz in range(-m, m + 1):
                         if dx * dx + dy * dy + dz * dz <= r * r:
                             q = (c[0] + dx, c[1] + dy, c[2] + dz)
-                            p.put(q, colour("bark", 1.7 + 0.8 * dz + 1.0 * (i + t) / n + 0.6 * blotch(*q, 1.5)))
+                            p.put(q, colour(name, 1.7 + 0.8 * dz + 1.0 * (i + t) / n + 0.6 * blotch(*q, 1.5)))
 
 
 def lock(p, a, b, bend, wide, seed):
@@ -96,15 +97,17 @@ def azure_head():
         put(2, -27, 4, colour("azure", 0))
         put(2, -27, 3, colour("azure", 0))
         for i, y in enumerate(range(-26, -8, 3)):                                                       # teeth
-            for k in range(3 if i in (0, 1) else 2):
-                put(3 if y < -14 else 4, y, -1 - k, colour("plate", 4 - 0.8 * k))
-        # antlers: branches in flower
-        branch(p, [(s * 3.5, -3, 8), (s * 6, 3, 13), (s * 7.5, 10, 16), (s * 9, 17, 21)], 1.9)
-        branch(p, [(s * 6, 3, 13), (s * 9.5, 3, 17), (s * 11, 6, 21)], 1.2)
-        branch(p, [(s * 7.5, 10, 16), (s * 5.5, 13, 21), (s * 6, 16, 25)], 1.2)
-        branch(p, [(s * 8, 13, 18), (s * 12, 17, 19)], 1.0)
-        for x, y, z in ((9, 17, 22), (11, 6, 22), (6, 16, 26), (12, 17, 20), (7, 8, 16), (9, 3, 17)):
-            flower(p, s * x - (s < 0), y, z)
+            for k in range(9 if i == 0 else 6 if i == 1 else 3 + i % 2):
+                for thick in (0, 1) if k < (6 if i == 0 else 3 if i == 1 else 1) else (0,):
+                    put(3 if y < -14 else 4, y + thick + (k * k) // 24, -1 - k, colour("plate", 3 + 0.2 * k))
+        # antlers as black as burnt wood, all in points
+        branch(p, [(s * 3.5, -4, 8), (s * 8, 2, 14), (s * 11, 12, 18), (s * 10, 24, 26)], 2.6, "thorn")
+        branch(p, [(s * 7, 1, 13), (s * 13, -2, 18), (s * 14, -5, 25)], 1.7, "thorn")
+        branch(p, [(s * 10.5, 9, 17), (s * 16, 11, 22), (s * 18, 12, 29)], 1.6, "thorn")
+        branch(p, [(s * 11, 14, 19), (s * 16, 22, 20), (s * 19, 30, 23)], 1.5, "thorn")
+        flower(p, s * 9 - (s < 0), 3, 16)
+        for i, y in enumerate((-16, -12, -8)):                                                          # spikes over its eyes
+            branch(p, [(s * (4 + 0.6 * i), y, 8), (s * (6.4 + i), y + 5, 12.5 + i)], 1.2, "thorn")
         # ears like leaves, then the mane around its cheeks
         for i in range(8):
             for k in range(-1 - (2 < i < 6), 2 + (2 < i < 6)):
@@ -114,8 +117,8 @@ def azure_head():
             lock(p, (s * 6.4, -3 + i % 2, z - 1.5), (s * (7 + out * 0.8), back - 6, z * 1.5 - 1), (s * 2, 0, 1), 1.8, i + 9)
     for i in range(3):
         lock(p, (-1 + i, 1, 7), ((i - 1) * 4, 24 + 2 * (i == 1), 13 + 2 * (i == 1)), (0, 0, 4), 2.4, i + 20)
-    set_eyes(p, EYE, -14, 8, {"b": ("azure", 4.2, False), "s": ("azure", 3.4, False), "k": ("azure", 0, False), "i": ("gold_eye", 0.8, True),
-        "h": ("gold_eye", 2, True), "p": ("azure", 0, False)})
+    set_eyes(p, EYE, -14, 8, {"b": ("azure", 3.6, False), "k": ("azure", 0, False), "i": ("gold_eye", 0.8, True),
+        "h": ("gold_eye", 2, True)})
     for x in (-1, 0):                                                                                   # the pearl of its brow
         for z in (8, 9):
             p.put((x, -9, z), colour("crest", 3.4), True)
@@ -129,8 +132,10 @@ def azure_jaw():
         (colour("nose", 1.4 + blotch(x, y, z, 2)) if up > 0.4 and abs(x + 0.5) < 2.4 and y < -3 else colour("plate", 2.4 + up) if up < -0.3 else colour("azure", 2.8 + up)), False))
     for s in (-1, 1):
         for i, y in enumerate(range(-20, -5, 3)):
-            for k in range(3 if i == 0 else 2):
-                p.put((s * (2 + (y > -17)) - (s < 0), y, 1 + k), colour("plate", 3 + 0.5 * k))
+            for k in range(7 if i == 0 else 3 + i % 2):
+                p.put((s * (2 + (y > -17)) - (s < 0), y, 1 + k), colour("plate", 2.6 + 0.3 * k))
+                if k < 4 and i == 0:
+                    p.put((s * 2 - (s < 0), y + 1, 1 + k), colour("plate", 2.2))
         lock(p, (s * 1.5, -17, -3), (s * 3, -7, -12), (0, -2, -1), 1.6, 5)                              # its beard
     lock(p, (0, -19, -3), (0, -10, -15), (0, -3, -1), 2, 6)
     return p
@@ -179,10 +184,10 @@ def azure_leg():
     limb(p, [(4, 3.4, 0, 5), (-4, 3, 2, 4), (-9, 2.4, 5, 3)], hide, 14)
     limb(p, [(-7, 2.4, 5, 3), (-13, 2, 1, 2.4), (-18, 1.8, -2, 2), (-20, 3, -3, 3), (-22, 3, -4, 3)], hide, 15)
     for x in (-4, -2, 0, 2):
-        for i in range(6):
-            q = (x + (x > -1), -7 - i, -21 - (i * i) // 8)
-            p.put(q, colour("azure", 3.6) if i < 2 else colour("plate", 4.4 - 0.5 * i))
-            p.put((q[0], q[1], q[2] - 1), colour("azure", 2) if i < 2 else colour("plate", 3 - 0.4 * i))
+        for i in range(10):
+            q = (x + (x > -1), -7 - i, -21 - (i * i) // 11)
+            p.put(q, colour("azure", 3.6) if i < 2 else colour("thorn", 0.4 + 0.45 * i))
+            p.put((q[0], q[1], q[2] - 1), colour("azure", 2) if i < 2 else colour("thorn", 0.35 * i))
     for i in range(5):
         p.put((0, i, -22 - i // 3), colour("plate", 3.4 - 0.4 * i))
     for i in range(3):                                                                                  # leaves at its elbow

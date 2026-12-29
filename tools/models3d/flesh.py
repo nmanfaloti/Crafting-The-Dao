@@ -106,20 +106,20 @@ class Flesh:
         return self
 
 
-def tuft(plant, root, way, long, wide, tone):
-    """A lock of hair or a feather's end: tone(t) gives (palette, tone)."""
+def tuft(plant, root, way, long, wide, tone, bend=(0, 0, 0)):
+    """A lock of hair or a feather's end: tone(t) gives (palette, tone), and whether it shines. bend moves its end aside."""
     root, way = np.array(root, float), np.array(way, float)
     way /= np.linalg.norm(way)
     for i in range(int(long * 2) + 1):
         t = i / (long * 2)
-        c = root + way * long * t
+        c = root + way * long * t + np.array(bend, float) * t * t
         w = wide * (1 - t) ** 0.8
         r = math.ceil(w)
         for dx in range(-r, r + 1):
             for dy in range(-r, r + 1):
                 for dz in range(-r, r + 1):
                     if dx * dx + dy * dy + dz * dz <= w * w + 0.2:
-                        plant.put((c[0] + dx, c[1] + dy, c[2] + dz), colour(*tone(t)))
+                        plant.put((c[0] + dx, c[1] + dy, c[2] + dz), colour(*tone(t)[:2]), len(tone(t)) > 2 and tone(t)[2])
 
 
 # An eye from its side, its front on the left (or its inner corner, on a face seen from the front). It is small, of one bright colour, and
@@ -127,24 +127,25 @@ def tuft(plant, root, way, long, wide, tone):
 LARGE_EYE = (
     "...bbbbbbb",
     "bbbbbbbbbb",
-    "bbkkkiiikk",
-    "kkihhpiik.",
-    ".kkiipik..",
-    "...ssss...",
+    "bbbbkkkiik",
+    "bkkkiihhik",
+    "kkihhikkk.",
+    ".kkkkk....",
 )
 EYE = (
     "..bbbbbb",
     "bbbbbbbb",
-    "bkkipiik",
-    "kihhpik.",
-    ".kkiik..",
+    "bkkkkiik",
+    "kkiihik.",
+    ".khikk..",
+    "..kkk...",
 )
 SMALL_EYE = (
-    "...bbb",
-    "bbbbkk",
-    "kkiiik",
-    ".kihik",
-    "..kkk.",
+    "...bbbb",
+    "bbbbbbk",
+    "bkkkiik",
+    "kkihhk.",
+    ".kkkk..",
 )
 
 
@@ -170,7 +171,7 @@ def set_eyes(plant, art, corner, top, tints, front=False):
                 for out in range(depth - 4, depth + 6):
                     a, y = (corner + c, -out) if front else (out, corner + c)
                     q = (a if s > 0 else -a - 1, y, top - r)
-                    if out == last or mark == "b" and depth - 1 <= out < last:
+                    if out == last or mark == "b" and depth - 1 <= out < last or mark in "ihp" and depth - 3 <= out < last:
                         plant.put(q, colour(name, tone + (0.5 if r == 0 and mark == "b" else 0)), glows)
                     elif out > last:
                         plant.v.pop(q, None)

@@ -4,10 +4,10 @@ package net.ctd.ctdmod.season.beast;
 public final class TigerSettings {
     // ITS BODY
     /** Size of a pixel of its models, in pixels of the game. */
-    public static final float SCALE = 1.7f;
-    public static final float WIDTH = 4.4f;
-    public static final float HEIGHT = 5.4f;
-    static final double BOWS_AT = 9.5;
+    public static final float SCALE = 2.2f;
+    public static final float WIDTH = 5.6f;
+    public static final float HEIGHT = 6.8f;
+    static final double BOWS_AT = 12.5;
 
     // ITS ARMOUR
     /** Part of a blow that goes through it. */

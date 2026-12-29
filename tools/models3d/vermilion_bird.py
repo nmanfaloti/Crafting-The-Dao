@@ -19,10 +19,12 @@ from flesh import Flesh, tuft, SMALL_EYE, set_eyes
 PALETTES.update({
     "vermilion": ("#4d0618", "#7d0a1c", "#ad1420", "#d72a20", "#f04d28", "#ff7d3c"),
     "plume": ("#6d0a1a", "#a01420", "#cf2a1f", "#ee5a22", "#ff9430", "#ffc95a", "#fff2b8"),
+    "flight": ("#ff7a24", "#e8401c", "#b81c22", "#7c0f26", "#470a24", "#26081c"),
+    "ember": ("#ff6a14", "#ffa42e", "#ffdf7a", "#fffbe0"),
     "breast": ("#c04a12", "#e67a1c", "#fbaa35", "#ffd268", "#fff0b8"),
     "jade": ("#0c4a56", "#138a8c", "#3fd0b8", "#c4fff0"),
     "beak": ("#6e430c", "#a96f14", "#e0a427", "#ffd76a", "#fff3c0"),
-    "jade_eye": ("#0fae9e", "#3fe8cf", "#dcfff7"),
+    "jade_eye": ("#ff8a1c", "#ffe27a", "#ffffff"),
     "ember_eye": ("#fff0a0", "#ffffff"),
     "coal": ("#1a0a0c", "#2f1214", "#4b1c1a", "#6b2a20"),
     "heat": ("#c8300c", "#ff6a14", "#ffb02e", "#ffe88a"),
@@ -42,30 +44,35 @@ def down(seed, gold=0.1, along=1):
     def of(x, y, z, n, d):
         s = scale(math.atan2(x, abs(z) + 2) * 2.4, (y - 0.7 * z if along else -z) / 3.3)
         if n[2] < gold - 0.5 - 0.35 * (y < -9) * n[1]:
-            return "breast", 2.2 + 0.9 * s - 0.5 * n[2] * 0.5 + 0.3 * blotch(x, y, z, 4, seed)
-        return "vermilion", 2.5 + 1.2 * n[2] + 0.9 * s + 0.3 * blotch(x, y, z, 4, seed)
+            return "flight", 2.6 - 1.5 * s + 0.3 * blotch(x, y, z, 4, seed)
+        return "vermilion", 1.7 + 1.2 * n[2] + 1.0 * s + 0.3 * blotch(x, y, z, 4, seed)
     return of
 
 
-def feather(p, root, way, length, wide, low=0.6, high=5.6, sweep=0.0, droop=2.0, lit=0.86, up=0):
-    """A feather from root along way, in the plane of x and y: a pale quill, a dark edge that parts it from the next one, a round end.
-    Its colour goes from low to high in the palette; the end shines."""
+def feather(p, root, way, length, wide, low=0.6, high=5.6, sweep=0.0, droop=2.0, lit=0.86, up=0, name="plume", point=0.0):
+    """A feather from root along way, in the plane of x and y: a pale quill, a dark edge that parts it from the next one, a round end,
+    or a pointed one from {@code point} on. Its colour goes from low to high in its palette; the end shines like an ember."""
     n = math.hypot(*way)
     ux, uy = way[0] / n, way[1] / n
     for i in range(int(length * 2)):
         t = i / (length * 2 - 1)
-        half = wide * min(1, 0.45 + 1.1 * t) * (1 if t < 0.82 else math.sqrt(max(0, 1 - ((t - 0.82) / 0.18) ** 2)))
+        end = max(0, 1 - ((t - point) / (1 - point)) ** 1.4) if point and t > point else 1 if point or t < 0.82 else math.sqrt(max(0, 1 - ((t - 0.82) / 0.18) ** 2))
+        half = wide * min(1, 0.45 + 1.1 * t) * end
         for s in range(-math.ceil(half * 2), math.ceil(half * 2) + 1):
             side = s / 2
-            if abs(side) > half:
+            if abs(side) > half + 0.2:
                 continue
             aside = side + sweep * t * t
             q = (root[0] + ux * length * t - uy * aside, root[1] + uy * length * t + ux * aside)
-            tone = low + (high - low) * t ** 1.7
+            tone = low + (high - low) * t ** (0.8 if name == "flight" else 1.7)
             barb = 0.45 * ((int(2 * (t * length - abs(side)))) % 5 == 0)
             edge = side < -half + 0.75 and t < 0.93
-            shade = tone - 1.5 if edge else tone + 1.0 if abs(side) < 0.4 else tone - barb
-            p.put((*q, root[2] - droop * t * t + up), colour("plume", shade), t > lit and not edge)
+            hot = t > lit and not edge
+            if name == "flight":
+                c = colour("ember", 3.4 * (t - lit) / (1 - lit)) if hot else colour(name, tone + (0.8 if edge else -0.9 if abs(side) < 0.4 else barb))
+            else:
+                c = colour(name, tone - 1.5 if edge else tone + 1.0 if abs(side) < 0.4 else tone - barb)
+            p.put((*q, root[2] - droop * t * t + up), c, hot)
 
 
 def lick(p, a, b, bend, wide, seed=0):
@@ -94,48 +101,62 @@ def vermilion_body():
      .bone((0, 12, 2), (0, 20, 3), 4.6, 2.8)).paint(p, down(1))
     for i in range(4):                                                                      # long feathers down its back
         for s in (-1, 1):
-            feather(p, (s * (1.5 + 1.5 * i), -5 + 2 * i, 8.2 - i * 0.9), (s * 0.18, 1), 17, 2.2, 1.4, 4.6, 0, 3, 0.95)
+            feather(p, (s * (1.5 + 1.5 * i), -5 + 2 * i, 8.2 - i * 0.9), (s * 0.18, 1), 17, 2.2, 1, 4.4, 0, 3, 2, 0, "vermilion", 0.6)
     for a in (-3, 0, 3):                                                                    # its breast is ragged
-        tuft(p, (a, -11, -5), (0.05 * a, 0.7, -1), 6, 2.2, lambda t: ("breast", 1.8 + 2 * t))
+        tuft(p, (a, -11, -5), (0.05 * a, 0.7, -1), 6, 2.2, lambda t: ("flight", 3.4 - 3 * t))
     return p
+
+
+def lancets(p, y0, y1, r, seed, long=6.0):
+    """Pointed feathers of gold laid round a neck, row over row; redder on its nape."""
+    for j, y in enumerate(range(y0, y1, 2)):
+        for i in range(10):
+            a = math.radians(36 * i + 18 * (j % 2))
+            c, z = math.sin(a), math.cos(a)
+            nape = max(0.0, z)
+            tuft(p, (r * c, y, r * z), (0.30 * c, 1, 0.30 * z), long, 1.35,
+                 lambda t: ("flight", 4.6 - 4.4 * t) if nape < 0.45 else ("flight", 5 - 3 * t))
 
 
 def vermilion_neck():
     """A link of its neck, 8 long, from the end near its body."""
     p = Plant(MATURE, 2)
-    Flesh(2).bone((0, 1, 0), (0, -8, 0), 4.4, 4.0).paint(p, down(2, 0.25))
-    for a in (-60, 0, 60):                                                                  # a mane of small flames down its nape
-        c, z = 3.6 * math.sin(math.radians(a)), 3.6 * math.cos(math.radians(a))
-        tuft(p, (c, -5, z), (0.25 * c, 1, 0.45), 6.5, 1.4, lambda t: ("plume", 2 + 3.4 * t))
+    Flesh(2).bone((0, 1, 0), (0, -8, 0), 3.7, 3.4).paint(p, lambda x, y, z, n, d: ("flight", 4))
+    lancets(p, -8, 1, 3.3, 2)
     return p
 
 
 def vermilion_head():
-    """Small and proud: a fine beak, a long eye, cheeks of gold and a crest that streams behind."""
+    """Of an eagle and a peacock: a heavy hooked beak, an eye of jade under its brow, thin plumes that stand behind it."""
     p = Plant(MATURE, 3)
-    head = Flesh(2.4).ball((0, 0, 0.8), (4.7, 5.8, 4.7)).ball((0, -5, 0), (2.9, 4, 3.0)).bone((0, 2, 0), (0, 6, -0.6), 4.2, 4)
+    head = Flesh(2.4).ball((0, 0.5, 0.8), (4.5, 5.6, 4.6)).ball((0, -4.6, 0.6), (3.3, 3.6, 3.3)).bone((0, 2, 0), (0, 7, -0.8), 3.9, 3.6)
 
     def face(x, y, z, n, d):
-        if y < -6.2:
-            return "beak", 2 + n[2]
         s = scale(math.atan2(x, abs(z) + 2) * 1.9, y / 2.6)
-        if z < -0.6 - 0.25 * (y + 4):
-            return "breast", 2.6 + 0.7 * s + 0.4 * n[2]
-        return "vermilion", 2.7 + 1.1 * n[2] + 0.6 * s
+        if z < -1.2 - 0.25 * (y + 4):
+            return "flight", 3 - 1.2 * s
+        return "vermilion", 1.2 + 1.1 * n[2] + 0.7 * s
     head.paint(p, face)
-    Flesh(1).bone((0, -6, 0.4), (0, -11, 0), 2.1, 1.3).bone((0, -11, 0), (0, -14.6, -2.6), 1.3, 0.5).paint(p, lambda x, y, z, n, d: ("beak", 2.4 + 1.3 * n[2] + 0.1 * (y + 10)))
-    Flesh(1).bone((0, -6, -1.6), (0, -11, -1.5), 1.6, 0.9).paint(p, lambda x, y, z, n, d: ("beak", 0.9 + 0.6 * n[2]))
-    set_eyes(p, SMALL_EYE, -6, 4, {"b": ("vermilion", 2.4, False), "k": ("coal", 0, False), "i": ("jade_eye", 1, True), "h": ("jade_eye", 2, True)})
+    beak = lambda x, y, z, n, d: ("coal", 0.6 + 1.6 * n[2] + 0.4 * (y < -12)) if y < -9 else ("beak", 0.4 + 1.2 * n[2])
+    Flesh(1).bone((0, -6, 1.6), (0, -12, 2), 3, 2.3).bone((0, -12, 2), (0, -15.6, 0), 2.2, 1.5).bone((0, -15.6, 0), (0, -16, -4.4), 1.4, 0.4).paint(p, beak)
+    Flesh(1).bone((0, -5, -2.4), (0, -11.6, -6), 2, 0.8).paint(p, lambda x, y, z, n, d: ("coal", 0.8 + n[2]))              # it is open, and there is fire in its throat
+    for y in range(-12, -5):
+        for z in range(-5, 1):
+            if z > -2.2 + 0.58 * (y + 5) and z < 0:
+                for x in (-1, 0):
+                    p.put((x, y, z), colour("ember", 0.9 + 0.22 * (y + 6)), True)
+    for s in (-1, 1):                                                                       # its beak is cut like a saw
+        for i, y in enumerate((-14, -12, -10, -8)):
+            for h in range(2):
+                p.put((s * 2.3 - 0.5, y, -0.4 - h), colour("beak", 3.4))
+    set_eyes(p, SMALL_EYE, -6, 4, {"b": ("coal", 1.4, False), "k": ("coal", 0, False), "i": ("jade_eye", 0.3, True), "h": ("jade_eye", 1.2, True)})
     for s in (-1, 1):
-        p.put((s * 1.5 - 0.5, -9, 1), colour("coal", 1))
-        for i, (y, z, dy, dz, long) in enumerate(((-1, -1, 1, 0.10, 11), (-1, -2.4, 1, -0.35, 10), (-2, -3.4, 0.8, -0.8, 8), (2, 1, 1, 0.45, 11))):       # its cheeks
-            tuft(p, (s * 4, y, z), (s * 0.32, dy, dz), long, 1.5, lambda t: ("breast", 1.6 + 2.8 * t))
-        lick(p, (s * 2, 0, 4), (s * 7, 21, 9), (s * 1, 0, 3), 1.6, 3)
-        lick(p, (s * 1.4, -3, 5), (s * 5, 17, 17), (s * 1, -1, 3), 1.7, 4)
-        drop(p, (s * 7 - 0.5, 22, 9), 2.2)
-    lick(p, (-0.5, -4, 5), (-0.5, 11, 18), (0, -4, 2), 2, 9)
-    lick(p, (-0.5, -1, 5), (-0.5, 24, 21), (0, -5, 5), 1.5, 10)
-    drop(p, (-0.5, 25, 21), 2.7)
+        p.put((s * 1.9 - 0.5, -9, 2), colour("coal", 0))
+        for y, z, dz, long in ((-2, -2, -0.15, 8), (-3, -3.4, -0.5, 7), (0, -0.6, 0.05, 9), (1, 1.4, 0.2, 9)):      # small feathers lie along its cheeks
+            tuft(p, (s * 3.7, y, z), (s * 0.16, 1, dz), long, 1.4, lambda t: ("flight", 4.6 - 4.6 * t))
+    for x, y, z, long in ((0, -3, 0.95, 27), (0, 2, 0.5, 30), (2.4, -1, 0.75, 26), (-2.4, -1, 0.75, 26), (3.6, 1, 0.3, 26), (-3.6, 1, 0.3, 26), (4, 2, -0.05, 20), (-4, 2, -0.05, 20)):
+        tuft(p, (x - 0.5, y, 4.6 - 0.5 * abs(x)), (0.16 * x, 1, z), long, 1.5, lambda t: ("flight", 3.4 - 2.4 * t) if t < 0.55 else ("ember", 5 * (t - 0.55), True), (0, 0, 6))      # blades swept back like horns
+    lancets(p, 3, 7, 3.4, 3)
     return p
 
 
@@ -154,11 +175,11 @@ def vermilion_wing():
     p = Plant(MATURE, 4)
     for i in range(9):
         x = 1 + 4.7 * i
-        feather(p, (x, 2, -0.6), (0.05 + 0.022 * i, 1), 31 + 4 * math.sin(i * 0.5), 3.0, 0.8, 5.4, 0, 5, 0.84)
+        feather(p, (x, 2, -0.6), (0.05 + 0.022 * i, 1), 33 + 4 * math.sin(i * 0.5), 2.9, 1.2, 5, 0, 5, 0.86, 0, "flight", 0.62)
     for i in range(10):
-        feather(p, (0.5 + 4.2 * i, 1, 0.8), (0.05 + 0.02 * i, 1), 20, 2.7, 0.4, 4.4, 0, 2.6, 0.97)
+        feather(p, (0.5 + 4.2 * i, 1, 0.8), (0.05 + 0.02 * i, 1), 20, 2.7, 0.8, 3.4, 0, 2.6, 2, 0, "vermilion", 0.7)
     for i in range(12):
-        feather(p, (0.5 + 3.5 * i, 0, 2), (0.05 + 0.02 * i, 1), 11.5, 2.3, 1.6, 4.6, 0, 1.6, 2)
+        feather(p, (0.5 + 3.5 * i, 0, 2), (0.05 + 0.02 * i, 1), 11.5, 2.3, 1.9, 4.9, 0, 1.6, 2, 0, "plume", 0.6)
     f, of = arm(((0, 0, 0), (20, -3, 0.8), (40, 0, 0)), (4.6, 3.5, 2.7))
     f.paint(p, of)
     return p
@@ -170,15 +191,15 @@ def vermilion_pinion():
     for i in range(9):
         t = i / 8
         a = math.radians(78 - 70 * t)
-        feather(p, (2 + 11 * t, 1.5 - 1.5 * t, -0.6 + 0.12 * i), (math.cos(a), math.sin(a)), 34 + 16 * math.sin(math.pi * (0.22 + 0.62 * t)), 2.9, 0.6, 6, 4 * (1 - t), 4, 0.74)
+        feather(p, (2 + 11 * t, 1.5 - 1.5 * t, -0.6 + 0.12 * i), (math.cos(a), math.sin(a)), 37 + 18 * math.sin(math.pi * (0.22 + 0.62 * t)), 2.7, 1, 5.4, 4 * (1 - t), 4, 0.80, 0, "flight", 0.55)
     for i in range(8):
         t = i / 7
         a = math.radians(80 - 66 * t)
-        feather(p, (1 + 11 * t, 0.5 - t, 0.9), (math.cos(a), math.sin(a)), 21, 2.6, 0.3, 4.4, 1.5, 2, 0.97)
+        feather(p, (1 + 11 * t, 0.5 - t, 0.9), (math.cos(a), math.sin(a)), 21, 2.6, 0.8, 3.4, 1.5, 2, 2, 0, "vermilion", 0.7)
     for i in range(7):
         t = i / 6
         a = math.radians(82 - 64 * t)
-        feather(p, (0.5 + 11 * t, -t, 1.8), (math.cos(a), math.sin(a)), 11.5, 2.2, 1.6, 4.6, 0, 1.2, 2)
+        feather(p, (0.5 + 11 * t, -t, 1.8), (math.cos(a), math.sin(a)), 11.5, 2.2, 1.9, 4.9, 0, 1.2, 2, 0, "plume", 0.6)
     f, of = arm(((0, 0, 0), (14, -0.5, 0.2)), (2.8, 1.5))
     f.paint(p, of)
     return p
@@ -189,40 +210,43 @@ def vermilion_fan():
     p = Plant(MATURE, 6)
     for i in range(9):
         a = math.radians(90 + (i - 4) * 12)
-        feather(p, (0.7 * (i - 4), 0, 0.35 * abs(i - 4) - 1), (math.cos(a), math.sin(a)), 30 - 1.5 * abs(i - 4), 3, 0.8, 5.4, 0, 1, 0.84)
+        feather(p, (0.7 * (i - 4), 0, 0.35 * abs(i - 4) - 1), (math.cos(a), math.sin(a)), 34 - 2.5 * abs(i - 4), 2.8, 1, 5.2, 0, 1, 0.84, 0, "flight", 0.55)
     for i in range(7):
         a = math.radians(90 + (i - 3) * 13)
-        feather(p, (0.7 * (i - 3), -1, 0.3 * abs(i - 3) + 0.4), (math.cos(a), math.sin(a)), 17, 2.6, 1, 4.6, 0, 0, 2)
+        feather(p, (0.7 * (i - 3), -1, 0.3 * abs(i - 3) + 0.4), (math.cos(a), math.sin(a)), 17, 2.6, 1, 4, 0, 0, 2, 0, "vermilion", 0.7)
     return p
 
 
 def vermilion_plume():
-    """A link of the long feathers of its tail, 12 long: barbs like flames on each side of a quill of light."""
+    """A link of the long threads of its tail, 12 long, with a few barbs like flames."""
     p = Plant(MATURE, 7)
     for y in range(12):
+        for x in (-1, 0):
+            for z in (0, 1):
+                p.put((x, y, z), colour("ember", 1.5 + 0.8 * z), True)
         f = (y % 6) / 5
-        wide = 1.8 + 2.6 * f
-        for x in range(-5, 5):
-            a = abs(x + 0.5)
-            if a <= wide:
-                p.put((x, y, -0.25 * a + 0.5), colour("plume", 6 if a < 1 else 4.4 if a > wide - 1 else 1.9 + 0.7 * f), a < 1 or a > wide - 1 and f > 0.7)
+        for s in (-1, 1):
+            x = 1 + 2.6 * f
+            if y % 6 > 1:
+                p.put((s * x - 0.5, y, 0), colour("flight", 0.4 + 1.4 * f), f > 0.7)
     return p
 
 
 def vermilion_eye():
-    """The end of such a feather: an eye, as those of a peacock."""
+    """The end of such a thread: a leaf of flame, cut on its sides, with an eye of jade."""
     p = Plant(MATURE, 8)
-    for x in range(-10, 10):
-        for y in range(0, 32):
-            v = (y - 12) / (12 if y < 12 else 19)
-            u = (x + 0.5) / 9.2
-            r = math.hypot(u, v) + 0.05 * math.sin(math.atan2(v, u) * 14)
-            if r <= 1:
-                inner = math.hypot((x + 0.5) / 5.4, (y - 11.5) / 6)
-                ray = int(math.atan2(v, u) * 9) % 3 == 0
-                c = (colour("breast", 4) if inner < 0.3 else colour("jade", 0.6) if inner < 0.55 else colour("jade", 2) if inner < 0.8 else colour("plume", 6) if inner < 1
-                     else colour("plume", 1.4 + 0.8 * ray + 3.6 * max(0, r - 0.55) / 0.45))
-                p.put((x, y, 0), c, inner < 0.3 or 0.55 <= inner < 1 or r > 0.9)
+    for x in range(-12, 12):
+        for y in range(0, 44):
+            t = y / 43
+            a = abs(x + 0.5)
+            wide = 8.6 * math.sin(math.pi * min(1, t ** 0.62)) ** 0.9 * (0.72 + 0.28 * ((y + 1.1 * a) % 9) / 8) + 0.6
+            if a > wide:
+                continue
+            inner = math.hypot((x + 0.5) / 3.6, (y - 13) / 5.4)
+            rim = wide - a
+            c, glows = ((colour("ember", 3), True) if inner < 0.35 else (colour("jade", 1.0), True) if inner < 0.7 else (colour("jade", 2), True) if inner < 1
+                        else (colour("ember", 1.6), True) if inner < 1.25 or a < 1 else (colour("ember", 0.4 + 2.4 * t), True) if rim < 1.3 or t > 0.86 else (colour("flight", 1.6 + 2.6 * t + 0.5 * ((y + int(a)) % 3 == 0)), False))
+            p.put((x, y, 0), c, glows)
     return p
 
 
@@ -231,10 +255,10 @@ def vermilion_leg():
     p = Plant(MATURE, 9)
     Flesh(2).bone((0, 0, 1), (0, 2.6, -7), 3.6, 1.7).paint(p, down(9, 0.1, 0))
     tuft(p, (0, 3, -5), (0, 0.6, -1), 5, 1.5, lambda t: ("breast", 1.6 + 2 * t))
-    Flesh(1).bone((0, 2.6, -7), (0, -2, -18), 1.2, 1.1).paint(p, lambda x, y, z, n, d: ("beak", 2 + n[2] - (int(z) % 3 == 0)))
+    Flesh(1).bone((0, 2.6, -7), (0, -2, -18), 1.4, 1.2).paint(p, lambda x, y, z, n, d: ("coal", 2 + n[2] - (int(z) % 3 == 0)))
     for x in (-3, 0, 3):
-        Flesh(1).bone((0, -2, -18), (x, -6, -19.4), 1.2, 1).bone((x, -6, -19.4), (x * 1.15, -9, -21), 0.9, 0.4).paint(p, lambda x, y, z, n, d: ("coal", 1.4) if y < -7 else ("beak", 2.2 + n[2]))
-    Flesh(1).bone((0, -2, -18), (0, 2, -19.6), 1.1, 0.5).paint(p, lambda x, y, z, n, d: ("beak", 2 + n[2]))
+        Flesh(1).bone((0, -2, -18), (x * 1.3, -7, -18.4), 1.8, 1.5).bone((x * 1.3, -7, -18.4), (x * 1.5, -12, -20), 1.4, 0.9).bone((x * 1.5, -12, -20), (x * 1.5, -13.4, -25), 0.9, 0.3).paint(p, lambda x, y, z, n, d: ("beak", 1 + 0.4 * (-18 - z)) if y < -10 else ("coal", 2 + n[2]))
+    Flesh(1).bone((0, -2, -18), (0, 4, -19), 1.6, 1).bone((0, 4, -19), (0, 5, -23), 0.9, 0.3).paint(p, lambda x, y, z, n, d: ("coal", 2 + n[2]))
     return p
 
 
@@ -277,14 +301,15 @@ PARTS = {f.__name__: f for f in (vermilion_body, vermilion_neck, vermilion_head,
 
 def look(path):
     """As BirdPainter puts it together when it glides."""
-    whole = [(vermilion_body(), at()), (vermilion_neck(), at(0, -16, 7)), (vermilion_neck(), at(0, -21, 12)), (vermilion_neck(), at(0, -24, 18)), (vermilion_head(), at(0, -30, 24)), (vermilion_fan(), at(0, 17, 3))]
+    whole = [(vermilion_body(), at()), (vermilion_head(), at(0, -34, 36)), (vermilion_fan(), at(0, 17, 3))]
+    whole += [(vermilion_neck(), at(0, y, z)) for y, z in ((-14, 6), (-19, 12), (-22, 19), (-25, 26), (-28, 32))]
     for m in (False, True):
         s = -1 if m else 1
         whole += [(vermilion_wing(), at(6 * s, -5, 5, m)), (vermilion_pinion(), at(46 * s, -5, 5, m)), (vermilion_leg(), at(4 * s, 5, -7, m))]
     for x in (-22, -11, 0, 11, 22):
         whole += [(vermilion_plume(), at(x, 40 + 12 * i, 2)) for i in range(3)] + [(vermilion_eye(), at(x, 76, 2))]
     sheet = Image.new("RGBA", (1900, 1600), (70, 84, 96, 255))
-    sheet.alpha_composite(picture_of(merged(*whole), 8, 5, (230, 140), (90, 66)), (0, 0))
+    sheet.alpha_composite(picture_of(merged(*whole), 8, 5, (230, 150), (90, 76)), (0, 0))
     face = merged((vermilion_neck(), at(0, 12, -5)), (vermilion_head(), at()))
     sheet.alpha_composite(picture_of(face, 13, 25, (54, 46), (18, 28)), (0, 1000))
     sheet.alpha_composite(picture_of(face, 13, -30, (40, 46), (20, 28)), (700, 1000))

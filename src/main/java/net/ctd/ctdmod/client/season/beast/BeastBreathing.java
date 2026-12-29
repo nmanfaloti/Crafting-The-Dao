@@ -21,8 +21,10 @@ import net.ctd.ctdmod.season.beast.TigerBlade;
 import net.ctd.ctdmod.season.beast.TortoiseSettings;
 import net.ctd.ctdmod.season.beast.VermilionBird;
 import net.ctd.ctdmod.season.beast.WhiteTiger;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -48,6 +50,11 @@ public final class BeastBreathing implements WorldEffect {
     /** Places kept of each end of its wings and tail. */
     private static final int TRAIL = 16;
     private static final int BETWEEN = 4;
+    /** Blocks between two steps, how much one shakes the view, and a cry; from how far it is felt. */
+    private static final double STEP = 3.4;
+    private static final float TREAD = 0.28f;
+    private static final float CRY = 0.4f;
+    private static final double FELT = 40;
 
     private static final Map<Entity, BeastBreathing> ALL = new WeakHashMap<>();
 
@@ -56,6 +63,9 @@ public final class BeastBreathing implements WorldEffect {
     private final List<Deque<Vec3>> trails = List.of(new ArrayDeque<>(), new ArrayDeque<>(), new ArrayDeque<>());
     private int age;
     private int asEgg;
+    /** How much the ground still shakes from its steps and its cries. */
+    private float shakes;
+    private double gone;
 
     private BeastBreathing(Entity body) {
         this.body = body;
@@ -193,9 +203,36 @@ public final class BeastBreathing implements WorldEffect {
         }
     }
 
+    /** The ground feels each step of one that walks, and the air its cries. */
+    private void weigh() {
+        shakes *= 0.8f;
+        if (!(body instanceof DivineBeast beast)) {
+            return;
+        }
+        if (beast.isRoaring()) {
+            shakes = Math.max(shakes, CRY);
+        }
+        gone += beast.position().subtract(beast.xo, beast.yo, beast.zo).horizontalDistance();
+        if (gone > STEP && (beast instanceof WhiteTiger || beast instanceof BlackTortoise)) {
+            gone = 0;
+            boolean isGrounded = !beast.level().getBlockState(BlockPos.containing(beast.getX(), beast.getY() - 0.5, beast.getZ())).isAir();
+            if (isGrounded) {
+                shakes = Math.max(shakes, TREAD);
+                WorldEffects.sound(beast.position(), SoundEvents.WARDEN_STEP, 2.5f, 0.6f);
+            }
+        }
+    }
+
+    @Override
+    public float shake(float partialTick) {
+        double far = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(body.position());
+        return shakes * (float) Mth.clamp(1 - far / FELT, 0, 1);
+    }
+
     @Override
     public void tick() {
         age++;
+        weigh();
         if (body instanceof VermilionBird bird) {
             tick(bird);
         } else if (body instanceof WhiteTiger tiger) {

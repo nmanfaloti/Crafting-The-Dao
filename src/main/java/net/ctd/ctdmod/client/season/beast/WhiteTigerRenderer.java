@@ -47,7 +47,7 @@ public class WhiteTigerRenderer extends EntityRenderer<WhiteTiger> {
 
     public WhiteTigerRenderer(EntityRendererProvider.Context context) {
         super(context);
-        shadowRadius = 2.4f;
+        shadowRadius = 3.1f;
     }
 
     /** Where its eyes were last drawn; nothing if they were not. */

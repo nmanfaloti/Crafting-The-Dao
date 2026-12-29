@@ -44,17 +44,17 @@ public final class TigerPainter extends PartPainter {
         super(DragonPainter.FOLDER, pose, buffers, light, overlay);
     }
 
-    /** White fur and steel, hardly darker from below. */
+    /** Silver fur and gold: its flames shine by themselves. */
     @Override
     protected float ownLight() {
-        return 0.45f;
+        return 0.3f;
     }
 
     /** @return its two eyes, in the space the pose started from */
     Vector3f[] tiger(Stance how, float age) {
         Vector3f[] eyes = new Vector3f[2];
         float breath = Mth.sin(age * 0.06f);
-        float low = Math.min(1.25f, how.crouch + 1.25f * how.lies + 1.1f * how.bows);
+        float low = Math.min(1.25f, Math.max(how.crouch, 0.22f * (1 - how.leaps)) + 1.25f * how.lies + 1.1f * how.bows);
         float folds = 48 * low;
         float tall = UNDER + (ARM + FOREARM) * Mth.cos(folds * Mth.DEG_TO_RAD) + 1;
         float gallop = Mth.clamp((how.runs - 0.45f) / 0.4f, 0, 1);
@@ -110,7 +110,8 @@ public final class TigerPainter extends PartPainter {
 
     private void head(Stance how, float age, float breath, Vector3f[] eyes) {
         pose.pushPose();
-        pose.translate(0, 13, 34);
+        float hunts = (1 - how.bows) * (1 - how.lies) * (1 - how.roars) * (1 - how.leaps);  // its head hangs under its shoulders, but its eyes do not leave you
+        pose.translate(0, 19 - 11 * hunts, 33 + 3 * hunts);
         float nod = how.pitch - how.climbs + 1.5f * breath + 5 * how.runs * Mth.sin(how.stride + 0.6f);
         turnX(Mth.lerp(how.lies, Mth.lerp(how.bows, nod, -10) - 7 * how.crouch, 26) - 16 * how.roars);
         pose.mulPose(Axis.ZP.rotationDegrees(-10 * how.lies));
@@ -123,7 +124,7 @@ public final class TigerPainter extends PartPainter {
             pose.popPose();
         }
         pose.translate(0, -7, 5);
-        turnX(3 + 2 * Mth.sin(age * 0.05f) + 34 * how.roars);
+        turnX(5 + 15 * (1 - how.bows) + 2 * Mth.sin(age * 0.05f) + 24 * how.roars);
         part("white_jaw", 0, 0, 0);
         pose.popPose();
     }

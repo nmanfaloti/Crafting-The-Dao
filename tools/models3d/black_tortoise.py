@@ -20,8 +20,8 @@ from pixel_pots import PALETTES, blotch, colour
 from flesh import EYE, LARGE_EYE, Flesh, set_eyes, tuft
 
 PALETTES.update({
-    "night": ("#070a12", "#0f1722", "#192735", "#273d4a", "#3b5a63", "#5a8482", "#8ab5a8"),
-    "hide": ("#0c1c26", "#153240", "#214b58", "#33686f", "#508a87", "#82b5a6", "#c2dfcf"),
+    "night": ("#04060b", "#0a1018", "#121c27", "#1c2c38", "#2b444e", "#456866", "#74998f"),
+    "hide": ("#05090e", "#0b151d", "#14252f", "#203a43", "#33565c", "#54807e", "#92b8ae"),
     "gilt": ("#6b4a1c", "#a87a2c", "#dcae4c", "#fbe08c"),
     "snow": ("#8ea3bd", "#b4c7dc", "#d5e3f0", "#ebf3fa", "#fafdff", "#ffffff"),
     "moss": ("#16302b", "#22493d", "#336552", "#4c856a", "#75a988"),
@@ -33,7 +33,7 @@ PALETTES.update({
     "bark": ("#1f1712", "#36281e", "#50402f", "#6d5943"),
     "needle": ("#0f2a2a", "#184039", "#24594b", "#3a7862"),
     "gum": ("#4a1826", "#8a3648", "#d0606c", "#eba9a6"),
-    "amber": ("#ff8a2a", "#ffc04a", "#fff0b0"),
+    "amber": ("#ff3a18", "#ff8a2a", "#fff0b0"),
     "horn": ("#4b5a66", "#8496a0", "#c0ced2", "#f0f6f4"),
 })
 
@@ -247,13 +247,13 @@ def black_head():
             return "hide", 2.7 + 1.2 * n[2] + 0.5 * blotch(x, y, z, 4) - 0.5 * ((int(y) + 2 * int(z)) % 7 == 0)
         return hide(x, y, z, n, d)
     SKULL.paint(p, of)
-    set_eyes(p, LARGE_EYE, -17, 8, {"b": ("hide", 3.6, False), "s": ("hide", 3.4, False), "k": ("night", 0.3, False), "i": ("rime", 0.6, True), "h": ("rime", 2, True),
-                                    "p": ("night", 0.3, False)})
+    set_eyes(p, LARGE_EYE, -17, 8, {"b": ("hide", 3.6, False), "k": ("night", 0.3, False), "i": ("rime", 0.6, True), "h": ("rime", 2, True)})
     Flesh(1).bone((0, -25.4, -1), (0, -26.6, -4.6), 2.4, 0.8).paint(p, lambda x, y, z, n, d: ("horn", 2.6 + n[2] + 0.12 * -z))
     for s in (-1, 1):
         for i, y in enumerate((-22, -18, -15, -12)):
-            for h in range(3 - (i % 2)):
-                p.put((s * (4.6 + 0.5 * i) - 0.5, y, -4 - h), colour("horn", 3 - 0.3 * h))
+            for h in range(7 if i == 0 else 4 - (i % 2)):
+                for w in (0, 1) if h < 4 - i else (0,):
+                    p.put((s * (4.6 + 0.5 * i) - 0.5, y + w, -4 - h), colour("horn", 1.8 + 0.3 * h))
     ice = lambda x, y, z, n, d: ("ice", 1.2 + 1.0 * n[2] + 0.10 * z + 0.4 * blotch(x, y, z, 3), z > 21)
     antlers = Flesh(1)
     antlers.both("bone", (5.5, 1, 7), (9, 9, 14), 2.8, 2.2).both("bone", (9, 9, 14), (11, 20, 22), 2.2, 0.7).both("bone", (8, 7, 12.6), (14.5, 9, 18), 1.7, 0.6).both("bone", (10, 14, 18), (15.5, 21, 22), 1.5, 0.6)
@@ -272,8 +272,9 @@ def black_jaw():
     Flesh(2.5).ball((0, -3, -1.4), (8.4, 7, 3.4)).ball((0, -11, -1), (6.4, 6.4, 2.6)).paint(p, lambda x, y, z, n, d: ("gum", 0.4) if n[2] > 0.7 and abs(x) < 4 else ("horn", 1.8 + 0.4 * blotch(x, y, z, 4)) if z > 0.4 else ("hide", 2.2 + 0.6 * n[2] + 0.6 * blotch(x, y, z, 4) + 1.6 * (z < -3)))
     for s in (-1, 1):
         for i, y in enumerate((-15, -12, -9, -6)):
-            for h in range(3 - (i % 2)):
-                p.put((s * (4.4 + 0.45 * i) - 0.5, y, 1 + h), colour("horn", 2.6 + 0.4 * h))
+            for h in range(4 - (i % 2)):
+                p.put((s * (4.4 + 0.45 * i) - 0.5, y, 1 + h), colour("horn", 1.8 + 0.4 * h))
+        Flesh(1).bone((s * 6, -12, 0), (s * 9, -16, 4), 1.9, 1.5).bone((s * 9, -16, 4), (s * 9.4, -18, 12), 1.5, 0.4).paint(p, lambda x, y, z, n, d: ("horn", 0.8 + 0.2 * z + 0.6 * n[2]))        # tusks
     for x, y, long, wide in ((0, -14, 9, 2.2), (2.6, -12, 7, 1.8), (0, -9, 10, 2.2)):        # its beard
         for s in (-1, 1) if x else (1,):
             tuft(p, (s * x - 0.5, y, -3), (s * 0.05, 0.6, -1), long, wide, lambda t: ("ice", 1.6 + 3 * t))
@@ -358,7 +359,7 @@ def ice_head():
     for q in [q for q in p.v if q[1] < 0 and q[2] < -1]:
         del p.v[q]
     Flesh(1).both("ball", (4.3, -12, 3.6), (1.7, 5, 1.1), turn=10).paint(p, lambda x, y, z, n, d: ("pearl", 3.6 + n[2]))
-    set_eyes(p, EYE, -16, 4, {"b": ("pearl", 3.8, False), "k": ("abyss", 0, False), "i": ("amber", 0.8, True), "h": ("amber", 2, True), "p": ("amber", 0.2, True)})
+    set_eyes(p, EYE, -16, 4, {"b": ("pearl", 3.8, False), "k": ("abyss", 0, False), "i": ("amber", 0.8, True), "h": ("amber", 2, True)})
     Flesh(1).both("bone", (3.6, -4, 4), (5.4, 4, 7.4), 1.7, 1.3).both("bone", (5.4, 4, 7.4), (6.2, 15, 8.6), 1.3, 0.4).paint(p, lambda x, y, z, n, d: ("gilt", 0.8 + 0.12 * (y + 4) + 0.6 * n[2]))
     for s in (-1, 1):
         Flesh(1).bone((s * 3, -19.5, -1), (s * 3, -17.6, -8), 1.1, 0.35).paint(p, lambda x, y, z, n, d: ("snow", 5))

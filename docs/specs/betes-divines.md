@@ -60,6 +60,17 @@ Essayer : `/ctd bird`, `/ctd bird leave`.
 
 ---
 
+## Elles doivent faire peur
+
+Les quatre partagent les mêmes signes, posés dans `flesh.py`, les peintres et `BeastDread` :
+
+- **Regard** : une fente qui brûle au fond d'une orbite noire, sous une arcade basse ; jamais de pupille ronde.
+- **Gueule** : entrouverte même au repos, des crocs de longueurs inégales, du feu dans la gorge de l'Oiseau.
+- **Couleurs** : corps sombre, une seule teinte vive pour les flammes, la crinière ou le givre.
+- **Posture** : le Tigre avance la tête sous les épaules sans quitter sa proie des yeux ; il ne la relève que pour rugir ou s'incliner.
+- **Poids** : chaque pas du Tigre et de la Tortue fait trembler la vue, chaque cri aussi (moins loin on est, plus c'est fort, rien après 40 blocs).
+- **Effroi** : sous leur regard, les bords de l'écran s'assombrissent et le cœur bat de plus en plus vite. Moitié moins en combat, pour garder les signaux au sol lisibles ; plus rien quand la bête bénit ou s'en va. Suit le réglage « Effets de distorsion » du jeu.
+
 ## Le Tigre Blanc (automne, Métal)
 
 Ce qui lui est propre est dans `WhiteTiger`, `TigerFight`, `TigerBlade` et `TigerSettings`. Modèles : `tools/models3d/white_tiger.py`.

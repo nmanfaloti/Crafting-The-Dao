@@ -26,7 +26,9 @@ public final class TortoisePainter extends PartPainter {
     private static final int COILS = 27;
     private static final int NECK = 11;
     private static final float HEAD_OVER = 78;
-    private static final float HEAD_SIZE = 1.15f;
+    private static final float HEAD_SIZE = 1.3f;
+    /** That of its own head. */
+    private static final float JAWS_SIZE = 1.25f;
 
     /**
      * How it holds itself; all go from 0 to 1 but where it says so.
@@ -116,9 +118,10 @@ public final class TortoisePainter extends PartPainter {
         part("black_neck", 0, 0, 0);
         pose.translate(0, 1.5f, 13);
         turnX(13 + proud + 4 * how.sunk - 8 * up + 14 * how.rears - breath);
+        pose.scale(JAWS_SIZE, JAWS_SIZE, JAWS_SIZE);
         part("black_head", 0, 0, 0);
         pose.translate(0, -6, 9);
-        turnX(2 + breath + 30 * how.roars);
+        turnX(13 + 2 * breath + 24 * how.roars);
         part("black_jaw", 0, 0, 0);
         pose.popPose();
     }
@@ -162,7 +165,7 @@ public final class TortoisePainter extends PartPainter {
         pose.translate(head.x, head.y, head.z);
         towards(look);
         pose.scale(HEAD_SIZE, HEAD_SIZE, HEAD_SIZE);
-        float open = Math.max(Math.max(0.45f * how.rises, how.breathes), Mth.sin(how.bites * Mth.PI));
+        float open = Math.max(Math.max(0.3f + 0.3f * how.rises, how.breathes), Mth.sin(how.bites * Mth.PI));
         turnX(-12 * open);
         part("ice_head", 0, 0, 0);
         pose.translate(0, -2, 3);
