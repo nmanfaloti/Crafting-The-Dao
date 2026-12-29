@@ -29,7 +29,7 @@ Après chaque art il se repose, la tête à portée. Seul 10 s, il oublie le com
 
 ## Le corps
 
-La tête vole ; `Trail` garde ses passages et le corps les suit, des deux côtés (serveur et client). Les virages s'arrondissent et le corps s'écarte de la tête. Huit morceaux (`BeastPart`) reçoivent les coups. Les anneaux trop près de l'œil ne sont pas dessinés.
+La tête vole ; `Spine` tire le corps derrière elle, maillon par maillon, des deux côtés (serveur et client). Un maillon tourne peu par rapport au précédent, se redresse et se remet à plat peu à peu, reste au-dessus du sol et s'écarte de la tête. Huit morceaux (`BeastPart`) reçoivent les coups. Les anneaux trop près de l'œil ne sont pas dessinés.
 
 ## Essayer
 
