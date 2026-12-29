@@ -12,7 +12,7 @@ Première version : quatre saisons et un évènement du ciel, la pluie d'étoile
 
 - Couleurs de l'herbe et des feuilles (`SeasonColors`) : chaque arbre a son or, son orange ou son rouge en automne ; givre en hiver ; les sapins restent verts. Les terres chaudes ne changent pas.
 - Le dernier quart d'une saison glisse vers la suivante en quatre pas ; la couleur gagne le pays à partir du joueur (`SeasonClient`).
-- Dans l'air (`SeasonAir`) : pétales, lucioles la nuit, feuilles mortes, flocons.
+- Dans l'air (`SeasonAir`) : pétales, lucioles les nuits d'été (particule `firefly`), feuilles mortes, flocons.
 - En hiver, la pluie des terres douces tombe en neige (`WinterSkyMixin`). C'est une image : rien ne se pose, le monde n'est jamais modifié.
 
 ## Les herbes

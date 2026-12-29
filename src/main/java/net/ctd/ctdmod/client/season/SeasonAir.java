@@ -23,7 +23,7 @@ public final class SeasonAir {
     private static final int UNDER = 8;
     /** Of the places that could, one out of this many lets something go. */
     private static final int LEAVES = 3;
-    private static final int FIREFLIES = 5;
+    private static final int FIREFLIES = 2;
     private static final int FLAKES = 25;
     private static final int GUST_TICKS = 60;
     private static final int GUST = 5;
@@ -63,7 +63,7 @@ public final class SeasonAir {
     private static ParticleOptions of(ClientLevel level, Season season, BlockPos pos) {
         return switch (season) {
             case SPRING -> ParticleTypes.CHERRY_LEAVES;
-            case SUMMER -> CTDParticles.HERB_MOTE.get();
+            case SUMMER -> CTDParticles.FIREFLY.get();
             case AUTUMN -> ColorParticleOption.create(CTDParticles.LEAF.get(), FastColor.ARGB32.opaque(SeasonColors.leaves(level, pos)));
             case WINTER -> ParticleTypes.SNOWFLAKE;
         };
@@ -85,7 +85,7 @@ public final class SeasonAir {
             case SUMMER -> {
                 long hour = level.getDayTime() % DAY;
                 if (hour > DUSK && hour < DAWN && state.is(Blocks.GRASS_BLOCK) && random.nextInt(FIREFLIES) == 0 && !level.isRaining() && !level.getBlockState(at.above()).isSolid()) {
-                    level.addParticle(CTDParticles.HERB_MOTE.get(), x, y + 1.2 + random.nextDouble() * 1.4, z, 0, 0.005, 0);
+                    level.addParticle(CTDParticles.FIREFLY.get(), x, y + 1.5 + random.nextDouble() * 1.6, z, 0, 0, 0);
                 }
             }
             case WINTER -> {

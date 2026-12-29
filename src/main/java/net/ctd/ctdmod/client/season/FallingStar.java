@@ -23,8 +23,8 @@ public final class FallingStar implements WorldEffect {
     private static final int VIOLET = 0xB08CFF;
     private static final int FALLS = SeasonSettings.STAR_FALLS;
     private static final int BURST = 22;
-    /** Ticks left to the shard to appear, and those its light takes to go. */
-    private static final int WAITED = 20;
+    /** Ticks left to the shard to appear, for a server that is late, and those its light takes to go. */
+    private static final int WAITED = 100;
     private static final int GOES = 20;
     private static final double SHARD = 4;
     private static final double SEEN = 220;
@@ -35,6 +35,8 @@ public final class FallingStar implements WorldEffect {
     private final int seed;
     private Vec3 rests;
     private int age;
+    /** Whether the shard has come. */
+    private boolean isThere;
     /** Since when nothing is left to pick up. */
     private int gone;
 
@@ -61,12 +63,13 @@ public final class FallingStar implements WorldEffect {
             WorldEffects.sound(to, SoundEvents.AMETHYST_CLUSTER_BREAK, 5, 0.6f);
             WorldEffects.sound(to, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST_FAR, 4, 0.8f);
         }
-        if (age > FALLS + WAITED) {
+        if (age > FALLS) {
             List<ItemEntity> left = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(rests, SHARD, 2 * SHARD, SHARD), item -> item.getItem().is(CTDSeasons.STAR_SHARD.get()));
-            if (left.isEmpty()) {
-                gone++;
-            } else {
+            if (!left.isEmpty()) {
+                isThere = true;
                 rests = left.getFirst().position();
+            } else if (isThere || age > FALLS + WAITED) {
+                gone++;
             }
         }
     }

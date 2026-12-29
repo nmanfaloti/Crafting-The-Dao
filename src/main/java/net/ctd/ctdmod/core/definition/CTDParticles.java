@@ -31,6 +31,9 @@ public final class CTDParticles {
     /** A leaf of the maples, that falls as the petals of the cherry tree do. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MAPLE_LEAF = simple("maple_leaf");
 
+    /** A firefly of the summer nights. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FIREFLY = simple("firefly");
+
     /** A wide bank of mist that lies in a valley. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MIST_BANK = simple("mist_bank");
 
