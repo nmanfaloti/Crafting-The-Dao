@@ -31,6 +31,10 @@ public class DishItem extends CTDBaseItem {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.8f).alwaysEdible().usingConvertsTo(Items.BOWL).build();
     }
 
+    public Dish dish() {
+        return dish;
+    }
+
     public static Quality quality(ItemStack stack) {
         return stack.getOrDefault(CTDDataComponents.DISH_QUALITY.get(), Quality.GOOD);
     }

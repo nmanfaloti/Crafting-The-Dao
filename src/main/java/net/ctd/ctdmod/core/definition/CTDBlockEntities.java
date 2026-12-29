@@ -116,6 +116,9 @@ public class CTDBlockEntities {
     public static final DeferredBlockEntityType<net.ctd.ctdmod.cuisine.FeastEntity> FEAST =
         create("feast", net.ctd.ctdmod.cuisine.FeastEntity.class, CTDBlocks.FEAST);
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.HerbStallEntity> HERB_STALL =
+        create("herb_stall", net.ctd.ctdmod.village.HerbStallEntity.class, CTDBlocks.HERB_STALL);
+
     public static final DeferredBlockEntityType<net.ctd.ctdmod.garden.SpiritHiveEntity> SPIRIT_HIVE =
         create("spirit_hive", net.ctd.ctdmod.garden.SpiritHiveEntity.class, CTDBlocks.SPIRIT_HIVE);
 

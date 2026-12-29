@@ -1,6 +1,6 @@
-"""Paints the robe of the alchemist villager (and of its zombie), drawn over the villager's own skin.
+"""Paints the robes of the alchemist and of the herbalist (and of their zombies), drawn over the villager's own skin.
 
-    python tools/village/alchemist_robe.py
+    python tools/village/robes.py
 """
 from pathlib import Path
 
@@ -75,17 +75,44 @@ def hat(img):
                 img.putpixel((x0 + x, y0 + 2), (*GOLD[2], 255))
 
 
-def paint(kind, arms):
+def straw_hat(img):
+    """The one of the fields: a round top and a wide brim."""
+    for name, face in {**cube(32, 0, 8, 10, 8), **{f"brim {k}": f for k, f in cube(30, 47, 16, 16, 1).items()}}.items():
+        x0, y0, w, h = face
+        for y in range(h if name == "top" or name.startswith("brim") else 5):
+            for x in range(w):
+                around = max(abs(x - (w - 1) / 2), abs(y - (h - 1) / 2))
+                if name in ("brim front", "brim back") and abs(x - 7.5) + abs(y - 7.5) > 12:
+                    continue                                    # round corners
+                ring = int(around) if name == "top" or name.startswith("brim") else y
+                img.putpixel((x0 + x, y0 + y), (*STRAW[(ring + (x + y) % 2) % len(STRAW)], 255))
+        if name in ("front", "back", "left", "right"):
+            row(img, face, 4, GOLD[1])
+
+
+def paint(job, head, kind, arms):
     img = Image.new("RGBA", (64, 64))
     robe(img, 16, 20, 8, 12, 6, 8)
     robe(img, 0, 38, 8, 20 if kind == "villager" else 18, 6, 8)
     for arm in arms:
         sleeves(img, *arm)
-    hat(img)
-    path = OUT / kind / "profession/alchemist.png"
+    head(img)
+    path = OUT / kind / f"profession/{job}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
+    if head is straw_hat:
+        path.with_name(path.name + ".mcmeta").write_text('{\n  "villager": {\n    "hat": "full"\n  }\n}\n')
 
 
-paint("villager", [(44, 22, 4, 8, 4)])
-paint("zombie_villager", [(44, 22, 4, 12, 4)])
+def both(job, head):
+    paint(job, head, "villager", [(44, 22, 4, 8, 4)])
+    paint(job, head, "zombie_villager", [(44, 22, 4, 12, 4)])
+
+
+STRAW = [(176, 138, 66), (201, 163, 84), (222, 188, 108)]
+both("alchemist", hat)
+# Hemp, with a sash and hems of leaves
+JADE = [(104, 82, 54), (124, 99, 66), (143, 116, 79), (160, 133, 94)]
+GOLD = [(48, 84, 38), (74, 122, 52), (120, 170, 78)]
+INK = (52, 40, 28)
+both("herbalist", straw_hat)

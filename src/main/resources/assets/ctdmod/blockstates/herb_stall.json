@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,season=spring": {
+      "model": "ctdmod:block/herb_stall/spring"
+    },
+    "facing=north,season=summer": {
+      "model": "ctdmod:block/herb_stall/summer"
+    },
+    "facing=north,season=autumn": {
+      "model": "ctdmod:block/herb_stall/autumn"
+    },
+    "facing=north,season=winter": {
+      "model": "ctdmod:block/herb_stall/winter"
+    },
+    "facing=east,season=spring": {
+      "model": "ctdmod:block/herb_stall/spring",
+      "y": 90
+    },
+    "facing=east,season=summer": {
+      "model": "ctdmod:block/herb_stall/summer",
+      "y": 90
+    },
+    "facing=east,season=autumn": {
+      "model": "ctdmod:block/herb_stall/autumn",
+      "y": 90
+    },
+    "facing=east,season=winter": {
+      "model": "ctdmod:block/herb_stall/winter",
+      "y": 90
+    },
+    "facing=south,season=spring": {
+      "model": "ctdmod:block/herb_stall/spring",
+      "y": 180
+    },
+    "facing=south,season=summer": {
+      "model": "ctdmod:block/herb_stall/summer",
+      "y": 180
+    },
+    "facing=south,season=autumn": {
+      "model": "ctdmod:block/herb_stall/autumn",
+      "y": 180
+    },
+    "facing=south,season=winter": {
+      "model": "ctdmod:block/herb_stall/winter",
+      "y": 180
+    },
+    "facing=west,season=spring": {
+      "model": "ctdmod:block/herb_stall/spring",
+      "y": 270
+    },
+    "facing=west,season=summer": {
+      "model": "ctdmod:block/herb_stall/summer",
+      "y": 270
+    },
+    "facing=west,season=autumn": {
+      "model": "ctdmod:block/herb_stall/autumn",
+      "y": 270
+    },
+    "facing=west,season=winter": {
+      "model": "ctdmod:block/herb_stall/winter",
+      "y": 270
+    }
+  }
+}
