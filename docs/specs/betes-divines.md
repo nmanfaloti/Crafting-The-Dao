@@ -57,3 +57,24 @@ Tout ce qui précède sur la venue, l'offrande et la récompense vaut pour lui (
 Son œuf brisé, il s'incline et laisse son butin.
 
 Essayer : `/ctd bird`, `/ctd bird leave`.
+
+---
+
+## Le Tigre Blanc (automne, Métal)
+
+Ce qui lui est propre est dans `WhiteTiger`, `TigerFight`, `TigerBlade` et `TigerSettings`. Modèles : `tools/models3d/white_tiger.py`.
+
+- **Le signe** : des nuages pâles, déchirés par quatre grandes griffes ; on voit la nuit au travers le jour, et de l'or la nuit (`white_sky`).
+- **Sa marche** : il descend du ciel en courant, puis reste au sol, sous les arbres. Des fleurs blanches et dorées poussent, les baies mûrissent, les citrouilles et les melons donnent leur fruit (pas si `mobGriefing` est faux).
+- **L'offrande** : un plat Céleste ou une herbe ancestrale de Métal. Récompense : une Essence Blanche et l'**Acier Blanc** (+8 armure, +4 robustesse, recul réduit de 60 %, attaque 20 % plus rapide, 3 jours).
+- **Son armure** : elle ne laisse passer que 25 % des dégâts. Seules ses propres lames la brisent, s'il bondit contre l'une d'elles.
+
+| Art | Signe au sol | Effet |
+|---|---|---|
+| Pluie de lames | un cercle sous chaque joueur et un autour, 3 vagues (4 sous 50 % de vie) | 9 dégâts ; les lames restent plantées 35 s, 8 au plus |
+| Bond | deux lignes et un cercle d'arrivée | 13 dégâts, projette. **Une lame entre les lignes s'allume** : il s'y brise, reste à terre 5 s, et n'a plus d'armure pendant 14 s en tout |
+| Griffes | trois entailles en éventail | 9 dégâts ; une seconde volée entre les premières sous 50 % de vie |
+
+Il bondit toujours après avoir planté ses lames.
+
+Essayer : `/ctd tiger`, `/ctd tiger leave`.

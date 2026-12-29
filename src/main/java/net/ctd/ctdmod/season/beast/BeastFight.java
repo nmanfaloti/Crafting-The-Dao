@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class BeastFight {
     /** One thing it does; REST is after each of the others. */
     public enum Step {
-        WANDER, DIVE, ROOTS, BREATH, FEATHERS, WAVES, EGG, REST
+        WANDER, DIVE, ROOTS, BREATH, FEATHERS, WAVES, EGG, POUNCE, CLAWS, BLADES, STUNNED, REST
     }
 
     /** What will happen in a moment. */
@@ -125,7 +125,7 @@ public abstract class BeastFight {
         };
         age++;
         if (isOver) {
-            begin(step == Step.WANDER ? next() : step == Step.REST || step == Step.EGG ? Step.WANDER : Step.REST, enemy);
+            begin(step == Step.WANDER ? next() : step == Step.REST || step == Step.EGG || step == Step.STUNNED ? Step.WANDER : Step.REST, enemy);
         }
         return true;
     }

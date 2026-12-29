@@ -9,7 +9,8 @@ import net.minecraft.network.codec.StreamCodec;
 /** The divine beasts, one for each season. */
 public enum DivineKind {
     AZURE_DRAGON(Season.SPRING),
-    VERMILION_BIRD(Season.SUMMER);
+    VERMILION_BIRD(Season.SUMMER),
+    WHITE_TIGER(Season.AUTUMN);
 
     public static final StreamCodec<ByteBuf, DivineKind> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[Math.floorMod(i, values().length)], DivineKind::ordinal);
 

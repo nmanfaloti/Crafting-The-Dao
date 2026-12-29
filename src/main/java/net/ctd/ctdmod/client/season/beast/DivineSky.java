@@ -30,7 +30,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * The signs of a divine beast: the sky takes its colour and its clouds gather over where it is, and its cry comes from there. Jade
- * and winding for the Azure Dragon; for the Vermilion Bird they burn, and open like two wings.
+ * and winding for the Azure Dragon; for the Vermilion Bird they burn, and open like two wings;
+ * for the White Tiger they are pale, and torn by four great claws.
  */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class DivineSky {
@@ -47,7 +48,8 @@ public final class DivineSky {
 
     private static final Map<DivineKind, Sign> SIGNS = new EnumMap<>(Map.of(
             DivineKind.AZURE_DRAGON, new Sign("azure_sky", SoundEvents.ENDER_DRAGON_GROWL, 0.52f, 1.12f, 1.06f),
-            DivineKind.VERMILION_BIRD, new Sign("vermilion_sky", SoundEvents.PHANTOM_DEATH, 1.35f, 0.82f, 0.55f)));
+            DivineKind.VERMILION_BIRD, new Sign("vermilion_sky", SoundEvents.PHANTOM_DEATH, 1.35f, 0.82f, 0.55f),
+            DivineKind.WHITE_TIGER, new Sign("white_sky", SoundEvents.RAVAGER_ROAR, 1.10f, 1.03f, 0.88f)));
 
     /** The sky of one of them: its shader, its cry, and what the colours of the horizon become. */
     private static final class Sign {

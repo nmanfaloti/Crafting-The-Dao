@@ -118,6 +118,51 @@ FIRE = [
 ]
 FIRE_COLORS = {**VERMILION_COLORS, "g": "#7a0f14"}
 
+# A drop of white steel, scratched by three claws
+STEEL = [
+    "................",
+    ".......oo.......",
+    "......o44o......",
+    "......o44o......",
+    ".....o4443o.....",
+    "....o444333o....",
+    "...o4wg433g3o...",
+    "..o44gw33gw32o..",
+    "..o4gw33gw3g2o..",
+    ".o44g33gw3gw22o.",
+    ".o4gw3gw3gw222o.",
+    ".o3g33g33g2221o.",
+    "..o333332222 1o.",
+    "...o3322221 1o..",
+    "....ooo111ooo...",
+    ".......ooo......",
+]
+STEEL = [row.replace(" ", "1") for row in STEEL]
+STEEL_COLORS = {"o": "#1b1e2b", "1": "#4b5468", "2": "#7a869c", "3": "#aab7c9", "4": "#ecf2fa", "w": "#fff3c0", "g": "#ffb52e"}
+
+# The face of a tiger
+MASK = [
+    "..................",
+    "..oo..........oo..",
+    ".o44o........o44o.",
+    ".o4r4oooooooo4r4o.",
+    ".o44443k33k34444o.",
+    "..o4444k33k4444o..",
+    "..o444kkkkkk444o..",
+    ".o44444k33k44444o.",
+    ".okk4444444444kko.",
+    ".o44kk444444kk44o.",
+    ".o44gwk4444kwg44o.",
+    ".okk4kk4444kk4kko.",
+    ".o44444rrrr44444o.",
+    "..okk444rr444kko..",
+    "...o44k4kk4k44o...",
+    "....o44wkkw44o....",
+    ".....oow44woo.....",
+    ".......oooo.......",
+]
+MASK_COLORS = {"o": "#1b1e2b", "k": "#2f3345", "3": "#d0d2da", "4": "#f4f4f0", "r": "#c2636a", "g": "#ff9d1c", "w": "#ffd84a"}
+
 # Seen flat, from the side, and folded
 LEAVES = [
     ["........", "...22...", "..2332..", ".233132.", ".231332.", "..2132..", "...1....", "..1....."],
@@ -142,6 +187,8 @@ if __name__ == "__main__":
     paint(ESSENCE, ESSENCE_COLORS, "item/azure_essence.png")
     paint(BLESSING, BLESSING_COLORS, "mob_effect/azure_blessing.png")
     paint(VERMILION, VERMILION_COLORS, "item/vermilion_essence.png")
+    paint(STEEL, STEEL_COLORS, "item/white_essence.png")
+    paint(MASK, MASK_COLORS, "mob_effect/white_blessing.png")
     paint(FIRE, FIRE_COLORS, "mob_effect/vermilion_blessing.png")
     for i, leaf in enumerate(LEAVES):
         paint(leaf, LEAF_COLORS, f"particle/leaf_{i}.png")

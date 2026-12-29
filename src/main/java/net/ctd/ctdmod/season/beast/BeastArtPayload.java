@@ -20,7 +20,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public record BeastArtPayload(DivineKind kind, Art art, int beast, Vec3 from, Vec3 to, int before, int lasts) implements CustomPacketPayload {
     public enum Art {
-        DIVE, ROOTS, BREATH, FEATHER, WAVE, BURNING, REBIRTH, BLESSING, DEFEAT
+        DIVE, ROOTS, BREATH, FEATHER, WAVE, BURNING, REBIRTH, POUNCE, CLAWS, BLADE, BREAK, BLESSING, DEFEAT
     }
 
     public static final Type<BeastArtPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "beast_art"));

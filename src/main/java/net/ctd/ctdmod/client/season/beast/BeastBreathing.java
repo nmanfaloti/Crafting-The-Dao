@@ -14,8 +14,12 @@ import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.season.beast.AzureDragon;
 import net.ctd.ctdmod.season.beast.DivineBeast;
+import net.ctd.ctdmod.season.beast.DivineKind;
 import net.ctd.ctdmod.season.beast.SpringBud;
+import net.ctd.ctdmod.season.beast.TigerBlade;
 import net.ctd.ctdmod.season.beast.VermilionBird;
+import net.ctd.ctdmod.season.beast.WhiteTiger;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -26,7 +30,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
-/** What is always around a divine beast: the clouds and petals of the dragon and the life it takes from its lotuses, the fire the bird trails. */
+/** What is always around a divine beast: the clouds and petals of the dragon and the life it takes from its lotuses, the fire the bird trails, the leaves and clouds of the tiger. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
 public final class BeastBreathing implements WorldEffect {
     private static final int MINT = 0x8FF0C8;
@@ -36,6 +40,7 @@ public final class BeastBreathing implements WorldEffect {
     private static final int BENDS = 12;
     private static final int ORANGE = 0xFF7A2A;
     private static final int GOLD = 0xFFC552;
+    private static final int STEEL = 0xA9C4E6;
     /** Places kept of each end of its wings and tail. */
     private static final int TRAIL = 16;
     private static final int BETWEEN = 4;
@@ -55,7 +60,7 @@ public final class BeastBreathing implements WorldEffect {
 
     @SubscribeEvent
     static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide && (event.getEntity() instanceof DivineBeast || event.getEntity() instanceof SpringBud)) {
+        if (event.getLevel().isClientSide && (event.getEntity() instanceof DivineBeast || event.getEntity() instanceof SpringBud || event.getEntity() instanceof TigerBlade)) {
             BeastBreathing breathing = new BeastBreathing(event.getEntity());
             WorldEffects.add(breathing);
             ALL.put(event.getEntity(), breathing);
@@ -71,6 +76,22 @@ public final class BeastBreathing implements WorldEffect {
     private void tick(VermilionBird bird) {
         asEgg = bird.isEgg() ? asEgg + 1 : 0;
         Vec3[] tips = VermilionBirdRenderer.tips(bird);
+        follow(tips);
+        RandomSource random = bird.level().random;
+        Vec3 from = tips.length == 0 || random.nextInt(3) == 0 ? bird.head() : tips[random.nextInt(tips.length)].lerp(bird.head(), random.nextDouble() * 0.6);
+        bird.level().addAlwaysVisibleParticle(random.nextInt(3) == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME, true, from.x + 0.4 * random.nextGaussian(), from.y + 0.3 * random.nextGaussian(),
+                from.z + 0.4 * random.nextGaussian(), 0, -0.02, 0);
+    }
+
+    private void tick(WhiteTiger tiger) {
+        follow(WhiteTigerRenderer.eyes(tiger));
+        RandomSource random = tiger.level().random;
+        Vec3 at = tiger.position().add(3 * random.nextGaussian(), 1 + 5 * random.nextDouble(), 3 * random.nextGaussian());
+        tiger.level().addAlwaysVisibleParticle(BeastArtEffect.falls(DivineKind.WHITE_TIGER), true, at.x, at.y, at.z, 0, -0.03, 0);
+    }
+
+    /** Keeps where these have been. */
+    private void follow(Vec3[] tips) {
         for (int i = 0; i < trails.size(); i++) {
             Deque<Vec3> trail = trails.get(i);
             if (i < tips.length) {
@@ -80,10 +101,6 @@ public final class BeastBreathing implements WorldEffect {
                 trail.removeLast();
             }
         }
-        RandomSource random = bird.level().random;
-        Vec3 from = tips.length == 0 || random.nextInt(3) == 0 ? bird.head() : tips[random.nextInt(tips.length)].lerp(bird.head(), random.nextDouble() * 0.6);
-        bird.level().addAlwaysVisibleParticle(random.nextInt(3) == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME, true, from.x + 0.4 * random.nextGaussian(), from.y + 0.3 * random.nextGaussian(),
-                from.z + 0.4 * random.nextGaussian(), 0, -0.02, 0);
     }
 
     /** More places between these, for the line through them to have no corners. */
@@ -105,20 +122,49 @@ public final class BeastBreathing implements WorldEffect {
         return all;
     }
 
-    private void render(VermilionBird bird, FxBrush brush, float partialTick) {
-        Vec3[] tips = VermilionBirdRenderer.tips(bird);
+    /** Light behind each of these, as wide as {@code wide} on each side. */
+    private void trails(FxBrush brush, Vec3[] tips, float wide, int outside, int inside) {
         for (int i = 0; i < trails.size(); i++) {
             List<Vec3> points = new ArrayList<>(trails.get(i));
             if (i < tips.length) {
                 points.addFirst(tips[i]);
-                brush.facing(Effect.GLOW, tips[i], 1.4f, ORANGE, 0.5f, seed + i);
+                brush.facing(Effect.GLOW, tips[i], 1.6f * wide, outside, 0.5f, seed + i);
             }
             if (points.size() > 2) {
                 points = rounded(points);
-                brush.ribbon(Effect.RIBBON, points, along -> 0.9f * (1 - 0.6f * along), ORANGE, along -> 0.85f * (1 - along), seed + i);
-                brush.ribbon(Effect.RIBBON, points, along -> 0.32f * (1 - along), GOLD, along -> 1 - along, seed + i + 5);
+                brush.ribbon(Effect.RIBBON, points, along -> wide * (1 - 0.6f * along), outside, along -> 0.85f * (1 - along), seed + i);
+                brush.ribbon(Effect.RIBBON, points, along -> 0.35f * wide * (1 - along), inside, along -> 1 - along, seed + i + 5);
             }
         }
+    }
+
+    private void render(WhiteTiger tiger, FxBrush brush, float now, float partialTick) {
+        trails(brush, WhiteTigerRenderer.eyes(tiger), 0.32f, GOLD, 0xFFF6D8);
+        Vec3 foot = tiger.getPosition(partialTick);
+        if (tiger.mode() == DivineBeast.Mode.LEAVES || !tiger.level().getBlockState(BlockPos.containing(foot.x, foot.y - 1.5, foot.z)).isSolid() && tiger.act() != WhiteTiger.Act.LEAPS) {
+            for (int i = 0; i < 6; i++) {                                                   // in the sky it runs on clouds
+                double turn = now * 0.04 + i * 1.05;
+                brush.facing(Effect.CUSHION, foot.add(2.2 * Math.cos(turn), -0.3 + 0.2 * Math.sin(turn * 2), 2.2 * Math.sin(turn)), 1.7f, 0xF6F1E2, 0.7f, seed + i);
+            }
+        }
+        if (!tiger.isArmoured()) {
+            brush.facing(Effect.SPARKS, tiger.head(partialTick), 4, GOLD, 0.6f, seed);
+        }
+    }
+
+    private void render(TigerBlade blade, FxBrush brush, float partialTick) {
+        Vec3 foot = blade.getPosition(partialTick);
+        float lit = blade.isLit() ? 1 : 0;
+        brush.flat(Effect.SWIRL, foot.add(0, 0.08, 0), 1.2f + 0.8f * lit, lit > 0 ? GOLD : STEEL, 0.4f + 0.6f * lit, seed);
+        brush.facing(Effect.GLOW, foot.add(0, 2.2, 0), 1.8f + lit, lit > 0 ? GOLD : STEEL, 0.15f + 0.5f * lit, seed);
+        if (lit > 0) {                                                                      // here it will break
+            brush.beam(foot, 11, 0.7f, GOLD, 0.8f, seed);
+            brush.facing(Effect.RAYS, foot.add(0, 2.4, 0), 2.6f, GOLD, 0.8f, seed + 1);
+        }
+    }
+
+    private void render(VermilionBird bird, FxBrush brush, float partialTick) {
+        trails(brush, VermilionBirdRenderer.tips(bird), 0.9f, ORANGE, GOLD);
         if (!bird.isEgg()) {
             brush.facing(Effect.GLOW, bird.head(partialTick), 6.5f, ORANGE, 0.28f, seed);
             brush.facing(Effect.SPARKS, bird.head(partialTick), 5, GOLD, 0.7f, seed + 9);
@@ -130,6 +176,8 @@ public final class BeastBreathing implements WorldEffect {
         age++;
         if (body instanceof VermilionBird bird) {
             tick(bird);
+        } else if (body instanceof WhiteTiger tiger) {
+            tick(tiger);
         }
         if (body instanceof AzureDragon dragon) {
             List<Vec3> links = dragon.body(1);
@@ -150,6 +198,10 @@ public final class BeastBreathing implements WorldEffect {
         float now = age + partialTick;
         if (body instanceof VermilionBird bird) {
             render(bird, brush, partialTick);
+        } else if (body instanceof WhiteTiger tiger) {
+            render(tiger, brush, now, partialTick);
+        } else if (body instanceof TigerBlade blade) {
+            render(blade, brush, partialTick);
         } else if (body instanceof AzureDragon dragon) {
             List<Vec3> links = dragon.body(partialTick);
             for (int i = 2; i < links.size() - 2; i += CLOUD_EVERY) {

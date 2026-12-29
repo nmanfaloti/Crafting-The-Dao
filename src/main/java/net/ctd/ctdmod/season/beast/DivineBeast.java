@@ -54,6 +54,9 @@ public abstract class DivineBeast extends Mob {
     private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(DivineBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(DivineBeast.class, EntityDataSerializers.BOOLEAN);
     private static final int LOOKS = 10;
+    /** How fast one that walks climbs, and comes down. */
+    private static final double UP = 0.7;
+    private static final double DOWN = 1.3;
     /** It leaves for good after this, even if it did not get high enough. */
     private static final int GONE = 400;
 
@@ -156,23 +159,35 @@ public abstract class DivineBeast extends Mob {
 
     /** Flies towards there, turning by no more than this in a tick. */
     void steer(Vec3 goal, double speed, float degrees) {
-        Vec3 wanted = goal.subtract(head());
+        Vec3 wanted = towards(goal);
         if (wanted.lengthSqr() > 0.01) {
             way = turned(way, wanted.normalize(), degrees * Mth.DEG_TO_RAD);
         }
         pace += Mth.clamp(speed - pace, -0.06, 0.06);
-        setPos(position().add(way.scale(pace)));
+        setPos(step(position().add(way.scale(pace))));
         face(way, 30);
+    }
+
+    /** Whether it goes on the ground, and not through the air. */
+    protected boolean walks() {
+        return false;
+    }
+
+    private Vec3 towards(Vec3 goal) {
+        return walks() ? goal.subtract(head()).multiply(1, 0, 1) : goal.subtract(head());
+    }
+
+    /** One that walks follows the ground; it comes down to it from the sky as on a slope. */
+    private Vec3 step(Vec3 next) {
+        return walks() ? new Vec3(next.x, getY() + Mth.clamp(ground(next.x, next.z) - getY(), -DOWN, UP), next.z) : next;
     }
 
     /** Goes there without turning away from what it looks at. */
     void glide(Vec3 goal, double speed, Vec3 looksAt) {
-        Vec3 wanted = goal.subtract(head());
+        Vec3 wanted = towards(goal);
         double far = wanted.length();
         pace += Mth.clamp(Math.min(speed, far * 0.15) - pace, -0.05, 0.05);
-        if (far > 0.05) {
-            setPos(position().add(wanted.scale(Math.min(pace, far) / far)));
-        }
+        setPos(step(far > 0.05 ? position().add(wanted.scale(Math.min(pace, far) / far)) : position()));
         Vec3 look = looksAt.subtract(head());
         if (look.lengthSqr() > 0.01) {
             face(look.normalize(), 7);
@@ -446,7 +461,8 @@ public abstract class DivineBeast extends Mob {
 
     // IT LEAVES
 
-    void goAway() {
+    /** It stops everything and goes back to the sky. */
+    public void goAway() {
         endFight();
         parting = 0;
         mode(Mode.LEAVES);

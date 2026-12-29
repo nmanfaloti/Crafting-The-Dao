@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * <li>{@code /ctd stars}: a night with a rain of stars</li>
  * <li>{@code /ctd stars fall}: one star falls close by</li>
  * <li>{@code /ctd dragon}: the Azure Dragon comes in front of you, whatever the season; {@code /ctd dragon leave} sends it back</li>
- * <li>{@code /ctd bird}: the same with the Vermilion Bird</li>
+ * <li>{@code /ctd bird}: the same with the Vermilion Bird; {@code /ctd tiger}: with the White Tiger</li>
  * </ul>
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
@@ -58,7 +58,8 @@ public final class SeasonCommands {
                     return 1;
                 })))
                 .then(beast("dragon", DivineKind.AZURE_DRAGON))
-                .then(beast("bird", DivineKind.VERMILION_BIRD)));
+                .then(beast("bird", DivineKind.VERMILION_BIRD))
+                .then(beast("tiger", DivineKind.WHITE_TIGER)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> beast(String name, DivineKind kind) {
