@@ -213,6 +213,32 @@ public class HerbalistGameTests {
         });
     }
 
+    /** A village may stand over a hollow. */
+    @GameTest(template = "empty", batch = "herbalist_channel")
+    public static void theChannelKeepsItsWater(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(0, 8, 0));
+        level.getStructureManager().get(VillageHouses.field("plains")).orElseThrow().placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, 2);
+        int water = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(at, at.offset(11, 0, 8))) {
+            if (!level.getFluidState(pos).isEmpty()) {
+                water++;
+                level.scheduleTick(pos.immutable(), level.getFluidState(pos).getType(), 1);
+            }
+        }
+        check(h, water == 6, water + " blocks of water");
+        h.runAfterDelay(40, () -> {
+            boolean isDry = BlockPos.betweenClosedStream(at.offset(-1, -3, -1), at.offset(12, -1, 9)).allMatch(pos -> level.getFluidState(pos).isEmpty());
+            BlockPos.betweenClosed(at.offset(-6, -8, -6), at.offset(17, 5, 14)).forEach(pos -> {
+                if (pos.getY() >= at.getY() || !level.getFluidState(pos).isEmpty()) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                }
+            });
+            check(h, isDry, "it leaks");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty")
     public static void fieldsAreComplete(GameTestHelper h) {
         ServerLevel level = h.getLevel();
