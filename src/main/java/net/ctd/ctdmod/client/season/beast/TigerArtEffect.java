@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The arts of the White Tiger: its leap, its claws, the blades that fall, and its armour that breaks. */
+/** The arts of the White Tiger: its leap, its claws, the blades that fall, and its dark coat that breaks. */
 public final class TigerArtEffect implements WorldEffect {
     private static final int WHITE = 0xF4F7FF;
     private static final int STEEL = 0xA9C4E6;
@@ -97,8 +97,8 @@ public final class TigerArtEffect implements WorldEffect {
             }
             case BREAK -> {
                 if (age == 1) {
-                    burst(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()), 90);
-                    burst(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GOLD_BLOCK.defaultBlockState()), 40);
+                    burst(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLACK_WOOL.defaultBlockState()), 90);
+                    burst(ParticleTypes.SOUL, 26);
                     burst(ParticleTypes.CRIT, 30);
                 }
             }

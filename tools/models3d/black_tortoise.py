@@ -1,407 +1,407 @@
 """
-The Black Tortoise of winter, in Minecraft's own pixels: one mesh for each part, put together and moved by TortoisePainter. It is an
-island: its shell is a dome of large six-sided plates one can climb, up to a peak where a serpent of ice is coiled.
+The Black Tortoise of winter, made of large boxes: see boxes.py. TortoisePainter puts it together, with the serpent of ice coiled on its
+peak.
 
     python tools/models3d/black_tortoise.py [--look <picture>]        (plain Python: numpy and Pillow)
 
-Same units as spirit_beasts.py; the head looks towards -y. The origin of the shell is under its middle. DOME follows
-TortoiseSettings.STEPS, on which people walk: 8 pixels to a block, and half a step under or over them at most.
+The origin of the shell is under its middle; 8 pixels are a block. Its terraces are TortoiseSettings.STEPS, on which people walk: the
+first is one block high, each of the others half a block.
 """
 import math
 import sys
 
-import numpy as np
 from PIL import Image
 
-from spirit_herbs import MATURE, Plant, picture_of          # first: it says where the files go
-from spirit_beasts import mass
-from venom_insects import at, merged, write
-from pixel_pots import PALETTES, blotch, colour
-from flesh import EYE, LARGE_EYE, Flesh, set_eyes, tuft
+from boxes import Boxes, Node, drawn, fur, locks, plates, rnd, seen, torn, write
 
-PALETTES.update({
-    "night": ("#04060b", "#0a1018", "#121c27", "#1c2c38", "#2b444e", "#456866", "#74998f"),
-    "hide": ("#05090e", "#0b151d", "#14252f", "#203a43", "#33565c", "#54807e", "#92b8ae"),
-    "gilt": ("#6b4a1c", "#a87a2c", "#dcae4c", "#fbe08c"),
-    "snow": ("#8ea3bd", "#b4c7dc", "#d5e3f0", "#ebf3fa", "#fafdff", "#ffffff"),
-    "moss": ("#16302b", "#22493d", "#336552", "#4c856a", "#75a988"),
-    "rock": ("#1b2029", "#2b333f", "#414c5a", "#5e6c7b", "#8593a1", "#b2bfcb"),
-    "pearl": ("#55769c", "#86a9c8", "#b4cfe2", "#d8e8f1", "#f6fbfb"),
-    "abyss": ("#0b1d38", "#153a66", "#23629a"),
-    "ice": ("#2d6f9f", "#4c9fcb", "#7fcbe8", "#b4e8f7", "#e0f9ff", "#ffffff"),
-    "rime": ("#3fd0e8", "#8ff2ff", "#e2fdff"),
-    "bark": ("#1f1712", "#36281e", "#50402f", "#6d5943"),
-    "needle": ("#0f2a2a", "#184039", "#24594b", "#3a7862"),
-    "gum": ("#4a1826", "#8a3648", "#d0606c", "#eba9a6"),
-    "amber": ("#ff3a18", "#ff8a2a", "#fff0b0"),
-    "horn": ("#4b5a66", "#8496a0", "#c0ced2", "#f0f6f4"),
-})
-
-# How high its shell is, this far from its middle
-DOME = ((0, 32.6), (24, 32), (28.8, 30), (32.4, 28), (38.6, 24), (43.4, 20), (47.6, 16), (51.4, 12), (54.6, 8), (57, 5))
-TOP = 32
-HEXAGON = 27.0
-RIM = 24
+NIGHT = ("#070b12", "#0e1620", "#172430", "#223644", "#35525c")
+HIDE = ("#08131a", "#10212a", "#1a323b", "#28484f", "#44706f")
+UNDER = ("#3c4a52", "#5b6c74", "#80929a", "#a8b8bc", "#d0dcdc")
+ROCK = ("#1b2029", "#2b333f", "#414c5a", "#5e6c7b", "#8593a1")
+SNOW = ("#b4c7dc", "#d5e3f0", "#ebf3fa", "#fafdff", "#ffffff")
+RIME = ("#1f8fb4", "#3fd0e8", "#9ff4ff", "#e8feff")
+ICE = ("#2d6f9f", "#4c9fcb", "#7fcbe8", "#b4e8f7", "#e8fbff")
+PEARL = ("#41648c", "#6f97bc", "#a3c4dc", "#cfe3ef", "#f4fafc")
+GILT = ("#6b4a1c", "#a87a2c", "#dcae4c", "#fbe08c")
+BARK = ("#1f1712", "#36281e", "#50402f", "#6d5943")
+NEEDLE = ("#0b2224", "#123432", "#1c4a42", "#2c6656", "#458a70")
+DARK, MAW, GUM = "#020508", "#1a0a18", "#7a2440"
+TEETH = ("#9fb0bc", "#d6e2e8", "#ffffff")
+STEPS = (7, 6.65, 6.2, 5.7, 5.15, 4.5, 3.6)
+UNIT = 2
 
 
-def dome(r):
-    for (r0, h0), (r1, h1) in zip(DOME, DOME[1:]):
-        if r <= r1:
-            return h0 + (h1 - h0) * (r - r0) / (r1 - r0)
-    return DOME[-1][1]
+def joint(p, parent, pivot=(0, 0, 0), **turns):
+    """One that hangs from another, its pivot counted in the pixels of p."""
+    return p.node(pivot, parent=parent, **turns)
 
 
-def hexagon(x, y):
-    """How far from the edge of the plate this place is on, and the middle of that plate."""
-    best = []
-    row = round(y / (HEXAGON * 0.866))
-    for j in range(row - 1, row + 2):
-        i = round(x / HEXAGON - 0.5 * (j % 2))
-        for k in range(i - 1, i + 2):
-            cx, cy = (k + 0.5 * (j % 2)) * HEXAGON, j * HEXAGON * 0.866
-            best.append((math.hypot(x - cx, y - cy), cx, cy))
-    best.sort()
-    (a, ax, ay), (b, bx, by) = best[:2]
-    return (b * b - a * a) / (2 * math.hypot(ax - bx, ay - by)), ax, ay
+class Large(Boxes):
+    """Boxes whose pivots too are counted in pixels of the picture."""
+
+    def node(self, pivot=(0, 0, 0), rx=0.0, ry=0.0, rz=0.0, parent=None):
+        return super().node([v * self.unit for v in pivot], rx, ry, rz, parent)
+
+
+def tooth(q, n):
+    return TEETH[min(2, int(q[2]))], False
+
+
+def comb(q, n):
+    return (TEETH[1 + (q[2] > 1)], False) if int(q[1] + q[0]) % 3 != 2 and (q[2] < 1 or int(q[1] + q[0]) % 3 == 0) else None
+
+
+def icicles(k):
+    return torn(ICE, 2 + k * 1.3, False, 2, 0.35, 1.4)
+
+
+# ============================================================================= THE ISLAND
+def ridge(x, y):
+    """How far this place is from the nearest of the eight ridges of its shell."""
+    a = (math.degrees(math.atan2(y, x)) - 22.5) % 45
+    return math.hypot(x, y) * math.sin(math.radians(min(a, 45 - a)))
+
+
+def patch(x, y, seed, size=4.0):
+    """Smooth random value from 0 to 1."""
+    x, y = x / size + 50, y / size + 50
+    i, j, f, g = int(x), int(y), x % 1, y % 1
+    f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+    return (rnd(i, j, seed) * (1 - f) + rnd(i + 1, j, seed) * f) * (1 - g) + (rnd(i, j + 1, seed) * (1 - f) + rnd(i + 1, j + 1, seed) * f) * g
+
+
+def ground(x, y, last):
+    """The top of its shell: eight great plates between ridges of cold light, each grown ring after ring; snow lies here and there."""
+    side = ridge(x, y)
+    if side < 0.62:
+        return RIME[1 + (rnd(x // 2 + 99, y // 2 + 99) > 0.6)], True
+    snow = patch(x, y, 3)
+    if snow > 0.60 and side > 1.5:
+        return SNOW[min(4, int(1 + 2 * rnd(x + 99, y + 99, 2) + (snow > 0.7)))], False
+    return NIGHT[max(0, min(4, int(round(1.6 + 1.4 * (side < 1.7) + 1.6 * (rnd(x + 99, y + 99) - 0.5) + 0.6 * last))))], False
 
 
 def black_shell():
-    p = Plant(MATURE, 1)
-    for x in range(-62, 62):
-        for y in range(-62, 62):
-            r, a = math.hypot(x + 0.5, y + 0.5), math.atan2(y + 0.5, x + 0.5)
-            f = (a / (2 * math.pi) * RIM) % 1
-            side = min(f, 1 - f) * 2 * math.pi * r / RIM                                     # how far from the side of a plate of its rim
-            edge = 58.6 - 1.6 * (side < 1.4) - 0.8 * (side < 3)
-            if r > edge:
-                continue
-            if r < 53:                                                                      # its belly
-                deep = 3.5 * max(0, 1 - (r / 53) ** 4)
-                plate = min(abs((abs(x + 0.5)) - 0.5), abs(y % 21 - 10))
-                p.put((x, y, -deep), colour("horn", 1.3 + 0.5 * blotch(x, y, 0, 5) - 1.0 * (plate < 0.8)))
-            far, cx, cy = hexagon(x + 0.5, y + 0.5)
-            outer = r > 50.5
-            if outer:                                                                       # the plates of its rim, that turn up a little
-                k = min(side, r - 50.5, edge - r + 1.5)
-                high = 9.4 - 0.55 * (r - 50.5) + 1.1 * min(1, k / 2)
-                seams = side < 0.7 or r < 51.3
-            else:
-                k = min(far, 51.5 - r)
-                high = dome(r) + 0.34 * k - 0.8
-                seams = k < 0.75
-            high = int(round(high - (1 if seams else 0)))
-            shines = seams and not (outer and r < 51.3)
-            low = 0 if r < 55 else int(r - 55)
-            for h in range(low, high):                                                      # full, for its inside to have no faces
-                p.v.setdefault((x, y, h), (0.1, 0.1, 0.1))
-            for h in range(max(low, high - 7), high + 1):
-                top = h == high
-                if seams and not (shines and top):
-                    p.put((x, y, h), colour("night", 0.6))
-                elif seams:
-                    p.put((x, y, h), colour("rime", 0.1 + 0.5 * (blotch(x, y, 0, 6) > 0)), True)
-                elif outer:
-                    ring = int(k * 0.9) % 3 == 2
-                    p.put((x, y, h), colour("hide", 1.5 + 0.22 * h - 0.9 * ring + 0.4 * blotch(x, y, h, 3)) if h > 1 else colour("gilt", 1.2 + 0.6 * blotch(x, y, h, 3)))
-                else:
-                    if k < 1.9 or r > 48.4:
-                        tone = colour("hide", 4.2 + 0.4 * blotch(x, y, 0, 2))
-                    else:                                                                   # it grew a ring each age
-                        ring = int(k / 1.5) % 2 == 0
-                        tone = colour("night", 1.9 + 0.13 * k - 0.8 * ring + 0.35 * blotch(x, y, h, 3) + 0.5 * top)
-                        if k > 9.6:
-                            tone = colour("hide", 2.6 + 0.12 * k)
-                    p.put((x, y, h), tone)
-            if r > 55:                                                                      # the outside of its rim
-                for h in range(low, high):
-                    p.put((x, y, h), colour("rime", 0.2) if side < 0.7 else colour("gilt", 1.1 + 0.5 * (h - low)) if h <= low + 1 else colour("hide", 0.9 + 0.3 * h), side < 0.7)
-            snow = 0.45 * blotch(cx * 3.1, cy * 2.3, 1, 7) + 0.8 * blotch(x, y, 0, 7) + 0.026 * (30 - r)        # snow lies on some of them, not on their edges
-            if not seams and not outer and snow > 0.42 and k > 2.2:
-                p.put((x, y, high + 1), colour("snow", 3.6 + 0.8 * blotch(x, y, 0, 3) + 0.2 * min(k - 2, 3) * 0.6))
-            elif not seams and not outer and snow < -0.62 and k > 2:
-                p.put((x, y, high), colour("moss", 2.4 + 1.4 * blotch(x, y, 0, 2) + 0.4 * ((x + y) % 2)))
-    for i in range(RIM):                                                                    # spines all around, but where its neck and its tail are
-        a = 2 * math.pi * (i + 0.5) / RIM
-        out = np.array((math.cos(a), math.sin(a), 0.0))
-        if abs(out[0]) > 0.35:
-            long = 13 + 4 * abs(out[0]) - 3 * (i % 2)
-            Flesh(1).bone(out * 55 + (0, 0, 4), out * (55 + long) + (0, 3, 8), 3.4, 0.6).paint(p, lambda x, y, z, n, d: ("horn", 0.5 + 0.17 * (math.hypot(x, y) - 55) + 0.8 * n[2]))
+    p = Large(UNIT)
+    low = 0
+    for k, radius in enumerate(STEPS):
+        top = 4 + 2 * k
+        far = round(radius * 4) - 1                                                        # to the middle of a side of the eight
+        wide = round(far * 0.4142)
+        for turn, (half, deep) in ((0, (far, wide)), (0, (wide, far)), (45, (far, wide)), (45, (wide, far))):
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+
+            def of(q, n, half=half, deep=deep, tall=top - low, k=k, c=c, s=s):
+                x, y = q[0] - half, q[1] - deep
+                x, y = x * c - y * s, x * s + y * c
+                if n[2] > 0:
+                    return ground(x, y, k == len(STEPS) - 1)
+                if n[2] < 0:
+                    return UNDER[1 + (int(q[0]) % 9 > 0) + (int(q[1]) % 9 > 0)], False
+                u = int(q[1] if n[0] else q[0])
+                if ridge(x, y) < 0.7:
+                    return RIME[1], True
+                if k == 0 and q[2] < 1:
+                    return GILT[1 + (u % 4 > 1)], False
+                return HIDE[max(0, min(4, (3 if q[2] > tall - 1 else 1) - (u % 6 == 0) + (rnd(u + 99, k, q[2]) > 0.7)))], False
+            p.box(p.node((0, 0, -0.02 * (turn > 0) - 0.01 * (half < deep)), rz=turn), (-half, -deep, low), (2 * half, 2 * deep, top - low), of)
+        low = top
+    p.box(None, (-20, -20, -2), (40, 40, 2), lambda q, n: (UNDER[1 + (int(q[0]) % 8 > 0) + (int(q[1]) % 8 > 0)], False))
+    for i in range(16):                                                                   # spines all around, but where its neck and its tail are
+        a = 360 / 16 * (i + 0.5)
+        if abs(math.cos(math.radians(a))) < 0.35:
+            continue
+        spine = p.node(rz=a - 90)
+        long = 7 + 2 * (i % 2)
+        horn = joint(p, spine, (0, 26, 2), rx=12)
+        p.box(horn, (-2, 0, -2), (4, long - 2, 4), plates(HIDE, i, 4, 3, 0.6))
+        p.box(joint(p, horn, (0, long - 2, 0), rx=12), (-1, -0.5, -1), (2, 5, 2), lambda q, n: (UNDER[min(4, 1 + int(q[1]))], False))
+    for i in range(8):                                                                     # ice that hangs from its rim
+        hang = p.node(rz=45 * i)
+        of = icicles(i)
+        p.box(joint(p, hang, (0, 27.1, 0.4), rx=-90), (-4, 0, 0), (8, 6, 0), lambda q, n, of=of: of(q[1] / 6, q[0]))
     return p
 
 
-def tree(p, x, y, z, tall, wide, lean):
-    """A pine bent by the wind, its clouds of needles under the snow."""
-    path = lambda t: (x + lean * math.sin(t * 2.6) * 5, y + 2 * math.sin(t * 4), z + tall * t)
-    for i in range(tall * 3):
-        t = i / (tall * 3)
-        q = path(t)
-        thick = 1.6 * (1 - t) + 0.6
-        for dx in range(-2, 3):
-            for dy in range(-2, 3):
-                if math.hypot(dx, dy) <= thick:
-                    p.put((q[0] + dx, q[1] + dy, q[2]), colour("bark", 1.4 + 0.7 * dx * 0.5 + (int(q[2]) % 3 == 0)))
-    for t, side, size in ((0.45, 1, 0.8), (0.62, -1, 0.95), (0.80, 0.8, 0.8), (1.0, 0, 0.75)):
-        cx, cy, cz = path(t)
-        cx += side * wide * 0.8
-        for n in range(8):
-            q = path(t - 0.06)
-            p.put((q[0] + (cx - q[0]) * n / 8, q[1] + (cy - q[1]) * n / 8, q[2] + 1), colour("bark", 2))
-        w = wide * size
-        for dx in range(-int(w) - 1, int(w) + 2):
-            for dy in range(-int(w) - 1, int(w) + 2):
-                r = math.hypot(dx, dy) / w + 0.18 * blotch(cx + dx, cy + dy, cz, 2)
-                if r < 1:
-                    high = 3.6 * math.sqrt(1 - r * r if r > 0 else 1)
-                    for h in range(-1, int(high) + 1):
-                        top = h >= int(high) - (r < 0.7)
-                        p.put((cx + dx, cy + dy, cz + h), colour("snow", 3.4 + 0.9 * blotch(dx, dy, h, 2)) if top and h > 0 else colour("needle", 0.8 + 0.7 * h + (dx * 7 + dy * 3 + h) % 3 * 0.4))
+def pine(p, x, y, z, size, turn):
+    """A pine under the snow: a trunk, then wide flat boxes, smaller and smaller."""
+    trunk = p.node((x, y, z), rx=5, rz=turn)
+    p.box(trunk, (-1, -1, 0), (2, 2, 3 * size + 2), fur(BARK, size, 9))
+    node = trunk
+    for k in range(size):
+        wide = 2 * (size - k) + 3
+        node = joint(p, node, (0, 0, 4 if k == 0 else 3), rz=28)
+        of = fur(NEEDLE, 40 + k, 3)
+        p.box(node, (-wide / 2, -wide / 2, 0), (wide, wide, 2),
+              lambda q, n, of=of, k=k: (SNOW[2 + (rnd(q[0], q[1], k) > 0.5)], False) if n[2] > 0 and rnd(q[0], q[1], k, 1) > 0.25 or n[2] == 0 and q[2] > 1 and rnd(q[0], q[1], k, 2) > 0.45 else of(q, n))
+        hang = torn(NEEDLE, k, False, 2, 0.4, 1.7)
+        for side in range(4):
+            p.box(joint(p, joint(p, node, rz=90 * side), (0, wide / 2, 0.2), rx=-72), (-wide / 2, 0, 0), (wide, 2, 0), lambda q, n, hang=hang: hang(q[1] / 2.4, q[0]))
 
 
-def shard(p, x, y, z, tall, wide, lx, ly):
-    for h in range(int(tall)):
-        f = h / tall
-        w = wide * min(1.0, (1 - f) * 1.7)
-        for dx in range(-math.ceil(w), math.ceil(w) + 1):
-            for dy in range(-math.ceil(w), math.ceil(w) + 1):
-                if abs(dx) + abs(dy) * 0.8 <= w + 0.3:
-                    lit = dx - dy > 0
-                    p.put((x + dx + lx * h, y + dy + ly * h, z + h), colour("ice", 1 + 2.6 * f + 1.1 * lit + 0.4 * (dx == 0)), f > 0.75)
+def shard(p, x, y, z, tall, wide, lean, turn):
+    def of(q, n):
+        return ICE[max(0, min(4, int(0.8 + 3.4 * q[2] / tall + 1.2 * (rnd(q[0], q[1], q[2] // 2) - 0.5) + (n[0] > 0))))], q[2] > tall * 0.7
+    node = p.node((x, y, z), rx=lean, rz=turn)
+    p.box(node, (-wide / 2, -wide / 2, 0), (wide, wide, tall), of)
+    p.box(joint(p, node, (0, 0, tall - 0.5), rz=45), (-wide / 4, -wide / 4, 0), (max(1, wide // 2), max(1, wide // 2), 2), lambda q, n: (ICE[4], True))
 
 
 def black_garden():
     """What grows on its back: pines, a lantern that someone lit long ago, spikes of ice."""
-    p = Plant(MATURE, 2)
+    p = Large(UNIT)
     on = lambda degrees, r: (r * math.cos(math.radians(degrees)), r * math.sin(math.radians(degrees)))
-    tree(p, *on(28, 34), 26, 32, 11, 1)
-    tree(p, *on(200, 43), 19, 20, 7, -1)
-    lx, ly = (int(v) for v in on(318, 42))
-    low = int(dome(42)) - 1
-    for h in range(18):
-        wide = 3 if h < 2 or h == 9 else 1.4 if h < 9 else 2.4 if h < 13 else 4.4 - (h - 13) * 0.95
-        for dx in range(-5, 6):
-            for dy in range(-5, 6):
-                if max(abs(dx), abs(dy)) <= wide:
-                    flame = 9 < h < 13 and max(abs(dx), abs(dy)) >= 2 and (abs(dx) < 2 or abs(dy) < 2)
-                    top = h > 13 and max(abs(dx), abs(dy)) > wide - 1.1
-                    p.put((lx + dx, ly + dy, low + h), colour("amber", 0.6 + 0.6 * (h == 11)) if flame else colour("snow", 4) if top else colour("rock", 2.4 + 0.5 * dx * 0.4 + 0.1 * h), flame)
-    for degrees, r, tall, wide, turn in ((262, 53, 13, 2.6, 1), (268, 54, 8, 2, -1), (155, 53, 16, 3, -1), (161, 54, 9, 2, 1), (62, 53, 12, 2.6, 1),
-                                         (345, 53, 14, 2.6, 1), (351, 54, 8, 2, -1), (118, 44, 12, 2.8, 1), (124, 46, 7, 2, -1)):
-        x, y = on(degrees, r)
-        shard(p, x, y, int(dome(r)) - 2, tall, wide, 0.16 * turn, 0.10)
+    pine(p, *on(28, 17), 14, 5, 10)
+    pine(p, *on(200, 21.5), 9, 4, 40)
+    pine(p, *on(222, 18), 12, 3, 70)
+    lamp = p.node((*on(318, 21), 9))
+    stone = fur(ROCK, 60, 5, 0.6)
+    p.box(lamp, (-1.5, -1.5, 0), (3, 3, 1), stone)
+    p.box(lamp, (-0.5, -0.5, 1), (1, 1, 4), stone)
+    p.box(lamp, (-1.5, -1.5, 5), (3, 3, 3), lambda q, n: ("#ffd070", True) if n[2] == 0 and 1 <= q[0 if n[1] else 1] < 2 and q[2] < 2 else ("#ff8a2a", True) if n[2] == 0 and q[2] < 2 and q[2] > 1 else stone(q, n))
+    p.box(lamp, (-2.5, -2.5, 8), (5, 5, 1), lambda q, n: (SNOW[2], False) if n[2] > 0 else stone(q, n))
+    p.box(lamp, (-1.5, -1.5, 9), (3, 3, 1), lambda q, n: (SNOW[3], False))
+    for degrees, r, tall, wide, lean in ((262, 25, 7, 2, 12), (268, 25.6, 4, 2, -16), (155, 25, 8, 3, 10), (161, 25.6, 4, 2, -20), (62, 25, 6, 2, 14), (345, 25, 7, 3, -10), (351, 25.6, 4, 2, 18), (118, 22, 6, 2, 12)):
+        shard(p, *on(degrees, r), 4 if r > 23 else 8, tall, wide, lean, degrees)
     return p
 
 
 def black_peak():
-    p = Plant(MATURE, 3)
-    for h in range(32):
-        r = 9.4 * (1 - h / 32) ** 0.6 + 1.2
-        for x in range(-14, 14):
-            for y in range(-14, 14):
-                far = math.hypot(x + 0.5, y + 0.5) + 1.6 * blotch(x, y, h, 4) + 0.8 * math.sin(3 * math.atan2(y, x) + h * 0.2)
-                if r - 2.4 < far <= r or (h > 27 and far <= r):
-                    ledge = (h + int(1.6 * blotch(x, y, 0, 5))) % 7 > 4
-                    p.put((x, y, TOP + h), colour("snow", 3 + 0.05 * h + blotch(x, y, h, 2)) if h > 24 or ledge and far > r - 1.4 else colour("rock", 1.6 + 1.6 * blotch(x, y, h, 3) + 0.05 * h))
+    p = Large(UNIT)
+    node = p.node((0, 0, 15.5))
+    for k, (wide, tall) in enumerate(((11, 5), (9, 5), (6, 4), (4, 4))):
+        of = fur(ROCK, 70 + k, tall, 0.2 * k)
+        p.box(node, (-wide / 2, -wide / 2, 0), (wide, wide, tall), lambda q, n, of=of, k=k, tall=tall: (SNOW[1 + int(3 * rnd(q[0], q[1], k))], False) if n[2] > 0 or q[2] > tall - 1 - 2 * rnd(q[0], q[1], k) else of(q, n))
+        node = joint(p, node, (0, 0, tall - 1), rx=5 * (-1) ** k, rz=33)
     return p
 
 
 # ============================================================================= ITS HEAD AND LEGS
-def hide(x, y, z, n, d):
-    """Scales as large as stones, each lit along its top, pale under it."""
-    if n[2] < -0.5:
-        return "horn", 1.5 + 0.5 * blotch(x, y, z, 4) - 0.7 * (int(y) % 4 == 0)
-    a, b = (y if abs(n[1]) < 0.75 else x) / 5.0, (z if n[2] < 0.75 else x) / 4.4
-    row = math.floor(b)
-    u, v = (a + 0.5 * (row % 2)) % 1, b % 1
-    edge = min(u, 1 - u) < 0.11 or v < 0.16
-    return "hide", 1.9 + 1.0 * n[2] + 0.6 * blotch(math.floor(a) * 7, row * 7, 0, 3) - 1.4 * edge + 0.8 * (v > 0.72)
-
-
 def black_neck():
-    p = Plant(MATURE, 4)
-    Flesh(3).bone((0, 2, 0), (0, -11, 0), 10.4, 9.4).ball((0, -5, 1), (10.8, 5, 10)).paint(p, hide)
+    p = Large(1.5)
+    hide = plates(HIDE, 3, 4, 4, 0.4)
+    p.box(None, (-6, -12, -5), (12, 18, 11), lambda q, n: (UNDER[1 + (int(q[1]) % 4 > 0) + (int(q[1]) % 4 == 3)], False) if n[2] < 0 or n[0] and q[2] < 2 else hide(q, n))
+    fin = torn(ICE, 2, False, 2, 0.4, 1.3)
+    p.box(p.node((0, 0, 6), rx=-24), (0, -9, 0), (0, 14, 4), lambda q, n: fin(q[2] / 4, q[1]))
     return p
 
 
-SKULL = (Flesh(4).ball((0, 2, 1), (10.8, 10, 9)).ball((0, -7, 3), (11, 8.5, 7.6)).both("ball", (8, 0, -3), (4.6, 7.5, 5.4))
-         .ball((0, -16, 0.4), (6.8, 8, 5.4)).ball((0, -23, 0.4), (5, 4.4, 4.4)).both("ball", (2.6, -24.4, 3.6), (1.9, 2.4, 1.6), melt=1))
+# From the middle outwards: K is the shade its eyes lie in, E and H their cold fire
+FACE = ("........", "...KKKKK", "..KKKKEE", "..KEEHHE", "...KKEEK", "....KKK.", "........", "........", "........", "........")
 
 
 def black_head():
-    """Of a tortoise and a dragon: a broad blunt muzzle, eyes of ice under a heavy brow, antlers swept back."""
-    p = Plant(MATURE, 5)
+    """Of a tortoise and a dragon: a broad beak of stone, eyes of ice under a heavy brow, horns swept back."""
+    p = Large(1.5)
+    hide = plates(HIDE, 7, 4, 4, 0.2)
+    tints = {"K": (DARK, False), "E": (RIME[1], True), "H": (RIME[3], True)}
+    face = drawn(FACE, 16, 10, tints, hide)
 
-    def of(x, y, z, n, d):
-        a = abs(x)
-        lip = -2.6 - 0.10 * max(0, -14 - y)                                                  # the line of its mouth goes down to the tip of its beak
-        if y < -4 and abs(z - lip) < 0.8 and n[2] < 0.5:
-            return "night", 0
-        if y < -10 and lip < z < lip + 2.4 and n[2] < 0.6:                                  # the edge of its beak, of horn
-            return "horn", 2.2 + 0.5 * blotch(x, y, z, 3)
-        if z < lip:
-            return "horn", 1.4 + 0.5 * n[2] + 0.3 * blotch(x, y, z, 4)
-        if y < -26 and 1.8 < a < 3.4 and 2.6 < z < 4.4:
-            return "night", 0
-        if a < 2.3 and n[2] > 0.25:                                                         # plates down its nose
-            return "hide", 4.6 - 1.6 * (int(y + 40) % 5 == 0) + 0.4 * (a < 1)
-        if y < -11:
-            return "hide", 2.7 + 1.2 * n[2] + 0.5 * blotch(x, y, z, 4) - 0.5 * ((int(y) + 2 * int(z)) % 7 == 0)
-        return hide(x, y, z, n, d)
-    SKULL.paint(p, of)
-    set_eyes(p, LARGE_EYE, -17, 8, {"b": ("hide", 3.6, False), "k": ("night", 0.3, False), "i": ("rime", 0.6, True), "h": ("rime", 2, True)})
-    Flesh(1).bone((0, -25.4, -1), (0, -26.6, -4.6), 2.4, 0.8).paint(p, lambda x, y, z, n, d: ("horn", 2.6 + n[2] + 0.12 * -z))
-    for s in (-1, 1):
-        for i, y in enumerate((-22, -18, -15, -12)):
-            for h in range(7 if i == 0 else 4 - (i % 2)):
-                for w in (0, 1) if h < 4 - i else (0,):
-                    p.put((s * (4.6 + 0.5 * i) - 0.5, y + w, -4 - h), colour("horn", 1.8 + 0.3 * h))
-    ice = lambda x, y, z, n, d: ("ice", 1.2 + 1.0 * n[2] + 0.10 * z + 0.4 * blotch(x, y, z, 3), z > 21)
-    antlers = Flesh(1)
-    antlers.both("bone", (5.5, 1, 7), (9, 9, 14), 2.8, 2.2).both("bone", (9, 9, 14), (11, 20, 22), 2.2, 0.7).both("bone", (8, 7, 12.6), (14.5, 9, 18), 1.7, 0.6).both("bone", (10, 14, 18), (15.5, 21, 22), 1.5, 0.6)
-    antlers.paint(p, ice)
-    for s in (-1, 1):
-        for i, (y, z, out, up, long) in enumerate(((4, 7, 0.35, 0.5, 20), (3, 4, 0.55, 0.28, 23), (2, 0.5, 0.7, 0.05, 22), (2, -3, 0.65, -0.2, 18), (1, -6, 0.5, -0.5, 13))):
-            tuft(p, (s * 8.6, y, z), (s * out, 1, up), long, 2.6, lambda t: ("snow", 1.2 + 4 * t))       # its mane, as white as what falls
-            tuft(p, (s * 8, y + 2, z - 1.5), (s * out * 0.6, 1, up - 0.1), long * 0.8, 2.2, lambda t: ("ice", 1 + 3 * t))
-    for i in range(4):                                                                      # a crest down its brow
-        tuft(p, (-0.5, -8 + 5 * i, 9), (0, 1, 0.8), 5 + (i == 1), 1.6, lambda t: ("gilt", 0.8 + 2.4 * t))
+    def skull(q, n):
+        if n[1] < 0:
+            return face(q, n)
+        if n[0] and q[1] < 5:
+            mark = {1: "KKKK", 2: "EEKKK", 3: "HEEK", 4: "KKKK", 5: "KK"}.get(int(10 - q[2]), "")
+            if int(q[1]) < len(mark):
+                return tints[mark[int(q[1])]]
+        return hide(q, n)
+    p.box(None, (-8, -8, -4), (16, 14, 10), skull)
+
+    def muzzle(q, n):
+        if n[2] < 0:
+            return GUM, False
+        if q[2] < 1:
+            return MAW, False
+        if n[1] < 0 and 3 < q[2] < 5 and abs(abs(q[0] - 5) - 2.5) < 1:
+            return DARK, False
+        if q[2] < 2:
+            return UNDER[2], False
+        return hide(q, n)
+    p.box(None, (-5, -17, -4), (10, 10, 6), muzzle)
+    p.box(None, (-1.5, -18, -5), (3, 3, 6), lambda q, n: (UNDER[max(0, min(4, 1 + int(q[2] / 2)))], False))          # the hook of its beak
+    for s in (1, -1):
+        brow = p.node((s * 5.6, -9, 4.6), rx=12, rz=s * 14)
+        p.box(brow, (-3, 0, 0), (6, 10, 2), plates(HIDE, 9, 3, 3, 1.4))
+        horn = p.node((s * 6, 3, 5), rx=34, rz=-s * 22)
+        for k, (w, long) in enumerate(((3, 8), (2, 7), (1, 5))):
+            p.box(horn, (-w / 2, 0, -w / 2), (w, long, w), lambda q, n, k=k: (UNDER[min(4, 1 + k + (int(q[1]) % 3 == 2))], False))
+            if k < 2:
+                p.box(joint(p, horn, (0, long - 2, 0), rx=48, rz=-s * 30), (-0.5, 0, -0.5), (1, 5, 1), lambda q, n: (UNDER[3], False))
+            horn = joint(p, horn, (0, long - 0.7, 0), rx=14, rz=s * 12)
+        p.box(None, (2.6 if s > 0 else -4.6, -16.4, -6), (2, 2, 2), tooth)
+        p.box(None, (3.2 if s > 0 else -4.2, -16, -9), (1, 1, 3), tooth)
+        p.box(None, (4.7 * s, -14, -6), (0, 8, 2), lambda q, n: comb((q[0], q[1], 2 - q[2]), n))
+        for k in range(3):                                                               # spikes of ice at its cheeks
+            of = icicles(k)
+            p.box(p.node((s * 8, 0, 2 - 3 * k), rz=-s * 30, ry=s * (60 + 20 * k)), (-2.5, 0, 0), (5, 9 - k, 0), lambda q, n, of=of, k=k: of(q[1] / (9 - k), q[0]))
     return p
 
 
 def black_jaw():
-    p = Plant(MATURE, 6)
-    Flesh(2.5).ball((0, -3, -1.4), (8.4, 7, 3.4)).ball((0, -11, -1), (6.4, 6.4, 2.6)).paint(p, lambda x, y, z, n, d: ("gum", 0.4) if n[2] > 0.7 and abs(x) < 4 else ("horn", 1.8 + 0.4 * blotch(x, y, z, 4)) if z > 0.4 else ("hide", 2.2 + 0.6 * n[2] + 0.6 * blotch(x, y, z, 4) + 1.6 * (z < -3)))
-    for s in (-1, 1):
-        for i, y in enumerate((-15, -12, -9, -6)):
-            for h in range(4 - (i % 2)):
-                p.put((s * (4.4 + 0.45 * i) - 0.5, y, 1 + h), colour("horn", 1.8 + 0.4 * h))
-        Flesh(1).bone((s * 6, -12, 0), (s * 9, -16, 4), 1.9, 1.5).bone((s * 9, -16, 4), (s * 9.4, -18, 12), 1.5, 0.4).paint(p, lambda x, y, z, n, d: ("horn", 0.8 + 0.2 * z + 0.6 * n[2]))        # tusks
-    for x, y, long, wide in ((0, -14, 9, 2.2), (2.6, -12, 7, 1.8), (0, -9, 10, 2.2)):        # its beard
-        for s in (-1, 1) if x else (1,):
-            tuft(p, (s * x - 0.5, y, -3), (s * 0.05, 0.6, -1), long, wide, lambda t: ("ice", 1.6 + 3 * t))
+    p = Large(1.5)
+    skin = plates(UNDER, 12, 4, 3, -0.6)
+    p.box(None, (-4, -11, -4), (8, 13, 4), lambda q, n: (GUM if 2 < q[0] < 6 and q[1] < 10 else MAW, False) if n[2] > 0 else skin(q, n))
+    for s in (1, -1):
+        p.box(None, (2.4 if s > 0 else -3.4, -10.8, 0), (1, 1, 4), tooth)
+        p.box(None, (3.7 * s, -9, 0), (0, 8, 2), comb)
+    for y, long, wide in ((-10, 8, 6), (-6, 10, 8), (-2, 8, 8)):                          # a beard of ice
+        of = icicles(y)
+        p.box(p.node((0, y, -4), rx=-62), (-wide / 2, 0, 0), (wide, long, 0), lambda q, n, of=of, long=long: of(q[1] / long, q[0]))
     return p
 
 
 def black_leg():
     """A pillar, its shoulder under the shell; that of the side of +x, in front."""
-    p = Plant(MATURE, 7)
-    f = Flesh(4).ball((-3, 2, 2), (11, 11, 8)).bone((0, 0, 0), (1, -1, -10), 8.4, 7.6).ball((1, -2, -12.6), (9.4, 10, 4))
-    for x in (-5.5, 1, 7.5):
-        f.ball((x, -10, -13), (3, 4, 3), melt=1.2)
-    f.paint(p, lambda x, y, z, n, d: hide(x, y, z, n, d))
-    for x in (-5.5, 1, 7.5):
-        Flesh(1).bone((x, -13, -13), (x, -17.4, -15), 1.9, 0.6).paint(p, lambda x, y, z, n, d: ("ice", 2.4 + n[2] - 0.3 * (y + 14)))
-    Flesh(1).ball((0.7, -0.8, -7), (9.6, 9.6, 2.1)).paint(p, lambda x, y, z, n, d: ("rime", 1.2, True) if y < -7 and abs(x - 0.7) + abs(z + 7) < 2.2 else ("gilt", 1.4 + 1.2 * n[2] + 0.5 * (int(math.degrees(math.atan2(y, x))) % 24 < 12)))
-    for i in range(3):
-        tuft(p, (2 - 2 * i, 8, -3 - 3 * i), (0, 1, 0.2), 5, 1.8, lambda t: ("horn", 0.8 + 2.4 * t))
+    p = Large(1.5)
+    hide = plates(HIDE, 20, 4, 4)
+    p.box(None, (-8, -6, -3), (13, 13, 5), hide)
+    p.box(None, (-5, -6, -10), (11, 11, 9), hide)
+    p.box(None, (-5.5, -6.5, -6), (12, 12, 2), lambda q, n: (RIME[2], True) if n[1] < 0 and 5 <= q[0] < 7 else (GILT[1 + (int(q[0] + q[1]) % 3 > 0) + (q[2] > 1)], False))
+    p.box(None, (-6, -8, -12), (13, 14, 3), plates(HIDE, 21, 4, 3, 0.6))
+    for x in (-5, -1, 3):
+        claw = p.node((x + 1.5, -7.5, -10.4), rx=14)
+        p.box(claw, (-1, -3, -1), (2, 4, 2), lambda q, n: (UNDER[2], False))
+        p.box(joint(p, claw, (0, -2.6, 0), rx=20), (-0.5, -3, -0.5), (1, 3, 1), lambda q, n: (UNDER[4], False))
     return p
 
 
 def black_tail():
-    p = Plant(MATURE, 8)
-    Flesh(2).bone((0, 0, 0), (0, 12, -2), 6, 3.6).bone((0, 12, -2), (0, 22, -4), 3.6, 0.9).paint(p, hide)
-    for i in range(5):                                                                      # it ends in a plume
-        tuft(p, (0, 17, -3), ((i - 2) * 0.3, 1, 0.55 - 0.12 * abs(i - 2)), 20 - 2 * abs(i - 2), 2.4, lambda t: ("snow", 1.2 + 4 * t))
-    for i in range(4):
-        tuft(p, (-0.5, 1 + 5 * i, 5 - 2 * i), (0, 0.9, 1), 5 - 0.6 * i, 1.5, lambda t: ("horn", 0.8 + 2.4 * t))
+    p = Large(1.5)
+    for k, (w, y, long) in enumerate(((9, -4, 11), (6, 6, 9), (4, 14, 8))):
+        p.box(None, (-w / 2, y, -w / 2 + 1), (w, long, w - 1), plates(HIDE, 30 + k, 3, 3, 0.3))
+        shard_ = icicles(k)
+        p.box(p.node((0, y, w / 2), rx=-22), (0, 1, 0), (0, long, 4), lambda q, n, of=shard_: of(q[2] / 4, q[1]))
     return p
 
 
-# ============================================================================= THE SERPENT
-def scales(x, y, z, up, seed):
-    """Pearl, with lozenges as blue as the night along its back and a pale belly."""
-    a = abs(x + 0.5)
-    from_mark = abs(y % 12 - 5.5) * 0.62 + a
-    if up > 0 and from_mark < 1.2:
-        return colour("rime", 0.8), True
-    if up > -0.05 and from_mark < 4:
-        return colour("abyss", 0.7 + 0.9 * max(0, up) + 0.5 * ((y + z) % 2)), False
-    if up < -0.5:
-        return colour("pearl", 4 - 1.3 * (y % 3 == 0)), False
-    return colour("pearl", 2.4 + 1.3 * up - 0.9 * ((y + int(a) + z) % 4 == 0)), False
+# ============================================================================= THE SERPENT OF ICE
+def coil(thin):
+    p = Large()
+    back = plates(PEARL, 40, 3, 3, 0.3)
+    parts = ((-1.5, 13, 3), (9, 9, 5), (17, 9, 7)) if thin else ((-0.5, 13, 9),)
+    for y, long, w in parts:
+        p.box(None, (-w / 2, y, -w / 2), (w, long, w),
+              lambda q, n, w=w: (PEARL[4 if int(q[1]) % 3 else 2], False) if n[2] < 0 else (RIME[1 + (int(q[1]) % 4 < 2)], True) if n[2] > 0 and abs(q[0] - w / 2) < 1 else back(q, n))
+    return p
 
 
 def ice_coil():
-    p = Plant(MATURE, 9)
-    mass(p, [(0, 4.7, 0, 4.5), (12, 4.7, 0, 4.5)], scales, 9, 2.1)
-    return p
+    return coil(False)
 
 
 def ice_tip():
-    p = Plant(MATURE, 10)
-    mass(p, [(0, 4.5, 0, 4.3), (12, 3, 0, 2.8), (26, 0.8, 0, 0.8)], scales, 10, 2.1)
-    return p
+    return coil(True)
+
+
+SNAKE = ("......", "...KKK", "..KKEE", "..KEHE", "...KKK", "......", "......")
 
 
 def ice_head():
-    """Of a viper: a flat wedge, wide at its jaws and thin at its neck, a ridge over each eye and two horns swept back."""
-    p = Plant(MATURE, 11)
-    f = (Flesh(3).ball((0, -21, 0), (3.4, 3.6, 2.7)).ball((0, -14, 0.8), (5.2, 8.5, 3.6)).ball((0, -5, 1.4), (6.8, 8.5, 4.2)).both("ball", (5.4, -3.5, -0.4), (4.4, 6.5, 3.7))
-         .bone((0, 0, 0.4), (0, 9, 0), 5, 4.7))
+    """Of a viper: a flat wedge, wide at its jaws, a ridge over each eye, two horns and a hood of ice."""
+    p = Large()
+    back = plates(PEARL, 41, 3, 3, 0.4)
+    tints = {"K": ("#0b1d38", False), "E": ("#ff4a1a", True), "H": ("#ffe08a", True)}
+    face = drawn(SNAKE, 12, 7, tints, back)
 
-    def of(x, y, z, n, d):
-        a = abs(x)
-        if y < 0 and z < -1.6:                                                              # what its lower jaw closes on
-            return None
-        if y < 0 and z < -0.6 and n[2] < 0.3:
-            return ("gum", 1) if a < 2.6 else ("pearl", 4.6)
-        if -9 < y and abs(z - 0.6 - 0.05 * (y + 9)) < 1.3 and n[2] < 0.75:                  # a dark line from its eye to its neck
-            return "abyss", 0.6 + 0.4 * blotch(x, y, z, 2)
-        if n[2] > 0.35:
-            arrow = a * 1.1 - (y + 9) * 0.55                                                # an arrow on its head
-            if abs(arrow) < 1.1 and y > -9 or a < 0.9 and y < -9:
-                return "abyss", 1.4
-            if a < 1.2 and -7 < y < -4:
-                return "rime", 1, True
-        if n[2] < -0.45:
-            return "pearl", 4 - 1.3 * (int(y + 40) % 3 == 0)
-        return "pearl", 2.5 + 1.1 * n[2] + 0.35 * blotch(x, y, z, 3) - 0.8 * ((int(y + 40) + int(a) + int(z + 9)) % 4 == 0)
-    f.paint(p, of)
-    for q in [q for q in p.v if q[1] < 0 and q[2] < -1]:
-        del p.v[q]
-    Flesh(1).both("ball", (4.3, -12, 3.6), (1.7, 5, 1.1), turn=10).paint(p, lambda x, y, z, n, d: ("pearl", 3.6 + n[2]))
-    set_eyes(p, EYE, -16, 4, {"b": ("pearl", 3.8, False), "k": ("abyss", 0, False), "i": ("amber", 0.8, True), "h": ("amber", 2, True)})
-    Flesh(1).both("bone", (3.6, -4, 4), (5.4, 4, 7.4), 1.7, 1.3).both("bone", (5.4, 4, 7.4), (6.2, 15, 8.6), 1.3, 0.4).paint(p, lambda x, y, z, n, d: ("gilt", 0.8 + 0.12 * (y + 4) + 0.6 * n[2]))
-    for s in (-1, 1):
-        Flesh(1).bone((s * 3, -19.5, -1), (s * 3, -17.6, -8), 1.1, 0.35).paint(p, lambda x, y, z, n, d: ("snow", 5))
-        p.put((s * 2 - 0.5, -24, 1), colour("night", 0.5))
+    def skull(q, n):
+        if n[1] < 0:
+            return face(q, n)
+        if n[0] and q[1] < 4:
+            mark = {1: "KKKK", 2: "EEKK", 3: "HEK", 4: "KK"}.get(int(7 - q[2]), "")
+            if int(q[1]) < len(mark):
+                return tints[mark[int(q[1])]]
+        return back(q, n)
+    p.box(None, (-6, -11, -2), (12, 14, 7), skull)
+    p.box(None, (-4, 1, -3), (8, 12, 7), back)
+    p.box(None, (-4, -20, -2), (8, 10, 4), lambda q, n: (GUM, False) if n[2] < 0 else (MAW, False) if q[2] < 1 else ("#0b1d38", False) if n[1] < 0 and q[2] > 2 and abs(abs(q[0] - 4) - 2) < 0.6 else back(q, n))
+    for s in (1, -1):
+        p.box(p.node((s * 4, -12, 4), rx=10, rz=s * 14), (-2, 0, 0), (4, 9, 1), lambda q, n: (ICE[1 + int(q[1] / 3)], False))
+        horn = p.node((s * 4.4, -2, 4.4), rx=26, rz=-s * 16)
+        p.box(horn, (-1, 0, -1), (2, 8, 2), lambda q, n: (ICE[min(4, 1 + int(q[1] / 2))], False))
+        p.box(joint(p, horn, (0, 7.5, 0), rx=16), (-0.5, 0, -0.5), (1, 6, 1), lambda q, n: (ICE[4], True))
+        p.box(None, (2 if s > 0 else -3, -19.5, -7), (1, 1, 5), tooth)
+        p.box(None, (3.8 * s, -17, -4), (0, 7, 2), lambda q, n: comb((q[0], q[1], 2 - q[2]), n))
+        for k in range(3):
+            of = icicles(k + 3)
+            p.box(p.node((s * 5, 1, 2 - 2 * k), rz=-s * (44 - 8 * k), ry=s * 70), (-3, 0, 0), (6, 12, 0), lambda q, n, of=of: of(q[1] / 12, q[0]))
     return p
 
 
 def ice_jaw():
-    p = Plant(MATURE, 12)
-    Flesh(2.5).ball((0, -2, -0.8), (7.4, 6, 2.2)).ball((0, -11, -0.6), (4.6, 7.6, 1.6)).ball((0, -16.5, -0.4), (2.8, 3, 1.3)).paint(
-        p, lambda x, y, z, n, d: ("gum", 1) if n[2] > 0.5 and abs(x) < 4 - 0.1 * abs(y + 6) else ("pearl", 4 + 0.6 * n[2] - 1.0 * (int(y + 40) % 3 == 0)))
-    for i in range(11):                                                                     # its tongue
-        for s in ((0,) if i < 7 else (-1, 1)):
-            p.put((s * (i - 6) * 0.7 - 0.5, -16 - i, 1), colour("gum", 2.2))
+    p = Large()
+    p.box(None, (-3.5, -16, -2), (7, 19, 2), lambda q, n: (GUM if 2 < q[0] < 5 else MAW, False) if n[2] > 0 else (PEARL[4 if int(q[1]) % 3 else 2], False))
+    for s in (1, -1):
+        p.box(None, (1.8 if s > 0 else -2.8, -15.6, 0), (1, 1, 3), tooth)
+        p.box(None, (3.2 * s, -13, 0), (0, 9, 1), comb)
+    p.box(p.node((0, -14, 0.6), rx=-8), (-1.5, -10, 0), (3, 12, 0), lambda q, n: ("#ff5a4a", False) if abs(q[0] - 1.5) < 0.6 and q[1] > 4 or abs(abs(q[0] - 1.5) - 1) < 0.6 and q[1] <= 4 else None)
     return p
 
 
 def ice_spire():
     """What comes out of the ground when it strikes it."""
-    p = Plant(MATURE, 13)
-    shard(p, 0, 0, -4, 38, 5, 0.03, 0.05)
-    shard(p, 6, 2, -4, 24, 3.6, 0.22, 0.05)
-    shard(p, -6, -1, -4, 27, 3.8, -0.2, -0.04)
+    p = Large(1.5)
+    for x, y, tall, wide, rx, ry in ((0, 0, 20, 5, 0, 0), (3.5, 1, 14, 4, 4, 16), (-3.5, 0, 12, 4, -4, -18), (1, -3, 9, 3, 18, 4), (-1, 3, 8, 3, -20, -4)):
+        node = p.node((x, y, -3), rx=rx, ry=ry)
+        for k, (w, low, high) in enumerate(((wide, 0, 0.55), (wide - 1, 0.5, 0.82), (max(1, wide - 3), 0.8, 1))):
+            low, long = int(tall * low), max(1, int(tall * (high - low)))
+            p.box(joint(p, node, rz=22 * k), (-w / 2, -w / 2, low), (w, w, long), lambda q, n, k=k: (ICE[max(0, min(4, int(k + 0.6 + 2 * rnd(q[0], q[1], q[2] // 3) + (n[0] > 0))))], k == 2))
     return p
 
 
-PARTS = {f.__name__: f for f in (black_shell, black_garden, black_peak, black_neck, black_head, black_jaw, black_leg, black_tail,
-                                 ice_coil, ice_tip, ice_head, ice_jaw, ice_spire)}
+PARTS = {f.__name__: f for f in (black_shell, black_garden, black_peak, black_neck, black_head, black_jaw, black_leg, black_tail, ice_coil, ice_tip, ice_head, ice_jaw, ice_spire)}
+
+
+def scaled(node, size):
+    out = Node()
+    out.r, out.t = node.r * size, node.t
+    return out
+
+
+def flipped(node):
+    """The same on the side of -x."""
+    out = Node()
+    out.r, out.t = node.r.copy(), node.t.copy()
+    out.r[0] *= -1
+    out.t[0] *= -1
+    return out
 
 
 def look(path):
-    legs = [(black_leg(), at(40 * s, 40 * f, 2, s < 0)) for s in (-1, 1) for f in (-1, 1)]
-    island = [(black_shell(), at()), (black_garden(), at()), (black_peak(), at()), (black_tail(), at(0, 54, 2)),
-              (black_neck(), at(0, -50, 4)), (black_neck(), at(0, -60, 6)), (black_head(), at(0, -73, 9)), (black_jaw(), at(0, -82, 3))] + legs
-    serpent = [(ice_coil(), at(0, 8 + 12 * i)) for i in range(2)] + [(ice_tip(), at(0, 32)), (ice_head(), at()), (ice_jaw(), at(0, -3, -2))]
-    face = merged((black_head(), at()), (black_jaw(), at(0, -9, -6)))
-    sheet = Image.new("RGBA", (2300, 1480), (70, 84, 96, 255))
-    sheet.alpha_composite(picture_of(merged(*island), 8, 15, (176, 150), (84, 108)), (0, 0), (0, 100))
-    for i, turn in enumerate((-30, 15, 60)):
-        sheet.alpha_composite(picture_of(face, 9, turn, (60, 50), (28 + 4 * (i == 2), 32)), (1330 + 320 * i, 0) if i < 2 else (1400, 440))
-    for i, turn in enumerate((-30, 20, 60)):
-        sheet.alpha_composite(picture_of(merged(*serpent), 9, turn, (50, 46), (22, 26)), ((0, 1050), (440, 1050), (1750, 860))[i])
+    part = {name: f() for name, f in PARTS.items()}
+    whole = [(part[name], Node()) for name in ("black_shell", "black_garden", "black_peak")]
+    for front in (-1, 1):
+        leg = Node(None, (40, front * 40, 2), rz=-front * -12)
+        whole += [(part["black_leg"], leg), (part["black_leg"], flipped(leg))]
+    whole.append((part["black_tail"], Node(None, (0, 53, 2))))
+    neck = Node(None, (0, -49, 4), rx=-27)
+    whole.append((part["black_neck"], neck))
+    neck = Node(neck, (0, -10, 0.5), rx=-2)
+    whole.append((part["black_neck"], neck))
+    face = scaled(Node(neck, (0, -13, 1.5), rx=30), 1.25)
+    whole += [(part["black_head"], face), (part["black_jaw"], Node(face, (0, -9, -6), rx=18))]
+    line = []
+    for i in range(28):
+        t, a = i / 27, i / 27 * 2.1 * 2 * math.pi
+        w = 13.5 + (9 - 13.5) * t
+        line.append((w * math.cos(a), -w * math.sin(a), 37 + 21 * (0.4 * t * t + 0.6 * t)))
+    end = line[-1]
+    line += [(end[0] * (1 - t), end[1] * (1 - t) - 12 * t, end[2] + 22 * t) for t in (0.2, 0.4, 0.6, 0.8, 1)]
+
+    def towards(at, way, size):
+        flat_ = math.hypot(way[0], way[1])
+        return scaled(Node(None, at, rx=-math.degrees(math.atan2(way[2], flat_)), rz=math.degrees(math.atan2(way[0], -way[1]))), size)
+    for i in range(1, len(line)):
+        whole.append((part["ice_tip" if i == 1 else "ice_coil"], towards(line[i], [b - a for a, b in zip(line[i - 1], line[i])], min(1, 0.45 + 0.09 * i))))
+    snake = towards((0, -16, 82), (0, -1, -0.1), 1.3)
+    whole += [(part["ice_head"], snake), (part["ice_jaw"], Node(snake, (0, -3, -2), rx=22))]
+    alone = [(part["black_head"], Node()), (part["black_jaw"], Node(None, (0, -9, -6), rx=22))]
+    viper = [(part["ice_head"], Node()), (part["ice_jaw"], Node(None, (0, -3, -2), rx=28))]
+    sheet = Image.new("RGBA", (2000, 1700), (92, 104, 96, 255))
+    sheet.alpha_composite(seen(whole, (2000, 1040), 34, 14, 7.6, (0, -14, 34), 420, 0.25), (0, 0))
+    sheet.alpha_composite(seen(alone, (640, 640), 34, 8, 10, (0, -4, 2)), (0, 1050))
+    sheet.alpha_composite(seen(alone, (480, 640), 4, 4, 10, (0, -4, 2)), (640, 1050))
+    sheet.alpha_composite(seen(viper, (520, 640), 34, 10, 12, (0, -6, 0)), (1120, 1050))
+    sheet.alpha_composite(seen([(part["ice_spire"], Node())], (360, 640), 20, 10, 12, (0, 0, 12)), (1640, 1050))
     sheet.save(path)
 
 
@@ -410,7 +410,7 @@ def main():
         look(sys.argv[sys.argv.index("--look") + 1])
         return
     for name, part in PARTS.items():
-        print(name, write(part(), name, "beast"))
+        print(name, write(part(), name))
 
 
 if __name__ == "__main__":

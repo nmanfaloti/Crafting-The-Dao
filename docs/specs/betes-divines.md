@@ -2,7 +2,7 @@
 
 Une bête divine par saison. Les quatre sont faites : le **Dragon d'Azur** au printemps (Bois), puis, décrits à la suite, l'**Oiseau Vermillon** en été (Feu), le **Tigre Blanc** en automne (Métal) et la **Tortue Noire** en hiver (Eau). À venir : un objet unique fait des quatre essences.
 
-Paquet `season/beast`, dessin dans `client/season/beast`, modèles faits par `tools/models3d/azure_dragon.py`, icônes par `tools/season_art.py`.
+Paquet `season/beast`, dessin dans `client/season/beast`, modèles faits par `tools/models3d/azure_dragon.py` avec `boxes.py`, icônes par `tools/season_art.py`.
 
 ## La venue
 
@@ -67,7 +67,8 @@ Les quatre partagent les mêmes signes, posés dans `flesh.py`, les peintres et 
 - **Regard** : une fente qui brûle au fond d'une orbite noire, sous une arcade basse ; jamais de pupille ronde.
 - **Gueule** : entrouverte même au repos, des crocs de longueurs inégales, du feu dans la gorge de l'Oiseau.
 - **Couleurs** : corps sombre, une seule teinte vive pour les flammes, la crinière ou le givre.
-- **Anatomie d'abord** : le Tigre a les proportions d'un vrai (petite tête au niveau du dos, cou épais, pattes sous la moitié de sa hauteur) et porte 王, le signe du roi, sur le front. Le corps du Dragon est une colonne (`Spine`) : chaque maillon tient au précédent et ne tourne que de 14° ; il ne se plie, ne se casse et n'entre jamais dans le sol.
+- **Grandes pièces, dessin en pixels** : dans l'esprit de Twilight Forest, chaque bête est faite de grandes boîtes articulées et de feuilles plates (plumes, crinière, glace) ; le détail est dans la texture, jamais dans des petits cubes. `boxes.py` fait les modèles et `--look image.png` dessine une planche sans lancer le jeu.
+- **Anatomie d'abord** : le Tigre a les proportions d'un vrai (petite tête au niveau du dos, cou épais, pattes sous la moitié de sa hauteur) ; ses pattes se posent vraiment au sol (cinématique inverse). Le corps du Dragon est une colonne (`Spine`) : chaque maillon tient au précédent et ne tourne que de 14° ; il ne se plie, ne se casse et n'entre jamais dans le sol.
 - **Posture** : le Tigre avance la tête sous les épaules sans quitter sa proie des yeux ; il ne la relève que pour rugir ou s'incliner.
 - **Poids** : chaque pas du Tigre et de la Tortue fait trembler la vue, chaque cri aussi (moins loin on est, plus c'est fort, rien après 40 blocs).
 - **Effroi** : sous leur regard, les bords de l'écran s'assombrissent et le cœur bat de plus en plus vite. Moitié moins en combat, pour garder les signaux au sol lisibles ; plus rien quand la bête bénit ou s'en va. Suit le réglage « Effets de distorsion » du jeu.
@@ -79,12 +80,12 @@ Ce qui lui est propre est dans `WhiteTiger`, `TigerFight`, `TigerBlade` et `Tige
 - **Le signe** : des nuages pâles, déchirés par quatre grandes griffes ; on voit la nuit au travers le jour, et de l'or la nuit (`white_sky`).
 - **Sa marche** : il descend du ciel en courant, puis reste au sol, sous les arbres. Des fleurs blanches et dorées poussent, les baies mûrissent, les citrouilles et les melons donnent leur fruit (pas si `mobGriefing` est faux).
 - **L'offrande** : un plat Céleste ou une herbe ancestrale de Métal. Récompense : une Essence Blanche et l'**Acier Blanc** (+8 armure, +4 robustesse, recul réduit de 60 %, attaque 20 % plus rapide, 3 jours).
-- **Son armure** : elle ne laisse passer que 25 % des dégâts. Seules ses propres lames la brisent, s'il bondit contre l'une d'elles.
+- **Ses deux manteaux** : blanc en paix, il devient un spectre noir dès qu'il se bat, et ce manteau ne laisse passer que 25 % des dégâts. Seules ses propres lames le brisent : il redevient blanc, donc vulnérable, s'il bondit contre l'une d'elles.
 
 | Art | Signe au sol | Effet |
 |---|---|---|
 | Pluie de lames | un cercle sous chaque joueur et un autour, 3 vagues (4 sous 50 % de vie) | 9 dégâts ; les lames restent plantées 35 s, 8 au plus |
-| Bond | deux lignes et un cercle d'arrivée | 13 dégâts, projette. **Une lame entre les lignes s'allume** : il s'y brise, reste à terre 5 s, et n'a plus d'armure pendant 14 s en tout |
+| Bond | deux lignes et un cercle d'arrivée | 13 dégâts, projette. **Une lame entre les lignes s'allume** : il s'y brise, reste à terre 5 s, et garde son manteau blanc 14 s en tout |
 | Griffes | trois entailles en éventail | 9 dégâts ; une seconde volée entre les premières sous 50 % de vie |
 
 Il bondit toujours après avoir planté ses lames.
@@ -98,7 +99,7 @@ Essayer : `/ctd tiger`, `/ctd tiger leave`.
 Ce qui lui est propre est dans `BlackTortoise`, `TortoiseFight` et `TortoiseSettings`. Modèles : `tools/models3d/black_tortoise.py`.
 
 - **Le signe** : une nuit polaire à toute heure, des aurores, et une carapace dessinée par des étoiles au-dessus du lieu (`black_sky`).
-- **Une île qui marche** : on peut monter sur sa carapace, un dôme de grandes écailles, en marches d'un demi-bloc après la première : on y monte presque en marchant. Elle emporte qui s'y tient ; en paix, elle l'emmène en promenade.
+- **Une île qui marche** : on peut monter sur sa carapace, une île à huit pans avec ses pins, sa lanterne et sa glace, en marches d'un demi-bloc après la première : on y monte presque en marchant. Elle emporte qui s'y tient ; en paix, elle l'emmène en promenade.
 - **Sous ses pas** : l'eau gèle, la neige se pose, des fleurs bleues et blanches poussent (pas si `mobGriefing` est faux).
 - **L'offrande** : un plat Céleste ou une herbe ancestrale d'Eau. Récompense : une Essence Noire et la **Carapace Noire** (+5 cœurs, souffle et nage de tortue, plus de gel, 3 jours).
 - **Où frapper** : la carapace laisse passer 10 % des dégâts, la tête 35 %, le serpent 35 % depuis le sol et **100 % si on est monté**.

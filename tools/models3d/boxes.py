@@ -120,6 +120,30 @@ def torn(tones, seed, shines, from_=0.45, least=0.55, wave=1.05):
     return of
 
 
+def plates(tones, seed, wide=4, long=4, tone=0.0, marks=None):
+    """Scales or round feathers laid in rows, their edges towards +y (towards the ground for a face that looks along y): each is dark at
+    its root and light at its edge."""
+    def of(q, n):
+        c = marks(q, n) if marks else None
+        if c is not None:
+            return c
+        u, v = (q[0], 40 - q[2]) if n[1] else (q[2], q[1]) if n[0] else (q[0], q[1])
+        row = int(v // long)
+        a, b = int(u + wide // 2 * (row % 2)) % wide, int(v) % long
+        side = a in (0, wide - 1)
+        t = 2 + (1.2 if b == long - 1 and not side else -1.4 if b == 0 or side and b == long - 1 else 0.3 if not side else -0.2)
+        t += 0.9 * n[2] + 0.8 * (rnd(seed, (u + wide // 2 * (row % 2)) // wide, row, n[0] + 2, n[1] + 2, n[2] + 2) - 0.5) + tone
+        return tones[max(0, min(len(tones) - 1, int(round(t))))], False
+    return of
+
+
+def locks(p, spots, paint, node=None):
+    """Flat locks: (root, long, wide, rx, ry, rz) for each; they leave towards +y, then are turned."""
+    for k, (root, long, wide, rx, ry, rz) in enumerate(spots):
+        of = paint(k)
+        p.box(p.node(root, rx, ry, rz, parent=node), (-wide / 2, 0, 0), (wide, long, 0), lambda q, n, of=of, long=long: of(q[1] / long, q[0]))
+
+
 # ============================================================================= WHERE THEY GO
 def write(p, name, folder="beast"):
     """The mesh and its picture, for the game."""
