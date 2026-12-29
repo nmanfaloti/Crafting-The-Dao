@@ -14,20 +14,20 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.ctd.ctdmod.insight.InsightProvider;
 
-/** What the drying rack and the mortar share: all they hold is told to clients, and falls when they break. */
-abstract class RemedyBlockEntity extends BlockEntity implements InsightProvider {
-    RemedyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+/** What the drying rack, the mortar and what is used to cook share: all they hold is told to clients, and falls when they break. */
+public abstract class RemedyBlockEntity extends BlockEntity implements InsightProvider {
+    protected RemedyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
 
     /** All that comes out when it breaks. */
-    abstract Iterable<ItemStack> contents();
+    protected abstract Iterable<ItemStack> contents();
 
-    void dropContents() {
+    public void dropContents() {
         contents().forEach(stack -> Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack));
     }
 
-    void changed(SoundEvent sound, float pitch) {
+    protected void changed(SoundEvent sound, float pitch) {
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.8f, pitch);

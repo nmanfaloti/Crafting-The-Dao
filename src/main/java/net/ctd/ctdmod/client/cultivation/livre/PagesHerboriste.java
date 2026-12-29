@@ -4,11 +4,13 @@ import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.TICKS_PAR_MINUT
 import static net.ctd.ctdmod.client.cultivation.livre.PagesLivre.mot;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.creature.BeastPainter;
 import net.ctd.ctdmod.client.insect.InsectPainter;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.ctd.ctdmod.core.definition.CTDCuisine;
 import net.ctd.ctdmod.core.definition.CTDGarden;
 import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
@@ -16,6 +18,9 @@ import net.ctd.ctdmod.core.definition.CTDInsects;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDOrchard;
 import net.ctd.ctdmod.core.definition.CTDRemedies;
+import net.ctd.ctdmod.cuisine.Dish;
+import net.ctd.ctdmod.cuisine.KnownDishes;
+import net.ctd.ctdmod.cuisine.Seasoning;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.garden.SpiritBee;
 import net.ctd.ctdmod.herb.HerbAge;
@@ -33,6 +38,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Ce qui est écrit dans le Manuel de l'Herboriste : les herbes, les bêtes qui les gardent, les insectes, leurs venins, les
@@ -42,7 +48,7 @@ final class PagesHerboriste {
     private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
         new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
         new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17),
-        new PagesLivre.Chapitre("arbres", 23));
+        new PagesLivre.Chapitre("arbres", 23), new PagesLivre.Chapitre("cuisine", 25));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -55,6 +61,9 @@ final class PagesHerboriste {
     private static final float ABEILLE_HAUTE = 1.2f;
     private static final float PAS = 0.3f;
 
+    private static final int PLATS_PAR_PAGE = 4;
+    private static final int LEGENDES_PAR_PAGE = 3;
+
     /** Côté d'un bloc, pour la plante dessinée. */
     private static final int PLANTE = 64;
 
@@ -64,7 +73,9 @@ final class PagesHerboriste {
         PagesHerboriste::elever, PagesHerboriste::fioles,
         PagesHerboriste::remedes, PagesHerboriste::preparer, PagesHerboriste::infusions, PagesHerboriste::cataplasmes,
         PagesHerboriste::jardin, PagesHerboriste::voisines, PagesHerboriste::elements, PagesHerboriste::abeilles,
-        PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter);
+        PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter,
+        PagesHerboriste::cuisine, PagesHerboriste::geste, PagesHerboriste::platsLegers, PagesHerboriste::platsNourrissants,
+        PagesHerboriste::legendes, PagesHerboriste::legendesSuite, PagesHerboriste::epices, PagesHerboriste::banquet);
 
     private PagesHerboriste() {
     }
@@ -312,5 +323,75 @@ final class PagesHerboriste {
         plume.objet(CTDOrchard.SPIRIT_PEACH.stack(), mot("arbres.recolte.peche"));
         plume.objet(CTDOrchard.TEA_LEAVES.stack(), mot("arbres.recolte.the"));
         plume.objet(CTDOrchard.JADE_BAMBOO.stack(), mot("arbres.recolte.bambou"));
+    }
+
+    // LA CUISINE
+
+    private static void cuisine(Plume plume) {
+        plume.titre(mot("cuisine"));
+        plume.point(mot("cuisine.marmite", CTDBlocks.COOKING_POT.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("cuisine.feu"));
+        plume.point(mot("cuisine.moment"));
+        plume.point(mot("cuisine.age"));
+    }
+
+    private static void geste(Plume plume) {
+        plume.titre(mot("cuisine.geste"));
+        plume.point(mot("cuisine.geste.feu"));
+        plume.point(mot("cuisine.geste.signe"));
+        plume.objet(CTDCuisine.FAN.get().getDefaultInstance(), mot("cuisine.geste.eventail"));
+        plume.objet(CTDCuisine.LADLE.get().getDefaultInstance(), mot("cuisine.geste.louche"));
+    }
+
+    private static void platsLegers(Plume plume) {
+        plats(plume, "cuisine.plats", 0);
+    }
+
+    private static void platsNourrissants(Plume plume) {
+        plats(plume, "cuisine.plats.suite", PLATS_PAR_PAGE);
+    }
+
+    private static void plats(Plume plume, String titre, int premier) {
+        plume.titre(mot(titre));
+        Dish.RECIPES.stream().skip(premier).limit(PLATS_PAR_PAGE).forEach(plat -> plat(plume, plat));
+    }
+
+    /** Une recette que le joueur n'a pas encore réussie n'est qu'une ombre. */
+    private static void plat(Plume plume, Dish plat) {
+        ItemStack bol = CTDCuisine.dish(plat).getDefaultInstance();
+        if (Minecraft.getInstance().player != null && KnownDishes.has(Minecraft.getInstance().player, plat)) {
+            plume.recette(bol, plat.ingredients(), plat.heat().ordinal() + 1);
+        } else {
+            plume.ombre(bol, mot("cuisine.inconnu"));
+        }
+    }
+
+    private static void legendes(Plume plume) {
+        plume.titre(mot("cuisine.legendes"));
+        Dish.RECIPES.stream().filter(plat -> plat.beast().isPresent()).limit(LEGENDES_PAR_PAGE).forEach(plat -> plat(plume, plat));
+    }
+
+    private static void legendesSuite(Plume plume) {
+        plume.titre(mot("cuisine.legendes.suite"));
+        Dish.RECIPES.stream().filter(plat -> plat.beast().isPresent()).skip(LEGENDES_PAR_PAGE).forEach(plat -> plat(plume, plat));
+        plume.trait();
+        plume.note(mot("cuisine.essais"));
+    }
+
+    private static void epices(Plume plume) {
+        plume.titre(mot("cuisine.epices"));
+        plume.note(mot("cuisine.epices.quand"));
+        for (Seasoning epice : Seasoning.values()) {
+            plume.objet(epice.stack(), epice.description());
+        }
+    }
+
+    private static void banquet(Plume plume) {
+        plume.titre(mot("cuisine.banquet"));
+        plume.point(mot("cuisine.banquet.remplir", CTDBlocks.FEAST.block().getName().withColor(Plume.VERMILLON)));
+        plume.point(mot("cuisine.banquet.part"));
+        plume.point(mot("cuisine.banquet.convives"));
+        plume.trait();
+        plume.note(mot("cuisine.un"));
     }
 }

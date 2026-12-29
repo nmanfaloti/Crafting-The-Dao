@@ -45,6 +45,16 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, HundredVenomsEffect> HUNDRED_VENOMS =
             DR.register("hundred_venoms", HundredVenomsEffect::new);
 
+    /** Qi comes back little by little: strength = % of the reserve per minute. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.cuisine.QiSpringEffect> QI_SPRING =
+            DR.register("qi_spring", net.ctd.ctdmod.cuisine.QiSpringEffect::new);
+    /** The cold never sets in. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.cuisine.InnerWarmthEffect> INNER_WARMTH =
+            DR.register("inner_warmth", net.ctd.ctdmod.cuisine.InnerWarmthEffect::new);
+    /** Toxicity goes little by little: strength = tenths of a point per minute. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.cuisine.CleansingEffect> CLEANSING =
+            DR.register("cleansing", net.ctd.ctdmod.cuisine.CleansingEffect::new);
+
     /** Comes back once from death, see {@code Longevity}. */
     public static final DeferredHolder<MobEffect, MobEffect> LONGEVITY = DR.register("longevity",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFC94A) {
@@ -65,6 +75,9 @@ public final class CTDMobEffects {
     /** Walks faster. */
     public static final DeferredHolder<MobEffect, MobEffect> HASTENED =
             percent("hastened", MobEffectCategory.BENEFICIAL, 0x5AB4FF, Attributes.MOVEMENT_SPEED, 1);
+
+    /** Hits harder. */
+    public static final DeferredHolder<MobEffect, MobEffect> MIGHT = percent("might", MobEffectCategory.BENEFICIAL, 0xE0523A, Attributes.ATTACK_DAMAGE, 1);
 
     /** Takes less damage, see {@code HardenedHandler}. */
     public static final DeferredHolder<MobEffect, MobEffect> HARDENED = DR.register("hardened",

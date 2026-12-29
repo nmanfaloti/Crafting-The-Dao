@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ctdmod:item/tea_eggs"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:burnt": 1
+      },
+      "model": "ctdmod:item/tea_eggs_burnt"
+    }
+  ]
+}

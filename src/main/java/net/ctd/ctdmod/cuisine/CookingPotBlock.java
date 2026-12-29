@@ -1,0 +1,103 @@
+package net.ctd.ctdmod.cuisine;
+
+import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
+import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** A round pot to put over a fire, see {@link CookingPotEntity}. */
+public class CookingPotBlock extends BaseEntityBlock {
+    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
+
+    public CookingPotBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected MapCodec<CookingPotBlock> codec() {
+        return simpleCodec(CookingPotBlock::new);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CookingPotEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return createTickerHelper(type, CTDBlockEntities.COOKING_POT.get(), CookingPotEntity::tick);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof CookingPotEntity pot)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) {
+            return ItemInteractionResult.CONSUME;
+        }
+        if (pot.accepts(stack)) {
+            if (!level.isClientSide()) {
+                pot.use(stack, player);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (CookingPotEntity.isIngredient(stack)) {
+            if (!level.isClientSide()) {
+                player.displayClientMessage(pot.hasWater() ? Component.translatable("message.ctdmod.cooking_pot.refused") : pot.state(), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** Tells how it goes, or gives the last thing back when sneaking. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CookingPotEntity pot) {
+            if (player.isSecondaryUseActive()) {
+                pot.takeBack(player);
+            } else {
+                player.displayClientMessage(pot.state(), true);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock()) && !level.isClientSide() && level.getBlockEntity(pos) instanceof CookingPotEntity pot) {
+            pot.dropContents();
+        }
+        super.onRemove(state, level, pos, next, moved);
+    }
+}

@@ -7,7 +7,7 @@
     "LivingEntityAccessor", "MapItemMixin", "MobEffectInstanceAccessor", "OverworldBiomesMixin", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor", "PlayerHandMixin",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
     "ShulkerBulletAccessor", "SwordOnBackMixin", "TrackedEntityAccessor", "TrackedEntityMixin", "VanillaRegistriesMixin", "WorldDimensionsMixin"],
-  "client": ["CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HeldProjectileMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
+  "client": ["CampfireBlockEntityMixin", "CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "ForgeWeaponPoseMixin", "HeldProjectileMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
     "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
     "PlayerModelMixin",
     "PlayerRendererMixin"],

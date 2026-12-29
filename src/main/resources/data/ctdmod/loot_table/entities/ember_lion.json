@@ -28,6 +28,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:ember_lion_meat"
+        }
+      ]
     }
   ],
   "random_sequence": "ctdmod:entities/ember_lion"

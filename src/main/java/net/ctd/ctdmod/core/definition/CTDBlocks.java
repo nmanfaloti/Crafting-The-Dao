@@ -133,6 +133,23 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Cooks spirit dishes over a fire. */
+    public static final BlockDefinition<net.ctd.ctdmod.cuisine.CookingPotBlock> COOKING_POT = block(
+            "Spirit Cooking Pot",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cooking_pot"),
+            props -> new net.ctd.ctdmod.cuisine.CookingPotBlock(props.noOcclusion().mapColor(MapColor.METAL).strength(2).sound(SoundType.LANTERN)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** A table for a whole pot, shared by a sect. */
+    public static final BlockDefinition<net.ctd.ctdmod.cuisine.FeastBlock> FEAST = block(
+            "Feast Table",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "feast"),
+            props -> new net.ctd.ctdmod.cuisine.FeastBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD)),
+            net.ctd.ctdmod.cuisine.FeastItem::new,
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     /** Turns dried herbs to powder. */
     public static final BlockDefinition<net.ctd.ctdmod.remedy.MortarBlock> MORTAR = block(
             "Mortar",

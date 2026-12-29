@@ -28,6 +28,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:frost_wolf_meat"
+        }
+      ]
     }
   ],
   "random_sequence": "ctdmod:entities/frost_wolf"

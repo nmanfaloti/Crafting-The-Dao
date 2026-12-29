@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ctdmod:item/honey_cakes"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:burnt": 1
+      },
+      "model": "ctdmod:item/honey_cakes_burnt"
+    }
+  ]
+}

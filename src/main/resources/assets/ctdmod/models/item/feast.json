@@ -1,0 +1,11 @@
+{
+  "parent": "ctdmod:block/feast",
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:full": 1
+      },
+      "model": "ctdmod:item/feast_full"
+    }
+  ]
+}

@@ -115,7 +115,7 @@ public class MortarEntity extends RemedyBlockEntity {
 
     /** Powder does not spill: the herb falls as it was. */
     @Override
-    Iterable<ItemStack> contents() {
+    protected Iterable<ItemStack> contents() {
         return remedy == null ? List.of() : List.of(CTDRemedies.DRIED_HERB.get().of(remedy, 1));
     }
 

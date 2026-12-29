@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.vfx;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -52,6 +53,24 @@ public final class Hologram {
 
     /** @param stack at their feet, turned as someone who looks towards -z, and already at their size */
     public static void draw(LivingEntity body, BodyPose pose, PoseStack stack, int rgb, float shown) {
+        draw(() -> CombatAnimator.impose(body, pose, () -> body(body, stack)), rgb, shown, false, 2);
+    }
+
+    /**
+     * Anything, made of steam: it wavers, and wisps run up through it.
+     *
+     * @param painter draws it as usual
+     * @param front   how high on the screen it has taken shape, from -1 to 1; more than that for all of it
+     */
+    public static void steam(Consumer<MultiBufferSource> painter, int rgb, float shown, float front) {
+        draw(() -> {
+            MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+            painter.accept(buffers);
+            buffers.endBatch();
+        }, rgb, shown, true, front);
+    }
+
+    private static void draw(Runnable painter, int rgb, float shown, boolean isSteam, float front) {
         if (shader == null || shown <= 0.01f || drawing) {
             return;
         }
@@ -61,13 +80,13 @@ public final class Hologram {
         RenderSystem.setShaderFogStart(NO_FOG);
         drawing = true;
         try {
-            CombatAnimator.impose(body, pose, () -> body(body, stack));
+            painter.run();
         } finally {
             drawing = false;
             RenderSystem.setShaderFogStart(fog);
             screen.bindWrite(false);
         }
-        lay(rgb, shown);
+        lay(rgb, shown, isSteam, front);
     }
 
     /** As large as the screen, empty, but with the depth of the world: what stands before them hides them. */
@@ -98,9 +117,11 @@ public final class Hologram {
         buffers.endBatch();
     }
 
-    private static void lay(int rgb, float shown) {
+    private static void lay(int rgb, float shown, boolean isSteam, float front) {
         shader.safeGetUniform("Tint").set(FastColor.ARGB32.red(rgb) / 255f, FastColor.ARGB32.green(rgb) / 255f, FastColor.ARGB32.blue(rgb) / 255f);
         shader.safeGetUniform("Shown").set(shown);
+        shader.safeGetUniform("Steam").set(isSteam ? 1f : 0f);
+        shader.safeGetUniform("Front").set(front);
         RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderTexture(0, picture.getColorTextureId());
         RenderSystem.enableBlend();

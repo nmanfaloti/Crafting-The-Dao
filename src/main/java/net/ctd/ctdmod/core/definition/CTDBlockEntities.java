@@ -110,6 +110,12 @@ public class CTDBlockEntities {
     public static final DeferredBlockEntityType<net.ctd.ctdmod.remedy.MortarEntity> MORTAR =
         create("mortar", net.ctd.ctdmod.remedy.MortarEntity.class, CTDBlocks.MORTAR);
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.cuisine.CookingPotEntity> COOKING_POT =
+        create("cooking_pot", net.ctd.ctdmod.cuisine.CookingPotEntity.class, CTDBlocks.COOKING_POT);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.cuisine.FeastEntity> FEAST =
+        create("feast", net.ctd.ctdmod.cuisine.FeastEntity.class, CTDBlocks.FEAST);
+
     public static final DeferredBlockEntityType<net.ctd.ctdmod.garden.SpiritHiveEntity> SPIRIT_HIVE =
         create("spirit_hive", net.ctd.ctdmod.garden.SpiritHiveEntity.class, CTDBlocks.SPIRIT_HIVE);
 

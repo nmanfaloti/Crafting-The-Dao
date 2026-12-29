@@ -1,0 +1,72 @@
+{
+  "textures": {
+    "content": "minecraft:block/white_concrete_powder",
+    "particle": "minecraft:block/white_concrete_powder"
+  },
+  "elements": [
+    {
+      "from": [
+        6.8,
+        0.5,
+        6.8
+      ],
+      "to": [
+        9.2,
+        1.35,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#content",
+          "uv": [
+            3,
+            3,
+            5.3999999999999995,
+            3.85
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#content",
+          "uv": [
+            3,
+            3,
+            5.3999999999999995,
+            3.85
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#content",
+          "uv": [
+            3,
+            3,
+            5.3999999999999995,
+            3.85
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#content",
+          "uv": [
+            3,
+            3,
+            5.3999999999999995,
+            3.85
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#content",
+          "uv": [
+            3,
+            3,
+            5.3999999999999995,
+            5.3999999999999995
+          ],
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}
