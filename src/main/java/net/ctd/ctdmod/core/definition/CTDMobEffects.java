@@ -60,6 +60,10 @@ public final class CTDMobEffects {
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFC94A) {
             });
 
+    /** What the Azure Dragon gives to who brings it an offering. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.AzureBlessing> AZURE_BLESSING =
+            DR.register("azure_blessing", net.ctd.ctdmod.season.beast.AzureBlessing::new);
+
     /** Entities that do not move with their speed attribute, see {@code SlowedFlightHandler}. */
     public static final TagKey<EntityType<?>> IGNORES_SPEED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ignores_movement_speed"));

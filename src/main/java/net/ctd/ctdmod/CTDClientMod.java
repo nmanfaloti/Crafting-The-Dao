@@ -105,6 +105,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonColors::registerResolvers);
         container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonAir::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.season.StarSky::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.season.beast.AzureSky::register);
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(PhantomPlacer::registerLayer);
         container.getEventBus().addListener(RuneSlotHighlight::registerLayer);
@@ -182,6 +183,8 @@ public class CTDClientMod {
         for (net.ctd.ctdmod.herb.guardian.GuardianKind kind : net.ctd.ctdmod.herb.guardian.GuardianKind.values()) {
             event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDGuardians.type(kind), net.ctd.ctdmod.client.creature.GuardianRenderer::new);
         }
+        event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDDivineBeasts.AZURE_DRAGON.get(), net.ctd.ctdmod.client.season.beast.AzureDragonRenderer::new);
+        event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDDivineBeasts.SPRING_BUD.get(), net.ctd.ctdmod.client.season.beast.SpringBudRenderer::new);
         event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDGarden.SPIRIT_BEE.get(), net.ctd.ctdmod.client.garden.SpiritBeeRenderer::new);
         for (net.ctd.ctdmod.insect.InsectKind kind : net.ctd.ctdmod.insect.InsectKind.values()) {
             event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDInsects.type(kind), net.ctd.ctdmod.client.insect.InsectRenderer::new);

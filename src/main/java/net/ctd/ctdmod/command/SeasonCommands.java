@@ -5,11 +5,13 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.season.Season;
 import net.ctd.ctdmod.season.Seasons;
 import net.ctd.ctdmod.season.StarRain;
+import net.ctd.ctdmod.season.beast.DragonVisits;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -20,11 +22,13 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * <li>{@code /ctd season spring|summer|autumn|winter}</li>
  * <li>{@code /ctd stars}: a night with a rain of stars</li>
  * <li>{@code /ctd stars fall}: one star falls close by</li>
+ * <li>{@code /ctd dragon}: the Azure Dragon comes in front of you, whatever the season; {@code /ctd dragon leave} sends it back</li>
  * </ul>
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class SeasonCommands {
     private static final int NIGHT = 15_000;
+    private static final double DRAGON_AHEAD = 48;
 
     private SeasonCommands() {
     }
@@ -49,6 +53,14 @@ public final class SeasonCommands {
                     return 1;
                 }).then(Commands.literal("fall").executes(ctx -> {
                     StarRain.fall(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()), ctx.getSource().getLevel().getRandom());
+                    return 1;
+                })))
+                .then(Commands.literal("dragon").executes(ctx -> {
+                    Vec3 ahead = Vec3.directionFromRotation(0, ctx.getSource().getRotation().y).scale(DRAGON_AHEAD);
+                    DragonVisits.come(ctx.getSource().getServer().overworld(), BlockPos.containing(ctx.getSource().getPosition().add(ahead)));
+                    return 1;
+                }).then(Commands.literal("leave").executes(ctx -> {
+                    DragonVisits.leave(ctx.getSource().getServer().overworld());
                     return 1;
                 }))));
     }

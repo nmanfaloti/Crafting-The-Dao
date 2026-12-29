@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import java.util.List;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.insect.InsectPainter;
+import net.ctd.ctdmod.client.season.beast.DragonPainter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -39,6 +40,7 @@ public abstract class PartPainter {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         register(event, InsectPainter.FOLDER, InsectPainter.PARTS);
         register(event, BeastPainter.FOLDER, BeastPainter.PARTS);
+        register(event, DragonPainter.FOLDER, DragonPainter.PARTS);
     }
 
     private static void register(ModelEvent.RegisterAdditional event, String folder, List<String> parts) {

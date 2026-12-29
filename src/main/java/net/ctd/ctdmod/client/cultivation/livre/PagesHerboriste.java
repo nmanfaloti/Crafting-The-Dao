@@ -411,6 +411,7 @@ final class PagesHerboriste {
         }
         plume.trait();
         plume.note(mot("saisons.toit"));
+        plume.note(mot("saisons.ciel"));
     }
 
     private static void village(Plume plume) {
