@@ -90,8 +90,8 @@ public final class DragonPainter extends PartPainter {
         Vec3 aside = along.cross(new Vec3(0, 1, 0));
         double much = Math.min(1, link / 7.0);
         double wave = Math.sin(age * 0.09 - link * 0.42) * much;
-        aside = aside.lengthSqr() < 1.0e-4 ? Vec3.ZERO : aside.normalize().scale(0.5 * wave);
-        return here.add(aside).add(0, 0.35 * Math.sin(age * 0.07 - link * 0.33) * much, 0);
+        aside = aside.lengthSqr() < 1.0e-4 ? Vec3.ZERO : aside.normalize().scale(1.1 * wave);
+        return here.add(aside).add(0, 0.5 * Math.sin(age * 0.07 - link * 0.33) * much, 0);
     }
 
     /** Goes there, towards {@code look}, in pixels of the dragon. */

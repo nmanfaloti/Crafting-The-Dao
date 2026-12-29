@@ -67,6 +67,7 @@ Les quatre partagent les mêmes signes, posés dans `flesh.py`, les peintres et 
 - **Regard** : une fente qui brûle au fond d'une orbite noire, sous une arcade basse ; jamais de pupille ronde.
 - **Gueule** : entrouverte même au repos, des crocs de longueurs inégales, du feu dans la gorge de l'Oiseau.
 - **Couleurs** : corps sombre, une seule teinte vive pour les flammes, la crinière ou le givre.
+- **Anatomie d'abord** : le Tigre a les proportions d'un vrai (petite tête au niveau du dos, cou épais, pattes sous la moitié de sa hauteur) et porte 王, le signe du roi, sur le front. Le corps du Dragon est une colonne (`Spine`) : chaque maillon tient au précédent et ne tourne que de 14° ; il ne se plie, ne se casse et n'entre jamais dans le sol.
 - **Posture** : le Tigre avance la tête sous les épaules sans quitter sa proie des yeux ; il ne la relève que pour rugir ou s'incliner.
 - **Poids** : chaque pas du Tigre et de la Tortue fait trembler la vue, chaque cri aussi (moins loin on est, plus c'est fort, rien après 40 blocs).
 - **Effroi** : sous leur regard, les bords de l'écran s'assombrissent et le cœur bat de plus en plus vite. Moitié moins en combat, pour garder les signaux au sol lisibles ; plus rien quand la bête bénit ou s'en va. Suit le réglage « Effets de distorsion » du jeu.

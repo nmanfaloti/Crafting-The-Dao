@@ -184,7 +184,7 @@ def azure_leg():
     limb(p, [(4, 3.4, 0, 5), (-4, 3, 2, 4), (-9, 2.4, 5, 3)], hide, 14)
     limb(p, [(-7, 2.4, 5, 3), (-13, 2, 1, 2.4), (-18, 1.8, -2, 2), (-20, 3, -3, 3), (-22, 3, -4, 3)], hide, 15)
     for x in (-4, -2, 0, 2):
-        for i in range(10):
+        for i in range(7):
             q = (x + (x > -1), -7 - i, -21 - (i * i) // 11)
             p.put(q, colour("azure", 3.6) if i < 2 else colour("thorn", 0.4 + 0.45 * i))
             p.put((q[0], q[1], q[2] - 1), colour("azure", 2) if i < 2 else colour("thorn", 0.35 * i))

@@ -20,10 +20,12 @@ public class AzureDragon extends DivineBeast {
     private static final Block[] FLOWERS = {Blocks.PINK_TULIP, Blocks.AZURE_BLUET, Blocks.CORNFLOWER, Blocks.LILY_OF_THE_VALLEY, Blocks.OXEYE_DAISY, Blocks.ALLIUM};
     private static final int GREEN = 0x5FE8A0;
     private static final int PARTS = 8;
-    private static final double PART = 5;
+    /** Links from one of its parts to the next, and how high over the ground its body stays. */
+    private static final int EVERY = 4;
+    private static final double OVER = 1.7;
 
     private final BeastPart[] parts = new BeastPart[PARTS];
-    private final Trail trail = new Trail(DragonSettings.NECK + (DragonSettings.RINGS + 3) * DragonSettings.RING);
+    private final Spine spine = new Spine(DragonSettings.NECK, DragonSettings.RING, DragonSettings.RINGS + 2, OVER, this::ground);
 
     public AzureDragon(EntityType<? extends AzureDragon> type, Level level) {
         super(type, level);
@@ -52,7 +54,10 @@ public class AzureDragon extends DivineBeast {
 
     /** Where the links of its body are. */
     public List<Vec3> body(float partialTick) {
-        return trail.places(head(partialTick), DragonSettings.NECK, DragonSettings.RING, DragonSettings.RINGS + 2);
+        if (spine.links(1).isEmpty()) {                                       // drawn before its first tick
+            spine.follow(head(), getViewVector(1));
+        }
+        return spine.links(partialTick);
     }
 
     @Override
@@ -78,11 +83,10 @@ public class AzureDragon extends DivineBeast {
     @Override
     public void tick() {
         super.tick();
-        Vec3 up = new Vec3(0, DragonSettings.HEAD_HEIGHT / 2, 0);
-        trail.follow(new Vec3(xo, yo, zo).add(up), head(), getViewVector(1));
-        List<Vec3> places = trail.places(head(), DragonSettings.NECK + 1, PART, PARTS);
+        spine.follow(head(), getViewVector(1));
+        List<Vec3> links = spine.links(1);
         for (int i = 0; i < PARTS; i++) {
-            parts[i].place(places.get(i));
+            parts[i].place(links.get(1 + i * EVERY));
         }
     }
 

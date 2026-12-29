@@ -20,8 +20,8 @@ import net.ctd.ctdmod.season.beast.BeastFight.Step;
 import net.ctd.ctdmod.season.beast.DragonFight;
 import net.ctd.ctdmod.season.beast.BeastOffering;
 import net.ctd.ctdmod.season.beast.BeastVisits;
+import net.ctd.ctdmod.season.beast.Spine;
 import net.ctd.ctdmod.season.beast.SpringBud;
-import net.ctd.ctdmod.season.beast.Trail;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -84,20 +84,44 @@ public class AzureDragonGameTests {
 
     @GameTest(template = "empty")
     public static void itsBodyFollowsItsHead(GameTestHelper h) {
-        Trail trail = new Trail(20);
-        Vec3 before = new Vec3(0, 50, 0);
+        Spine spine = new Spine(1, 1, 18, 1, (x, z) -> 40.0);
         for (int i = 0; i < 200; i++) {
             double angle = i * 0.05;
-            Vec3 now = new Vec3(10 * Math.sin(angle), 50, 10 - 10 * Math.cos(angle));
-            trail.follow(before, now, new Vec3(1, 0, 0));
-            before = now;
+            spine.follow(new Vec3(10 * Math.sin(angle), 50, 10 - 10 * Math.cos(angle)), new Vec3(Math.cos(angle), 0, Math.sin(angle)));
         }
-        List<Vec3> body = trail.places(before, 1, 1, 18);
+        List<Vec3> body = spine.links(1);
         check(h, body.size() == 18, "all its links");
-        for (int i = 0; i < 18; i++) {
-            double far = body.get(i).distanceTo(i == 0 ? before : body.get(i - 1));
-            check(h, far > 0.9 && far < 1.01, "each at its place: " + far);
-            check(h, Math.abs(body.get(i).distanceTo(new Vec3(0, 50, 10)) - 10) < 0.2, "where the head went");
+        for (Vec3 link : body) {
+            double far = link.distanceTo(new Vec3(0, 50, 10));
+            check(h, far > 7 && far < 11, "round the same circle: " + far);
+        }
+        h.succeed();
+    }
+
+    /** Whatever its head does, its body neither folds, nor breaks, nor goes into the ground. */
+    @GameTest(template = "empty")
+    public static void itsBodyNeverFolds(GameTestHelper h) {
+        RandomSource random = RandomSource.create(7);
+        Spine spine = new Spine(1.6, 1.4, 32, 1.7, (x, z) -> 40.0);
+        Vec3 head = new Vec3(0, 46, 0);
+        Vec3 look = new Vec3(1, 0, 0);
+        for (int i = 0; i < 600; i++) {
+            if (i % 40 == 0) {                                                               // it turns back at once, or dives
+                look = new Vec3(random.nextGaussian(), 0.6 * random.nextGaussian(), random.nextGaussian()).normalize();
+            }
+            head = new Vec3(head.x + look.x, Math.max(42, head.y + 0.4 * look.y), head.z + look.z);
+            spine.follow(head, look);
+            List<Vec3> body = spine.links(1);
+            Vec3 way = look.reverse();
+            Vec3 last = head;
+            for (int k = 0; k < body.size(); k++) {
+                Vec3 step = body.get(k).subtract(last);
+                check(h, Math.abs(step.length() - (k == 0 ? 1.6 : 1.4)) < 0.01, "as long as before: " + step.length());
+                double angle = Math.toDegrees(Math.acos(Math.min(1, step.normalize().dot(way))));
+                check(h, angle < 30, "no sharp turn: " + angle);
+                way = step.normalize();
+                last = body.get(k);
+            }
         }
         h.succeed();
     }
