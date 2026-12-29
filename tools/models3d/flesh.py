@@ -1,0 +1,122 @@
+"""
+Flesh for the large beasts: round volumes that melt into each other, then a skin of voxels painted by where it looks. Lengths are in
+pixels of the model; the head of a beast looks towards -y and z goes up.
+"""
+import math
+
+import numpy as np
+
+from pixel_pots import colour
+
+
+class Flesh:
+    """Volumes joined; a point is inside where the distance is under 0."""
+
+    def __init__(self, melt=3.0):
+        self.melt = melt
+        self.parts = []
+
+    def ball(self, middle, radii, melt=None, turn=0.0, tip=0.0):
+        """An ellipsoid; turn is around z and tip around x, in degrees."""
+        self.parts.append(("ball", np.array(middle, float), np.array(radii, float), melt, math.radians(turn), math.radians(tip)))
+        return self
+
+    def bone(self, a, b, ra, rb, melt=None):
+        """From a to b, as wide as this at each end."""
+        self.parts.append(("bone", np.array(a, float), np.array(b, float), melt, ra, rb))
+        return self
+
+    def both(self, shape, *args, **more):
+        """The same on each side of the middle."""
+        for s in (1, -1):
+            if shape == "ball":
+                (x, y, z), radii = args
+                self.ball((s * x, y, z), radii, more.get("melt"), s * more.get("turn", 0), more.get("tip", 0))
+            else:
+                a, b, ra, rb = args
+                self.bone((s * a[0], *a[1:]), (s * b[0], *b[1:]), ra, rb, more.get("melt"))
+        return self
+
+    def distance(self, q):
+        """q: array (..., 3)."""
+        total = None
+        for kind, a, b, melt, m, n in self.parts:
+            k = self.melt if melt is None else melt
+            if kind == "ball":
+                p = q - a
+                if m:
+                    c, s = math.cos(m), math.sin(m)
+                    p = np.stack([p[..., 0] * c + p[..., 1] * s, -p[..., 0] * s + p[..., 1] * c, p[..., 2]], -1)
+                if n:
+                    c, s = math.cos(n), math.sin(n)
+                    p = np.stack([p[..., 0], p[..., 1] * c + p[..., 2] * s, -p[..., 1] * s + p[..., 2] * c], -1)
+                k0 = np.linalg.norm(p / b, axis=-1)
+                k1 = np.linalg.norm(p / (b * b), axis=-1)
+                d = k0 * (k0 - 1) / np.maximum(k1, 1e-6)
+            else:
+                ba = b - a
+                t = np.clip(((q - a) @ ba) / max(1e-6, ba @ ba), 0, 1)
+                d = np.linalg.norm(q - a - t[..., None] * ba, axis=-1) - (m + (n - m) * t)
+            if total is None:
+                total = d
+            elif k <= 0:
+                total = np.minimum(total, d)
+            else:
+                h = np.maximum(k - np.abs(total - d), 0) / k
+                total = np.minimum(total, d) - h * h * k / 4
+        return total
+
+    def box(self, room):
+        lows, highs = [], []
+        for kind, a, b, _, m, n in self.parts:
+            if kind == "ball":
+                r = np.full(3, b.max()) if m or n else b
+                lows.append(a - r)
+                highs.append(a + r)
+            else:
+                r = max(m, n)
+                lows.append(np.minimum(a, b) - r)
+                highs.append(np.maximum(a, b) + r)
+        return np.floor(np.min(lows, 0) - room).astype(int), np.ceil(np.max(highs, 0) + room).astype(int)
+
+    def skin(self, grown=0.0, thick=2.0):
+        """The cells of its surface, grown outwards by this: (cells, normals, distances). grown may be a function of the points."""
+        low, high = self.box(6)
+        axes = [np.arange(low[i], high[i] + 1) for i in range(3)]
+        cells = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
+        q = cells + 0.5
+        d = self.distance(q)
+        g = np.stack(np.gradient(d), -1)
+        g /= np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-6)
+        out = d - (grown(q, g) if callable(grown) else grown)
+        kept = (out < 0) & (out > -thick)
+        return cells[kept], g[kept], d[kept]
+
+    def paint(self, plant, coat, grown=0.0, thick=None):
+        """coat(x, y, z, normal, distance) gives (palette, tone), with a third value for what shines, or None for nothing. x, y and z
+        are at the middle of the cell. Without thick it is full, for its inside to have no faces."""
+        cells, normals, far = self.skin(grown, thick or 99)
+        for (x, y, z), n, d in zip(cells.tolist(), normals, far):
+            if thick is None and d < -2.2:
+                plant.put((x, y, z), (0.5, 0.5, 0.5))
+                continue
+            look = coat(x + 0.5, y + 0.5, z + 0.5, n, d)
+            if look is not None:
+                plant.put((x, y, z), colour(look[0], look[1]), len(look) > 2 and look[2])
+        return self
+
+
+def tuft(plant, root, way, long, wide, tone):
+    """A lock of hair or a feather's end: tone(t) gives (palette, tone)."""
+    root, way = np.array(root, float), np.array(way, float)
+    way /= np.linalg.norm(way)
+    for i in range(int(long * 2) + 1):
+        t = i / (long * 2)
+        c = root + way * long * t
+        w = wide * (1 - t) ** 0.8
+        r = math.ceil(w)
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if dx * dx + dy * dy + dz * dz <= w * w + 0.2:
+                        plant.put((c[0] + dx, c[1] + dy, c[2] + dz), colour(*tone(t)))

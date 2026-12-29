@@ -18,6 +18,9 @@ public final class BirdPainter extends PartPainter {
     private static final int ARM = 40;
     private static final int PLUME = 12;
     private static final int PLUMES = 6;
+    /** Links of its neck, and how long one is. */
+    private static final int NECK = 3;
+    private static final float NECK_LINK = 7.4f;
     /** How late the end of a wing is on the rest of it. */
     private static final float LAG = 0.9f;
 
@@ -62,15 +65,7 @@ public final class BirdPainter extends PartPainter {
         pose.translate(0, -0.06f * how.force * Mth.sin(how.beat), 0);              // it rises when they come down
         part("vermilion_body", 0, 0, 0);
 
-        pose.pushPose();                                                            // it looks where it wants, whatever its body does
-        float bend = how.pitch - lean;
-        pose.translate(0, 5, 14);
-        turnX(bend * 0.4f);
-        part("vermilion_neck", 0, 1, 3);
-        pose.translate(0, 4.5f, 11);
-        turnX(bend * 0.6f + 2 * Mth.sin(age * 0.06f));
-        part("vermilion_head", 0, 0, 2);
-        pose.popPose();
+        neck(how, lean, age);
 
         for (int side = -1; side <= 1; side += 2) {
             tips[side < 0 ? 0 : 1] = wing(side, how);
@@ -84,12 +79,30 @@ public final class BirdPainter extends PartPainter {
         pose.translate(0, 3, -17);
         turnX(-6 + 5 * Mth.sin(how.beat - 1.4f) * how.force / 40);
         part("vermilion_fan", 0, 0, 0);
-        for (int side = -1; side <= 1; side++) {
+        for (int side = -2; side <= 2; side++) {
             Vector3f tip = plume(side, how, age);
             tips[2] = side == 0 ? tip : tips[2];
         }
         pose.popPose();
         return tips;
+    }
+
+    /** It rises in an S from its breast; its head looks where it wants, whatever its body does. */
+    private void neck(Flight how, float lean, float age) {
+        pose.pushPose();
+        pose.translate(0, 6.5f, 16);
+        float low = Math.max(how.bowed * 0.75f, how.folded);
+        float turned = lean;
+        for (int i = 0; i < NECK; i++) {
+            float bend = Mth.lerp(low, i == 0 ? -46 - lean * 0.6f : 10, i == 0 ? -10 : 5) + 2.5f * Mth.sin(age * 0.06f - i * 0.8f);
+            turned += bend;
+            turnX(bend);
+            part("vermilion_neck", 0, 0, 0);
+            pose.translate(0, 0, NECK_LINK);
+        }
+        turnX(how.pitch - turned + 6 * how.bowed);
+        part("vermilion_head", 0, 0.5f, 3);
+        pose.popPose();
     }
 
     private Vector3f here() {
@@ -117,12 +130,12 @@ public final class BirdPainter extends PartPainter {
     /** One of the three long feathers: each link follows the one before. */
     private Vector3f plume(int side, Flight how, float age) {
         pose.pushPose();
-        pose.translate(side * 3.5f - 0.5f, 0.1f * side, -18);
-        turnY(-side * (13 - 6 * how.folded));
-        int links = side == 0 ? PLUMES + 1 : PLUMES;
+        pose.translate(side * 2.4f, 0.1f * side, -18);
+        turnY(-side * (9 - 4 * how.folded));
+        int links = PLUMES + 1 - Math.abs(side);
         for (int i = 0; i < links; i++) {
-            turnX(6 * Mth.sin(age * 0.11f - i * 0.75f + side) - 4 * how.upright);
-            turnY(4 * Mth.sin(age * 0.07f - i * 0.6f + 2 * side) + side * 1.5f - how.roll * 0.08f);
+            turnX(6 * Mth.sin(age * 0.11f - i * 0.75f + side) - 3 * how.upright);
+            turnY(4 * Mth.sin(age * 0.07f - i * 0.6f + 2 * side) + side * 0.8f - how.roll * 0.08f);
             part("vermilion_plume", 0, 0, 0);
             pose.translate(0, 0, -PLUME);
         }

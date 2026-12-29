@@ -15,10 +15,10 @@ public final class TigerPainter extends PartPainter {
             "white_tail", "white_tuft", "white_mail_chest", "white_mail_rump", "white_mask", "white_guard", "white_blade");
 
     /** Pixels of the tiger: the bones of its legs, and how low they start under its back. */
-    private static final int ARM = 14;
-    private static final int FOREARM = 16;
+    private static final int ARM = 17;
+    private static final int FOREARM = 25;
     private static final int UNDER = 4;
-    private static final int TAIL = 6;
+    private static final int TAIL = 7;
 
     /**
      * How it holds itself; all go from 0 to 1 but where it says so.
@@ -110,20 +110,19 @@ public final class TigerPainter extends PartPainter {
 
     private void head(Stance how, float age, float breath, Vector3f[] eyes) {
         pose.pushPose();
-        pose.translate(0, 6, 22);
+        pose.translate(0, 13, 34);
         float nod = how.pitch - how.climbs + 1.5f * breath + 5 * how.runs * Mth.sin(how.stride + 0.6f);
         turnX(Mth.lerp(how.lies, Mth.lerp(how.bows, nod, -10) - 7 * how.crouch, 26) - 16 * how.roars);
         pose.mulPose(Axis.ZP.rotationDegrees(-10 * how.lies));
-        pose.scale(1.12f, 1.12f, 1.12f);
         part("white_head", 0, 0, 0);
         mail("white_mask", how.bare, 0.4f, 1.3f);
         for (int side = -1; side <= 1; side += 2) {
             pose.pushPose();
-            pose.translate(side * 8.5f, 5, 15);
+            pose.translate(side * 7, 3.5, 17);
             eyes[side < 0 ? 0 : 1] = pose.last().pose().transformPosition(new Vector3f());
             pose.popPose();
         }
-        pose.translate(0, -1, 10.5f);
+        pose.translate(0, -7, 5);
         turnX(3 + 2 * Mth.sin(age * 0.05f) + 34 * how.roars);
         part("white_jaw", 0, 0, 0);
         pose.popPose();
@@ -153,7 +152,7 @@ public final class TigerPainter extends PartPainter {
             elbow = Mth.lerp(Math.abs(how.raised), elbow, up > 0 ? 30 : -6);
         }
         pose.pushPose();
-        pose.translate(side * 6, -UNDER, 13);
+        pose.translate(side * 7, -UNDER, 18);
         pose.pushPose();
         turnX(shoulder * 0.35f);
         pose.scale(side, 1, 1);
@@ -162,7 +161,7 @@ public final class TigerPainter extends PartPainter {
         turnX(shoulder);
         pose.scale(side, 1, 1);
         part("white_arm", 0, 0, 0);
-        pose.translate(0, -ARM, -1);
+        pose.translate(0, -ARM, -3);
         turnX(elbow);
         part("white_forearm", 0, 0, 0);
         pose.popPose();
@@ -176,11 +175,11 @@ public final class TigerPainter extends PartPainter {
         hip = Mth.lerp(how.leaps, hip, 62 + 8 * side);
         knee = Mth.lerp(how.leaps, knee, 22);
         pose.pushPose();
-        pose.translate(side * 5, -UNDER, -15);
+        pose.translate(side * 6, -UNDER, -20);
         turnX(hip);
         pose.scale(side, 1, 1);
         part("white_thigh", 0, 0, 0);
-        pose.translate(0, -12, -2);
+        pose.translate(0, -15, 4);
         turnX(knee);
         part("white_shank", 0, 0, 0);
         pose.popPose();
@@ -188,7 +187,7 @@ public final class TigerPainter extends PartPainter {
 
     private void tail(Stance how, float age) {
         pose.pushPose();
-        pose.translate(0, 4, -23);
+        pose.translate(0, 5, -28);
         turnX(Mth.lerp(how.runs, -46, -12) - 20 * how.lies + 30 * how.leaps);
         for (int i = 0; i < TAIL; i++) {
             turnX(Mth.lerp(how.runs, i < 2 ? 2 : 17, 5) - (how.crouch > 0.3f ? 4 : 0));

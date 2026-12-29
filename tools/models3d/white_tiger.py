@@ -1,277 +1,347 @@
 """
-The White Tiger of autumn, in Minecraft's own pixels: one mesh for each part, put together and moved by TigerPainter. The tiger
-that guards the herbs (spirit_beasts.py) comes from its line.
+The White Tiger of autumn, in Minecraft's own pixels: one mesh for each part, put together and moved by TigerPainter.
 
     python tools/models3d/white_tiger.py [--look <picture>]        (plain Python: numpy and Pillow)
 
-Same units as spirit_beasts.py; the head looks towards -y. Its body bends in its middle, at the origin of its two halves. Its
-armour is made of shells that go over the flesh, for it to lose them.
+Same units as spirit_beasts.py; the head looks towards -y. It is modelled with flesh.py. Its body bends in its middle, at the origin
+of its two halves. Its armour follows the flesh a little farther out, for it to lose it.
 """
 import math
 import sys
 
+import numpy as np
 from PIL import Image
 
 from spirit_herbs import MATURE, Plant, picture_of          # first: it says where the files go
-from spirit_beasts import limb, mass
 from venom_insects import at, merged, write
 from pixel_pots import PALETTES, blotch, colour
+from flesh import Flesh, tuft
 
 PALETTES.update({
-    "snow": ("#7c7f8c", "#a9acb8", "#d0d2da", "#ecebea", "#fbfaf4", "#ffffff"),
-    "ink": ("#0d0f18", "#1b1e2b", "#2f3345", "#4a5068"),
+    "snow": ("#7d86a0", "#a3adc4", "#c4cddd", "#dfe5ee", "#f2f4f6", "#ffffff"),
+    "ink": ("#10131f", "#1c2133", "#2c3349", "#444d68"),
     "steel": ("#2b3040", "#4b5468", "#7a869c", "#aab7c9", "#d6e0ea", "#f8fcff"),
-    "gilt": ("#6e430c", "#a96f14", "#e0a427", "#ffd76a", "#fff3c0"),
+    "night_steel": ("#151b2b", "#222c43", "#33425f", "#4c6184", "#7390b2", "#a9c5dc", "#e4f3fb"),
+    "gilt": ("#6e430c", "#a96f14", "#dc9f2a", "#f8cf62", "#fff0b4"),
     "gold_eye": ("#ff9d1c", "#ffd84a", "#fffbd0"),
-    "gum": ("#5a1f2a", "#8f3a44", "#c2636a", "#e79a98"),
+    "gum": ("#4a1826", "#8a3648", "#cf7580", "#eba9a6"),
     "ivory": ("#a89c80", "#d8ceb0", "#f4eeda", "#ffffff"),
     "silk": ("#6b1220", "#a31d2b", "#d8393a", "#f27058"),
 })
 
 
-def fur(x, y, z, up, seed):
-    """White, with stripes that part in two on the way down; its belly is a little grey."""
-    side = abs(x + 0.5)
-    wave = math.sin(0.72 * y + 0.22 * side + 1.7 * blotch(x, y, z, 6, seed))
-    if up > -0.5 and wave > 0.66 - 0.10 * (up > 0.4) and blotch(x, y, z, 3, seed + 4) < 0.62:
-        return colour("ink", 0.8 + 1.1 * (wave < 0.78) + 0.5 * blotch(x, y, z, 1.5)), False
-    tuft = 0.5 * ((y + (z % 2)) % 3 == 0)
-    return colour("snow", 3.1 + 1.2 * up + 0.6 * blotch(x, y, z, 1.8) - tuft), False
+# ============================================================================= ITS COAT
+def white(x, y, z, n, soft=0.0):
+    """White fur, blue in the shade, in large patches."""
+    return "snow", 3.45 + 1.25 * n[2] - 0.35 * abs(n[0]) + 0.35 * blotch(x, y, z, 5) + soft
 
 
-CHEST = [(-24, 6, 5, 7), (-18, 8.6, 3, 10), (-10, 9.4, 1.6, 10.4), (-2, 8.2, 0.8, 9), (2, 7.6, 0.8, 8.2)]
-RUMP = [(-2, 7.6, 0.8, 8.2), (6, 7.4, 1, 7.8), (14, 8.4, 1.8, 8.8), (20, 7.4, 2, 8), (25, 4.6, 2.6, 5)]
+def striped(along, high, x, y, z, seed, every=8.5):
+    """Whether a stripe goes there. They are wide on its side, end in points under it, and part in two here and there."""
+    bent = along / every + 0.28 * blotch(x * 0.4, y * 0.5, z * 0.5, 5, seed) + 0.05 * abs(x) * 0.5
+    f = bent % 1
+    split = 0.13 * max(0.0, blotch(0, math.floor(bent) * 9, z, 6, seed + 2))
+    wide = 0.25 * min(1.0, max(0.0, 1.05 - 1.15 * abs(high + 0.02) ** 1.6)) * (0.8 + 0.35 * blotch(0, math.floor(bent) * 5, z, 7, seed + 1))
+    return abs(f - 0.5) < wide and not abs(f - 0.5) < split
+
+
+def dark(x, y, z, n):
+    return "ink", 1.0 + 1.2 * n[2] + 0.4 * blotch(x, y, z, 3)
+
+
+def coat(seed, middle=0.0, half=12.0):
+    def of(x, y, z, n, d):
+        high = (z - middle) / half
+        return dark(x, y, z, n) if striped(y, high if high < 0 else 0.55 * high, x, y, z, seed) and n[2] > -0.75 else white(x, y, z, n)
+    return of
+
+
+def locks(p, spots, soft=0.0):
+    """Tufts that break its outline: (root, way, length, width)."""
+    for root, way, long, wide in spots:
+        for s in (1, -1):
+            tuft(p, (s * root[0], root[1], root[2]), (s * way[0], way[1], way[2]), long, wide, lambda t: ("snow", 3.0 + 1.6 * t + soft))
+
+
+CHEST = (Flesh(5).ball((0, -13, 0), (11.4, 17, 13)).ball((0, 1, 0.4), (9.8, 13, 10.6)).both("ball", (7, -18, 1), (6.4, 9.5, 12)).ball((0, -20, 9), (6, 9, 6))
+         .ball((0, -27, 6), (9.6, 9, 10.5)).ball((0, -25, -6), (8.4, 8, 8.5)))
+RUMP = (Flesh(5).ball((0, 1, 0.4), (9.8, 13, 10.6)).ball((0, 12, 1.2), (9.6, 14, 10.8)).both("ball", (5.6, 20, 0), (6.6, 10, 11.6)).ball((0, 26, 4), (5, 6, 6)))
 
 
 def white_chest():
     p = Plant(MATURE, 1)
-    mass(p, CHEST, fur, 1)
-    for i in range(26):                                                                     # the fur of its chest hangs
-        a = p.random.uniform(-1, 1)
-        x, y = 6.5 * a, -20 + 9 * p.random.random()
-        for d in range(4 + int(3 * (1 - abs(a)))):
-            p.put((x, y + d * 0.4, -6 - d), colour("snow", 3.4 - 0.4 * d + p.random.random()))
+    CHEST.paint(p, coat(1))
+    locks(p, [((a, -30 + 0.4 * a, -4 - 0.3 * a), (0.15 * a, -0.35, -1), 9 - 0.6 * a, 3) for a in (1, 4, 7)]
+          + [((a, -24, -9), (0.1 * a, -0.2, -1), 8 - 0.6 * a, 3) for a in (1.5, 5)] + [((2, -12, -11), (0, 0.5, -1), 5, 2)])
     return p
 
 
 def white_rump():
     p = Plant(MATURE, 2)
-    mass(p, RUMP, fur, 2)
+    RUMP.paint(p, coat(2))
+    locks(p, [((2, 6, -9), (0, 0.6, -1), 5, 2), ((3, 13, -8), (0, 0.6, -1), 5, 2)])
     return p
 
 
-def outer(p, y, z, s):
-    """The cell of its flesh that is the farthest on this side."""
-    row = [x for (x, b, c) in p.v if (b, c) == (y, z)]
-    return (max(row) if s > 0 else min(row)) if row else None
+# ============================================================================= ITS HEAD
+SKULL = (Flesh(3.2).ball((0, 5, -1), (9.6, 10, 10.5)).ball((0, -7, 3.4), (11.6, 11, 9.8)).both("ball", (7.4, -9, -3), (5.8, 7, 6.8)).both("ball", (5.2, -14.5, 6.6), (4.8, 4, 3))
+         .ball((0, -16, 0.8), (4.4, 8.5, 4.6)).both("ball", (3.1, -20.4, -3), (4.3, 5, 3.9), melt=1.6).ball((0, -24.2, 0.2), (2.7, 2, 1.8), melt=1.4))
 
-
-def top(p, x, y):
-    return max((z for (a, b, z) in p.v if (a, b) == (x, y)), default=8)
+# What is painted on its face, seen from the front: half of it, from its middle outwards, from the top of its brow down
+FACE = {
+    12: "kk..........",
+    11: "k.....k.....",
+    10: "kkkk..kkk...",
+    9: "k.......kkk.",
+    8: "kkkkk......k",
+    7: "k....kkkk...",
+    6: "kkk.kwwwkkk.",
+    5: "...kwwwkkkkk",
+    4: "...kkkkeeek.",
+    3: "..kkeepeekk.",
+    2: "..kkgepgkk..",
+    1: "...kkkkk...k",
+    0: "nn..kk...kkk",
+    -1: "nn..k..kk...",
+    -2: "d..........k",
+    -3: "d...s.s..kkk",
+    -4: "d.......k...",
+    -5: "d..s.s.....k",
+    -6: "kkk.......kk",
+}
 
 
 def white_head():
-    """Broad, with a short muzzle and heavy cheeks."""
     p = Plant(MATURE, 3)
-    mass(p, [(-6, 7.6, 1, 8), (2, 7.6, -0.4, 8.4), (8, 7, -1.6, 7.6)], fur, 3)              # its neck
-    mass(p, [(-18, 6.6, 3.4, 5), (-14, 8.6, 3.6, 7), (-8, 9.4, 3, 8), (-3, 8, 2, 7.4)], fur, 7, 2.3)
-    muzzle = lambda x, y, z, up, s: (colour("snow", 3.4 + 1.3 * up + 0.4 * blotch(x, y, z, 1.5)), False)
-    mass(p, [(-23, 4.4, 0.8, 2.8), (-20, 5.4, 1.2, 3.6), (-14, 5.8, 1.8, 4.4)], muzzle, 0, 2.6)
-    for y in range(-22, -15):                                                               # the bridge of its nose
-        for x in (-2, -1, 0, 1):
-            p.put((x, y, top(p, x, y) if y > -20 else 4), colour("snow", 4.6 - 0.8 * (x in (-2, 1))))
-    for x in range(-2, 2):
-        p.put((x, -24, 3), colour("gum", 2.2))
-    for x in (-1, 0):
-        p.put((x, -24, 2), colour("gum", 1))
-        for z in (0, 1):
-            p.put((x, -24, z), colour("ink", 0.6))
-    for row, (y, half) in enumerate(((-15, 2), (-13, 3), (-11, 3), (-9, 2))):               # the sign of a king on its brow
-        for x in range(-half, half):
-            p.put((x, y, top(p, x, y)), colour("ink", 0.5))
-    for y in range(-15, -8):
-        for x in (-1, 0):
-            p.put((x, y, top(p, x, y)), colour("ink", 0.5))
-    for s in (-1, 1):
+    cells, normals, far = SKULL.skin(0, 99)
+    first = {}
+    for x, y, z in cells.tolist():
+        first[x, z] = min(first.get((x, z), 99), y)
+    for (x, y, z), n, d in zip(cells.tolist(), normals, far):
+        if d < -3.5:
+            p.put((x, y, z), (0.5, 0.5, 0.5))
+            continue
+        a = int(abs(x + 0.5))
+        row = FACE.get(z, "")
+        mark = row[a] if a < len(row) and y - first[x, z] < 3 and n[1] < 0.1 and y < -4 else "."
+        glows = False
+        if mark in "eg":
+            c, glows = ("gold_eye", 1.2 if mark == "e" else 0.2), True
+        elif mark == "p":
+            c = ("ink", 0)
+        elif mark == "n":
+            c = ("gum", 2 + 0.8 * n[2])
+        elif mark == "d":
+            c = ("ink", 0.6)
+        elif mark == "k":
+            c = ("ink", 0.7)
+        elif mark == "s":
+            c = ("ink", 3)
+        elif mark == "w":
+            c = ("snow", 5)
+        elif z < -5 and n[2] < -0.45 and a < 5 and y < -8:
+            c = ("gum", 0.8)                                                                # the roof of its mouth
+        elif y > -4 and striped(y * 0.8 + 0.5 * z, 0.05 * z, x, y, z, 4, 7):
+            c = dark(x, y, z, n)
+        else:
+            c = white(x, y, z, n, 0.35 if y < -16 else 0)
+        p.put((x, y, z), colour(*c), glows)
+    for s in (1, -1):
         m = lambda x: s * x - (s < 0)
-        for i in range(6):                                                                  # its fangs
-            for y in (-22, -21) if i < 4 else (-22,):
-                p.put((m(3), y, -1 - i), colour("ivory", 3 - 0.35 * i - (y == -21)))
-        dark = [(y, z) for y in range(-19, -12) for z in range(3, 9) if abs((y + 16) * 0.55 - (z - 5.6) * 1.1) < 1.9 and abs(y + 16) < 3.6]
-        light = [(-18, 4, 1), (-17, 4, 2), (-17, 5, 2), (-16, 5, 2), (-15, 5, 1), (-16, 6, 1), (-15, 6, 0), (-14, 6, 0)]
-        ends = {(y, z): outer(p, y, z, s) for y, z in dark + [q[:2] for q in light]}
-        for (y, z) in dark:                                                                 # slanted eyes that glow, in a dark line
-            if ends[y, z] is not None:
-                for d in (0, 1):
-                    p.put((ends[y, z] - s * d, y, z), colour("ink", 0.3))
-        for y, z, c in light:
-            if ends[y, z] is not None:
-                p.put((ends[y, z], y, z), colour("gold_eye", c), True)
-                p.put((ends[y, z] + s * 0, y - 1, z), colour("gold_eye", c), True) if (y - 1, z) not in ends else None
-        for h in range(6):                                                                  # round ears
-            for w in range(-3, 4):
-                if abs(w) + max(0, h - 3) * 1.1 <= 3.2:
-                    for y in (-7, -6):
-                        front = y == -7 and abs(w) < 2 and h < 4
-                        p.put((m(6.5 + w * 0.9 + h * 0.3), y + h * 0.3, 8.6 + h), colour("gum", 1.2 + 0.3 * h) if front else colour("ink", 0.8) if abs(w) < 3 and h < 5 else colour("snow", 4))
-        for i in range(17):                                                                 # its ruff
-            a = math.radians(30 - 9 * i)
-            for d in range(7 - abs(i - 8) // 3):
-                r = 8 + d
-                tone = colour("ink", 0.8) if i % 4 == 1 and 0 < d < 5 else colour("snow", 4.6 - 0.35 * d - (i % 2) * 0.5)
-                for w in (0, 1, 2):
-                    p.put((m(r * math.cos(a)), -8 + d * 0.9 + w, 2 + r * math.sin(a)), tone)
-        for y, z in ((-21, 0), (-20, 1), (-19, 0), (-18, 1)):
-            e = outer(p, y, z, s)
-            if e is not None:
-                p.put((e, y, z), colour("ink", 2))
-        for i, z in enumerate((0, 1)):                                                      # whiskers
-            for d in range(8):
-                p.put((m(5.5 + d), -20 + d * 0.6 + i, z - (d * d) // 22 + i), colour("ivory", 3))
+        ear = Flesh(1).ball((s * 8.2, -2.5, 12.6), (4.2, 2.4, 4.6), turn=s * 22)
+        ear.paint(p, lambda x, y, z, n, d: None if z < 9 else ("gum", 1.6 + 0.12 * (z - 13)) if n[1] < -0.55 and math.hypot(abs(x) - 8.4, (z - 12.4) * 0.9) < 2.2
+                  else ("snow", 4.6) if n[1] < 0.1 else ("snow", 4.4) if math.hypot(abs(x) - 8.6, z - 14) < 1.6 else ("ink", 1.2))
+        for i in range(7):                                                                  # its fangs
+            for x in (3, 4) if i < 5 else (3,):
+                for y in (-22, -21) if i < 5 else (-22,):
+                    p.put((m(x), y, -6 - i), colour("ivory", 3 - 0.3 * (y == -21) - 0.2 * (x == 4)))
+        for i, (z, long) in enumerate(((-1, 9), (-3, 10), (-5, 8))):                        # whiskers
+            for d in range(long):
+                p.put((m(7 + d), -20 + 0.5 * d, z - (d * d) // 26 + (1 - i) * 0.12 * d), colour("snow", 5))
+    ruff = []
+    for i in range(9):                                                                      # a mane round its cheeks, in two rows
+        a = math.radians(38 - 17 * i)
+        for row in (0, 1):
+            r = 9.5 + 1.0 * row
+            ruff.append(((r * math.cos(a), -5 + 5 * row, -1 + r * 0.95 * math.sin(a)), (math.cos(a), 0.55 + 0.3 * row, math.sin(a) - 0.25), 7.5 - 0.35 * abs(i - 4) - row, 2.3))
+    for i, (root, way, long, wide) in enumerate(ruff):
+        for s in (1, -1):
+            black = i % 4 == 2
+            tuft(p, (s * root[0], root[1], root[2]), (s * way[0], way[1], way[2]), long, wide, lambda t: ("ink", 0.8 + t) if black and t > 0.25 else ("snow", 3.1 + 1.7 * t))
     return p
 
 
 def white_jaw():
     p = Plant(MATURE, 4)
-    chin = lambda x, y, z, up, s: (colour("gum", 1.2) if up > 0.4 else colour("snow", 2.6 + up), False)
-    mass(p, [(-11, 3.4, -1.4, 1.5), (-7, 4.4, -1.4, 2), (0, 5.4, -0.8, 2.6)], chin, 0, 3)
+    chin = Flesh(2).ball((0, -9, -1.8), (4.6, 8.5, 2.6)).ball((0, -13.5, -2), (3.6, 4, 2.8)).ball((0, -2, -1.6), (6.4, 5, 3.4))
+    chin.paint(p, lambda x, y, z, n, d: ("gum", 0.9 + 0.8 * (abs(x) < 2)) if n[2] > 0.55 and y > -16 else white(x, y, z, n, 0.3))
     for s in (-1, 1):
         for i in range(3):
-            p.put((s * 2 - (s < 0), -11, i), colour("ivory", 3 - 0.5 * (2 - i)))
-        for y in (-10, -8, -6):
-            p.put((s * 4 - (s < 0), y, 1), colour("ivory", 2))
+            p.put((s * 2.5 - 0.5, -15, 1 + i), colour("ivory", 3))
+        for y in (-12, -10, -8, -6):
+            p.put((s * 4 - 0.5, y, 1), colour("ivory", 2))
+    locks(p, [((1.5, -13, -3), (0, 0.4, -1), 4.5, 2.6), ((4, -7, -3), (0.3, 0.6, -1), 4.5, 2.8)])
     return p
 
 
-def foot(p, y, z):
-    for s in (-4, -2, 2, 4):
-        for h in range(4):
-            for d in range(4):
-                if h + d < 6:
-                    p.put((s - (s > 0) * 0.5 - 0.5, y - d, z + h), colour("snow", 3.4 + 0.4 * h - (d == 0)))
-        for i in range(4):                                                                  # claws of steel
-            p.put((s - (s > 0) * 0.5 - 0.5, y - 4 - i, z + 1.4 - i * 0.6), colour("steel", 3 + 0.6 * i))
+# ============================================================================= ITS LEGS
+ARM = Flesh(4).ball((0, 0, 1), (6.4, 8.6, 9.6)).bone((0, 0, -4), (0, 3, -17), 6.4, 5.2)
+
+
+def paw(flesh, y, z):
+    flesh.ball((0, y, z + 3.4), (5.6, 6.6, 3.8), melt=3)
+    for x, ahead in ((1.7, 6), (4.6, 4.6)):
+        flesh.both("ball", (x, y - ahead, z + 2.6), (1.75, 2.8, 2.6), melt=0.7)
+    return flesh
+
+
+def claws(p, y, z):
+    for x, ahead in ((1.7, 6), (4.6, 4.6)):
+        for s in (-1, 1):
+            for i in range(3):
+                p.put((s * x - 0.5, y - ahead - 2.6 - i * 0.7, z + 2 - i), colour("steel", 4 - 0.8 * i))
+            p.put((s * x * 0.62 - 0.5 + 0.0, y - ahead - 1, z + 5), colour("snow", 2))
+
+
+def leg(seed, high, low):
+    """Stripes go round it, thinner towards the foot."""
+    def of(x, y, z, n, d):
+        down = (high - z) / (high - low)
+        if down < 0.82 and striped(z * 1.15 + 0.25 * abs(y), 0.1 + 0.6 * down if abs(n[0]) > 0.35 else 0.6, x, z, y, seed, 7.5):
+            return dark(x, y, z, n)
+        return white(x, y, z, n, 0.15 - 0.4 * down * (n[1] > 0.4))
+    return of
 
 
 def white_arm():
     p = Plant(MATURE, 5)
-    limb(p, [(9, 4, 0.6, 7.6), (2, 4.8, 0, 6.8), (-6, 4.4, 0.6, 5.2), (-14, 3.6, 1, 4)], fur, 5)
+    ARM.paint(p, leg(5, 10, -40))
     return p
 
 
 def white_forearm():
     p = Plant(MATURE, 6)
-    limb(p, [(2, 3.6, 0, 4), (-6, 3.4, -0.4, 3.6), (-11, 3.4, -0.4, 3.6), (-12, 4.2, -1.4, 4.8), (-16, 4.6, -1.6, 5.2)], fur, 6)
-    foot(p, -6, -16)
+    paw(Flesh(4).bone((0, 0, 0), (0, -0.5, -9), 5.3, 4.6).bone((0, -0.5, -9), (0, -1, -19), 4.6, 4.5), -3, -25).paint(p, leg(6, 25, -25))
+    claws(p, -3, -25)
+    tuft(p, (0, 4, -2), (0, 1, -0.7), 5, 2.2, lambda t: ("snow", 2.8 + 1.5 * t))
     return p
 
 
 def white_thigh():
     p = Plant(MATURE, 7)
-    limb(p, [(8, 4, 0, 8), (1, 4.8, -0.6, 7.6), (-6, 4.4, 0, 6), (-12, 3.4, 2, 4)], fur, 7)
+    Flesh(4).ball((0, 1, 0), (6.4, 9.6, 10.6)).bone((0, 0, -5), (0, -4, -15), 6.6, 5).paint(p, leg(7, 12, -40))
     return p
 
 
 def white_shank():
     p = Plant(MATURE, 8)
-    limb(p, [(2, 3.4, 0, 4), (-3, 3, 1.4, 3.2), (-10, 3, 0.4, 3), (-13, 4, -1.2, 4.4), (-17, 4.4, -1.4, 5)], fur, 8)
-    foot(p, -5, -17)
+    paw(Flesh(3).bone((0, 0, 0), (0, 6.5, -12), 5, 3.6).bone((0, 6.5, -12), (0, 3.5, -21), 3.7, 3.9), 0.5, -27).paint(p, leg(8, 20, -25))
+    claws(p, 0.5, -27)
+    tuft(p, (0, 8, -11), (0, 1, 0.3), 4, 2, lambda t: ("snow", 2.8 + 1.5 * t))
     return p
 
 
 def white_tail():
     p = Plant(MATURE, 9)
-    for y in range(8):
-        for x in range(-2, 2):
-            for z in range(-2, 2):
-                if not (x in (-2, 1) and z in (-2, 1)):
-                    p.put((x, y, z), colour("ink", 1 + 0.4 * z) if y in (5, 6) else colour("snow", 3.6 + 0.6 * z))
+    Flesh(1).bone((0, 0, 0), (0, 8, 0), 3, 3).paint(p, lambda x, y, z, n, d: None if y < -1 or y > 9 else dark(x, y, z, n) if 3.4 < y - 0.3 * n[2] < 6.4 else white(x, y, z, n))
     return p
 
 
 def white_tuft():
     p = Plant(MATURE, 10)
-    mass(p, [(0, 2, 0, 2), (4, 3.4, 0, 3.4), (9, 2.6, 0, 2.6), (14, 0.8, 0, 0.8)],
-         lambda x, y, z, up, s: (colour("ink", 0.6 + 0.7 * up + 0.5 * blotch(x, y, z, 1.5)) if y > 5 else colour("snow", 3.6 + up), False))
+    Flesh(2).bone((0, 0, 0), (0, 6, 0), 3, 3.6).bone((0, 6, 0), (0, 13, 0), 3.6, 1).paint(p, lambda x, y, z, n, d: dark(x, y, z, n) if y > 5 + n[2] else white(x, y, z, n))
     return p
 
 
 # ============================================================================= ITS ARMOUR
-def plates(seed, low=-0.25, every=6):
-    """Bands of steel that overlap, edged with gold, over its back and its sides."""
-    def hide(x, y, z, up, s):
-        row = y % every
-        if row == 0:
-            return colour("gilt", 2.2 + 1.2 * up), False
-        if abs(x + 0.5) < 1 and row in (2, 3, 4):
-            return colour("gold_eye", 1), True
-        rivet = row == 3 and abs(x + 0.5) > 5 and z % 4 == 0
-        return (colour("gilt", 3) if rivet else colour("steel", 1.4 + 1.6 * up + 0.35 * row + 0.4 * blotch(x, y, z, 2, seed))), False
-    return hide, low
+def plates(every, first, last, trims):
+    """Plates that overlap like tiles, each with a bright edge. trims(x, y, z) is under 0 out of the armour, small on its border."""
+    def grown(q, g):
+        t = ((q[..., 1] - first) / every) % 1
+        return 1.0 + 1.5 * t
+
+    def of(x, y, z, n, d):
+        inside = min(trims(x, y, z), y - first, last - y)
+        if inside < 0 or d < 0.0:
+            return None
+        t = ((y - first) / every) % 1
+        if inside < 1.5:
+            return "gilt", 2.1 + 1.2 * n[2]
+        if t > 0.84:
+            return "night_steel", 4.6 + 1.2 * n[2]                                          # the light on its edge
+        return "night_steel", 1.4 + 1.5 * n[2] + 1.3 * t + 0.25 * blotch(x, y, z, 4)
+    return grown, of
 
 
-def shell(p, rows, seed, low=-0.25, out=1.3):
-    hide, low = plates(seed, low)
-    whole = Plant(MATURE, seed)
-    mass(whole, [(y, w + out, c + 0.3, h + out) for y, w, c, h in rows], hide, seed)
-    inner = Plant(MATURE, seed)
-    mass(inner, [(y, w + out - 1.2, c + 0.3, h + out - 1.2) for y, w, c, h in rows], hide, seed)
-    middle = {}
-    for y, w, c, h in rows:
-        middle[y] = (c, h)
-    ys = sorted(middle)
-    for cells, glow in ((whole.v, False), (whole.glow, True)):
-        for (x, y, z), c in cells.items():
-            a = max((k for k in ys if k <= y), default=ys[0])
-            if (x, y, z) not in inner.v and (x, y, z) not in inner.glow and (z - middle[a][0]) / middle[a][1] > low:
-                p.put((x, y, z), c, glow)
+def ridge(p, spots):
+    """Fins of steel along its spine, bent backwards: (y, z, height)."""
+    for y0, z0, tall in spots:
+        for h in range(int(tall * 2)):
+            f = h / (tall * 2)
+            for d in range(int(5.5 * (1 - f)) + 1):
+                for x in (-1, 0):
+                    p.put((x, y0 + d + 5 * f * f, z0 + tall * f), colour("gilt", 2.6) if h < 2 else colour("night_steel", 5.6 if d == 0 or f > 0.8 else 2.6 + 2 * f))
 
 
 def white_mail_chest():
     p = Plant(MATURE, 11)
-    shell(p, CHEST[1:], 11)
+    grown, of = plates(6.5, -27, 1, lambda x, y, z: z + 1.5 - 0.10 * (y + 13) - 0.05 * abs(x))
+    CHEST.paint(p, of, grown, 2.2)
+    ridge(p, ((-22, 16.5, 5.5), (-14, 14.5, 6), (-6, 12, 5)))
     return p
 
 
 def white_mail_rump():
     p = Plant(MATURE, 12)
-    shell(p, RUMP[:4], 12)
+    grown, of = plates(6.5, 1, 27, lambda x, y, z: z - 1.5 + 0.16 * (y - 14) - 0.05 * abs(x))
+    RUMP.paint(p, of, grown, 2.2)
+    ridge(p, ((3, 11.5, 4.5), (11, 12, 4), (19, 11.5, 3.2)))
     return p
 
 
 def white_mask():
-    """Over its brow, with a crest of three blades one behind the other."""
+    """A plate on its brow that comes to a point between its eyes, and two pairs of blades swept back beside its ears."""
     p = Plant(MATURE, 13)
-    for y in range(-19, 0):
-        half = 6.6 if y > -11 else 3 + 0.45 * (y + 19)
-        for x in range(-math.ceil(half), math.ceil(half)):
-            if abs(x + 0.5) <= half:
-                z = 11.6 - 0.055 * (x + 0.5) ** 2 - (0.6 * (-12 - y) if y < -12 else 0) - (0.35 * (y + 5) if y > -5 else 0)
-                edge = abs(x + 0.5) > half - 1 or y in (-19, -1)
-                gem = x in (-1, 0) and y in (-15, -14, -13)
-                p.put((x, y, z), colour("gold_eye", 1) if gem else colour("gilt", 2.8) if edge else colour("steel", 3 + 0.6 * blotch(x, y, 0, 2)), gem)
-    for i in range(3):
-        tall = 11 - 1.6 * i
-        for h in range(int(tall * 2)):
-            f = h / (tall * 2)
-            length = 6 * (1 - f) ** 0.8
-            for d in range(int(length) + 1):
-                y = -12 + 5 * i + 7 * f * f + d
-                for x in (-1, 0):
-                    p.put((x, y, 11 + tall * f), colour("steel", 5) if d == 0 else colour("gilt", 2.4) if h < 2 else colour("steel", 1.8 + 2.2 * f + 0.4 * (x == 0)))
+
+    def of(x, y, z, n, d):
+        a = abs(x)
+        inside = min(z - 6.4 - 0.62 * a, 9.2 - a, -1.5 - y) if a > 1.6 else min(z - 4.6 - 0.62 * a, -1.5 - y)
+        if inside < 0 or d < 0 or n[2] < -0.2:
+            return None
+        if a < 1.6 and 7 < z < 10.5 and n[1] < 0:
+            return "gold_eye", 0.6 + 0.6 * (z > 8.5), True
+        if inside < 1.3:
+            return "gilt", 2.2 + 1.2 * n[2]
+        return "night_steel", 2 + 1.8 * n[2] + 1.6 * (abs(a - 4.5) < 0.6)
+    SKULL.paint(p, of, 1.5, 2.2)
+    for s in (1, -1):
+        for a, b, c, wide in (((4, -9, 12), (6, 4, 22), (9, 17, 22), 3.2), ((10.5, -6, 7), (16, 4, 11), (17, 15, 9), 2.6)):
+            for i in range(60):
+                t = i / 59
+                q = [(1 - t) ** 2 * u + 2 * t * (1 - t) * v + t * t * w for u, v, w in zip(a, b, c)]
+                w = wide * (1 - t) ** 0.55 + 0.3
+                for dx in range(-1, 2):
+                    for dz in range(-3, 4):
+                        if abs(dx) * 2 + abs(dz) <= w:
+                            p.put((s * q[0] + dx - 0.5, q[1], q[2] + dz), colour("gilt", 2.6) if t < 0.12 else colour("night_steel", 2.2 + 3.6 * t + 1.2 * (dz > 0)))
     return p
 
 
 def white_guard():
-    """On its shoulder; that of the side of +x."""
+    """Three plates on its shoulder, one over the other; that of the side of +x."""
     p = Plant(MATURE, 14)
     for k in range(3):
-        for y in range(-8, 9):
-            for z in range(-3, 8):
-                r = math.hypot(y / 8, (z - 2) / 6)
-                if r <= 1:
-                    edge = r > 0.80
-                    p.put((4 + 2 * math.sqrt(1 - r * r) + k * 1.2, y * 0.9, z - k * 5 + 4), colour("gilt", 2 + 0.25 * z) if edge else colour("steel", 2.2 + 0.25 * z + 0.4 * blotch(0, y, z, 2)))
+        low, high = 4.5 - 6.4 * k, 14 - 6.4 * k
+
+        def of(x, y, z, n, d, low=low, high=high):
+            curve = 0.045 * (y - 1) ** 2
+            inside = min(z - low - curve, high - z, 8.6 - abs(y - 0.5))
+            if x < 1 or inside < 0:
+                return None
+            if inside < 1.4 and z < high - 1.4:
+                return "gilt", 2 + 1.3 * n[2] + 0.5 * n[0]
+            return "night_steel", 1.6 + 1.6 * n[2] + 1.1 * n[0] + 0.12 * (low + 6 - z)
+        ARM.paint(p, of, lambda q, g, low=low, k=k: 5.0 - 0.7 * k - 0.18 * (q[..., 2] - low), 1.6)
     return p
 
 
@@ -311,25 +381,27 @@ PARTS = {f.__name__: f for f in (white_chest, white_rump, white_head, white_jaw,
 
 
 def whole(armoured):
-    parts = [(white_chest(), at()), (white_rump(), at()), (white_head(), at(0, -24, 6)), (white_jaw(), at(0, -35, 5)), ]
+    """As TigerPainter puts it together when it stands."""
+    parts = [(white_chest(), at()), (white_rump(), at()), (white_head(), at(0, -34, 13)), (white_jaw(), at(0, -39, 6))]
     for m in (False, True):
         s = -1 if m else 1
-        parts += [(white_arm(), at(6 * s, -13, -4, m)), (white_forearm(), at(6 * s, -12, -18, m)), (white_thigh(), at(5 * s, 15, -4, m)), (white_shank(), at(5 * s, 17, -16, m))]
+        parts += [(white_arm(), at(7 * s, -18, -4, m)), (white_forearm(), at(7 * s, -15, -21, m)), (white_thigh(), at(6 * s, 20, -4, m)), (white_shank(), at(6 * s, 16, -19, m))]
         if armoured:
-            parts += [(white_guard(), at(6 * s, -13, -4, m))]
-    parts += [(white_tail(), at(0, 24 + 8 * i, 4 + i)) for i in range(4)] + [(white_tuft(), at(0, 56, 8))]
+            parts += [(white_guard(), at(7 * s, -18, -4, m))]
+    parts += [(white_tail(), at(0, 29 + 8 * i, 5 - i)) for i in range(4)] + [(white_tuft(), at(0, 61, 1))]
     if armoured:
-        parts += [(white_mail_chest(), at()), (white_mail_rump(), at()), (white_mask(), at(0, -24, 6))]
+        parts += [(white_mail_chest(), at()), (white_mail_rump(), at()), (white_mask(), at(0, -34, 13))]
     return merged(*parts)
 
 
 def look(path):
-    sheet = Image.new("RGBA", (1800, 1500), (70, 84, 96, 255))
-    sheet.alpha_composite(picture_of(whole(True), 8, 20, (112, 90), (50, 45)), (0, 0))
-    sheet.alpha_composite(picture_of(whole(False), 8, 20, (112, 90), (50, 45)), (900, 0))
-    sheet.alpha_composite(picture_of(merged((white_head(), at()), (white_jaw(), at(0, -11, -1))), 14, 15, (52, 46), (26, 22)), (0, 760))
-    sheet.alpha_composite(picture_of(merged((white_head(), at()), (white_jaw(), at(0, -11, -1)), (white_mask(), at())), 14, 15, (52, 52), (26, 22)), (720, 740))
-    sheet.alpha_composite(picture_of(white_blade(), 9, 10, (30, 74), (14, 64)), (1500, 800))
+    sheet = Image.new("RGBA", (1900, 1500), (112, 128, 96, 255))
+    sheet.alpha_composite(picture_of(whole(True), 8, 25, (125, 100), (52, 56)), (0, 0))
+    sheet.alpha_composite(picture_of(whole(False), 8, 25, (112, 100), (46, 56)), (1000, 0))
+    bare = merged((white_head(), at()), (white_jaw(), at(0, -5, -7)))
+    sheet.alpha_composite(picture_of(bare, 11, -30, (56, 60), (28, 34)), (0, 840))
+    sheet.alpha_composite(picture_of(merged((bare, at()), (white_mask(), at())), 11, -30, (56, 60), (28, 34)), (620, 840))
+    sheet.alpha_composite(picture_of(merged((bare, at()), (white_mask(), at())), 11, 20, (56, 60), (28, 34)), (1240, 840))
     sheet.save(path)
 
 
