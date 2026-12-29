@@ -60,7 +60,7 @@ def build(style, m):
         if z == MID:
             put(CHANNEL, 0, z, m["plank"])
             continue
-        put(CHANNEL, 0, z, "water", level="0")
+        put(CHANNEL, 0, z, m["slab"], type="bottom", waterlogged="true")  # its floor: the ground below may be hollow
         for column, x in enumerate(BEDS_X):
             put(x, 0, z, "farmland", moisture="7")
             herb, age = PLANTED[BEDS_Z.index(z)].split()[column]
