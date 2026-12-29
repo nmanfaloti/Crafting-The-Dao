@@ -38,22 +38,29 @@ public final class CTDParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHT_SHAFT = simple("light_shaft");
 
     /** A puff of mist, of any color. */
-    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = DR.register("mist", () -> new ParticleType<ColorParticleOption>(false) {
-        @Override
-        public MapCodec<ColorParticleOption> codec() {
-            return ColorParticleOption.codec(this);
-        }
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = colored("mist");
 
-        @Override
-        public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
-            return ColorParticleOption.streamCodec(this);
-        }
-    });
+    /** A dead leaf, of any color, that falls as those of the maples do. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> LEAF = colored("leaf");
 
     private CTDParticles() {
     }
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String nom) {
         return DR.register(nom, () -> new SimpleParticleType(false));
+    }
+
+    private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> colored(String name) {
+        return DR.register(name, () -> new ParticleType<ColorParticleOption>(false) {
+            @Override
+            public MapCodec<ColorParticleOption> codec() {
+                return ColorParticleOption.codec(this);
+            }
+
+            @Override
+            public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+                return ColorParticleOption.streamCodec(this);
+            }
+        });
     }
 }
