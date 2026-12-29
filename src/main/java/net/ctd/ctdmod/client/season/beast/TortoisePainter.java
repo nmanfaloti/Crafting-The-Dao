@@ -22,11 +22,11 @@ public final class TortoisePainter extends PartPainter {
     private static final float WIDE = 13.5f;
     private static final float NARROW = 9;
     private static final float TURNS = 2.1f;
-    private static final float LINK_LONG = 6;
+    private static final float LINK_LONG = 12;
     private static final int COILS = 27;
     private static final int NECK = 11;
     private static final float HEAD_OVER = 78;
-    private static final float HEAD_SIZE = 1.3f;
+    private static final float HEAD_SIZE = 1.15f;
 
     /**
      * How it holds itself; all go from 0 to 1 but where it says so.
@@ -105,16 +105,17 @@ public final class TortoisePainter extends PartPainter {
     private void head(Stance how, float age) {
         float breath = Mth.sin(age * 0.045f);
         float up = how.roars * (1 - how.rears);
+        float proud = 17 * (1 - how.sunk) * (1 - how.rears);                                // its neck goes up, its head looks ahead
         pose.pushPose();
         pose.translate(0, 4, 49);
-        turnX(-10 - 14 * how.sunk - 16 * up - 6 * how.rears + 1.5f * breath);
+        turnX(-10 - proud - 14 * how.sunk - 16 * up - 6 * how.rears + 1.5f * breath);
         turnY(3 * Mth.sin(age * 0.021f));
         part("black_neck", 0, 0, 0);
         pose.translate(0, 0.5f, 10);
         turnX(-2 + 8 * how.sunk - 8 * up + breath);
         part("black_neck", 0, 0, 0);
         pose.translate(0, 1.5f, 13);
-        turnX(13 + 4 * how.sunk - 8 * up + 14 * how.rears - breath);
+        turnX(13 + proud + 4 * how.sunk - 8 * up + 14 * how.rears - breath);
         part("black_head", 0, 0, 0);
         pose.translate(0, -6, 9);
         turnX(2 + breath + 30 * how.roars);
@@ -137,6 +138,8 @@ public final class TortoisePainter extends PartPainter {
         Vec3 calm = flat.scale(lean).add(2.5 * Mth.sin(age * 0.05f), HEAD_OVER + 9 * how.rises - 4 * how.breathes + 1.5 * Mth.sin(age * 0.08f), 2.5 * Mth.cos(age * 0.037f));
         Vec3 head = calm.lerp(how.gaze.subtract(flat.scale(9)).add(0, 9, 0), how.bites);
         Vec3 look = how.gaze.add(0, 4, 0).subtract(head).normalize();
+        Vec3 proud = new Vec3(flat.x, Math.max(look.y, -0.3), flat.z).normalize();          // at rest it does not bow its head
+        look = proud.lerp(look, Math.max(how.bites, how.breathes)).normalize();
 
         List<Vec3> line = new ArrayList<>();
         for (int i = 0; i <= COILS; i++) {
@@ -162,7 +165,7 @@ public final class TortoisePainter extends PartPainter {
         float open = Math.max(Math.max(0.45f * how.rises, how.breathes), Mth.sin(how.bites * Mth.PI));
         turnX(-12 * open);
         part("ice_head", 0, 0, 0);
-        pose.translate(0, -2.4f, 4);
+        pose.translate(0, -2, 3);
         turnX(4 + 44 * open);
         part("ice_jaw", 0, 0, 0);
         pose.popPose();

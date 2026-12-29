@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class BlackTortoiseGameTests {
     private static final int LONG = 500;
-    private static final double ON_TOP = TortoiseSettings.STANDS + TortoiseSettings.STEPS.length;
+    private static final double ON_TOP = TortoiseSettings.STANDS + BlackTortoise.height(0);
 
     private static void check(GameTestHelper h, boolean ok, String what) {
         if (!ok) {
@@ -82,7 +82,7 @@ public class BlackTortoiseGameTests {
             float near = struck(tortoise, serpent, p);
             check(h, near > afar * 2 && afar > hard * 2 && hard > 0, "its serpent is hurt by who climbed: " + hard + " " + afar + " " + near);
             check(h, struck(tortoise, shell, p) < near / 4, "its shell never is");
-            check(h, BlackTortoise.height(0) == 4 && BlackTortoise.height(6.5) == 1 && BlackTortoise.height(8) == 0, "it goes up in steps");
+            check(h, BlackTortoise.height(0) == 4 && BlackTortoise.height(6.8) == 1 && BlackTortoise.height(6.5) == 1.5 && BlackTortoise.height(8) == 0, "it goes up in steps");
             tortoise.goAway();
             check(h, !tortoise.carries(p), "it does not take them to the sky");
             tortoise.discard();

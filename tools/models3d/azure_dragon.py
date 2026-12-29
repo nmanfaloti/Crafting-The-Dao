@@ -11,7 +11,8 @@ import sys
 from PIL import Image
 
 from spirit_herbs import MATURE, Plant, picture_of          # first: it says where the files go
-from spirit_beasts import eyes, limb, mass
+from flesh import EYE, set_eyes
+from spirit_beasts import limb, mass
 from venom_insects import at, merged, write
 from pixel_pots import PALETTES, blotch, colour
 
@@ -94,9 +95,6 @@ def azure_head():
                 put(x, y, 5, colour("azure", 4.4 - 0.5 * (y + 26)))
         put(2, -27, 4, colour("azure", 0))
         put(2, -27, 3, colour("azure", 0))
-        for i in range(9):                                                                              # the ridge over its eyes, up to the horns
-            for k in range(2):
-                put(4 + i // 4, -13 + i, 7 + i // 3 + k, colour("azure", 4.6 - k + 0.2 * i))
         for i, y in enumerate(range(-26, -8, 3)):                                                       # teeth
             for k in range(3 if i in (0, 1) else 2):
                 put(3 if y < -14 else 4, y, -1 - k, colour("plate", 4 - 0.8 * k))
@@ -116,13 +114,8 @@ def azure_head():
             lock(p, (s * 6.4, -3 + i % 2, z - 1.5), (s * (7 + out * 0.8), back - 6, z * 1.5 - 1), (s * 2, 0, 1), 1.8, i + 9)
     for i in range(3):
         lock(p, (-1 + i, 1, 7), ((i - 1) * 4, 24 + 2 * (i == 1), 13 + 2 * (i == 1)), (0, 0, 4), 2.4, i + 20)
-    eyes(p, 3, 6, "gold_eye", 1.2, "azure")
-    for s in (-1, 1):                                                                                   # larger eyes: a giant is seen from afar
-        for x, z in ((4, 6), (3, 6), (4, 5), (5, 6)):
-            q = s * x - (s < 0)
-            ys = [k[1] for k in list(p.v) + list(p.glow) if k[0] == q and k[2] == z and k[1] < -5]
-            if ys:
-                p.put((q, min(ys) - 1, z), colour("gold_eye", 1 + (x == 4)), True)
+    set_eyes(p, EYE, -14, 8, {"b": ("azure", 4.2, False), "s": ("azure", 3.4, False), "k": ("azure", 0, False), "i": ("gold_eye", 0.8, True),
+        "h": ("gold_eye", 2, True), "p": ("azure", 0, False)})
     for x in (-1, 0):                                                                                   # the pearl of its brow
         for z in (8, 9):
             p.put((x, -9, z), colour("crest", 3.4), True)

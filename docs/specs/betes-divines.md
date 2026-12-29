@@ -86,7 +86,7 @@ Essayer : `/ctd tiger`, `/ctd tiger leave`.
 Ce qui lui est propre est dans `BlackTortoise`, `TortoiseFight` et `TortoiseSettings`. Modèles : `tools/models3d/black_tortoise.py`.
 
 - **Le signe** : une nuit polaire à toute heure, des aurores, et une carapace dessinée par des étoiles au-dessus du lieu (`black_sky`).
-- **Une île qui marche** : on peut monter sur sa carapace, quatre gradins d'un bloc. Elle emporte qui s'y tient ; en paix, elle l'emmène en promenade.
+- **Une île qui marche** : on peut monter sur sa carapace, un dôme de grandes écailles, en marches d'un demi-bloc après la première : on y monte presque en marchant. Elle emporte qui s'y tient ; en paix, elle l'emmène en promenade.
 - **Sous ses pas** : l'eau gèle, la neige se pose, des fleurs bleues et blanches poussent (pas si `mobGriefing` est faux).
 - **L'offrande** : un plat Céleste ou une herbe ancestrale d'Eau. Récompense : une Essence Noire et la **Carapace Noire** (+5 cœurs, souffle et nage de tortue, plus de gel, 3 jours).
 - **Où frapper** : la carapace laisse passer 10 % des dégâts, la tête 35 %, le serpent 35 % depuis le sol et **100 % si on est monté**.

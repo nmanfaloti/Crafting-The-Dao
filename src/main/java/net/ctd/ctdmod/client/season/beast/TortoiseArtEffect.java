@@ -368,9 +368,9 @@ public final class TortoiseArtEffect implements WorldEffect {
 
     private void shaken(FxBrush brush, float since, float part, float seen) {
         if (since < 0) {
-            for (int i = 0; i < TortoiseSettings.STEPS.length; i++) {
-                double wave = (part * 3 + i * 0.25) % 1;
-                brush.flat(Effect.WAVE, told.from().add(0, TortoiseSettings.STANDS + i + 1.12, 0), (float) TortoiseSettings.STEPS[i], GOLD, seen * (float) (1 - 0.6 * wave), seed + i);
+            for (int i = 0; i < TortoiseSettings.STEPS.length; i += 2) {
+                double wave = (part * 3 + i * 0.125) % 1;
+                brush.flat(Effect.WAVE, told.from().add(0, TortoiseSettings.STANDS + BlackTortoise.top(i) + 0.12, 0), (float) TortoiseSettings.STEPS[i], GOLD, seen * (float) (1 - 0.6 * wave), seed + i);
             }
             return;
         }

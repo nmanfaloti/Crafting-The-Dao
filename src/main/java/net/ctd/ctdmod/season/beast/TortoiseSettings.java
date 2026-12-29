@@ -8,8 +8,10 @@ public final class TortoiseSettings {
     public static final float WIDTH = 9;
     public static final float HEIGHT = 7;
     static final double BOWS_AT = 17;
-    /** Its shell is a round island in steps of one block: how far each goes from its middle, from the lowest. */
-    public static final double[] STEPS = {7, 5.9, 4.8, 3.6};
+    /** Its shell is a dome in round steps, the first of a block and the others of a half: how far each goes from its middle, from the lowest. */
+    public static final double[] STEPS = {7, 6.65, 6.2, 5.7, 5.15, 4.5, 3.6};
+    static final double FIRST_STEP = 1;
+    static final double NEXT_STEPS = 0.5;
     static final double PEAK_WIDTH = 2;
     static final double PEAK_HEIGHT = 3.6;
     static final float SERPENT_WIDTH = 3.4f;

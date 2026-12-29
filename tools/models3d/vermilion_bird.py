@@ -14,7 +14,7 @@ from PIL import Image
 from spirit_herbs import MATURE, Plant, picture_of          # first: it says where the files go
 from venom_insects import at, merged, write
 from pixel_pots import PALETTES, blotch, colour
-from flesh import Flesh, tuft
+from flesh import Flesh, tuft, SMALL_EYE, set_eyes
 
 PALETTES.update({
     "vermilion": ("#4d0618", "#7d0a1c", "#ad1420", "#d72a20", "#f04d28", "#ff7d3c"),
@@ -22,6 +22,7 @@ PALETTES.update({
     "breast": ("#c04a12", "#e67a1c", "#fbaa35", "#ffd268", "#fff0b8"),
     "jade": ("#0c4a56", "#138a8c", "#3fd0b8", "#c4fff0"),
     "beak": ("#6e430c", "#a96f14", "#e0a427", "#ffd76a", "#fff3c0"),
+    "jade_eye": ("#0fae9e", "#3fe8cf", "#dcfff7"),
     "ember_eye": ("#fff0a0", "#ffffff"),
     "coal": ("#1a0a0c", "#2f1214", "#4b1c1a", "#6b2a20"),
     "heat": ("#c8300c", "#ff6a14", "#ffb02e", "#ffe88a"),
@@ -124,13 +125,9 @@ def vermilion_head():
     head.paint(p, face)
     Flesh(1).bone((0, -6, 0.4), (0, -11, 0), 2.1, 1.3).bone((0, -11, 0), (0, -14.6, -2.6), 1.3, 0.5).paint(p, lambda x, y, z, n, d: ("beak", 2.4 + 1.3 * n[2] + 0.1 * (y + 10)))
     Flesh(1).bone((0, -6, -1.6), (0, -11, -1.5), 1.6, 0.9).paint(p, lambda x, y, z, n, d: ("beak", 0.9 + 0.6 * n[2]))
+    set_eyes(p, SMALL_EYE, -6, 4, {"b": ("vermilion", 2.4, False), "k": ("coal", 0, False), "i": ("jade_eye", 1, True), "h": ("jade_eye", 2, True)})
     for s in (-1, 1):
         p.put((s * 1.5 - 0.5, -9, 1), colour("coal", 1))
-        for y, z, name, tone in ([(y, z, "coal", 0) for y, z in ((-6, 1), (-5, 3), (-4, 3), (-3, 3), (-2, 3), (-1, 3), (-1, 2), (0, 3), (1, 4), (2, 4), (3, 5))]
-                                 + [(y, 4 + (y > 0), "breast", 4) for y in range(-5, 3)] + [(-5, 1, "heat", 1), (-5, 2, "heat", 2), (-4, 1, "heat", 2), (-4, 2, "coal", 0), (-3, 1, "heat", 2), (-3, 2, "heat", 3), (-2, 2, "heat", 3)]):
-            row = [x for (x, b, c) in list(p.v) + list(p.glow) if (b, c) == (y, z) and (x >= 0) == (s > 0)]
-            if row:
-                p.put((max(row) if s > 0 else min(row), y, z), colour(name, tone), name in ("ember_eye", "heat"))
         for i, (y, z, dy, dz, long) in enumerate(((-1, -1, 1, 0.10, 11), (-1, -2.4, 1, -0.35, 10), (-2, -3.4, 0.8, -0.8, 8), (2, 1, 1, 0.45, 11))):       # its cheeks
             tuft(p, (s * 4, y, z), (s * 0.32, dy, dz), long, 1.5, lambda t: ("breast", 1.6 + 2.8 * t))
         lick(p, (s * 2, 0, 4), (s * 7, 21, 9), (s * 1, 0, 3), 1.6, 3)

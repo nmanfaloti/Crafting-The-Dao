@@ -15,7 +15,7 @@ from PIL import Image
 from spirit_herbs import MATURE, Plant, picture_of          # first: it says where the files go
 from venom_insects import at, merged, write
 from pixel_pots import PALETTES, blotch, colour
-from flesh import Flesh, tuft
+from flesh import Flesh, tuft, set_eyes
 
 PALETTES.update({
     "snow": ("#7d86a0", "#a3adc4", "#c4cddd", "#dfe5ee", "#f2f4f6", "#ffffff"),
@@ -94,13 +94,13 @@ FACE = {
     10: "kkkk..kkk...",
     9: "k.......kkk.",
     8: "kkkkk......k",
-    7: "k....kkkk...",
-    6: "kkk.kwwwkkk.",
-    5: "...kwwwkkkkk",
-    4: "...kkkkeeek.",
-    3: "..kkeepeekk.",
-    2: "..kkgepgkk..",
-    1: "...kkkkk...k",
+    7: "k..........k",
+    6: "kkk........k",
+    5: "...........k",
+    4: "............",
+    3: "............",
+    2: "............",
+    1: "..k........k",
     0: "nn..kk...kkk",
     -1: "nn..k..kk...",
     -2: "d..........k",
@@ -109,6 +109,17 @@ FACE = {
     -5: "d..s.s.....k",
     -6: "kkk.......kk",
 }
+
+# Its eyes, see flesh.py: lined with black down to its nose
+KOHL = (
+    "..bbbbbb.",
+    "bbbbbbbbb",
+    "bkkiipiik",
+    "kkihhpiik",
+    ".kkiipik.",
+    "kk.kkkk..",
+    "k........",
+)
 
 
 def white_head():
@@ -146,6 +157,8 @@ def white_head():
         else:
             c = white(x, y, z, n, 0.35 if y < -16 else 0)
         p.put((x, y, z), colour(*c), glows)
+    set_eyes(p, KOHL, 2, 7, {"b": ("snow", 5, False), "s": ("snow", 5, False), "k": ("ink", 0, False), "i": ("gold_eye", 0.6, True),
+        "h": ("gold_eye", 2, True), "p": ("ink", 0, False)}, front=True)
     for s in (1, -1):
         m = lambda x: s * x - (s < 0)
         ear = Flesh(1).ball((s * 8.2, -2.5, 12.6), (4.2, 2.4, 4.6), turn=s * 22)

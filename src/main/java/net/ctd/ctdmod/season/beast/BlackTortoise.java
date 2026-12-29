@@ -71,10 +71,11 @@ public class BlackTortoise extends DivineBeast {
     public BlackTortoise(EntityType<? extends BlackTortoise> type, Level level) {
         super(type, level);
         blocksBuilding = false;
-        for (double radius : TortoiseSettings.STEPS) {
+        for (int step = 0; step < TortoiseSettings.STEPS.length; step++) {
+            double radius = TortoiseSettings.STEPS[step];
             for (int i = 0; i < ROUND; i++) {
                 double angle = Mth.HALF_PI * (i + 1) / (ROUND + 1);
-                shell.add(new BeastPart(this, 2 * radius * Math.cos(angle), 1, 2 * radius * Math.sin(angle)));
+                shell.add(new BeastPart(this, 2 * radius * Math.cos(angle), top(step) - top(step - 1), 2 * radius * Math.sin(angle)));
             }
         }
         peak = new BeastPart(this, TortoiseSettings.PEAK_WIDTH, TortoiseSettings.PEAK_HEIGHT, TortoiseSettings.PEAK_WIDTH);
@@ -155,12 +156,17 @@ public class BlackTortoise extends DivineBeast {
     }
 
     /** How high its shell is over its bottom, this far from its middle; 0 when it is not there. */
-    public static int height(double far) {
-        int height = 0;
+    public static double height(double far) {
+        int steps = 0;
         for (double radius : TortoiseSettings.STEPS) {
-            height += far < radius ? 1 : 0;
+            steps += far < radius ? 1 : 0;
         }
-        return height;
+        return top(steps - 1);
+    }
+
+    /** How high the top of this step is over the bottom of its shell; 0 before the first. */
+    public static double top(int step) {
+        return step < 0 ? 0 : TortoiseSettings.FIRST_STEP + step * TortoiseSettings.NEXT_STEPS;
     }
 
     @Override
@@ -169,7 +175,7 @@ public class BlackTortoise extends DivineBeast {
     }
 
     private static boolean isOn(Entity someone, Vec3 middle, double base) {
-        int height = height(Math.hypot(someone.getX() - middle.x, someone.getZ() - middle.z));
+        double height = height(Math.hypot(someone.getX() - middle.x, someone.getZ() - middle.z));
         double over = someone.getY() - base - height;
         return height > 0 && over > -SINKS && over < JUMPS;
     }
@@ -224,12 +230,12 @@ public class BlackTortoise extends DivineBeast {
         double base = base();
         Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
         for (int i = 0; i < shell.size(); i++) {
-            shell.get(i).place(new Vec3(getX(), base + i / ROUND + 0.5, getZ()));
+            shell.get(i).place(new Vec3(getX(), base + (top(i / ROUND) + top(i / ROUND - 1)) / 2, getZ()));
         }
-        int top = TortoiseSettings.STEPS.length;
+        double top = top(TortoiseSettings.STEPS.length - 1);
         peak.place(new Vec3(getX(), base + top + TortoiseSettings.PEAK_HEIGHT / 2, getZ()));
         serpent.place(new Vec3(getX(), base + top + TortoiseSettings.SERPENT_HEIGHT / 2, getZ()));
-        head.place(position().add(ahead.scale(10.6)).add(0, base - getY() + 1.3, 0));
+        head.place(position().add(ahead.scale(10.6)).add(0, base - getY() + 1.3 + 1.2 * (1 - sunk), 0));
     }
 
     // IT IS HURT

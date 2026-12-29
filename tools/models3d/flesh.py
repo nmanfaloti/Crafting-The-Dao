@@ -120,3 +120,60 @@ def tuft(plant, root, way, long, wide, tone):
                 for dz in range(-r, r + 1):
                     if dx * dx + dy * dy + dz * dz <= w * w + 0.2:
                         plant.put((c[0] + dx, c[1] + dy, c[2] + dz), colour(*tone(t)))
+
+
+# An eye from its side, its front on the left (or its inner corner, on a face seen from the front). It is small, of one bright colour, and
+# lies deep in the shade of a heavy brow: b is this brow, k the shade, i the eye, h the hottest of it, p its pupil, and s the lid under it
+LARGE_EYE = (
+    "...bbbbbbb",
+    "bbbbbbbbbb",
+    "bbkkkiiikk",
+    "kkihhpiik.",
+    ".kkiipik..",
+    "...ssss...",
+)
+EYE = (
+    "..bbbbbb",
+    "bbbbbbbb",
+    "bkkipiik",
+    "kihhpik.",
+    ".kkiik..",
+)
+SMALL_EYE = (
+    "...bbb",
+    "bbbbkk",
+    "kkiiik",
+    ".kihik",
+    "..kkk.",
+)
+
+
+def set_eyes(plant, art, corner, top, tints, front=False):
+    """Two eyes set in a head: each column of them is flat, and lies where the skin was at its middle, so that the steps of the skin do not
+    break them. corner is where their first column is, along y, or along x for a face seen from the front; tints: (palette, tone, whether
+    it shines) for each letter."""
+    skin = {}
+    for x, y, z in list(plant.v) + list(plant.glow):
+        a = max(x, -x - 1)
+        along, out = (a, -y) if front else (y, a)
+        skin[along, z] = max(skin.get((along, z), -999), out)
+    middle = top - len(art) // 2
+    for s in (1, -1):
+        for c in range(len(art[0])):
+            depth = skin.get((corner + c, middle), -999)
+            for r in range(len(art)):
+                mark = art[r][c]
+                if mark == ".":
+                    continue
+                last = depth + (mark in "bs")
+                name, tone, glows = tints[mark]
+                for out in range(depth - 4, depth + 6):
+                    a, y = (corner + c, -out) if front else (out, corner + c)
+                    q = (a if s > 0 else -a - 1, y, top - r)
+                    if out == last or mark == "b" and depth - 1 <= out < last:
+                        plant.put(q, colour(name, tone + (0.5 if r == 0 and mark == "b" else 0)), glows)
+                    elif out > last:
+                        plant.v.pop(q, None)
+                        plant.glow.pop(q, None)
+                    elif plant.v.get(q, (0.5, 0.5, 0.5)) == (0.5, 0.5, 0.5) and q not in plant.glow:
+                        plant.put(q, colour(*tints["b" if mark == "b" else "k"][:2]))

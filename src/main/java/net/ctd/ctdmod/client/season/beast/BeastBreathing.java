@@ -166,9 +166,9 @@ public final class BeastBreathing implements WorldEffect {
         }
         brush.facing(Effect.GLOW, BlackTortoiseRenderer.jaws(tortoise), 2.6f, ICE, 0.22f, seed);
         if (tortoise.isLying() && tortoise.mode() == DivineBeast.Mode.FIGHTS) {             // one can climb now
-            for (int i = 0; i < TortoiseSettings.STEPS.length; i++) {
-                float beats = 0.55f + 0.45f * Mth.sin(now * 0.25f - i * 0.9f);
-                brush.flat(Effect.WAVE, foot.add(0, i + 1.1, 0), (float) TortoiseSettings.STEPS[i] + 0.1f, GOLD, 0.8f * sunk * beats, seed + i);
+            for (int i = 0; i < TortoiseSettings.STEPS.length; i += 2) {
+                float beats = 0.55f + 0.45f * Mth.sin(now * 0.25f - i * 0.45f);
+                brush.flat(Effect.WAVE, foot.add(0, BlackTortoise.top(i) + 0.1, 0), (float) TortoiseSettings.STEPS[i] + 0.1f, GOLD, 0.8f * sunk * beats, seed + i);
             }
             brush.facing(Effect.RAYS, foot.add(0, 6.4, 0), 4.5f, GOLD, 0.45f * sunk, seed + 7);
         }
