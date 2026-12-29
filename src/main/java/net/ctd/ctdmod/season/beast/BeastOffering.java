@@ -10,21 +10,21 @@ import net.ctd.ctdmod.season.Season;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** What the dragon takes from who comes in peace: a heavenly dish, or an ancestral herb of its element. */
-public final class DragonOffering {
-    private DragonOffering() {
+/** What a divine beast takes from who comes in peace: a heavenly dish, or an ancestral herb of its element. */
+public final class BeastOffering {
+    private BeastOffering() {
     }
 
-    public static boolean isWorthy(ItemStack stack, long today) {
+    public static boolean isWorthy(ItemStack stack, Season season, long today) {
         if (stack.getItem() instanceof DishItem) {
             return DishItem.quality(stack) == Quality.HEAVENLY;
         }
         return stack.getItem() instanceof HerbItem && HerbAge.of(stack).on(today).stage() == HerbStage.ANCESTRAL
-                && CTDHerbs.all().stream().anyMatch(herb -> stack.is(herb.item().get()) && herb.plant().get().element() == Season.SPRING.element());
+                && CTDHerbs.all().stream().anyMatch(herb -> stack.is(herb.item().get()) && herb.plant().get().element() == season.element());
     }
 
-    static boolean isHeldBy(Player player) {
+    static boolean isHeldBy(Player player, Season season) {
         long today = HerbAge.today(player.level());
-        return isWorthy(player.getMainHandItem(), today) || isWorthy(player.getOffhandItem(), today);
+        return isWorthy(player.getMainHandItem(), season, today) || isWorthy(player.getOffhandItem(), season, today);
     }
 }

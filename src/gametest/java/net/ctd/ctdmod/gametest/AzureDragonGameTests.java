@@ -11,13 +11,15 @@ import net.ctd.ctdmod.cuisine.Dish;
 import net.ctd.ctdmod.cuisine.Quality;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.season.Season;
 import net.ctd.ctdmod.season.SeasonSettings;
 import net.ctd.ctdmod.season.SkyCalendar;
 import net.ctd.ctdmod.season.beast.AzureDragon;
-import net.ctd.ctdmod.season.beast.AzureDragon.Mode;
-import net.ctd.ctdmod.season.beast.DragonFight.Step;
-import net.ctd.ctdmod.season.beast.DragonOffering;
-import net.ctd.ctdmod.season.beast.DragonVisits;
+import net.ctd.ctdmod.season.beast.DivineBeast.Mode;
+import net.ctd.ctdmod.season.beast.BeastFight.Step;
+import net.ctd.ctdmod.season.beast.DragonFight;
+import net.ctd.ctdmod.season.beast.BeastOffering;
+import net.ctd.ctdmod.season.beast.BeastVisits;
 import net.ctd.ctdmod.season.beast.SpringBud;
 import net.ctd.ctdmod.season.beast.Trail;
 import net.minecraft.core.BlockPos;
@@ -67,16 +69,16 @@ public class AzureDragonGameTests {
     public static void itComesOnceEachSpring(GameTestHelper h) {
         RandomSource random = RandomSource.create(7);
         SkyCalendar calendar = SkyCalendar.NEW;
-        DragonVisits.Year year = DragonVisits.turned(DragonVisits.Year.NEW, calendar, 0, random);
+        BeastVisits.Year year = BeastVisits.turned(BeastVisits.Year.NEW, Season.SPRING, calendar, 0, random);
         check(h, year.when().isPresent() && !year.came(), "the moment is drawn when spring begins");
         long when = (long) Math.ceil(year.when().get() * SEASON);
-        check(h, !DragonVisits.isDue(year, calendar, 0) && !DragonVisits.isDue(year, calendar, when - 2), "not before it");
-        check(h, DragonVisits.isDue(year, calendar, when + 1), "then it comes");
-        DragonVisits.Year came = new DragonVisits.Year(year.when(), true, year.visit());
-        check(h, DragonVisits.turned(came, calendar, SEASON - 1, random) == came && !DragonVisits.isDue(came, calendar, SEASON - 1), "only once");
-        DragonVisits.Year summer = DragonVisits.turned(came, calendar, SEASON, random);
-        check(h, !summer.came() && summer.when().isEmpty() && !DragonVisits.isDue(summer, calendar, SEASON), "never in summer");
-        check(h, DragonVisits.turned(summer, calendar, 4 * SEASON, random).when().isPresent(), "again the next year");
+        check(h, !BeastVisits.isDue(year, Season.SPRING, calendar, 0) && !BeastVisits.isDue(year, Season.SPRING, calendar, when - 2), "not before it");
+        check(h, BeastVisits.isDue(year, Season.SPRING, calendar, when + 1), "then it comes");
+        BeastVisits.Year came = new BeastVisits.Year(year.when(), true, year.visit());
+        check(h, BeastVisits.turned(came, Season.SPRING, calendar, SEASON - 1, random) == came && !BeastVisits.isDue(came, Season.SPRING, calendar, SEASON - 1), "only once");
+        BeastVisits.Year summer = BeastVisits.turned(came, Season.SPRING, calendar, SEASON, random);
+        check(h, !summer.came() && summer.when().isEmpty() && !BeastVisits.isDue(summer, Season.SPRING, calendar, SEASON), "never in summer");
+        check(h, BeastVisits.turned(summer, Season.SPRING, calendar, 4 * SEASON, random).when().isPresent(), "again the next year");
         h.succeed();
     }
 
@@ -102,12 +104,12 @@ public class AzureDragonGameTests {
 
     @GameTest(template = "empty")
     public static void itKnowsAWorthyOffering(GameTestHelper h) {
-        check(h, DragonOffering.isWorthy(dish(Quality.HEAVENLY), 0), "a heavenly dish");
-        check(h, !DragonOffering.isWorthy(dish(Quality.GOOD), 0), "not a good one");
-        check(h, DragonOffering.isWorthy(CTDHerbs.SHADOW_MUSHROOM.item().get().ofYears(HerbStage.ANCESTRAL.years()), 0), "an ancestral herb of Wood");
-        check(h, !DragonOffering.isWorthy(CTDHerbs.SHADOW_MUSHROOM.item().get().ofYears(HerbStage.MATURE.years()), 0), "not a younger one");
-        check(h, !DragonOffering.isWorthy(CTDHerbs.MILLENNIAL_GINGER.item().get().ofYears(HerbStage.ANCESTRAL.years()), 0), "not one of Fire");
-        check(h, !DragonOffering.isWorthy(ItemStack.EMPTY, 0), "not an empty hand");
+        check(h, BeastOffering.isWorthy(dish(Quality.HEAVENLY), Season.SPRING, 0), "a heavenly dish");
+        check(h, !BeastOffering.isWorthy(dish(Quality.GOOD), Season.SPRING, 0), "not a good one");
+        check(h, BeastOffering.isWorthy(CTDHerbs.SHADOW_MUSHROOM.item().get().ofYears(HerbStage.ANCESTRAL.years()), Season.SPRING, 0), "an ancestral herb of Wood");
+        check(h, !BeastOffering.isWorthy(CTDHerbs.SHADOW_MUSHROOM.item().get().ofYears(HerbStage.MATURE.years()), Season.SPRING, 0), "not a younger one");
+        check(h, !BeastOffering.isWorthy(CTDHerbs.MILLENNIAL_GINGER.item().get().ofYears(HerbStage.ANCESTRAL.years()), Season.SPRING, 0), "not one of Fire");
+        check(h, !BeastOffering.isWorthy(ItemStack.EMPTY, Season.SPRING, 0), "not an empty hand");
         h.succeed();
     }
 
@@ -199,12 +201,12 @@ public class AzureDragonGameTests {
             float low = dragon.getHealth();
             dragon.fight().tick();
             List<SpringBud> buds = s.level.getEntitiesOfClass(SpringBud.class, p.getBoundingBox().inflate(20));
-            check(h, dragon.fight().planted() == 1 && buds.size() == 3, "three lotuses at two thirds of its strength: " + buds.size());
+            check(h, ((DragonFight) dragon.fight()).planted() == 1 && buds.size() == 3, "three lotuses at two thirds of its strength: " + buds.size());
             for (int i = 0; i < 40; i++) {
                 dragon.fight().tick();
             }
             check(h, dragon.getHealth() > low, "they heal it");
-            check(h, dragon.fight().planted() == 1, "it plants them once");
+            check(h, ((DragonFight) dragon.fight()).planted() == 1, "it plants them once");
             p.removeAllEffects();                                   // the roots stunned them: they could not strike
             buds.forEach(bud -> bud.hurt(p.damageSources().playerAttack(p), 20));
             check(h, buds.stream().noneMatch(SpringBud::isAlive), "a good blow cuts one");

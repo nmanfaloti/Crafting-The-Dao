@@ -1,10 +1,12 @@
 package net.ctd.ctdmod.client.creature;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.insect.InsectPainter;
+import net.ctd.ctdmod.client.season.beast.BirdPainter;
 import net.ctd.ctdmod.client.season.beast.DragonPainter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,6 +16,7 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Vector3f;
 
 /**
  * Draws a creature made of parts, the models of one folder. Everything here is in pixels of the model, from its middle on the
@@ -41,6 +44,7 @@ public abstract class PartPainter {
         register(event, InsectPainter.FOLDER, InsectPainter.PARTS);
         register(event, BeastPainter.FOLDER, BeastPainter.PARTS);
         register(event, DragonPainter.FOLDER, DragonPainter.PARTS);
+        register(event, DragonPainter.FOLDER, BirdPainter.PARTS);
     }
 
     private static void register(ModelEvent.RegisterAdditional event, String folder, List<String> parts) {
@@ -49,6 +53,50 @@ public abstract class PartPainter {
 
     private static ModelResourceLocation model(String folder, String part) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, folder + "/" + part));
+    }
+
+    /** How little it is shaded, from 0 to 1. */
+    protected float ownLight() {
+        return 0;
+    }
+
+    /** The game darkens the faces that look down: these all look up, more or less. */
+    private record Lit(VertexConsumer out, float much) implements VertexConsumer {
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            Vector3f normal = new Vector3f(nx, ny, nz).lerp(new Vector3f(0, 1, 0), much).normalize();
+            out.addVertex(x, y, z, color, u, v, overlay, light, normal.x, normal.y, normal.z);
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            return out.addVertex(x, y, z);
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            return out.setColor(red, green, blue, alpha);
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return out.setUv(u, v);
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return out.setUv1(u, v);
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return out.setUv2(u, v);
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return out.setNormal(x, y, z);
+        }
     }
 
     protected final void turnX(float degrees) {
@@ -64,7 +112,8 @@ public abstract class PartPainter {
         pose.translate(x, y, z);
         pose.scale(16, 16, 16);
         Minecraft game = Minecraft.getInstance();
-        game.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)), null,
+        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+        game.getBlockRenderer().getModelRenderer().renderModel(pose.last(), ownLight() > 0 ? new Lit(out, ownLight()) : out, null,
                 game.getModelManager().getModel(model(folder, part)), 1, 1, 1, light, overlay, ModelData.EMPTY, null);
         pose.popPose();
     }

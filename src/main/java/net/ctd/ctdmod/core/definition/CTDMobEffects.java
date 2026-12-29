@@ -64,6 +64,10 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.AzureBlessing> AZURE_BLESSING =
             DR.register("azure_blessing", net.ctd.ctdmod.season.beast.AzureBlessing::new);
 
+    /** What the Vermilion Bird gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.VermilionBlessing> VERMILION_BLESSING =
+            DR.register("vermilion_blessing", net.ctd.ctdmod.season.beast.VermilionBlessing::new);
+
     /** Entities that do not move with their speed attribute, see {@code SlowedFlightHandler}. */
     public static final TagKey<EntityType<?>> IGNORES_SPEED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ignores_movement_speed"));

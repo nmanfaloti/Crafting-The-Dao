@@ -12,18 +12,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
-/** A piece of the body of the dragon: what touches it touches the dragon. */
-public final class DragonPart extends PartEntity<AzureDragon> {
-    private static final EntityDimensions SIZE = EntityDimensions.scalable(2.6f, 2.4f);
+/** A piece of the body of a divine beast: what touches it touches the beast. */
+public final class BeastPart extends PartEntity<DivineBeast> {
+    private final EntityDimensions size;
 
-    DragonPart(AzureDragon dragon) {
-        super(dragon);
+    BeastPart(DivineBeast beast, float width, float height) {
+        super(beast);
+        size = EntityDimensions.scalable(width, height);
         refreshDimensions();
     }
 
     void place(Vec3 middle) {
         setOldPosAndRot();
-        setPos(middle.x, middle.y - SIZE.height() / 2, middle.z);
+        setPos(middle.x, middle.y - size.height() / 2, middle.z);
     }
 
     @Override
@@ -48,7 +49,7 @@ public final class DragonPart extends PartEntity<AzureDragon> {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return SIZE;
+        return size;
     }
 
     @Override

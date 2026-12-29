@@ -74,6 +74,50 @@ BLESSING = [
 ]
 BLESSING_COLORS = {**ESSENCE_COLORS, "g": "#ffc94a", "3": "#1c93aa", "4": "#6fdad6", "2": "#13708c"}
 
+# The same drop, of fire, with a feather in it
+VERMILION = [
+    "................",
+    ".......o........",
+    "......o4o..o....",
+    "..o..o44o.o4o...",
+    ".o4o.o34oo34o...",
+    ".o34oo333o33o...",
+    "..o3333233332o..",
+    "..o233wwww332o..",
+    ".o233w44www32o..",
+    ".o23w4w4ww332o..",
+    ".o23w44w4w332o..",
+    ".o223wwww3321o..",
+    "..o2233332211o..",
+    "...o11222211o...",
+    "....oooooooo....",
+    "................",
+]
+VERMILION_COLORS = {"o": "#4a0710", "1": "#8c1414", "2": "#c8301a", "3": "#f0621e", "4": "#ffcb4e", "w": "#fff0a0"}
+
+# Two wings that rise from a flame
+FIRE = [
+    "..................",
+    ".gg............gg.",
+    ".g4g..........g4g.",
+    ".g34g........g43g.",
+    ".g234g..oo..g432g.",
+    "..g234.o44o.432g..",
+    "..g2234o44o4322g..",
+    "...g223oww3o22g...",
+    "...g12o4ww4o21g...",
+    "....g1o4ww4o1g....",
+    ".....go4ww4og.....",
+    "......o3443o......",
+    "......o2332o......",
+    ".......o22o.......",
+    "......g.oo.g......",
+    ".....g..22..g.....",
+    "........gg........",
+    "..................",
+]
+FIRE_COLORS = {**VERMILION_COLORS, "g": "#7a0f14"}
+
 # Seen flat, from the side, and folded
 LEAVES = [
     ["........", "...22...", "..2332..", ".233132.", ".231332.", "..2132..", "...1....", "..1....."],
@@ -97,5 +141,7 @@ if __name__ == "__main__":
     paint(SHARD, SHARD_COLORS, "item/star_shard.png")
     paint(ESSENCE, ESSENCE_COLORS, "item/azure_essence.png")
     paint(BLESSING, BLESSING_COLORS, "mob_effect/azure_blessing.png")
+    paint(VERMILION, VERMILION_COLORS, "item/vermilion_essence.png")
+    paint(FIRE, FIRE_COLORS, "mob_effect/vermilion_blessing.png")
     for i, leaf in enumerate(LEAVES):
         paint(leaf, LEAF_COLORS, f"particle/leaf_{i}.png")

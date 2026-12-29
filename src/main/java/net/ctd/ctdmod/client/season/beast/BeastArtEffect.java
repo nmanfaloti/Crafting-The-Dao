@@ -8,7 +8,10 @@ import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.client.vfx.Relief;
 import net.ctd.ctdmod.season.beast.AzureDragon;
-import net.ctd.ctdmod.season.beast.DragonArtPayload;
+import net.ctd.ctdmod.season.beast.BeastArtPayload;
+import net.ctd.ctdmod.season.beast.BeastSettings;
+import net.ctd.ctdmod.season.beast.DivineBeast;
+import net.ctd.ctdmod.season.beast.DivineKind;
 import net.ctd.ctdmod.season.beast.DragonSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -23,17 +26,24 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** An art of the Azure Dragon: lights on the ground say where it will fall, then it falls. */
-public final class DragonArtEffect implements WorldEffect {
+/** An art of the Azure Dragon, or one all the divine beasts have: lights on the ground say where it will fall, then it falls. */
+public final class BeastArtEffect implements WorldEffect {
     private static final int GREEN = 0x4FDC9C;
     private static final int MINT = 0xB2FFC4;
     private static final int AZURE = 0x34B8C4;
     private static final int PINK = 0xFFB4D0;
     private static final int GOLD = 0xFFD98A;
+    private static final Colors DRAGON = new Colors(GREEN, MINT, AZURE, PINK);
+    private static final Colors BIRD = new Colors(0xFF7A2A, 0xFFE08A, 0xE8401C, 0xFFB03C);
     private static final int FADES = 14;
     private static final float ROOTS_RISE = 3;
 
-    private final DragonArtPayload told;
+    /** The colours of a beast, for the arts they share. */
+    private record Colors(int main, int light, int deep, int soft) {
+    }
+
+    private final Colors colors;
+    private final BeastArtPayload told;
     private final ClientLevel level;
     private final Relief relief;
     private final float heading;
@@ -41,8 +51,9 @@ public final class DragonArtEffect implements WorldEffect {
     private final int seed;
     private int age;
 
-    private DragonArtEffect(DragonArtPayload told, ClientLevel level) {
+    private BeastArtEffect(BeastArtPayload told, ClientLevel level) {
         this.told = told;
+        colors = told.kind() == DivineKind.VERMILION_BIRD ? BIRD : DRAGON;
         this.level = level;
         Vec3 way = told.to().subtract(told.from());
         heading = (float) Math.atan2(way.z, way.x);
@@ -55,15 +66,17 @@ public final class DragonArtEffect implements WorldEffect {
         });
     }
 
-    public static void play(DragonArtPayload told) {
+    public static void play(BeastArtPayload told) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            DragonArtEffect art = new DragonArtEffect(told, level);
-            WorldEffects.add(art);
-            if (told.art() == DragonArtPayload.Art.BLESSING) {
+            WorldEffects.add(switch (told.art()) {
+                case FEATHER, WAVE, BURNING, REBIRTH -> new BirdArtEffect(told, level);
+                default -> new BeastArtEffect(told, level);
+            });
+            if (told.art() == BeastArtPayload.Art.BLESSING) {
                 WorldEffects.sound(told.from(), SoundEvents.BEACON_POWER_SELECT, 1.5f, 0.8f);
                 WorldEffects.sound(told.from(), SoundEvents.AMETHYST_BLOCK_RESONATE, 2, 0.7f);
-            } else if (told.art() == DragonArtPayload.Art.DEFEAT) {
+            } else if (told.art() == BeastArtPayload.Art.DEFEAT) {
                 WorldEffects.sound(told.from(), SoundEvents.BELL_RESONATE, 3, 0.6f);
             }
         }
@@ -96,6 +109,8 @@ public final class DragonArtEffect implements WorldEffect {
                 }
             }
             case BLESSING, DEFEAT -> petals();
+            default -> {
+            }
         }
     }
 
@@ -115,7 +130,7 @@ public final class DragonArtEffect implements WorldEffect {
         for (int i = 0; i < 3 && age < told.lasts(); i++) {
             double angle = level.random.nextDouble() * Mth.TWO_PI;
             double far = 1 + level.random.nextDouble() * 5;
-            level.addParticle(ParticleTypes.CHERRY_LEAVES, told.from().x + Math.cos(angle) * far, told.from().y + 3 + level.random.nextDouble() * 3, told.from().z + Math.sin(angle) * far, 0, 0, 0);
+            level.addParticle(told.kind() == DivineKind.VERMILION_BIRD ? ParticleTypes.FLAME : ParticleTypes.CHERRY_LEAVES, told.from().x + Math.cos(angle) * far, told.from().y + 3 + level.random.nextDouble() * 3, told.from().z + Math.sin(angle) * far, 0, 0, 0);
         }
     }
 
@@ -153,7 +168,7 @@ public final class DragonArtEffect implements WorldEffect {
         Vec3 local = told.from().subtract(brush.camera());
         pose.pushPose();
         pose.translate(local.x, local.y, local.z);
-        GroundMarks marks = new GroundMarks(pose, brush, relief, told.art() == DragonArtPayload.Art.DIVE ? AZURE : GREEN, seed);
+        GroundMarks marks = new GroundMarks(pose, brush, relief, told.art() == BeastArtPayload.Art.DIVE ? colors.deep : GREEN, seed);
         float part = Math.min(1, now / Math.max(1, told.before()));
         float seen = Math.min(1, part * 5) * (0.75f + 0.25f * Mth.sin(part * part * 40));
         switch (told.art()) {
@@ -173,7 +188,7 @@ public final class DragonArtEffect implements WorldEffect {
             default -> {
             }
         }
-        if (told.art() == DragonArtPayload.Art.ROOTS && since >= 0) {
+        if (told.art() == BeastArtPayload.Art.ROOTS && since >= 0) {
             float out = Math.min(Math.min(1, since / ROOTS_RISE), Mth.clamp((told.lasts() + FADES - since) / 10, 0, 1));
             new DragonPainter(pose, brush.buffers(), LevelRenderer.getLightColor(level, BlockPos.containing(told.from()).above()), OverlayTexture.NO_OVERLAY).root(out, seed * 40);
         }
@@ -196,10 +211,10 @@ public final class DragonArtEffect implements WorldEffect {
             case BLESSING -> blessing(brush, now);
             case DEFEAT -> defeat(brush, now);
             case DIVE -> {
-                if (since >= 0 && level.getEntity(told.dragon()) instanceof AzureDragon dragon && dragon.isRoaring()) {
-                    Vec3 head = dragon.head(partialTick);
-                    brush.facing(Effect.WAVE, head, 3.6f, MINT, 0.7f, seed);
-                    brush.facing(Effect.SWIRL, head, 3, AZURE, 0.8f, seed + 1);
+                if (since >= 0 && level.getEntity(told.beast()) instanceof DivineBeast beast && beast.isRoaring()) {
+                    Vec3 head = beast.head(partialTick);
+                    brush.facing(Effect.WAVE, head, 3.6f, colors.light, 0.7f, seed);
+                    brush.facing(Effect.SWIRL, head, 3, colors.deep, 0.8f, seed + 1);
                 }
             }
         }
@@ -207,7 +222,7 @@ public final class DragonArtEffect implements WorldEffect {
 
     /** The strip it will sweep, that fills up towards its end. */
     private void dive(GroundMarks marks, float part, float seen) {
-        float wide = (float) DragonSettings.DIVE_WIDTH;
+        float wide = (float) BeastSettings.DIVE_WIDTH;
         marks.beside(heading, -wide, length, 0.12f, seen);
         marks.beside(heading, wide, length, 0.12f, seen);
         marks.line(heading, Math.max(1, length * part), wide * 0.5f, 0.55f * seen);
@@ -225,7 +240,7 @@ public final class DragonArtEffect implements WorldEffect {
     /** A storm of petals and green light out of its jaws. */
     private void breath(FxBrush brush, float since, float partialTick) {
         RandomSource random = RandomSource.create(seed);
-        Vec3 mouth = level.getEntity(told.dragon()) instanceof AzureDragon dragon
+        Vec3 mouth = level.getEntity(told.beast()) instanceof AzureDragon dragon
                 ? dragon.head(partialTick).add(dragon.getViewVector(partialTick).scale(2.2)).add(0, -0.4, 0) : told.from().add(0, 3, 0);
         float wide = (float) DragonSettings.BREATH_WIDE;
         for (int i = 0; i < 150; i++) {
@@ -253,13 +268,13 @@ public final class DragonArtEffect implements WorldEffect {
         float part = Mth.clamp(now / told.lasts(), 0, 1);
         float strength = Math.min(1, now / 10) * Mth.clamp((told.lasts() + FADES - now) / 30, 0, 1);
         Vec3 foot = told.from().add(0, 0.08, 0);
-        brush.beam(told.from(), 26, 1.6f, GREEN, 0.6f * strength, seed);
+        brush.beam(told.from(), 26, 1.6f, colors.main, 0.6f * strength, seed);
         brush.beam(told.from(), 18, 0.6f, GOLD, 0.6f * strength, seed + 1);
-        brush.flat(Effect.SWIRL, foot, 4.5f, GREEN, strength, seed);
-        brush.flat(Effect.PURITY, foot.add(0, 0.05, 0), 2.6f * Math.min(1, now / 20), PINK, strength, seed + 1);
+        brush.flat(Effect.SWIRL, foot, 4.5f, colors.main, strength, seed);
+        brush.flat(Effect.PURITY, foot.add(0, 0.05, 0), 2.6f * Math.min(1, now / 20), colors.soft, strength, seed + 1);
         for (int i = 0; i < 3; i++) {
             float wave = (part * 3 + i / 3f) % 1;
-            brush.flat(Effect.WAVE, foot.add(0, 0.6 * i, 0), 1 + 6 * wave, MINT, strength * (1 - wave), seed + 2 + i);
+            brush.flat(Effect.WAVE, foot.add(0, 0.6 * i, 0), 1 + 6 * wave, colors.light, strength * (1 - wave), seed + 2 + i);
         }
         brush.facing(Effect.SPARKS, told.from().add(0, 1.4, 0), 3.2f, GOLD, strength, seed + 5);
     }
@@ -267,12 +282,12 @@ public final class DragonArtEffect implements WorldEffect {
     private void defeat(FxBrush brush, float now) {
         float blown = Mth.clamp(now / 26, 0, 1);
         float left = (1 - blown) * (1 - blown);
-        Vec3 at = level.getEntity(told.dragon()) instanceof AzureDragon dragon ? dragon.head(1) : told.from().add(0, 3, 0);
-        brush.flat(Effect.WAVE, told.from().add(0, 0.2, 0), 2 + 16 * (1 - left), MINT, left, seed);
-        brush.flat(Effect.WAVE, told.from().add(0, 0.2, 0), 2 + 10 * (1 - left), PINK, left, seed + 1);
+        Vec3 at = level.getEntity(told.beast()) instanceof DivineBeast beast ? beast.head(1) : told.from().add(0, 3, 0);
+        brush.flat(Effect.WAVE, told.from().add(0, 0.2, 0), 2 + 16 * (1 - left), colors.light, left, seed);
+        brush.flat(Effect.WAVE, told.from().add(0, 0.2, 0), 2 + 10 * (1 - left), colors.soft, left, seed + 1);
         brush.facing(Effect.RAYS, at, 5 + 4 * blown, GOLD, left, seed + 2);
         float calm = Mth.clamp((now - 14) / 20, 0, 1) * Mth.clamp((told.lasts() + FADES - now) / 24, 0, 1);
-        brush.flat(Effect.PURITY, told.from().add(0, 0.12, 0), 6 * calm, PINK, calm, seed + 3);
-        brush.facing(Effect.SPARKS, at, 4, MINT, calm, seed + 4);
+        brush.flat(Effect.PURITY, told.from().add(0, 0.12, 0), 6 * calm, colors.soft, calm, seed + 3);
+        brush.facing(Effect.SPARKS, at, 4, colors.light, calm, seed + 4);
     }
 }

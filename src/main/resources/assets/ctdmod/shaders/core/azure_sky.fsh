@@ -1,6 +1,6 @@
 #version 150
 
-// The sky while the Azure Dragon is there (see AzureSky.java), laid over the usual one: it turns to jade, and long clouds wind
+// The sky while the Azure Dragon is there (see DivineSky.java), laid over the usual one: it turns to jade, and long clouds wind
 // around the place over which the beast flies. The noise is the one of the Tribulation clouds.
 uniform sampler2D Sampler0;
 uniform float Seconds;

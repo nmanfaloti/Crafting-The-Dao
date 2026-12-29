@@ -1,14 +1,14 @@
 # Bêtes divines des saisons
 
-Une bête divine par saison. La première est faite : le **Dragon d'Azur**, au printemps (Bois). À venir s'il plaît : Oiseau Vermillon (été, Feu), Tigre Blanc géant (automne, Métal), Tortue Noire (hiver, Eau), puis un objet unique fait des quatre essences.
+Une bête divine par saison. Deux sont faites : le **Dragon d'Azur** au printemps (Bois), puis l'**Oiseau Vermillon** en été (Feu), décrit à la fin. À venir : Tigre Blanc géant (automne, Métal), Tortue Noire (hiver, Eau), puis un objet unique fait des quatre essences.
 
 Paquet `season/beast`, dessin dans `client/season/beast`, modèles faits par `tools/models3d/azure_dragon.py`, icônes par `tools/season_art.py`.
 
 ## La venue
 
 - Une fois par printemps, à un moment tiré au sort entre 15 % et 70 % de la saison, à 80-130 blocs d'un joueur (moins si le monde n'y est pas chargé). Il reste un jour.
-- `DragonVisits` garde la visite avec le monde (lieu, fin, santé). Le dragon n'est jamais enregistré : il est refait quand le lieu est assez proche d'un joueur.
-- Les signes (`AzureSky`) : le ciel devient jade, ses nuages s'enroulent autour du lieu, un cri vient de là-bas.
+- `BeastVisits` garde la visite avec le monde (lieu, fin, santé). Le dragon n'est jamais enregistré : il est refait quand le lieu est assez proche d'un joueur.
+- Les signes (`DivineSky`) : le ciel devient jade, ses nuages s'enroulent autour du lieu, un cri vient de là-bas.
 - Des fleurs poussent sous lui (pas si `mobGriefing` est faux).
 
 ## La rencontre
@@ -29,10 +29,31 @@ Après chaque art il se repose, la tête à portée. Seul 10 s, il oublie le com
 
 ## Le corps
 
-La tête vole ; `Trail` garde ses passages et le corps les suit, des deux côtés (serveur et client). Les virages s'arrondissent et le corps s'écarte de la tête. Huit morceaux (`DragonPart`) reçoivent les coups. Les anneaux trop près de l'œil ne sont pas dessinés.
+La tête vole ; `Trail` garde ses passages et le corps les suit, des deux côtés (serveur et client). Les virages s'arrondissent et le corps s'écarte de la tête. Huit morceaux (`BeastPart`) reçoivent les coups. Les anneaux trop près de l'œil ne sont pas dessinés.
 
 ## Essayer
 
 `/ctd dragon` (devant soi, quelle que soit la saison), `/ctd dragon leave`.
 
-Tous les nombres sont dans `DragonSettings`. L'équilibrage n'a pas encore été essayé par un joueur.
+Les nombres sont dans `BeastSettings` (communs) et `DragonSettings`. L'équilibrage n'a pas encore été essayé par un joueur.
+
+---
+
+## L'Oiseau Vermillon (été, Feu)
+
+Tout ce qui précède sur la venue, l'offrande et la récompense vaut pour lui (`DivineBeast`, `BeastFight`, `BeastVisits`, `BeastSettings`) ; ce qui lui est propre est dans `VermilionBird`, `BirdFight` et `BirdSettings`. Modèles : `tools/models3d/vermilion_bird.py`.
+
+- **Le signe** : le ciel s'embrase et ses nuages s'ouvrent comme deux ailes de feu (`vermilion_sky`).
+- **Sous son vol** : des fleurs rouges, les cultures mûrissent, les feux de camp éteints se rallument (pas si `mobGriefing` est faux).
+- **L'offrande** : un plat Céleste ou une herbe ancestrale de Feu. Récompense : une Essence Vermillon et le **Feu Vermillon** (le feu ne blesse plus, +3 dégâts, les coups enflamment, 3 jours).
+
+| Art | Signe au sol | Effet |
+|---|---|---|
+| Plongeon | une bande | 14 dégâts ; le sol balayé brûle 4 s |
+| Pluie de plumes | un cercle sous chaque joueur et trois autour, 5 vagues | 8 dégâts |
+| Battements d'ailes | des cercles qui grandissent | 3 anneaux de feu à sauter, 8 dégâts |
+| **Œuf de Braise**, à bout de forces | un cercle qui se remplit | 13 s pour briser l'œuf (16 % de sa vie). Sinon il renaît avec 50 %, puis 35 %, puis 20 % de sa vie, et brûle ce qui est à moins de 7 blocs |
+
+Son œuf brisé, il s'incline et laisse son butin.
+
+Essayer : `/ctd bird`, `/ctd bird leave`.
