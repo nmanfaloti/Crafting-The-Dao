@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "ctdmod:item/ginger_soup"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:burnt": 1
+      },
+      "model": "ctdmod:item/ginger_soup_burnt"
+    }
+  ]
 }

@@ -32,4 +32,4 @@ Une **Table de Banquet** vide touche une marmite cuite et encore pleine : huit p
 Chaque convive déjà servi ajoute 25 % de durée, jusqu'à quatre, et ceux restés à moins de 16 blocs en profitent aussi. Cassée, la table garde ses parts et la liste des convives.
 
 ## Images
-`tools/kitchen_art.py` dessine tout. La fumée d'un feu de camp s'arrête à la marmite (`CampfireBlockEntityMixin`). Pages 25 à 28 du Manuel de l'Herboriste.
+`tools/kitchen_art.py` dessine tout, dont le bol brûlé de chaque plat (propriété d'objet `ctdmod:burnt`). La fumée d'un feu de camp s'arrête à la marmite (`CampfireBlockEntityMixin`). Pages 25 à 28 du Manuel de l'Herboriste.

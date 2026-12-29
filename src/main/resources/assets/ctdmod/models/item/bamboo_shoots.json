@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "ctdmod:item/bamboo_shoots"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:burnt": 1
+      },
+      "model": "ctdmod:item/bamboo_shoots_burnt"
+    }
+  ]
 }

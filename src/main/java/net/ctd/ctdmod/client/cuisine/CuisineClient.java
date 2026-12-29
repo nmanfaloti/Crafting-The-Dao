@@ -3,8 +3,12 @@ package net.ctd.ctdmod.client.cuisine;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.ctd.ctdmod.core.definition.CTDCuisine;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.cuisine.Dish;
+import net.ctd.ctdmod.cuisine.DishItem;
 import net.ctd.ctdmod.cuisine.Feast;
+import net.ctd.ctdmod.cuisine.Quality;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +40,15 @@ public final class CuisineClient {
         return stack.has(CTDDataComponents.FEAST.get()) ? 1 : 0;
     }
 
+    private static void registerProperties() {
+        ItemProperties.register(CTDBlocks.FEAST.block().asItem(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "full"),
+                (stack, level, holder, seed) -> isFull(stack));
+        ResourceLocation burnt = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "burnt");
+        for (Dish dish : Dish.values()) {
+            ItemProperties.register(CTDCuisine.dish(dish), burnt, (stack, level, holder, seed) -> DishItem.quality(stack) == Quality.BURNT ? 1 : 0);
+        }
+    }
+
     /** What is on the table in the hand. */
     private static int color(ItemStack stack) {
         Feast feast = stack.get(CTDDataComponents.FEAST.get());
@@ -43,8 +56,7 @@ public final class CuisineClient {
     }
 
     public static void register(IEventBus modEventBus) {
-        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(CTDBlocks.FEAST.block().asItem(),
-                ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "full"), (stack, level, holder, seed) -> isFull(stack))));
+        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(CuisineClient::registerProperties));
         modEventBus.addListener((RegisterColorHandlersEvent.Item event) -> event.register((stack, tint) -> color(stack), CTDBlocks.FEAST.block()));
         modEventBus.addListener((ModelEvent.RegisterAdditional event) -> {
             event.register(BROTH);

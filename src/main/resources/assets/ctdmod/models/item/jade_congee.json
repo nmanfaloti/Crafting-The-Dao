@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "ctdmod:item/jade_congee"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:burnt": 1
+      },
+      "model": "ctdmod:item/jade_congee_burnt"
+    }
+  ]
 }

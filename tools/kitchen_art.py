@@ -3,13 +3,15 @@ Pictures and models of the kitchen: the cooking pot, the table of the feast, the
 
     python tools/kitchen_art.py           (needs Pillow)
 """
+import json
 import pathlib
 
 from PIL import Image
 
 from remedy_models import box, disc, write
 
-TEXTURES = pathlib.Path(__file__).parent.parent / "src/main/resources/assets/ctdmod/textures"
+ASSETS = pathlib.Path(__file__).parent.parent / "src/main/resources/assets/ctdmod"
+TEXTURES = ASSETS / "textures"
 
 # THE BOWL. r: rim, b B: body, f: foot, 1 2 3: what is in it, from the shadow to the light
 BOWL = [
@@ -128,6 +130,16 @@ DISHES = {
 ......gN..n....."""),
 }
 
+# What a burnt dish turns to, from the shadow to the light, and the smoke over it
+CHAR = ("#120c0a", "#1f1613", "#30231e", "#46362f", "#5e4c44")
+SMOKE_TONES = {"s": "#6b6663", "S": "#9a9491"}
+SMOKE = """
+.....s..........
+....sS....s.....
+.....Ss...Ss....
+......S..sS.....
+.....s....s....."""
+
 EFFECTS = {
     # a drop of Qi that falls in water
     "qi_spring": ({"k": "#0f4a3d", "a": "#2a9a78", "A": "#6fe0b8", "W": "#e8fff4"}, """
@@ -197,13 +209,32 @@ def paint(image, rows, tones, at=(0, 0)):
                 image.putpixel((x + at[0], y + at[1]), rgb(tones[letter]))
 
 
+def charred(color):
+    red, green, blue, _ = rgb(color)
+    return CHAR[min(len(CHAR) - 1, int((0.3 * red + 0.59 * green + 0.11 * blue) / 256 * len(CHAR)))]
+
+
+def dish(name, bowl, broth, tones, rows, smoke=False):
+    image = Image.new("RGBA", (16, 16))
+    if smoke:
+        paint(image, SMOKE.strip("\n").split("\n"), SMOKE_TONES)
+    paint(image, BOWL, {**bowl, **dict(zip("123", broth))})
+    paint(image, rows.strip("\n").split("\n"), tones)
+    paint(image, ["." * 16] * 10 + BOWL[10:], bowl)                     # the front of the bowl hides what is behind
+    image.save(TEXTURES / f"item/{name}.png")
+
+
+def flat_model(name, **more):
+    model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"ctdmod:item/{name}"}, **more}
+    (ASSETS / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n")
+
+
 def icons():
     for name, (bowl, broth, tones, rows) in DISHES.items():
-        image = Image.new("RGBA", (16, 16))
-        paint(image, BOWL, {**bowl, **dict(zip("123", broth))})
-        paint(image, rows.strip("\n").split("\n"), tones)
-        paint(image, ["." * 16] * 10 + BOWL[10:], bowl)                 # the front of the bowl hides what is behind
-        image.save(TEXTURES / f"item/{name}.png")
+        dish(name, bowl, broth, tones, rows)
+        dish(f"{name}_burnt", bowl, CHAR[:3], {letter: charred(color) for letter, color in tones.items()}, rows, smoke=True)
+        flat_model(name, overrides=[{"predicate": {"ctdmod:burnt": 1}, "model": f"ctdmod:item/{name}_burnt"}])
+        flat_model(f"{name}_burnt")
     for name, (tones, rows) in EFFECTS.items():
         image = Image.new("RGBA", (18, 18))
         paint(image, rows.strip("\n").split("\n"), tones, (1, 1))
