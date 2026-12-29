@@ -56,7 +56,7 @@ final class PagesHerboriste {
     private static final float TICK_MS = 50;
     /** Combien de blocs tiennent dans la largeur de la page, et la hauteur gardée pour la créature, en blocs. */
     private static final float BETE = 4.8f;
-    private static final float BETE_HAUTE = 2.3f;
+    private static final float BETE_HAUTE = 3.4f;
     private static final float INSECTE = 3.2f;
     private static final float INSECTE_HAUT = 1.2f;
     private static final float ABEILLE = 2;

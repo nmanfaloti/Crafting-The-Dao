@@ -1,5 +1,9 @@
 package net.ctd.ctdmod.gametest;
 
+import net.ctd.ctdmod.items.ItemGrade;
+import net.ctd.ctdmod.items.ore.SpiritCrystal;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.item.trading.MerchantOffer;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.CTDMod;
@@ -129,6 +133,20 @@ public class HerbalistGameTests {
                     }
                 }
             });
+        }
+        h.succeed();
+    }
+
+    /** Also once the offers have been saved: what they ask for is read again. */
+    @GameTest(template = "empty")
+    public static void betterCrystalsAreNotWasted(GameTestHelper h) {
+        Villager villager = herbalist(h, 1);
+        talk(h, villager);
+        var saved = MerchantOffer.CODEC.encodeStart(h.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE), villager.getOffers().getFirst()).getOrThrow();
+        MerchantOffer offer = MerchantOffer.CODEC.parse(h.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE), saved).getOrThrow();
+        SpiritCrystal crystal = (SpiritCrystal) CTDItems.SPIRIT_CRYSTAL.get();
+        for (ItemGrade grade : ItemGrade.values()) {
+            check(h, offer.satisfiedBy(crystal.ofGrade(grade).copyWithCount(64), ItemStack.EMPTY) == (grade == ItemGrade.MORTAL), "pays with a crystal of grade " + grade);
         }
         h.succeed();
     }

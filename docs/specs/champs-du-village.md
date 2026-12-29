@@ -30,4 +30,4 @@ Hors saison : double. Herbe croisée : double. Herbe rare : quadruple. Plat de l
 
 Tout se paie en cristaux spirituels, ceux que donnent les pierres. L'étalage est refait chaque matin : l'herbe de la saison, le ginseng, et l'herbe de la saison suivante au double. Aucune marchandise ne se revend plus cher qu'elle n'a coûté, quelle que soit la saison (un test le vérifie). Les herbes croisées et les graines rares ne sont pas en vente : on les découvre.
 
-Limite connue : l'échange accepte aussi un cristal de rang supérieur, au prix d'un cristal ordinaire.
+L'échange refuse un cristal de rang supérieur, qui vaut bien plus que le prix demandé (`ItemCostMixin`).

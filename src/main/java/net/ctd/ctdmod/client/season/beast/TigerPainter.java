@@ -63,7 +63,11 @@ public final class TigerPainter extends PartPainter {
 
     /** @param late how far from its head this is, from 0 to 1 */
     private void joint(String joint, float late) {
-        part((ghost > late ? "ghost_" : "white_") + joint, 0, 0, 0);
+        part(coat(late) + joint, 0, 0, 0);
+    }
+
+    private String coat(float late) {
+        return ghost > late ? "ghost_" : "white_";
     }
 
     /** @return its two eyes, in the space the pose started from */
@@ -129,30 +133,8 @@ public final class TigerPainter extends PartPainter {
 
     // ITS LEGS
 
-    /** Where a paw is in its stride: how far behind its place, from -1 to 1, then how high it is lifted, from 0 to 1. It is on the ground at first. */
-    private static float[] step(float stride, float grounded) {
-        float part = Mth.positiveModulo(stride / Mth.TWO_PI, 1);
-        if (part < grounded) {
-            return new float[] {2 * part / grounded - 1, 0};
-        }
-        float air = (part - grounded) / (1 - grounded);
-        return new float[] {Mth.cos(air * Mth.PI), Mth.sin(air * Mth.PI)};
-    }
-
-    /** Draws two bones that end there, {@code back} and {@code down} from here, and stays at their end, level. @param knee 1 when it bends forwards */
     private void bones(String upper, String lower, float late, float back, float down, int knee) {
-        float far = Mth.clamp(Mth.sqrt(back * back + down * down), UPPER - LOWER + 0.5f, UPPER + LOWER - 0.01f);
-        float one = (float) Math.acos((UPPER * UPPER + far * far - LOWER * LOWER) / (2 * UPPER * far));
-        float two = (float) Math.acos((UPPER * UPPER + LOWER * LOWER - far * far) / (2 * UPPER * LOWER));
-        float first = (float) (Mth.atan2(back, down) - knee * one) * Mth.RAD_TO_DEG;
-        float second = knee * (Mth.PI - two) * Mth.RAD_TO_DEG;
-        turnX(first);
-        joint(upper, late);
-        pose.translate(0, -UPPER, 0);
-        turnX(second);
-        joint(lower, late + 0.08f);
-        pose.translate(0, -LOWER, 0);
-        turnX(-first - second);
+        bones(coat(late) + upper, UPPER, coat(late + 0.08f) + lower, LOWER, back, down, knee);
     }
 
     /** Where this place of its body is once it turned: how far behind its middle, then how high. */

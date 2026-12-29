@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
@@ -109,6 +110,38 @@ public abstract class PartPainter {
 
     protected final void turnY(float degrees) {
         pose.mulPose(Axis.YP.rotationDegrees(degrees));
+    }
+
+    /** Where a paw is in its stride: how far behind its place, from -1 to 1, then how high it is lifted, from 0 to 1. It is on the ground at first. */
+    protected static float[] step(float stride, float grounded) {
+        float part = Mth.positiveModulo(stride / Mth.TWO_PI, 1);
+        if (part < grounded) {
+            return new float[] {2 * part / grounded - 1, 0};
+        }
+        float air = (part - grounded) / (1 - grounded);
+        return new float[] {Mth.cos(air * Mth.PI), Mth.sin(air * Mth.PI)};
+    }
+
+    /**
+     * Draws two bones that end there, {@code back} and {@code down} from here, and stays at their end, level.
+     *
+     * @param a    length of the upper one
+     * @param b    length of the lower one
+     * @param knee 1 when it bends forwards, -1 backwards
+     */
+    protected final void bones(String upper, float a, String lower, float b, float back, float down, int knee) {
+        float far = Mth.clamp(Mth.sqrt(back * back + down * down), Math.abs(a - b) + 0.5f, a + b - 0.01f);
+        float one = (float) Math.acos((a * a + far * far - b * b) / (2 * a * far));
+        float two = (float) Math.acos((a * a + b * b - far * far) / (2 * a * b));
+        float first = (float) (Mth.atan2(back, down) - knee * one) * Mth.RAD_TO_DEG;
+        float second = knee * (Mth.PI - two) * Mth.RAD_TO_DEG;
+        turnX(first);
+        part(upper, 0, 0, 0);
+        pose.translate(0, -a, 0);
+        turnX(second);
+        part(lower, 0, 0, 0);
+        pose.translate(0, -b, 0);
+        turnX(-first - second);
     }
 
     protected final void part(String part, float x, float y, float z) {
