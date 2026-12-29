@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.ctd.ctdmod.season.beast.DivineBeast;
+import net.ctd.ctdmod.season.beast.TigerSettings;
 import net.ctd.ctdmod.season.beast.WhiteTiger;
 import net.ctd.ctdmod.season.beast.WhiteTiger.Act;
 import net.minecraft.client.renderer.LightTexture;
@@ -17,14 +18,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** The White Tiger. Its stride comes from how far it goes, the rest from what it does. */
+/** The White Tiger: white in peace, and dark while it fights and nothing can wound it. Its stride comes from how far it goes, the rest from what it does. */
 public class WhiteTigerRenderer extends EntityRenderer<WhiteTiger> {
     private static final int OWN_LIGHT = 8;
     /** Blocks it goes in one stride when it walks, then when it runs. */
     private static final float WALK = 5;
     private static final float RUN = 11;
-    private static final float BREAKS = 16;
-    private static final float ARMS = 14;
+    /** How long its dark coat takes to cover it, and to go out. */
+    private static final float DARKENS = 22;
+    private static final float PALES = 9;
 
     /** What is kept from one image to the next. */
     private static final class Manner {
@@ -39,7 +41,7 @@ public class WhiteTigerRenderer extends EntityRenderer<WhiteTiger> {
         private float leaps;
         private float lies;
         private float roars;
-        private float bare;
+        private float ghost;
         private Vec3[] eyes = {};
     }
 
@@ -79,7 +81,8 @@ public class WhiteTigerRenderer extends EntityRenderer<WhiteTiger> {
         manner.leaps += ((manner.act == Act.LEAPS ? 1 : 0) - manner.leaps) * quick;
         manner.lies += ((manner.act == Act.LIES ? 1 : 0) - manner.lies) * quick;
         manner.roars += ((tiger.isRoaring() ? 1 : 0) - manner.roars) * quick;
-        manner.bare = Mth.clamp(manner.bare + (tiger.isArmoured() ? -passed / ARMS : passed / BREAKS), 0, 1);
+        boolean isGhost = tiger.mode() == DivineBeast.Mode.FIGHTS && tiger.isArmoured();
+        manner.ghost = Mth.clamp(manner.ghost + (isGhost ? passed / DARKENS : -passed / PALES), 0, 1);
         return manner;
     }
 
@@ -98,7 +101,7 @@ public class WhiteTigerRenderer extends EntityRenderer<WhiteTiger> {
         Manner manner = manner(tiger, now);
         int lit = LightTexture.pack(Math.max(OWN_LIGHT, LightTexture.block(light)), LightTexture.sky(light));
         Vector3f[] eyes = new TigerPainter(pose, buffers, lit, LivingEntityRenderer.getOverlayCoords(tiger, 0)).tiger(new TigerPainter.Stance(tiger.getViewYRot(partialTick),
-                tiger.getViewXRot(partialTick), manner.climbs, manner.stride, manner.runs, manner.crouch, manner.bows, manner.leaps, manner.lies, raised(manner), manner.roars, manner.bare), now);
+                tiger.getViewXRot(partialTick), manner.climbs, manner.stride, 16 / TigerSettings.SCALE * Mth.lerp(manner.runs, WALK, RUN), manner.runs, manner.crouch, manner.bows, manner.leaps, manner.lies, raised(manner), manner.roars, manner.ghost), now);
         Vec3 eye = entityRenderDispatcher.camera.getPosition();
         manner.eyes = new Vec3[] {new Vec3(eyes[0]).add(eye), new Vec3(eyes[1]).add(eye)};
         super.render(tiger, yaw, partialTick, pose, buffers, light);
