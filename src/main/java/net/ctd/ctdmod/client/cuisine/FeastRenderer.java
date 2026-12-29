@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.ctd.ctdmod.client.remedy.MortarRenderer;
 import net.ctd.ctdmod.cuisine.CookingSettings;
 import net.ctd.ctdmod.cuisine.FeastEntity;
+import net.ctd.ctdmod.cuisine.Quality;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -28,6 +29,7 @@ public class FeastRenderer implements BlockEntityRenderer<FeastEntity> {
             pose.translate(0, TABLE, 0);
             MortarRenderer.draw(CuisineClient.TUREEN, PLAIN, pose, buffers, light, overlay);
             MortarRenderer.draw(CuisineClient.TUREEN_CONTENT, color, pose, buffers, light, overlay);
+            KitchenLight.feast(table.getBlockPos(), 0.24f, color, feast.meal().quality() == Quality.HEAVENLY, table.getLevel().getGameTime() % 100_000 + partialTick, pose, buffers);
             for (int i = 0; i < Math.min(feast.servings(), CookingSettings.FEAST); i++) {
                 float side = i % 4 * Mth.HALF_PI;
                 float along = i < 4 ? APART : -APART;

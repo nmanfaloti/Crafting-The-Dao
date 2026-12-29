@@ -18,7 +18,6 @@ import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.remedy.RemedyBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -43,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import org.joml.Vector3f;
 
 /**
  * Water, then ingredients one by one, until they make a {@link Dish}: then the fire cooks it, and does not wait. The cook keeps
@@ -55,9 +53,6 @@ public class CookingPotEntity extends RemedyBlockEntity {
     public static final TagKey<Block> FIRES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cooking_fires"));
     /** Where the broth is, in blocks. */
     public static final float SURFACE = 10.2f / 16;
-    private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1, 0.82f, 0.35f), 0.8f);
-    /** Of a dish over the fire it likes. */
-    private static final DustParticleOptions SCENT = new DustParticleOptions(new Vector3f(1, 0.95f, 0.72f), 0.5f);
     private static final String KEY = "insight.ctdmod.cooking_pot.";
     private static final String WATER_TAG = "Water";
     private static final String INSIDE_TAG = "Inside";
@@ -69,6 +64,7 @@ public class CookingPotEntity extends RemedyBlockEntity {
     private static final String STICKING_TAG = "Sticking";
     private static final String CAUGHT_TAG = "Caught";
     private static final String STIRRED_TAG = "Stirred";
+    private static final String WOKEN_TAG = "Woken";
     private static final String SEASONING_TAG = "Seasoning";
 
     private boolean water;
@@ -82,6 +78,8 @@ public class CookingPotEntity extends RemedyBlockEntity {
     private int caught;
     /** When the ladle last turned. */
     private long stirred;
+    /** When the fire was last fanned or fed. */
+    private long woken;
     @Nullable
     private Seasoning seasoning;
     /** Set by the first bowl. */
@@ -135,6 +133,10 @@ public class CookingPotEntity extends RemedyBlockEntity {
 
     public long stirred() {
         return stirred;
+    }
+
+    public long woken() {
+        return woken;
     }
 
     public Optional<Seasoning> seasoning() {
@@ -212,7 +214,7 @@ public class CookingPotEntity extends RemedyBlockEntity {
         }
     }
 
-    /** What tells the cook how the fire is: few bubbles, a white steam, or splashes; and a dark smoke before it sticks. */
+    /** What tells the cook how the fire is, with the steam that the client draws: bubbles, splashes, and a dark smoke before it sticks. */
     private void steam(RandomSource random) {
         if (!water || !isHot()) {
             return;
@@ -223,14 +225,11 @@ public class CookingPotEntity extends RemedyBlockEntity {
         if (random.nextInt(fire == Heat.GENTLE ? 9 : fire == Heat.STEADY ? 3 : 1) == 0) {
             above(ParticleTypes.BUBBLE_POP, random, 0.03, 0.01);
         }
-        if (now == Doneness.BURNT ? random.nextInt(3) == 0 : random.nextInt(fire == Heat.GENTLE ? 14 : fire == Heat.STEADY ? 7 : 3) == 0) {
-            above(now == Doneness.BURNT ? ParticleTypes.SMOKE : ParticleTypes.WHITE_SMOKE, random, 0.1, 0.03 + 0.015 * fire.ordinal());
+        if (now == Doneness.BURNT && random.nextInt(3) == 0) {
+            above(ParticleTypes.SMOKE, random, 0.1, 0.03);
         }
         if (fire == Heat.FIERCE && random.nextInt(4) == 0) {
             above(ParticleTypes.SPLASH, random, 0.15, 0.1);
-        }
-        if (cooks && isRight() && now != Doneness.PERFECT && now != Doneness.BURNT && random.nextInt(5) == 0) {
-            above(SCENT, random, 0.1, 0.03);
         }
         if (cooks && sticking > CookingSettings.WARNING && now != Doneness.BURNT) {
             if (random.nextInt(3) == 0) {
@@ -239,9 +238,6 @@ public class CookingPotEntity extends RemedyBlockEntity {
             if (random.nextInt(12) == 0) {
                 level.playLocalSound(worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.12f, 1.8f, false);
             }
-        }
-        if (now == Doneness.PERFECT && served == null && random.nextInt(2) == 0) {
-            above(GOLD, random, 0.15 + random.nextDouble() * 0.5, 0.04);
         }
         if (random.nextInt(50 - 15 * fire.ordinal()) == 0) {
             level.playLocalSound(worldPosition, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.25f + 0.1f * fire.ordinal(), 0.8f + random.nextFloat() * 0.3f, false);
@@ -292,6 +288,7 @@ public class CookingPotEntity extends RemedyBlockEntity {
 
     private void wake(float more) {
         heat = Math.min(CookingSettings.HEAT_MOST, heat + more);
+        woken = level.getGameTime();
         if (level instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.FLAME, worldPosition.getX() + 0.5, worldPosition.getY() - 0.1, worldPosition.getZ() + 0.5, 6 + 6 * Heat.of(heat).ordinal(), 0.35, 0.05, 0.35, 0.01);
         }
@@ -450,6 +447,7 @@ public class CookingPotEntity extends RemedyBlockEntity {
         tag.putFloat(STICKING_TAG, sticking);
         tag.putInt(CAUGHT_TAG, caught);
         tag.putLong(STIRRED_TAG, stirred);
+        tag.putLong(WOKEN_TAG, woken);
         if (seasoning != null) {
             tag.putString(SEASONING_TAG, seasoning.getSerializedName());
         }
@@ -471,6 +469,7 @@ public class CookingPotEntity extends RemedyBlockEntity {
         sticking = tag.getFloat(STICKING_TAG);
         caught = tag.getInt(CAUGHT_TAG);
         stirred = tag.getLong(STIRRED_TAG);
+        woken = tag.getLong(WOKEN_TAG);
         seasoning = tag.contains(SEASONING_TAG) ? Seasoning.CODEC.parse(NbtOps.INSTANCE, tag.get(SEASONING_TAG)).result().orElse(null) : null;
         served = tag.contains(SERVED_TAG) ? Quality.CODEC.parse(NbtOps.INSTANCE, tag.get(SERVED_TAG)).result().orElse(null) : null;
         bowls = tag.getInt(BOWLS_TAG);

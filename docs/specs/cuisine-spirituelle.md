@@ -26,7 +26,7 @@ un point si 60 % de la cuisson s'est faite sur le bon feu, un point de moins cha
 - **Assaisonnement** (`Seasoning`), un seul, une fois le plat complet : miel (+30 % de durée), rosée (−3 toxicité), thé (+10 % de réserve), poudre de blaze (le froid ne prend plus).
 
 ## Plats de légende
-Chaque bête gardienne laisse sa viande. Servi Céleste, le plat fait apparaître l'esprit de la bête dans la vapeur (`HeavenlyDish`, visible à 128 blocs) ; les autres plats Célestes n'ont que la colonne de vapeur.
+Chaque bête gardienne laisse sa viande. Servi Céleste, le plat fait apparaître l'esprit de la bête dans la vapeur (`HeavenlyDish`, visible à 128 blocs) ; les autres plats Célestes n'ont que la colonne de vapeur. L'esprit se forme de bas en haut derrière la marmite, rugit avec son élément (griffes, anneaux de jade, lune, foudre, brasier), bondit vers le ciel et retombe en pluie dorée. La vapeur, le souffle de l'éventail et l'éclat du plat à point sont dessinés par `KitchenLight`.
 
 | Plat | Ingrédients | Feu | Effet (Fade / Savoureux / Raffiné / Céleste) |
 |---|---|---|---|

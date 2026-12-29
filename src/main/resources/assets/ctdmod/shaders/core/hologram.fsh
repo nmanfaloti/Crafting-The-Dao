@@ -7,6 +7,8 @@ uniform vec3 Tint;
 uniform float Shown;
 // 1 for what is made of steam: it wavers instead of slipping, and has no lines
 uniform float Steam;
+// how high on the screen it has taken shape: it burns there
+uniform float Front;
 
 out vec4 fragColor;
 
@@ -65,5 +67,10 @@ void main() {
     float torn = mix(1.0, smoothstep(0.0, 0.35, Shown * 1.35 - 1.0 + cloud), Steam);
     alpha *= torn * mix(1.0, 0.55 + 0.75 * cloud, Steam);
     halo *= torn;
+    float under = Front - (gl_FragCoord.y / float(textureSize(Sampler0, 0).y) * 2.0 - 1.0) + 0.35 * (cloud - 0.5);
+    float formed = smoothstep(0.0, 0.10, under);
+    alpha *= formed;
+    halo *= formed;
+    light += white * 1.4 * formed * (1.0 - smoothstep(0.05, 0.28, under)) * step(Front, 1.9);
     fragColor = vec4(mix(mix(Tint, white, near), light, body), (alpha + halo * 0.8) * Shown);
 }

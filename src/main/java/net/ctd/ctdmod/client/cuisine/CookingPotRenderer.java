@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import com.mojang.math.Axis;
 import java.util.List;
 import net.ctd.ctdmod.client.remedy.MortarRenderer;
@@ -54,16 +55,23 @@ public class CookingPotRenderer implements BlockEntityRenderer<CookingPotEntity>
         return FastColor.ARGB32.lerp(Math.min(0.75f, late * 0.7f + 0.17f * pot.caught()), cooked, FastColor.ARGB32.opaque(BURNT)) & 0xFFFFFF;
     }
 
+    /** Its steam goes higher than the block. */
+    @Override
+    public AABB getRenderBoundingBox(CookingPotEntity pot) {
+        return new AABB(pot.getBlockPos()).inflate(0.8).expandTowards(0, 1.6, 0);
+    }
+
     @Override
     public void render(CookingPotEntity pot, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (pot.isHot()) {
             flames(pot.heat(), pose, buffers);
         }
+        float taken = pot.bowls() == 0 ? 0 : 1 - (float) pot.bowls() / CookingSettings.BOWLS;
+        float top = CookingPotEntity.SURFACE - taken * LOWEST;
+        KitchenLight.pot(pot, top, pot.dish().map(Dish::color).orElse(WATER), partialTick, pose, buffers);
         if (!pot.hasWater()) {
             return;
         }
-        float taken = pot.bowls() == 0 ? 0 : 1 - (float) pot.bowls() / CookingSettings.BOWLS;
-        float top = CookingPotEntity.SURFACE - taken * LOWEST;
         pose.pushPose();
         pose.translate(0, top, 0);
         MortarRenderer.draw(CuisineClient.BROTH, color(pot), pose, buffers, light, overlay);
