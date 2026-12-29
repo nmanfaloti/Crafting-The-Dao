@@ -28,6 +28,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:jade_serpent_meat"
+        }
+      ]
     }
   ],
   "random_sequence": "ctdmod:entities/jade_serpent"

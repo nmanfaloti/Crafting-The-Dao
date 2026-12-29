@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.cultivation.livre;
 
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
@@ -37,6 +38,7 @@ final class Plume {
     private static final int IMAGE = 16;
     /** Combien de fois sa taille d'inventaire fait un objet du livre. */
     private static final int OBJET = 2;
+    private static final String[] FLAMME = {"...r...", "..rr...", "..rrr..", ".rrorr.", ".roorr.", ".rooor.", "..rrr.."};
 
     private final GuiGraphics graphics;
     private final Font font;
@@ -131,8 +133,40 @@ final class Plume {
         y = Math.max(y, haut + IMAGE * OBJET) + 5;
     }
 
-    /** Un objet, son nom, et dessous ce qu'il faut pour le faire. */
-    void recette(ItemStack objet, List<ItemStack> parts) {
+    /** L'ombre d'un objet que le joueur ne connaît pas encore. */
+    void ombre(ItemStack objet, Component note) {
+        int haut = y;
+        graphics.flush();
+        RenderSystem.setShaderColor(0.16f, 0.11f, 0.07f, 1);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, y, 0);
+        graphics.pose().scale(OBJET, OBJET, 1);
+        graphics.renderItem(objet, 0, 0);
+        graphics.pose().popPose();
+        graphics.flush();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        y += LIGNE;
+        ecrire(UiSkin.texte(note), IMAGE * OBJET + 5, ENCRE_PALE);
+        y = Math.max(y, haut + IMAGE * OBJET) + 6;
+    }
+
+    /** Une petite flamme par force du feu, à droite. */
+    private void flammes(int combien, int haut) {
+        for (int i = 0; i < combien; i++) {
+            int x = largeur - 8 * (combien - i);
+            for (int rang = 0; rang < FLAMME.length; rang++) {
+                for (int col = 0; col < FLAMME[rang].length(); col++) {
+                    char point = FLAMME[rang].charAt(col);
+                    if (point != '.') {
+                        graphics.fill(x + col, haut + rang, x + col + 1, haut + rang + 1, point == 'r' ? VERMILLON : 0xFFE8902A);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Un objet, son nom, et dessous ce qu'il faut pour le faire. @param feu la force du feu qu'il aime, de 1 à 3 */
+    void recette(ItemStack objet, List<ItemStack> parts, int feu) {
         int haut = y;
         int gauche = Math.round(IMAGE * OBJET) + 5;
         graphics.pose().pushPose();
@@ -144,6 +178,7 @@ final class Plume {
         for (int i = 0; i < parts.size(); i++) {
             graphics.renderItem(parts.get(i), gauche + i * (IMAGE + 2), y);
         }
+        flammes(feu, y + 5);
         y = Math.max(y + IMAGE, haut + Math.round(IMAGE * OBJET)) + 6;
     }
 

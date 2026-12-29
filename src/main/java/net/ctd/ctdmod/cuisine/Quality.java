@@ -9,10 +9,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 
-/** How good a dish is: old herbs, and the right moment to take it off the fire. */
+/** How good a dish is: old herbs, the right fire, a ladle that turns, and the right moment. The best one needs them all. */
 public enum Quality implements StringRepresentable {
     BURNT(ChatFormatting.DARK_GRAY),
     BLAND(ChatFormatting.GRAY),
@@ -30,13 +29,17 @@ public enum Quality implements StringRepresentable {
         this.color = color;
     }
 
-    /** @param herb the youngest herb in it */
-    public static Quality of(HerbStage herb, Doneness doneness) {
+    /**
+     * @param herb   the youngest herb in it
+     * @param tended whether it cooked over the fire it likes
+     * @param caught how many times it stuck to the bottom
+     */
+    public static Quality of(HerbStage herb, Doneness doneness, boolean tended, int caught) {
         if (doneness == Doneness.BURNT) {
             return BURNT;
         }
-        int points = Math.max(0, herb.ordinal() - HerbStage.YOUNG.ordinal()) + (doneness == Doneness.PERFECT ? 1 : 0);
-        return values()[Mth.clamp(BLAND.ordinal() + points, BLAND.ordinal(), HEAVENLY.ordinal())];
+        int points = Math.max(0, herb.ordinal() - HerbStage.YOUNG.ordinal()) + (doneness == Doneness.PERFECT ? 1 : 0) + (tended ? 1 : 0) - caught;
+        return points >= 4 ? HEAVENLY : points >= 2 ? REFINED : points == 1 ? GOOD : BLAND;
     }
 
     /** Not for a burnt dish, which does nothing. */

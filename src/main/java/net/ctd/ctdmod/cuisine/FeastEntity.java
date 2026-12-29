@@ -55,7 +55,7 @@ public class FeastEntity extends RemedyBlockEntity {
         for (UUID guest : feast.guests()) {
             Player before = level.getPlayerByUUID(guest);
             if (before instanceof ServerPlayer friend && friend.distanceToSqr(Vec3.atCenterOf(worldPosition)) <= CookingSettings.AROUND * CookingSettings.AROUND) {
-                meal.feel(friend, longer);
+                meal.feelLonger(friend, longer);
             }
         }
         feast = feast.servings() == 1 ? null : feast.after(player.getUUID());

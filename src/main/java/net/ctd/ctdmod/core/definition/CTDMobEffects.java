@@ -76,6 +76,9 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> HASTENED =
             percent("hastened", MobEffectCategory.BENEFICIAL, 0x5AB4FF, Attributes.MOVEMENT_SPEED, 1);
 
+    /** Hits harder. */
+    public static final DeferredHolder<MobEffect, MobEffect> MIGHT = percent("might", MobEffectCategory.BENEFICIAL, 0xE0523A, Attributes.ATTACK_DAMAGE, 1);
+
     /** Takes less damage, see {@code HardenedHandler}. */
     public static final DeferredHolder<MobEffect, MobEffect> HARDENED = DR.register("hardened",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xC9CED6) {

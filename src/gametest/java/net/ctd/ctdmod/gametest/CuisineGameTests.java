@@ -2,10 +2,13 @@ package net.ctd.ctdmod.gametest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDCuisine;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
+import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.cuisine.CookingPotEntity;
@@ -15,12 +18,16 @@ import net.ctd.ctdmod.cuisine.DishItem;
 import net.ctd.ctdmod.cuisine.Doneness;
 import net.ctd.ctdmod.cuisine.Feast;
 import net.ctd.ctdmod.cuisine.FeastEntity;
+import net.ctd.ctdmod.cuisine.Heat;
+import net.ctd.ctdmod.cuisine.KnownDishes;
 import net.ctd.ctdmod.cuisine.Meal;
 import net.ctd.ctdmod.cuisine.Quality;
+import net.ctd.ctdmod.cuisine.Seasoning;
 import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.herb.HerbItem;
 import net.ctd.ctdmod.herb.HerbStage;
+import net.ctd.ctdmod.herb.guardian.GuardianKind;
 import net.ctd.ctdmod.toxicity.ToxicityManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,13 +70,17 @@ public class CuisineGameTests {
     private static CookingPotEntity pot(FormationScene s) {
         s.level.setBlockAndUpdate(s.at(FIRE), Blocks.CAMPFIRE.defaultBlockState());
         s.level.setBlockAndUpdate(s.at(FIRE.above()), CTDBlocks.COOKING_POT.block().defaultBlockState());
-        return (CookingPotEntity) s.level.getBlockEntity(s.at(FIRE.above()));
+        CookingPotEntity pot = (CookingPotEntity) s.level.getBlockEntity(s.at(FIRE.above()));
+        // All scenes play at the same place: the last one may have left something in it
+        pot.loadWithComponents(new CompoundTag(), s.level.registryAccess());
+        return pot;
     }
 
     /** As if the fire had burnt that long. */
     private static void cook(FormationScene s, CookingPotEntity pot, int ticks) {
         CompoundTag tag = pot.saveWithoutMetadata(s.level.registryAccess());
         tag.putInt("Cooked", ticks);
+        tag.putInt("Tended", ticks);
         pot.loadWithComponents(tag, s.level.registryAccess());
     }
 
@@ -92,7 +103,7 @@ public class CuisineGameTests {
 
     @GameTest(template = "empty")
     public static void eachDishIsItsOwn(GameTestHelper h) {
-        for (Dish dish : Dish.values()) {
+        for (Dish dish : Dish.RECIPES) {
             List<ItemStack> parts = parts(dish, 100);
             List<ItemStack> inside = new ArrayList<>();
             for (ItemStack part : parts) {
@@ -110,11 +121,14 @@ public class CuisineGameTests {
 
     @GameTest(template = "empty")
     public static void ageAndMomentMakeTheQuality(GameTestHelper h) {
-        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.PERFECT) == Quality.HEAVENLY, "the best of both");
-        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.LATE) == Quality.REFINED, "late");
-        check(h, Quality.of(HerbStage.YOUNG, Doneness.PERFECT) == Quality.GOOD, "young, but on time");
-        check(h, Quality.of(HerbStage.YOUNG, Doneness.TENDER) == Quality.BLAND, "young and too soon");
-        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.BURNT) == Quality.BURNT, "burnt is burnt");
+        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.PERFECT, true, 0) == Quality.HEAVENLY, "the best of all");
+        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.PERFECT, false, 0) == Quality.REFINED, "over the wrong fire");
+        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.PERFECT, true, 1) == Quality.REFINED, "it stuck once");
+        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.LATE, true, 0) == Quality.REFINED, "late");
+        check(h, Quality.of(HerbStage.YOUNG, Doneness.PERFECT, true, 0) == Quality.REFINED, "young, but well cooked");
+        check(h, Quality.of(HerbStage.YOUNG, Doneness.PERFECT, false, 0) == Quality.GOOD, "young, but on time");
+        check(h, Quality.of(HerbStage.YOUNG, Doneness.TENDER, false, 3) == Quality.BLAND, "young, too soon, and forgotten");
+        check(h, Quality.of(HerbStage.ANCESTRAL, Doneness.BURNT, true, 0) == Quality.BURNT, "burnt is burnt");
         h.succeed();
     }
 
@@ -129,8 +143,8 @@ public class CuisineGameTests {
             click(s, p, at, new ItemStack(Items.WATER_BUCKET));
             check(h, pot.hasWater() && p.getInventory().countItem(Items.BUCKET) == 1, "water, and the bucket back");
             click(s, p, at, CTDHerbs.GINSENG.item().get().ofYears(1000));
-            click(s, p, at, new ItemStack(Items.EGG));
-            check(h, pot.inside().size() == 1 && p.getMainHandItem().is(Items.EGG), "an egg does not go with ginseng");
+            click(s, p, at, new ItemStack(Items.DIRT));
+            check(h, pot.inside().size() == 1 && p.getMainHandItem().is(Items.DIRT), "no dirt");
             click(s, p, at, new ItemStack(CTDHerbs.JADE_WHEAT_EAR.get(), 2));
             click(s, p, at, p.getMainHandItem());
             check(h, pot.dish().orElse(null) == Dish.JADE_CONGEE && p.getMainHandItem().isEmpty(), "a congee");
@@ -197,6 +211,9 @@ public class CuisineGameTests {
         });
     }
 
+    /** Those that do two things. */
+    private static final Set<Dish> TWO = Set.of(Dish.GINGER_SOUP, Dish.SERPENT_BROTH, Dish.LION_BRAISE);
+
     private static List<MobEffectInstance> felt(ServerPlayer p) {
         return List.copyOf(p.getActiveEffects());
     }
@@ -205,10 +222,10 @@ public class CuisineGameTests {
     public static void aBodyFeelsOneDishAtATime(GameTestHelper h) {
         FormationScene.play(h, "dishes", s -> {
             ServerPlayer p = s.player("p", FormationLevel.ADVANCED, new BlockPos(2, 2, 2));
-            for (Dish dish : Dish.values()) {
+            for (Dish dish : Dish.RECIPES) {
                 ItemStack left = CTDCuisine.dish(dish).of(Quality.REFINED).finishUsingItem(s.level, p);
                 check(h, left.is(Items.BOWL), "the bowl stays: " + left);
-                check(h, felt(p).size() == 1 && felt(p).getFirst().getDuration() == new Meal(dish, Quality.REFINED).lasts(), dish + " alone is felt: " + felt(p));
+                check(h, felt(p).size() == (TWO.contains(dish) ? 2 : 1) && felt(p).getFirst().getDuration() == new Meal(dish, Quality.REFINED).lasts(), dish + " alone is felt: " + felt(p));
             }
             p.removeAllEffects();
             p.addEffect(new MobEffectInstance(CTDMobEffects.ACCUMULATION, 1000, 40));
@@ -281,6 +298,139 @@ public class CuisineGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void fireAndLadle(GameTestHelper h) {
+        BlockPos fire = new BlockPos(3, 2, 3);
+        h.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState());
+        h.setBlock(fire.above(), CTDBlocks.COOKING_POT.block());
+        CookingPotEntity pot = h.getBlockEntity(fire.above());
+        var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        pot.use(new ItemStack(Items.WATER_BUCKET), p);
+        parts(Dish.BAMBOO_SHOOTS, 500).forEach(part -> pot.use(part.copy(), p));
+        check(h, !pot.isRight() && Heat.of(pot.heat()) == Heat.GENTLE, "a fire nobody tends is gentle");
+        ItemStack coal = new ItemStack(Items.COAL, 4);
+        pot.use(coal, p);
+        check(h, Heat.of(pot.heat()) == Heat.STEADY && coal.getCount() == 3, "coal: " + pot.heat());
+        for (int i = 0; i < 9; i++) {
+            pot.use(new ItemStack(CTDCuisine.FAN.get()), p);
+        }
+        check(h, pot.isRight() && pot.heat() == CookingSettings.HEAT_MOST, "bamboo likes it fierce: " + pot.heat());
+        float hot = pot.heat();
+        h.runAfterDelay(100, () -> {
+            float near = pot.sticking();
+            check(h, pot.heat() < hot, "it dies down: " + pot.heat());
+            check(h, near > 0.3f, "it begins to stick: " + near);
+            pot.use(new ItemStack(CTDCuisine.LADLE.get()), p);
+            check(h, pot.sticking() == 0 && pot.caught() == 0, "not once stirred");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void whatIsForgottenSticks(GameTestHelper h) {
+        FormationScene.play(h, "sticks", s -> {
+            ServerPlayer p = s.player("p", FormationLevel.NOVICE, new BlockPos(3, 2, 4));
+            CookingPotEntity pot = pot(s);
+            fill(s, p, Dish.JADE_CONGEE, 1000);
+            cook(s, pot, CookingSettings.PERFECT);
+            CompoundTag tag = pot.saveWithoutMetadata(s.level.registryAccess());
+            tag.putInt("Caught", 2);
+            pot.loadWithComponents(tag, s.level.registryAccess());
+            click(s, p, s.at(FIRE.above()), new ItemStack(Items.BOWL));
+            check(h, DishItem.quality(find(p, CTDCuisine.dish(Dish.JADE_CONGEE))) == Quality.REFINED, "caught twice, not heavenly");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aRecipeIsLearntByCooking(GameTestHelper h) {
+        FormationScene.play(h, "learn", s -> {
+            ServerPlayer p = s.player("p", FormationLevel.NOVICE, new BlockPos(3, 2, 4));
+            CookingPotEntity pot = pot(s);
+            check(h, KnownDishes.has(p, Dish.JADE_CONGEE) && !KnownDishes.has(p, Dish.TIGER_ROAST), "what everyone knows");
+            fill(s, p, Dish.TIGER_ROAST, 1000);
+            cook(s, pot, CookingSettings.BURNT);
+            click(s, p, s.at(FIRE.above()), new ItemStack(Items.BOWL));
+            check(h, !KnownDishes.has(p, Dish.TIGER_ROAST), "not by burning it");
+            s.level.removeBlock(s.at(FIRE.above()), false);
+            pot = pot(s);
+            p.getInventory().clearContent();
+            fill(s, p, Dish.TIGER_ROAST, 1000);
+            cook(s, pot, CookingSettings.PERFECT);
+            click(s, p, s.at(FIRE.above()), new ItemStack(Items.BOWL));
+            check(h, KnownDishes.has(p, Dish.TIGER_ROAST) && !KnownDishes.has(p, Dish.LION_BRAISE), "learnt, and only this one");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void whatDoesNotGoTogetherIsDubious(GameTestHelper h) {
+        FormationScene.play(h, "dubious", s -> {
+            ServerPlayer p = s.player("p", FormationLevel.NOVICE, new BlockPos(3, 2, 4));
+            CookingPotEntity pot = pot(s);
+            BlockPos at = s.at(FIRE.above());
+            click(s, p, at, new ItemStack(Items.WATER_BUCKET));
+            click(s, p, at, new ItemStack(Items.EGG));
+            click(s, p, at, CTDHerbs.GINSENG.item().get().ofYears(1000));
+            check(h, pot.dish().isEmpty(), "two things may still be taken back");
+            click(s, p, at, new ItemStack(Items.BEEF));
+            check(h, pot.dish().orElse(null) == Dish.DUBIOUS_STEW, "a dubious stew: " + pot.dish());
+            p.getInventory().clearContent();
+            cook(s, pot, CookingSettings.PERFECT);
+            click(s, p, at, new ItemStack(Items.BOWL));
+            ItemStack bowl = find(p, CTDCuisine.dish(Dish.DUBIOUS_STEW));
+            check(h, !bowl.isEmpty(), "in a bowl");
+            bowl.finishUsingItem(s.level, p);
+            check(h, felt(p).size() == 1, "it does something: " + felt(p));
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void seasoningAddsItsGood(GameTestHelper h) {
+        FormationScene.play(h, "season", s -> {
+            ServerPlayer p = s.player("p", FormationLevel.NOVICE, new BlockPos(3, 2, 4));
+            CookingPotEntity pot = pot(s);
+            BlockPos at = s.at(FIRE.above());
+            fill(s, p, Dish.TEA_EGGS, 1000);
+            click(s, p, at, new ItemStack(Items.BLAZE_POWDER, 2));
+            click(s, p, at, p.getMainHandItem());
+            check(h, pot.seasoning().orElse(null) == Seasoning.BLAZE && p.getMainHandItem().getCount() == 1, "one only");
+            p.getInventory().clearContent();
+            cook(s, pot, CookingSettings.PERFECT);
+            click(s, p, at, new ItemStack(Items.BOWL));
+            find(p, CTDCuisine.dish(Dish.TEA_EGGS)).finishUsingItem(s.level, p);
+            check(h, p.hasEffect(CTDMobEffects.INNER_WARMTH) && p.hasEffect(CTDMobEffects.ACCUMULATION), "both: " + felt(p));
+            CTDCuisine.dish(Dish.HUNTER_STEW).of(Quality.GOOD).finishUsingItem(s.level, p);
+            check(h, felt(p).size() == 1, "then the next dish only: " + felt(p));
+            Meal plain = new Meal(Dish.TEA_EGGS, Quality.GOOD);
+            check(h, new Meal(Dish.TEA_EGGS, Quality.GOOD, Optional.of(Seasoning.HONEY)).lasts() > plain.lasts(), "honey lasts");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void dishesGrowWithTheBody(GameTestHelper h) {
+        FormationScene.play(h, "realms", s -> {
+            ServerPlayer p = s.player("p", FormationLevel.ADVANCED, new BlockPos(2, 2, 2));
+            int[] amplifiers = new int[2];
+            for (int i = 0; i < 2; i++) {
+                net.ctd.ctdmod.data.CultivationUtil.setNiveau(p, i == 0 ? 1 : 56);
+                CTDCuisine.dish(Dish.PEACH_COMPOTE).of(Quality.HEAVENLY).finishUsingItem(s.level, p);
+                amplifiers[i] = p.getEffect(CTDMobEffects.MENDING).getAmplifier();
+            }
+            check(h, amplifiers[1] > amplifiers[0] * 2, "more for a high realm: " + amplifiers[0] + ", " + amplifiers[1]);
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void beastsLeaveTheirMeat(GameTestHelper h) {
+        for (GuardianKind kind : GuardianKind.values()) {
+            var guardian = h.spawn(CTDGuardians.type(kind), new BlockPos(3, 2, 3));
+            guardian.hurt(h.getLevel().damageSources().genericKill(), Float.MAX_VALUE);
+            List<ItemEntity> meat = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(new BlockPos(3, 2, 3))).inflate(4), item -> item.getItem().is(CTDCuisine.meat(kind)));
+            check(h, meat.size() == 1, kind + " leaves its meat");
+            guardian.discard();
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void theKitchenIsCrafted(GameTestHelper h) {
         ItemStack none = ItemStack.EMPTY;
@@ -289,6 +439,10 @@ public class CuisineGameTests {
         ItemStack carpet = new ItemStack(Items.RED_CARPET);
         ItemStack stick = new ItemStack(Items.STICK);
         crafts(h, CTDBlocks.COOKING_POT.stack(), List.of(none, copper, none, copper, new ItemStack(Items.CAULDRON), copper, none, none, none));
+        ItemStack paper = new ItemStack(Items.PAPER);
+        ItemStack bamboo = new ItemStack(Items.BAMBOO);
+        crafts(h, new ItemStack(CTDCuisine.FAN.get()), List.of(paper, paper, paper, none, bamboo, none, none, bamboo, none));
+        crafts(h, new ItemStack(CTDCuisine.LADLE.get()), List.of(none, none, stick, none, stick, none, copper, none, none));
         crafts(h, CTDBlocks.FEAST.stack(), List.of(carpet, carpet, carpet, wood, wood, wood, stick, none, stick));
         h.succeed();
     }

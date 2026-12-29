@@ -136,6 +136,10 @@ public class CTDDataComponents {
         DR.register("dish_quality", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Quality>builder()
             .persistent(net.ctd.ctdmod.cuisine.Quality.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Quality.STREAM_CODEC).build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Seasoning>> DISH_SEASONING =
+        DR.register("dish_seasoning", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Seasoning>builder()
+            .persistent(net.ctd.ctdmod.cuisine.Seasoning.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Seasoning.STREAM_CODEC).build());
+
     /** What is on a table. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Feast>> FEAST =
         DR.register("feast", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Feast>builder()

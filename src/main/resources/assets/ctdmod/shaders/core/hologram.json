@@ -7,6 +7,7 @@
     "uniforms": [
         { "name": "GameTime", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "Tint", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
-        { "name": "Shown", "type": "float", "count": 1, "values": [ 1.0 ] }
+        { "name": "Shown", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Steam", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }

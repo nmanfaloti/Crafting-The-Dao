@@ -77,7 +77,7 @@ public final class FxBrush {
         }
     }
 
-    void flush() {
+    public void flush() {
         Aura.flush(buffers);
         buffers.endBatch();
     }

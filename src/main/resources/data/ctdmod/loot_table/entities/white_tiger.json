@@ -28,6 +28,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:white_tiger_meat"
+        }
+      ]
     }
   ],
   "random_sequence": "ctdmod:entities/white_tiger"

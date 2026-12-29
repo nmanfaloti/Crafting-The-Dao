@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.cuisine;
 
 import java.util.List;
+import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.items.CTDBaseItem;
 import net.minecraft.ChatFormatting;
@@ -34,6 +35,16 @@ public class DishItem extends CTDBaseItem {
         return stack.getOrDefault(CTDDataComponents.DISH_QUALITY.get(), Quality.GOOD);
     }
 
+    public ItemStack of(Meal meal) {
+        ItemStack stack = of(meal.quality());
+        meal.seasoning().ifPresent(one -> stack.set(CTDDataComponents.DISH_SEASONING.get(), one));
+        return stack;
+    }
+
+    private Meal meal(ItemStack stack) {
+        return new Meal(dish, quality(stack), Optional.ofNullable(stack.get(CTDDataComponents.DISH_SEASONING.get())));
+    }
+
     public ItemStack of(Quality quality) {
         ItemStack stack = new ItemStack(this);
         stack.set(CTDDataComponents.DISH_QUALITY.get(), quality);
@@ -45,7 +56,7 @@ public class DishItem extends CTDBaseItem {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        Meal meal = new Meal(dish, quality(stack));
+        Meal meal = meal(stack);
         if (entity instanceof ServerPlayer player) {
             meal.feel(player, 1);
         }
@@ -59,23 +70,31 @@ public class DishItem extends CTDBaseItem {
 
     @Override
     public void addToAlchemyCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-        output.accept(of(Quality.GOOD));
-        output.accept(of(Quality.HEAVENLY));
+        output.accept(of(dish.isDubious() ? Quality.BLAND : Quality.GOOD));
+        if (!dish.isDubious()) {
+            output.accept(of(Quality.HEAVENLY));
+        }
     }
 
     /** How good it is, what it does and for how long. */
     static void describe(Meal meal, List<Component> lines) {
-        lines.add(meal.quality().displayName());
+        if (!meal.dish().isDubious() || meal.quality() == Quality.BURNT) {
+            lines.add(meal.quality().displayName());
+        }
         if (meal.quality() == Quality.BURNT) {
             lines.add(Component.translatable("tooltip.ctdmod.dish.burnt").withStyle(ChatFormatting.GRAY));
             return;
         }
         lines.add(meal.dish().description().copy().withStyle(ChatFormatting.GRAY));
+        if (meal.dish().isDubious()) {
+            return;
+        }
+        meal.seasoning().ifPresent(one -> lines.add(one.description().copy().withStyle(ChatFormatting.YELLOW)));
         lines.add(Component.translatable("tooltip.ctdmod.dish.lasts", meal.lasts() / TICKS_PER_MINUTE).withStyle(ChatFormatting.DARK_GREEN));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        describe(new Meal(dish, quality(stack)), lines);
+        describe(meal(stack), lines);
     }
 }

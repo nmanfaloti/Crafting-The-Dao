@@ -103,6 +103,15 @@ public final class CTDAttachments {
                 .copyOnDeath()
                 .build());
 
+    /** Recettes trouvées par un joueur en cuisinant, gardées à la mort ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.cuisine.KnownDishes>> KNOWN_DISHES =
+        DR.register("known_dishes", () ->
+            AttachmentType.builder(() -> net.ctd.ctdmod.cuisine.KnownDishes.NONE)
+                .serialize(net.ctd.ctdmod.cuisine.KnownDishes.CODEC)
+                .sync((holder, to) -> holder == to, net.ctd.ctdmod.cuisine.KnownDishes.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
+
     /** Combinaisons secrètes de runes trouvées par un joueur, gardées à la mort ; il est le seul client à les connaître. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Discoveries<RuneCombination>>> DISCOVERIES =
         DR.register("rune_discoveries", () ->

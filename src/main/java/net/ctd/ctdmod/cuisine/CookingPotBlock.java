@@ -62,6 +62,9 @@ public class CookingPotBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof CookingPotEntity pot)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) {
+            return ItemInteractionResult.CONSUME;
+        }
         if (pot.accepts(stack)) {
             if (!level.isClientSide()) {
                 pot.use(stack, player);

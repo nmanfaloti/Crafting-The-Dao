@@ -32,6 +32,7 @@ public final class CTDNetworking {
         final PayloadRegistrar registrar = event.registrar(CTDMod.MODID);
 
         registrar.playToClient(HerbEffectPayload.TYPE, HerbEffectPayload.STREAM_CODEC, HerbEffectPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.cuisine.HeavenlyDishPayload.TYPE, net.ctd.ctdmod.cuisine.HeavenlyDishPayload.STREAM_CODEC, net.ctd.ctdmod.cuisine.HeavenlyDishPayload::handle);
         registrar.playToClient(GuardianPowerPayload.TYPE, GuardianPowerPayload.STREAM_CODEC, GuardianPowerPayload::handle);
 
         registrar.playToClient(
