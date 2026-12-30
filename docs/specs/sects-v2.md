@@ -79,6 +79,7 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 | Démon Céleste | Trône sous une éclipse rouge | La lumière rétrécit autour des joueurs |
 
 ### Chef des Peng (détail)
+- **Tenue** (validée sur images le 2026-12-31), *le Tigre blanc* : la tête du tigre en casque, sa peau jusqu’au sol sur une cape rouge, plaques noires et or, griffes.
 - **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements lourds, *Griffe du tigre*, *Le Tigre bondit*.
 - **Phase 2** (65 à 30 %) : clairière sous la lune, bambous tout autour. Il ajoute *Cinq Tigres* et *La montagne se déchire* (cinq fentes de feu à sauter).
 - **La chasse** (épreuve, phases 2 et 3) : il disparaît, on ne peut plus le toucher. Des yeux s'allument au bord de la clairière, chaque paire est un tigre qui va charger. Entre deux charges, le sol se fend en étoile. Il revient essoufflé.
@@ -87,6 +88,7 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - Il laisse un manuel parmi *La montagne se déchire*, *Chasse au clair de lune*, *Le Tigre blanc*.
 
 ### Chef de Shaolin (détail)
+- **Tenue** (validée sur images le 2026-12-31), *l’Arhat d’or* : la moitié droite du corps changée en statue d’or, huit bras dorés en éventail dans le dos, auréole, couronne de lotus, manteau pourpre.
 - **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements de paumes, *Paume aux cent pas*, *Cloche d'Or*.
 - **Phase 2** (65 à 30 %) : la cour du temple d'or, au-dessus des nuages. Il ajoute *Paume du Bouddha* et *Les Mains se rejoignent* (deux mains géantes claquent sur la cible : sortir de l'axe).
 - **La cour se ferme** (épreuve, phases 2 et 3) : il s'élève, on ne peut plus le toucher. Des rangées de mains hautes comme un mur traversent la cour. Une place manque dans chacune, jamais là où l'on est, toujours assez près pour y courir. Il redescend essoufflé.

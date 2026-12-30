@@ -46,7 +46,7 @@ Donner un visage aux dix sectes : leurs membres portent leur tenue en volume, et
 | Expert | 15 | Fer |
 | Maître | 20, avec un peu de solidité | Diamant |
 
-Elles s'usent, s'enchantent et se réparent entre elles à l'enclume. Aucune ne se fabrique.
+Elles s'usent, s'enchantent et se réparent entre elles à l'enclume. Aucune ne se fabrique. La tenue d'un chef de secte protège et tombe comme celle d'un maître *(choix par défaut)*.
 
 ### Butin
 

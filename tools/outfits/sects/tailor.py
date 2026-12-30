@@ -130,10 +130,10 @@ def product(a, b):
 
 
 class Box:
-    """A painted box: its low corner, its size, and a turn around a point."""
+    """A painted box: its low corner, its size, and a turn around a point. own: it is flesh, that nobody else can wear."""
 
-    def __init__(self, part, low, size, paint, turn=None, around=None, glow=False):
-        self.glow = glow
+    def __init__(self, part, low, size, paint, turn=None, around=None, glow=False, own=False):
+        self.glow, self.own = glow, own
         self.part, self.low, self.size, self.paint = part, low, size, paint
         self.turn = turn if turn is None or isinstance(turn[0], tuple) else rotation(*turn)
         self.around = around or tuple(a + b / 2 for a, b in zip(low, size))

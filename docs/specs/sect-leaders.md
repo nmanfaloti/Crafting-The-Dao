@@ -26,4 +26,4 @@ Statut : **pilote Mont Hua réalisé le 2026-12-27 sur délégation**, d'après 
 Tout est dans `leader` du JSON de la secte : vie, arène, phases, ultime, butin. Un autre chef : ses trois arts, puis ce bloc. `combat/foe/boss/Leadership` lit les règles, `LeaderFight` les joue.
 
 ## Reste à faire
-Tenue et épée du Mont Hua (images d'abord), chefs des autres sectes, structures.
+Tenue et épée du Mont Hua (images d'abord), armes propres aux chefs des Peng et de Shaolin (ils portent celles d'un maître), chefs des autres sectes, structures.

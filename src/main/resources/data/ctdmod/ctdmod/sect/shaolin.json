@@ -61,7 +61,7 @@
     "leader": {
       "skill": "master",
       "style": "gauntlets/arhat",
-      "outfit": "ctdmod:shaolin_master",
+      "outfit": "ctdmod:shaolin_leader",
       "weapon": {
         "item": "ctdmod:shaolin_master_gauntlets",
         "drops": 0.05

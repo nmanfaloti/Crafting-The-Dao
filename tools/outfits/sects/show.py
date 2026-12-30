@@ -115,13 +115,18 @@ scene.camera = cam
 cam.data.type = "ORTHO"
 step = 1.75
 cam.data.ortho_scale = max(2.6, step * len(ranks) + 0.35)
+middle = 1.06
+if len(ranks) == 1:                                        # some are taller and wider than others
+    points = [v.co for v in people[0].data.vertices]
+    top, wide = max(p.z for p in points), 2 * max(math.hypot(p.x, p.y) for p in points)
+    cam.data.ortho_scale, middle = max(2.6, top + 0.35, wide + 0.1), max(1.06, top / 2)
 scene.render.resolution_x, scene.render.resolution_y = (500 * len(ranks), 800) if len(ranks) > 1 else (900, 1000)
 for view, turn in (("front", 24), ("back", 180 - 24)):
     for i, ob in enumerate(people):
         ob.location.x = (i - (len(people) - 1) / 2) * step
         ob.rotation_euler.z = math.radians(turn)
     way = Vector((0, -1, 0.22)).normalized()
-    cam.location = Vector((0, 0, 1.06)) + way * 20
+    cam.location = Vector((0, 0, middle)) + way * 20
     cam.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
     scene.render.filepath = f"{folder}/{sect}_{'_'.join(only) + '_' if only else ''}{view}.png"
     bpy.ops.render.render(write_still=True)
