@@ -20,6 +20,9 @@ public class CTDCreativeTabIds {
     /** Alchemy creative tab. */
     public static final ResourceKey<CreativeModeTab> ALCHEMY = create("alchemy");
 
+    /** What the murim villages are built with. */
+    public static final ResourceKey<CreativeModeTab> MURIM = create("murim");
+
     private static ResourceKey<CreativeModeTab> create(String path) {
         return ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path));

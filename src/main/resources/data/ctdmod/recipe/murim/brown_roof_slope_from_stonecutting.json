@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "ctdmod:brown_roof_tiles"
+  },
+  "result": {
+    "id": "ctdmod:brown_roof_slope",
+    "count": 1
+  }
+}

@@ -9,6 +9,7 @@ import com.google.common.collect.Multimap;
 import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDItems;
+import net.ctd.ctdmod.core.definition.CTDMurim;
 import net.ctd.ctdmod.core.definition.ItemDefinition;
 import net.ctd.ctdmod.items.CTDBaseItem;
 import net.minecraft.core.registries.Registries;
@@ -52,6 +53,15 @@ public class MainCreativeTab {
                     .title(Component.translatable("creative_tab.alchemy_tab"))
                     .icon(() -> CTDBlocks.ALCHEMY_CAULDRON.stack(1))
                     .displayItems((params, output) -> MainCreativeTab.buildDisplayItems(ALCHEMY_TAB_KEY, output))
+                    .build()
+    );
+
+    /** What the murim villages are built with, in the order of {@link CTDMurim}. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MURIM_TAB = CREATIVE_TABS.register("murim",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("creative_tab.ctdmod.murim"))
+                    .icon(() -> CTDMurim.RED_PAPER_LANTERN.stack(1))
+                    .displayItems((params, output) -> CTDMurim.all().forEach(output::accept))
                     .build()
     );
 

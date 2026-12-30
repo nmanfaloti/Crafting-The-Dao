@@ -1,0 +1,219 @@
+# Spec : villages du murim
+
+Statut : **validée le 30/12/2026. Lot 1a codé, ajouts compris (images validées), à essayer en jeu.** Remplace la première version, rejetée le 30/12/2026. Décisions prises par QCM le 30/12/2026.
+
+## 1. Objectif
+
+Remplacer les villages de Minecraft par des bourgs vivants, comme dans les manhwa murim et les manhua xianxia. **Le village est l'élément principal.** Une secte y est présente par un simple dojo, qui le protège.
+
+![Village moyen](villages-de-sectes/1-village-moyen.jpg)
+
+Les images sont des maquettes calculées hors du jeu. Elles fixent le style, pas chaque détail.
+
+## 2. Décisions
+
+| Sujet | Choix |
+|---|---|
+| Style | Coréen murim : maisons basses à cour, bois, murs blancs, treillis de papier, tuiles grises partout |
+| Rangement | Rue marchande serrée au centre, maisons autour de cours, fermes au bord |
+| Couleur de la secte | Bannières, lanternes et dojo seulement |
+| Où | Presque partout, sauf le Grain de Sable et les mondes des chefs |
+| Fréquence | Un village tous les 1 000 blocs environ |
+| Intérieurs | Tous meublés, même les maisons, avec des variantes |
+| Démon Céleste | Aucun village |
+| Grands sièges de secte | Pas dans ce chantier |
+
+## 3. Les trois tailles
+
+| | Petit | Moyen | Grand |
+|---|---|---|---|
+| Part des villages | 60 % | 30 % | 10 % |
+| Bâtiments | 12 environ | 30 environ | 60 environ |
+| Habitants *(choix par défaut)* | 8 à 10 | 18 à 24 | 35 à 45 |
+| Dojo | Parmi les maisons | Sur une hauteur, au bout d'un escalier | Au cœur du bourg, au bout de la grand-rue |
+| Limites | Rien | Un portique | Muraille et portes de ville |
+| Disciples *(choix par défaut)* | 2 et 1 Expert | 4, 1 Expert et le Maître | 8, 3 Experts et le Maître |
+
+**Le dojo** doit se voir un peu plus que sur l'image : une grande bannière de la secte, un arbre ancien dans la cour et un tambour sur sa tour. Il garde sa taille : une cour d'entraînement et une salle.
+
+La secte est tirée selon le biome, parmi les neuf autres sectes du mod.
+
+## 4. L'ambiance change avec le biome
+
+| Biomes | Village |
+|---|---|
+| Plaines, forêts, cerisiers, savane | Bourg à grand-rue, cours et rizières |
+| Rivières et lacs | Canaux dans le bourg, ponts en arc |
+| Bords de mer | Port, pontons, barques, filets |
+| Marais, jungle humide | Maisons sur pilotis, lotus, brume |
+| Neige et montagnes, en pente | Maisons en terrasses, escaliers, source chaude |
+| Neige, sur terrain plat | Maisons serrées, cheminées qui fument |
+| Désert | [Route de la soie](villages-de-sectes/3a-route-de-la-soie.jpg) : murs de terre, toits plats, toiles tendues, puits |
+| Terres rouges | [Fort de frontière](villages-de-sectes/3c-fort.jpg) : palissade, tours de guet, grande auberge |
+
+Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-rue.jpg) garde partout ses enseignes et ses lanternes.
+
+## 5. Les bâtiments
+
+| Bâtiment | Petit | Moyen | Grand |
+|---|---|---|---|
+| Dojo, maisons, puits, petit temple avec arbre à vœux | Oui | Oui | Oui |
+| Champs, rizières ou thé | Oui | Oui | Oui |
+| Auberge | Petite | 2 étages | 3 étages, et une seconde |
+| Apothicaire et alchimiste, étal de l'herboriste | L'un des deux | Oui | Oui |
+| Forgeron d'armes | Une fois sur deux | Oui | Oui |
+| Marché et cantine de nouilles | Quelques étals | Oui | Place entière |
+| Maison de thé, bureau d'escorte | Non | Oui | Oui |
+| Pavillon aux trésors, maison des plaisirs (musique et danse, tout public) | Non | Non | Oui |
+
+- **Détails :** fils de lanternes, enseignes, jarres, caisses, bois, linge, charrettes, pots de fleurs, chats.
+- **De la branche `evel` :** ses 51 blocs de décor, et quatre bâtiments retouchés à notre style (auberge, forge, marché, écurie). Le reste est neuf. Le collègue doit être prévenu.
+- L'alchimiste et l'herboriste actuels gardent leur métier, leurs échanges et leur champ.
+
+## 6. Le plan
+
+- La grand-rue tourne doucement et suit le terrain. Les façades se touchent presque.
+- Chaque bâtiment a sa propre hauteur, avec un socle et des marches.
+- On va à pied de l'entrée à chaque porte. Rien ne se chevauche, toits compris.
+- Aucun endroit noir dans les rues et les pièces.
+- Deux villages ne se ressemblent pas : l'ordre, les variantes et les bâtiments facultatifs changent.
+- Le grand village ne dépasse pas 240 blocs, car Minecraft coupe une construction trop loin de son centre.
+
+## 7. Les nouveaux blocs (lot 1)
+
+[Textures](villages-de-sectes/lot1-textures.png) et [bannières](villages-de-sectes/lot1-bannieres.png), validées le 30/12/2026, essayées sur une [rue](villages-de-sectes/lot1-rue.jpg) et un [dojo](villages-de-sectes/lot1-dojo.jpg).
+
+### Lot 1a : la construction
+
+| Famille | Contenu |
+|---|---|
+| Tuiles grises | Bloc, escalier, dalle, pente raide, pente douce, tuile de bord, faîtage blanc, bout de faîtage relevé |
+| Tuiles brunes | Les mêmes, pour les terres sèches |
+| Bois murim, naturel et laqué rouge | Planches, poteau, poutre, balustrade ; une poutre peinte |
+| Murs | Enduit blanc, enduit ocre, terre battue |
+| Ouvertures | Treillis de papier (trois dessins), porte à treillis |
+| Rue | Pavés, auvent rayé et toile tendue (4 couleurs), lanterne rouge, fil de lanternes |
+| Signes | Enseignes (auberge, thé, apothicaire, forge, escorte, trésors, dojo), bannières des 9 sectes |
+
+- **Toits :** les angles se forment seuls, comme ceux des escaliers. Le coin d'une tuile de bord se relève et finit en petite corne.
+- **Poteau :** plus mince qu'un bloc, il se relie seul aux murs, fenêtres, portes et balustrades voisins, sans laisser de trou.
+- **Porte :** elle coulisse dans le mur, du côté où elle est posée. Les villageois savent l'ouvrir.
+- **Enseigne :** le caractère à plat sur le mur ; accroupi, le dessin pend au bout d'une potence.
+- **Bannière :** 1 x 3 blocs ; accroupi, la grande fait 2 x 6. Au mur, ou sur un mât si on la pose au sol. Violet pour les Taoïstes et gris pour Wudang ; la couleur des noms ne change pas.
+- **Vent :** lanternes, enseignes pendues et bannières bougent un peu. Loin du joueur, lanternes et enseignes ne coûtent rien de plus qu'un bloc immobile.
+- **Fabrication :** tout, sauf les bannières.
+
+**Ajouts, choisis le 30/12/2026** (idées de Fetzi's Asian Decoration ; modèles et textures sont les nôtres) :
+
+- **Tuiles en relief** partout : pentes, bords, blocs, escaliers, dalles, en gris et en brun ([rue](villages-de-sectes/lot1a-relief-rue.jpg)). Fait.
+- **Grande corne** au coin des toits : une tuile de bord à part, pour le dojo ([image](villages-de-sectes/lot1a-grande-corne.jpg)).
+- **Consoles de toit** : en bois murim et en laque ([image](villages-de-sectes/lot1a-consoles.jpg)).
+- **Mur à colombage**, blanc et ocre : le cadre de bois suit seul le tour du mur ([image](villages-de-sectes/lot1a-colombage.jpg)).
+- **Jardin** ([image](villages-de-sectes/lot1a-jardin.jpg)) : lanterne de pierre (briquet pour allumer, main vide ou pelle pour éteindre), sable et gravier zen (la houe change le dessin et le tourne vers où on regarde, la pelle lisse), clôture et portillon en bois murim et en laque.
+
+### Lot 1b : les meubles
+
+| Lieu | Contenu |
+|---|---|
+| Maison | Matelas de sol, lit à baldaquin, table basse, tabouret, banc, fauteuil, armoire, coffre, commode, miroir, bassine, portant, métier à tisser |
+| Cuisine, auberge | Fourneau en briques, bols, paniers vapeur, coupes, théière, aliments suspendus, sacs de riz, comptoir, boulier, casiers à clés, jarres d'alcool |
+| Métiers, loisirs | Bureau de lettré, rouleaux, livres, plateau de go, pipa, tambour de danse, ombrelles, présentoir à bijoux, rouleaux de tissu, vitrine, balance |
+| Dojo | Mannequin de bois, poteaux d'équilibre, sac de frappe, tatamis, coussins où s'asseoir, gong qui sonne quand on le frappe |
+
+- Regarder d'abord les blocs d'`evel`. Ce qu'il a déjà (râtelier, tambour, lanterne de palais, coussins de méditation et de prière…) n'est pas refait.
+- Modèles aussi détaillés que les siens, en **deux versions** : bois simple, et laque rouge et or.
+- Ils servent quand c'est logique : s'asseoir, dormir, ranger, éclairer. Le reste est du décor.
+
+Tous ont leur onglet créatif. **Je montre les images avant de les intégrer.**
+
+## 8. Les habitants
+
+- **Apparence :** corps humain, tenue coréenne ou chinoise selon le métier, plusieurs visages et coiffures, enfants. À l'intérieur, ce sont les villageois de Minecraft : métiers, échanges et lits marchent comme avant. Seuls les habitants des bourgs murim changent : les villageois des anciens villages gardent l'apparence de Minecraft.
+- **Journée :** travail le matin, marché et thé l'après-midi, auberge le soir, maison la nuit.
+- **Cultivateurs de passage :** les errants du mod viennent boire à l'auberge, puis repartent. Un démoniaque n'entre pas en ami.
+
+| Personnage spécial, avec fenêtre de dialogue | Ce qu'il fait |
+|---|---|
+| Aubergiste | Repas, chambre pour la nuit |
+| Conteur | Rumeurs : direction d'un village ou d'un bâtiment des terres |
+| Mendiant | Vend des renseignements plus précis, et parfois faux *(choix par défaut)* |
+| Marchand de trésors | Peu d'objets rares ; son stock change tous les 7 jours *(choix par défaut)* |
+| Maître du dojo | Duel amical : personne n'y meurt. La récompense sera décidée plus tard |
+
+Les autres habitants gardent la fenêtre d'échange de Minecraft.
+
+**Les disciples** sont les cultivateurs qui existent déjà. On leur donne un poste : entraînement, garde, patrouille, repos. Vaincus, ils sont remplacés après 3 jours *(choix par défaut)*.
+
+## 9. Attaques et défense
+
+- Ni golem naturel, ni pillards : à la place, **des bandits et des cultivateurs démoniaques** attaquent.
+- Les membres de la secte du village le défendent. Les habitants se cachent.
+- Un joueur qui blesse un habitant est attaqué jusqu'à ce qu'il s'éloigne de 32 blocs, puis tout se calme.
+
+## 10. Fêtes et événements
+
+Un événement tous les 5 à 10 jours de jeu, au hasard, seulement si un joueur est proche.
+
+| Événement | Taille minimum *(choix par défaut)* |
+|---|---|
+| Marché de nuit | Petit |
+| Festival des lanternes | Moyen |
+| Tournoi au dojo | Moyen |
+| Attaque de bandits | Petit |
+| Raid de cultivateurs démoniaques | Moyen |
+
+## 11. Les villages d'avant
+
+- Ils n'apparaissent plus dans les nouveaux terrains ; ceux déjà générés restent.
+- Les nôtres comptent comme villages pour le jeu : cartes, chats, `/locate structure #minecraft:village`.
+- Les maisons que d'autres mods ajoutent aux villages de Minecraft ne se verront plus.
+
+## 12. Découpage du code
+
+| Élément | Rôle |
+|---|---|
+| `data/ctdmod/ctdmod/village_style/*.json` | Une ambiance : biomes, blocs, arbres, bâtiments permis |
+| `data/ctdmod/ctdmod/village_size/*.json` | Une taille : bâtiments, nombres, place du dojo, limites, postes |
+| `village/murim/VillagePlanner` | Choisit les places sur le terrain ; ne pose rien |
+| `village/murim/MurimVillageStructure` et ses pièces | Pose bâtiments, rues, eau et champs |
+| `village/murim/Residents` | Crée et remplace habitants et disciples |
+| `village/murim/post/*` | Un poste par classe |
+| `village/murim/event/*` | Un événement par classe, dans un registre |
+| `village/murim/talk/*` | Les dialogues, écrits en données |
+| `client/village/*` | Apparence et fenêtre de dialogue |
+| `tools/village/murim/*` | Dessine bâtiments et textures |
+
+- Réutilisés : `Terrain`, `LandmarkPiece`, `Sect.enlist`, `CultivatorArrivals`, les métiers existants.
+- Une ambiance, un bâtiment ou un événement de plus ne change pas le reste.
+- Fichier de collègue touché au minimum : `WanderingCultivator` (son poste et son village).
+
+## 13. Performances
+
+- Choisir la place d'un grand village : **moins de 50 ms**. La pose suit les chunks, comme dans Minecraft.
+- Loin de tout joueur, habitants et disciples ne réfléchissent pas, et aucun événement ne se lance.
+
+## 14. Lots
+
+Un lot à la fois, avec images avant de coder, puis essai en jeu.
+
+| Lot | Contenu |
+|---|---|
+| 1a | Les blocs de construction |
+| 1b | Les meubles |
+| 2 | Petit village tempéré : maisons, dojo, plan, remplacement des villages |
+| 3 | Moyen et grand villages |
+| 4 | Autres ambiances : désert, terres rouges, eau, neige |
+| 5 | Apparence, journée des habitants, disciples et défense |
+| 6 | Personnages spéciaux et dialogues |
+| 7 | Événements et attaques |
+
+## 15. Critères d'acceptation
+
+- Tests, sans hasard : même graine, même village ; rien ne se chevauche ; chaque porte atteinte à pied ; aucune case noire ; chaque ambiance et chaque taille trouvent leur place dans un vrai monde.
+- Aucun village du Démon Céleste.
+- Sans attaque, un village reste paisible une journée entière. Un disciple remplacé ne l'est jamais deux fois après un redémarrage.
+- `/ctd dev village <ambiance> <taille> [secte]` pose un village devant soi, et `/ctd dev village event <nom>` lance un événement.
+
+## 16. Hors périmètre
+
+Grands sièges, entrée dans une secte, missions, réputation, récompense du duel, équilibrage.

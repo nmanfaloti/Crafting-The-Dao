@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hollow": "ctdmod:block/murim/brown_hollow",
+    "round": "ctdmod:block/murim/brown_round",
+    "lip": "ctdmod:block/murim/brown_lip",
+    "under": "ctdmod:block/murim/murim_planks",
+    "edge": "ctdmod:block/murim/brown_edge",
+    "wood": "ctdmod:block/murim/murim_beam",
+    "end": "ctdmod:block/murim/murim_end",
+    "particle": "ctdmod:block/murim/brown_hollow"
+  },
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/murim/great_eave_bottom_inner.obj",
+  "flip_v": true
+}

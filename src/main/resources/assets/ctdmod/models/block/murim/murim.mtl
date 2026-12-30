@@ -1,0 +1,49 @@
+newmtl hollow
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #hollow
+
+newmtl round
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #round
+
+newmtl lip
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #lip
+
+newmtl under
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #under
+
+newmtl edge
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #edge
+
+newmtl wood
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #wood
+
+newmtl end
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #end
+
+newmtl side
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #side
+
+newmtl cloth
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #cloth
+
+newmtl valance
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #valance

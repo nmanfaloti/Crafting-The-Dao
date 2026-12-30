@@ -1,0 +1,101 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "y"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "rail"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_rail"
+      }
+    },
+    {
+      "when": {
+        "east": "rail"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_rail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "rail"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_rail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "rail"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_rail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "wall"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_wall"
+      }
+    },
+    {
+      "when": {
+        "east": "wall"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "wall"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "wall"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/murim_pillar_wall",
+        "y": 270
+      }
+    }
+  ]
+}

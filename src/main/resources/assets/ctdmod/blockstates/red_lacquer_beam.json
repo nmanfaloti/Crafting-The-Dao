@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "ctdmod:block/murim/red_lacquer_beam"
+    },
+    "axis=z": {
+      "model": "ctdmod:block/murim/red_lacquer_beam",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "ctdmod:block/murim/red_lacquer_beam",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

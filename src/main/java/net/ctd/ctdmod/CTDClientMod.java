@@ -103,6 +103,7 @@ public class CTDClientMod {
                 (vial, layer) -> layer == 1 ? net.minecraft.util.FastColor.ARGB32.opaque(net.ctd.ctdmod.insect.VenomItem.venom(vial).kind().color()) : -1,
                 net.ctd.ctdmod.core.definition.CTDInsects.VENOM.get()));
         net.ctd.ctdmod.client.remedy.RemedyClient.register(container.getEventBus());
+        net.ctd.ctdmod.client.village.VillageClient.register(container.getEventBus());
         net.ctd.ctdmod.client.cuisine.CuisineClient.register(container.getEventBus());
         container.getEventBus().addListener(net.ctd.ctdmod.client.land.BambooColors::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonColors::register);

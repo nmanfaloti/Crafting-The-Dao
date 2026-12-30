@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "ctdmod:block/murim/murim_beam"
+    },
+    "axis=z": {
+      "model": "ctdmod:block/murim/murim_beam",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "ctdmod:block/murim/murim_beam",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=true": {
+      "model": "ctdmod:block/murim/red_paper_lantern_hanging"
+    },
+    "hanging=false": {
+      "model": "ctdmod:block/murim/red_paper_lantern"
+    }
+  }
+}

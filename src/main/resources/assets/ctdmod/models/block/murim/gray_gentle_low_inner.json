@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hollow": "ctdmod:block/murim/gray_hollow",
+    "round": "ctdmod:block/murim/gray_round",
+    "lip": "ctdmod:block/murim/gray_lip",
+    "under": "ctdmod:block/murim/murim_planks",
+    "edge": "ctdmod:block/murim/gray_edge",
+    "wood": "ctdmod:block/murim/murim_beam",
+    "end": "ctdmod:block/murim/murim_end",
+    "particle": "ctdmod:block/murim/gray_hollow"
+  },
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/murim/gentle_low_inner.obj",
+  "flip_v": true
+}

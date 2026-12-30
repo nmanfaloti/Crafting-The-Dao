@@ -1,0 +1,40 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "lantern": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_lantern"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "lantern": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_lantern",
+        "y": 90
+      }
+    }
+  ]
+}
