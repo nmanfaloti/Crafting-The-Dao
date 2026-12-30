@@ -1,0 +1,51 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:shaolin",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 18,
+    "posture": 50,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FFB52E",
+      "bright": "#FFE9A8"
+    },
+    "look": "joining_hands",
+    "shape": {
+      "kind": "palms",
+      "range": 20,
+      "rows": 2,
+      "turn": 90,
+      "slots": 1,
+      "faces": true,
+      "width": 6,
+      "depth": 2.5,
+      "high": 8,
+      "from": 9,
+      "speed": 1.3,
+      "delay": 14,
+      "gap": 22,
+      "warn": 14,
+      "push": 0.3,
+      "lift": 0.5
+    }
+  }
+}

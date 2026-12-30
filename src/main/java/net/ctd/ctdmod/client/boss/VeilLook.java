@@ -19,7 +19,8 @@ import net.minecraft.world.level.Level;
 record VeilLook(float leaf, Vector3f low, Vector3f high, Vector3f deep, Vector3f bright, SoundEvent sound) {
     private static final VeilLook PETALS = new VeilLook(0, new Vector3f(0.98f, 0.72f, 0.80f), new Vector3f(1, 0.90f, 0.93f), new Vector3f(0.95f, 0.42f, 0.60f), new Vector3f(1, 0.86f, 0.91f), SoundEvents.CHERRY_LEAVES_BREAK);
     private static final VeilLook LEAVES = new VeilLook(1, new Vector3f(0.02f, 0.05f, 0.06f), new Vector3f(0.06f, 0.13f, 0.16f), new Vector3f(0.07f, 0.20f, 0.12f), new Vector3f(0.40f, 0.58f, 0.32f), SoundEvents.BAMBOO_BREAK);
-    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES);
+    private static final VeilLook GOLD = new VeilLook(0, new Vector3f(0.62f, 0.16f, 0.04f), new Vector3f(1, 0.78f, 0.34f), new Vector3f(0.95f, 0.55f, 0.10f), new Vector3f(1, 0.93f, 0.66f), SoundEvents.BELL_RESONATE);
+    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES, TempleSky.WORLD, GOLD);
 
     static VeilLook of(ResourceKey<Level> world) {
         return ALL.getOrDefault(world, PETALS);

@@ -25,7 +25,7 @@
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
-      "deep": "#F2A01E",
+      "deep": "#FFB52E",
       "bright": "#FFE9A8"
     },
     "look": "hundred_pace_palm",

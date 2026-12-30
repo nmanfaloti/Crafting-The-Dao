@@ -20,6 +20,6 @@ def inherit(anims, base, style, tables):
     for table in tables:
         for name in lacking:
             if base + "/" + name in table and isinstance(table, dict):
-                table[style + "/" + name] = table[base + "/" + name]
+                table.setdefault(style + "/" + name, table[base + "/" + name])      # unless it says otherwise itself
             elif base + "/" + name in table:
                 table.add(style + "/" + name)

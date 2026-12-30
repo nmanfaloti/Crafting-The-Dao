@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.skill.Skill;
 import net.ctd.ctdmod.skill.art.ArtAction;
+import net.ctd.ctdmod.skill.art.ArtShape;
 import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.shape.CrossingShape;
 import net.minecraft.util.Mth;
@@ -60,13 +61,17 @@ public final class ArtMind {
         return true;
     }
 
+    private static boolean suits(ArtShape shape, double distance) {
+        return distance <= shape.range() * WITHIN && (distance >= NEAR || shape.isForNear());
+    }
+
     /** Begins one if it is time to. Tells whether it did. */
     public boolean cast(Fighter fighter, LivingEntity target, DuelSkill skill) {
         if (rest != 0) {
             return false;
         }
         double distance = body.distanceTo(target);
-        List<Skill> known = distance < NEAR ? List.of() : arts.arts().stream().filter(one -> one.effect() instanceof QiArt art && distance <= art.shape().range() * WITHIN).toList();
+        List<Skill> known = arts.arts().stream().filter(one -> one.effect() instanceof QiArt art && suits(art.shape(), distance)).toList();
         if (known.isEmpty() || !body.onGround() || !body.getSensing().hasLineOfSight(target)) {
             return false;
         }

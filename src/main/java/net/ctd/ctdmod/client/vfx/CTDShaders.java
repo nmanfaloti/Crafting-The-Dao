@@ -23,6 +23,7 @@ public final class CTDShaders {
     private static ShaderInstance mesh;
     private static ShaderInstance haze;
     private static ShaderInstance spirit;
+    private static ShaderInstance goldenHand;
     private static ShaderInstance hole;
     private static ShaderInstance voidCrystal;
 
@@ -47,6 +48,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "haze"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> haze = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit"), Spirit.FORMAT), s -> spirit = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "golden_hand"), MeshBuffer.FORMAT), s -> goldenHand = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "hole"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> hole = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
@@ -76,6 +79,11 @@ public final class CTDShaders {
     /** Les modèles 3D faits de feu, de glace ou de foudre (voir {@link Spirit}). */
     static ShaderInstance spirit() {
         return spirit;
+    }
+
+    /** The hands of Shaolin (see {@link GoldenHand}). */
+    static ShaderInstance goldenHand() {
+        return goldenHand;
     }
 
     /** Le trou noir qui courbe l'image autour de lui (voir {@link BlackHoleLens}). */

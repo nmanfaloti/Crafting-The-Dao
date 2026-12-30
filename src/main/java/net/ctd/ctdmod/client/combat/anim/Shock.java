@@ -14,8 +14,10 @@ import net.minecraft.util.StringRepresentable;
  * @param climb for a wave, how far above the horizon it goes, in degrees
  * @param roll  for a crescent, which way it is drawn, in degrees: 0 from the left to the right, 90 from below to above, 180 from the right to the left
  * @param arc   for a crescent, how much of a turn it is, in degrees
+ * @param far   for hands, how far they go, in blocks
+ * @param delay for several hands, seconds before the first one leaves, and {@code beat} between two
  */
-public record Shock(float at, Kind kind, float size, float ahead, float up, float climb, float roll, float arc) {
+public record Shock(float at, Kind kind, float size, float ahead, float up, float climb, float roll, float arc, float far, float delay, float beat) {
     private static final float ARC = 160;
 
     public enum Kind implements StringRepresentable {
@@ -51,7 +53,13 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** The ground splits ahead, {@code roll} degrees to the right. */
         RIFT("rift"),
         /** The air is torn by three great claws, drawn as a crescent is. */
-        GASH("gash");
+        GASH("gash"),
+        /** A hand of light goes straight ahead, {@code roll} degrees aside of upright. */
+        PALM("palm"),
+        /** Hands of light open behind the body, and leave one after the other. */
+        HANDS("hands"),
+        /** A wave runs in the ground, whose blocks jump one circle after the other. */
+        RIPPLE("ripple");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;
@@ -73,6 +81,7 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
             throw new IllegalArgumentException("Unknown shock: " + kind);
         }
         return new Shock(GsonHelper.getAsFloat(json, "at"), known, GsonHelper.getAsFloat(json, "size"), GsonHelper.getAsFloat(json, "ahead", 0),
-                GsonHelper.getAsFloat(json, "up", 0), GsonHelper.getAsFloat(json, "climb", 0), GsonHelper.getAsFloat(json, "roll", 0), GsonHelper.getAsFloat(json, "arc", ARC));
+                GsonHelper.getAsFloat(json, "up", 0), GsonHelper.getAsFloat(json, "climb", 0), GsonHelper.getAsFloat(json, "roll", 0), GsonHelper.getAsFloat(json, "arc", ARC),
+                GsonHelper.getAsFloat(json, "far", 0), GsonHelper.getAsFloat(json, "delay", 0), GsonHelper.getAsFloat(json, "beat", 0));
     }
 }

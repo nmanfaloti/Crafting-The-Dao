@@ -222,6 +222,9 @@ public final class Fighter {
     }
 
     public void grant(Boon given) {
+        if (boon != null && !boon.key().equals(given.key())) {
+            CombatSync.lose(this, boon);
+        }
         boon = given;
         CombatSync.boon(this, given);
     }
@@ -233,7 +236,7 @@ public final class Fighter {
             return;
         }
         Boon now = boon;
-        if (!free && !Grip.isStunned(body)) {
+        if (!free && now.needsStyle() && !Grip.isStunned(body)) {
             boon = null;
             CombatSync.lose(this, now);
             return;
