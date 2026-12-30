@@ -16,6 +16,7 @@ import net.ctd.ctdmod.items.GradedItemStack;
 import net.ctd.ctdmod.skill.Seal;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
@@ -117,6 +118,14 @@ public final class ArtifactFlight {
         }
         player.stopUsingItem();
         return player.startRiding(mount);
+    }
+
+    /** The same for someone in the air: their client still sees it where it was, and is told at once where it takes them. */
+    static void catchRider(ServerPlayer player, FlyingMount mount) {
+        if (ride(player, mount)) {
+            player.connection.send(new ClientboundSetPassengersPacket(mount));
+            player.connection.send(new ClientboundMoveVehiclePacket(mount));
+        }
     }
 
     private static Optional<Component> refusal(ServerPlayer player, FlyingArtifact artifact) {

@@ -5,12 +5,14 @@ import com.mojang.math.Axis;
 import net.ctd.ctdmod.client.forge.weapon.FlyingSwords;
 import net.ctd.ctdmod.cultivation.flight.FlyingMount;
 import net.ctd.ctdmod.cultivation.flight.Leaning;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 
 /** Draws a flying sword lying flat, leaning as it flies. It rises and sinks a little while it waits. */
 public final class FlyingMountRenderer extends EntityRenderer<FlyingMount> {
@@ -20,6 +22,8 @@ public final class FlyingMountRenderer extends EntityRenderer<FlyingMount> {
     private static final float SIZE = 1.7f;
     private static final float GUARD = 0.55f;
     private static final float UNDER = 0.03f;
+    /** From here on, in blocks, its small details are no larger than a point of the screen. */
+    private static final double FAR = 20;
 
     public FlyingMountRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -37,9 +41,14 @@ public final class FlyingMountRenderer extends EntityRenderer<FlyingMount> {
         pose.translate(0, -UNDER, GUARD);
         pose.mulPose(Axis.XP.rotationDegrees(-90));
         pose.scale(SIZE, SIZE, SIZE);
-        FlyingSwords.draw(mount.artifact(), pose, light);
+        FlyingSwords.draw(mount.artifact(), pose, light, isFar(mount));
         pose.popPose();
         super.render(mount, yaw, partialTick, pose, buffers, light);
+    }
+
+    private boolean isFar(FlyingMount mount) {
+        Player player = Minecraft.getInstance().player;
+        return entityRenderDispatcher.distanceToSqr(mount) > FAR * FAR && (player == null || !player.isScoping());
     }
 
     @Override

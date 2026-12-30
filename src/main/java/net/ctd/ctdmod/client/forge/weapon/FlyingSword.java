@@ -1,7 +1,10 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
@@ -13,17 +16,46 @@ final class FlyingSword extends SectWeapon {
     private static final int IVORY = dyed(PAINT, 0xF4ECDE);
     private static final float LOW = 0.02f, GUARD = -0.014f;
 
-    private FlyingSword(int steel, int edge, int tassel) {
-        this(Map.of(STEEL, dyed(METAL, steel), EDGE, dyed(METAL, edge), HAIR, dyed(TRESS, tassel)));
+    /** Seen from afar, what is smaller than this is one point. In blocks. */
+    private static final float POINT = 0.012f;
+
+    /** Which points of the sword become one: those of the same matter and the same side, in the same small cube. */
+    private record Spot(int x, int y, int z, int matter, boolean front) {
     }
 
-    private FlyingSword(Map<Integer, Integer> instead) {
+    /** The point that stands for each spot, or null for the whole sword. */
+    @Nullable
+    private final Map<Spot, Vector3f> spots;
+
+    private FlyingSword(boolean isFar, int steel, int edge, int tassel) {
+        this(isFar, Map.of(STEEL, dyed(METAL, steel), EDGE, dyed(METAL, edge), HAIR, dyed(TRESS, tassel)));
+    }
+
+    private FlyingSword(boolean isFar, Map<Integer, Integer> instead) {
         super(instead);
+        spots = isFar ? new HashMap<>() : null;
+    }
+
+    /** From afar, what has shrunk to a line or a point is left out. */
+    @Override
+    void quad(int kind, float length, Vector3f[] corners, Vector3f[] normals, float[] uv) {
+        if (spots == null) {
+            super.quad(kind, length, corners, normals, uv);
+            return;
+        }
+        Vector3f[] kept = new Vector3f[corners.length];
+        for (int i = 0; i < corners.length; i++) {
+            Vector3f at = corners[i];
+            kept[i] = spots.computeIfAbsent(new Spot(Mth.floor(at.x / POINT), Mth.floor(at.y / POINT), Mth.floor(at.z / POINT), matiere, normals[i].z >= 0), any -> new Vector3f(at));
+        }
+        if (Stream.of(kept).distinct().count() > 2) {
+            super.quad(kind, length, kept, normals, uv);
+        }
     }
 
     /** Broad iron, clouds of bronze: what a sect lends to its disciples. */
-    static FlyingSword mortal() {
-        FlyingSword sword = new FlyingSword(0xBCC4D2, 0xEAF0FA, 0xA82A24);
+    static FlyingSword mortal(boolean isFar) {
+        FlyingSword sword = new FlyingSword(isFar, 0xBCC4D2, 0xEAF0FA, 0xA82A24);
         sword.blade(LOW, 1.17f, 0.0170f, outline(0.066f, 0.86f, 0, 1, 0.06f, 0.90f, 0.75f, 0.90f, 0.86f, 0.96f));
         sword.drawn(DULL, k -> 0.0130f * (1 - 0.55f * k), 0.0001f, v(0, 0.10, 0), v(0, 0.40, 0), v(0, 0.92, 0));
         sword.borders(BRONZE, 0.0012f, 0.030f, 0.94f);
@@ -45,8 +77,8 @@ final class FlyingSword extends SectWeapon {
     }
 
     /** Steel with a heart of jade, the Dipper on its blade, leaves of bamboo for a guard. */
-    static FlyingSword earthly() {
-        FlyingSword sword = new FlyingSword(0xC0DCCC, 0xEEFCF4, 0x2C9A66);
+    static FlyingSword earthly(boolean isFar) {
+        FlyingSword sword = new FlyingSword(isFar, 0xC0DCCC, 0xEEFCF4, 0x2C9A66);
         sword.blade(LOW, 1.20f, 0.0175f, outline(0.070f, 0.84f, 0, 1, 0.07f, 0.80f, 0.16f, 0.88f, 0.70f, 0.92f, 0.84f, 1.02f));
         sword.drawn(DARK_JADE, k -> 0.0225f * (1 - 0.62f * k * k), 0.0002f, v(0, 0.20, 0), v(0, 0.55, 0), v(0, 1.00, 0));
         sword.borders(BRONZE, 0.0011f, 0.040f, 0.98f);
@@ -87,8 +119,8 @@ final class FlyingSword extends SectWeapon {
     }
 
     /** A blade split by a river of light, the wings of a crane. */
-    static FlyingSword heavenly() {
-        FlyingSword sword = new FlyingSword(0xC4D8F8, 0xF8FCFF, 0x4A9CE8);
+    static FlyingSword heavenly(boolean isFar) {
+        FlyingSword sword = new FlyingSword(isFar, 0xC4D8F8, 0xF8FCFF, 0x4A9CE8);
         sword.blade(LOW, 1.25f, 0.0180f, outline(0.072f, 0.80f, 0, 1, 0.08f, 0.70f, 0.16f, 0.86f, 0.52f, 0.82f, 0.66f, 1.04f, 0.80f, 0.98f));
         sword.drawn(NIGHT, k -> 0.0190f * (1 - 0.70f * k * k), 0.0002f, v(0, 0.22, 0), v(0, 0.60, 0), v(0, 1.06, 0));
         sword.drawn(LIVING_AZURE, k -> 0.0085f * (1 - 0.70f * k), 0.0024f, v(0, 0.25, 0), v(0, 0.60, 0), v(0, 1.03, 0));
@@ -125,8 +157,8 @@ final class FlyingSword extends SectWeapon {
     }
 
     /** Long and slender white steel that opens in two points at its guard, a line of gold in its middle, two horns of gold. */
-    static FlyingSword divine() {
-        FlyingSword sword = new FlyingSword(0xF1ECE2, 0xFFFFFF, 0xB01C1C);
+    static FlyingSword divine(boolean isFar) {
+        FlyingSword sword = new FlyingSword(isFar, 0xF1ECE2, 0xFFFFFF, 0xB01C1C);
         float points = 0.060f;                                                      // how far the two points are, on the way to the tip
         sword.blade(0.030f, 1.506f, 0.0175f, k -> k < points ? 0.106f * Mth.lerp(k / points, 0.40f, 1)
                 : (0.050f + 0.056f * (float) Math.exp((points - k) / 0.055f)) * (1 - (float) Math.pow(Mth.clamp((k - 0.78f) / 0.22f, 0, 1), 1.8)));

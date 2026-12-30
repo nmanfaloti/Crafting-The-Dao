@@ -71,6 +71,12 @@ final class WeaponMeshes {
         ready(code);
     }
 
+    /** Whether a weapon can be drawn at once. If it was never asked for, this does not have it sculpted; if it is being sculpted, it is taken as soon as it is done. */
+    static boolean isReady(int code) {
+        Entry entry = MODELS.get(code);
+        return entry != null && (entry.buffer != null || entry.building.isDone());
+    }
+
     private static VertexBuffer ready(int code) {
         return ready(code, () -> WeaponLook.of(code).model().get());
     }

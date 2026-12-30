@@ -43,6 +43,7 @@ Sculptées avec les mêmes outils que les armes du mod, et assez larges pour s'y
 - `client/forge/weapon/SacredLight` et les shaders `sacred_blade` et `sacred_halo` : la lumière de l'épée divine. Toutes les 2,6 s, une vague de lumière remonte la ligne d'or de la garde à la pointe ; de fines rivières dorées coulent dans l'acier, un reflet traverse la lame et un halo doré suit son contour. L'épée céleste n'a qu'une petite aura bleue, plus étroite (0,09 bloc au lieu de 0,13) et presque deux fois plus faible, le long de la lame seulement : rien autour de la garde. L'éclat de chaque grade se règle dans `SHINING`, dans `FlyingSwords`.
 - `cultivation/flight/Handling` : les valeurs du pilotage. `Leaning` : l'inclinaison vue par tous.
 - `client/cultivation/flight` : `Wake` (traînées, refait), `Wind` (traits et son), `FlightView` (champ et horizon), `Skimming` (ras du sol).
+- À plus de 20 blocs, chaque épée est dessinée avec un modèle allégé (5 à 7 fois moins de triangles), sculpté depuis le même : les détails plus petits qu'un point de l'écran sont retirés. À la longue-vue, le modèle complet revient.
 - Supprimés : les anciens modèles en cubes, leurs textures et la partie du script qui les fabrique. La pose du cavalier reste, dans `tools/models3d/flying_rider.py`.
 
 ## Extensibilité

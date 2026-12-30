@@ -114,6 +114,11 @@ public class FlightGameTests {
         return ArtifactKeeping.place(p, stack, p.position());
     }
 
+    /** A test that ends takes away all that is in its place, even what only flies through it: what goes far goes above. */
+    private static void overTheOthers(ServerPlayer p) {
+        p.setPos(p.position().add(0, 40, 0));
+    }
+
     /** Stone, and the mount just above it. */
     private static void nearGround(GameTestHelper h, FlyingMount mount) {
         floor(h);
@@ -379,6 +384,7 @@ public class FlightGameTests {
     @GameTest(template = "empty")
     public static void calledFromAnotherWorld(GameTestHelper h) {
         ServerPlayer p = player(h, 4);
+        overTheOthers(p);
         p.getInventory().add(sword(ItemGrade.HEAVENLY));
         FlyingMount old = place(p);
         old.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -407,8 +413,57 @@ public class FlightGameTests {
         ServerPlayer p = player(h, 4);
         p.getInventory().add(sword(ItemGrade.MORTAL));
         FlyingMount mount = ArtifactKeeping.place(p, p.getInventory().items.stream().filter(one -> one.is(CTDItems.FLYING_SWORD.get())).findFirst().orElseThrow(), p.position().add(0, 30, 0));
+        p.setOnGround(true);
         ArtifactFlight.toggle(p);
-        h.succeedWhen(() -> check(h, !mount.isRemoved() && mount.distanceTo(p) < 3, "beside them"));
+        h.succeedWhen(() -> check(h, !mount.isRemoved() && mount.distanceTo(p) < 3 && flatDistance(mount, p) > 1, "beside them"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void calledInTheAirItTakesThemOnIt(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        FlyingMount mount = calledFromAside(p);
+        h.succeedWhen(() -> check(h, p.getVehicle() == mount, "it comes under their feet"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void itCatchesSomeoneWhoFalls(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        FlyingMount mount = calledFromAside(p);
+        Vec3 fall = new Vec3(0, -1.5, 0);
+        h.onEachTick(() -> {
+            if (!p.isPassenger()) {
+                p.setKnownMovement(fall);
+                p.setPos(p.position().add(fall));
+            }
+        });
+        h.runAfterDelay(20, () -> {
+            check(h, p.getVehicle() == mount, "caught within a second");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void itDoesNotTakeWhoMayNotRide(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        FlyingMount mount = calledFromAside(p);
+        h.runAfterDelay(40, () -> {
+            check(h, !p.isPassenger() && !mount.isRemoved(), "it came, but not for them to ride");
+            h.succeed();
+        });
+    }
+
+    /** Someone in the air, and their sword that comes from a few blocks away. */
+    private static FlyingMount calledFromAside(ServerPlayer p) {
+        overTheOthers(p);
+        p.getInventory().add(sword(ItemGrade.MORTAL));
+        FlyingMount mount = place(p);
+        mount.setPos(p.position().add(8, 5, 8));
+        ArtifactFlight.toggle(p);
+        return mount;
+    }
+
+    private static double flatDistance(Entity one, Entity other) {
+        return one.position().subtract(other.position()).horizontalDistance();
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.forge.weapon.WeaponKind;
@@ -26,6 +26,8 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public final class FlyingSwords {
     /** Far above the codes of the weapons: these are not. */
     private static final int CODES = 1_000_000;
+    /** What the code of a sword seen from afar has more. */
+    private static final int AFAR = 100;
     /** The middle of their handle. */
     private static final float GRIP = -0.215f;
     /** Those that shine by themselves. */
@@ -40,21 +42,37 @@ public final class FlyingSwords {
 
     /** By the code of each. */
     static Map<Integer, WeaponLook> looks() {
-        Map<ItemGrade, Supplier<Relique>> models = Map.of(ItemGrade.MORTAL, FlyingSword::mortal, ItemGrade.EARTHLY, FlyingSword::earthly,
+        Map<ItemGrade, Function<Boolean, Relique>> models = Map.of(ItemGrade.MORTAL, FlyingSword::mortal, ItemGrade.EARTHLY, FlyingSword::earthly,
                 ItemGrade.HEAVENLY, FlyingSword::heavenly, ItemGrade.DIVINE, FlyingSword::divine);
         Map<Integer, WeaponLook> looks = new HashMap<>();
-        models.forEach((grade, model) -> looks.put(code(grade), new WeaponLook(model, grade.haloColor(), GRIP, 1, 0)));
+        models.forEach((grade, model) -> {
+            looks.put(code(grade), new WeaponLook(() -> model.apply(false), grade.haloColor(), GRIP, 1, 0));
+            looks.put(code(grade) + AFAR, new WeaponLook(() -> model.apply(true), grade.haloColor(), GRIP, 1, 0));
+        });
         return looks;
     }
 
     /** Standing on its handle, the blade towards +y and its flat towards +z, the guard at the origin. In blocks. */
     public static void draw(ItemStack sword, PoseStack pose, int light) {
+        draw(sword, pose, light, false);
+    }
+
+    /** @param isFar whether a lighter model is enough */
+    public static void draw(ItemStack sword, PoseStack pose, int light, boolean isFar) {
         ItemGrade grade = ItemGrade.fromLevel(GradedItemStack.getGradeFromStack(sword));
-        WeaponMeshes.drawWeapon(code(grade), pose.last().pose(), WeaponClient.brightness(light));
+        int drawn = drawn(code(grade), isFar);
+        WeaponMeshes.drawWeapon(drawn, pose.last().pose(), WeaponClient.brightness(light));
         SacredLight.Shine shine = SHINING.get(grade);
         if (shine != null) {
-            SacredLight.draw(code(grade), pose.last().pose(), grade.haloColor(), shine);
+            SacredLight.draw(code(grade), drawn, pose.last().pose(), grade.haloColor(), shine);
         }
+    }
+
+    /** The model that is wanted, or the other one as long as this one is being sculpted. */
+    private static int drawn(int code, boolean isFar) {
+        int wanted = isFar ? code + AFAR : code;
+        int other = isFar ? code : code + AFAR;
+        return WeaponMeshes.isReady(wanted) || !WeaponMeshes.isReady(other) ? wanted : other;
     }
 
     @SubscribeEvent

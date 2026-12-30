@@ -84,17 +84,19 @@ final class SacredLight {
         private VertexBuffer sent(FlameSheath.Silhouette shape) {
             low = shape.middle()[0].y;
             high = shape.middle()[ROWS].y;
-            BufferBuilder out = new BufferBuilder(new ByteBufferBuilder(4096), VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_TEX);
-            row(out, low - WIDEST, 0, 0);
-            for (int i = 0; i <= ROWS; i++) {
-                row(out, shape.middle()[i].y, shape.wide()[i], shape.thick()[i]);
+            try (ByteBufferBuilder memory = new ByteBufferBuilder(4096)) {
+                BufferBuilder out = new BufferBuilder(memory, VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_TEX);
+                row(out, low - WIDEST, 0, 0);
+                for (int i = 0; i <= ROWS; i++) {
+                    row(out, shape.middle()[i].y, shape.wide()[i], shape.thick()[i]);
+                }
+                row(out, high + WIDEST, 0, 0);
+                VertexBuffer made = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                made.bind();
+                made.upload(out.buildOrThrow());
+                VertexBuffer.unbind();
+                return made;
             }
-            row(out, high + WIDEST, 0, 0);
-            VertexBuffer made = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            made.bind();
-            made.upload(out.buildOrThrow());
-            VertexBuffer.unbind();
-            return made;
         }
 
         private static void row(BufferBuilder out, float y, float wide, float thick) {
@@ -103,9 +105,9 @@ final class SacredLight {
         }
     }
 
-    /** Right after the sword itself, at the same place. */
-    static void draw(int code, Matrix4f pose, int rgb, Shine shine) {
-        VertexBuffer sword = WeaponMeshes.ready(code, WeaponLook.of(code).model());
+    /** Right after the sword itself, at the same place. @param drawn the code of the model that has just been drawn for it: this one, or the one seen from afar */
+    static void draw(int code, int drawn, Matrix4f pose, int rgb, Shine shine) {
+        VertexBuffer sword = WeaponMeshes.ready(drawn, WeaponLook.of(drawn).model());
         if (sword == null || inside == null || around == null) {
             return;
         }

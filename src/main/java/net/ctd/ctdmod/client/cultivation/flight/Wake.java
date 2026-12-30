@@ -82,6 +82,11 @@ final class Wake implements WorldEffect {
         } else {
             speed += ((float) gone * SECOND - speed) * FOLLOW;
         }
+        if (gone == 0 && speed < FROM && !mount.isVehicle()) {
+            // it waits for its owner
+            threads.forEach(thread -> thread.way.clear());
+            return;
+        }
         for (Thread thread : threads) {
             thread.way.addFirst(place(thread.from, 1));
             if (thread.way.size() > KEPT) {

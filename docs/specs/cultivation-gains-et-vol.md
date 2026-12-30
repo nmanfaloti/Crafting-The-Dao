@@ -59,7 +59,7 @@ L'artefact est une **monture** : un objet dans l'inventaire, ou posé dans le mo
 - **Reprendre** : accroupi, clic droit dessus. Il revient dans l'inventaire avec son grade et son nom ; si l'inventaire est plein, il tombe aux pieds du joueur.
 - **Raccourci** : la touche « ; » (AZERTY, réglable) pose le meilleur artefact de l'inventaire et monte dessus d'un coup. Sur l'artefact, elle fait descendre et le range.
 - **Rappeler à distance**, quand l'artefact est posé quelque part :
-  - « ; » le fait **revenir vers le joueur** : il arrive en volant et s'arrête à côté de lui, prêt à être monté. S'il est à plus de 64 blocs*, il apparaît à cette distance et finit le trajet en volant.
+  - « ; » le fait **revenir vers le joueur** : il arrive en volant et s'arrête à côté de lui, prêt à être monté. **Si le joueur est en l'air** (il tombe ou vole), l'artefact vient deux fois plus vite, juste sous ses pieds, et le prend dessus sans clic. S'il ne peut pas monter (royaume, Qi, étourdi), l'artefact vient sans le prendre et dit pourquoi. S'il est à plus de 64 blocs*, il apparaît à cette distance et finit le trajet en volant.
   - **Maj + « ; »** le range **directement dans l'inventaire**, sans attendre.
   - Les deux marchent à toute distance, même si la zone n'est pas chargée ou si le joueur a changé de dimension. Gratuit, sans temps d'attente.
 - **Un seul artefact posé à la fois** par joueur : en poser un autre range le premier. La touche sait ainsi toujours lequel rappeler.

@@ -54,12 +54,16 @@ public final class FlyingMount extends Entity {
     /** How long it is held down after it was last told so. */
     private static final int HELD = 5;
 
-    /** Coming back: speeds in blocks per tick, and the share of the way done at each tick. It ends beside its owner, at the latest after this. */
+    /** Coming back: speeds in blocks per tick, and the share of the way done at each tick. It ends beside its owner, or under them if they are in the air, at the latest after this. */
     private static final double SLOWEST = 0.3;
     private static final double FASTEST = 3.2;
     private static final double SHARE = 0.2;
     private static final double BESIDE = 1.5;
     private static final int LONGEST = 200;
+    /** How many times faster it comes to someone in the air: they may be falling. */
+    private static final double HASTE = 2;
+    /** Someone who falls sees themselves about a tick further than the server does: taken there, they are not pulled back up. */
+    private static final int LATE = 1;
 
     @Nullable
     private UUID owner;
@@ -299,18 +303,38 @@ public final class FlyingMount extends Entity {
         if (known == null || !known.isAlive() || known.level() != level()) {
             comesBack = 0;
         } else {
-            Vec3 goal = beside(known);
+            Vec3 under = under(known);
+            boolean isUnder = under != null;
+            Vec3 goal = isUnder ? under : beside(known);
             Vec3 way = goal.subtract(position());
             double far = way.length();
-            if (far <= SLOWEST || comesBack == 0) {
+            double haste = isUnder ? HASTE : 1;
+            if (far <= haste * SLOWEST || comesBack == 0) {
                 setPos(goal);
                 comesBack = 0;
+                if (isUnder) {
+                    setYRot(known.getYRot());
+                    noPhysics = false;
+                    move(MoverType.SELF, known.getKnownMovement().scale(LATE));
+                    ArtifactFlight.catchRider(known, this);
+                }
             } else {
                 setYRot((float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90);
-                setPos(position().add(way.scale(Math.min(far, Mth.clamp(far * SHARE, SLOWEST, FASTEST)) / far)));
+                Vec3 with = isUnder ? known.getKnownMovement() : Vec3.ZERO;
+                setPos(position().add(with).add(way.scale(Math.min(far, haste * Mth.clamp(far * SHARE, SLOWEST, FASTEST)) / far)));
             }
         }
         noPhysics = comesBack > 0;
+    }
+
+    /** Right under the feet of someone in the air, or null when they are not, or when there is no room. */
+    @Nullable
+    private Vec3 under(ServerPlayer known) {
+        if (known.onGround() || known.isInWater() || known.isPassenger()) {
+            return null;
+        }
+        Vec3 feet = known.position().add(0, -HEIGHT, 0);
+        return level().noCollision(this, getType().getDimensions().makeBoundingBox(feet)) ? feet : null;
     }
 
     private Vec3 beside(ServerPlayer known) {
