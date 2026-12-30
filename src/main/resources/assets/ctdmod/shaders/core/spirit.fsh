@@ -31,8 +31,7 @@ void main() {
     float t = GameTime * 1200.0;
     vec3 v = normalize(eye);
     vec3 n = normalize(normal);
-    float inside = -dot(n, v);
-    if (inside > 0.0) {
+    if (dot(n, v) < 0.0) {
         n = -n;
     }
     float rim = 1.0 - dot(n, v);
@@ -130,23 +129,6 @@ void main() {
         light += tint.rgb * (0.10 + 0.20 * vein);
         light += vec3(1.0, 0.86, 0.55) * smoothstep(0.16, 0.04, skin.y) * 0.5;                  // its heart
         cover = 0.96;
-    } else if (kind == 9) {                              // GOLD: a gilded statue, a wheel engraved in its palm, fire deep in the lines
-        vec2 page = vec2(skin.x - 0.5, skin.y - 0.5) * 2.0;
-        vec2 hub = page - vec2(0.0, -0.32);
-        float far = length(hub);
-        float spoke = abs(sin(atan(hub.y, hub.x) * 4.0)) * far;
-        float wheel = smoothstep(0.022, 0.006, abs(far - 0.215)) + smoothstep(0.018, 0.005, abs(far - 0.165)) + smoothstep(0.018, 0.005, abs(far - 0.055))
-                + smoothstep(0.030, 0.008, spoke) * step(0.055, far) * step(far, 0.165);
-        float beads = smoothstep(-0.70, -0.76, page.y) * smoothstep(-0.92, -0.88, page.y);
-        float worn = soft(page * 9.0) * 0.6 + soft(page * 23.0) * 0.4;
-        float gleam = pow(max(dot(reflect(-v, n), normalize(vec3(0.35, 0.85, 0.25))), 0.0), 14.0);
-        float climb = soft(vec2(page.x * 5.0, page.y * 4.0 - t * 1.5));
-        light = mix(tint.rgb * vec3(0.38, 0.24, 0.16), tint.rgb * vec3(1.02, 0.96, 0.80), day * day * 0.85 + 0.15 * worn);
-        light = mix(light, vec3(0.42, 0.07, 0.04) * (0.5 + 0.8 * day), beads * 0.85);
-        light += mix(tint.rgb, vec3(1.0, 0.95, 0.75), 0.6) * (gleam * 0.75 + min(wheel, 1.0) * (0.55 + 0.45 * climb));
-        light += tint.rgb * smoothstep(0.55, 0.85, climb) * 0.22;
-        light += mix(tint.rgb, vec3(1.0, 0.92, 0.65), 0.5) * pow(rim, 2.4) * 0.95;
-        cover = 0.97;
     } else {                                             // POD: gold in the light of the lotus
         light = mix(vec3(0.75, 0.42, 0.20), vec3(1.0, 0.90, 0.55), day * 0.6 + skin.y * 0.4);
         light += mix(tint.rgb, vec3(1.0), 0.5) * (pow(rim, 2.0) * 0.6 + 0.20 + 0.15 * sin(t * 2.0));
@@ -154,14 +136,10 @@ void main() {
     }
     // It appears and goes as paper burns: from ragged holes with bright edges
     float ash = soft(skin * vec2(7.0, 19.0) + n.xy * 1.5) * 0.7 + soft(skin * vec2(19.0, 47.0)) * 0.3;
-    if (kind == 9) {                                     // a hand goes from its fingers to its wrist, whole until then; its hollow is full of light
-        ash = 0.86 * skin.y + 0.14 * soft(skin * vec2(9.0, 11.0));
-        light = mix(light, mix(tint.rgb, vec3(1.0, 0.95, 0.75), 0.45), step(0.12, inside) * step(tint.a, 0.995));
-    }
     float left = tint.a * 1.12 - ash;
     if (left < 0.0) {
         discard;
     }
-    light += white * smoothstep(kind == 9 ? 0.035 : 0.10, 0.0, left) * step(tint.a, 0.995) * (kind == 9 ? 0.7 : 1.2);
+    light += white * smoothstep(0.10, 0.0, left) * step(tint.a, 0.995) * 1.2;
     fragColor = vec4(light, cover);
 }

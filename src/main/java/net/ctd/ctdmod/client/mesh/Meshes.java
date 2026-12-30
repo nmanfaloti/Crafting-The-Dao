@@ -120,6 +120,11 @@ public final class Meshes {
         return java.util.Optional.ofNullable(mesh(id, far));
     }
 
+    /** A mesh that the graphics card keeps, for who draws it in their own way. */
+    public static java.util.Optional<MeshBuffer> kept(ResourceLocation id, boolean far) {
+        return find(id, far).map(mesh -> KEPT.computeIfAbsent(mesh, MeshBuffer::new));
+    }
+
     private static Mesh mesh(ResourceLocation id, boolean far) {
         return far ? MESHES.getOrDefault(id.withSuffix(FAR), MESHES.get(id)) : MESHES.get(id);
     }

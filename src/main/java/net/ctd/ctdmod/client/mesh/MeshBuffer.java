@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.mesh;
 
+import java.util.function.Consumer;
+
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -38,13 +40,20 @@ public final class MeshBuffer implements AutoCloseable {
 
     /** @param type with the {@code mesh} shader */
     void draw(RenderType type, Matrix4f place, int light, Heat heat) {
+        draw(type, place, shader -> {
+            shader.safeGetUniform("WorldLight").set(light & 0xFFFF, light >> 16 & 0xFFFF);
+            shader.safeGetUniform("Heat").set((heat.rgb() >> 16 & 0xFF) / 255f, (heat.rgb() >> 8 & 0xFF) / 255f, (heat.rgb() & 0xFF) / 255f,
+                    heat.strength());
+            shader.safeGetUniform("HeatHeight").set(heat.height());
+        });
+    }
+
+    /** @param type of {@link #FORMAT}, whose shader knows where it is by {@code PlaceMat} @param values what else its shader wants to know */
+    public void draw(RenderType type, Matrix4f place, Consumer<ShaderInstance> values) {
         type.setupRenderState();
         ShaderInstance shader = RenderSystem.getShader();
         shader.safeGetUniform("PlaceMat").set(place);
-        shader.safeGetUniform("WorldLight").set(light & 0xFFFF, light >> 16 & 0xFFFF);
-        shader.safeGetUniform("Heat").set((heat.rgb() >> 16 & 0xFF) / 255f, (heat.rgb() >> 8 & 0xFF) / 255f, (heat.rgb() & 0xFF) / 255f,
-                heat.strength());
-        shader.safeGetUniform("HeatHeight").set(heat.height());
+        values.accept(shader);
         buffer.bind();
         buffer.drawWithShader(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(place), RenderSystem.getProjectionMatrix(), shader);
         VertexBuffer.unbind();

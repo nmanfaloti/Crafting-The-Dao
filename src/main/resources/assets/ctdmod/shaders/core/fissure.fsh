@@ -34,17 +34,18 @@ float rift(vec2 p) {
     vec2 cell = floor(p);
     vec2 local = p - cell;
     vec2 mine = vec2(9.0);
+    vec2 slabs[9];
     for (int i = 0; i < 9; i++) {
         vec2 c = vec2(float(i % 3), float(i / 3)) - 1.0;
         vec2 q = c + 0.2 + 0.6 * vec2(hash(cell + c), hash(cell + c + 71.0)) - local;
+        slabs[i] = q;
         if (dot(q, q) < dot(mine, mine)) {
             mine = q;
         }
     }
     float edge = 9.0;
     for (int i = 0; i < 9; i++) {
-        vec2 c = vec2(float(i % 3), float(i / 3)) - 1.0;
-        vec2 q = c + 0.2 + 0.6 * vec2(hash(cell + c), hash(cell + c + 71.0)) - local;
+        vec2 q = slabs[i];
         if (dot(q - mine, q - mine) > 1e-4) {
             edge = min(edge, dot(0.5 * (mine + q), normalize(q - mine)));
         }
@@ -52,11 +53,16 @@ float rift(vec2 p) {
     return edge;
 }
 
-// How far inside a crack p is; negative on the slabs.
-float inside(vec2 p) {
+// Half width of the cracks there, 0 where the ground is whole.
+float widest(vec2 p) {
     float far = length(p) / radius + (soft(p * 0.9 + 5.0) - 0.5) * 0.35;
     float grown = smoothstep(0.0, 0.35, tint.a * 1.35 - far);                               // it opens from the middle
-    float wide = WIDEST * grown * smoothstep(1.0, 0.25, far);
+    return WIDEST * grown * smoothstep(1.0, 0.25, far);
+}
+
+// How far inside a crack p is; negative on the slabs.
+float inside(vec2 p) {
+    float wide = widest(p);
     vec2 bent = p + (vec2(soft(p * 2.3), soft(p * 2.3 + 9.0)) - 0.5) * 0.42;
     float main_ = wide * mix(0.35, 1.15, soft(p * 0.7 + 30.0)) - rift(bent * 0.52) / 0.52;
     float small = wide * 0.42 * (soft(p * 1.1 + 50.0) - 0.45) - rift(bent * 1.05 + 20.0) / 1.05;   // a few only
@@ -83,7 +89,8 @@ void main() {
     seed = floor(coords.y / 4.0);
     vec2 p = (coords - 4.0 * vec2(floor(coords.x / 4.0), seed) - 2.0) * radius;
     float rough = (stone(p * 1.6) - 0.5) * 0.10;         // ragged lips
-    float open = inside(p) + rough * smoothstep(0.15, 0.0, abs(inside(p)));
+    float open = inside(p);
+    open += rough * smoothstep(0.15, 0.0, abs(open));
     float blur = max(fwidth(open), 1e-4);
     float hole = smoothstep(-blur, blur, open) * smoothstep(0.0, 0.05, tint.a);
 

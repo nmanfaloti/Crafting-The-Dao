@@ -31,7 +31,7 @@ import net.minecraft.util.Mth;
 public final class Spirit {
     /** What a model is made of; the order is the number the shader knows them by. */
     public enum Matter {
-        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM, GOLD
+        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM
     }
 
     /** The models, in {@code models/mesh/spirit}. */
@@ -63,7 +63,7 @@ public final class Spirit {
         /** The flowers of {@link #PLUM}. */
         BLOSSOMS;
 
-        private final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit/" + name().toLowerCase(java.util.Locale.ROOT));
+        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit/" + name().toLowerCase(java.util.Locale.ROOT));
     }
 
     /** Moves the points of a model before it is placed. */
