@@ -3,6 +3,7 @@ package net.ctd.ctdmod.network;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.cultivation.flight.ArtifactFlight;
 import net.ctd.ctdmod.pouvoir.InventaireAme;
 import net.ctd.ctdmod.pouvoir.PasEspace;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -18,7 +19,9 @@ public record PouvoirPayload(Pouvoir pouvoir) implements CustomPacketPayload {
 
     public enum Pouvoir {
         INVENTAIRE_AME(InventaireAme::ouvrir),
-        PAS_ESPACE(PasEspace::faire);
+        PAS_ESPACE(PasEspace::faire),
+        ARTEFACT_VOLANT(ArtifactFlight::toggle),
+        RANGER_ARTEFACT_VOLANT(ArtifactFlight::store);
 
         private static final StreamCodec<ByteBuf, Pouvoir> STREAM_CODEC = ByteBufCodecs.idMapper(
             ByIdMap.continuous(Pouvoir::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), Pouvoir::ordinal);

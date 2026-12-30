@@ -12,6 +12,7 @@ import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.CombatQi;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Signal;
+import net.ctd.ctdmod.cultivation.flight.ArtifactFlight;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.ReserveQi;
@@ -156,7 +157,7 @@ public final class SkillCaster {
 
     private boolean isBusy() {
         Fighter fighter = Fighter.of(body);
-        return isCasting() || cannotAct() || body.isPassenger() || body.isFallFlying() || body.isVisuallySwimming() || body.isUsingItem()
+        return isCasting() || cannotAct() || body.isPassenger() && !ArtifactFlight.isRiding(body) || body.isFallFlying() || body.isVisuallySwimming() || body.isUsingItem()
                 || fighter.action() != null && !fighter.action().yields(CombatInput.TECHNIQUE)
                 || body instanceof ServerPlayer player && (MeditationServerHandler.estEnMeditation(player) || MiniGameManager.isPlaying(player) || WeaponPowers.casts(player));
     }

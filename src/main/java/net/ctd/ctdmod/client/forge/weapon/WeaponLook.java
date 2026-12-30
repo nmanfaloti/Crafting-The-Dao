@@ -29,6 +29,7 @@ record WeaponLook(Supplier<Relique> model, int tint, float grip, float size, flo
 
     static {
         ALL.putAll(SectLooks.from(FORGE));
+        ALL.putAll(FlyingSwords.looks());
     }
 
     static WeaponLook of(int code) {

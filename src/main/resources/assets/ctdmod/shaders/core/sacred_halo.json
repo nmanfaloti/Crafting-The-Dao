@@ -1,0 +1,131 @@
+{
+ "vertex": "ctdmod:sacred_halo",
+ "fragment": "ctdmod:sacred_halo",
+ "samplers": [
+  {
+   "name": "Sampler0"
+  }
+ ],
+ "uniforms": [
+  {
+   "name": "ModelViewMat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "ProjMat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Modele",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Temps",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Element",
+   "type": "float",
+   "count": 3,
+   "values": [
+    1.0,
+    0.8,
+    0.3
+   ]
+  },
+  {
+   "name": "Ends",
+   "type": "float",
+   "count": 2,
+   "values": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Spread",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.1
+   ]
+  },
+  {
+   "name": "Strength",
+   "type": "float",
+   "count": 1,
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "name": "From",
+   "type": "float",
+   "count": 1,
+   "values": [
+    -100.0
+   ]
+  }
+ ]
+}

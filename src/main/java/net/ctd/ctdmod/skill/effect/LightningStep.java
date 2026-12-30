@@ -10,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.cultivation.flight.ArtifactFlight;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.LightningLeapPayload;
 import net.ctd.ctdmod.skill.SkillCaster;
@@ -191,6 +192,7 @@ public record LightningStep(float distance, float growth, float aside, List<Leap
         caster.setDeltaMovement(Vec3.ZERO);
         caster.resetFallDistance();
         caster.connection.teleport(to.x, to.y, to.z, caster.getYRot(), caster.getXRot(), RelativeMovement.ROTATION);
+        ArtifactFlight.carry(caster);
     }
 
     @EventBusSubscriber(modid = CTDMod.MODID)

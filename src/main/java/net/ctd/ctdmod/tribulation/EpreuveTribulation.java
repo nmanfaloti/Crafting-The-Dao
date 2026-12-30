@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -87,6 +88,11 @@ public final class EpreuveTribulation {
         return DEGATS_BASE + DEGATS_PAR_ROYAUME * Math.max(0, royaume - 2);
     }
 
+    /** Les mêmes, à la mesure d'un corps que la cultivation a renforcé : l'épreuve reste aussi dure qu'avec la vie d'un mortel. */
+    public static float degatsPour(ServerPlayer player, int royaume) {
+        return degatsTotaux(royaume) * player.getMaxHealth() / (float) player.getAttributeBaseValue(Attributes.MAX_HEALTH);
+    }
+
     /** La Tribulation céleste garde l'entrée d'un seul royaume ; les autres n'ont que leur transition. */
     @SubscribeEvent
     public static void onRoyaumeAtteint(CultivationEvent.RoyaumeAtteint event) {
@@ -113,7 +119,7 @@ public final class EpreuveTribulation {
         }
         EN_COURS.put(player.getUUID(), tick + 1);
 
-        float total = degatsTotaux(player.getData(CTDAttachments.TRIBULATION));
+        float total = degatsPour(player, player.getData(CTDAttachments.TRIBULATION));
         if (tick == 0) {
             Tribulation.declencher(player);
         } else if (tick == Tribulation.TICK_CHATIMENT) {

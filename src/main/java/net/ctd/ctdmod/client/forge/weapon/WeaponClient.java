@@ -248,7 +248,7 @@ public final class WeaponClient {
         return level == null ? 1 : light(LightTexture.block(light), LightTexture.sky(light), level);
     }
 
-    private static final class Renderer extends BlockEntityWithoutLevelRenderer {
+    static final class Renderer extends BlockEntityWithoutLevelRenderer {
         private Renderer() {
             super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
         }
@@ -290,7 +290,7 @@ public final class WeaponClient {
             pose.popPose();
         }
 
-        private static void place(WeaponKind kind, ItemDisplayContext context, PoseStack pose) {
+        static void place(WeaponKind kind, ItemDisplayContext context, PoseStack pose) {
             boolean left = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
             float side = left ? -1 : 1;
             switch (context) {

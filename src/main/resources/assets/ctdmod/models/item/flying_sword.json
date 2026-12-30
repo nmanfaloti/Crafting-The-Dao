@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "overrides": [
+    {
+      "predicate": {
+        "ctdmod:grade": 1
+      },
+      "model": "ctdmod:item/flying_sword_mortal"
+    },
+    {
+      "predicate": {
+        "ctdmod:grade": 2
+      },
+      "model": "ctdmod:item/flying_sword_earthly"
+    },
+    {
+      "predicate": {
+        "ctdmod:grade": 3
+      },
+      "model": "ctdmod:item/flying_sword_heavenly"
+    },
+    {
+      "predicate": {
+        "ctdmod:grade": 4
+      },
+      "model": "ctdmod:item/flying_sword_divine"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.cultivation;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.ctd.ctdmod.client.CTDClientState;
@@ -24,6 +25,8 @@ import net.ctd.ctdmod.client.ui.widget.UiLabel;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.ctd.ctdmod.client.ui.widget.UiSpacer;
+import net.ctd.ctdmod.cultivation.CultivationGains;
+import net.ctd.ctdmod.cultivation.GainsText;
 import net.ctd.ctdmod.herb.Constitution;
 import net.ctd.ctdmod.herb.Constitutions;
 import net.ctd.ctdmod.data.CTDAttachments;
@@ -33,6 +36,7 @@ import net.ctd.ctdmod.data.CultivationTier;
 import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.util.FastColor;
 
 /** Où en est le joueur : à gauche les quatorze royaumes et leurs pouvoirs, à droite son état et le royaume choisi. */
@@ -128,11 +132,19 @@ final class CultivationScreen extends PageScreen {
                 () -> ReserveQi.max(minecraft.player) == 0 ? 0 : ReserveQi.valeur(minecraft.player) / ReserveQi.max(minecraft.player), () -> ReserveHud.BLEU));
         mesures.add(new PageGauge(largeur, Component.translatable("hud.ctdmod.toxicity"), () -> Component.literal(Integer.toString((int) CTDClientState.toxicity())),
             () -> CTDClientState.toxicity() / ToxicitySettings.MAX, ToxicityGauge::color).visibleWhen(() -> CTDClientState.toxicity() > 0));
+        mesures.add(new UiLive<>(() -> donnees().level(), niveau -> gains("gains", niveau, largeur)));
         return UiContainer.column(GAP, titre, mesures);
     }
 
     private static Component sur(float valeur, float max) {
         return Component.literal(CultivationPanel.abreger(valeur) + " / " + CultivationPanel.abreger(max));
+    }
+
+    /** Ce que le corps a gagné en tout à ce palier, dit par ce texte. */
+    private UiElement gains(String texte, int palier, int largeur) {
+        List<Component> gains = CultivationGains.of(minecraft.player.registryAccess()).gains().stream()
+            .filter(gain -> gain.at(palier) != 0).map(gain -> GainsText.of(gain, gain.at(palier))).toList();
+        return Page.note(gains.isEmpty() ? texte("gains.none") : texte(texte, ComponentUtils.formatList(gains, Component.literal(", ")))).color(UiTheme.TEXT_HINT).wrap(largeur);
     }
 
     /** Ce dont le détail est fait. */
@@ -150,6 +162,7 @@ final class CultivationScreen extends PageScreen {
             textes.add(Page.note(texte("locked", choisi.getName())).color(UiTheme.WARNING).wrap(largeur));
         }
         UiLabel nom = Page.title(PouvoirRoyaume.aVenir(choisi) ? Component.literal(choisi.getName()) : PouvoirRoyaume.nom(choisi));
+        textes.add(gains("gains.realm", CultivationGains.firstStep(choisi.getLevel()), largeur));
         return UiContainer.column(GAP, UiContainer.column(1, nom, new PageRule(largeur, UiTheme.PANEL_BORDER)), textes, constitutions(largeur));
     }
 

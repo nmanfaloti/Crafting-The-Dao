@@ -1,0 +1,32 @@
+{
+  "item": "ctdmod:flying_sword",
+  "realm": 4,
+  "speeds": {
+    "mortal": 8,
+    "earthly": 11,
+    "heavenly": 15,
+    "divine": 20
+  },
+  "each_realm": 0.08,
+  "climb": 0.7,
+  "qi": 1.25,
+  "handling": {
+    "turn": {
+      "mortal": 130,
+      "earthly": 160,
+      "heavenly": 190,
+      "divine": 225
+    },
+    "level_within": 8,
+    "steepest": 60,
+    "dive": 0.45,
+    "climb_loss": 0.3,
+    "aside": 0.45,
+    "backwards": 0.35,
+    "carve": 0.45,
+    "speeds_up": 0.075,
+    "slows_down": 0.055,
+    "brakes": 0.14,
+    "grip": 0.2
+  }
+}

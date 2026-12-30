@@ -5,6 +5,7 @@ import net.ctd.ctdmod.alchemy.flame.FlameField;
 import net.ctd.ctdmod.alchemy.flame.FlameSpirit;
 import net.ctd.ctdmod.combat.foe.TrainingDummy;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.cultivation.flight.FlyingMount;
 import net.ctd.ctdmod.formation.extermination.GateSword;
 import net.ctd.ctdmod.formation.fusion.BloodWarrior;
 import net.ctd.ctdmod.formation.puppet.StonePuppet;
@@ -28,6 +29,12 @@ public final class CTDEntities {
             DR.register("flame_spirit", () -> EntityType.Builder.<FlameSpirit>of(FlameSpirit::new, MobCategory.MISC)
                     .sized(0.6f, 0.8f).clientTrackingRange(6).updateInterval(1).setShouldReceiveVelocityUpdates(false)
                     .noSummon().noSave().fireImmune().build("flame_spirit"));
+
+    /** Seen as far as someone who flies on it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FlyingMount>> FLYING_MOUNT =
+            DR.register("flying_mount", () -> EntityType.Builder.<FlyingMount>of(FlyingMount::new, MobCategory.MISC)
+                    .sized(1.2f, 0.4f).clientTrackingRange(10).updateInterval(1).setShouldReceiveVelocityUpdates(false)
+                    .noSummon().fireImmune().build("flying_mount"));
 
     /** Only lives while its formation runs, which makes it again when needed. */
     public static final DeferredHolder<EntityType<?>, EntityType<GateSword>> GATE_SWORD = DR.register("gate_sword",

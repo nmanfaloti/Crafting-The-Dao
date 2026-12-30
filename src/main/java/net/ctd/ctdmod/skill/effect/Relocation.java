@@ -2,6 +2,7 @@ package net.ctd.ctdmod.skill.effect;
 
 import java.util.stream.Stream;
 
+import net.ctd.ctdmod.cultivation.flight.ArtifactFlight;
 import net.ctd.ctdmod.formation.ActiveFormation;
 import net.ctd.ctdmod.formation.FormationManager;
 import net.ctd.ctdmod.formation.trap.Confinement;
@@ -43,6 +44,7 @@ final class Relocation {
         body.resetFallDistance();
         if (body instanceof ServerPlayer player) {
             player.connection.teleport(to.x, to.y, to.z, player.getYRot(), player.getXRot(), RelativeMovement.ROTATION);
+            ArtifactFlight.carry(player);
         } else {
             body.teleportTo(to.x, to.y, to.z);
         }

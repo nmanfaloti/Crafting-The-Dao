@@ -14,6 +14,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.cultivation.flight.ArtifactFlight;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.MoultFilmPayload;
 import net.ctd.ctdmod.network.MoultPayload;
@@ -225,7 +226,7 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
     private Optional<Vec3> away(ServerPlayer caster, @Nullable Vec3 from) {
         Vec3 way = from == null ? Vec3.ZERO : caster.position().subtract(from).multiply(1, 0, 1).normalize();
         Vec3 aim = caster.position().add((way == Vec3.ZERO ? Vec3.directionFromRotation(0, caster.getYRot() + 180) : way).scale(back));
-        return Optional.of(stride.walk(caster, caster.position(), aim, false)).filter(to -> isFree(caster, to));
+        return Optional.of(stride.walk(caster, caster.position(), aim, ArtifactFlight.isRiding(caster))).filter(to -> isFree(caster, to));
     }
 
     private static boolean isFree(ServerPlayer caster, Vec3 to) {
@@ -244,6 +245,7 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
             pitch = (float) -(Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG);
         }
         caster.connection.teleport(to.x, to.y, to.z, yaw, pitch);
+        ArtifactFlight.carry(caster);
         caster.setYHeadRot(yaw);
     }
 }

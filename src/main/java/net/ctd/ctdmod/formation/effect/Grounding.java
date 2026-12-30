@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.cultivation.flight.FlyingMount;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -56,6 +57,10 @@ public final class Grounding {
 
     /** The player moves by themselves: an effect of the game makes them fall slowly and safely. */
     private void bringDown(Player player) {
+        if (player.getVehicle() instanceof FlyingMount mount) {
+            mount.holdDown();
+            return;
+        }
         if (player.isFallFlying()) {
             player.stopFallFlying();
             falling.add(player);

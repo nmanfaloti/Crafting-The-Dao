@@ -18,6 +18,7 @@ import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationManuscriptItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.combat.style.StyleManualItem;
+import net.ctd.ctdmod.items.cultivation.FlyingArtifactItem;
 import net.ctd.ctdmod.items.cultivation.LivreCultivationItem;
 import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
@@ -102,6 +103,13 @@ public class CTDItems {
             "void_stone",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_stone"),
             VoidStoneItem::new
+    );
+
+    /** To fly on, in every grade. */
+    public static final ItemDefinition<FlyingArtifactItem> FLYING_SWORD = item(
+            "Flying Sword",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flying_sword"),
+            FlyingArtifactItem::new
     );
 
     public static final ItemDefinition<FormationTreatiseItem> FORMATION_TREATISE = item(
