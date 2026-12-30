@@ -145,6 +145,11 @@ public class CTDDataComponents {
         DR.register("feast", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Feast>builder()
             .persistent(net.ctd.ctdmod.cuisine.Feast.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Feast.STREAM_CODEC).build());
 
+    /** The beast a Seal of the Four Seasons would call, and those that rest. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.season.seal.SealState>> SEAL =
+        DR.register("seal", () -> DataComponentType.<net.ctd.ctdmod.season.seal.SealState>builder()
+            .persistent(net.ctd.ctdmod.season.seal.SealState.CODEC).networkSynchronized(net.ctd.ctdmod.season.seal.SealState.STREAM_CODEC).build());
+
     /** Age of a picked herb. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.HerbAge>> HERB_AGE =
         DR.register("herb_age", () -> DataComponentType.<net.ctd.ctdmod.herb.HerbAge>builder()

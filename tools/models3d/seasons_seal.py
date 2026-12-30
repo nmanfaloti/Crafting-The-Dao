@@ -6,12 +6,15 @@ pearl that has the colour of the season it holds. See boxes.py.
 
 Its front, -y, is the side of the Azure Dragon.
 """
+import json
 import math
+import pathlib
 import sys
 
+import numpy as np
 from PIL import Image
 
-from boxes import Boxes, Node, drawn, rnd, seen, torn, write
+from boxes import ASSETS, Boxes, Node, drawn, rnd, seen, torn, write
 
 STONE = ("#0b1c1c", "#12302d", "#1a453e", "#256052", "#37806a")
 GOLD = ("#7a4a10", "#b87a1c", "#eab43c", "#ffe08a")
@@ -93,6 +96,38 @@ def pearl(season):
 
 
 PARTS = {"seasons_seal": seal, **{f"seasons_pearl_{season}": lambda season=season: pearl(season) for season in SEASONS}}
+# How it is held: its beast looks at who sees it
+SHOWN = {
+    "gui": ([24, -32, 0], [0, -0.75, 0], 0.78), "ground": ([0, 0, 0], [0, 2, 0], 0.5), "fixed": ([0, 180, 0], [0, 0, 0], 0.8),
+    "thirdperson_righthand": ([70, 0, 0], [0, 2.5, 1], 0.42), "thirdperson_lefthand": ([70, 0, 0], [0, 2.5, 1], 0.42),
+    "firstperson_righthand": ([14, -14, 0], [-1.5, 5, 0], 0.4), "firstperson_lefthand": ([14, 14, 0], [-1.5, 5, 0], 0.4),
+}
+
+
+def whole(k, season):
+    """In the middle of its block, the beast of the season in front."""
+    p = Boxes(UNIT)
+    turn = Node(None, (8, -8, 0.4), rz=-90 * k)
+    for part, node in ((seal(), turn), (pearl(season), Node(turn, (0, 0, 11.2), rz=20))):
+        for corners, n, pic, lit, flat in part.faces:
+            for side in (1, -1) if flat else (1,):                      # an item in the hand is only drawn from the front of its faces
+                p.faces.append((np.array([node.on(i) for i in corners]), side * (node.r @ n), pic, lit, flat))
+    return p
+
+
+def export():
+    models = pathlib.Path(ASSETS) / "models/item"
+    for k, season in enumerate(SEASONS):
+        name = f"seasons_seal_{season}"
+        print(name, write(whole(k, season), name, "seal"))
+        made = pathlib.Path(ASSETS) / f"models/seal/{name}.json"
+        model = json.loads(made.read_text())
+        made.unlink()
+        model["display"] = {how: {"rotation": turn, "translation": move, "scale": [size] * 3} for how, (turn, move, size) in SHOWN.items()}
+        model["gui_light"] = "side"
+        if k == 0:
+            model["overrides"] = [{"predicate": {"ctdmod:beast": i / 4}, "model": f"ctdmod:item/seasons_seal_{other}"} for i, other in enumerate(SEASONS) if i]
+        (models / ("seasons_seal.json" if k == 0 else f"{name}.json")).write_text(json.dumps(model, indent=2) + "\n")
 
 
 def look(path):
@@ -110,8 +145,7 @@ def main():
     if "--look" in sys.argv:
         look(sys.argv[sys.argv.index("--look") + 1])
         return
-    for name, of in PARTS.items():
-        print(name, write(of(), name, "item"))
+    export()
 
 
 if __name__ == "__main__":

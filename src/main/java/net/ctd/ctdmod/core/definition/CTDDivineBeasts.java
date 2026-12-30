@@ -15,6 +15,8 @@ import net.ctd.ctdmod.season.beast.TigerSettings;
 import net.ctd.ctdmod.season.beast.TortoiseSettings;
 import net.ctd.ctdmod.season.beast.VermilionBird;
 import net.ctd.ctdmod.season.beast.WhiteTiger;
+import net.ctd.ctdmod.season.seal.SealSpirit;
+import net.ctd.ctdmod.season.seal.SeasonsSealItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -45,10 +47,19 @@ public final class CTDDivineBeasts {
     public static final DeferredHolder<EntityType<?>, EntityType<SpringBud>> SPRING_BUD = TYPES.register("spring_bud", () ->
             EntityType.Builder.of(SpringBud::new, MobCategory.MISC).sized(1.6f, 1.5f).noSave().clientTrackingRange(8).build(CTDMod.MODID + ":spring_bud"));
 
+    /** Of one of them, called by the seal. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SealSpirit>> SEAL_SPIRIT = TYPES.register("seal_spirit", () ->
+            EntityType.Builder.<SealSpirit>of(SealSpirit::new, MobCategory.MISC).sized(1.2f, 0.8f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(CTDMod.MODID + ":seal_spirit"));
+
     public static final ItemDefinition<EssenceItem> AZURE_ESSENCE = essence("Azure Essence", "azure_essence", DivineKind.AZURE_DRAGON);
     public static final ItemDefinition<EssenceItem> VERMILION_ESSENCE = essence("Vermilion Essence", "vermilion_essence", DivineKind.VERMILION_BIRD);
     public static final ItemDefinition<EssenceItem> WHITE_ESSENCE = essence("White Essence", "white_essence", DivineKind.WHITE_TIGER);
     public static final ItemDefinition<EssenceItem> BLACK_ESSENCE = essence("Black Essence", "black_essence", DivineKind.BLACK_TORTOISE);
+
+    /** The four essences made one. */
+    public static final ItemDefinition<SeasonsSealItem> SEASONS_SEAL = CTDItems.item("Seal of the Four Seasons", ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "seasons_seal"),
+            SeasonsSealItem::new, CTDCreativeTabIds.ALCHEMY);
 
     private static ItemDefinition<EssenceItem> essence(String name, String id, DivineKind kind) {
         return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), properties -> new EssenceItem(properties, kind), CTDCreativeTabIds.ALCHEMY);

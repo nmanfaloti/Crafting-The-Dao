@@ -2,8 +2,10 @@ package net.ctd.ctdmod.season.beast;
 
 import java.util.List;
 import net.ctd.ctdmod.items.CTDBaseItem;
+import net.ctd.ctdmod.season.seal.SealForging;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -15,6 +17,12 @@ public class EssenceItem extends CTDBaseItem {
     public EssenceItem(Properties properties, DivineKind kind) {
         super(properties.rarity(Rarity.EPIC).fireResistant());
         this.kind = kind;
+    }
+
+    @Override
+    public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        SealForging.tick(entity, kind);
+        return false;
     }
 
     @Override
