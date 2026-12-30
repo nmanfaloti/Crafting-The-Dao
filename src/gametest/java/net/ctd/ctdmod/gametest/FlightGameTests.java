@@ -447,17 +447,17 @@ public class FlightGameTests {
         ServerPlayer p = player(h, 3);
         FlyingMount mount = calledFromAside(p);
         h.runAfterDelay(40, () -> {
-            check(h, !p.isPassenger() && !mount.isRemoved(), "it came, but not for them to ride");
+            check(h, !p.isPassenger() && !mount.isRemoved() && flatDistance(mount, p) < .01 && mount.getY() < p.getY(), "it came, but not for them to ride");
             h.succeed();
         });
     }
 
-    /** Someone in the air, and their sword that comes from a few blocks away. */
+    /** Someone in the air, and their sword that comes from a few blocks away, still over the place of the test: time may not pass yet around it. */
     private static FlyingMount calledFromAside(ServerPlayer p) {
         overTheOthers(p);
         p.getInventory().add(sword(ItemGrade.MORTAL));
         FlyingMount mount = place(p);
-        mount.setPos(p.position().add(8, 5, 8));
+        mount.setPos(p.position().add(4, 9, 4));
         ArtifactFlight.toggle(p);
         return mount;
     }
