@@ -19,7 +19,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A hand of Qi leaves the one that strikes, and goes straight ahead until a wall or its end. It spares whoever the hand of flesh has touched.
+ * What a palm pushes, a hand of Qi or only the air, goes straight ahead until a wall or its end. It spares whoever the hand of flesh has touched.
  * The movement shows it: see the shocks of its animation.
  *
  * @param ahead   how far before the feet it starts, in blocks, and {@code length} how far it goes from there

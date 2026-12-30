@@ -18,8 +18,6 @@ public final class Shocks {
     /** How far above the ground they may still be when their blow meets it, in blocks. */
     private static final double LANDS = 5;
 
-    private static final int TICKS = 20;
-
     private Shocks() {
     }
 
@@ -86,10 +84,7 @@ public final class Shocks {
                 WorldEffects.add(new GashShock(at, heading.toVector3f(), along, shock.size()));
             }
             case PALM -> WorldEffects.add(new PalmShock(at, heading.toVector3f(), shock.size(), shock.far(), shock.roll() * Mth.DEG_TO_RAD));
-            case STAMP -> {
-                Vec3 ground = under(body);
-                WorldEffects.add(new StampShock(new Vec3(at.x, ground.y, at.z), heading.toVector3f(), shock.size(), shock.delay() * TICKS, shock.climb() > 0));
-            }
+            case RIPPLE -> WorldEffects.add(new RippleShock(body.level(), new Vec3(at.x, under(body).y, at.z), shock.size(), rgb));
             case HANDS -> WorldEffects.add(new HandsShock(body, shock));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;

@@ -134,34 +134,35 @@ public class ArhatGameTests {
         });
     }
 
-    /** What the plain fists have not: the hands of light reach whoever stands farther. */
+    /** The combo is a matter of fists: nothing of it flies. */
     @GameTest(template = "empty")
-    public static void theHandsOfLightGoFartherThanTheArm(GameTestHelper h) {
+    public static void theBlowsOfTheComboStayClose(GameTestHelper h) {
         ServerPlayer p = armed(h);
         Fighter f = Fighter.of(p);
-        StrikeProfile last = f.rules().strikes().getLast();
-        Husk away = post(h, p, 5);
-        check(h, last.reach() < 5 - away.getBbWidth() / 2, "out of reach of the arm");
-        f.begin(StrikeAction.sudden(last));
-        ticks(f, last.length());
-        h.runAfterDelay(PalmFeat.GOES + 1, () -> {
-            check(h, away.getHealth() < 1000, "the palms fly to them");
-            h.succeed();
-        });
+        for (StrikeProfile blow : f.rules().strikes()) {
+            check(h, blow.feats().isEmpty(), blow.movement() + " sets something loose");
+        }
+        f.rules().enders().forEach(ender -> check(h, ender.blow().feats().isEmpty(), ender.blow().movement() + " sets something loose"));
+        check(h, !f.rules().heavy().feats().isEmpty(), "what is gathered does");
+        h.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void aHandFallsBeforeTheHeavyBlow(GameTestHelper h) {
+    public static void theHeavyBlowSendsAWaveInTheGround(GameTestHelper h) {
         ServerPlayer p = armed(h);
         Fighter f = Fighter.of(p);
         StrikeProfile heavy = f.rules().heavy();
-        Husk aside = post(h, p, 2.6), behind = post(h, p, -3);
-        aside.setPos(aside.position().add(f.heading(90).scale(2)));
+        Husk aside = post(h, p, 2.6), jumps = post(h, p, 2.6), far = post(h, p, 9);
+        aside.setPos(aside.position().add(f.heading(90).scale(3)));
+        jumps.setPos(jumps.position().add(f.heading(-90).scale(3)).add(0, 1, 0));
         f.begin(StrikeAction.sudden(heavy));
         ticks(f, heavy.length());
-        check(h, aside.getHealth() < 1000, "all those under it");
-        check(h, behind.getHealth() == 1000, "and nobody else");
-        h.succeed();
+        h.runAfterDelay(10, () -> {
+            check(h, aside.getHealth() < 1000, "all those it passes under");
+            check(h, jumps.getHealth() == 1000, "but not those who jump");
+            check(h, far.getHealth() == 1000, "and it ends");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty")

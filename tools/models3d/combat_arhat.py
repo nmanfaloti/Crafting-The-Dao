@@ -130,9 +130,14 @@ def quake(at, size, ahead):
     return {"at": round(at, 2), "kind": "quake", "size": size, "ahead": ahead}
 
 
-def stamp(lands, size, ahead, falls=0.2, rises=False):
-    """A hand of light falls flat on the ground and breaks it. @param lands when it does @param falls how long it takes"""
-    return [{"at": round(lands - falls, 2), "kind": "stamp", "size": size, "ahead": ahead, "delay": falls, **({"climb": 90} if rises else {})}, quake(lands, size, ahead)]
+def ripple(at, size, ahead, broken):
+    """The ground is struck: a wave runs in it. @param size how far @param broken how far it cracks"""
+    return [{"at": round(at, 2), "kind": "ripple", "size": size, "ahead": ahead}, quake(at, broken, ahead)]
+
+
+def gust(at, size, ahead=0.9, up=1.2, climb=0):
+    """The air that a blow pushes."""
+    return {"at": round(at, 2), "kind": "wave", "size": size, "ahead": ahead, "up": up, **({"climb": climb} if climb else {})}
 
 
 def pair(at, size, far, up=1.35):
@@ -142,20 +147,21 @@ def pair(at, size, far, up=1.35):
 
 HALO = {"at": 0.14, "kind": "hands", "size": 1.7, "far": 3.4, "up": 1.5, "delay": round(BEGINS - 0.14, 2), "beat": BEAT}
 STEPS = [quake(BEGINS + BEAT * i, 0.8 + 0.07 * i, 1.4 + 0.08 * i) for i in (2, 7, 12)]
+# the blows of the fists stay close: the ground cracks and the air is pushed. The waves are for what is gathered, the hands for the Qi
 SHOCKS = {
-    STYLE + "/strike_1": [palm(0.16, 0.55, 1.5)],
-    STYLE + "/strike_2": [palm(0.16, 0.55, 1.5, roll=-0.1)],
-    STYLE + "/strike_3": [quake(0.16, 0.9, 0.8), {"at": 0.16, "kind": "wave", "size": 1.5, "ahead": 0.8, "up": 1.2}],
-    STYLE + "/strike_4": stamp(0.18, 1.05, 1.9, falls=0.14),
-    STYLE + "/strike_5": [quake(0.12, 1.0, 0.6), palm(0.12, 1.15, 2.2)],
-    STYLE + "/strike_6": [quake(0.27, 1.6, 1.0), *pair(0.27, 1.35, 6.0, up=1.5)],
-    STYLE + "/heavy": stamp(0.50, 2.2, 2.6, falls=0.26),
-    STYLE + "/ender_rise": stamp(0.40, 1.3, 1.9, falls=0.14, rises=True),
-    STYLE + "/ender_repel": [quake(0.42, 1.4, 1.0), palm(0.42, 1.6, 5.0, up=1.6)],
-    STYLE + "/air_slam": stamp(0.28, 1.8, 1.6, falls=0.18),
-    STYLE + "/martial": [quake(0.20, 2.4, 0.2)],
+    STYLE + "/strike_1": [gust(0.16, 0.8)],
+    STYLE + "/strike_2": [gust(0.16, 0.8)],
+    STYLE + "/strike_3": [quake(0.16, 0.9, 0.8), gust(0.16, 1.5)],
+    STYLE + "/strike_4": [quake(0.18, 1.5, 1.4), gust(0.18, 1.2, ahead=1.4, up=0.5)],
+    STYLE + "/strike_5": [quake(0.12, 1.0, 0.6), gust(0.12, 2.2, ahead=0.7)],
+    STYLE + "/strike_6": [quake(0.27, 2.0, 1.0), gust(0.27, 2.8, ahead=1.2, up=1.35)],
+    STYLE + "/heavy": ripple(0.50, 5.0, 1.6, 2.4),
+    STYLE + "/ender_rise": [quake(0.40, 1.5, 1.4), gust(0.40, 2.0, ahead=1.4, up=0.6, climb=78)],
+    STYLE + "/ender_repel": [quake(0.42, 1.6, 1.0), gust(0.42, 2.5, ahead=1.2, up=1.35)],
+    STYLE + "/air_slam": ripple(0.28, 4.0, 0.8, 2.0),
+    STYLE + "/martial": ripple(0.20, 2.4, 0.2, 2.4),
     STYLE + "/martial_answer": [quake(0.20, 2.4, 1.2), palm(0.20, 2.7, 11.0, up=2.4)],
-    STYLE + "/martial_lesser": [quake(0.20, 1.5, 1.0), palm(0.20, 1.6, 6.0, up=1.6)],
+    STYLE + "/martial_lesser": [quake(0.20, 1.6, 1.0), gust(0.20, 3.4, ahead=1.4, up=1.5)],
     STYLE + "/secret": [HALO, *STEPS, quake(LAST + 0.25, 2.6, 1.6), *pair(LAST + 0.25, 2.4, 8.0, up=2.2)],
     STYLE + "/secret_unity": [HALO, *pair(LAST + 0.25, 3.0, 11, up=2.6), quake(2.30, 2.4, 2.0), quake(2.40, 2.8, 4.8), quake(2.50, 3.2, 8.0)],
 }

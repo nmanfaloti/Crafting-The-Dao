@@ -15,18 +15,7 @@
       "wide": 24,
       "reach": 2.8,
       "posture": 9,
-      "step": 0.3,
-      "feats": [
-        {
-          "kind": "palm",
-          "at": 3,
-          "ahead": 1.4,
-          "length": 1.5,
-          "wide": 0.6,
-          "posture": 0.7,
-          "force": 0.8
-        }
-      ]
+      "step": 0.3
     },
     {
       "movement": "strike_2",
@@ -41,18 +30,7 @@
       "wide": 24,
       "reach": 2.7,
       "posture": 9,
-      "step": 0.3,
-      "feats": [
-        {
-          "kind": "palm",
-          "at": 3,
-          "ahead": 1.4,
-          "length": 1.5,
-          "wide": 0.6,
-          "posture": 0.7,
-          "force": 0.8
-        }
-      ]
+      "step": 0.3
     },
     {
       "movement": "strike_3",
@@ -69,7 +47,7 @@
       "posture": 11,
       "step": 0.35,
       "force": 1.1,
-      "push": 0.15
+      "push": 0.25
     },
     {
       "movement": "strike_4",
@@ -86,16 +64,7 @@
       "posture": 12,
       "step": 0.35,
       "force": 1.15,
-      "feats": [
-        {
-          "kind": "stamp",
-          "at": 4,
-          "ahead": 1.9,
-          "size": 1.4,
-          "posture": 0.8,
-          "force": 0.8
-        }
-      ]
+      "lift": 0.3
     },
     {
       "movement": "strike_5",
@@ -130,18 +99,7 @@
       "step": 0.45,
       "force": 1.6,
       "push": 1.1,
-      "lift": 0.3,
-      "feats": [
-        {
-          "kind": "palm",
-          "at": 5,
-          "ahead": 1.4,
-          "length": 6,
-          "wide": 1.5,
-          "posture": 0.7,
-          "force": 0.8
-        }
-      ]
+      "lift": 0.3
     }
   ],
   "heavy": {
@@ -163,12 +121,12 @@
     "lift": 0.6,
     "feats": [
       {
-        "kind": "stamp",
+        "kind": "ripple",
         "at": 10,
-        "ahead": 2.6,
-        "size": 2.6,
-        "posture": 0.8,
-        "force": 0.8
+        "ahead": 1.6,
+        "size": 5,
+        "posture": 0.7,
+        "force": 0.7
       }
     ]
   },
@@ -273,7 +231,7 @@
               "kind": "palm",
               "at": 4,
               "ahead": 1.4,
-              "length": 6,
+              "length": 4,
               "wide": 1.5,
               "posture": 0.9,
               "force": 0.9
@@ -315,17 +273,7 @@
         "reach": 2.8,
         "step": 0.35,
         "posture": 34,
-        "lift": 0.8,
-        "feats": [
-          {
-            "kind": "stamp",
-            "at": 8,
-            "ahead": 1.9,
-            "size": 1.6,
-            "posture": 0.8,
-            "force": 0.8
-          }
-        ]
+        "lift": 0.8
       }
     },
     {
@@ -345,18 +293,7 @@
         "step": 0.6,
         "posture": 34,
         "push": 1.3,
-        "lift": 0.3,
-        "feats": [
-          {
-            "kind": "palm",
-            "at": 8,
-            "ahead": 1.4,
-            "length": 5,
-            "wide": 1.5,
-            "posture": 0.7,
-            "force": 0.8
-          }
-        ]
+        "lift": 0.3
       }
     },
     {
@@ -439,12 +376,12 @@
       "lift": -1.5,
       "feats": [
         {
-          "kind": "stamp",
+          "kind": "ripple",
           "at": 6,
-          "ahead": 1.6,
-          "size": 2.2,
-          "posture": 0.8,
-          "force": 0.8
+          "ahead": 0.8,
+          "size": 4,
+          "posture": 0.7,
+          "force": 0.7
         }
       ]
     }

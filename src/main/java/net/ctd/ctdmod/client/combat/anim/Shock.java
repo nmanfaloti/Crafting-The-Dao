@@ -58,8 +58,8 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         PALM("palm"),
         /** Hands of light open behind the body, and leave one after the other. */
         HANDS("hands"),
-        /** A hand of light falls flat on the ground, {@code delay} seconds later; or comes out of it, if it climbs. */
-        STAMP("stamp");
+        /** A wave runs in the ground, whose blocks jump one circle after the other. */
+        RIPPLE("ripple");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;
