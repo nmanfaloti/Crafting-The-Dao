@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.Incoming;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -60,6 +61,25 @@ public abstract class Boon {
 
     /** They avoided a blow at the last moment. On the server only. */
     public void avoided(Fighter fighter, @Nullable LivingEntity attacker) {
+    }
+
+    /** Whether this blow does nothing at all to them: see {@link #absorbed}. On the server only. */
+    public boolean absorbs(Incoming blow) {
+        return false;
+    }
+
+    /** It has just stopped a blow. On the server only. */
+    public void absorbed(Fighter fighter, Incoming blow) {
+        struck(fighter);
+    }
+
+    /** Whether it is lost by who can no longer fight with their style. */
+    public boolean needsStyle() {
+        return true;
+    }
+
+    /** What the server says it has gathered, for whoever plays them. */
+    public void told(Fighter fighter, int charge) {
     }
 
     /** A blow reached them, through a guard or not. On the server only. */

@@ -1,5 +1,5 @@
 """What the greatest flames are made of: a dragon, a tree and its leaves, crystals of ice, the petals of a lotus,
-the tiger of the Peng and its paw, and the plum tree of Mount Hua.
+the tiger of the Peng and its paw, the hand of Shaolin, and the plum tree of Mount Hua.
 They have no texture: the game covers them with fire (shader "spirit"), which only needs their texture coordinates:
 u goes from one side to the other, v along the shape, both 0 to 1. Run after ctd3d.py and creatures.py, then
 
@@ -221,6 +221,65 @@ def paw():
     return fuse("paw", o, 0.018, 1), skin
 
 
+
+
+# ============================================================================= HAND
+# each finger: where it starts, across and up, the way it goes in degrees towards the thumb, its length and its thickness
+CLOSED = ((0.31, 0.02, 4, 0.72, 0.100), (0.105, 0.02, 1, 0.83, 0.106), (-0.105, 0.02, -2, 0.77, 0.102), (-0.30, 0.02, -7, 0.58, 0.088))
+# the same knuckles, the fingers apart. The game strikes the same places: see PrintShape.FINGERS
+OPEN = ((0.335, 0.00, 23, 0.74, 0.106), (0.115, 0.04, 7, 0.86, 0.112), (-0.115, 0.03, -8, 0.80, 0.108), (-0.325, -0.05, -25, 0.63, 0.095))
+
+
+def open_hand(name, fingers, thumb, broad=1.0):
+    """The open right hand of a statue, flat: its palm looks towards +X, its fingers go up, 2 high around the origin, with the beads of
+    a monk at the wrist. u goes across it and v along it, as if the palm were a page: the game engraves a wheel there."""
+    o = []
+    b = lambda c, s, r=(0, 0, 0), d=3: o.append(ball("ph", c, s, r, d))
+    s = lambda p, r, f=1.0, n=26, sides=14: o.append(sweep("ph", p, r, sides, n, f))
+    b((0.00, 0.00, -0.30), (0.13, 0.40, 0.38))
+    b((0.00, -0.12, -0.16), (0.125, 0.28 * broad, 0.26))
+    b((0.00, 0.14, -0.14), (0.125, 0.28 * broad, 0.26))
+    if broad > 1:                                                            # skin between the fingers that part
+        for y, z in ((0.22, -0.02), (0.0, 0.02), (-0.22, -0.04)):
+            b((0.00, y, z), (0.085, 0.12, 0.13))
+        b((0.02, 0.36, -0.36), (0.075, 0.16, 0.18), (-40, 0, 0))
+    b((0.03, 0.22, -0.48), (0.13, 0.20, 0.27), (-28, 0, 0))                  # the mound of the thumb, and the one of the edge
+    b((0.03, 0.32, -0.42), (0.115, 0.17, 0.20), (-40, 0, 0))
+    b((0.02, -0.24, -0.42), (0.12, 0.17, 0.32))
+    b((0.01, -0.14, -0.62), (0.13, 0.17, 0.24))
+    b((0.01, 0.13, -0.64), (0.13, 0.17, 0.22))
+    for y, z, degrees, high, r in fingers:
+        way = Vector((0, math.sin(math.radians(degrees)), math.cos(math.radians(degrees))))
+        at = lambda k, ahead=0.0: Vector((0.01 + ahead, y, z)) + way * (high * k)
+        turn = (-degrees, 0, 0)
+        s([tuple(at(-0.25)), tuple(at(0.0)), tuple(at(0.45)), tuple(at(0.78)), tuple(at(1.0))], [r * 1.05, r * 1.10, r, r * 0.93, r * 0.80], 1.0, 30)
+        b(tuple(at(1.0)), (r * 0.80, r * 0.80, r * 0.95), turn)
+        b(tuple(at(-0.04, 0.015)), (0.095, r * 1.15, 0.15), turn)            # the pads
+        for k in (0.24, 0.62):
+            b(tuple(at(k, 0.012)), (r * 0.94, r * 0.98, high * 0.18), turn)
+        for k in (0.43, 0.78):                                               # the joints, behind
+            b(tuple(at(k, -0.015)), (r * 0.92, r * 1.03, 0.10), turn)
+    s(thumb, [0.05, 0.135, 0.112, 0.102, 0.080], 1.0, 30)
+    tip = Vector(thumb[-1])
+    b(tuple(tip), (0.078, 0.080, 0.090))
+    b((0.00, 0, -0.62), (0.14, 0.29, 0.20))
+    for y in (-0.10, 0, 0.10):                                               # the wrist, wider than thick
+        s([(0.00, y * 1.2, -0.45), (0.00, y, -0.72), (0.00, y * 1.15, -1.00)], [0.10, 0.145, 0.150], 1.0, 22)
+    for i in range(14):
+        a = 2 * math.pi * i / 14
+        b((0.175 * math.cos(a), 0.275 * math.sin(a), -0.83 + 0.03 * math.cos(a)), (0.062, 0.062, 0.062), d=2)
+    return fuse(name, o, 0.014, 9), lambda p: (max(0, min(1, 0.5 + p.y / 2)), max(0, min(1, 0.5 + p.z / 2)))
+
+
+@spirit(3600, far=900)
+def hand():
+    return open_hand("hand", CLOSED, [(-0.02, 0.14, -0.56), (0.03, 0.42, -0.36), (0.03, 0.59, -0.16), (0.03, 0.67, 0.02), (0.03, 0.69, 0.10)])
+
+
+@spirit(3600, far=900)
+def hand_open():
+    """The same with its fingers apart: one stands between them when it comes down."""
+    return open_hand("hand_open", OPEN, [(-0.02, 0.12, -0.54), (0.03, 0.38, -0.42), (0.04, 0.56, -0.27), (0.04, 0.72, -0.13), (0.04, 0.83, -0.05)], 1.12)
 
 
 # ============================================================================= TREE

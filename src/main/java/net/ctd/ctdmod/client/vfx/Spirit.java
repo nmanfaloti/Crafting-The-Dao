@@ -54,12 +54,16 @@ public final class Spirit {
         TIGER,
         /** The fore paw of a greater one, its sole on the origin and its claws towards X, about 1.2 wide. */
         PAW,
+        /** An open right hand, 2 high around the origin: its palm looks along X, its fingers go up. See {@link GoldenHand}. */
+        HAND,
+        /** The same with its fingers apart. */
+        HAND_OPEN,
         /** The wood of a plum tree, about 8 high, its foot at the origin. */
         PLUM,
         /** The flowers of {@link #PLUM}. */
         BLOSSOMS;
 
-        private final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit/" + name().toLowerCase(java.util.Locale.ROOT));
+        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit/" + name().toLowerCase(java.util.Locale.ROOT));
     }
 
     /** Moves the points of a model before it is placed. */

@@ -15,7 +15,8 @@ import net.ctd.ctdmod.combat.action.StrikeAction;
 public interface Feat {
     Map<String, MapCodec<? extends Feat>> KINDS = Map.ofEntries(Map.entry(PullFeat.KEY, PullFeat.CODEC), Map.entry(ThrowFeat.KEY, ThrowFeat.CODEC), Map.entry(ReapFeat.KEY, ReapFeat.CODEC),
             Map.entry(LateWounds.KIND, LateWounds.CODEC), Map.entry(Tear.KEY, Tear.CODEC),
-            Map.entry("arrow", ArrowFeat.CODEC), Map.entry("step", StepFeat.CODEC), Map.entry("skyfall", SkyfallFeat.CODEC), Map.entry(TurnFeat.KEY, TurnFeat.CODEC), Map.entry(RiftFeat.KEY, RiftFeat.CODEC));
+            Map.entry("arrow", ArrowFeat.CODEC), Map.entry("step", StepFeat.CODEC), Map.entry("skyfall", SkyfallFeat.CODEC), Map.entry(TurnFeat.KEY, TurnFeat.CODEC), Map.entry(RiftFeat.KEY, RiftFeat.CODEC),
+            Map.entry(PalmFeat.KEY, PalmFeat.CODEC), Map.entry(RippleFeat.KEY, RippleFeat.CODEC));
 
     Codec<Feat> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown feat: " + kind), kind -> kind)
             .dispatch("kind", Feat::kind, KINDS::get);

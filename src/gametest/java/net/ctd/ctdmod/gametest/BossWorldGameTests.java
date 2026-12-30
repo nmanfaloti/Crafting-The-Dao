@@ -241,4 +241,30 @@ public class BossWorldGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "empty", batch = "boss_world_7", timeoutTicks = 6000)
+    public static void theHeadOfShaolinRisesOverHisCourt(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        pass(h, head(h, "shaolin"), p, lord -> {
+            BlockPos middle = BlockPos.containing(lord.exile().orElseThrow().middle());
+            ShaolinLeaderGameTests.theCourtIsClosed(h, p.serverLevel(), middle);
+            // all they are asked is to last until he rises
+            p.setInvulnerable(true);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying(), "he rises: " + waited);
+            int lasted = 0;
+            double highest = 0;
+            while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
+                lord.tick();
+                highest = Math.max(highest, lord.getY() - middle.getY());
+            }
+            check(h, highest > 2 && lasted > 150 && lasted < 260, "over the court, for a while: " + highest + " " + lasted);
+            lord.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
 }

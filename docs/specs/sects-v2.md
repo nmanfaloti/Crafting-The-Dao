@@ -1,6 +1,6 @@
 # Spec : les neuf autres sectes, deuxième version
 
-Statut : **validée le 2026-12-27. Peng en cours.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
+Statut : **validée le 2026-12-27. Peng et Shaolin faits.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
 
 ## Règle : une forme d'attaque par secte
 | Secte | Ce qu'elle est seule à faire | Comment on lui résiste |
@@ -23,10 +23,10 @@ Statut : **validée le 2026-12-27. Peng en cours.** Suit le modèle de `mont-hua
 - Expert, *Le Tigre bondit* : gardé ; s'il rate, le tigre se retourne une fois.
 - Maître, *Cinq Tigres* : gardé ; ils encerclent, puis sautent dans un ordre qu'on voit.
 
-**Shaolin, « Dix-huit mains de l'arhat » (gantelets).** 6 coups : paumes, coudes, épaule. V : encaisse un coup et le rend. Secret : dix-huit frappes, la dernière à deux mains.
+**Shaolin, « Dix-huit mains de l'arhat » (gantelets).** 6 coups : paumes, coudes, épaule ; le combo reste au corps à corps (sol fissuré, souffle à l’impact, cible repoussée ou soulevée). Coup chargé et coup plongeant : une onde soulève les blocs du sol en cercle, on saute par-dessus. V : encaisse un coup et le rend en main géante ; si rien ne vient, un souffle part seul. Les mains de lumière ne servent qu’ici et dans le secret. Secret : dix-huit frappes en avançant, la dernière à deux mains qui traversent le terrain.
 - Disciple, *Paume aux cent pas* : gardée.
-- Expert, *Cloche d'Or* : plus d'onde ; une cloche l'entoure 2 s et renvoie les coups reçus.
-- Maître, *Paume du Bouddha* : gardée ; une seconde main remonte du sol.
+- Expert, *Cloche d'Or* : plus d'onde ; une cloche l'entoure 2 s et renvoie les coups d'arme reçus. Un coup doré ou un art de Qi la traverse.
+- Maître, *Paume du Bouddha* : une seule main, plus grande, tombe du ciel (la seconde main du sol a été retirée, retour du 30/12/2026).
 
 **Yang, « La lance de la famille » (lance).** 5 coups, piques longues et balayage. V : fausse retraite, puis estoc en se retournant. Secret : sept estocs en un souffle.
 - Disciple, *La Percée* : gardée.
@@ -85,6 +85,14 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Phase 3** (sous 30 %) : la lune devient ambre et s'ouvre comme un œil. Des bambous géants tombent en travers de la clairière. *Chasse au clair de lune* s'ajoute.
 - **Ultime**, *Le Tigre blanc* : haut comme une maison, il charge, se retourne, puis revient d'un autre côté.
 - Il laisse un manuel parmi *La montagne se déchire*, *Chasse au clair de lune*, *Le Tigre blanc*.
+
+### Chef de Shaolin (détail)
+- **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements de paumes, *Paume aux cent pas*, *Cloche d'Or*.
+- **Phase 2** (65 à 30 %) : la cour du temple d'or, au-dessus des nuages. Il ajoute *Paume du Bouddha* et *Les Mains se rejoignent* (deux mains géantes claquent sur la cible : sortir de l'axe).
+- **La cour se ferme** (épreuve, phases 2 et 3) : il s'élève, on ne peut plus le toucher. Des rangées de mains hautes comme un mur traversent la cour. Une place manque dans chacune, jamais là où l'on est, toujours assez près pour y courir. Il redescend essoufflé.
+- **Phase 3** (sous 30 %) : le ciel devient rouge et or, une roue s'y allume. Des mains jaillissent du sol pendant le combat. *Le Lotus aux mille mains* s'ajoute : des mains sortent en cercle, puis au milieu.
+- **Ultime**, *La Main qui couvre le ciel* : une main grande comme la cour tombe trois fois, chaque fois tournée. On survit entre les doigts, dont l'ombre se voit au sol.
+- Il laisse un manuel parmi *Les Mains se rejoignent*, *Le Lotus aux mille mains*, *La Main qui couvre le ciel*.
 
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.

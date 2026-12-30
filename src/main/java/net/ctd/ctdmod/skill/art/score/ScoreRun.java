@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import net.ctd.ctdmod.combat.Aftermath;
 import net.ctd.ctdmod.combat.Defence.Outcome;
@@ -62,7 +63,8 @@ final class ScoreRun implements Loose.Thing {
     private void read(Score score) {
         this.score = score;
         beats = score.beats().stream().collect(Collectors.groupingBy(Beat::at));
-        length = beats.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
+        // some only do something to their author, when their mark says so
+        length = IntStream.concat(beats.keySet().stream().mapToInt(Integer::intValue), score.marks().stream().mapToInt(Mark::at)).max().orElse(0);
     }
 
     /** Looks for whom the next strikes are for, where they are now. */
