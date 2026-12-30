@@ -2400,5 +2400,16 @@
   "skill_effect.ctdmod.cicada_moult.posture": "The attacker loses",
   "skill_effect.ctdmod.cicada_moult.posture.value": "%s posture",
   "death.attack.ctdmod.bell_wave": "%1$s was shattered by the sound of a bell",
-  "death.attack.ctdmod.bell_wave.player": "%1$s was shattered by the bell of %2$s"
+  "death.attack.ctdmod.bell_wave.player": "%1$s was shattered by the bell of %2$s",
+  "season.ctdmod.spring": "Spring",
+  "season.ctdmod.summer": "Summer",
+  "season.ctdmod.autumn": "Autumn",
+  "season.ctdmod.winter": "Winter",
+  "item.ctdmod.star_shard": "Star Shard",
+  "tooltip.ctdmod.star_shard": "Makes an herb a hundred years older",
+  "insight.ctdmod.herb.season": "This is its season",
+  "insight.ctdmod.herb.winter": "Winter slows it down",
+  "livre.ctdmod.saisons": "The seasons",
+  "livre.ctdmod.saisons.pousse": "Each herb grows faster in the season of its element. Winter slows the others down.",
+  "livre.ctdmod.saisons.toit": "Under a roof, even of glass, an herb feels no season."
 }

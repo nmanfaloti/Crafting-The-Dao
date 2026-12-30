@@ -2398,5 +2398,16 @@
   "skill_effect.ctdmod.cicada_moult.posture": "L'attaquant perd",
   "skill_effect.ctdmod.cicada_moult.posture.value": "%s de posture",
   "death.attack.ctdmod.bell_wave": "%1$s a été brisé par le son d'une cloche",
-  "death.attack.ctdmod.bell_wave.player": "%1$s a été brisé par la cloche de %2$s"
+  "death.attack.ctdmod.bell_wave.player": "%1$s a été brisé par la cloche de %2$s",
+  "season.ctdmod.spring": "Printemps",
+  "season.ctdmod.summer": "Été",
+  "season.ctdmod.autumn": "Automne",
+  "season.ctdmod.winter": "Hiver",
+  "item.ctdmod.star_shard": "Éclat d'Étoile",
+  "tooltip.ctdmod.star_shard": "Fait gagner cent ans à une herbe",
+  "insight.ctdmod.herb.season": "C'est sa saison",
+  "insight.ctdmod.herb.winter": "L'hiver la ralentit",
+  "livre.ctdmod.saisons": "Les saisons",
+  "livre.ctdmod.saisons.pousse": "Chaque herbe pousse plus vite dans la saison de son élément. L'hiver ralentit les autres.",
+  "livre.ctdmod.saisons.toit": "Sous un toit, même de verre, une herbe ne sent pas les saisons."
 }

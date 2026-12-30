@@ -78,6 +78,7 @@ public class CTDMod {
         net.ctd.ctdmod.core.definition.CTDCuisine.init();
         net.ctd.ctdmod.core.definition.CTDGarden.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDOrchard.register();
+        net.ctd.ctdmod.core.definition.CTDSeasons.register();
         net.ctd.ctdmod.core.definition.CTDLands.register();
         net.ctd.ctdmod.core.definition.CTDGuardians.register(modEventBus);
         CTDItems.DR.register(modEventBus);

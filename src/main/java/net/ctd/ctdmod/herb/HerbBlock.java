@@ -13,6 +13,7 @@ import net.ctd.ctdmod.insight.InsightContext;
 import net.ctd.ctdmod.insight.InsightProvider;
 import net.ctd.ctdmod.insight.InsightTooltip;
 import net.ctd.ctdmod.network.HerbEffectPayload.Kind;
+import net.ctd.ctdmod.season.Seasons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -125,7 +126,7 @@ public class HerbBlock extends BushBlock implements InsightProvider {
         if (!level.isAreaLoaded(pos, 1) || !need.isMet(level, pos)) {
             return;
         }
-        boolean grows = random.nextFloat() < HerbSettings.chance(years(state)) * need.speed(level, pos) * Garden.speed(level, pos, element);
+        boolean grows = random.nextFloat() < HerbSettings.chance(years(state)) * need.speed(level, pos) * Garden.speed(level, pos, element) * Seasons.speed(level, pos, element);
         if (CommonHooks.canCropGrow(level, pos, state, grows)) {
             level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) + 1), Block.UPDATE_CLIENTS);
             CommonHooks.fireCropGrowPost(level, pos, state);
@@ -199,6 +200,12 @@ public class HerbBlock extends BushBlock implements InsightProvider {
         }
         if (neighbours.harming() > 0) {
             tooltip.problem(Component.translatable(KEY + "harmed", neighbours.harming()));
+        }
+        float season = Seasons.speed(context.level(), context.pos(), element);
+        if (years < HerbAge.OLDEST && season > 1) {
+            tooltip.detail(Component.translatable(KEY + "season"));
+        } else if (years < HerbAge.OLDEST && season < 1) {
+            tooltip.problem(Component.translatable(KEY + "winter"));
         }
         if (Crossing.mate(context.level(), context.pos(), state).isPresent()) {
             tooltip.detail(Component.translatable(KEY + "mate"));

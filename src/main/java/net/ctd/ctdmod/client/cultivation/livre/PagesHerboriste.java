@@ -21,6 +21,7 @@ import net.ctd.ctdmod.core.definition.CTDRemedies;
 import net.ctd.ctdmod.cuisine.Dish;
 import net.ctd.ctdmod.cuisine.KnownDishes;
 import net.ctd.ctdmod.cuisine.Seasoning;
+import net.ctd.ctdmod.season.Season;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.garden.SpiritBee;
 import net.ctd.ctdmod.herb.HerbAge;
@@ -48,7 +49,8 @@ final class PagesHerboriste {
     private static final List<PagesLivre.Chapitre> CHAPITRES = List.of(new PagesLivre.Chapitre("herbes", 3), new PagesLivre.Chapitre("gardiens", 7),
         new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
         new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17),
-        new PagesLivre.Chapitre("arbres", 23), new PagesLivre.Chapitre("cuisine", 25));
+        new PagesLivre.Chapitre("arbres", 23), new PagesLivre.Chapitre("cuisine", 25),
+        new PagesLivre.Chapitre("saisons", 33));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -75,7 +77,8 @@ final class PagesHerboriste {
         PagesHerboriste::jardin, PagesHerboriste::voisines, PagesHerboriste::elements, PagesHerboriste::abeilles,
         PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter,
         PagesHerboriste::cuisine, PagesHerboriste::geste, PagesHerboriste::platsLegers, PagesHerboriste::platsNourrissants,
-        PagesHerboriste::legendes, PagesHerboriste::legendesSuite, PagesHerboriste::epices, PagesHerboriste::banquet);
+        PagesHerboriste::legendes, PagesHerboriste::legendesSuite, PagesHerboriste::epices, PagesHerboriste::banquet,
+        PagesHerboriste::saisons);
 
     private PagesHerboriste() {
     }
@@ -267,9 +270,14 @@ final class PagesHerboriste {
     private static void elements(Plume plume) {
         plume.titre(mot("jardin.elements"));
         for (ForgeElement element : ForgeElement.values()) {
-            plume.rangee(element.displayName().copy().withColor(Plume.ENCRE), CTDHerbs.wild().stream().filter(herbe -> herbe.plant().get().element() == element)
-                .map(herbe -> herbe.item().get().ofYears(HerbAge.OLDEST)).toList());
+            plume.rangee(element.displayName().copy().withColor(Plume.ENCRE), herbes(element));
         }
+    }
+
+    /** Celles que l'on trouve ; les croisements restent à découvrir. */
+    private static List<ItemStack> herbes(ForgeElement element) {
+        return CTDHerbs.wild().stream().filter(herbe -> herbe.plant().get().element() == element)
+            .map(herbe -> herbe.item().get().ofYears(HerbAge.OLDEST)).toList();
     }
 
     private static void abeilles(Plume plume) {
@@ -393,5 +401,15 @@ final class PagesHerboriste {
         plume.point(mot("cuisine.banquet.convives"));
         plume.trait();
         plume.note(mot("cuisine.un"));
+    }
+
+    private static void saisons(Plume plume) {
+        plume.titre(mot("saisons"));
+        plume.point(mot("saisons.pousse"));
+        for (Season saison : Season.values()) {
+            plume.rangee(saison.displayName(), herbes(saison.element()));
+        }
+        plume.trait();
+        plume.note(mot("saisons.toit"));
     }
 }
