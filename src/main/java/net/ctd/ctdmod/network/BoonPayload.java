@@ -2,6 +2,7 @@ package net.ctd.ctdmod.network;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.forge.weapon.BoonLights;
+import net.ctd.ctdmod.combat.Fighter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -24,7 +25,13 @@ public record BoonPayload(int entity, String boon, int ticks, int charge) implem
 
     public static final class Handler {
         public static void handle(BoonPayload payload, IPayloadContext context) {
-            context.enqueueWork(() -> BoonLights.show(context.player().level().getEntity(payload.entity()), payload.boon(), payload.ticks(), payload.charge()));
+            context.enqueueWork(() -> {
+                BoonLights.show(context.player().level().getEntity(payload.entity()), payload.boon(), payload.ticks(), payload.charge());
+                Fighter own = payload.entity() == context.player().getId() ? Fighter.of(context.player()) : null;
+                if (own != null && own.boon() != null && own.boon().key().equals(payload.boon())) {
+                    own.boon().told(own, payload.charge());
+                }
+            });
         }
     }
 }

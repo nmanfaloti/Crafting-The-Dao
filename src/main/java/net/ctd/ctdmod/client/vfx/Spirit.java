@@ -31,7 +31,7 @@ import net.minecraft.util.Mth;
 public final class Spirit {
     /** What a model is made of; the order is the number the shader knows them by. */
     public enum Matter {
-        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM
+        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM, GOLD
     }
 
     /** The models, in {@code models/mesh/spirit}. */
@@ -54,6 +54,8 @@ public final class Spirit {
         TIGER,
         /** The fore paw of a greater one, its sole on the origin and its claws towards X, about 1.2 wide. */
         PAW,
+        /** An open right hand, 2 high around the origin: its palm looks along X, its fingers go up. See {@link GoldenHand}. */
+        HAND,
         /** The wood of a plum tree, about 8 high, its foot at the origin. */
         PLUM,
         /** The flowers of {@link #PLUM}. */

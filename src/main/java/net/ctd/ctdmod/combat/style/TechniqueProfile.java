@@ -47,6 +47,11 @@ public record TechniqueProfile(StrikeProfile blow, float distance, float wide, b
                 tremors.stream().map(one -> new Tremor(one.at(), one.ahead(), one.size(), one.posture() * power, one.force() * power)).toList(), leap, boon, rest, qi);
     }
 
+    /** Whether it answers a blow, and does nothing by itself. */
+    public boolean needsBlow() {
+        return boon.filter(BoonProfile::needsBlow).isPresent();
+    }
+
     /** When those it cut feel it. */
     public int strike() {
         return blow.to() + delay;

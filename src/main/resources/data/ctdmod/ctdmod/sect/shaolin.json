@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "gauntlets/extremes",
+      "style": "gauntlets/arhat",
       "outfit": "ctdmod:shaolin_disciple",
       "weapon": {
         "item": "ctdmod:shaolin_disciple_gauntlets",
@@ -19,7 +19,7 @@
     },
     "expert": {
       "skill": "expert",
-      "style": "gauntlets/extremes",
+      "style": "gauntlets/arhat",
       "outfit": "ctdmod:shaolin_expert",
       "weapon": {
         "item": "ctdmod:shaolin_expert_gauntlets",
@@ -38,7 +38,7 @@
     },
     "master": {
       "skill": "master",
-      "style": "gauntlets/extremes",
+      "style": "gauntlets/arhat",
       "outfit": "ctdmod:shaolin_master",
       "weapon": {
         "item": "ctdmod:shaolin_master_gauntlets",

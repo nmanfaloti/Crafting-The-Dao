@@ -57,6 +57,8 @@ final class DuelMind {
     private static final int LATE = 2;
     private static final int EARLY = 6;
     private static final int GUARDS_FOR = 9;
+    /** How often it answers with a technique made for that, when it has one, rather than with its weapon. */
+    private static final float REPLIES = 0.35f;
     /** A blow this near its reach is a threat, in blocks. */
     private static final double THREAT = 1;
     /** Farther than this, in blocks, it follows without waiting. */
@@ -71,7 +73,7 @@ final class DuelMind {
     /** Two blows that far apart, in ticks, are no longer in a row. */
     private static final int IN_A_ROW = 30;
 
-    private enum Answer { NONE, DEFLECT, GUARD, DODGE }
+    private enum Answer { NONE, DEFLECT, GUARD, DODGE, REPLY }
 
     private final Mob body;
     private final Fighter fighter;
@@ -321,7 +323,7 @@ final class DuelMind {
     /** Someone roused keeps nothing for later. */
     @Nullable
     private TechniqueProfile technique(DuelTraits traits, CombatStyle rules) {
-        return rules.secret().filter(secret -> traits.roused() && fighter.tired(secret) <= 0).or(rules::technique).orElse(null);
+        return rules.secret().filter(secret -> traits.roused() && fighter.tired(secret) <= 0).or(rules::technique).filter(technique -> !technique.needsBlow()).orElse(null);
     }
 
     private void combo(DuelTraits traits, CombatStyle rules, Signal signal, int wait) {
@@ -400,11 +402,17 @@ final class DuelMind {
         if (action != seen) {
             seen = action;
             boolean presses = blows > 0 && fighter.action() instanceof StrikeAction && body.getRandom().nextFloat() < traits.presses();
-            answer = isPressed(action) ? Answer.DEFLECT : presses ? Answer.NONE : decide(action, traits);
+            answer = isPressed(action) ? Answer.DEFLECT : presses ? Answer.NONE : replies(action, traits) ? Answer.REPLY : decide(action, traits);
         }
         switch (answer) {
             case DEFLECT -> raise(left <= LATE);
             case GUARD -> raise(left <= EARLY);
+            case REPLY -> {
+                if (left <= EARLY && (fighter.action() == null || fighter.action().yields(CombatInput.TECHNIQUE))) {
+                    fighter.rules().technique().ifPresent(technique -> fighter.beginTechnique(technique, 0));
+                    answer = Answer.NONE;
+                }
+            }
             case DODGE -> {
                 if (left <= LATE && !(fighter.action() instanceof DodgeAction)) {
                     RandomSource random = body.getRandom();
@@ -443,6 +451,12 @@ final class DuelMind {
 
     private static double reach(CombatAction action) {
         return action instanceof StrikeAction strike ? strike.profile().reach() : action instanceof LeapAction leap ? leap.reach() : ((TechniqueAction) action).reach();
+    }
+
+    /** Whether they let this blow come, to give it back. */
+    private boolean replies(CombatAction action, DuelTraits traits) {
+        return traits.skill().learned && action instanceof StrikeAction strike && strike.signal() != Signal.GOLD
+                && fighter.rules().technique().filter(technique -> technique.needsBlow() && fighter.tired(technique) <= 0).isPresent() && body.getRandom().nextFloat() < REPLIES;
     }
 
     private Answer decide(CombatAction action, DuelTraits traits) {

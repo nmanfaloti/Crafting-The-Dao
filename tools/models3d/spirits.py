@@ -1,5 +1,5 @@
 """What the greatest flames are made of: a dragon, a tree and its leaves, crystals of ice, the petals of a lotus,
-the tiger of the Peng and its paw, and the plum tree of Mount Hua.
+the tiger of the Peng and its paw, the hand of Shaolin, and the plum tree of Mount Hua.
 They have no texture: the game covers them with fire (shader "spirit"), which only needs their texture coordinates:
 u goes from one side to the other, v along the shape, both 0 to 1. Run after ctd3d.py and creatures.py, then
 
@@ -221,6 +221,41 @@ def paw():
     return fuse("paw", o, 0.018, 1), skin
 
 
+
+
+# ============================================================================= HAND
+@spirit(2400, far=700)
+def hand():
+    """The open right hand of a statue: its palm looks towards +X, its fingers go up, 2 high around the origin, with the beads of a monk
+    at the wrist. u goes across it and v along it, as if the palm were a page: the game engraves a wheel there."""
+    o = []
+    b = lambda c, s, r=(0, 0, 0), d=3: o.append(ball("ph", c, s, r, d))
+    s = lambda p, r, f=1.0, n=26, sides=14: o.append(sweep("ph", p, r, sides, n, f))
+    b((0.00, 0.00, -0.30), (0.15, 0.40, 0.38))
+    b((0.00, -0.12, -0.16), (0.14, 0.28, 0.26))
+    b((0.00, 0.14, -0.14), (0.14, 0.28, 0.26))
+    b((0.07, 0.24, -0.46), (0.15, 0.17, 0.27), (-18, 0, 0))                  # the mound of the thumb, and the one of the edge
+    b((0.05, -0.24, -0.46), (0.13, 0.15, 0.28))
+    # from the first finger, next to the thumb, to the little one
+    for y, high, r, lean in ((0.31, 0.72, 0.100, 0.07), (0.105, 0.83, 0.106, 0.02), (-0.105, 0.77, 0.102, -0.03), (-0.30, 0.58, 0.088, -0.10)):
+        at = lambda k, ahead=0.0: Vector((0.02 + 0.10 * k * k + ahead, y + lean * k, 0.02 + high * k))
+        s([tuple(at(-0.25)), tuple(at(0.0)), tuple(at(0.45)), tuple(at(0.78)), tuple(at(1.0))], [r * 1.05, r * 1.10, r, r * 0.92, r * 0.72], 1.0, 30)
+        b(tuple(at(1.0)), (r * 0.74, r * 0.76, r * 0.86))
+        b(tuple(at(-0.04, 0.03)), (0.105, r * 1.15, 0.15))                     # the pads
+        for k in (0.24, 0.62, 0.92):
+            b(tuple(at(k, 0.022)), (r * 0.90, r * 0.96, high * 0.17))
+        for k in (0.43, 0.78):                                               # the joints, behind
+            b(tuple(at(k, -0.022)), (r * 0.86, r * 1.02, 0.10))
+    s([(0.05, 0.24, -0.58), (0.09, 0.44, -0.38), (0.13, 0.60, -0.16), (0.15, 0.67, 0.02), (0.15, 0.69, 0.10)], [0.15, 0.135, 0.108, 0.100, 0.075], 1.0, 30)
+    b((0.15, 0.69, 0.10), (0.078, 0.080, 0.090))
+    b((0.16, 0.655, 0.0), (0.095, 0.095, 0.12))
+    b((0.00, 0, -0.62), (0.15, 0.29, 0.20))
+    for y in (-0.10, 0, 0.10):                                               # the wrist, wider than thick
+        s([(0.00, y * 1.2, -0.45), (0.00, y, -0.72), (0.00, y * 1.15, -1.00)], [0.10, 0.145, 0.150], 1.0, 22)
+    for i in range(14):
+        a = 2 * math.pi * i / 14
+        b((0.175 * math.cos(a), 0.275 * math.sin(a), -0.83 + 0.03 * math.cos(a)), (0.062, 0.062, 0.062), d=2)
+    return fuse("hand", o, 0.016, 3), lambda p: (max(0, min(1, 0.5 + p.y / 2)), max(0, min(1, 0.5 + p.z / 2)))
 
 
 # ============================================================================= TREE

@@ -83,6 +83,8 @@ public final class Shocks {
                 Vector3f along = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
                 WorldEffects.add(new GashShock(at, heading.toVector3f(), along, shock.size()));
             }
+            case PALM -> WorldEffects.add(new PalmShock(at, heading.toVector3f(), shock.size(), shock.far(), shock.roll() * Mth.DEG_TO_RAD));
+            case HANDS -> WorldEffects.add(new HandsShock(body, shock));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

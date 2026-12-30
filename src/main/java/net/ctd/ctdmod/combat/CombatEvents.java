@@ -86,6 +86,11 @@ public final class CombatEvents {
         if (execution != null) {
             event.setAmount(event.getAmount() * execution.damage());
         }
+        if (execution == null && target.boon() != null && target.boon().absorbs(blow)) {
+            event.setCanceled(true);
+            target.boon().struck(target);
+            return;
+        }
         Outcome outcome = Defence.receive(target, blow);
         if (outcome == Outcome.DODGED || outcome == Outcome.DEFLECTED || outcome == Outcome.GUARDED && blow.shot()) {
             event.setCanceled(true);
