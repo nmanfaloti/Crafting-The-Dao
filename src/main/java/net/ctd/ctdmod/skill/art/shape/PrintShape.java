@@ -27,7 +27,7 @@ public record PrintShape(float range, int count, float size, float high, float t
     private static final int STAYS = 20;
 
     /**
-     * A finger, as shares of the size of the hand: the model has the same, see hand_open in tools/models3d/spirits.py.
+     * A finger, as shares of the size of the hand: the model has the same, see hand_open in tools/models3d/spirits.py, and so has its shadow, see PRINT in forge_light.fsh.
      *
      * @param aside where it starts from the middle of the palm, to the right, and {@code ahead} towards the fingers
      * @param degrees that it goes to the right @param half of its width

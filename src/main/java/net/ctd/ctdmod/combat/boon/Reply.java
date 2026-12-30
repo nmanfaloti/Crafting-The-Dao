@@ -5,9 +5,11 @@ import net.ctd.ctdmod.combat.CombatSync;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Incoming;
 import net.ctd.ctdmod.combat.Signal;
+import net.ctd.ctdmod.combat.action.TechniqueAction;
+import net.ctd.ctdmod.combat.style.TechniqueProfile;
 import net.minecraft.world.entity.player.Player;
 
-/** They wait without moving: the first blow that comes does nothing to them, and a technique gives it back at once. If none comes, it was for nothing. */
+/** They wait without moving: the first blow that comes does nothing to them, and a technique gives it back at once. If none comes, a lesser one leaves by itself. */
 public final class Reply extends Boon {
     public static final String KEY = "reply";
     /** Ticks a creature gathers its answer for, to be seen. */
@@ -51,7 +53,19 @@ public final class Reply extends Boon {
     private void give(Fighter fighter) {
         given = true;
         cut(fighter);
-        fighter.beginTechnique(profile.finale(), fighter.body() instanceof Player ? 0 : ANNOUNCED);
+        begin(fighter, profile.finale());
+    }
+
+    /** Nobody came. Both sides know it, unless they do something else by now. */
+    @Override
+    protected void ends(Fighter fighter) {
+        if (!given && fighter.action() instanceof TechniqueAction && !fighter.isBroken()) {
+            profile.lesser().ifPresent(lesser -> begin(fighter, lesser));
+        }
+    }
+
+    private static void begin(Fighter fighter, TechniqueProfile technique) {
+        fighter.beginTechnique(technique, fighter.body() instanceof Player ? 0 : ANNOUNCED);
     }
 
     @Override

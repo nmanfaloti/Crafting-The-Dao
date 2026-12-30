@@ -96,12 +96,16 @@ final class ShaolinTrials {
 
     /** One, under someone. */
     private static final class Rising implements ArtPainter {
+        /** How deep it comes from, and how high it stops, in blocks. */
+        private static final float UNDER = 1.6f;
+        private static final float OVER = 3.4f;
+
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
             for (Mark mark : scene.marks()) {
                 if (!scene.isVague(mark)) {
                     scene.announce(light, mark, time);
-                    BuddhaPalm.rises(scene, light, mark, time, Mth.clamp((time - mark.from()) / (mark.at() - mark.from()), 0, 1));
+                    rises(scene, light, mark, time, Mth.clamp((time - mark.from()) / (mark.at() - mark.from()), 0, 1));
                 }
             }
         }
@@ -113,6 +117,21 @@ final class ShaolinTrials {
                     scene.quake(mark.place(), mark.size());
                     scene.sound(mark.place(), SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.8f);
                 }
+            }
+        }
+
+        private static void rises(ArtScene scene, ArtLight light, Mark mark, float time, float come) {
+            float half = mark.size() * 1.2f;
+            float out = ramp(time, mark.at() - 2, 4);
+            float shown = ramp(time, mark.at() - 3, 2) * (1 - ramp(time, mark.at() + 9, 12));
+            Vec3 at = up(mark.place(), Mth.lerp(out, -UNDER, OVER));
+            light.hand(at, UP, mark.way().reverse(), half, false, scene.deep(), shown);
+            light.ground(Light.SEAL, mark.place(), half * 1.1f, -0.03f * time, scene.deep(), 0.9f * ramp(come, 0, 0.5f) * (1 - ramp(time, mark.at() + 6, 8)), 2);
+            for (int i = 0; i < 14; i++) {                           // the ground gives way under it
+                float angle = i * 2.4f;
+                float far = half * (0.35f + 0.6f * Mth.frac(i * 0.618f));
+                Vec3 on = mark.place().add(far * Mth.cos(angle), 0, far * Mth.sin(angle));
+                light.line(Light.SPARK, on, up(on, 1.5 + 5 * out * Mth.frac(i * 0.37f)), 0.12f, scene.bright(), ramp(come, 0.4f, 0.6f) * (1 - ramp(time, mark.at() + 3, 6)), i);
             }
         }
     }
@@ -171,6 +190,9 @@ final class ShaolinTrials {
         private static final float FROM = 46;
         /** From the middle of the model to that of its palm, as a share of its size. */
         private static final float PALM_LOW = 0.30f;
+        /** Half of the square its shadow is drawn in, as a share of its size, and the number that says it is there. */
+        private static final float PRINT = 1.5f;
+        private static final int NEAR = 63;
 
         @Override
         public float gloom(ArtScene scene, float time) {
@@ -197,22 +219,11 @@ final class ShaolinTrials {
             }
         }
 
+        /** The shadow of the whole hand, one shape that burns where it will be struck, then where it was. */
         private static void print(ArtScene scene, ArtLight light, Mark mark, float time, float come) {
-            float shown = ramp(time, mark.from(), 4) * (1 - ramp(time, mark.at() + 1, 6));
-            float palm = PrintShape.PALM * mark.size();
-            light.ring(up(mark.place(), 0.04), palm, 0.16f, scene.bright(), shown);
-            light.ground(Light.GROUND, up(mark.place(), 0.03), palm * 1.2f, 0, scene.deep(), shown * (0.4f + 0.6f * come), 1);
-            for (PrintShape.Finger finger : PrintShape.FINGERS) {
-                Vec3 way = Score.turned(mark.way(), finger.degrees());
-                float half = finger.half() * mark.size();
-                Vec3 aside = aside(way).scale(half);
-                Vec3 from = up(finger.from(mark.place(), mark.way(), mark.size()), 0.10);
-                Vec3 to = from.add(way.scale(finger.length() * mark.size()));
-                light.line(Light.CUT, from.add(aside), to.add(aside), 0.13f, scene.bright(), shown, 1);
-                light.line(Light.CUT, from.subtract(aside), to.subtract(aside), 0.13f, scene.bright(), shown, 2);
-                light.line(Light.CUT, to.subtract(aside), to.add(aside), 0.13f, scene.bright(), shown, 3);
-                light.lying(Light.VEIL, from, way, finger.length() * mark.size(), half, 0, scene.deep(), shown * (0.35f + 0.6f * come), 4);
-            }
+            float shown = ramp(time, mark.from(), 4) * (1 - ramp(time, mark.at() + 8, 10));
+            float half = PRINT * mark.size();
+            light.lying(Light.PRINT, mark.place().subtract(mark.way().scale(half)), mark.way(), 2 * half, half, 0.04f, scene.deep(), shown, Math.round(NEAR * come * come));
         }
 
         @Override

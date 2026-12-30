@@ -22,13 +22,13 @@ final class HandsShock implements WorldEffect {
     private static final float GOES = 3;
     private static final float FADES = 3;
     private static final float BEHIND = 0.55f;
-    private static final float HALF = 0.42f;
-    private static final float STRUCK = 0.80f;
+    private static final float HALF = 0.50f;
+    private static final float STRUCK = 1.10f;
     /** The fan goes from beside a hip to the other one, over the head, in two rows. */
     private static final float SPREAD = 115 * Mth.DEG_TO_RAD;
     private static final float ROW = 0.55f;
     /** How far from the middle they strike, in blocks. */
-    private static final float SCATTER = 0.6f;
+    private static final float SCATTER = 0.75f;
     private static final float GOLDEN = 2.4f;
     /** One that passes this near to the eyes fades, in blocks. */
     private static final float CLEAR = 1.3f;

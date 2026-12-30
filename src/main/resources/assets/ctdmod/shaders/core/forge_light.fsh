@@ -26,6 +26,18 @@ float segment(vec2 p, vec2 a, vec2 b) {
     return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
 }
 
+// Two shapes made one, without a seam.
+float blend(float one, float other) {
+    float h = clamp(0.5 + 0.5 * (other - one) / 0.05, 0.0, 1.0);
+    return mix(other, one, h) - 0.05 * h * (1.0 - h);
+}
+
+// From where it starts, so many degrees to the right of up.
+float finger(vec2 p, vec2 from, float degrees, float long_, float half_) {
+    float turn = radians(degrees);
+    return segment(p, from, from + vec2(sin(turn), cos(turn)) * (long_ - half_)) - half_;
+}
+
 void main() {
     int effect = int(floor(coords.x / 4.0));
     seed = floor(coords.y / 4.0);
@@ -396,5 +408,19 @@ void main() {
             solid = max(solid, in_);
         }
         fragColor = vec4(hot(l * smoothstep(1.0, 0.97, r)) * a, solid * 0.30 * a);
+    } else if (effect == 39) {                                              // PRINT: the shadow of an open hand, one shape; the seed: how near it is, 0 to 63. The fingers are those of PrintShape.FINGERS
+        vec2 q = p * 1.5;
+        float shape = length(q) - 0.42;
+        shape = blend(shape, finger(q, vec2(-0.20, -0.30), -49.0, 0.86, 0.10));
+        shape = blend(shape, finger(q, vec2(-0.335, 0.30), -23.0, 0.80, 0.10));
+        shape = blend(shape, finger(q, vec2(-0.115, 0.34), -7.0, 0.92, 0.105));
+        shape = blend(shape, finger(q, vec2(0.115, 0.33), 8.0, 0.86, 0.10));
+        shape = blend(shape, finger(q, vec2(0.325, 0.25), 25.0, 0.69, 0.09));
+        float near = seed / 63.0;
+        float inside = smoothstep(0.006, -0.006, shape);
+        float veins = grain(q * 0.55 + vec2(0.0, Temps * 0.03)).b * 0.6 + grain(q * 1.3 - vec2(0.0, Temps * 0.05)).g * 0.4;
+        float fire = smoothstep(0.10, 0.0, abs(veins - 0.5)) * near;
+        float l = inside * (0.10 + 0.30 * near + 0.35 * fire + 0.35 * exp(shape * 16.0)) + exp(-abs(shape) * 110.0) * 1.1 + exp(-max(shape, 0.0) * 26.0) * 0.22 * (1.0 - inside);
+        fragColor = vec4(hot(l) * a, inside * (0.42 + 0.20 * near) * a);
     }
 }

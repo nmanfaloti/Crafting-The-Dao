@@ -7,6 +7,7 @@ import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.client.vfx.GoldenHand;
+import net.ctd.ctdmod.combat.feat.PalmFeat;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -16,7 +17,7 @@ final class PalmShock implements WorldEffect {
     static final int GOLD = 0xFFB52E;
     static final int BRIGHT = 0xFFE9A8;
     /** Ticks to get there, and to vanish. */
-    private static final float GOES = 4;
+    private static final float GOES = PalmFeat.GOES;
     private static final float FADES = 6;
     /** The light it leaves behind it. */
     private static final int WAKE = 7;

@@ -105,15 +105,17 @@ ANIMS = {
 }
 # the same, whose last hand goes much farther: only what it does around it is not the same
 ANIMS[STYLE + "/secret_unity"] = ANIMS[STYLE + "/secret"]
+# the same as what gives a blow back, when none came
+ANIMS[STYLE + "/martial_lesser"] = ANIMS[STYLE + "/martial_answer"]
 SECRETS = (STYLE + "/secret", STYLE + "/secret_unity")
 
 BASES = [(PLAIN, STYLE)]
 FISTS = {STYLE + "/" + name: hands for name, hands in {
-    "strike_1": "r", "strike_2": "l", "strike_3": "r", "strike_4": "l", "strike_5": "r", "strike_6": "rl", "heavy": "r", "martial_answer": "r", "secret": "r", "secret_unity": "r"}.items()}
+    "strike_1": "r", "strike_2": "l", "strike_3": "r", "strike_4": "l", "strike_5": "r", "strike_6": "rl", "heavy": "r", "martial_answer": "r", "martial_lesser": "r", "secret": "r", "secret_unity": "r"}.items()}
 PIERCES = {*FISTS, STYLE + "/martial"}
 HOLDS = {STYLE + "/heavy": 1}
 STOMPS = {STYLE + "/strike_3": [0.14], STYLE + "/strike_4": [0.16], STYLE + "/strike_5": [0.12], STYLE + "/strike_6": [0.25], STYLE + "/heavy": [0.47], STYLE + "/martial": [0.20],
-          STYLE + "/martial_answer": [0.17], **{name: [round(LAST + 0.23, 2)] for name in SECRETS}}
+          STYLE + "/martial_answer": [0.17], STYLE + "/martial_lesser": [0.17], **{name: [round(LAST + 0.23, 2)] for name in SECRETS}}
 CUTS = {name: (BEGINS, BEGINS + BEAT) for name in SECRETS}
 SWINGS = {name: [*({"from": round(BEGINS + BEAT * i, 2), "to": round(BEGINS + BEAT * (i + 1), 2), "fists": "rl"[i % 2]} for i in range(1, len(HEIGHTS))),
                  {"from": round(LAST + 0.18, 2), "to": round(LAST + 0.27, 2), "fists": "rl"}] for name in SECRETS}
@@ -128,11 +130,32 @@ def quake(at, size, ahead):
     return {"at": round(at, 2), "kind": "quake", "size": size, "ahead": ahead}
 
 
-HALO = {"at": 0.14, "kind": "hands", "size": 1.5, "far": 3.4, "up": 1.5, "delay": round(BEGINS - 0.14, 2), "beat": BEAT}
+def stamp(lands, size, ahead, falls=0.2, rises=False):
+    """A hand of light falls flat on the ground and breaks it. @param lands when it does @param falls how long it takes"""
+    return [{"at": round(lands - falls, 2), "kind": "stamp", "size": size, "ahead": ahead, "delay": falls, **({"climb": 90} if rises else {})}, quake(lands, size, ahead)]
+
+
+def pair(at, size, far, up=1.35):
+    """Two that leave side by side."""
+    return [palm(at, size, far, up=up, roll=roll) for roll in (-9, 9)]
+
+
+HALO = {"at": 0.14, "kind": "hands", "size": 1.7, "far": 3.4, "up": 1.5, "delay": round(BEGINS - 0.14, 2), "beat": BEAT}
+STEPS = [quake(BEGINS + BEAT * i, 0.8 + 0.07 * i, 1.4 + 0.08 * i) for i in (2, 7, 12)]
 SHOCKS = {
-    STYLE + "/strike_6": [palm(0.27, 0.95, 2.2)],
-    STYLE + "/heavy": [palm(0.50, 1.25, 2.4)],
-    STYLE + "/martial_answer": [palm(0.20, 1.7, 4.0)],
-    STYLE + "/secret": [HALO, palm(LAST + 0.25, 1.9, 4.0, up=1.6, roll=-9), palm(LAST + 0.25, 1.9, 4.0, up=1.6, roll=9)],
-    STYLE + "/secret_unity": [HALO, palm(LAST + 0.25, 3.0, 11, up=2.4), quake(2.30, 2.4, 2.0), quake(2.40, 2.8, 4.8), quake(2.50, 3.2, 8.0)],
+    STYLE + "/strike_1": [palm(0.16, 0.55, 1.5)],
+    STYLE + "/strike_2": [palm(0.16, 0.55, 1.5, roll=-0.1)],
+    STYLE + "/strike_3": [quake(0.16, 0.9, 0.8), {"at": 0.16, "kind": "wave", "size": 1.5, "ahead": 0.8, "up": 1.2}],
+    STYLE + "/strike_4": stamp(0.18, 1.05, 1.9, falls=0.14),
+    STYLE + "/strike_5": [quake(0.12, 1.0, 0.6), palm(0.12, 1.15, 2.2)],
+    STYLE + "/strike_6": [quake(0.27, 1.6, 1.0), *pair(0.27, 1.35, 6.0, up=1.5)],
+    STYLE + "/heavy": stamp(0.50, 2.2, 2.6, falls=0.26),
+    STYLE + "/ender_rise": stamp(0.40, 1.3, 1.9, falls=0.14, rises=True),
+    STYLE + "/ender_repel": [quake(0.42, 1.4, 1.0), palm(0.42, 1.6, 5.0, up=1.6)],
+    STYLE + "/air_slam": stamp(0.28, 1.8, 1.6, falls=0.18),
+    STYLE + "/martial": [quake(0.20, 2.4, 0.2)],
+    STYLE + "/martial_answer": [quake(0.20, 2.4, 1.2), palm(0.20, 2.7, 11.0, up=2.4)],
+    STYLE + "/martial_lesser": [quake(0.20, 1.5, 1.0), palm(0.20, 1.6, 6.0, up=1.6)],
+    STYLE + "/secret": [HALO, *STEPS, quake(LAST + 0.25, 2.6, 1.6), *pair(LAST + 0.25, 2.4, 8.0, up=2.2)],
+    STYLE + "/secret_unity": [HALO, *pair(LAST + 0.25, 3.0, 11, up=2.6), quake(2.30, 2.4, 2.0), quake(2.40, 2.8, 4.8), quake(2.50, 3.2, 8.0)],
 }

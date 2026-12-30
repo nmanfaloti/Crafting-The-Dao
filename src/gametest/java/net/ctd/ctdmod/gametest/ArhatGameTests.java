@@ -5,16 +5,14 @@ import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 import net.ctd.ctdmod.combat.boon.Tolling;
 import net.ctd.ctdmod.skill.Skills;
 import net.ctd.ctdmod.skill.art.QiArt;
-import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.shape.BellShape;
-import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.boon.Reply;
+import net.ctd.ctdmod.combat.feat.PalmFeat;
 import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
@@ -117,17 +115,52 @@ public class ArhatGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void thePalmThatNobodyStrikesDoesNothing(GameTestHelper h) {
+    public static void thePalmThatNobodyStrikesLeavesAlone(GameTestHelper h) {
         ServerPlayer p = armed(h);
         Husk husk = post(h, p, 2);
         Fighter f = waiting(h, p);
         TechniqueProfile technique = f.rules().technique().orElseThrow();
+        float shaken = husk.getHealth();
+        Husk away = post(h, p, 5);
         ticks(f, technique.blow().length());
-        check(h, f.boon() == null && husk.getHealth() == 1000, "nothing came, nothing goes");
+        check(h, f.boon() == null && husk.getHealth() < shaken, "nothing came: a lesser one leaves by itself");
         check(h, f.tired(technique) > 0, "and it has to rest");
         float health = p.getHealth();
         strikes(husk, p);
         check(h, p.getHealth() < health, "it is over");
+        h.runAfterDelay(PalmFeat.GOES + 1, () -> {
+            check(h, away.getHealth() < 1000, "and it goes farther than the arm");
+            h.succeed();
+        });
+    }
+
+    /** What the plain fists have not: the hands of light reach whoever stands farther. */
+    @GameTest(template = "empty")
+    public static void theHandsOfLightGoFartherThanTheArm(GameTestHelper h) {
+        ServerPlayer p = armed(h);
+        Fighter f = Fighter.of(p);
+        StrikeProfile last = f.rules().strikes().getLast();
+        Husk away = post(h, p, 5);
+        check(h, last.reach() < 5 - away.getBbWidth() / 2, "out of reach of the arm");
+        f.begin(StrikeAction.sudden(last));
+        ticks(f, last.length());
+        h.runAfterDelay(PalmFeat.GOES + 1, () -> {
+            check(h, away.getHealth() < 1000, "the palms fly to them");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aHandFallsBeforeTheHeavyBlow(GameTestHelper h) {
+        ServerPlayer p = armed(h);
+        Fighter f = Fighter.of(p);
+        StrikeProfile heavy = f.rules().heavy();
+        Husk aside = post(h, p, 2.6), behind = post(h, p, -3);
+        aside.setPos(aside.position().add(f.heading(90).scale(2)));
+        f.begin(StrikeAction.sudden(heavy));
+        ticks(f, heavy.length());
+        check(h, aside.getHealth() < 1000, "all those under it");
+        check(h, behind.getHealth() == 1000, "and nobody else");
         h.succeed();
     }
 
@@ -196,25 +229,6 @@ public class ArhatGameTests {
         float health = p.getHealth();
         art(h, "buddha_palm").unleash(other, 1, () -> { });
         h.succeedWhen(() -> check(h, p.getHealth() < health, "it goes through"));
-    }
-
-    private static boolean isOver(Vec3 one, Vec3 other) {
-        return one.subtract(other).horizontalDistance() < 0.01;
-    }
-
-    /** The first hand falls where they were, the second one rises where they are. */
-    @GameTest(template = "empty")
-    public static void theSecondHandRisesWhereTheyWent(GameTestHelper h) {
-        BlastShape shape = (BlastShape) art(h, "buddha_palm").shape();
-        Vec3 from = h.absoluteVec(new Vec3(4.5, 2, 1)), first = h.absoluteVec(new Vec3(2.5, 2, 4)), then = h.absoluteVec(new Vec3(6.5, 2, 7));
-        Score score = new Score(h.getLevel(), from, new Vec3(0, 0, 1), first, 1);
-        shape.write(score);
-        check(h, score.calls().size() == 2 && score.calls().get(0).at() < score.calls().get(1).at(), "looked for twice");
-        score.find(0, first);
-        score.find(1, then);
-        Score told = score.again(shape);
-        check(h, isOver(told.marks().get(0).place(), first) && isOver(told.marks().get(1).place(), then), "each where they were");
-        h.succeed();
     }
 
     /** Seen from above, the hand that lies on it hides what it dug. */

@@ -92,16 +92,12 @@ public final class ShaolinArts {
     /** A hand of the Buddha comes down out of the clouds and leaves its print; the other one rises under whoever ran away. */
     static final class BuddhaPalm implements ArtPainter {
         private static final float FROM = 26;
-        private static final float UNDER = 1.6f;
-        private static final float OVER = 3.4f;
+        /** Of the line round what it crushes, in blocks. */
+        private static final float EDGE = 0.22f;
 
         @Override
         public float gloom(ArtScene scene, float time) {
             return 0.55f * during(time, 0, scene.length(), 16);
-        }
-
-        private static boolean isFromSky(Mark mark) {
-            return mark.index() % 2 == 0;
         }
 
         @Override
@@ -112,11 +108,8 @@ public final class ShaolinArts {
                 }
                 scene.announce(light, mark, time);
                 float come = Mth.clamp((time - mark.from()) / (mark.at() - mark.from()), 0, 1);
-                if (isFromSky(mark)) {
-                    falls(scene, light, mark, time, come);
-                } else {
-                    rises(scene, light, mark, time, come);
-                }
+                light.ring(up(mark.place(), 0.06), mark.size(), EDGE, scene.bright(), during(time, mark.from(), mark.at() + 2, 4));
+                falls(scene, light, mark, time, come);
                 burst(scene, light, mark.place(), mark.size() * 1.6f, time - mark.at(), 1);
             }
         }
@@ -136,26 +129,11 @@ public final class ShaolinArts {
             light.pillar(mark.place(), 24, mark.size() * 0.9f, scene.deep(), fade(time, mark.at(), 14));
         }
 
-        static void rises(ArtScene scene, ArtLight light, Mark mark, float time, float come) {
-            float half = mark.size() * 1.2f;
-            float out = ramp(time, mark.at() - 2, 4);
-            float shown = ramp(time, mark.at() - 3, 2) * (1 - ramp(time, mark.at() + 9, 12));
-            Vec3 at = up(mark.place(), Mth.lerp(out, -UNDER, OVER));
-            light.hand(at, UP, mark.way().reverse(), half, false, scene.deep(), shown);
-            light.ground(Light.SEAL, mark.place(), half * 1.1f, -0.03f * time, scene.deep(), 0.9f * ramp(come, 0, 0.5f) * (1 - ramp(time, mark.at() + 6, 8)), 2);
-            for (int i = 0; i < 14; i++) {                           // the ground gives way under it
-                float angle = i * 2.4f;
-                float far = half * (0.35f + 0.6f * Mth.frac(i * 0.618f));
-                Vec3 on = mark.place().add(far * Mth.cos(angle), 0, far * Mth.sin(angle));
-                light.line(Light.SPARK, on, up(on, 1.5 + 5 * out * Mth.frac(i * 0.37f)), 0.12f, scene.bright(), ramp(come, 0.4f, 0.6f) * (1 - ramp(time, mark.at() + 3, 6)), i);
-            }
-        }
-
         @Override
         public void tick(ArtScene scene, int time) {
             for (Mark mark : scene.marks()) {
                 if (time == mark.from()) {
-                    scene.sound(mark.place(), SoundEvents.BELL_RESONATE, 4, isFromSky(mark) ? 0.5f : 0.7f);
+                    scene.sound(mark.place(), SoundEvents.BELL_RESONATE, 4, 0.5f);
                 }
                 if (time == mark.at()) {
                     scene.quake(mark.place(), mark.size());

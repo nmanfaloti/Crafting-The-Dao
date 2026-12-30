@@ -31,7 +31,8 @@ void main() {
     float t = GameTime * 1200.0;
     vec3 v = normalize(eye);
     vec3 n = normalize(normal);
-    if (dot(n, v) < 0.0) {
+    float inside = -dot(n, v);
+    if (inside > 0.0) {
         n = -n;
     }
     float rim = 1.0 - dot(n, v);
@@ -153,10 +154,14 @@ void main() {
     }
     // It appears and goes as paper burns: from ragged holes with bright edges
     float ash = soft(skin * vec2(7.0, 19.0) + n.xy * 1.5) * 0.7 + soft(skin * vec2(19.0, 47.0)) * 0.3;
+    if (kind == 9) {                                     // a hand goes from its fingers to its wrist, whole until then; its hollow is full of light
+        ash = 0.86 * skin.y + 0.14 * soft(skin * vec2(9.0, 11.0));
+        light = mix(light, mix(tint.rgb, vec3(1.0, 0.95, 0.75), 0.45), step(0.12, inside) * step(tint.a, 0.995));
+    }
     float left = tint.a * 1.12 - ash;
     if (left < 0.0) {
         discard;
     }
-    light += white * smoothstep(0.10, 0.0, left) * step(tint.a, 0.995) * 1.2;
+    light += white * smoothstep(kind == 9 ? 0.035 : 0.10, 0.0, left) * step(tint.a, 0.995) * (kind == 9 ? 0.7 : 1.2);
     fragColor = vec4(light, cover);
 }
