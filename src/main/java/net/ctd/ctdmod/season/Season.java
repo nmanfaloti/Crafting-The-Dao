@@ -3,9 +3,10 @@ package net.ctd.ctdmod.season;
 import java.util.Locale;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringRepresentable;
 
 /** The four seasons. The herbs of its element are at their best in each one; those of the Earth, at the centre, have none. */
-public enum Season {
+public enum Season implements StringRepresentable {
     SPRING(ForgeElement.WOOD),
     SUMMER(ForgeElement.FIRE),
     AUTUMN(ForgeElement.METAL),
@@ -27,6 +28,11 @@ public enum Season {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return id();
     }
 
     public Component displayName() {

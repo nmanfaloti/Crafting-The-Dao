@@ -150,6 +150,14 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Where the herbalist of a village works. */
+    public static final BlockDefinition<net.ctd.ctdmod.village.HerbStallBlock> HERB_STALL = block(
+            "Herb Stall",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "herb_stall"),
+            props -> new net.ctd.ctdmod.village.HerbStallBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     /** Turns dried herbs to powder. */
     public static final BlockDefinition<net.ctd.ctdmod.remedy.MortarBlock> MORTAR = block(
             "Mortar",

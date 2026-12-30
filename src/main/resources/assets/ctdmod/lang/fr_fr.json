@@ -2409,5 +2409,18 @@
   "insight.ctdmod.herb.winter": "L'hiver la ralentit",
   "livre.ctdmod.saisons": "Les saisons",
   "livre.ctdmod.saisons.pousse": "Chaque herbe pousse plus vite dans la saison de son élément. L'hiver ralentit les autres.",
-  "livre.ctdmod.saisons.toit": "Sous un toit, même de verre, une herbe ne sent pas les saisons."
+  "livre.ctdmod.saisons.toit": "Sous un toit, même de verre, une herbe ne sent pas les saisons.",
+  "block.ctdmod.herb_stall": "Étal d'herboriste",
+  "entity.minecraft.villager.ctdmod.herbalist": "Herboriste",
+  "message.ctdmod.herb_stall.nobody": "Personne ne tient l'étal",
+  "message.ctdmod.herb_stall.more": "Il en faut %s",
+  "message.ctdmod.herb_stall.empty": "Bourse vide jusqu'à demain",
+  "insight.ctdmod.herb_stall.purse": "Bourse du jour : %s cristaux",
+  "insight.ctdmod.herb_stall.deal": "%s contre %s en cristaux",
+  "insight.ctdmod.herb_stall.bring": "Achète les herbes et les plats spirituels",
+  "livre.ctdmod.village": "L'herboriste du village",
+  "livre.ctdmod.village.etal": "Un villageois sans métier s'y installe, et cultive la terre labourée autour.",
+  "livre.ctdmod.village.vendre": "Pose une herbe ou un plat sur l'étal : il te l'achète. Plus elle est vieille ou plus il est réussi, mieux il paie.",
+  "livre.ctdmod.village.acheter": "Sa monnaie : %s. Ce qu'il vend change avec les saisons.",
+  "livre.ctdmod.village.rare": "Une herbe hors saison coûte le double, et se vend le double."
 }

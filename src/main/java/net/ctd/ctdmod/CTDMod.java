@@ -28,6 +28,7 @@ import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
 import net.ctd.ctdmod.recipe.CompletionEffects;
 import net.ctd.ctdmod.village.AlchemistVillager;
+import net.ctd.ctdmod.village.HerbalistVillager;
 
 import org.slf4j.Logger;
 
@@ -105,6 +106,7 @@ public class CTDMod {
         net.ctd.ctdmod.skill.RandomSkillFunction.register(modEventBus);
         net.ctd.ctdmod.formation.ManuscriptLoot.register(modEventBus);
         AlchemistVillager.register(modEventBus);
+        HerbalistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);
