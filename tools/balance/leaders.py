@@ -247,7 +247,7 @@ def blocks():
            ("list", ["Dégâts : la valeur du fichier. Les arts sont ensuite réduits à 80 % contre un joueur, les coups d'arme non.",
                      f"Reçus : pour un joueur de royaume 2 ou plus, dont le corps réduit déjà les dégâts à {percent(REFINED)}.",
                      f"Tenue de maître : {sum(OUTFIT['protection'].values())} d'armure, sans enchantement.",
-                     "Touches : ce que l'attaque envoie. Toutes ne visent pas le même endroit : un joueur en prend rarement plus d'une ou deux.",
+                     "Touches : ce que l'attaque envoie. Toutes ne visent pas le même endroit : ce n'est pas le nombre de coups reçus.",
                      f"Une exécution laisse toujours {number(constant('combat/Executions', 'LEFT'))} point de vie au joueur.",
                      "Sous la moitié de sa vie, son arme s'enflamme : la brûlure s'ajoute aux coups et n'est pas comptée ici."])]
     for sect in SECTS:
