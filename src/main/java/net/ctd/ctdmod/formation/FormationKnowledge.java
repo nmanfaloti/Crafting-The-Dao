@@ -20,7 +20,8 @@ public final class FormationKnowledge {
 
     public static boolean knows(Player player, ResourceKey<Formation> formation) {
         return DiscoveryRules.of(player.registryAccess()).knownAtStart().contains(formation)
-                || player.getData(CTDAttachments.FORMATIONS).has(formation);
+                || player.getExistingData(CTDAttachments.FORMATIONS)
+                        .filter(discovered -> discovered.has(formation)).isPresent();
     }
 
     /** Whether a player can lay it: in creative, they do not have to know it. */
@@ -39,7 +40,7 @@ public final class FormationKnowledge {
     public static Discoveries<Formation> of(Player player) {
         Set<ResourceKey<Formation>> known =
                 new HashSet<>(DiscoveryRules.of(player.registryAccess()).knownAtStart());
-        known.addAll(player.getData(CTDAttachments.FORMATIONS).found());
+        player.getExistingData(CTDAttachments.FORMATIONS).ifPresent(discovered -> known.addAll(discovered.found()));
         return new Discoveries<>(Set.copyOf(known));
     }
 
