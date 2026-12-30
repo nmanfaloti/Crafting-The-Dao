@@ -62,6 +62,11 @@ public final class CTDEntities {
                     .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).noSave().noSummon().fireImmune()
                     .build(CTDMod.MODID + ":lightning_image"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.skill.effect.EmptySkin>> EMPTY_SKIN =
+            DR.register("empty_skin", () -> EntityType.Builder.<net.ctd.ctdmod.skill.effect.EmptySkin>of(net.ctd.ctdmod.skill.effect.EmptySkin::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).noSave().noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":empty_skin"));
+
     /** The soul banner a player has planted. */
     public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.skill.effect.PlantedBanner>> PLANTED_BANNER =
             DR.register("planted_banner", () -> EntityType.Builder.<net.ctd.ctdmod.skill.effect.PlantedBanner>of(net.ctd.ctdmod.skill.effect.PlantedBanner::new, MobCategory.MISC)
@@ -93,6 +98,8 @@ public final class CTDEntities {
                 event.put(TRAINING_DUMMY.get(), TrainingDummy.createAttributes().build()));
         modEventBus.addListener((EntityAttributeCreationEvent event) ->
                 event.put(LIGHTNING_IMAGE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) ->
+                event.put(EMPTY_SKIN.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
         modEventBus.addListener((EntityAttributeCreationEvent event) ->
                 event.put(WANDERING_CULTIVATOR.get(), WanderingCultivator.createAttributes().build()));
     }

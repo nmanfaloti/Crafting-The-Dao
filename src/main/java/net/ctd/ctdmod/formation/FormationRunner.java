@@ -15,6 +15,7 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.breach.FormationEye;
+import net.ctd.ctdmod.formation.brief.BriefCenter;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
 import net.ctd.ctdmod.formation.effect.OwnerAlert;
@@ -64,11 +65,12 @@ import net.neoforged.neoforge.items.IItemHandler;
  */
 public final class FormationRunner implements ActiveFormation {
     /** Dimensions where no formation runs. */
-    private static final TagKey<DimensionType> NO_FORMATIONS = TagKey.create(Registries.DIMENSION_TYPE,
+    public static final TagKey<DimensionType> NO_FORMATIONS = TagKey.create(Registries.DIMENSION_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "no_formations"));
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_OWNER_NAME = "OwnerName";
     private static final String TAG_OWNER_XP = "OwnerXp";
+    private static final String TAG_OWNER_TAUGHT = "OwnerTaught";
     private static final String TAG_RADIUS = "Radius";
     private static final String TAG_HEIGHT = "Height";
     private static final String TAG_ZONE = "Zone";
@@ -96,6 +98,9 @@ public final class FormationRunner implements ActiveFormation {
     private static long starts;
 
     private final BlockEntity center;
+    /** The same centre when it is only drawn in the air, for a moment. */
+    @Nullable
+    private final BriefCenter brief;
     private final FormationHost host;
     private final FormationSupport support;
     @Nullable
@@ -103,6 +108,8 @@ public final class FormationRunner implements ActiveFormation {
     /** Kept to show it while the owner is offline. Empty if unknown. */
     private String ownerName = "";
     private FormationLevel ownerLevel = FormationLevel.NOVICE;
+    /** False for one laid before formations had to be discovered, until its owner learns it. */
+    private boolean ownerTaught = true;
     /** The zone of the running formation, or {@code null} while it is off. */
     @Nullable
     private FormationShape shape;
@@ -146,6 +153,7 @@ public final class FormationRunner implements ActiveFormation {
 
     public FormationRunner(BlockEntity center, FormationHost host, FormationSupport support) {
         this.center = center;
+        this.brief = center instanceof BriefCenter drawn ? drawn : null;
         this.host = host;
         this.support = support;
         journal = new FormationJournal(center::setChanged);
@@ -186,6 +194,9 @@ public final class FormationRunner implements ActiveFormation {
 
     /** Lets its owner find it in their list, also once it is not loaded any more. */
     private void tellSect() {
+        if (isBrief()) {
+            return;
+        }
         SectRegistry.of(((ServerLevel) level()).getServer()).update(this);
     }
 
@@ -238,6 +249,9 @@ public final class FormationRunner implements ActiveFormation {
         if (player == null) {
             return;
         }
+        if (!ownerTaught) {
+            teachOldOwner(player);
+        }
         String name = player.getGameProfile().getName();
         FormationLevel mastery = FormationProgress.levelOf(player);
         if (mastery != ownerLevel || !name.equals(ownerName)) {
@@ -245,6 +259,14 @@ public final class FormationRunner implements ActiveFormation {
             ownerName = name;
             sync();
         }
+    }
+
+    private void teachOldOwner(ServerPlayer player) {
+        if (planKey() != null) {
+            FormationKnowledge.learn(player, planKey());
+        }
+        ownerTaught = true;
+        saveLater();
     }
 
     // STARTING AND STOPPING
@@ -455,10 +477,13 @@ public final class FormationRunner implements ActiveFormation {
     private void halt() {
         fusion.leave();
         FormationManager.remove(level(), this);
+        paused = false;
+        if (isBrief()) {
+            return;
+        }
         FormationGuard.remove(this);
         putOutCorners();
         runes.stop(level(), shape);
-        paused = false;
     }
 
     @Override
@@ -471,8 +496,40 @@ public final class FormationRunner implements ActiveFormation {
         shape = null;
         formation = null;
         breachedTicks = 0;
-        showActive(false);
+        if (brief != null) {
+            brief.onOver();
+        } else {
+            showActive(false);
+        }
         playSound(SoundEvents.BEACON_DEACTIVATE);
+    }
+
+    // FOR A MOMENT ONLY
+
+    /** Whether a skill drew it for a moment: it has no block, no energy, no runes, and nothing of it is saved. */
+    public boolean isBrief() {
+        return brief != null;
+    }
+
+    /** Whose it is, before it acts. It has the lowest level that can have its formation, whatever theirs is. */
+    public void drawnBy(ServerPlayer caster) {
+        owner = caster.getUUID();
+        ownerName = caster.getGameProfile().getName();
+        ownerLevel = plannedFormation().minLevel();
+    }
+
+    /** Lets it act, until it is turned off. */
+    public void beginBriefly(FormationShape where) {
+        formation = plannedFormation();
+        shape = where;
+        FormationManager.add(level(), this);
+        startTicker();
+        playSound(SoundEvents.BEACON_ACTIVATE);
+    }
+
+    /** Its tick: only what it does. */
+    public void tickBriefly() {
+        ticker.tick((ServerLevel) level());
     }
 
     // BREACH
@@ -706,6 +763,9 @@ public final class FormationRunner implements ActiveFormation {
     /** Follows the runes and the protected blocks on the client, which finds them in the world by itself. */
     public void clientTick() {
         breachedTicks = Math.max(breachedTicks - 1, Math.min(breachedTicks, 1)); // The server tells when it ends
+        if (isBrief()) {
+            return;
+        }
         Formation running = isActive() ? plannedFormation() : null;
         if (running == null) {
             runes.clear();
@@ -953,6 +1013,9 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void teachOwner(int xp) {
+        if (isBrief()) {
+            return;
+        }
         xpDue += xp * runes.change(RuneValues.MASTERY, 1, 1);
         int whole = (int) xpDue;
         xpDue -= whole;
@@ -961,7 +1024,7 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void useEnergy(int ticks) {
-        if (formation.usesEnergy() && !takeEnergy(ticks)) {
+        if (!isBrief() && formation.usesEnergy() && !takeEnergy(ticks)) {
             runOut();
         }
     }
@@ -974,6 +1037,12 @@ public final class FormationRunner implements ActiveFormation {
 
     @Override
     public void shatter() {
+        if (isBrief()) {
+            sendEvent(EVENT_SHATTER);
+            playSound(SoundEvents.GLASS_BREAK);
+            deactivate();
+            return;
+        }
         List<BlockPos> corners = shape.corners().stream().filter(level()::isLoaded).toList();
         if (!corners.isEmpty()) {
             OwnerAlert.tellEvent(this, FormationEventKind.CORNER_SHATTERED, "");
@@ -987,6 +1056,10 @@ public final class FormationRunner implements ActiveFormation {
     }
 
     private void sendEvent(int event) {
+        if (brief != null) {
+            brief.tell(event);
+            return;
+        }
         level().blockEvent(pos(), center.getBlockState().getBlock(), event, 0);
     }
 
@@ -1073,7 +1146,9 @@ public final class FormationRunner implements ActiveFormation {
 
     public void sync() {
         saveLater();
-        if (level() != null && !level().isClientSide()) {
+        if (brief != null) {
+            brief.sync();
+        } else if (level() != null && !level().isClientSide()) {
             level().sendBlockUpdated(pos(), center.getBlockState(), center.getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
@@ -1086,11 +1161,9 @@ public final class FormationRunner implements ActiveFormation {
         }
         tag.putString(TAG_OWNER_NAME, ownerName);
         tag.putInt(TAG_OWNER_XP, ownerLevel.requiredXp());
+        tag.putBoolean(TAG_OWNER_TAUGHT, ownerTaught);
         if (shape != null) {
-            tag.putInt(TAG_RADIUS, shape.radius());
-            tag.putInt(TAG_HEIGHT, shape.height());
-            tag.putString(TAG_ZONE, shape.form().getSerializedName());
-            tag.putInt(TAG_MARGIN, shape.margin());
+            saveShape(shape, tag);
             tag.putLong(TAG_CORNER_LOST, cornerLost);
             tag.putInt(TAG_BREACHED, breachedTicks);
         }
@@ -1115,7 +1188,8 @@ public final class FormationRunner implements ActiveFormation {
         owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
         ownerName = tag.getString(TAG_OWNER_NAME);
         ownerLevel = FormationLevel.fromXp(tag.getInt(TAG_OWNER_XP));
-        shape = tag.contains(TAG_RADIUS) ? loadShape(tag) : null;
+        ownerTaught = owner == null || tag.getBoolean(TAG_OWNER_TAUGHT);
+        shape = tag.contains(TAG_RADIUS) ? loadShape(pos(), tag) : null;
         cornerLost = tag.contains(TAG_CORNER_LOST) ? tag.getLong(TAG_CORNER_LOST) : NEVER;
         breachedTicks = tag.getInt(TAG_BREACHED);
         givenName = tag.getString(TAG_GIVEN_NAME);
@@ -1134,9 +1208,18 @@ public final class FormationRunner implements ActiveFormation {
         fusion.load(tag);
     }
 
-    private FormationShape loadShape(CompoundTag tag) {
+    /** Writes a zone as the one of a running formation. */
+    public static void saveShape(FormationShape shape, CompoundTag tag) {
+        tag.putInt(TAG_RADIUS, shape.radius());
+        tag.putInt(TAG_HEIGHT, shape.height());
+        tag.putString(TAG_ZONE, shape.form().getSerializedName());
+        tag.putInt(TAG_MARGIN, shape.margin());
+    }
+
+    /** Reads what {@link #saveShape} wrote. */
+    public static FormationShape loadShape(BlockPos core, CompoundTag tag) {
         int height = tag.contains(TAG_HEIGHT) ? tag.getInt(TAG_HEIGHT) : FormationShape.LOWEST_HEIGHT;
         ZoneForm form = ZoneForm.CODEC.byName(tag.getString(TAG_ZONE), ZoneForm.ROUND);
-        return new FormationShape(pos(), tag.getInt(TAG_RADIUS), height, form, tag.getInt(TAG_MARGIN));
+        return new FormationShape(core, tag.getInt(TAG_RADIUS), height, form, tag.getInt(TAG_MARGIN));
     }
 }

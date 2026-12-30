@@ -3,6 +3,9 @@
     "ctdmod:formation_echo",
     "ctdmod:training",
     "ctdmod:inner_blast",
-    "ctdmod:soul_strike"
+    "ctdmod:soul_strike",
+    "ctdmod:star_drain",
+    "ctdmod:star_excess",
+    "ctdmod:bell_wave"
   ]
 }

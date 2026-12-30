@@ -8,6 +8,7 @@
       "grandmaster": 4.0
     }
   },
+  "instant": false,
   "max_radius": {
     "novice": 5,
     "intermediate": 9,

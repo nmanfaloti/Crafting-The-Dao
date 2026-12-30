@@ -27,6 +27,7 @@ import net.minecraft.util.ExtraCodecs;
  *   "energy_use": 2,                                    // optional, compared to the other formations
  *   "crystal_time": { "novice": 1, ... },               // optional, how many times longer a crystal lasts
  *   "one_per_owner": true,                              // optional
+ *   "instant": false,                                   // optional, for those of no use in a fight
  *   "look": { "circle": "ctdmod:qi_gathering" },        // optional, see FormationLook
  *   "runes": { ... }                                    // optional, see RuneSupport
  * }
@@ -41,11 +42,12 @@ import net.minecraft.util.ExtraCodecs;
  * @param energyUse how fast it uses its energy, 1 being the normal speed. With 0, it needs no fuel at all
  * @param crystalTime for each level of the owner, how many times longer a crystal lasts
  * @param onePerOwner whether a player can only run one at a time
+ * @param instant   whether a skill can draw it for a moment, see {@link net.ctd.ctdmod.formation.brief.BriefFormations}
  * @param runes     what the runes added to it do
  */
 public record Formation(FormationEffect effect, Map<FormationLevel, Integer> maxRadius,
         Map<FormationLevel, Integer> height, ZoneForm zone, int zoneMargin, FormationLevel minLevel,
-        float energyUse, Map<FormationLevel, Float> crystalTime, boolean onePerOwner, FormationLook look,
+        float energyUse, Map<FormationLevel, Float> crystalTime, boolean onePerOwner, boolean instant, FormationLook look,
         RuneSupport runes) {
     /** Keeps the search for the flags short, whatever a datapack asks for. */
     private static final int RADIUS_LIMIT = 48;
@@ -78,6 +80,7 @@ public record Formation(FormationEffect effect, Map<FormationLevel, Integer> max
             FormationLevel.perLevelCodec(ExtraCodecs.POSITIVE_FLOAT)
                     .optionalFieldOf("crystal_time", USUAL_CRYSTAL_TIME).forGetter(Formation::crystalTime),
             Codec.BOOL.optionalFieldOf("one_per_owner", false).forGetter(Formation::onePerOwner),
+            Codec.BOOL.optionalFieldOf("instant", true).forGetter(Formation::instant),
             FormationLook.CODEC.optionalFieldOf("look", FormationLook.DEFAULT).forGetter(Formation::look),
             RuneSupport.CODEC.optionalFieldOf("runes", RuneSupport.NONE).forGetter(Formation::runes)
     ).apply(instance, Formation::new));

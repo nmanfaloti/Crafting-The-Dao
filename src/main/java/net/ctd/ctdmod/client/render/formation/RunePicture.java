@@ -14,9 +14,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 /**
  * Look of a rune: ink on the ground, or light while its formation runs.
  *
+ * @param sign   the picture of the light
  * @param radius of the picture, in blocks
  */
-record RunePicture(RenderType ink, RenderType lit, float radius) {
+record RunePicture(RenderType ink, RenderType lit, ResourceLocation sign, float radius) {
     /** Height over the floor, in blocks, so that the pictures do not mix with it. */
     static final float HEIGHT = 0.02f;
 
@@ -29,7 +30,8 @@ record RunePicture(RenderType ink, RenderType lit, float radius) {
     static RunePicture of(ResourceLocation name, float radius) {
         return new RunePicture(
                 RenderType.entityTranslucent(FormationVertices.formationTexture(name.withSuffix("_ink"))),
-                FormationRenderTypes.glow(FormationVertices.formationTexture(name.withSuffix("_lit"))), radius);
+                FormationRenderTypes.glow(FormationVertices.formationTexture(name.withSuffix("_lit"))),
+                FormationVertices.formationTexture(name.withSuffix("_lit")), radius);
     }
 
     <T extends BlockEntity & AnimatedRune> void draw(PoseStack poseStack, MultiBufferSource buffers, T rune,

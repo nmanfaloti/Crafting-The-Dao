@@ -9,6 +9,7 @@
     },
     "max_machines": 64
   },
+  "instant": false,
   "max_radius": {
     "novice": 5,
     "intermediate": 9,

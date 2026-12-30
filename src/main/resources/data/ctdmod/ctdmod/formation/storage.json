@@ -2,6 +2,7 @@
   "effect": {
     "type": "ctdmod:storage"
   },
+  "instant": false,
   "max_radius": {
     "novice": 5,
     "intermediate": 9,

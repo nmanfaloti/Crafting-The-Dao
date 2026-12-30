@@ -17,6 +17,7 @@
     "notice_range": 8,
     "notice_ticks": 1200
   },
+  "instant": false,
   "max_radius": {
     "novice": 3,
     "intermediate": 5,

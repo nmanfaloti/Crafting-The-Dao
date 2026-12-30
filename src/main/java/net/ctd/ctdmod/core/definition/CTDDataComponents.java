@@ -26,7 +26,7 @@ public class CTDDataComponents {
             .build()
         );
 
-    /** The formation drawn on a formation plan. */
+    /** The formation drawn on a formation plan, or taught by a manuscript. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<Formation>>> FORMATION =
         DR.register("formation", () -> DataComponentType.<ResourceKey<Formation>>builder()
             .persistent(ResourceKey.codec(CTDRegistries.FORMATION))

@@ -1,0 +1,37 @@
+{
+  "realm": 3,
+  "qi": 0.03,
+  "gesture": {
+    "movement": "sealing_finger",
+    "strike": 4,
+    "length": 10,
+    "pace": 0.4
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:sealing_finger",
+    "reach": 3.0,
+    "arc": 70,
+    "step": 0.35,
+    "touch": {
+      "damage": 1.0,
+      "posture": 5
+    },
+    "points": 3,
+    "fades": 120,
+    "seal": {
+      "ticks": 60,
+      "against_players": 30,
+      "growth": 5,
+      "resisted_after": 100
+    }
+  }
+}

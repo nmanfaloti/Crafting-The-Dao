@@ -1,0 +1,43 @@
+{
+  "realm": 6,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "universe_sleeve",
+    "strike": 5,
+    "length": 22,
+    "pace": 0.5
+  },
+  "again": {
+    "movement": "universe_sleeve_open",
+    "strike": 4,
+    "length": 11,
+    "pace": 0.6
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:universe_sleeve",
+    "reach": 4.0,
+    "arc": 90.0,
+    "weakness": 0.3,
+    "growth": 0.03,
+    "tallest": 3.0,
+    "best_cultivator": "expert",
+    "keeps": 6000,
+    "out": {
+      "distance": 3.0,
+      "stun": 20
+    },
+    "players": {
+      "stay": 60,
+      "resist": 100
+    }
+  }
+}

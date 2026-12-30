@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * How to draw a rune, how it gets on with the others and what it does to each formation. All comes from its data.
  *
  * @param runes      all the runes, in the order of the guide
- * @param formations all the formations, in the order of the guide
+ * @param formations those that the player knows, in the order of the guide
  */
 record RunePage(ResourceKey<FormationRune> key, FormationRune rune, List<Holder.Reference<FormationRune>> runes,
         List<Holder.Reference<Formation>> formations) implements GuidePage {

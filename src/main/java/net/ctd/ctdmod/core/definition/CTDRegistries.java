@@ -16,6 +16,7 @@ import net.ctd.ctdmod.alchemy.flame.FlameAttack;
 import net.ctd.ctdmod.alchemy.flame.FlamePassive;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillEffect;
+import net.ctd.ctdmod.formation.DiscoveryRules;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.breach.BreachRules;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
@@ -67,6 +68,8 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * {@code data/<namespace>/ctdmod/formation_fusion/}, synced);</li>
  * <li>{@link #FORMATION_BREACH}: the numbers of breaching a formation (datapack JSON in
  * {@code data/<namespace>/ctdmod/formation_breach/}, synced);</li>
+ * <li>{@link #FORMATION_DISCOVERY}: how the formations are discovered (datapack JSON in
+ * {@code data/<namespace>/ctdmod/formation_discovery/}, synced for the guide);</li>
  * <li>{@link #SKILL_EFFECT_TYPES}: kinds of effects of skills (code);</li>
  * <li>{@link #SKILL}: the skills (datapack JSON in {@code data/<namespace>/ctdmod/skill/}, synced);</li>
  * <li>{@link #FLYING_WEAPON}: how each kind of weapon flies (datapack JSON in {@code data/<namespace>/ctdmod/flying_weapon/},
@@ -88,6 +91,7 @@ public final class CTDRegistries {
             key("fusion_power_type");
     public static final ResourceKey<Registry<FormationFusion>> FORMATION_FUSION = key("formation_fusion");
     public static final ResourceKey<Registry<BreachRules>> FORMATION_BREACH = key("formation_breach");
+    public static final ResourceKey<Registry<DiscoveryRules>> FORMATION_DISCOVERY = key("formation_discovery");
     public static final ResourceKey<Registry<ExplosionReaction>> EXPLOSION_REACTION_KEY = key("explosion_reaction");
     public static final ResourceKey<Registry<MultiblockPattern>> MULTIBLOCK_PATTERN = key("multiblock");
     public static final ResourceKey<Registry<CauldronTier>> CAULDRON_TIER = key("cauldron_tier");
@@ -172,6 +176,7 @@ public final class CTDRegistries {
         event.dataPackRegistry(RUNE_COMBINATION, RuneCombination.CODEC, RuneCombination.CODEC);
         event.dataPackRegistry(FORMATION_FUSION, FormationFusion.CODEC, FormationFusion.CODEC);
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
+        event.dataPackRegistry(FORMATION_DISCOVERY, DiscoveryRules.CODEC, DiscoveryRules.CODEC);
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
         event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
         event.dataPackRegistry(CULTIVATOR_PATH, CultivatorPath.CODEC, CultivatorPath.CODEC);

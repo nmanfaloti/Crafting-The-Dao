@@ -83,6 +83,11 @@ public record PrisonEffect(Map<FormationLevel, Integer> seconds, int captureTick
     }
 
     @Override
+    public boolean bars(ActiveFormation formation, LivingEntity entity) {
+        return FormationFriends.isEnemy(formation, entity);
+    }
+
+    @Override
     public FormationTicker start(ActiveFormation formation) {
         return new Prison(formation, this);
     }

@@ -99,6 +99,7 @@ public final class SkillKeys {
         var refusal = caster.refusal(slot);
         if (refusal.isPresent()) {
             (refusal.get() == SkillCaster.Refusal.WEAPON ? SkillCaster.inSlot(player, slot).map(skill -> skill.effect().lack(player))
+                    : refusal.get() == SkillCaster.Refusal.OBSTACLE ? caster.obstacle(slot)
                     : refusal.get().message(SCREEN.getTranslatedKeyMessage())).ifPresent(told -> player.displayClientMessage(told, true));
             return;
         }

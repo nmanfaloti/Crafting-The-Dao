@@ -5,6 +5,7 @@
     "ctdmod:warden",
     "ctdmod:wither",
     "ctdmod:style_manual",
-    "ctdmod:skill_manual"
+    "ctdmod:skill_manual",
+    "ctdmod:formation_manuscripts"
   ]
 }
