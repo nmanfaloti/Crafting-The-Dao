@@ -32,10 +32,14 @@ public record SkyCalendar(long ahead, long starsUntil) {
         return Season.values()[(int) (inYear(age) / SeasonSettings.LENGTH)];
     }
 
+    /** How much of the season is over, from 0 to 1. */
+    public float part(long age) {
+        return (inYear(age) % SeasonSettings.LENGTH) / (float) SeasonSettings.LENGTH;
+    }
+
     /** How far the colours have gone to those of the next season: 0 most of the time, then a few steps. */
     public float turning(long age) {
-        float part = (inYear(age) % SeasonSettings.LENGTH) / (float) SeasonSettings.LENGTH;
-        float turned = Mth.clamp((part - SeasonSettings.TURNS_FROM) / (1 - SeasonSettings.TURNS_FROM), 0, 1);
+        float turned = Mth.clamp((part(age) - SeasonSettings.TURNS_FROM) / (1 - SeasonSettings.TURNS_FROM), 0, 1);
         return Mth.floor(turned * SeasonSettings.STEPS) / (float) SeasonSettings.STEPS;
     }
 

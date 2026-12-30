@@ -28,9 +28,6 @@ import org.joml.Vector3f;
 public final class GuardianPowerEffect implements WorldEffect {
     /** Ticks the traces stay after the blow. */
     private static final int FADES = 26;
-    private static final float LIFT = 0.08f;
-    /** Pieces of a circle of light. */
-    private static final int PIECES = 12;
     /** From the middle of the serpent to its jaws. */
     private static final float JAWS = 1.7f;
 
@@ -206,72 +203,42 @@ public final class GuardianPowerEffect implements WorldEffect {
         brush.facing(Effect.SWIRL, heart, 2.4f - 0.9f * part, rgb(), 0.75f * part, seed);
         brush.facing(Effect.GLOW, heart, 1 + part, rgb(), 0.35f * part, seed + 1);
         brush.facing(Effect.SPARKS, heart, 1.8f, accent(), part, seed + 2);
-        brush.flat(Effect.SWIRL, power.foot().add(0, LIFT, 0), 2.2f, rgb(), 0.6f * part, seed + 3);
+        brush.flat(Effect.SWIRL, power.foot().add(0, GroundMarks.LIFT, 0), 2.2f, rgb(), 0.6f * part, seed + 3);
     }
 
     /** Where it will fall: an outline from the start, which fills up until the blow. */
     private void warn(PoseStack pose, FxBrush brush, float part) {
+        GroundMarks marks = marks(pose, brush);
         float seen = Math.min(1, part * 5) * (0.75f + 0.25f * Mth.sin(part * part * 40));
         switch (kind) {
             case WHITE_TIGER, THUNDER_QILIN -> {
                 float radius = (float) (kind == GuardianKind.WHITE_TIGER ? GuardianSettings.LEAP_RADIUS : GuardianSettings.BOLT_RADIUS);
-                ring(pose, brush, radius, seen);
-                ring(pose, brush, radius * part, 0.6f * seen);
+                marks.ring(radius, seen);
+                marks.ring(radius * part, 0.6f * seen);
                 Blast.flat(kind == GuardianKind.WHITE_TIGER ? Effect.GLOW : Effect.THREADS, pose, brush.buffers(), radius * 1.1f, rgb(), 0.6f * part, seed);
             }
             case FROST_WOLF -> {
-                ring(pose, brush, (float) GuardianSettings.HOWL_REACH, 0.6f * seen);
-                ring(pose, brush, (float) GuardianSettings.HOWL_REACH * (1 - part) + 0.8f, 0.5f * seen);
+                marks.ring((float) GuardianSettings.HOWL_REACH, 0.6f * seen);
+                marks.ring((float) GuardianSettings.HOWL_REACH * (1 - part) + 0.8f, 0.5f * seen);
             }
             case JADE_SERPENT -> {
                 float wide = (float) Math.acos(GuardianSettings.BREATH_NARROW);
                 float far = (float) GuardianSettings.BREATH_REACH;
-                line(pose, brush, -wide, far, 0.10f, seen);
-                line(pose, brush, wide, far, 0.10f, seen);
-                arc(pose, brush, heading - wide, heading + wide, far, 0.10f, seen);
-                arc(pose, brush, heading - wide, heading + wide, far * part, 0.16f, 0.6f * seen);
+                marks.line(heading - wide, far, 0.10f, seen);
+                marks.line(heading + wide, far, 0.10f, seen);
+                marks.arc(heading - wide, heading + wide, far, 0.10f, seen);
+                marks.arc(heading - wide, heading + wide, far * part, 0.16f, 0.6f * seen);
             }
             case EMBER_LION -> {
                 for (int i = -1; i <= 1; i++) {
-                    line(pose, brush, -i * GuardianSettings.ROAR_SPREAD, (float) GuardianSettings.ROAR_REACH, 0.12f + 0.5f * part, seen * 0.8f);
+                    marks.line(heading - i * GuardianSettings.ROAR_SPREAD, (float) GuardianSettings.ROAR_REACH, 0.12f + 0.5f * part, seen * 0.8f);
                 }
             }
         }
     }
 
-    private void ring(PoseStack pose, FxBrush brush, float radius, float strength) {
-        arc(pose, brush, 0, Mth.TWO_PI, radius, 0.10f, strength);
-    }
-
-    /** A band of light on the ground that follows it, {@code width} on each side. */
-    private void arc(PoseStack pose, FxBrush brush, float from, float to, float radius, float width, float strength) {
-        if (radius > width && strength > 0.01f) {
-            float piece = (to - from) / PIECES;
-            boolean closed = to - from >= Mth.TWO_PI;
-            for (int i = 0; i < PIECES; i++) {                                              // a beam dies at its end: each runs under the next
-                float start = from + piece * i;
-                float length = closed || i < PIECES - 1 ? 2 * piece : piece;
-                Aura.sheet(Effect.BEAM, pose, brush.buffers(), 2, 6, (u, v, out) ->
-                        onGround(start + length * (v * 0.5f + 0.5f), radius + u * width * 2, out, strength * 0.7f), rgb(), seed);
-            }
-        }
-    }
-
-    /** The same, straight away from the centre; {@code turn} from the way it looks. */
-    private void line(PoseStack pose, FxBrush brush, float turn, float length, float width, float strength) {
-        float angle = heading + turn;
-        Aura.sheet(Effect.BEAM, pose, brush.buffers(), 2, 16, (u, v, out) -> {
-            float far = 0.8f + (length - 0.8f) * (v * 0.5f + 0.5f);
-            float aside = u * width * 2;
-            float x = Mth.cos(angle) * far - Mth.sin(angle) * aside;
-            float z = Mth.sin(angle) * far + Mth.cos(angle) * aside;
-            return onGround((float) Math.atan2(z, x), Mth.sqrt(x * x + z * z), out, strength);
-        }, rgb(), seed);
-    }
-
-    private float onGround(float angle, float far, Vector3f out, float strength) {
-        out.set(Mth.cos(angle) * far, relief.height(angle, far) + LIFT, Mth.sin(angle) * far);
-        return strength * relief.open(angle, far);
+    private GroundMarks marks(PoseStack pose, FxBrush brush) {
+        return new GroundMarks(pose, brush, relief, rgb(), seed);
     }
 
     private void landing(PoseStack pose, FxBrush brush, float since, float after) {
@@ -292,6 +259,7 @@ public final class GuardianPowerEffect implements WorldEffect {
     }
 
     private void breath(PoseStack pose, FxBrush brush, float since, float after) {
+        GroundMarks marks = marks(pose, brush);
         RandomSource random = RandomSource.create(seed);
         float wide = (float) Math.acos(GuardianSettings.BREATH_NARROW);
         float far = (float) GuardianSettings.BREATH_REACH;
@@ -312,17 +280,18 @@ public final class GuardianPowerEffect implements WorldEffect {
                     0.45f + 1.5f * lived, 0, i % 3 == 0 ? 0xB6F26A : 0x4CF08A, (effect == Effect.GLOW ? 0.35f : 0.85f) * (1 - lived) * relief.open(angle, reach), seed + i);
         }
         Aura.sheet(Effect.MIST, pose, brush.buffers(), 8, 6, (u, v, out) ->                  // what crawls on the ground
-                onGround(heading + u * wide, 1 + (far - 1) * Math.min(1, since / 8) * (v * 0.5f + 0.5f), out, 0.7f * (1 - after) * (1 - Math.abs(u * u * u))), rgb(), seed);
+                marks.onGround(heading + u * wide, 1 + (far - 1) * Math.min(1, since / 8) * (v * 0.5f + 0.5f), out, 0.7f * (1 - after) * (1 - Math.abs(u * u * u))), rgb(), seed);
     }
 
     private void frost(PoseStack pose, FxBrush brush, float since, float after) {
+        GroundMarks marks = marks(pose, brush);
         float part = Math.min(1, since / lasts());
         float reach = (float) GuardianSettings.HOWL_REACH * part;
         Surf.render(pose, brush.buffers(), relief, Math.max(0.6f, reach), 0.95f * (1 - after) * (0.5f + 0.5f * part), rgb(), 1 - after, seed);
         for (int piece = 0; piece < 4; piece++) {
             float from = Mth.HALF_PI * piece;
             Aura.sheet(Effect.FROST, pose, brush.buffers(), 10, 6, (u, v, out) ->
-                    onGround(from + Mth.HALF_PI * (u * 0.5f + 0.5f), 0.1f + reach * (v * 0.5f + 0.5f), out, 0.9f * (1 - after)), -1 + piece * 0.5f, 0.5f, accent(), seed);
+                    marks.onGround(from + Mth.HALF_PI * (u * 0.5f + 0.5f), 0.1f + reach * (v * 0.5f + 0.5f), out, 0.9f * (1 - after)), -1 + piece * 0.5f, 0.5f, accent(), seed);
         }
         for (int i = 0; i < 18; i++) {                                                      // cold smoke on the crest
             float angle = Mth.TWO_PI * i / 18 + seed;
@@ -361,10 +330,11 @@ public final class GuardianPowerEffect implements WorldEffect {
     }
 
     private void furrows(PoseStack pose, FxBrush brush, float since, float after) {
+        GroundMarks marks = marks(pose, brush);
         float front = (float) GuardianSettings.ROAR_REACH * Math.min(1, since / lasts());
         for (int i = -1; i <= 1; i++) {
             float angle = heading - i * GuardianSettings.ROAR_SPREAD;
-            line(pose, brush, -i * GuardianSettings.ROAR_SPREAD, Math.max(1, front), 0.55f, 0.9f * (1 - after));
+            marks.line(heading - i * GuardianSettings.ROAR_SPREAD, Math.max(1, front), 0.55f, 0.9f * (1 - after));
             for (float far = 1; far < front; far += 0.75f) {
                 int n = Math.round(far / 0.75f);
                 float behind = Mth.clamp((front - far) / (float) GuardianSettings.ROAR_REACH, 0, 1);

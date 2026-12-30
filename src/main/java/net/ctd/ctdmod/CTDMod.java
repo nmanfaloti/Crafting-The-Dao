@@ -82,6 +82,7 @@ public class CTDMod {
         net.ctd.ctdmod.core.definition.CTDSeasons.register();
         net.ctd.ctdmod.core.definition.CTDLands.register();
         net.ctd.ctdmod.core.definition.CTDGuardians.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDDivineBeasts.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         net.ctd.ctdmod.forge.Forge.register(modEventBus);
         net.ctd.ctdmod.sect.outfit.SectOutfits.register(modEventBus);

@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -18,15 +20,20 @@ public final class Relief {
     private static final int DROP = 3;
     /** Blocks over which it dies down against a wall. */
     private static final float SPLASH = 0.8f;
+    /** How much of each colour what is pale has, out of 255. */
+    private static final int PALE = 150;
 
     /** Height of the ground from the centre, by direction then by distance. */
     private final float[][] heights;
+    /** Whether light would be lost on the ground there: 1 on snow, 0 on grass. */
+    private final float[][] pales;
     /** Distance of the wall in each direction. */
     private final float[] walls = new float[DIRECTIONS];
 
     public Relief(Level level, Vec3 centre, float radius) {
         int soundings = Mth.ceil(radius / STEP) + 2;
         heights = new float[DIRECTIONS][soundings];
+        pales = new float[DIRECTIONS][soundings];
         for (int i = 0; i < DIRECTIONS; i++) {
             float angle = Mth.TWO_PI * i / DIRECTIONS;
             float[] line = heights[i];
@@ -36,9 +43,12 @@ public final class Relief {
                 if (Float.isNaN(ground) && walls[i] == Float.MAX_VALUE) {
                     walls[i] = j * STEP;
                 }
+                pales[i][j] = Float.isNaN(ground) ? 0 : pale(level, BlockPos.containing(centre.x + Mth.cos(angle) * j * STEP, ground - 0.01, centre.z + Mth.sin(angle) * j * STEP));
                 line[j] = walls[i] < Float.MAX_VALUE ? line[j - 1] : (float) (ground - centre.y);
             }
             smooth(line);
+            pales[i][0] = pales[i][1];
+            smooth(pales[i]);
         }
     }
 
@@ -47,7 +57,7 @@ public final class Relief {
         BlockPos start = BlockPos.containing(near.x, near.y + 0.01, near.z);
         for (int dy = CLIMB + 1; dy >= -DROP; dy--) {
             BlockPos pos = start.above(dy);
-            VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+            VoxelShape shape = shape(level, pos);
             FluidState fluid = level.getFluidState(pos);
             if (!shape.isEmpty() || !fluid.isEmpty()) {
                 double top = Math.max(shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y), fluid.getHeight(level, pos));
@@ -55,6 +65,17 @@ public final class Relief {
             }
         }
         return (float) near.y - DROP;
+    }
+
+    /** One goes through a thin layer of snow, but it hides what is under it. */
+    private static VoxelShape shape(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof SnowLayerBlock ? state.getShape(level, pos) : state.getCollisionShape(level, pos);
+    }
+
+    private static float pale(Level level, BlockPos pos) {
+        int rgb = level.getBlockState(pos).getMapColor(level, pos).col;
+        return Math.min(Math.min(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF), rgb & 0xFF) > PALE ? 1 : 0;
     }
 
     /** Steps of blocks become slopes. */
@@ -72,6 +93,10 @@ public final class Relief {
         float at = Mth.positiveModulo(angle / Mth.TWO_PI, 1) * DIRECTIONS;
         int i = (int) at % DIRECTIONS;
         return Mth.lerp(at - (int) at, along(heights[i], distance), along(heights[(i + 1) % DIRECTIONS], distance));
+    }
+
+    public float pale(float angle, float distance) {
+        return along(pales[(int) (Mth.positiveModulo(angle / Mth.TWO_PI, 1) * DIRECTIONS) % DIRECTIONS], distance);
     }
 
     private static float along(float[] line, float distance) {
