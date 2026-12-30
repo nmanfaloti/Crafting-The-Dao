@@ -22,8 +22,9 @@ import net.minecraft.world.phys.Vec3;
 /** The Black Tortoise. Its shell is drawn where one stands on it: it does not lean while they are there. */
 public class BlackTortoiseRenderer extends EntityRenderer<BlackTortoise> {
     private static final int OWN_LIGHT = 7;
-    /** Blocks it goes in one stride. */
-    private static final float STRIDE = 5;
+    /** Blocks it goes in one stride when it walks, then when it hurries: its legs are short. */
+    private static final float WALK = 2.4f;
+    private static final float RUN = 4.2f;
     /** Pixels of the tortoise in a block. */
     private static final double PIXELS = 16 / TortoiseSettings.SCALE;
 
@@ -39,6 +40,7 @@ public class BlackTortoiseRenderer extends EntityRenderer<BlackTortoise> {
         private float rises;
         private float bites;
         private float breathes;
+        private float rolls;
         private Vec3 gaze = new Vec3(0, 0, 60);
         private Vec3 jaws;
     }
@@ -72,7 +74,8 @@ public class BlackTortoiseRenderer extends EntityRenderer<BlackTortoise> {
                 && tortoise.level().getFluidState(BlockPos.containing(at.x, at.y - 0.7, at.z)).isEmpty();
         boolean isRidden = Minecraft.getInstance().player != null && tortoise.carries(Minecraft.getInstance().player);
         manner.runs += (Math.min(1, far / 0.22f) - manner.runs) * slow;
-        manner.stride += passed * far / STRIDE * Mth.TWO_PI;
+        manner.stride += passed * far / Mth.lerp(manner.runs, WALK, RUN) * Mth.TWO_PI;
+        manner.rolls = to(manner.rolls, !isRidden, isRidden ? quick : slow);
         manner.swims = to(manner.swims, isInTheAir, slow);
         manner.rears = to(manner.rears, tortoise.act() == Act.REARS && !isRidden, tortoise.act() == Act.REARS ? slow : quick);
         manner.roars = to(manner.roars, tortoise.isRoaring(), slow);
@@ -94,7 +97,7 @@ public class BlackTortoiseRenderer extends EntityRenderer<BlackTortoise> {
         float turn = tortoise.getViewYRot(partialTick);
         int lit = LightTexture.pack(Math.max(OWN_LIGHT, LightTexture.block(light)), LightTexture.sky(light));
         Vec3 jaws = new TortoisePainter(pose, buffers, lit, LivingEntityRenderer.getOverlayCoords(tortoise, 0)).tortoise(new TortoisePainter.Stance(turn, manner.stride, manner.runs, sunk,
-                manner.swims, manner.rears, manner.roars, manner.shakes, manner.gaze, manner.rises, manner.bites, manner.breathes), now);
+                manner.swims, manner.rears, manner.roars, manner.shakes, manner.gaze, manner.rises, manner.bites, manner.breathes, manner.rolls), now);
         manner.jaws = jaws.scale(1 / PIXELS).yRot(-turn * Mth.DEG_TO_RAD).add(tortoise.getPosition(partialTick)).add(0, TortoiseSettings.STANDS * (1 - sunk), 0);
         super.render(tortoise, yaw, partialTick, pose, buffers, light);
     }

@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import net.ctd.ctdmod.client.creature.BeastPainter;
+import net.ctd.ctdmod.client.creature.BeastPose;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.client.vfx.Hologram;
@@ -288,8 +289,7 @@ public final class HeavenlyDish implements WorldEffect {
         pose.mulPose(Axis.YP.rotationDegrees(-told.yaw() + aside));
         pose.mulPose(Axis.XP.rotationDegrees(-32 * Mth.sin(Mth.PI * Math.min(1, goes * 1.2f))));
         pose.scale(GIANT, GIANT, GIANT);
-        BeastPainter.Pose stance = new BeastPainter.Pose(now * (goes > 0 ? 0.9f : 0.12f), goes > 0 ? 0.9f : 0, now, -aside, 24 * (1 - goes) - 85 * howl, 0,
-                bite < 1 && beast != GuardianKind.FROST_WOLF ? bite : 0);
+        BeastPose stance = BeastPose.spirit(now, goes > 0, -aside, 24 * (1 - goes) * (1 - howl), bite < 1 && beast != GuardianKind.FROST_WOLF ? bite : 0, howl);
         // What waits to be drawn must not end up in the picture of the spirit
         brush.flush();
         Hologram.steam(buffers -> new BeastPainter(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY).draw(beast, stance), told.rgb(), shown, front);

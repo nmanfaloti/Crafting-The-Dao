@@ -170,7 +170,7 @@ public final class SealSpiritEffect implements WorldEffect {
         brush.flat(Effect.LIFE, at.add(0, 0.12, 0), radius, rgb, 0.55f * shown, seed);
         brush.flat(Effect.WAVE, at.add(0, 0.14, 0), radius * Mth.frac(now / 40), 0xB6F26A, 0.8f * shown * (1 - Mth.frac(now / 40)), seed + 1);
         spirit(brush, at, DRAGON, rgb, shown, buffers -> new DragonPainter(brush.pose(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY)
-                .dragon(head.scale(1 / DRAGON), look, body, 0.25f, now, FAR_AWAY));
+                .dragon(head.scale(1 / DRAGON), look, body, 0.25f, now, now * 0.13f, 0.6f, FAR_AWAY));
         for (int i = 0; i < 3; i++) {
             Vec3 falls = at.add(onRing(now, 4.0 * i + 2)).add(0, -1 - 2 * Mth.frac(now * 0.02f + i / 3f), 0);
             brush.facing(Effect.SPARKS, falls, 1.3f, 0xC2FFB8, 0.8f * shown, seed + i);
@@ -214,7 +214,7 @@ public final class SealSpiritEffect implements WorldEffect {
     private void tortoise(FxBrush brush, Vec3 at, float now, float shown, int rgb) {
         double radius = SealSettings.DOME * (1 - Math.pow(1 - Mth.clamp(now / 10, 0, 1), 3));
         double lies = SealSettings.DOME - BELLY - TortoiseSettings.STANDS * (1 - LIES) * TORTOISE + FALLS * Math.pow(1 - Mth.clamp(now / 10, 0, 1), 2);
-        TortoisePainter.Stance stance = new TortoisePainter.Stance(spirit.getYRot(), 0, 0, LIES, 0, 0, 0.3f, 0, new Vec3(0, 20, 60), 0, 0, 0);
+        TortoisePainter.Stance stance = new TortoisePainter.Stance(spirit.getYRot(), 0, 0, LIES, 0, 0, 0.3f, 0, new Vec3(0, 20, 60), 0, 0, 0, 0);
         spirit(brush, at.add(0, lies, 0), TORTOISE, rgb, shown, buffers -> new TortoisePainter(brush.pose(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY).tortoise(stance, now));
         brush.flat(Effect.FROST, at.add(0, 0.12, 0), (float) radius, rgb, 0.45f * shown, seed);
         float pulse = 0.55f + 0.2f * Mth.sin(now * 0.12f);
