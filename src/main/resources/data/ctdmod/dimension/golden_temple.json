@@ -1,0 +1,18 @@
+{
+  "type": "ctdmod:golden_temple",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ctdmod:golden_temple",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

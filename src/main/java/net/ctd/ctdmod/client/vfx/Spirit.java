@@ -56,6 +56,8 @@ public final class Spirit {
         PAW,
         /** An open right hand, 2 high around the origin: its palm looks along X, its fingers go up. See {@link GoldenHand}. */
         HAND,
+        /** The same with its fingers apart. */
+        HAND_OPEN,
         /** The wood of a plum tree, about 8 high, its foot at the origin. */
         PLUM,
         /** The flowers of {@link #PLUM}. */

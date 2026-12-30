@@ -2,6 +2,15 @@ package net.ctd.ctdmod.gametest;
 
 import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 
+import net.ctd.ctdmod.combat.boon.Tolling;
+import net.ctd.ctdmod.skill.Skills;
+import net.ctd.ctdmod.skill.art.QiArt;
+import net.ctd.ctdmod.skill.art.score.Score;
+import net.ctd.ctdmod.skill.art.shape.BellShape;
+import net.ctd.ctdmod.skill.art.shape.BlastShape;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
@@ -10,6 +19,7 @@ import net.ctd.ctdmod.combat.mastery.MasteryLevel;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.StrikeProfile;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -135,5 +145,90 @@ public class ArhatGameTests {
         }
         check(h, hands == 18, "eighteen hands, not " + hands);
         h.succeed();
+    }
+
+    private static QiArt art(GameTestHelper h, String name) {
+        return (QiArt) Skills.get(h.getLevel().registryAccess(), ResourceLocation.parse("ctdmod:" + name)).orElseThrow().effect();
+    }
+
+    /** Their weapon is put away: it is not from it that the bell comes. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void theBellGivesBackEachBlow(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        unprotected(p);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        p.setNoGravity(true);
+        Husk husk = post(h, p, 2), still = post(h, p, 3);
+        QiArt bell = art(h, "golden_bell");
+        BellShape shape = (BellShape) bell.shape();
+        int[] served = {0};
+        bell.unleash(p, 1, () -> served[0]++);
+        h.onEachTick(() -> Fighter.of(p).tick(true));
+        float health = p.getHealth();
+        float[] left = {0};
+        h.runAfterDelay(shape.opens() + 3, () -> {
+            check(h, Fighter.of(p).boon() instanceof Tolling, "it stands");
+            check(h, !strikes(husk, p) && p.getHealth() == health, "nothing gets in");
+            left[0] = husk.getHealth();
+            check(h, left[0] < 1000, "it comes back");
+            check(h, !strikes(husk, p) && husk.getHealth() == left[0], "stopped, but not twice at once");
+        });
+        h.runAfterDelay(shape.opens() + 4 + shape.again(), () -> {
+            strikes(husk, p);
+            check(h, husk.getHealth() < left[0], "again a moment later");
+        });
+        h.runAfterDelay(shape.opens() + shape.lasts() + 3, () -> {
+            check(h, still.getHealth() == 1000, "nothing happens to who does not strike");
+            check(h, served[0] == 1, "it has served");
+            check(h, Fighter.of(p).boon() == null, "it is gone");
+            strikes(husk, p);
+            check(h, p.getHealth() < health, "and they can be hurt");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void anArtGoesThroughTheBell(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        unprotected(p);
+        ServerPlayer other = player(h, 4.5, 1.5, 0, GameType.SURVIVAL);
+        Fighter.of(p).grant(new Tolling(200, 5, giver -> h.fail("an art is not given back")));
+        float health = p.getHealth();
+        art(h, "buddha_palm").unleash(other, 1, () -> { });
+        h.succeedWhen(() -> check(h, p.getHealth() < health, "it goes through"));
+    }
+
+    private static boolean isOver(Vec3 one, Vec3 other) {
+        return one.subtract(other).horizontalDistance() < 0.01;
+    }
+
+    /** The first hand falls where they were, the second one rises where they are. */
+    @GameTest(template = "empty")
+    public static void theSecondHandRisesWhereTheyWent(GameTestHelper h) {
+        BlastShape shape = (BlastShape) art(h, "buddha_palm").shape();
+        Vec3 from = h.absoluteVec(new Vec3(4.5, 2, 1)), first = h.absoluteVec(new Vec3(2.5, 2, 4)), then = h.absoluteVec(new Vec3(6.5, 2, 7));
+        Score score = new Score(h.getLevel(), from, new Vec3(0, 0, 1), first, 1);
+        shape.write(score);
+        check(h, score.calls().size() == 2 && score.calls().get(0).at() < score.calls().get(1).at(), "looked for twice");
+        score.find(0, first);
+        score.find(1, then);
+        Score told = score.again(shape);
+        check(h, isOver(told.marks().get(0).place(), first) && isOver(told.marks().get(1).place(), then), "each where they were");
+        h.succeed();
+    }
+
+    /** Seen from above, the hand that lies on it hides what it dug. */
+    @GameTest(template = "empty")
+    public static void theHandLeavesACrater(GameTestHelper h) {
+        ServerPlayer p = SectArtScoreGameTests.author(h, 1.5);
+        Husk foe = mob(h, EntityType.HUSK, p, 0, 3);
+        BlockPos under = new BlockPos(4, 1, 4);
+        check(h, h.getBlockState(under).is(Blocks.STONE), "whole before");
+        art(h, "buddha_palm").unleash(p, 1, () -> { });
+        h.runAfterDelay(50, () -> {
+            check(h, h.getBlockState(under).isAir(), "the ground is dug under the hand: " + h.getBlockState(under));
+            foe.discard();
+            h.succeed();
+        });
     }
 }

@@ -32,6 +32,8 @@ public final class Score {
     private final RandomSource random;
     /** Where the prey of each call was found, for those already made. Shared by all the times it is written again. */
     private final Map<Integer, Vec3> found;
+    /** The ground as it was when it was first looked for: the art itself digs it. Shared as well. */
+    private final Map<Vec3, Vec3> grounds;
     private final List<Call> calls = new ArrayList<>();
     /** Marks that wait for a call: nobody knows yet where they are. */
     private final Set<Mark> vague = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -50,16 +52,17 @@ public final class Score {
 
     /** @param origin the feet of its author @param heading where they look, level @param place the one they aim at, on the ground */
     public Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed) {
-        this(level, origin, heading, place, seed, new HashMap<>());
+        this(level, origin, heading, place, seed, new HashMap<>(), new HashMap<>());
     }
 
-    private Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed, Map<Integer, Vec3> found) {
+    private Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed, Map<Integer, Vec3> found, Map<Vec3, Vec3> grounds) {
         this.level = level;
         this.origin = origin;
         this.heading = heading;
         this.place = place;
         this.seed = seed;
         this.found = found;
+        this.grounds = grounds;
         random = RandomSource.create(seed);
         // the first numbers of near seeds are alike
         random.nextLong();
@@ -94,7 +97,7 @@ public final class Score {
 
     /** The same place, on the ground. */
     public Vec3 ground(Vec3 at) {
-        return GroundPath.ground(level, at, SEARCH);
+        return grounds.computeIfAbsent(at, one -> GroundPath.ground(level, one, SEARCH));
     }
 
     /**
@@ -166,7 +169,7 @@ public final class Score {
 
     /** The same art, with all those that were found since. */
     public Score again(ScoreShape shape) {
-        Score next = new Score(level, origin, heading, place, seed, found);
+        Score next = new Score(level, origin, heading, place, seed, found, grounds);
         shape.write(next);
         return next;
     }

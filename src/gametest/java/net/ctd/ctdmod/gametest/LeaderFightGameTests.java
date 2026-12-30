@@ -22,6 +22,7 @@ import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
+import net.ctd.ctdmod.skill.art.shape.PalmsShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.ClosingShape;
@@ -114,6 +115,11 @@ public class LeaderFightGameTests {
                     check(h, beast.timing().gap() >= (beast.width() / 2 + 0.3) / RUN, "no time between two: " + beast);
                 }
                 case LineShape line -> check(h, line.width() / 2 + 0.3 <= RUN * line.timing().warn(), "no time to leave: " + line);
+                case PalmsShape hands -> {
+                    double run = 1.5 * hands.width() + 0.3;                     // to the farthest place that one may be missing
+                    check(h, run <= RUN * (hands.timing().warn() + hands.from() / hands.speed()), "no time to reach the way out: " + hands);
+                    check(h, hands.rows() == 1 || run <= RUN * hands.timing().gap(), "no time between two rows: " + hands);
+                }
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }
         }));

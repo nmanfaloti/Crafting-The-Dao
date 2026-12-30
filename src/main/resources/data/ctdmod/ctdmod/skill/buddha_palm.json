@@ -20,12 +20,12 @@
   "effect": {
     "type": "ctdmod:qi_art",
     "ward": "dodge",
-    "damage": 24,
-    "posture": 60,
+    "damage": 17,
+    "posture": 45,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
-      "deep": "#F2A01E",
+      "deep": "#FFB52E",
       "bright": "#FFE9A8"
     },
     "look": "buddha_palm",
@@ -39,7 +39,9 @@
       "warn": 16,
       "push": 0.6,
       "lift": 0.6,
-      "scar": 2.5
+      "scar": 2.5,
+      "count": 2,
+      "gap": 18
     }
   }
 }

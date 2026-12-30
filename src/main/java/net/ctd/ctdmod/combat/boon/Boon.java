@@ -63,9 +63,19 @@ public abstract class Boon {
     public void avoided(Fighter fighter, @Nullable LivingEntity attacker) {
     }
 
-    /** Whether this blow does nothing at all to them; {@link #struck} still tells of it. On the server only. */
+    /** Whether this blow does nothing at all to them: see {@link #absorbed}. On the server only. */
     public boolean absorbs(Incoming blow) {
         return false;
+    }
+
+    /** It has just stopped a blow. On the server only. */
+    public void absorbed(Fighter fighter, Incoming blow) {
+        struck(fighter);
+    }
+
+    /** Whether it is lost by who can no longer fight with their style. */
+    public boolean needsStyle() {
+        return true;
     }
 
     /** What the server says it has gathered, for whoever plays them. */

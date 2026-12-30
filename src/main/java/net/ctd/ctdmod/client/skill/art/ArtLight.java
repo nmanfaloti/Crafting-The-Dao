@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.ctd.ctdmod.client.vfx.Spirit;
 import net.ctd.ctdmod.skill.art.ArtColor;
+import net.ctd.ctdmod.client.vfx.GoldenHand;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.client.vfx.TigerBody;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
@@ -167,6 +168,20 @@ public final class ArtLight {
         stack.popPose();
         if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
             now.endBatch();
+        }
+    }
+
+    /** An open hand of gold, painted at once, under all the light. See {@link GoldenHand#paint}. */
+    public void hand(Vec3 at, Vec3 way, Vec3 fingers, float half, boolean right, int rgb, float shown) {
+        if (shown > 0.01f) {
+            GoldenHand.paint(fx, local(at), way.toVector3f(), fingers.toVector3f(), half, right, rgb, shown);
+        }
+    }
+
+    /** The same with its fingers apart. */
+    public void spreadHand(Vec3 at, Vec3 way, Vec3 fingers, float half, boolean right, int rgb, float shown) {
+        if (shown > 0.01f) {
+            GoldenHand.spread(fx, local(at), way.toVector3f(), fingers.toVector3f(), half, right, rgb, shown);
         }
     }
 

@@ -8,6 +8,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.skill.SkillEffect;
+import net.ctd.ctdmod.skill.art.shape.BellShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.CageShape;
 import net.ctd.ctdmod.skill.art.shape.ChainShape;
@@ -18,6 +19,8 @@ import net.ctd.ctdmod.skill.art.shape.GrateShape;
 import net.ctd.ctdmod.skill.art.shape.WheelShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
+import net.ctd.ctdmod.skill.art.shape.PalmsShape;
+import net.ctd.ctdmod.skill.art.shape.PrintShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.WaveShape;
 
@@ -25,8 +28,11 @@ import net.ctd.ctdmod.skill.art.shape.WaveShape;
 public interface ArtShape {
     Map<String, MapCodec<? extends ArtShape>> KINDS = Map.ofEntries(
             Map.entry(CrescentShape.KIND, CrescentShape.CODEC),
+            Map.entry(BellShape.KIND, BellShape.CODEC),
             Map.entry(BlastShape.KIND, BlastShape.CODEC),
             Map.entry(LineShape.KIND, LineShape.CODEC),
+            Map.entry(PalmsShape.KIND, PalmsShape.CODEC),
+            Map.entry(PrintShape.KIND, PrintShape.CODEC),
             Map.entry(RollerShape.KIND, RollerShape.CODEC),
             Map.entry(WaveShape.KIND, WaveShape.CODEC),
             Map.entry(FieldShape.KIND, FieldShape.CODEC),
@@ -51,4 +57,9 @@ public interface ArtShape {
 
     /** What a player should know of it. */
     List<SkillEffect.Fact> facts();
+
+    /** Whether it is meant for an enemy who is upon its author, rather than for one who is away. */
+    default boolean isForNear() {
+        return false;
+    }
 }

@@ -27,11 +27,20 @@ public final class GoldenHand {
      * @param shown   0 (burnt away) to 1
      */
     public static void paint(FxBrush fx, Vector3f at, Vector3f way, Vector3f fingers, float half, boolean right, int rgb, float shown) {
+        paint(fx, Spirit.Shape.HAND, at, way, fingers, half, right, rgb, shown);
+    }
+
+    /** The same with its fingers apart. */
+    public static void spread(FxBrush fx, Vector3f at, Vector3f way, Vector3f fingers, float half, boolean right, int rgb, float shown) {
+        paint(fx, Spirit.Shape.HAND_OPEN, at, way, fingers, half, right, rgb, shown);
+    }
+
+    private static void paint(FxBrush fx, Spirit.Shape hand, Vector3f at, Vector3f way, Vector3f fingers, float half, boolean right, int rgb, float shown) {
         Vector3f side = new Vector3f(way).cross(fingers).mul(right ? 1 : -1);
         PoseStack stack = fx.pose();
         stack.pushPose();
         stack.mulPose(new Matrix4f(way.x, way.y, way.z, 0, fingers.x, fingers.y, fingers.z, 0, side.x, side.y, side.z, 0, at.x, at.y, at.z, 1).scale(half));
-        Spirit.render(Spirit.Shape.HAND, at.length() > DETAILED * half, Spirit.Matter.GOLD, stack, fx.buffers(), rgb, shown);
+        Spirit.render(hand, at.length() > DETAILED * half, Spirit.Matter.GOLD, stack, fx.buffers(), rgb, shown);
         stack.popPose();
         if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
             now.endBatch();

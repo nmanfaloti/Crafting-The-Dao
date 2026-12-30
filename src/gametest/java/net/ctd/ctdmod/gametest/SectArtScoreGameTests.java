@@ -34,6 +34,7 @@ import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.Timing;
+import net.ctd.ctdmod.skill.art.shape.BellShape;
 import net.ctd.ctdmod.skill.art.shape.WaveShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -90,7 +91,7 @@ public class SectArtScoreGameTests {
             count[0]++;
             check(h, skill.sect().isPresent() && skill.gesture().strike() < skill.gesture().length(), "an art without a sect or an end");
         });
-        check(h, count[0] == 39, "three by sect, two for the elder, four for the head of Mount Hua and three for that of the Peng: " + count[0]);
+        check(h, count[0] == 42, "three by sect, two for the elder, four for the head of Mount Hua and three for those of the Peng and of Shaolin: " + count[0]);
         h.succeed();
     }
 
@@ -109,7 +110,7 @@ public class SectArtScoreGameTests {
                 one.write(here);
                 ((ScoreShape) told.decode(wire)).write(there);
                 check(h, here.beats().equals(there.beats()) && here.marks().equals(there.marks()) && here.tracks().equals(there.tracks()), one + " is not the same on both sides");
-                check(h, here.beats().stream().anyMatch(beat -> beat.share() > 0) && here.length() < 300, one + " strikes nobody, or never ends");
+                check(h, (one instanceof BellShape || here.beats().stream().anyMatch(beat -> beat.share() > 0)) && here.length() < 300, one + " strikes nobody, or never ends");
                 check(h, !here.marks().isEmpty() || !here.tracks().isEmpty(), one + " cannot be seen");
             }
         });

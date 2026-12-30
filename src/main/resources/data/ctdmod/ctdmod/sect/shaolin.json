@@ -57,6 +57,408 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "gauntlets/arhat",
+      "outfit": "ctdmod:shaolin_master",
+      "weapon": {
+        "item": "ctdmod:shaolin_master_gauntlets",
+        "drops": 0.05
+      },
+      "arts": [],
+      "leader": {
+        "vigor": {
+          "health": 430,
+          "each_player_more": 0.5,
+          "steady": 0.75
+        },
+        "arena": {
+          "radius": 48,
+          "forgets": 600
+        },
+        "phases": [
+          {
+            "from": 1,
+            "rest": 110,
+            "arts": [
+              "ctdmod:hundred_pace_palm",
+              "ctdmod:golden_bell"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 16,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            }
+          },
+          {
+            "from": 0.65,
+            "rest": 95,
+            "arts": [
+              "ctdmod:buddha_palm",
+              "ctdmod:joining_hands"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  6,
+                  0,
+                  0,
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 12,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 560,
+              "lasts": 200,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#FFB52E",
+                      "bright": "#FFE9A8"
+                    },
+                    "look": "wall_of_hands",
+                    "shape": {
+                      "kind": "palms",
+                      "range": 40,
+                      "rows": 2,
+                      "turn": 90,
+                      "slots": 9,
+                      "faces": false,
+                      "width": 6,
+                      "depth": 2.5,
+                      "high": 9,
+                      "from": 24,
+                      "speed": 1.25,
+                      "delay": 22,
+                      "gap": 36,
+                      "warn": 20,
+                      "push": 0.7,
+                      "lift": 0.25
+                    }
+                  }
+                },
+                {
+                  "at": 104,
+                  "movement": "heavy",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#FFB52E",
+                      "bright": "#FFE9A8"
+                    },
+                    "look": "wall_of_hands",
+                    "shape": {
+                      "kind": "palms",
+                      "range": 40,
+                      "rows": 2,
+                      "turn": 90,
+                      "slots": 9,
+                      "faces": true,
+                      "width": 6,
+                      "depth": 2.5,
+                      "high": 9,
+                      "from": 24,
+                      "speed": 1.1,
+                      "delay": 22,
+                      "gap": 34,
+                      "warn": 20,
+                      "push": 0.7,
+                      "lift": 0.25
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.3,
+            "rest": 75,
+            "arts": [
+              "ctdmod:lotus_of_hands"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  5,
+                  0,
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 8,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 640,
+              "lasts": 245,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#FFB52E",
+                      "bright": "#FFE9A8"
+                    },
+                    "look": "wall_of_hands",
+                    "shape": {
+                      "kind": "palms",
+                      "range": 40,
+                      "rows": 3,
+                      "turn": 90,
+                      "slots": 9,
+                      "faces": false,
+                      "width": 6,
+                      "depth": 2.5,
+                      "high": 9,
+                      "from": 24,
+                      "speed": 1.4,
+                      "delay": 22,
+                      "gap": 34,
+                      "warn": 20,
+                      "push": 0.7,
+                      "lift": 0.25
+                    }
+                  }
+                },
+                {
+                  "at": 122,
+                  "movement": "heavy",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#FFB52E",
+                      "bright": "#FFE9A8"
+                    },
+                    "look": "wall_of_hands",
+                    "shape": {
+                      "kind": "palms",
+                      "range": 40,
+                      "rows": 3,
+                      "turn": 60,
+                      "slots": 9,
+                      "faces": true,
+                      "width": 6,
+                      "depth": 2.5,
+                      "high": 9,
+                      "from": 24,
+                      "speed": 1.25,
+                      "delay": 22,
+                      "gap": 34,
+                      "warn": 20,
+                      "push": 0.7,
+                      "lift": 0.25
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 70,
+                "every": 90,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 6,
+                  "posture": 14,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#FFB52E",
+                    "bright": "#FFE9A8"
+                  },
+                  "look": "rising_hand",
+                  "shape": {
+                    "kind": "blasts",
+                    "pattern": "one",
+                    "range": 40,
+                    "count": 3,
+                    "radius": 2.4,
+                    "high": 5,
+                    "delay": 16,
+                    "gap": 12,
+                    "warn": 15,
+                    "push": 0.1,
+                    "lift": 0.6
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ultimate": {
+          "art": "ctdmod:sky_covering_hand",
+          "from": 0.3,
+          "every": 800,
+          "falls": 150,
+          "opens": 80
+        },
+        "turn": {
+          "type": "ctdmod:qi_art",
+          "ward": "dodge",
+          "damage": 6,
+          "posture": 20,
+          "growth": 0.1,
+          "against_players": 0.8,
+          "color": {
+            "deep": "#FFB52E",
+            "bright": "#FFE9A8"
+          },
+          "look": "opening_hands",
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "aim": "author",
+            "range": 12,
+            "radius": 9,
+            "high": 4,
+            "push": 1.3,
+            "lift": 0.5
+          }
+        },
+        "held": 60,
+        "leaves": [
+          "ctdmod:joining_hands",
+          "ctdmod:lotus_of_hands",
+          "ctdmod:sky_covering_hand"
+        ],
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:golden_temple",
+          "place": "golden_temple",
+          "phase": 1,
+          "passes": 45
+        },
+        "bar": "yellow"
+      }
     }
   }
 }

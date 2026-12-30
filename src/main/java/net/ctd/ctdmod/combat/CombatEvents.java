@@ -88,7 +88,7 @@ public final class CombatEvents {
         }
         if (execution == null && target.boon() != null && target.boon().absorbs(blow)) {
             event.setCanceled(true);
-            target.boon().struck(target);
+            target.boon().absorbed(target, blow);
             return;
         }
         Outcome outcome = Defence.receive(target, blow);
