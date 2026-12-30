@@ -2288,5 +2288,16 @@
   "livre.ctdmod.cuisine.inconnu": "À découvrir",
   "livre.ctdmod.cuisine.essais": "Essaie des mélanges : une recette réussie s'écrit ici.",
   "livre.ctdmod.cuisine.epices": "Assaisonner",
-  "livre.ctdmod.cuisine.epices.quand": "Une seule épice, quand le plat a déjà tout ce qu'il lui faut."
+  "livre.ctdmod.cuisine.epices.quand": "Une seule épice, quand le plat a déjà tout ce qu'il lui faut.",
+  "season.ctdmod.spring": "Printemps",
+  "season.ctdmod.summer": "Été",
+  "season.ctdmod.autumn": "Automne",
+  "season.ctdmod.winter": "Hiver",
+  "item.ctdmod.star_shard": "Éclat d'Étoile",
+  "tooltip.ctdmod.star_shard": "Fait gagner cent ans à une herbe",
+  "insight.ctdmod.herb.season": "C'est sa saison",
+  "insight.ctdmod.herb.winter": "L'hiver la ralentit",
+  "livre.ctdmod.saisons": "Les saisons",
+  "livre.ctdmod.saisons.pousse": "Chaque herbe pousse plus vite dans la saison de son élément. L'hiver ralentit les autres.",
+  "livre.ctdmod.saisons.toit": "Sous un toit, même de verre, une herbe ne sent pas les saisons."
 }

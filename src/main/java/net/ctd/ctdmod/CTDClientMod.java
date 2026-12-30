@@ -101,6 +101,10 @@ public class CTDClientMod {
         net.ctd.ctdmod.client.remedy.RemedyClient.register(container.getEventBus());
         net.ctd.ctdmod.client.cuisine.CuisineClient.register(container.getEventBus());
         container.getEventBus().addListener(net.ctd.ctdmod.client.land.BambooColors::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonColors::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonColors::registerResolvers);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonAir::register);
+        container.getEventBus().addListener(net.ctd.ctdmod.client.season.StarSky::register);
         container.getEventBus().addListener(InsightOverlay::register);
         container.getEventBus().addListener(PhantomPlacer::registerLayer);
         container.getEventBus().addListener(RuneSlotHighlight::registerLayer);

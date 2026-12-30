@@ -2290,5 +2290,16 @@
   "livre.ctdmod.cuisine.inconnu": "To be found",
   "livre.ctdmod.cuisine.essais": "Try things together: a recipe that works gets written here.",
   "livre.ctdmod.cuisine.epices": "Seasoning",
-  "livre.ctdmod.cuisine.epices.quand": "Only one, once the dish has all it needs."
+  "livre.ctdmod.cuisine.epices.quand": "Only one, once the dish has all it needs.",
+  "season.ctdmod.spring": "Spring",
+  "season.ctdmod.summer": "Summer",
+  "season.ctdmod.autumn": "Autumn",
+  "season.ctdmod.winter": "Winter",
+  "item.ctdmod.star_shard": "Star Shard",
+  "tooltip.ctdmod.star_shard": "Makes an herb a hundred years older",
+  "insight.ctdmod.herb.season": "This is its season",
+  "insight.ctdmod.herb.winter": "Winter slows it down",
+  "livre.ctdmod.saisons": "The seasons",
+  "livre.ctdmod.saisons.pousse": "Each herb grows faster in the season of its element. Winter slows the others down.",
+  "livre.ctdmod.saisons.toit": "Under a roof, even of glass, an herb feels no season."
 }
