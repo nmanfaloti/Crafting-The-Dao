@@ -7,6 +7,8 @@ import java.util.function.BiConsumer;
 
 import net.ctd.ctdmod.alchemy.*;
 import net.ctd.ctdmod.alchemy.flame.*;
+import net.ctd.ctdmod.cultivation.BodyGains;
+import net.ctd.ctdmod.cultivation.CultivationGains;
 import net.ctd.ctdmod.data.*;
 import net.ctd.ctdmod.items.ItemGrade;
 import net.minecraft.core.BlockPos;
@@ -289,6 +291,7 @@ public class HighFlameGameTests {
     public static void lifeComesBackAndCropsGrow(GameTestHelper h) {
         ServerPlayer burning = player(h, REALM_8, STARS);
         burning.getFoodData().setFoodLevel(10);
+        BodyGains.update(burning);
         burning.setHealth(5);
         ServerPlayer gardener = player(h, REALM_11, LIFE);
         for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {
@@ -302,7 +305,9 @@ public class HighFlameGameTests {
             net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(burning);
             net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(gardener);
         }
-        near(h, burning.getHealth(), 9, "half a heart, four times");
+        // their realm gives some back too, each second
+        float recovered = 160 / 20 * CultivationGains.of(burning.registryAccess()).recovery().share() * burning.getMaxHealth();
+        near(h, burning.getHealth(), 9 + recovered, "half a heart, four times");
         int grown = 0;
         for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {
             var state = h.getBlockState(new BlockPos(x, 1, z));
