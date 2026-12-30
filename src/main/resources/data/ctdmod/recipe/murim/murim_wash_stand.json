@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "T T",
+    "WBW",
+    "T T"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_wash_stand",
+    "count": 1
+  }
+}

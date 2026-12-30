@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SPS",
+    "SPS",
+    " P "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "item": "ctdmod:murim_pillar"
+    }
+  },
+  "result": {
+    "id": "ctdmod:wooden_dummy",
+    "count": 1
+  }
+}

@@ -122,7 +122,15 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 
 - Regarder d'abord les blocs d'`evel`. Ce qu'il a déjà (râtelier, tambour, lanterne de palais, coussins de méditation et de prière…) n'est pas refait.
 - Modèles aussi détaillés que les siens, en **deux versions** : bois simple, et laque rouge et or.
-- Ils servent quand c'est logique : s'asseoir, dormir, ranger, éclairer. Le reste est du décor.
+- **Images validées le 30/12/2026** : [six pièces](villages-de-sectes/lot1b-pieces.jpg), [les deux versions](villages-de-sectes/lot1b-deux-versions.jpg), [les objets](villages-de-sectes/lot1b-objets.jpg).
+- **S'asseoir** : tabouret, banc, fauteuil, coussins. **Dormir** : matelas de sol, lit à baldaquin ; les villageois aussi.
+- **Ranger**, 27 places chacun : coffre, armoire, commode, comptoir, jarre d'alcool.
+- **Fourneau** : cuit la nourriture comme le fumoir de Minecraft, et éclaire quand il est allumé.
+- **Métier à tisser** : ouvre l'écran de celui de Minecraft.
+- **Sac de frappe, mannequin, gong** : bougent et font un bruit quand on les frappe, sans donner d'expérience.
+- **Pipa, tambour de danse** : jouent un son quand on clique dessus.
+- **Petits objets** (bols, théière, coupes, livres, boulier, miroir…) : posés sur une table basse, ils descendent à sa hauteur.
+- Le reste est du décor.
 
 Tous ont leur onglet créatif. **Je montre les images avant de les intégrer.**
 

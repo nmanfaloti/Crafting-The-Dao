@@ -43,6 +43,8 @@
     "ctdmod:brown_great_roof_eave",
     "ctdmod:framed_white_plaster",
     "ctdmod:framed_ochre_plaster",
-    "ctdmod:stone_lantern"
+    "ctdmod:stone_lantern",
+    "ctdmod:brick_stove",
+    "ctdmod:wine_jar"
   ]
 }

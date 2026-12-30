@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "TTT"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_bench",
+    "count": 1
+  }
+}

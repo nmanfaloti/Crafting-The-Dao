@@ -1,9 +1,16 @@
 package net.ctd.ctdmod.client.village;
 
+import java.util.stream.Stream;
+import net.ctd.ctdmod.core.definition.BlockDefinition;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.core.definition.CTDEntities;
+import net.ctd.ctdmod.core.definition.CTDFurniture;
 import net.ctd.ctdmod.core.definition.CTDMurim;
 import net.ctd.ctdmod.village.murim.block.Swaying;
+import net.ctd.ctdmod.village.murim.furniture.FurnitureBlock;
+import net.ctd.ctdmod.village.murim.furniture.Struck;
 import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -21,10 +28,13 @@ public final class VillageClient {
             event.registerBlockEntityRenderer(CTDBlockEntities.SWAYING.get(), SwayingRenderer::new);
             event.registerBlockEntityRenderer(CTDBlockEntities.SLIDING_DOOR.get(), SlidingDoorRenderer::new);
             event.registerBlockEntityRenderer(CTDBlockEntities.SECT_BANNER.get(), SectBannerRenderer::new);
+            event.registerBlockEntityRenderer(CTDBlockEntities.STRUCK.get(), StruckRenderer::new);
+            event.registerEntityRenderer(CTDEntities.SEAT.get(), NoopRenderer::new);
         });
         modEventBus.addListener(VillageClient::addModels);
         modEventBus.addListener(VillageClient::hideWhatSwings);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> Wind.tick());
+        LowBeds.register(NeoForge.EVENT_BUS);
     }
 
     /** The parts that move are not the whole of a block: the game does not load them by itself. */
@@ -39,16 +49,32 @@ public final class VillageClient {
                 });
             }
         });
+        struck().forEach(furniture -> {
+            event.register(StruckRenderer.moving(furniture));
+            if (furniture.role() instanceof Struck struck && struck.framed()) {
+                event.register(StruckRenderer.still(furniture));
+            }
+        });
         event.register(SectBannerRenderer.SMALL_MAST);
         event.register(SectBannerRenderer.GREAT_MAST);
     }
 
+    private static Stream<FurnitureBlock> struck() {
+        return CTDFurniture.all().stream().map(BlockDefinition::block).filter(FurnitureBlock.class::isInstance).map(FurnitureBlock.class::cast)
+                .filter(furniture -> furniture.role() instanceof Struck);
+    }
+
+    private static void hide(ModelEvent.ModifyBakingResult event, BlockState state) {
+        event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new StillModel(model));
+    }
+
     private static void hideWhatSwings(ModelEvent.ModifyBakingResult event) {
+        struck().forEach(furniture -> furniture.getStateDefinition().getPossibleStates().forEach(state -> hide(event, state)));
         CTDMurim.all().forEach(definition -> {
             if (definition.block() instanceof Swaying swaying) {
                 for (BlockState state : definition.block().getStateDefinition().getPossibleStates()) {
                     if (swaying.swinging(state) != null) {
-                        event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new StillModel(model));
+                        hide(event, state);
                     }
                 }
             }

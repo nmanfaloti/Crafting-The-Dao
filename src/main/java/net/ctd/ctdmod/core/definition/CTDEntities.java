@@ -92,6 +92,12 @@ public final class CTDEntities {
                     .sized(0.3f, 0.3f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune()
                     .build(CTDMod.MODID + ":flying_sword"));
 
+    /** Under whoever sits on a piece of furniture. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.ctd.ctdmod.village.murim.furniture.Seat>> SEAT =
+            DR.register("seat", () -> EntityType.Builder.<net.ctd.ctdmod.village.murim.furniture.Seat>of(net.ctd.ctdmod.village.murim.furniture.Seat::new, MobCategory.MISC)
+                    .sized(0.1f, 0.1f).passengerAttachments(0).clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).noSummon().fireImmune()
+                    .build(CTDMod.MODID + ":seat"));
+
     private CTDEntities() {
     }
 

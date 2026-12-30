@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=east,part=foot": {
+      "model": "ctdmod:block/murim/furniture/floor_mattress",
+      "y": 90
+    },
+    "facing=south,part=foot": {
+      "model": "ctdmod:block/murim/furniture/floor_mattress",
+      "y": 180
+    },
+    "facing=west,part=foot": {
+      "model": "ctdmod:block/murim/furniture/floor_mattress",
+      "y": 270
+    },
+    "facing=north,part=foot": {
+      "model": "ctdmod:block/murim/furniture/floor_mattress"
+    },
+    "part=head": {
+      "model": "ctdmod:block/murim/furniture/empty_murim_planks"
+    }
+  }
+}

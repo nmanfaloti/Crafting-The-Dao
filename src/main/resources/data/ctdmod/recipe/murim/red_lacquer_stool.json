@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WW",
+    "TT"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "T": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_stool",
+    "count": 2
+  }
+}

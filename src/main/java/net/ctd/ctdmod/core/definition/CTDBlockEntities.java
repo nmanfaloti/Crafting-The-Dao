@@ -131,6 +131,15 @@ public class CTDBlockEntities {
     public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.block.SectBannerEntity> SECT_BANNER =
         create("sect_banner", net.ctd.ctdmod.village.murim.block.SectBannerEntity.class, CTDMurim.BANNERS.toArray(BlockDefinition[]::new));
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.furniture.StorageEntity> STORAGE =
+        create("storage", net.ctd.ctdmod.village.murim.furniture.StorageEntity.class, () -> CTDFurniture.of(net.ctd.ctdmod.village.murim.furniture.Storing.class));
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.furniture.StruckEntity> STRUCK =
+        create("struck", net.ctd.ctdmod.village.murim.furniture.StruckEntity.class, () -> CTDFurniture.of(net.ctd.ctdmod.village.murim.furniture.Struck.class));
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.furniture.BrickStoveEntity> BRICK_STOVE =
+        create("brick_stove", net.ctd.ctdmod.village.murim.furniture.BrickStoveEntity.class, CTDFurniture.BRICK_STOVE);
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above

@@ -80,7 +80,8 @@ def plain(a, b, texture):
 
 # --- Loot, recipes and tags
 
-def loot(name, kind="one"):
+def loot(name, kind="one", named=False):
+    """named: it keeps the name it was given on an anvil."""
     entry = {"type": "minecraft:item", "name": f"ctdmod:{name}"}
     pool = {"rolls": 1, "bonus_rolls": 0, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}
     if kind == "slab":
@@ -88,6 +89,10 @@ def loot(name, kind="one"):
             {"condition": "minecraft:block_state_property", "block": f"ctdmod:{name}", "properties": {"type": "double"}}]}]
     if kind == "door":
         entry["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"ctdmod:{name}", "properties": {"half": "lower"}}]
+    if kind == "bed":
+        entry["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"ctdmod:{name}", "properties": {"part": "head"}}]
+    if named:
+        entry["functions"] = [{"function": "minecraft:copy_components", "source": "block_entity", "include": ["minecraft:custom_name"]}]
     write(DATA / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [pool], "random_sequence": f"ctdmod:blocks/{name}"})
 
 
