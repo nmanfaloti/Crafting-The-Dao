@@ -1,6 +1,6 @@
 # Spec : les neuf autres sectes, deuxième version
 
-Statut : **validée le 2026-12-27. Peng fait. Shaolin en cours.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
+Statut : **validée le 2026-12-27. Peng et Shaolin faits.** Suit le modèle de `mont-hua-v2.md` (visée, rythme, contre-attaques, monde du chef, hologrammes).
 
 ## Règle : une forme d'attaque par secte
 | Secte | Ce qu'elle est seule à faire | Comment on lui résiste |
