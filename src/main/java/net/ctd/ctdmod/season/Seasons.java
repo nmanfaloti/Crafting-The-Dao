@@ -24,11 +24,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Seasons extends SavedData {
     private static final String FILE = "ctdmod_seasons";
     private static final String TAG = "Calendar";
+    private static final String SEALED = "SealedUntil";
 
     /** On a client: what the server told. */
     private static volatile SkyCalendar told = SkyCalendar.NEW;
 
     private SkyCalendar calendar = SkyCalendar.NEW;
+    /** Age of the world until which no seal can turn the season again. */
+    private long sealedUntil;
 
     private Seasons() {
     }
@@ -40,12 +43,14 @@ public final class Seasons extends SavedData {
     private static Seasons load(CompoundTag tag, HolderLookup.Provider registries) {
         Seasons seasons = new Seasons();
         SkyCalendar.CODEC.parse(NbtOps.INSTANCE, tag.get(TAG)).result().ifPresent(calendar -> seasons.calendar = calendar);
+        seasons.sealedUntil = tag.getLong(SEALED);
         return seasons;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.put(TAG, SkyCalendar.CODEC.encodeStart(NbtOps.INSTANCE, calendar).getOrThrow());
+        tag.putLong(SEALED, sealedUntil);
         return tag;
     }
 
@@ -63,7 +68,20 @@ public final class Seasons extends SavedData {
     }
 
     public static void set(ServerLevel level, Season season) {
+        of(level.getServer()).sealedUntil = 0;
         set(level.getServer(), calendar(level).at(season, level.getGameTime()));
+    }
+
+    /** What a seal does: only once until the season it brings is over, and never for the one that is there. */
+    public static boolean turn(ServerLevel level, Season season) {
+        Seasons seasons = of(level.getServer());
+        long age = level.getServer().overworld().getGameTime();
+        if (age < seasons.sealedUntil || seasons.calendar.season(age) == season) {
+            return false;
+        }
+        seasons.sealedUntil = age + SeasonSettings.LENGTH;
+        set(level.getServer(), seasons.calendar.at(season, age));
+        return true;
     }
 
     /** On a client. */
@@ -106,7 +124,9 @@ public final class Seasons extends SavedData {
     @SubscribeEvent
     static void onSleep(SleepFinishedTimeEvent event) {
         if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
-            set(level.getServer(), calendar(level).later(Math.max(0, event.getNewTime() - level.getDayTime())));
+            long slept = Math.max(0, event.getNewTime() - level.getDayTime());
+            of(level.getServer()).sealedUntil -= slept;
+            set(level.getServer(), calendar(level).later(slept));
         }
     }
 }

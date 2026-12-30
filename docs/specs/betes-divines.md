@@ -1,6 +1,6 @@
 # Bêtes divines des saisons
 
-Une bête divine par saison. Les quatre sont faites : le **Dragon d'Azur** au printemps (Bois), puis, décrits à la suite, l'**Oiseau Vermillon** en été (Feu), le **Tigre Blanc** en automne (Métal) et la **Tortue Noire** en hiver (Eau). À venir : un objet unique fait des quatre essences.
+Une bête divine par saison. Les quatre sont faites : le **Dragon d'Azur** au printemps (Bois), puis, décrits à la suite, l'**Oiseau Vermillon** en été (Feu), le **Tigre Blanc** en automne (Métal) et la **Tortue Noire** en hiver (Eau). Leurs quatre essences deviennent un objet unique : voir `sceau-des-saisons.md`.
 
 Paquet `season/beast`, dessin dans `client/season/beast`, modèles faits par `tools/models3d/azure_dragon.py` avec `boxes.py`, icônes par `tools/season_art.py`.
 
