@@ -73,7 +73,9 @@ public final class PrisonHandler {
     public static void onLeaving(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             Confinement.holding(player).ifPresent(prison -> Prison.onLeaving(prison, player));
-            player.removeData(CTDAttachments.CONFINEMENT);
+            if (player.hasData(CTDAttachments.CONFINEMENT)) {
+                player.removeData(CTDAttachments.CONFINEMENT);
+            }
         }
     }
 

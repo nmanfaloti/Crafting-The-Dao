@@ -8,7 +8,9 @@ import java.util.stream.Stream;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.ctd.ctdmod.client.combat.hud.Signs;
-import net.ctd.ctdmod.client.ui.CTDScreen;
+import net.ctd.ctdmod.client.page.ModPage;
+import net.ctd.ctdmod.client.page.Page;
+import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.ui.RoundPainter;
 import net.ctd.ctdmod.client.ui.UiSkin;
 import net.ctd.ctdmod.client.ui.UiTheme;
@@ -25,11 +27,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 /** The page of the styles: a weapon above, the sign of its style in the middle, its techniques on the left, and what is to be done on the right. */
-public final class MasteryScreen extends CTDScreen {
+public final class MasteryScreen extends PageScreen {
     /** What it is drawn in, then made as large as the screen, whatever the scale of the interface. */
     private static final int WIDTH = 560;
     private static final int HEIGHT = 306;
@@ -46,13 +47,12 @@ public final class MasteryScreen extends CTDScreen {
     private static final int LEVELS_FROM = 65;
     private static final int GROUND = 0xE10A0E26;
     private static final int HALO = 0xFF5078E6;
-    /** The night over the world behind, above and below. */
-    private static final int NIGHT_ABOVE = 0xC0101A3C;
-    private static final int NIGHT_BELOW = 0xD0060A18;
     /** What is not reached yet. */
-    private static final int OFF = 0xFF8C8471;
+    private static final int OFF = Page.OFF;
 
     private static final int NAME_Y = 225;
+    /** Between the two columns and the arrows: a longer name takes smaller letters. */
+    private static final int NAME_WIDTH = 210;
     private static final int POINTS_Y = 247;
     private static final int STYLE_ARROWS = 14;
 
@@ -62,7 +62,9 @@ public final class MasteryScreen extends CTDScreen {
     private static final int TOP = 91;
     private static final int RULE = 17;
     private static final int LINE = 11;
-    private static final int WORTH_LINE = 14;
+    private static final int WORTH_GAP = 1;
+    /** Between a deed and its points. */
+    private static final int WORTH_APART = 6;
     private static final int TECHNIQUE = 43;
     private static final float TECHNIQUE_RADIUS = 14;
     private static final float TECHNIQUE_SIDE = 19;
@@ -81,7 +83,7 @@ public final class MasteryScreen extends CTDScreen {
     private double scrolled;
 
     MasteryScreen(LocalPlayer player) {
-        super(MasteryWords.of("title"));
+        super(MasteryWords.of("title"), ModPage.STYLES);
         this.player = player;
     }
 
@@ -122,21 +124,30 @@ public final class MasteryScreen extends CTDScreen {
     // ------------------------------------------------------------------ what is asked
 
     private float fit() {
-        return FILLS * Math.min((float) width / WIDTH, (float) height / HEIGHT);
+        return UiSkin.echelleNette(FILLS * Math.min((float) width / WIDTH, (float) (height - navRoom()) / HEIGHT));
+    }
+
+    /** Where it starts, under the names of the pages. */
+    private float left() {
+        return (width - WIDTH * fit()) / 2;
+    }
+
+    private float top() {
+        return navRoom() + (height - navRoom() - HEIGHT * fit()) / 2;
     }
 
     private double pageX(double mouseX) {
-        return (mouseX - (width - WIDTH * fit()) / 2) / fit();
+        return (mouseX - left()) / fit();
     }
 
     private double pageY(double mouseY) {
-        return (mouseY - (height - HEIGHT * fit()) / 2) / fit();
+        return (mouseY - top()) / fit();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double x = pageX(mouseX), y = pageY(mouseY);
-        if (carousel.click(x, y)) {
+        if (mouseY >= navRoom() && carousel.click(x, y)) {
             which = first();
             return true;
         }
@@ -164,21 +175,12 @@ public final class MasteryScreen extends CTDScreen {
             turn(key == InputConstants.KEY_LEFT ? -1 : 1);
             return true;
         }
-        if (MasteryKeys.PAGE.matches(key, scan)) {
-            onClose();
-            return true;
-        }
         return super.keyPressed(key, scan, modifiers);
     }
 
     private void turn(int by) {
         carousel.turn(by);
         which = first();
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 
     // ------------------------------------------------------------------ how it looks
@@ -192,7 +194,7 @@ public final class MasteryScreen extends CTDScreen {
         StyleProgress progress = known.progress(style);
         boolean learned = known.knows(style);
         graphics.pose().pushPose();
-        graphics.pose().translate((width - WIDTH * fit()) / 2, (height - HEIGHT * fit()) / 2, 0);
+        graphics.pose().translate(left(), top(), 0);
         UiSkin.avecEchelle(graphics, fit(), () -> {
             drawSign(graphics, rules, style, progress, learned);
             drawTechniques(graphics, style, progress, learned);
@@ -201,12 +203,6 @@ public final class MasteryScreen extends CTDScreen {
             carousel.render(graphics, rules);
         });
         graphics.pose().popPose();
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fillGradient(0, 0, width, height, NIGHT_ABOVE, NIGHT_BELOW);
     }
 
     private void drawSign(GuiGraphics graphics, MasteryRules rules, String style, StyleProgress progress, boolean learned) {
@@ -221,11 +217,14 @@ public final class MasteryScreen extends CTDScreen {
         for (MasteryLevel level : MasteryLevel.values()) {
             float turn = -0.25f + (level.ordinal() + 0.5f) / count;
             float x = painter.x(LEVELS_FROM, turn);
-            Component name = UiSkin.titre(level.title());
+            Component name = UiSkin.texte(level.title());
             int color = learned && progress.level().reaches(level) ? UiTheme.TEXT_TITLE : OFF;
             write(graphics, name, x < MIDDLE ? x - font.width(name) : x, painter.y(LEVELS_FROM, turn) - 4, color);
         }
         Component title = UiSkin.titreDePage(CombatStyles.title(style));
+        if (font.width(title) > NAME_WIDTH) {
+            title = UiSkin.grandTitre(CombatStyles.title(style));
+        }
         middle(graphics, title, MIDDLE, NAME_Y, learned ? UiTheme.TEXT_TITLE : OFF);
         if (styles().size() > 1) {
             float aside = font.width(title) / 2f + STYLE_ARROWS;
@@ -234,7 +233,7 @@ public final class MasteryScreen extends CTDScreen {
         }
         MasteryLevel next = progress.level().next();
         Component points = !learned ? MasteryWords.of("unknown") : next == null ? progress.level().title() : MasteryWords.of("points", progress.level().title(), progress.points(), rules.asks(next));
-        middle(graphics, UiSkin.titre(points), MIDDLE, POINTS_Y, learned ? UiTheme.TEXT : UiTheme.TEXT_HINT);
+        middle(graphics, UiSkin.texte(points), MIDDLE, POINTS_Y, learned ? UiTheme.TEXT : UiTheme.TEXT_HINT);
     }
 
     private void drawTechniques(GuiGraphics graphics, String style, StyleProgress progress, boolean learned) {
@@ -245,7 +244,7 @@ public final class MasteryScreen extends CTDScreen {
         drawTechnique(graphics, style, Signs.SECRET, MasteryWords.secret(style), open ? MasteryWords.of("kept") : MasteryWords.of("kept.from", MasteryLevel.MASTER.title()), y + TECHNIQUE, open);
         boolean whole = learned && progress.level() == MasteryLevel.UNITY;
         int top = y + 2 * TECHNIQUE - 8;
-        write(graphics, UiSkin.titre(MasteryLevel.UNITY.title()), LEFT, top, whole ? UiTheme.TEXT_TITLE : OFF);
+        write(graphics, UiSkin.texte(MasteryLevel.UNITY.title()), LEFT, top, whole ? UiTheme.TEXT_TITLE : OFF);
         paragraph(graphics, MasteryWords.opens(style, MasteryLevel.UNITY), LEFT, top + LINE + 2, whole ? UiTheme.TEXT : UiTheme.TEXT_HINT);
     }
 
@@ -261,14 +260,14 @@ public final class MasteryScreen extends CTDScreen {
             UiSkin.motif(graphics, UiSkin.Motif.LOCK, x + TECHNIQUE_RADIUS * 0.75f, y + TECHNIQUE_RADIUS * 0.75f, LOCK, LOCK, UiTheme.TEXT_HINT);
         }
         int text = LEFT + 2 * (int) TECHNIQUE_RADIUS + 9;
-        write(graphics, UiSkin.titre(name), text, y - 10, open ? UiTheme.TEXT : OFF);
+        write(graphics, UiSkin.texte(name), text, y - 10, open ? UiTheme.TEXT : OFF);
         int after = key(graphics, MasteryWords.button(), text, y + 2);
-        write(graphics, UiSkin.noteDePage(how), after + KEY_MARGIN + 1, y + 4, UiTheme.TEXT_HINT);
+        write(graphics, UiSkin.texte(how), after + KEY_MARGIN + 1, y + 4, UiTheme.TEXT_HINT);
     }
 
     /** A key as it is on a keyboard; tells where it ends. */
     private int key(GuiGraphics graphics, Component name, int x, int y) {
-        Component text = UiSkin.noteDePage(name);
+        Component text = UiSkin.texte(name);
         int end = x + Math.max(KEY_HEIGHT, font.width(text) + 2 * KEY_MARGIN);
         graphics.fill(x, y, end, y + KEY_HEIGHT, KEY_GROUND);
         graphics.renderOutline(x, y, end - x, KEY_HEIGHT, UiTheme.BORDER_FAINT);
@@ -291,7 +290,7 @@ public final class MasteryScreen extends CTDScreen {
         y = paragraph(graphics, trial == null ? MasteryWords.opens(style, next) : MasteryWords.trial(style, next), RIGHT, y, UiTheme.TEXT) + 2;
         boolean waits = StyleMastery.trial(player, style).isPresent();
         Component how = waits ? MasteryWords.of("trial.open", MasteryNews.done(style), trial.count()) : MasteryWords.of("from", rules.asks(next));
-        write(graphics, UiSkin.noteDePage(how), RIGHT, y, waits ? LevelRing.LIT : UiTheme.TEXT_HINT);
+        write(graphics, UiSkin.texte(how), RIGHT, y, waits ? LevelRing.LIT : UiTheme.TEXT_HINT);
     }
 
     private void drawWorth(GuiGraphics graphics, MasteryRules rules) {
@@ -299,10 +298,9 @@ public final class MasteryScreen extends CTDScreen {
         for (List<String> deeds : WORTH) {
             int least = deeds.stream().mapToInt(rules::worth).min().orElse(0);
             int most = deeds.stream().mapToInt(rules::worth).max().orElse(0);
-            Component points = UiSkin.nombreMoyen(least == most ? MasteryWords.of("worth.points", most) : MasteryWords.of("worth.between", least, most));
-            write(graphics, UiSkin.noteDePage(MasteryWords.of("worth." + deeds.getFirst())), RIGHT, y, UiTheme.TEXT);
+            Component points = UiSkin.texte(least == most ? MasteryWords.of("worth.points", most) : MasteryWords.of("worth.between", least, most));
             write(graphics, points, RIGHT + COLUMN - font.width(points), y, LevelRing.LIT);
-            y += WORTH_LINE;
+            y = paragraph(graphics, MasteryWords.of("worth." + deeds.getFirst()), RIGHT, y, COLUMN - font.width(points) - WORTH_APART, UiTheme.TEXT) + WORTH_GAP;
         }
         paragraph(graphics, MasteryWords.of("worth.vary"), RIGHT, y + 2, UiTheme.TEXT_HINT);
     }
@@ -317,7 +315,11 @@ public final class MasteryScreen extends CTDScreen {
     }
 
     private int paragraph(GuiGraphics graphics, Component text, int x, int y, int color) {
-        for (FormattedCharSequence line : font.split(UiSkin.noteDePage(text), COLUMN)) {
+        return paragraph(graphics, text, x, y, COLUMN, color);
+    }
+
+    private int paragraph(GuiGraphics graphics, Component text, int x, int y, int width, int color) {
+        for (FormattedCharSequence line : font.split(UiSkin.texte(text), width)) {
             graphics.drawString(font, line, x, y, color, true);
             y += LINE;
         }

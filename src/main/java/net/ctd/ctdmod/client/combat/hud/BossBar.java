@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 final class BossBar {
     private static final int WIDTH = 230;
     private static final int MARGIN = 20;
-    private static final int HEIGHT = 7;
+    private static final int HEIGHT = 4;
     private static final int STEP = 28;
     /** The name, over the place the game gives to the bar. */
     private static final int NAME_UP = 8;
@@ -49,15 +49,15 @@ final class BossBar {
         LerpingBossEvent boss = event.getBossEvent();
         int width = Math.min(WIDTH, graphics.guiWidth() - 2 * MARGIN);
         int x = (graphics.guiWidth() - width) / 2;
-        int y = event.getY() + 4;
+        int y = event.getY() + 5;
         UiSkin.voile(graphics, x - VEIL_X, y - VEIL_UP, width + 2 * VEIL_X, VEIL_HEIGHT, 1);
-        BLADES.computeIfAbsent(boss, now -> new UiBlade()).draw(graphics, new UiBlade.Place(x, y, width, HEIGHT, false), boss.getProgress(), look(boss.getColor()), 1);
+        BLADES.computeIfAbsent(boss, now -> new UiBlade()).beam(graphics, new UiBlade.Place(x, y, width, HEIGHT, false), boss.getProgress(), look(boss.getColor()), 1);
         for (int i = 1; i < parts(boss.getOverlay()); i++) {
             int mark = x + width * i / parts(boss.getOverlay());
             graphics.fill(mark, y, mark + 1, y + HEIGHT, UiTheme.PANEL_BACKGROUND);
         }
         var font = Minecraft.getInstance().font;
-        Component name = UiSkin.titre(boss.getName());
+        Component name = UiSkin.texte(boss.getName());
         graphics.drawString(font, name.getVisualOrderText(), (graphics.guiWidth() - font.width(name)) / 2f, y - NAME_UP - 3, UiTheme.TEXT_TITLE, true);
     }
 

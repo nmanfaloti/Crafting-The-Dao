@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "minecraft:cobbled_deepslate",
+    "minecraft:cobblestone",
+    "minecraft:dripstone_block",
+    "minecraft:sculk"
+  ]
+}

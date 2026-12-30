@@ -97,6 +97,31 @@ public class CTDBlockEntities {
             CTDBlocks.ELEMENTAL_RUNE
         );
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.insect.InsectJarEntity> INSECT_JAR =
+        create(
+            "insect_jar",
+            net.ctd.ctdmod.insect.InsectJarEntity.class,
+            CTDBlocks.INSECT_JAR
+        );
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.remedy.DryingRackEntity> DRYING_RACK =
+        create("drying_rack", net.ctd.ctdmod.remedy.DryingRackEntity.class, CTDBlocks.DRYING_RACK);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.remedy.MortarEntity> MORTAR =
+        create("mortar", net.ctd.ctdmod.remedy.MortarEntity.class, CTDBlocks.MORTAR);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.cuisine.CookingPotEntity> COOKING_POT =
+        create("cooking_pot", net.ctd.ctdmod.cuisine.CookingPotEntity.class, CTDBlocks.COOKING_POT);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.cuisine.FeastEntity> FEAST =
+        create("feast", net.ctd.ctdmod.cuisine.FeastEntity.class, CTDBlocks.FEAST);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.HerbStallEntity> HERB_STALL =
+        create("herb_stall", net.ctd.ctdmod.village.HerbStallEntity.class, CTDBlocks.HERB_STALL);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.garden.SpiritHiveEntity> SPIRIT_HIVE =
+        create("spirit_hive", net.ctd.ctdmod.garden.SpiritHiveEntity.class, CTDBlocks.SPIRIT_HIVE);
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above

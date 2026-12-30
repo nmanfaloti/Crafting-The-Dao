@@ -15,6 +15,7 @@ import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Incoming;
 import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.skill.SkillEffect;
+import net.ctd.ctdmod.skill.ward.Wards;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -99,7 +100,7 @@ public record InnerBlast(float reach, float arc, Force touch, int delay, Force b
     @Override
     public boolean strike(ServerPlayer caster, int rank) {
         LivingEntity target = target(caster).orElse(null);
-        if (target == null || !touch(caster, target)) {
+        if (target == null || !touch(caster, target) || Wards.keepsOut(target)) {
             return false;
         }
         InnerCores.leave(caster, target, this, rank);
@@ -122,9 +123,12 @@ public record InnerBlast(float reach, float arc, Force touch, int delay, Force b
 
     /** Tells whether the palm reached the body, be it through a guard. */
     private boolean touch(ServerPlayer caster, LivingEntity target) {
+        if (Wards.avoids(target, target.damageSources().playerAttack(caster))) {
+            return false;
+        }
         Fighter fighter = Fighter.of(target);
         Defence.Outcome outcome = fighter == null ? Defence.Outcome.RECEIVED
-                : Defence.receive(fighter, new Incoming(caster, caster.position(), Signal.NONE, touch.posture(), true, false));
+                : Defence.receive(fighter, new Incoming(caster, caster.position(), Signal.NONE, Wards.yields(target, touch.posture()), true, false));
         if (outcome == Defence.Outcome.DODGED || outcome == Defence.Outcome.DEFLECTED) {
             return false;
         }
@@ -145,7 +149,9 @@ public record InnerBlast(float reach, float arc, Force touch, int delay, Force b
         hurt(caster, target, BURST, burstDamage(rank) * share * (target instanceof Player ? players : 1));
         Fighter fighter = Fighter.of(target);
         if (fighter != null && target.isAlive()) {
-            fighter.losePosture(burst.posture() * share);
+            float lost = burst.posture() * share;
+            // what is already inside a bell is not stopped by it
+            fighter.losePosture(Wards.keepsOut(target) ? lost : Wards.yields(target, lost));
         }
     }
 

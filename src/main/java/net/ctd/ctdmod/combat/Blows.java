@@ -31,6 +31,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.PartEntity;
 
 /** What a weapon touches as it passes. On the server only. */
 public final class Blows {
@@ -203,7 +204,8 @@ public final class Blows {
         Vec3 look = body.getViewVector(1).scale(reach);
         EntityHitResult hit = body instanceof ServerPlayer ? ProjectileUtil.getEntityHitResult(body, eyes, eyes.add(look), body.getBoundingBox().expandTowards(look).inflate(1),
                 other -> !other.isSpectator() && other.isPickable(), reach * reach) : null;
-        return hit != null && hit.getEntity() instanceof LivingEntity target ? target : null;
+        Entity seen = hit == null ? null : hit.getEntity() instanceof PartEntity<?> part ? part.getParent() : hit.getEntity();
+        return seen instanceof LivingEntity target ? target : null;
     }
 
     /** Whether someone is an enemy, for a weapon that touches all that it sweeps. */

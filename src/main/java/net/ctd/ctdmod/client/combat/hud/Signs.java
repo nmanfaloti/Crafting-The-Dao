@@ -4,9 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.client.ui.PixelArt;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,14 +41,6 @@ public final class Signs {
     }
 
     public static void draw(GuiGraphics graphics, ResourceLocation sign, float x, float y, float side, int color) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x - side / 2, y - side / 2, 0);
-        graphics.pose().scale(side, side, 1);
-        RenderSystem.enableBlend();
-        graphics.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, (color >>> 24) / 255f);
-        graphics.blit(sign, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1);
-        graphics.setColor(1, 1, 1, 1);
-        RenderSystem.disableBlend();
-        graphics.pose().popPose();
+        PixelArt.draw(graphics, sign, PixelArt.Kind.SIGN, x - side / 2, y - side / 2, side, side, color);
     }
 }

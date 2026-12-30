@@ -1,0 +1,27 @@
+{
+  "mesh": "ctdmod:item/herbalist_manual",
+  "glow": 0.6,
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.5,
+      "front": -0.24,
+      "color": "#2F9A5C",
+      "strength": 0.55
+    },
+    {
+      "effect": "rays",
+      "size": 0.5,
+      "front": -0.26,
+      "color": "#A8F0B4",
+      "strength": 0.45
+    },
+    {
+      "effect": "sparks",
+      "size": 0.42,
+      "front": 0.3,
+      "color": "#FFE7A6",
+      "strength": 0.7
+    }
+  ]
+}

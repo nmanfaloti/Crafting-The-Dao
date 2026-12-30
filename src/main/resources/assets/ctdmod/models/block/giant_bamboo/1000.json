@@ -1,0 +1,12 @@
+{
+  "parent": "ctdmod:block/land/tinted_cube",
+  "textures": {
+    "particle": "ctdmod:block/land/bamboo/side_00",
+    "up": "ctdmod:block/land/bamboo/end_1000",
+    "down": "ctdmod:block/land/bamboo/end_0010",
+    "north": "ctdmod:block/land/bamboo/side_00",
+    "south": "ctdmod:block/land/bamboo/side_00",
+    "east": "ctdmod:block/land/bamboo/side_01",
+    "west": "ctdmod:block/land/bamboo/side_10"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ctdmod:item/infusion",
+    "layer1": "ctdmod:item/infusion_tint"
+  }
+}

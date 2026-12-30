@@ -2,6 +2,7 @@ package net.ctd.ctdmod.formation.breach;
 
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationFriends;
+import net.ctd.ctdmod.formation.FormationKnowledge;
 import net.ctd.ctdmod.formation.FormationRunner;
 import net.ctd.ctdmod.formation.QiPrice;
 import net.ctd.ctdmod.minigame.MiniGameEndReason;
@@ -63,6 +64,7 @@ record BreachAttempt(FormationRunner formation, BlockPos corner, ServerPlayer en
         if (reason == MiniGameEndReason.COMPLETED) {
             formation.breach(rules.breachedTicks(), enemy);
             FormationBreach.tell(enemy, "success", formation.displayName(), rules.breachedSeconds());
+            FormationKnowledge.learn(enemy, formation.planKey());
         } else {
             strikeBack();
         }

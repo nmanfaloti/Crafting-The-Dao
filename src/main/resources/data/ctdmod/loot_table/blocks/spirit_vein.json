@@ -7,15 +7,42 @@
         {
           "type": "minecraft:item",
           "name": "ctdmod:spirit_crystal",
-          "conditions": [
+          "weight": 88
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:spirit_crystal",
+          "weight": 10,
+          "functions": [
             {
-              "condition": "minecraft:random_chance",
-              "chance": 0.5
-            },
-            {
-              "condition": "minecraft:survives_explosion"
+              "function": "minecraft:set_components",
+              "components": {
+                "ctdmod:grade": 2
+              }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:spirit_crystal",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ctdmod:grade": 3
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        },
+        {
+          "condition": "minecraft:survives_explosion"
         }
       ]
     }

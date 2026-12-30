@@ -287,11 +287,11 @@ public class SkillGameTests {
     public static void skillsAreKeptAndPlaced(GameTestHelper h) {
         PlayerSkills one = PlayerSkills.NONE.with(FIST);
         check(h, one.at(0).equals(Optional.of(FIST)) && one.slots().size() == PlayerSkills.SLOTS, "learned, and at hand");
-        check(h, one.equip(1, Optional.of(OTHER)).equals(one) && one.equip(7, Optional.of(FIST)).equals(one), "unknown skill, unknown slot");
+        check(h, one.equip(0, 1, Optional.of(OTHER)).equals(one) && one.equip(0, 7, Optional.of(FIST)).equals(one), "unknown skill, unknown slot");
         PlayerSkills two = one.with(OTHER);
-        PlayerSkills swapped = two.equip(1, Optional.of(FIST));
+        PlayerSkills swapped = two.equip(0, 1, Optional.of(FIST));
         check(h, swapped.at(1).equals(Optional.of(FIST)) && swapped.at(0).equals(Optional.of(OTHER)), "they change places");
-        check(h, swapped.equip(1, Optional.empty()).at(1).isEmpty() && swapped.knows(FIST), "emptied, still known");
+        check(h, swapped.equip(0, 1, Optional.empty()).at(1).isEmpty() && swapped.knows(FIST), "emptied, still known");
         var saved = PlayerSkills.CODEC.encodeStart(JsonOps.INSTANCE, swapped).getOrThrow();
         check(h, PlayerSkills.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().equals(swapped), "saved");
         ServerPlayer p = caster(h);
@@ -335,6 +335,58 @@ public class SkillGameTests {
             }
         });
         movement(h, SkillGesture.STYLE, "stance");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void eachSetHasItsOwnSkills(GameTestHelper h) {
+        ResourceLocation step = ResourceLocation.fromNamespaceAndPath("ctdmod", "lightning_step");
+        PlayerSkills skills = PlayerSkills.NONE.with(FIST).with(step).equip(1, 2, Optional.of(FIST));
+        check(h, skills.set() == 0 && skills.at(0).equals(Optional.of(FIST)) && skills.at(1).equals(Optional.of(step)), "the first set does not change");
+        PlayerSkills second = skills.use(1);
+        check(h, second.at(2).equals(Optional.of(FIST)) && second.at(0).isEmpty(), "the same skill in another place");
+        check(h, second.equip(1, 0, Optional.of(FIST)).at(2).isEmpty(), "only once in a set");
+        check(h, skills.isEmpty(2) && !skills.isEmpty(1), "an empty set");
+        check(h, skills.use(3).equals(skills) && skills.use(-1).equals(skills) && skills.equip(3, 0, Optional.of(FIST)).equals(skills), "there is no such set");
+        PlayerSkills read = PlayerSkills.CODEC.parse(JsonOps.INSTANCE, PlayerSkills.CODEC.encodeStart(JsonOps.INSTANCE, second).getOrThrow()).getOrThrow();
+        check(h, read.equals(second), "kept in the save: " + read);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void anOldSaveGivesTheFirstSet(GameTestHelper h) {
+        var old = com.google.gson.JsonParser.parseString("{\"learned\":{\"ctdmod:inner_fist\":30},\"slots\":[\"\",\"ctdmod:inner_fist\",\"\"]}");
+        PlayerSkills read = PlayerSkills.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow();
+        check(h, read.set() == 0 && read.at(1).equals(Optional.of(FIST)) && read.at(0).isEmpty() && read.uses(FIST) == 30, "nothing is lost: " + read);
+        check(h, read.isEmpty(1) && read.isEmpty(2), "the others are empty");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aSetChangesOnceASecond(GameTestHelper h) {
+        ServerPlayer p = caster(h);
+        SkillCaster c = SkillCaster.of(p);
+        check(h, !c.changeSet(0) && !c.changeSet(3), "nothing to change");
+        check(h, c.cast(0, 0) && c.changeSet(1) && c.isCasting(), "the skill under way goes on");
+        check(h, c.refusal(0).equals(Optional.of(Refusal.EMPTY)), "nothing is in the second set");
+        ticks(c, SkillCaster.SET_DELAY / 2);
+        check(h, !c.changeSet(0) && SkillKnowledge.of(p).set() == 1, "too early");
+        ticks(c, SkillCaster.SET_DELAY / 2);
+        check(h, c.changeSet(0) && c.cast(0, 0), "a second later");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void anEarlyPressDoesNotCastFromTheOtherSet(GameTestHelper h) {
+        ServerPlayer p = caster(h);
+        SkillKnowledge.set(p, SkillKnowledge.of(p).equip(1, 0, Optional.of(FIST)));
+        SkillCaster c = SkillCaster.of(p);
+        c.ask(0, 0);
+        ticks(c, LENGTH - 2);
+        c.ask(0, 0);
+        c.changeSet(1);
+        ticks(c, 4);
+        check(h, !c.isCasting() && near(qi(p), ALL * 0.94f), "the press is forgotten with its set");
         h.succeed();
     }
 }

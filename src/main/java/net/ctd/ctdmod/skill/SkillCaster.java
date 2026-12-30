@@ -14,11 +14,13 @@ import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Signal;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationTier;
+import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.forge.weapon.WeaponPowers;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
 import net.ctd.ctdmod.minigame.MiniGameManager;
 import net.ctd.ctdmod.network.CombatCuePayload;
 import net.ctd.ctdmod.network.LetGoSkillPayload;
+import net.ctd.ctdmod.skill.effect.SoulDeparture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,10 +42,14 @@ public final class SkillCaster {
     /** Ticks a press that comes too early is kept. */
     private static final int PATIENCE = 5;
     private static final int NOTHING = -1;
+    /** Ticks between two changes of set. */
+    public static final int SET_DELAY = 20;
+    /** How many of them the server forgives: what a player sends does not always take the same time to come. */
+    private static final int SET_EARLY = 5;
 
     /** Why a skill is not cast. Someone who is busy knows it already: they are not told. */
     public enum Refusal {
-        EMPTY, BUSY, REALM, WEAPON, QI;
+        EMPTY, BUSY, REALM, WEAPON, QI, SEALED, OBSTACLE;
 
         public Optional<Component> message(Object... details) {
             return this == BUSY ? Optional.empty()
@@ -70,6 +76,9 @@ public final class SkillCaster {
     /** The same for the one that is still wanted. */
     private boolean letGoEarly;
 
+    /** Ticks before the set can change again. */
+    private int settles;
+
     public SkillCaster(Player body) {
         this.body = body;
     }
@@ -83,6 +92,25 @@ public final class SkillCaster {
         return SkillKnowledge.of(player).at(slot).flatMap(id -> Skills.get(player.registryAccess(), id));
     }
 
+    // ------------------------------------------------------------------ the sets
+
+    public boolean canChangeSet() {
+        return settles <= (body instanceof ServerPlayer ? SET_EARLY : 0);
+    }
+
+    /** Takes another set at hand, a second after the last one at the soonest. The skill under way goes on. Tells whether it changed. */
+    public boolean changeSet(int set) {
+        PlayerSkills skills = SkillKnowledge.of(body);
+        if (!PlayerSkills.isSet(set) || set == skills.set() || !canChangeSet()) {
+            return false;
+        }
+        body.setData(CTDAttachments.SKILLS, skills.use(set));
+        settles = SET_DELAY;
+        // it was asked from the other set
+        wanted = NOTHING;
+        return true;
+    }
+
     // ------------------------------------------------------------------ whether they can
 
     /** Why the skill of a slot cannot be cast now, or empty when it can. */
@@ -91,11 +119,17 @@ public final class SkillCaster {
         if (skill == null) {
             return Optional.of(Refusal.EMPTY);
         }
+        if (Seal.isSealed(body)) {
+            return Optional.of(Refusal.SEALED);
+        }
         if (isBusy()) {
             return Optional.of(Refusal.BUSY);
         }
         if (callsBack(skill)) {
             return Optional.empty();
+        }
+        if (SoulDeparture.isAway(body)) {
+            return Optional.of(Refusal.BUSY);
         }
         if (!body.hasInfiniteMaterials()
                 && CultivationTier.getTierIndexFromSublevel(body.getData(CTDAttachments.CULTIVATION).level()) < skill.realm()) {
@@ -105,7 +139,15 @@ public final class SkillCaster {
             return Optional.of(Refusal.WEAPON);
         }
         int rank = SkillKnowledge.rank(body, SkillKnowledge.of(body).at(slot).orElseThrow(), skill);
-        return CombatQi.canPay(body, skill.cost(rank)) ? Optional.empty() : Optional.of(Refusal.QI);
+        if (!CombatQi.canPay(body, skill.cost(body, rank))) {
+            return Optional.of(Refusal.QI);
+        }
+        return skill.effect().obstacle(body, rank).map(any -> Refusal.OBSTACLE);
+    }
+
+    /** What {@link Refusal#OBSTACLE} is about. */
+    public Optional<Component> obstacle(int slot) {
+        return inSlot(body, slot).flatMap(skill -> skill.effect().obstacle(body, SkillKnowledge.rank(body, SkillKnowledge.of(body).at(slot).orElseThrow(), skill)));
     }
 
     private boolean callsBack(Skill skill) {
@@ -121,13 +163,18 @@ public final class SkillCaster {
 
     /** What also ends a gesture under way. */
     private boolean cannotAct() {
-        return !body.isAlive() || body.isSpectator() || body.isSleeping() || Grip.isStunned(body) || Fighter.of(body).isBroken();
+        return !body.isAlive() || body.isSpectator() || body.isSleeping() || Grip.isStunned(body) || Fighter.of(body).isBroken() || Seal.isSealed(body);
     }
 
     // ------------------------------------------------------------------ the gesture
 
     public boolean isCasting() {
         return cast != null;
+    }
+
+    /** Ticks since the gesture under way began. */
+    public int age() {
+        return age;
     }
 
     /** How fast the caster walks, 1 as usual. */
@@ -148,6 +195,8 @@ public final class SkillCaster {
             letGoEarly = false;
             wantedWay = way;
             patience = PATIENCE;
+        } else if (body instanceof ServerPlayer player && !isCasting() && refusal(slot).filter(Refusal.OBSTACLE::equals).isPresent()) {
+            obstacle(slot).ifPresent(told -> player.displayClientMessage(told, true));
         }
     }
 
@@ -161,7 +210,7 @@ public final class SkillCaster {
         int rank = SkillKnowledge.rank(body, id, skill);
         boolean back = callsBack(skill);
         if (!back) {
-            CombatQi.spend(body, skill.cost(rank));
+            CombatQi.spend(body, skill.cost(body, rank));
         }
         // someone who holds a weapon does nothing else with it meanwhile
         Fighter fighter = Fighter.of(body);
@@ -175,7 +224,9 @@ public final class SkillCaster {
         }
         if (body instanceof ServerPlayer player) {
             show(player, cue());
-            if (!back) {
+            if (back) {
+                skill.effect().beginBack(player);
+            } else {
                 skill.effect().begin(player, cast.gesture, rank);
             }
         }
@@ -241,6 +292,13 @@ public final class SkillCaster {
         return true;
     }
 
+    /** Gives back what the skill under way cost: it could not be done after all. */
+    public void refund() {
+        if (cast != null && body instanceof ServerPlayer player && !player.hasInfiniteMaterials()) {
+            ReserveQi.rendre(player, cast.skill.cost(body, cast.rank) * ReserveQi.max(player));
+        }
+    }
+
     /** To the others: the caster already sees it. */
     private static void show(ServerPlayer caster, CombatCue cue) {
         CombatCuePayload payload = new CombatCuePayload(caster.getId(), cue);
@@ -252,6 +310,7 @@ public final class SkillCaster {
     }
 
     public void tick() {
+        settles = Math.max(0, settles - 1);
         advance();
         if (wanted == NOTHING) {
             return;
@@ -272,6 +331,17 @@ public final class SkillCaster {
         cast = null;
         if (over != null && body instanceof ServerPlayer player) {
             over.skill.effect().end(player);
+        }
+    }
+
+    /** What it was for is done: they are free at once. On both sides. */
+    public void finish() {
+        if (cast != null) {
+            SkillAction done = cast.action;
+            stop();
+            if (done != null) {
+                Fighter.of(body).giveUp(done);
+            }
         }
     }
 

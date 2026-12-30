@@ -2,6 +2,7 @@ package net.ctd.ctdmod.alchemy.pill;
 
 import java.util.List;
 
+import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.items.AuraSource;
 import net.ctd.ctdmod.toxicity.Toxicity;
 import net.minecraft.ChatFormatting;
@@ -66,9 +67,12 @@ public class PillItem extends Item implements AuraSource {
 
     /** What the pill does at its grade (for a player without toxicity), its toxicity and its realms. */
     public static void describe(Pill pill, ItemStack stack, List<Component> tooltip) {
-        float potency = PillConsumption.potency(PillConsumption.gradeOf(stack), Toxicity.NONE);
+        float potency = PillConsumption.potency(stack, Toxicity.NONE);
         for (PillEffect effect : pill.effects()) {
             tooltip.add(effect.describe(potency).copy().withStyle(ChatFormatting.BLUE));
+        }
+        if (stack.has(CTDDataComponents.SOILED.get())) {
+            tooltip.add(Component.translatable("tooltip.ctdmod.pill.soiled").withStyle(ChatFormatting.RED));
         }
         float toxicity = PillConsumption.toxicity(pill, stack);
         if (toxicity > 0) {

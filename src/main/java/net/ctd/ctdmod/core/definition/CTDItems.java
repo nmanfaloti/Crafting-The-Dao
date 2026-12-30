@@ -15,8 +15,10 @@ import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
+import net.ctd.ctdmod.items.formation.FormationManuscriptItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.combat.style.StyleManualItem;
+import net.ctd.ctdmod.items.cultivation.LivreCultivationItem;
 import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
@@ -68,10 +70,10 @@ public class CTDItems {
             properties -> new LorgnetteItem(properties.stacksTo(1))
     );
 
-    public static final ItemDefinition<Item> SPIRIT_CRYSTAL = item(
+    public static final ItemDefinition<SpiritCrystal> SPIRIT_CRYSTAL = item(
             "Spirit Crystal",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_crystal"),
-            properties -> new SpiritCrystal(properties)
+            SpiritCrystal::new
     );
 
     /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
@@ -79,6 +81,14 @@ public class CTDItems {
             "formation_plan",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
             FormationPlanItem::new,
+            null
+    );
+
+    /** Not in a tab by itself: {@code FormationTabContents} adds one manuscript per formation. */
+    public static final ItemDefinition<FormationManuscriptItem> FORMATION_MANUSCRIPT = item(
+            "formation_manuscript",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_manuscript"),
+            FormationManuscriptItem::new,
             null
     );
 
@@ -98,6 +108,18 @@ public class CTDItems {
             "formation_treatise",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_treatise"),
             properties -> new FormationTreatiseItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<LivreCultivationItem> CULTIVATION_BOOK = item(
+            "cultivation_book",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cultivation_book"),
+            properties -> new LivreCultivationItem(properties.stacksTo(1))
+    );
+
+    public static final ItemDefinition<net.ctd.ctdmod.items.cultivation.ManuelHerboristeItem> HERBALIST_MANUAL = item(
+            "herbalist_manual",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "herbalist_manual"),
+            properties -> new net.ctd.ctdmod.items.cultivation.ManuelHerboristeItem(properties.stacksTo(1))
     );
 
     public static final ItemDefinition<net.neoforged.neoforge.common.DeferredSpawnEggItem> WANDERING_CULTIVATOR_EGG = item(

@@ -628,6 +628,11 @@ final class PerceeDaoCeleste extends Percee {
     // ------------------------------------------------------------------ rendu
 
     @Override
+    float paupieres(float t) {
+        return fermeture(t);
+    }
+
+    @Override
     void dessiner(float t) {
         if (joueur != null && !premierePersonne) {
             corps.paupieres(d, (AbstractClientPlayer) joueur, fermeture(t));

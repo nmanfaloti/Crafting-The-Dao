@@ -3,21 +3,21 @@ package net.ctd.ctdmod.client.ui;
 import java.util.Locale;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import net.ctd.ctdmod.CTDMod;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 
 /**
- * Habillage discret du mod : pan de ciel nocturne aux bords fondus, étoiles, fine jauge lumineuse et polices.
+ * Habillage discret du mod : pan de ciel nocturne aux bords fondus, étoiles, fine jauge lumineuse et lettres.
  * Les textures viennent de {@code tools/ui/panneau.py}.
  */
 public final class UiSkin {
@@ -71,24 +71,11 @@ public final class UiSkin {
         }
     }
 
-    /**
-     * Une version de chaque police par échelle d'interface (1 à 8) : les lettres vectorielles sont converties en
-     * pixels à leur taille exacte à l'écran, donc toujours nettes.
-     */
-    private static final ResourceLocation[] POLICE_TITRE = polices("hud_title");
-    private static final ResourceLocation[] POLICE_GRAND_TITRE = polices("hud_heading");
-    private static final ResourceLocation[] POLICE_PAGE = polices("hud_page");
-    private static final ResourceLocation[] POLICE_NOTE_DE_PAGE = polices("hud_page_note");
-    private static final ResourceLocation[] POLICE_TEXTE = polices("hud_text");
-    private static final ResourceLocation[] POLICE_NOTE = polices("hud_note");
-    private static final ResourceLocation[] POLICE_NOMBRE = polices("hud_value");
-    private static final ResourceLocation[] POLICE_NOMBRE_MOYEN = polices("hud_medium");
-    private static final ResourceLocation[] POLICE_PETIT_NOMBRE = polices("hud_small");
+    /** Les lettres du jeu, deux fois plus grandes : un pixel de lettre reste un nombre entier de pixels de l'écran. */
+    private static final ResourceLocation GRANDES_LETTRES = id("pixel_title");
 
     /** Opacité de tout ce qui se dessine dans {@link #avecOpacite}. */
     private static float opacite = 1;
-    /** Agrandissement de ce qui se dessine dans {@link #avecEchelle}. */
-    private static float agrandissement = 1;
 
     private UiSkin() {
     }
@@ -97,66 +84,23 @@ public final class UiSkin {
         return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, chemin);
     }
 
-    private static ResourceLocation[] polices(String nom) {
-        ResourceLocation[] polices = new ResourceLocation[8];
-        for (int i = 0; i < polices.length; i++) {
-            polices[i] = id(nom + "_" + (i + 1));
-        }
-        return polices;
-    }
-
-    private static ResourceLocation selonEchelle(ResourceLocation[] polices) {
-        int echelle = (int) Math.ceil(Minecraft.getInstance().getWindow().getGuiScale() * agrandissement - .01);
-        return polices[Mth.clamp(echelle, 1, polices.length) - 1];
-    }
-
     private static ResourceLocation texture(String nom) {
         return id("textures/gui/cultivation/" + nom + ".png");
     }
 
-    /** Met un texte dans la police des titres. */
-    public static MutableComponent titre(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_TITRE)));
-    }
-
-    /** Met un texte dans la police des titres, en plus grand. */
-    public static MutableComponent grandTitre(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_GRAND_TITRE)));
-    }
-
-    /** Met un texte dans la police des titres, pour le nom de toute une page. */
-    public static MutableComponent titreDePage(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_PAGE)));
-    }
-
-    /** Met un texte dans la police courante, pour les explications de toute une page. */
-    public static MutableComponent noteDePage(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOTE_DE_PAGE)));
-    }
-
-    /** Met un texte dans la police courante, en petit. */
-    public static MutableComponent note(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOTE)));
-    }
-
-    /** Met un nombre dans la police des titres, pour une valeur à lire d'un coup d'œil. */
-    public static MutableComponent nombre(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOMBRE)));
-    }
-
-    /** Le même, un peu plus petit, pour une valeur secondaire. */
-    public static MutableComponent nombreMoyen(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_NOMBRE_MOYEN)));
-    }
-
-    /** Le même en petit, pour ce qui l'accompagne. */
-    public static MutableComponent petitNombre(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_PETIT_NOMBRE)));
-    }
-
-    /** Met un texte dans la police courante de l'habillage. */
+    /** Met un texte dans les lettres du jeu, les seules du mod : tout se lit avec les mêmes pixels. */
     public static MutableComponent texte(Component texte) {
-        return texte.copy().withStyle(style -> style.withFont(selonEchelle(POLICE_TEXTE)));
+        return texte.copy().withStyle(style -> style.withFont(Style.DEFAULT_FONT));
+    }
+
+    /** Le même en gras, pour le titre d'une partie. */
+    public static MutableComponent grandTitre(Component texte) {
+        return texte(texte).withStyle(ChatFormatting.BOLD);
+    }
+
+    /** Le même en deux fois plus grand, pour le nom de toute une page. */
+    public static MutableComponent titreDePage(Component texte) {
+        return texte.copy().withStyle(style -> style.withFont(GRANDES_LETTRES));
     }
 
     /** Opacité du fondu en cours, pour ce qui se dessine sans passer par ici. */
@@ -164,17 +108,17 @@ public final class UiSkin {
         return opacite;
     }
 
-    /** Dessine une page agrandie, d'un facteur qui peut ne pas être entier : ses lettres restent nettes. */
+    /** L'échelle la plus proche en dessous où un pixel de lettre tient un nombre entier de pixels de l'écran, donc reste carré. */
+    public static float echelleNette(float facteur) {
+        float ecran = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        return Math.max(1, Mth.floor(ecran * facteur + .01F)) / ecran;
+    }
+
+    /** Dessine à une autre échelle, à prendre dans {@link #echelleNette} s'il y a des lettres. */
     public static void avecEchelle(GuiGraphics graphics, float facteur, Runnable dessin) {
-        graphics.flush();
         graphics.pose().pushPose();
         graphics.pose().scale(facteur, facteur, 1);
-        agrandissement = facteur;
-        NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;
         dessin.run();
-        graphics.flush();
-        NeoForgeRenderTypes.enableTextTextureLinearFiltering = false;
-        agrandissement = 1;
         graphics.pose().popPose();
     }
 
@@ -253,13 +197,10 @@ public final class UiSkin {
         return Mth.sin((Util.getMillis() % periodeMs / (float) periodeMs + phase) * Mth.TWO_PI);
     }
 
-    /** Un signe centré sur un point, placé au plus fin que permet l'écran. */
+    /** Un signe centré sur un point. */
     public static void motif(GuiGraphics graphics, Motif motif, float x, float y, float largeur, float hauteur, int couleur) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x - largeur / 2, y - hauteur / 2, 0);
-        graphics.pose().scale(largeur, hauteur, 1);
-        etirer(graphics, motif.texture, 0, 0, 1, 1, couleur);
-        graphics.pose().popPose();
+        PixelArt.draw(graphics, motif.texture, motif == Motif.GLOW ? PixelArt.Kind.SOFT : PixelArt.Kind.SIGN,
+            x - largeur / 2, y - hauteur / 2, largeur, hauteur, couleur);
     }
 
     /** Bande lumineuse fondue en haut et en bas, mais aux limites nettes à gauche et à droite. */
@@ -267,30 +208,21 @@ public final class UiSkin {
         etirer(graphics, AURA, x, milieu - hauteur / 2, largeur, hauteur, couleur);
     }
 
-    /** Fil de lumière entre deux points. */
+    /** Trait droit entre deux points, à l'horizontale ou à la verticale. */
     public static void fil(GuiGraphics graphics, float x1, float y1, float x2, float y2, float epaisseur, int couleur) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x1, y1, 0);
-        graphics.pose().mulPose(Axis.ZP.rotation((float) Mth.atan2(y2 - y1, x2 - x1)));
-        graphics.pose().scale(Mth.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)), epaisseur, 1);
-        graphics.pose().translate(0, -.5F, 0);
-        etirer(graphics, AURA, 0, 0, 1, 1, couleur);
-        graphics.pose().popPose();
+        int large = Math.max(1, Math.round(epaisseur));
+        int x = Math.round(Math.min(x1, x2) - (x1 == x2 ? large / 2F : 0));
+        int y = Math.round(Math.min(y1, y2) - (x1 == x2 ? 0 : large / 2F));
+        int longueur = Math.round(Math.abs(x2 - x1) + Math.abs(y2 - y1));
+        graphics.fill(x, y, x + (x1 == x2 ? large : longueur), y + (x1 == x2 ? longueur : large), fade(couleur, opacite));
     }
 
     /** Un signe qui file, et sa traînée depuis l'endroit d'où elle vient. */
     public static void filer(GuiGraphics graphics, Motif motif, float depuis, float x, int y, int cote, int couleur) {
         float longueur = Math.abs(x - depuis);
         if (longueur > 1) {
-            teindre(graphics, couleur);
-            graphics.pose().pushPose();
-            graphics.pose().translate(Math.min(depuis, x), y - 1, 0);
-            graphics.pose().scale(longueur, 2, 1);
-            // La texture va du transparent au plein : elle se lit à l'envers quand on va vers la gauche.
-            boolean versLaDroite = x > depuis;
-            graphics.blit(TRAIT, 0, 0, 1, 1, versLaDroite ? 0 : 1, 0, versLaDroite ? 1 : -1, 1, 1, 1);
-            graphics.pose().popPose();
-            finir(graphics);
+            new SlantPainter(graphics, Math.min(depuis, x), y - 1, longueur, 2, 0, x < depuis).shine(0, 1, couleur);
+            graphics.flush();
         }
         motif(graphics, motif, x, y, cote, cote, couleur);
     }
@@ -308,9 +240,9 @@ public final class UiSkin {
     /** Comme {@link #trait}, avec un rail visible, et placé au plus fin que permet l'écran : il avance sans à-coups. */
     public static void traitFin(GuiGraphics graphics, Pointe pointe, float x, float y, float largeur, float hauteur, float progression, int couleur) {
         float longueur = largeur * Mth.clamp(progression, 0, 1);
-        etirerFin(graphics, JAUGE_RAIL, x, y, largeur, hauteur, 0xFFFFFFFF);
+        etirer(graphics, JAUGE_RAIL, x, y, largeur, hauteur, 0xFFFFFFFF);
         if (longueur > 0) {
-            etirerFin(graphics, TRAIT, x, y, longueur, hauteur, couleur);
+            etirer(graphics, TRAIT, x, y, longueur, hauteur, couleur);
             pointe.dessiner(graphics, x + longueur, y + hauteur / 2, couleur);
         }
     }
@@ -349,34 +281,24 @@ public final class UiSkin {
         jauge(graphics, x, y, largeur, hauteur, progression, POINTE, alpha);
     }
 
-    /** La même, placée au plus fin que permet l'écran : elle avance sans à-coups. */
+    /** La même, avec sa propre étoile. */
     public static void jauge(GuiGraphics graphics, float x, float y, float largeur, float hauteur, float progression, float etoile, float alpha) {
         float longueur = largeur * Mth.clamp(progression, 0, 1);
         int blanc = (int) (255 * Mth.clamp(alpha, 0, 1)) << 24 | 0xFFFFFF;
-        etirerFin(graphics, JAUGE_RAIL, x, y, largeur, hauteur, blanc);
+        etirer(graphics, JAUGE_RAIL, x, y, largeur, hauteur, blanc);
         if (longueur > 0) {
-            etirerFin(graphics, JAUGE_QI, x, y, longueur, hauteur, blanc);
+            etirer(graphics, JAUGE_QI, x, y, longueur, hauteur, blanc);
             float eclat = .8F + .2F * onde(3200, 0);
             motif(graphics, Motif.STAR, x + longueur, y + hauteur / 2, etoile, etoile, (int) (255 * Mth.clamp(alpha * eclat, 0, 1)) << 24 | 0xFFF0C4);
         }
     }
 
-    private static void etirerFin(GuiGraphics graphics, ResourceLocation texture, float x, float y, float largeur, float hauteur, int couleur) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(largeur, hauteur, 1);
-        etirer(graphics, texture, 0, 0, 1, 1, couleur);
-        graphics.pose().popPose();
-    }
-
-    private static void etirer(GuiGraphics graphics, ResourceLocation texture, int x, int y, int largeur, int hauteur, float alpha) {
+    private static void etirer(GuiGraphics graphics, ResourceLocation texture, float x, float y, float largeur, float hauteur, float alpha) {
         etirer(graphics, texture, x, y, largeur, hauteur, (int) (255 * Mth.clamp(alpha, 0, 1)) << 24 | 0xFFFFFF);
     }
 
-    private static void etirer(GuiGraphics graphics, ResourceLocation texture, int x, int y, int largeur, int hauteur, int couleur) {
-        teindre(graphics, couleur);
-        graphics.blit(texture, x, y, largeur, hauteur, 0, 0, 1, 1, 1, 1);
-        finir(graphics);
+    private static void etirer(GuiGraphics graphics, ResourceLocation texture, float x, float y, float largeur, float hauteur, int couleur) {
+        PixelArt.draw(graphics, texture, PixelArt.Kind.SOFT, x, y, largeur, hauteur, couleur);
     }
 
     private static void teindre(GuiGraphics graphics, int couleur) {

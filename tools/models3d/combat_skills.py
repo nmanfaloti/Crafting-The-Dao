@@ -18,6 +18,13 @@ BANNER = STYLE + "/soul_banner"
 CRESCENT = STYLE + "/petal_crescent"
 # those that the arts of Qi of the sects share
 ART_PUSH, ART_SKY, ART_GROUND, ART_THRUST, ART_CHOP, ART_OPEN, ART_DRAW, ART_THROW = [STYLE + "/art_" + name for name in ("push", "sky", "ground", "thrust", "chop", "open", "draw", "throw")]
+FINGER = STYLE + "/sealing_finger"
+DRAIN, EXCESS, DRAGGED = STYLE + "/star_drain", STYLE + "/star_excess", STYLE + "/star_dragged"
+SWAP = STYLE + "/star_swap"
+BELL = STYLE + "/guardian_bell"
+MOULT, SHED, MISSED = STYLE + "/cicada_moult", STYLE + "/cicada_moult_land", STYLE + "/cicada_moult_miss"
+SLEEVE = STYLE + "/universe_sleeve"
+FORMATION = STYLE + "/instant_formation"
 # two fingers of the right hand ahead, the left fist at the hip
 POINT = dict(turn=38, lean=3, side=0, nod=0, move=(0, 0.6, -1.6), hand_r=(6.2, 8.0, -0.2), hand_l=(3.4, -4.6, -7.6), foot_r=(2.2, 5.4, 0, 8), foot_l=(-2.8, -4.0, 0, 42))
 PALM_HIGH = dict(seen=0.8, turn=-8, hand_r=(1.6, 7.0, 3.2), hand_l=(-2.6, 6.0, -5.4))
@@ -171,14 +178,104 @@ GESTURES = {
         move(0.05, "line", seen=2, turn=-10, lean=12, move=(0, 2.0, -3.6), hand_r=(7.6, 7.8, 0.8), hand_l=(-6.6, 7.4, -0.6), foot_r=(3.4, 6.0, 0, -10)),
         move(0.05, "out", turn=-14, hand_r=(8.8, 6.4, 1.6), hand_l=(-8.0, 6.2, 0)),
         move(0.20, "smooth", lean=11), rest(0.30)]),
+    # the right hand goes back to the ribs, a finger already straight, the left one measures the distance; the foot lands, then the hips, then the finger
+    FINGER: (STANCE, False, [
+        move(0.11, "smooth", seen=3, turn=-46, lean=8, side=3, move=(0.6, -1.8, -3.6), hand_r=(3.6, 1.8, -4.6), hand_l=(-8.4, 4.6, 0.4), foot_r=(3.8, -4.8, 0, -50), foot_l=(-2.6, 4.2, 2.4, 0)),
+        move(0.05, "in", seen=3, turn=-6, lean=14, side=0, move=(0, 2.0, -4.2), hand_r=(4.0, 5.0, -1.6), hand_l=(-7.0, 2.4, -2.0), foot_l=(-2.6, 9.6, 0, 0)),
+        move(0.04, "line", seen=2, turn=50, lean=17, side=-3, move=(-0.4, 4.6, -4.6), hand_r=(9.6, 7.0, 2.4), hand_l=(-4.4, -3.0, -6.4), foot_r=(3.4, -4.2, 0, -30), foot_l=(-2.6, 9.6, 0, 5)),
+        move(0.05, "out", turn=53, lean=18, move=(-0.4, 5.0, -4.9)),
+        move(0.25, "smooth", lean=17), rest(0.30)]),
+    # the hand is loaded at the hip, then thrown ahead, wide open, the weight on the back leg; let go in time, the fist closes and comes back
+    DRAIN: (STANCE, False, [
+        move(0.10, "in", seen=3, turn=-40, lean=10, move=(0.4, -1.0, -3.6), hand_r=(4.0, 0.6, -6.4), hand_l=(-6.4, 6.0, -1.0), foot_r=(4.0, -4.6, 0, -45), foot_l=(-3.0, 4.4, 1.6, 0)),
+        move(0.10, "out", seen=3, turn=44, lean=2, side=0, move=(0.2, -1.2, -4.6), hand_r=(8.2, 8.4, 0.2), hand_l=(-5.4, -2.0, -6.6), foot_r=(4.2, -5.4, 0, -40), foot_l=(-3.4, 6.6, 0, 5)),
+        move(0.08, "in", turn=20, lean=6, move=(0, -0.4, -4.4), hand_r=(5.0, 5.4, -1.6)),
+        move(0.12, "out", turn=-30, lean=6, move=(0, -0.8, -3.4), hand_r=(3.4, 2.6, -5.6), hand_l=(-5.6, 5.4, -1.4), foot_l=(-2.8, 4.4, 0, 0)), rest(0.35)]),
+    # as long as it is held, only the breath moves
+    DRAIN + "_held": ((DRAIN, 2), True, [
+        move(0.6, "smooth", move=(0.2, -1.6, -5.0), lean=0),
+        move(0.6, "smooth", move=(0.2, -1.2, -4.6), lean=2)]),
+    # too much: the arm is thrown up and back, the body with it, a foot catches it
+    EXCESS: ((DRAIN, 2), False, [
+        move(0.06, "line", turn=-10, lean=-14, nod=6, move=(0.4, -3.6, -3.0), hand_r=(8.0, 2.4, 3.6), hand_l=(-6.6, 3.4, -5.0), foot_l=(-3.2, 5.4, 1.6, 0)),
+        move(0.10, "out", turn=-34, lean=-10, nod=-4, side=6, move=(0.8, -4.8, -4.4), hand_r=(8.6, -0.6, -1.0), hand_l=(-6.2, 4.6, -3.6), foot_r=(4.4, -9.0, 0, -45), foot_l=(-3.0, 2.4, 0, 0)),
+        move(0.30, "smooth", lean=4), rest(0.45)]),
+    # who is pulled: the chest goes first, the heels plough the ground
+    DRAGGED: (STANCE, False, [
+        move(0.12, "smooth", turn=-8, lean=-16, nod=-12, move=(0, -2.4, -3.6), hand_r=(1.2, 11.2, -0.6), hand_l=(-2.0, 10.2, -4.6), foot_r=(3.2, 3.4, 0, -12), foot_l=(-3.0, 6.4, 0, 8)),
+        rest(0.30)]),
+    # both hands open low, the wrists cross before the chest like the two stars, and are thrown apart: everyone has changed place
+    SWAP: (STANCE, False, [
+        move(0.09, "smooth", seen=2, turn=0, lean=10, side=0, move=(0, 0, -4.2), hand_r=(7.2, 3.6, -4.0), hand_l=(-7.2, 3.6, -4.0), foot_r=(4.0, -2.4, 0, -25), foot_l=(-3.8, 3.2, 0, 10)),
+        move(0.09, "in", seen=2, turn=0, lean=14, move=(0, 0.6, -4.8), hand_r=(-3.4, 7.0, -1.6), hand_l=(3.4, 5.4, -3.0)),
+        move(0.12, "line", seen=2, turn=0, lean=2, move=(0, 0.4, -2.8), hand_r=(11.0, 3.2, -1.6), hand_l=(-11.0, 3.2, -1.6), foot_r=(4.4, -3.0, 0, -30), foot_l=(-4.2, 3.4, 0, 14)),
+        move(0.05, "out", lean=0, move=(0, 0.3, -3.2)),
+        move(0.25, "smooth", lean=1), rest(0.30)]),
+    # a formation drawn in the air with one round of the fingers, then pressed on the ground
+    FORMATION: (STANCE, False, [
+        # gathered, the fingers low on the left
+        move(.10,"out",seen=2,turn=34,lean=17,side=-4,nod=4,move=(-.4,-.8,-4.2),hand_r=(-2.2,7.0,-6.2),foot_r=(3.4,-3.6,0,-25),foot_l=(-3.2,4.2,0,0),hand_l=(-6.0, -2.6, -6.0)),
+        # one great round in the air, half a second, the hips lead it
+        move(.13,"in",seen=2,turn=30,lean=7,side=-6,nod=-4,move=(-.8,.2,-2.6),hand_r=(-3.4,7.6,1.6)),
+        move(.12,"line",turn=8,lean=-3,side=0,nod=-10,move=(0,.4,-1.0),hand_r=(1.8,6.2,7.4),hand_l=(-6.4,-1.6,-6.4)),
+        move(.12,"line",turn=-22,lean=4,side=6,nod=-2,move=(.8,.4,-2.4),hand_r=(8.6,5.4,1.4)),
+        move(.13,"line",turn=2,lean=18,side=2,nod=8,move=(.2,1.2,-4.4),hand_r=(5.4,7.6,-5.6)),
+        # and pressed to the ground: the left foot lands with it
+        move(.07,"out",seen=3,turn=20,lean=27,side=0,nod=2,move=(0,2.4,-6.0),hand_r=(3.0,7.0,-8.4),hand_l=(-7.4,-4.4,-3.6),foot_l=(-3.4,7.6,0,5),foot_r=(3.8,-4.8,0,-35)),
+        move(.30,"smooth",lean=26), rest(0.35)]),
+    # low, the hands gather at the hips; they go up and draw the bell, then meet before the chest. Let go, both arms open at once as a foot falls
+    BELL: (STANCE, False, [
+        move(0.08, "in", seen=2, turn=0, lean=16, move=(0, -0.6, -3.8), hand_r=(5.4, 3.6, -6.6), hand_l=(-5.4, 3.6, -6.6), foot_r=(4.2, -2.6, 0, -35), foot_l=(-4.0, 2.6, 0, 20)),
+        move(0.12, "out", seen=2, lean=-4, nod=-12, move=(0, 0, -0.8), hand_r=(5.4, 3.0, 9.2), hand_l=(-5.4, 3.0, 9.2), foot_r=(4.4, -1.6, 0, -35), foot_l=(-4.4, 1.8, 0, 30)),
+        move(0.12, "smooth", seen=3, lean=7, nod=2, move=(0, -0.2, -4.4), hand_r=(1.9, 6.2, -0.8), hand_l=(-1.9, 6.2, -0.8), foot_r=(4.8, -1.6, 0, -35), foot_l=(-4.8, 1.8, 0, 35)),
+        move(0.07, "in", seen=3, lean=20, move=(0, -0.8, -5.6), hand_r=(1.9, 3.8, -2.4), hand_l=(-1.9, 3.8, -2.4), foot_l=(-4.2, 3.6, 2.4, 20)),
+        move(0.05, "line", seen=4, lean=2, nod=0, move=(0, 1.0, -4.2), hand_r=(12.2, 4.2, 0.6), hand_l=(-12.2, 4.2, 0.6), foot_l=(-5.0, 5.4, 0, 25), foot_r=(5.0, -3.4, 0, -40)),
+        move(0.06, "out", lean=0, move=(0, 1.2, -4.8), hand_r=(12.8, 3.6, 1.0), hand_l=(-12.8, 3.6, 1.0)),
+        move(0.30, "smooth", lean=1), rest(0.35)]),
+    BELL + "_held": ((BELL, 3), True, [
+        move(0.5, "smooth", lean=8, move=(0, -0.2, -4.7)),
+        move(0.5, "smooth", lean=7, move=(0, -0.2, -4.4))]),
+    # at once, no gathering: it answers a blow. Two fingers up before the chin, the other palm under them, and nothing moves any more
+    MOULT: (STANCE, False, [
+        move(0.05, "out", seen=2, turn=-6, lean=5, move=(0, -1.0, -3.2), hand_r=(1.0, 6.4, 1.6), hand_l=(-1.2, 5.4, -4.4), foot_r=(3.8, -4.2, 0, -35), foot_l=(-3.0, 2.6, 0, 5)),
+        move(0.75, "smooth", lean=6, move=(0, -1.0, -3.4)), rest(0.30)]),
+    # out of the skin, low, already turned to their back; the fist is ready
+    SHED: (dict(STANCE, turn=34, lean=34, nod=-8, move=(0, 2.0, -3.0), hand_r=(8.0, 4.0, -5.0), hand_l=(-6.0, -2.0, -5.0), foot_r=(4.4, 6.0, 1.6, -10), foot_l=(-3.4, -6.6, 1.6, 20)), False, [
+        move(0.07, "out", seen=4, turn=-30, lean=30, nod=-12, move=(0, 0.4, -6.4), hand_r=(4.8, 1.2, -5.4), hand_l=(-6.4, 7.0, -1.6), foot_r=(4.4, -5.4, 0, -45), foot_l=(-3.6, 5.4, 0, 0)),
+        move(0.25, "smooth", lean=27, move=(0, 0.4, -5.8)), rest(0.35)]),
+    # nothing came: the hands fall, and the head with them
+    MISSED: ((MOULT, 2), False, [
+        move(0.14, "in", seen=1, turn=-8, lean=20, nod=16, move=(0, -0.4, -2.6), hand_r=(4.6, 4.6, -6.4), hand_l=(-4.6, 4.6, -6.8)),
+        move(0.30, "smooth", lean=21), rest(0.35)]),
+    # the right arm goes up and out, and its sleeve opens; it stays open while it swallows, then shuts across the body
+    SLEEVE: (STANCE, False, [
+        move(0.12, "in", seen=3, turn=38, lean=16, side=-3, move=(-0.4, -1.0, -4.2), hand_r=(-2.2, 5.8, -6.0), hand_l=(-5.0, 1.2, -7.4), foot_r=(3.0, -3.4, 0, -10), foot_l=(-3.0, 3.6, 0, 20)),
+        move(0.13, "line", seen=3, turn=14, lean=10, side=0, move=(0, 1.8, -3.2), hand_r=(3.2, 8.6, 1.0), hand_l=(-4.2, -3.2, -6.6), foot_r=(3.0, 6.0, 0, 0), foot_l=(-3.0, -4.0, 0, 40)),
+        move(0.35, "smooth", turn=8, lean=2, move=(0, 0.4, -3.8)),
+        move(0.08, "line", seen=3, turn=-30, lean=9, side=2, move=(0, -1.0, -4.4), hand_r=(1.0, 5.4, -3.6), hand_l=(-3.4, -1.6, -7.4)),
+        move(0.12, "out", turn=-34, lean=6, move=(0, -1.2, -4.0)),
+        move(0.30, "smooth", lean=5), rest(0.35)]),
+    # the arm comes from behind and throws ahead what the sleeve holds
+    SLEEVE + "_open": (STANCE, False, [
+        move(0.10, "in", seen=3, turn=-46, lean=12, side=3, move=(0.4, -1.2, -4.0), hand_r=(5.4, -0.6, -6.4), hand_l=(-8.6, 4.0, -1.6), foot_r=(3.4, -4.4, 0, -50), foot_l=(-2.8, 3.8, 0, 0)),
+        move(0.10, "line", seen=3, turn=16, lean=17, side=0, move=(0, 2.6, -4.2), hand_r=(3.4, 8.6, -0.6), hand_l=(-4.6, -2.6, -6.4), foot_r=(3.2, -4.0, 0, -30), foot_l=(-3.0, 7.0, 0, 5)),
+        move(0.08, "out", lean=18, move=(0, 3.0, -4.6)),
+        move(0.27, "smooth", lean=17), rest(0.35)]),
+    # who fell in it: both hands reach for the mouth, then float at their sides
+    SLEEVE + "_in": (STANCE, False, [
+        move(0.20, "out", seen=1, turn=0, lean=-6, move=(0, -0.6, -1.0), hand_r=(9.6, 7.0, -1.2), hand_l=(-10.0, 6.6, -1.8), foot_r=(3.6, 2.0, 1.6, -10), foot_l=(-3.4, 4.6, 2.4, 10)),
+        rest(0.30)]),
+    SLEEVE + "_in_held": ((SLEEVE + "_in", 1), True, [
+        move(0.9, "smooth", hand_r=(10.4, 5.4, -3.2), hand_l=(-10.8, 5.6, -2.6), move=(0, -0.6, -1.6)),
+        move(0.9, "smooth", hand_r=(9.8, 6.2, -2.0), hand_l=(-10.2, 5.2, -3.4), move=(0, -0.6, -1.0))]),
 }
 FISTS = {INNER_FIST: "r"}
 # when a foot falls, in seconds
-STOMPS = {INNER_FIST: [0.26], LIGHTNING_STEP: [0.15, 0.30, 0.50], PALM: [0.22], CRESCENT: [0.38], BANNER: [0.40], ART_PUSH: [0.38], ART_GROUND: [0.44], ART_THRUST: [0.33], ART_CHOP: [0.48]}
+STOMPS = {INNER_FIST: [0.26], LIGHTNING_STEP: [0.15, 0.30, 0.50], PALM: [0.22], CRESCENT: [0.38], BANNER: [0.40], ART_PUSH: [0.38], ART_GROUND: [0.44], ART_THRUST: [0.33], ART_CHOP: [0.48], FINGER: [0.16], BELL: [0.44], SLEEVE: [0.25], FORMATION: [0.67], SLEEVE + "_open": [0.20]}
 # when the hand strikes, in seconds; no hand does in the step, in the palm, with the sword nor with the banner
-CUTS = {INNER_FIST: (0.22, 0.30), LIGHTNING_STEP: (0, 0), PALM: (0, 0), PALM + "_held": (0, 0), SWORD: (0, 0), SWORD + "_guide": (0, 0), SWORD + "_call": (0, 0), KATANA: (0, 0), SCYTHE: (0, 0), SPEAR: (0, 0), DAGGERS: (0, 0), GAUNTLETS: (0, 0), BANNER: (0, 0), CRESCENT: (0, 0), **{art: (0, 0) for art in (ART_PUSH, ART_SKY, ART_GROUND, ART_THRUST, ART_CHOP, ART_OPEN, ART_DRAW, ART_THROW)}}
+CUTS = {INNER_FIST: (0.22, 0.30), LIGHTNING_STEP: (0, 0), PALM: (0, 0), PALM + "_held": (0, 0), SWORD: (0, 0), SWORD + "_guide": (0, 0), SWORD + "_call": (0, 0), KATANA: (0, 0), SCYTHE: (0, 0), SPEAR: (0, 0), DAGGERS: (0, 0), GAUNTLETS: (0, 0), BANNER: (0, 0), CRESCENT: (0, 0), FINGER: (0.14, 0.20), DRAIN: (0, 0), DRAIN + "_held": (0, 0), EXCESS: (0, 0), DRAGGED: (0, 0), SWAP: (0, 0), BELL: (0, 0), BELL + "_held": (0, 0), MOULT: (0, 0), SHED: (0, 0), MISSED: (0, 0), SLEEVE: (0, 0), FORMATION: (0, 0), SLEEVE + "_open": (0, 0), SLEEVE + "_in": (0, 0), SLEEVE + "_in_held": (0, 0), **{art: (0, 0) for art in (ART_PUSH, ART_SKY, ART_GROUND, ART_THRUST, ART_CHOP, ART_OPEN, ART_DRAW, ART_THROW)}}
 # the moment from which a gesture waits for its key
-HOLDS = {PALM: 2}
+HOLDS = {PALM: 2, DRAIN: 2, DRAGGED: 1, BELL: 3, SLEEVE + "_in": 1}
 
 
 def add():

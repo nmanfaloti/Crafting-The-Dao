@@ -128,8 +128,8 @@ public class FormationScreen extends PageMenuScreen<FormationMenu> {
     }
 
     private boolean hasRoomForState(int width) {
-        int stateWidth = Math.max(font.width(UiSkin.noteDePage(withDot(text("active")))),
-                font.width(UiSkin.noteDePage(withDot(text("off")))));
+        int stateWidth = Math.max(font.width(UiSkin.texte(withDot(text("active")))),
+                font.width(UiSkin.texte(withDot(text("off")))));
         return font.width(UiSkin.grandTitre(title)) + GAP + stateWidth <= width;
     }
 

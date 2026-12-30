@@ -5,13 +5,13 @@ import java.util.Deque;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.ctd.ctdmod.client.page.ModPage;
 import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.page.PageRow;
 import net.ctd.ctdmod.client.page.PageRule;
 import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.page.PageSides;
 import net.ctd.ctdmod.client.page.PageSign;
-import net.ctd.ctdmod.client.ui.UiAnchor;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiElement;
 import net.ctd.ctdmod.client.ui.UiTheme;
@@ -48,7 +48,7 @@ public class GuideScreen extends PageScreen {
     private UiElement contentsPanel;
 
     private GuideScreen(GuideContents contents) {
-        super(GuideWriter.text("title"));
+        super(GuideWriter.text("title"), ModPage.GUIDE);
         this.contents = contents;
         this.page = GuideBookmark.page().flatMap(contents::page).orElseGet(contents::firstPage);
     }
@@ -140,7 +140,7 @@ public class GuideScreen extends PageScreen {
         UiScrollPanel text = new UiScrollPanel(pageHeight(MAX_HEIGHT) - header.height() - GAP, LINE_GAP);
         page.write(new GuideWriter(text, width - SCROLLBAR_ROOM, this::open));
         ui().clear();
-        add(UiContainer.row(COLUMN_GAP, contentsPanel, UiContainer.column(GAP, header, text)), UiAnchor.CENTER, 0);
+        addPage(UiContainer.row(COLUMN_GAP, contentsPanel, UiContainer.column(GAP, header, text)));
     }
 
     // NAVIGATION
@@ -183,13 +183,6 @@ public class GuideScreen extends PageScreen {
             searchBox.keyPressed(keyCode, scanCode, modifiers);
             return true;
         }
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        }
-        if (minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
-            onClose();
-            return true;
-        }
-        return false;
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 }

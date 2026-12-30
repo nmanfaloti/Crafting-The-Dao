@@ -3,6 +3,8 @@
     "#minecraft:crops",
     "minecraft:nether_wart",
     "minecraft:cocoa",
-    "minecraft:sweet_berry_bush"
+    "minecraft:sweet_berry_bush",
+    "#ctdmod:spirit_herbs",
+    "#ctdmod:spirit_herbs"
   ]
 }

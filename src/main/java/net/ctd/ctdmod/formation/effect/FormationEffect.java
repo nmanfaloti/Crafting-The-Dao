@@ -101,6 +101,11 @@ public interface FormationEffect {
         return formation.shape();
     }
 
+    /** Whether a skill cannot make someone cross the edge of the zone, one way or the other. On the server. */
+    default boolean bars(ActiveFormation formation, LivingEntity entity) {
+        return false;
+    }
+
     /** Those the runes about enemies and visitors act on, on the server: the enemies of its zone. */
     default List<LivingEntity> targetsOf(ActiveFormation formation) {
         return FormationFriends.livingIn(formation, zoneOf(formation),

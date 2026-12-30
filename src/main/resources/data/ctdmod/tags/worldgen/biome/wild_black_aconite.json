@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:dark_forest",
+    "#minecraft:is_taiga",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:grove",
+    "ctdmod:bamboo_sea",
+    "ctdmod:demonic_wastes"
+  ]
+}

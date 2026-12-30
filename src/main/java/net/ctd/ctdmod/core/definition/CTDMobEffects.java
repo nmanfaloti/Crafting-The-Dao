@@ -45,6 +45,37 @@ public final class CTDMobEffects {
     public static final DeferredHolder<MobEffect, HundredVenomsEffect> HUNDRED_VENOMS =
             DR.register("hundred_venoms", HundredVenomsEffect::new);
 
+    /** Qi comes back little by little: strength = % of the reserve per minute. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.cuisine.QiSpringEffect> QI_SPRING =
+            DR.register("qi_spring", net.ctd.ctdmod.cuisine.QiSpringEffect::new);
+    /** The cold never sets in. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.cuisine.InnerWarmthEffect> INNER_WARMTH =
+            DR.register("inner_warmth", net.ctd.ctdmod.cuisine.InnerWarmthEffect::new);
+    /** Toxicity goes little by little: strength = tenths of a point per minute. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.cuisine.CleansingEffect> CLEANSING =
+            DR.register("cleansing", net.ctd.ctdmod.cuisine.CleansingEffect::new);
+
+    /** Comes back once from death, see {@code Longevity}. */
+    public static final DeferredHolder<MobEffect, MobEffect> LONGEVITY = DR.register("longevity",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFC94A) {
+            });
+
+    /** What the Azure Dragon gives to who brings it an offering. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.AzureBlessing> AZURE_BLESSING =
+            DR.register("azure_blessing", net.ctd.ctdmod.season.beast.AzureBlessing::new);
+
+    /** What the Vermilion Bird gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.VermilionBlessing> VERMILION_BLESSING =
+            DR.register("vermilion_blessing", net.ctd.ctdmod.season.beast.VermilionBlessing::new);
+
+    /** What the White Tiger gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.WhiteBlessing> WHITE_BLESSING =
+            DR.register("white_blessing", net.ctd.ctdmod.season.beast.WhiteBlessing::new);
+
+    /** What the Black Tortoise gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.BlackBlessing> BLACK_BLESSING =
+            DR.register("black_blessing", net.ctd.ctdmod.season.beast.BlackBlessing::new);
+
     /** Entities that do not move with their speed attribute, see {@code SlowedFlightHandler}. */
     public static final TagKey<EntityType<?>> IGNORES_SPEED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ignores_movement_speed"));
@@ -60,6 +91,9 @@ public final class CTDMobEffects {
     /** Walks faster. */
     public static final DeferredHolder<MobEffect, MobEffect> HASTENED =
             percent("hastened", MobEffectCategory.BENEFICIAL, 0x5AB4FF, Attributes.MOVEMENT_SPEED, 1);
+
+    /** Hits harder. */
+    public static final DeferredHolder<MobEffect, MobEffect> MIGHT = percent("might", MobEffectCategory.BENEFICIAL, 0xE0523A, Attributes.ATTACK_DAMAGE, 1);
 
     /** Takes less damage, see {@code HardenedHandler}. */
     public static final DeferredHolder<MobEffect, MobEffect> HARDENED = DR.register("hardened",

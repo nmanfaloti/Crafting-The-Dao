@@ -1,0 +1,15 @@
+{
+  "mesh": "ctdmod:item/herb/blood_lingzhi_mature",
+  "glow": 0.7,
+  "layers": [
+    {
+      "effect": "glow",
+      "size": 0.42,
+      "y": 0.0,
+      "front": -0.06,
+      "color": "#7DE08A",
+      "strength": 0.4,
+      "min_grade": 2
+    }
+  ]
+}

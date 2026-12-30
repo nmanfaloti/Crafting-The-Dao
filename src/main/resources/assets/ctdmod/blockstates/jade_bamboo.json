@@ -1,0 +1,58 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "age": "0"
+      },
+      "apply": [
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo1_0"
+        },
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo2_0"
+        },
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo3_0"
+        },
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo4_0"
+        }
+      ]
+    },
+    {
+      "when": {
+        "age": "1"
+      },
+      "apply": [
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo1_1"
+        },
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo2_1"
+        },
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo3_1"
+        },
+        {
+          "model": "ctdmod:block/orchard/jade_bamboo4_1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "leaves": "small"
+      },
+      "apply": {
+        "model": "ctdmod:block/orchard/jade_bamboo_small"
+      }
+    },
+    {
+      "when": {
+        "leaves": "large"
+      },
+      "apply": {
+        "model": "ctdmod:block/orchard/jade_bamboo_large"
+      }
+    }
+  ]
+}

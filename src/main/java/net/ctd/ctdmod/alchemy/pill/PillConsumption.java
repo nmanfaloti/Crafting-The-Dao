@@ -2,6 +2,8 @@ package net.ctd.ctdmod.alchemy.pill;
 
 import java.util.Optional;
 
+import net.ctd.ctdmod.herb.HerbSettings;
+import net.ctd.ctdmod.herb.Constitutions;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationTier;
@@ -45,6 +47,11 @@ public final class PillConsumption {
         return grade.pillPotency() * (toxicity.weakensPills() ? WEAKENED : 1f);
     }
 
+    /** How strong this very pill is for this player: a soiled herb takes half of it away. */
+    public static float potency(ItemStack stack, Toxicity toxicity) {
+        return potency(gradeOf(stack), toxicity) * (stack.has(CTDDataComponents.SOILED.get()) ? HerbSettings.SOILED_POTENCY : 1);
+    }
+
     /** Toxicity this very pill leaves: less for a better grade or a better alchemist. */
     public static float toxicity(Pill pill, ItemStack stack) {
         return gradeOf(stack).pillToxicity() * pill.toxicityFactor() * (100 - stack.getOrDefault(CTDDataComponents.PURITY.get(), 0)) / 100f;
@@ -66,12 +73,11 @@ public final class PillConsumption {
             return false;
         }
         Pill pill = Pill.of(player.registryAccess(), stack.getItem()).orElseThrow();
-        ItemGrade grade = gradeOf(stack);
-        float potency = potency(grade, ToxicityManager.get(player));
+        float potency = potency(stack, ToxicityManager.get(player));
         for (PillEffect effect : pill.effects()) {
             effect.apply(player, potency);
         }
-        ToxicityManager.add(player, toxicity(pill, stack));
+        ToxicityManager.add(player, toxicity(pill, stack) * Constitutions.toxicityFactor(player));
         player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.6f, 1.6f);
         return true;
     }

@@ -100,6 +100,72 @@ public class CTDBlocks {
             CTDCreativeTabIds.ALCHEMY
     );
 
+    /** Where a venomous insect is raised. */
+    public static final BlockDefinition<net.ctd.ctdmod.insect.InsectJarBlock> INSECT_JAR = block(
+            "Insect Jar",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "insect_jar"),
+            props -> new net.ctd.ctdmod.insect.InsectJarBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.GLASS)),
+            net.ctd.ctdmod.insect.InsectJarItem::new,
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Holds Qi for the herbs. */
+    public static final BlockDefinition<net.ctd.ctdmod.garden.SpiritSoilBlock> SPIRIT_SOIL = block(
+            "Spirit Soil",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_soil"),
+            props -> new net.ctd.ctdmod.garden.SpiritSoilBlock(props.mapColor(MapColor.DIRT).strength(0.6f).sound(SoundType.ROOTED_DIRT).lightLevel(net.ctd.ctdmod.garden.SpiritSoilBlock::light)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Where bees awaken. */
+    public static final BlockDefinition<net.ctd.ctdmod.garden.SpiritHiveBlock> SPIRIT_HIVE = block(
+            "Spirit Hive",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_hive"),
+            props -> new net.ctd.ctdmod.garden.SpiritHiveBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Herbs hang there to dry. */
+    public static final BlockDefinition<net.ctd.ctdmod.remedy.DryingRackBlock> DRYING_RACK = block(
+            "Drying Rack",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "drying_rack"),
+            props -> new net.ctd.ctdmod.remedy.DryingRackBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Cooks spirit dishes over a fire. */
+    public static final BlockDefinition<net.ctd.ctdmod.cuisine.CookingPotBlock> COOKING_POT = block(
+            "Spirit Cooking Pot",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cooking_pot"),
+            props -> new net.ctd.ctdmod.cuisine.CookingPotBlock(props.noOcclusion().mapColor(MapColor.METAL).strength(2).sound(SoundType.LANTERN)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** A table for a whole pot, shared by a sect. */
+    public static final BlockDefinition<net.ctd.ctdmod.cuisine.FeastBlock> FEAST = block(
+            "Feast Table",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "feast"),
+            props -> new net.ctd.ctdmod.cuisine.FeastBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD)),
+            net.ctd.ctdmod.cuisine.FeastItem::new,
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Where the herbalist of a village works. */
+    public static final BlockDefinition<net.ctd.ctdmod.village.HerbStallBlock> HERB_STALL = block(
+            "Herb Stall",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "herb_stall"),
+            props -> new net.ctd.ctdmod.village.HerbStallBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
+    /** Turns dried herbs to powder. */
+    public static final BlockDefinition<net.ctd.ctdmod.remedy.MortarBlock> MORTAR = block(
+            "Mortar",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "mortar"),
+            props -> new net.ctd.ctdmod.remedy.MortarBlock(props.noOcclusion().mapColor(MapColor.STONE).strength(1.5f).sound(SoundType.STONE)),
+            CTDCreativeTabIds.ALCHEMY
+    );
+
     /** A body of straw to learn to fight. */
     public static final BlockDefinition<TrainingDummyBlock> TRAINING_DUMMY = block(
             "Training Dummy",
@@ -223,7 +289,7 @@ public class CTDBlocks {
      * @param group         The creative tab for the block's item, or {@code null}.
      * @return A {@link BlockDefinition} for the block and its item.
      */
-    private static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier, final ResourceKey<CreativeModeTab> group){
+    static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier, final ResourceKey<CreativeModeTab> group){
         return block(englishName, id, blockSupplier, null, group);
     }
 

@@ -1,0 +1,27 @@
+{
+  "realm": 5,
+  "qi": 0.07,
+  "gesture": {
+    "movement": "star_swap",
+    "strike": 6,
+    "length": 12,
+    "pace": 0.4
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:star_swap",
+    "range": 16.0,
+    "growth": 2.0,
+    "armor_stands": true,
+    "soft_fall": 20,
+    "resisted_after": 100
+  }
+}

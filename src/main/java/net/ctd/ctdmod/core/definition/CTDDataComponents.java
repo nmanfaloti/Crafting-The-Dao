@@ -26,7 +26,7 @@ public class CTDDataComponents {
             .build()
         );
 
-    /** The formation drawn on a formation plan. */
+    /** The formation drawn on a formation plan, or taught by a manuscript. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<Formation>>> FORMATION =
         DR.register("formation", () -> DataComponentType.<ResourceKey<Formation>>builder()
             .persistent(ResourceKey.codec(CTDRegistries.FORMATION))
@@ -110,6 +110,65 @@ public class CTDDataComponents {
         DR.register("vial_contents", () -> DataComponentType.<net.ctd.ctdmod.alchemy.pill.VialContents>builder()
             .persistent(net.ctd.ctdmod.alchemy.pill.VialContents.CODEC)
             .networkSynchronized(net.ctd.ctdmod.alchemy.pill.VialContents.STREAM_CODEC)
+            .build());
+
+    /** What is in an Insect Jar; absent when it is empty. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.insect.JarredInsect>> JARRED_INSECT =
+        DR.register("jarred_insect", () -> DataComponentType.<net.ctd.ctdmod.insect.JarredInsect>builder()
+            .persistent(net.ctd.ctdmod.insect.JarredInsect.CODEC).networkSynchronized(net.ctd.ctdmod.insect.JarredInsect.STREAM_CODEC).build());
+
+    /** What is in a vial of venom. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.insect.Venom>> VENOM =
+        DR.register("venom", () -> DataComponentType.<net.ctd.ctdmod.insect.Venom>builder()
+            .persistent(net.ctd.ctdmod.insect.Venom.CODEC).networkSynchronized(net.ctd.ctdmod.insect.Venom.STREAM_CODEC).build());
+
+    /** The venom on a weapon. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.insect.VenomCoating>> VENOM_COATING =
+        DR.register("venom_coating", () -> DataComponentType.<net.ctd.ctdmod.insect.VenomCoating>builder()
+            .persistent(net.ctd.ctdmod.insect.VenomCoating.CODEC).networkSynchronized(net.ctd.ctdmod.insect.VenomCoating.STREAM_CODEC).build());
+
+    /** The good of a dried herb, and of what is made of it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.remedy.Remedy>> REMEDY =
+        DR.register("remedy", () -> DataComponentType.<net.ctd.ctdmod.remedy.Remedy>builder()
+            .persistent(net.ctd.ctdmod.remedy.Remedy.CODEC).networkSynchronized(net.ctd.ctdmod.remedy.Remedy.STREAM_CODEC).build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Quality>> DISH_QUALITY =
+        DR.register("dish_quality", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Quality>builder()
+            .persistent(net.ctd.ctdmod.cuisine.Quality.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Quality.STREAM_CODEC).build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Seasoning>> DISH_SEASONING =
+        DR.register("dish_seasoning", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Seasoning>builder()
+            .persistent(net.ctd.ctdmod.cuisine.Seasoning.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Seasoning.STREAM_CODEC).build());
+
+    /** What is on a table. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.cuisine.Feast>> FEAST =
+        DR.register("feast", () -> DataComponentType.<net.ctd.ctdmod.cuisine.Feast>builder()
+            .persistent(net.ctd.ctdmod.cuisine.Feast.CODEC).networkSynchronized(net.ctd.ctdmod.cuisine.Feast.STREAM_CODEC).build());
+
+    /** The beast a Seal of the Four Seasons would call, and those that rest. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.season.seal.SealState>> SEAL =
+        DR.register("seal", () -> DataComponentType.<net.ctd.ctdmod.season.seal.SealState>builder()
+            .persistent(net.ctd.ctdmod.season.seal.SealState.CODEC).networkSynchronized(net.ctd.ctdmod.season.seal.SealState.STREAM_CODEC).build());
+
+    /** Age of a picked herb. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.HerbAge>> HERB_AGE =
+        DR.register("herb_age", () -> DataComponentType.<net.ctd.ctdmod.herb.HerbAge>builder()
+            .persistent(net.ctd.ctdmod.herb.HerbAge.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.herb.HerbAge.STREAM_CODEC)
+            .build());
+
+    /** Herbs held by a Sandalwood Box. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.ctd.ctdmod.herb.BoxedHerbs>> BOXED_HERBS =
+        DR.register("boxed_herbs", () -> DataComponentType.<net.ctd.ctdmod.herb.BoxedHerbs>builder()
+            .persistent(net.ctd.ctdmod.herb.BoxedHerbs.CODEC)
+            .networkSynchronized(net.ctd.ctdmod.herb.BoxedHerbs.STREAM_CODEC)
+            .build());
+
+    /** Present on a pill made from a soiled herb: it is weaker. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> SOILED =
+        DR.register("soiled", () -> DataComponentType.<net.minecraft.util.Unit>builder()
+            .persistent(Codec.unit(net.minecraft.util.Unit.INSTANCE))
+            .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE))
             .build());
 
     public static void register(IEventBus eventBus) {

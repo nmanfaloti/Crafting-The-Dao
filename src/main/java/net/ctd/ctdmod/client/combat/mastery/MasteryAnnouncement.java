@@ -77,7 +77,7 @@ public final class MasteryAnnouncement {
         write(graphics, UiSkin.grandTitre(level.title()), x, TITLE_TOP, UiTheme.TEXT_TITLE, alpha);
         write(graphics, UiSkin.texte(MasteryWords.opens(style, level)), x, LINE_TOP, UiTheme.TEXT, alpha);
         if (level.reaches(MasteryLevel.MASTER)) {
-            write(graphics, UiSkin.note(MasteryWords.held()), x, LINE_TOP + LINE, UiTheme.TEXT_HINT, alpha);
+            write(graphics, UiSkin.texte(MasteryWords.held()), x, LINE_TOP + LINE, UiTheme.TEXT_HINT, alpha);
         }
     }
 

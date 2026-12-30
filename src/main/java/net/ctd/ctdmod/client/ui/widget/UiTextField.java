@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
  */
 public class UiTextField extends UiElement {
     private static final int PADDING_X = 4;
+    private static final String CUT = "…";
 
     private final EditBox box;
 
@@ -21,8 +22,12 @@ public class UiTextField extends UiElement {
         box.setBordered(false);
         box.setMaxLength(maxLength);
         box.setTextColor(UiTheme.TEXT);
-        box.setHint(hint.copy().withColor(UiTheme.TEXT_HINT));
+        box.setHint(fit(font, hint, width - PADDING_X * 2).copy().withColor(UiTheme.TEXT_HINT));
         size(width, height);
+    }
+
+    private static Component fit(Font font, Component hint, int width) {
+        return font.width(hint) <= width ? hint : Component.literal(font.plainSubstrByWidth(hint.getString(), width - font.width(CUT)) + CUT);
     }
 
     public EditBox box() {

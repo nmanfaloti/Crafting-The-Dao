@@ -1,0 +1,24 @@
+{
+  "feature": "ctdmod:land/sky_pine",
+  "placement": [
+    {
+      "type": "minecraft:noise_based_count",
+      "noise_to_count_ratio": 9,
+      "noise_factor": 70.0,
+      "noise_offset": 0.05
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "ctdmod:away_from_buildings"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

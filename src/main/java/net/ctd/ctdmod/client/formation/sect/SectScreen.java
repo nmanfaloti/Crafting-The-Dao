@@ -5,11 +5,10 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.ctd.ctdmod.client.formation.FormationKeys;
+import net.ctd.ctdmod.client.page.ModPage;
 import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.page.PageScreen;
 import net.ctd.ctdmod.client.page.PageTabs;
-import net.ctd.ctdmod.client.ui.UiAnchor;
 import net.ctd.ctdmod.client.ui.UiContainer;
 import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.formation.FormationAction;
@@ -43,7 +42,7 @@ public class SectScreen extends PageScreen implements SectTab.Fields {
     private Component notice = Component.empty();
 
     public SectScreen() {
-        super(text("title"));
+        super(text("title"), ModPage.FORMATIONS);
     }
 
     static Component text(String key, Object... args) {
@@ -111,9 +110,9 @@ public class SectScreen extends PageScreen implements SectTab.Fields {
         int innerHeight = pageHeight(MAX_HEIGHT);
         List<PageTabs.Tab> names = tabs.stream()
                 .map(one -> new PageTabs.Tab(one.name(), one::count, () -> tab == one, () -> open(one))).toList();
-        add(UiContainer.column(GAP, new PageTabs(innerWidth, names),
+        addPage(UiContainer.column(GAP, new PageTabs(innerWidth, names),
                 tab.build(font, innerWidth, innerHeight - PageTabs.HEIGHT - NOTICE_HEIGHT - GAP * 2, this),
-                Page.note(() -> notice).color(UiTheme.WARNING).wrap(innerWidth)), UiAnchor.CENTER, 0);
+                Page.note(() -> notice).color(UiTheme.WARNING).wrap(innerWidth)));
     }
 
     @Override
@@ -165,14 +164,6 @@ public class SectScreen extends PageScreen implements SectTab.Fields {
             }
             return true;
         }
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        }
-        InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
-        if (minecraft.options.keyInventory.isActiveAndMatches(key) || FormationKeys.SECT.getKey().equals(key)) {
-            onClose();
-            return true;
-        }
-        return false;
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 }

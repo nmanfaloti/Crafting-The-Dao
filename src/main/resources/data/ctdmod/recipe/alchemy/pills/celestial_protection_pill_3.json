@@ -9,13 +9,15 @@
     },
     {
       "ingredient": {
-        "item": "minecraft:diamond"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:millennial_ginger",
+        "min_years": 1000
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:prismarine_crystals"
+        "item": "minecraft:diamond"
       },
       "count": 1
     }

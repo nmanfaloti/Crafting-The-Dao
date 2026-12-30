@@ -408,7 +408,18 @@ void main() {
             solid = max(solid, in_);
         }
         fragColor = vec4(hot(l * smoothstep(1.0, 0.97, r)) * a, solid * 0.30 * a);
-    } else if (effect == 39) {                                              // PRINT: the shadow of an open hand, one shape; the seed: how near it is, 0 to 63. The fingers are those of PrintShape.FINGERS
+    } else if (effect == 39) {                                              // CHAIN: x across, y along; the seed: how many links. One lies flat, the next stands on edge
+        float k = (y * 0.5 + 0.5) * seed;
+        float one = mod(floor(k), 2.0), f = fract(k) - 0.5;
+        vec2 q = vec2(ax, max(abs(f) * 2.9 - 0.75, 0.0));
+        float ring = abs(length(q) - 0.62) - 0.20;
+        float bar = max(ax - 0.20, abs(f) * 2.9 - 1.75);
+        float d = one < 0.5 ? ring : bar;
+        float solid = smoothstep(0.10, -0.06, d);
+        float shine = 0.45 + 0.75 * smoothstep(0.0, -0.18, d) * (0.6 + 0.4 * sin(f * 9.0 + x * 3.0)) + 0.35 * exp(-abs(fract(y * 0.5 - Temps * 0.45) - 0.5) * 16.0);
+        float halo = exp(-max(d, 0.0) * 4.5) * 0.30 * (1.0 - solid) * smoothstep(1.0, 0.75, ax);
+        fragColor = vec4((mix(tint.rgb, vec3(1.0), 0.25 * shine) * shine * solid + tint.rgb * halo) * a, solid * 0.88 * a);
+    } else if (effect == 40) {                                              // PRINT: the shadow of an open hand, one shape; the seed: how near it is, 0 to 63. The fingers are those of PrintShape.FINGERS
         vec2 q = p * 1.5;
         float shape = length(q) - 0.42;
         shape = blend(shape, finger(q, vec2(-0.20, -0.30), -49.0, 0.86, 0.10));

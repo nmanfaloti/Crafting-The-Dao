@@ -5,6 +5,7 @@ import java.util.List;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.manual.RecipeManual;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
+import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
 import net.minecraft.world.item.Item;
@@ -35,11 +36,11 @@ public final class AlchemistTrades {
         if (event.getType() != AlchemistVillager.ALCHEMIST.get()) {
             return;
         }
-        offers(event, 1, scroll(1, 1, 8, 5), buys(Items.GLOWSTONE_DUST, 12, 2));
-        offers(event, 2, scroll(1, 1, 8, 10), sells(6, CTDBlocks.ALCHEMY_CAULDRON.stack(1), 10));
-        offers(event, 3, scroll(2, 2, 20, 20), buys(Items.AMETHYST_SHARD, 10, 20));
+        offers(event, 1, scroll(1, 1, 8, 5), sells(3, CTDHerbs.SPIRIT_DEW_GRASS.seeds().stack(1), 2));
+        offers(event, 2, scroll(1, 1, 8, 10), sells(6, CTDBlocks.ALCHEMY_CAULDRON.stack(1), 10), sells(4, CTDHerbs.GINSENG.seeds().stack(1), 10));
+        offers(event, 3, scroll(2, 2, 20, 20), buys(Items.AMETHYST_SHARD, 10, 20), sells(8, CTDHerbs.JADE_SHEARS.stack(1), 20));
         offers(event, 4, scroll(2, 2, 20, 30), sells(16, CTDItems.JADE_VIAL.stack(1), 30));
-        offers(event, 5, scroll(3, 3, 48, 0), sells(12, new ItemStack(Items.GHAST_TEAR), 0));
+        offers(event, 5, scroll(3, 3, 48, 0), sells(24, CTDHerbs.SANDALWOOD_BOX.stack(1), 0));
     }
 
     @SubscribeEvent

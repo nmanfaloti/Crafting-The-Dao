@@ -1,0 +1,27 @@
+{
+  "realm": 13,
+  "qi": 0.12,
+  "gesture": {
+    "movement": "art_thrust",
+    "strike": 7,
+    "length": 12,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:stillness_seal",
+    "reach": 12.0,
+    "ticks": 60,
+    "longer": 10,
+    "against_players": 0.5,
+    "rest": 100
+  }
+}

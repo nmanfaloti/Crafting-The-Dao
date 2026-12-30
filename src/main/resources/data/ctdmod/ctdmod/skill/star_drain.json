@@ -1,0 +1,47 @@
+{
+  "realm": 5,
+  "qi": 0.03,
+  "gesture": {
+    "movement": "star_drain",
+    "strike": 4,
+    "length": 8,
+    "pace": 0.3,
+    "hold": {
+      "limit": 60,
+      "release": 2
+    }
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:star_drain",
+    "range": 8.0,
+    "growth": 1.0,
+    "pull": {
+      "force": 0.1,
+      "fastest": 0.24,
+      "stops": 1.4,
+      "against_players": 60,
+      "resisted_after": 100
+    },
+    "drink": {
+      "near": 2.0,
+      "qi": 0.03,
+      "damage": 1.0
+    },
+    "excess": {
+      "from": 0.06,
+      "blow": {
+        "damage": 2.0,
+        "posture": 20
+      }
+    }
+  }
+}

@@ -25,23 +25,45 @@ public final class CTDParticles {
     /** Éclat bref, en étoile. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> QI_GLINT = simple("qi_glint");
 
-    /** A puff of mist, of any color. */
-    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = DR.register("mist", () -> new ParticleType<ColorParticleOption>(false) {
-        @Override
-        public MapCodec<ColorParticleOption> codec() {
-            return ColorParticleOption.codec(this);
-        }
+    /** A golden mote that rises slowly from an ancestral herb. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HERB_MOTE = simple("herb_mote");
 
-        @Override
-        public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
-            return ColorParticleOption.streamCodec(this);
-        }
-    });
+    /** A leaf of the maples, that falls as the petals of the cherry tree do. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MAPLE_LEAF = simple("maple_leaf");
+
+    /** A firefly of the summer nights. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FIREFLY = simple("firefly");
+
+    /** A wide bank of mist that lies in a valley. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MIST_BANK = simple("mist_bank");
+
+    /** A ray of sun between leaves. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHT_SHAFT = simple("light_shaft");
+
+    /** A puff of mist, of any color. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> MIST = colored("mist");
+
+    /** A dead leaf, of any color, that falls as those of the maples do. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> LEAF = colored("leaf");
 
     private CTDParticles() {
     }
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String nom) {
         return DR.register(nom, () -> new SimpleParticleType(false));
+    }
+
+    private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> colored(String name) {
+        return DR.register(name, () -> new ParticleType<ColorParticleOption>(false) {
+            @Override
+            public MapCodec<ColorParticleOption> codec() {
+                return ColorParticleOption.codec(this);
+            }
+
+            @Override
+            public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+                return ColorParticleOption.streamCodec(this);
+            }
+        });
     }
 }

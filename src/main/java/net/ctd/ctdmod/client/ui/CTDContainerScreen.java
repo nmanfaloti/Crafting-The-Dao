@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.client.ui;
 
+import net.ctd.ctdmod.client.page.Page;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -10,14 +11,19 @@ import net.minecraft.world.inventory.Slot;
 /**
  * Base of the mod's inventory screens (the client side of a {@code CTDMenu}).
  * <p>
- * It draws the panel and a frame under every slot of the menu in the mod's {@link UiTheme}, with
- * no texture to make. Extra elements (gauges, buttons, texts) are added in {@link #build()} with
+ * It draws the night of the pages and a frame under every slot of the menu in the mod's {@link UiTheme},
+ * with no texture to make. Extra elements (gauges, buttons, texts) are added in {@link #build()} with
  * {@link #addInPanel}, at a position relative to the top-left corner of the panel, or anywhere on
  * the screen with {@link #add}. Vanilla slot behaviour (drag, shift-click, tooltips) is unchanged.
  * <p>
  * Link the screen to its menu type in {@code RegisterMenuScreensEvent}.
  */
 public abstract class CTDContainerScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+    private static final int TITLE_X = 8;
+    private static final int TITLE_Y = 5;
+    /** Of the line under the title. The slots start under it. */
+    private static final int RULE_Y = 19;
+
     private final UiRoots ui = new UiRoots();
 
     protected CTDContainerScreen(M menu, Inventory playerInventory, Component title, int panelWidth, int panelHeight) {
@@ -57,15 +63,22 @@ public abstract class CTDContainerScreen<M extends AbstractContainerMenu> extend
         }
     }
 
-    /** Draws what is behind the slots: one panel by default. */
+    /** The night of the pages, in place of the dark veil of the screens with an inventory. */
+    @Override
+    public void renderTransparentBackground(GuiGraphics graphics) {
+        renderBlurredBackground(minecraft.getTimer().getGameTimeDeltaPartialTick(false));
+        Page.night(graphics, width, height);
+    }
+
+    /** Draws what is behind the slots: the line under the title by default. */
     protected void drawPanels(GuiGraphics graphics) {
-        UiTheme.drawPanel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        graphics.fill(leftPos + TITLE_X, topPos + RULE_Y, leftPos + imageWidth - TITLE_X, topPos + RULE_Y + 1, UiTheme.BORDER_FAINT);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, UiTheme.TEXT_TITLE, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, UiTheme.TEXT, false);
+        graphics.drawString(font, UiSkin.grandTitre(title), TITLE_X, TITLE_Y, UiTheme.TEXT_TITLE, true);
+        graphics.drawString(font, UiSkin.texte(playerInventoryTitle), inventoryLabelX, inventoryLabelY, UiTheme.TEXT_TITLE, true);
     }
 
     @Override

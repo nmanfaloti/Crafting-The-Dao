@@ -10,7 +10,7 @@ public final class PosturePart implements HudPart {
     /** With its edge, exactly over the bar of experience. */
     private static final int HALF = 90;
     private static final int HEIGHT = 3;
-    private static final int TOP = 28;
+    private static final int TOP = 27;
     /** Alone, between the bar of Qi and the messages. */
     private static final int ALONE_HALF = 45;
     private static final int ALONE_TOP = 62;
@@ -22,7 +22,7 @@ public final class PosturePart implements HudPart {
             return;
         }
         Fighter fighter = Fighter.of(frame.player());
-        PostureBar.draw(frame.graphics(), frame.middle(), frame.bottom() - TOP, HALF, HEIGHT, fighter.posture().value() / Posture.MAX, fighter.isBroken(), frame.alpha());
+        PostureBar.thread(frame.graphics(), frame.middle(), frame.bottom() - TOP, HALF, fighter.posture().value() / Posture.MAX, fighter.isBroken(), frame.alpha());
     }
 
     /** Without the interface of the fight: only once it is worn. */

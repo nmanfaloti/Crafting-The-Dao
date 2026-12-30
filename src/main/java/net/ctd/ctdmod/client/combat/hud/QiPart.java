@@ -25,11 +25,8 @@ final class QiPart implements HudPart {
             return;
         }
         float left = ReserveQi.valeur(frame.player());
-        float x = frame.middle() + Frame.SIDE_NEAR;
-        float y = frame.bottom() - Frame.BAR_TOP;
-        float width = Frame.SIDE_FAR - Frame.SIDE_NEAR;
-        UiBlade.Place place = new UiBlade.Place(x, y, width, Frame.BAR_HEIGHT, true);
-        blade.draw(frame.graphics(), place, left / max, QI, frame.alpha());
+        UiBlade.Place place = frame.beam(true);
+        blade.beam(frame.graphics(), place, left / max, QI, 0, QI, frame.alpha());
         String now = CultivationPanel.abreger(left);
         String most = CultivationPanel.abreger(max);
         BladeText.Numbers numbers = new BladeText.Numbers(now, most);
@@ -37,13 +34,13 @@ final class QiPart implements HudPart {
             lack(frame, place);
             numbers = new BladeText.Numbers(now, "/ " + CultivationPanel.abreger(QiShortage.needed() * max), UiTheme.DANGER_TEXT, most);
         }
-        BladeText.inside(frame.graphics(), place, numbers, frame.alpha());
+        BladeText.under(frame.graphics(), place, numbers, frame.alpha());
     }
 
-    /** In red, from the full side: how far the bar had to be filled. */
+    /** In red, from the sign: how far the bar had to be filled. */
     private static void lack(Frame frame, UiBlade.Place place) {
         float light = QiShortage.light() * frame.alpha();
-        SlantPainter painter = UiBlade.painter(frame.graphics(), place);
+        SlantPainter painter = UiBlade.beamPainter(frame.graphics(), place);
         painter.frame(UiSkin.fade(UiTheme.DANGER_TEXT, light));
         painter.fill(0, Math.max(QiShortage.needed(), SEEN), LACK, light);
         frame.graphics().flush();

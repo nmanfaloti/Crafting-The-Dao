@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ctdmod:wild_heartbreak_grass",
+  "features": "ctdmod:wild_heartbreak_grass",
+  "step": "vegetal_decoration"
+}

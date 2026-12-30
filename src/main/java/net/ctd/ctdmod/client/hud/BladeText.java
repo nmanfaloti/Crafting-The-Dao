@@ -16,6 +16,7 @@ public final class BladeText {
     private static final float TALL = 6;
     private static final float INSIDE = 8;
     private static final float APART = 2;
+    private static final float UNDER = 2.5f;
     /** Under this opacity the game draws a text opaque. */
     private static final float READABLE = 0.05f;
 
@@ -37,26 +38,30 @@ public final class BladeText {
         write(graphics, place, numbers, 0, place.y() - 1, UiTheme.TEXT_HINT, alpha);
     }
 
+    public static void under(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
+        write(graphics, place, numbers, 0, place.y() + place.height() + UNDER + TALL, UiTheme.TEXT_HINT, alpha);
+    }
+
     /** What the large number and what is beside it take. */
     static float widthOfNow(Numbers numbers) {
-        float now = width(UiSkin.nombre(Component.literal(numbers.now)));
-        return numbers.beside.isEmpty() ? now : now + APART + width(UiSkin.petitNombre(Component.literal(numbers.beside)));
+        float now = width(UiSkin.texte(Component.literal(numbers.now)));
+        return numbers.beside.isEmpty() ? now : now + APART + width(UiSkin.texte(Component.literal(numbers.beside)));
     }
 
     static float widthOfMost(Numbers numbers) {
-        return width(UiSkin.petitNombre(Component.literal(numbers.most)));
+        return width(UiSkin.texte(Component.literal(numbers.most)));
     }
 
     private static void write(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float from, float foot, int most, float alpha) {
         if (alpha <= READABLE) {
             return;
         }
-        Component now = UiSkin.nombre(Component.literal(numbers.now));
+        Component now = UiSkin.texte(Component.literal(numbers.now));
         put(graphics, now, place, from, foot, UiSkin.fade(UiTheme.TEXT, alpha), place.mirrored());
         if (!numbers.beside.isEmpty()) {
-            put(graphics, UiSkin.petitNombre(Component.literal(numbers.beside)), place, from + width(now) + APART, foot, UiSkin.fade(numbers.besideColor, alpha), place.mirrored());
+            put(graphics, UiSkin.texte(Component.literal(numbers.beside)), place, from + width(now) + APART, foot, UiSkin.fade(numbers.besideColor, alpha), place.mirrored());
         }
-        put(graphics, UiSkin.petitNombre(Component.literal(numbers.most)), place, from, foot, UiSkin.fade(most, alpha), !place.mirrored());
+        put(graphics, UiSkin.texte(Component.literal(numbers.most)), place, from, foot, UiSkin.fade(most, alpha), !place.mirrored());
     }
 
     /** @param right whether {@code from} is counted from the right end */

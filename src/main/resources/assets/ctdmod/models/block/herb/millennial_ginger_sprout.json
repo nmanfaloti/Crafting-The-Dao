@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/herb/millennial_ginger_sprout.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "transform": {
+    "translation": [
+      0.5,
+      0,
+      0.5
+    ],
+    "origin": "corner"
+  },
+  "textures": {
+    "texture": "ctdmod:block/herb/millennial_ginger_sprout",
+    "particle": "ctdmod:block/herb/millennial_ginger_sprout"
+  }
+}

@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.CherryParticle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -165,6 +167,63 @@ public abstract class QiParticle extends TextureSheetParticle {
         }
     }
 
+    /** Rises slowly while it sways, and twinkles. */
+    private static final class Firefly extends QiParticle {
+        private static final double WANDERS = 1.3;
+
+        private final Vec3 from;
+        private final float phase;
+        private final float size;
+
+        Firefly(ClientLevel level, double x, double y, double z) {
+            super(level, x, y, z);
+            from = new Vec3(x, y, z);
+            phase = random.nextFloat() * Mth.TWO_PI;
+            lifetime = 100 + random.nextInt(100);
+            size = 0.07F + random.nextFloat() * 0.05F;
+            quadSize = size;
+            setColor(0.86F, 1, 0.42F);
+            alpha = 0;
+        }
+
+        /** It wanders about, and its light comes and goes. */
+        @Override
+        protected void avancer(float t) {
+            float now = age * 0.05F;
+            setPos(from.x + WANDERS * Mth.sin(phase + now), from.y + 0.35 * Mth.sin(2 * phase + 1.7F * now), from.z + WANDERS * Mth.cos(1.6F * phase + 0.8F * now));
+            float light = Math.max(0, Mth.sin(phase * 3 + age * 0.13F));
+            alpha = Math.min(1, 6 * Math.min(t, 1 - t)) * (0.12F + 0.88F * light);
+            quadSize = size * (0.6F + 0.4F * light);
+        }
+    }
+
+    private static final class HerbMote extends QiParticle {
+        private final double fromX;
+        private final double fromY;
+        private final double fromZ;
+        private final float phase;
+        private final float rise;
+
+        HerbMote(ClientLevel level, double x, double y, double z) {
+            super(level, x, y, z);
+            fromX = x;
+            fromY = y;
+            fromZ = z;
+            phase = random.nextFloat() * Mth.TWO_PI;
+            rise = 0.5F + random.nextFloat() * 0.6F;
+            lifetime = 50 + random.nextInt(40);
+            quadSize = 0.03F + random.nextFloat() * 0.03F;
+            alpha = 0;
+        }
+
+        @Override
+        protected void avancer(float t) {
+            float turn = phase + 5 * t;
+            setPos(fromX + 0.08 * Mth.cos(turn), fromY + rise * t, fromZ + 0.08 * Mth.sin(turn));
+            alpha = Mth.sin(Mth.PI * t) * (0.75F + 0.25F * Mth.sin(phase + 40 * t));
+        }
+    }
+
     @EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     static final class Enregistrement {
 
@@ -177,6 +236,12 @@ public abstract class QiParticle extends TextureSheetParticle {
                 avecImage(new Grain(level, x, y, z), images));
             event.registerSpriteSet(CTDParticles.QI_ABSORB.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 avecImage(new Aspire(level, x, y, z, vx, vy, vz), images));
+            event.registerSpriteSet(CTDParticles.HERB_MOTE.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
+                avecImage(new HerbMote(level, x, y, z), images));
+            event.registerSpriteSet(CTDParticles.FIREFLY.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
+                avecImage(new Firefly(level, x, y, z), images));
+            event.registerSpriteSet(CTDParticles.MAPLE_LEAF.get(), images -> (type, level, x, y, z, vx, vy, vz) -> new CherryParticle(level, x, y, z, images) {
+            });
             event.registerSpriteSet(CTDParticles.QI_GLINT.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 new Eclat(level, x, y, z, vx, vy, vz, images));
         }

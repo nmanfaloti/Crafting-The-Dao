@@ -9,6 +9,7 @@ import net.ctd.ctdmod.data.CultivationTier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * An art of Qi, that needs no weapon: {@code data/<namespace>/ctdmod/skill/<name>.json}.
@@ -34,6 +35,11 @@ public record Skill(int realm, float qi, SkillGesture gesture, Optional<SkillGes
     /** What it costs at this rank. */
     public float cost(int rank) {
         return qi * mastery.costAt(rank);
+    }
+
+    /** The same for this caster, when it depends on what they chose. */
+    public float cost(Player caster, int rank) {
+        return effect.cost(caster, qi) * mastery.costAt(rank);
     }
 
     public Component realmName() {

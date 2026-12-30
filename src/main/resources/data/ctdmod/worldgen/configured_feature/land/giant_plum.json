@@ -1,0 +1,40 @@
+{
+  "type": "ctdmod:giant_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:cherry_wood",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": [
+      {
+        "Name": "ctdmod:plum_blossoms",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "ctdmod:plum_blossoms",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:cherry_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    ],
+    "lowest": 24,
+    "highest": 32,
+    "wide": 2.6
+  }
+}

@@ -45,7 +45,7 @@ public final class SkillKnowledge {
     }
 
     // the client's player is a new one each time, without the data
-    private static void sync(Player player) {
+    public static void sync(Player player) {
         if (player instanceof ServerPlayer receiver && receiver.connection != null && receiver.connection.hasChannel(SyncSkillsPayload.TYPE)) {
             PacketDistributor.sendToPlayer(receiver, new SyncSkillsPayload(of(receiver)));
         }

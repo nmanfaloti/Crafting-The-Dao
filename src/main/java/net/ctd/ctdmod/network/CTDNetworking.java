@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.network;
 
+import net.ctd.ctdmod.herb.guardian.GuardianPowerPayload;
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.skill.SealedInputs;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,6 +31,15 @@ public final class CTDNetworking {
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(CTDMod.MODID);
+
+        registrar.playToClient(HerbEffectPayload.TYPE, HerbEffectPayload.STREAM_CODEC, HerbEffectPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.cuisine.HeavenlyDishPayload.TYPE, net.ctd.ctdmod.cuisine.HeavenlyDishPayload.STREAM_CODEC, net.ctd.ctdmod.cuisine.HeavenlyDishPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.CalendarPayload.TYPE, net.ctd.ctdmod.season.CalendarPayload.STREAM_CODEC, net.ctd.ctdmod.season.CalendarPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.FallingStarPayload.TYPE, net.ctd.ctdmod.season.FallingStarPayload.STREAM_CODEC, net.ctd.ctdmod.season.FallingStarPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.beast.BeastVisitPayload.TYPE, net.ctd.ctdmod.season.beast.BeastVisitPayload.STREAM_CODEC, net.ctd.ctdmod.season.beast.BeastVisitPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.beast.BeastArtPayload.TYPE, net.ctd.ctdmod.season.beast.BeastArtPayload.STREAM_CODEC, net.ctd.ctdmod.season.beast.BeastArtPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.seal.SealPayload.TYPE, net.ctd.ctdmod.season.seal.SealPayload.STREAM_CODEC, net.ctd.ctdmod.season.seal.SealPayload::handle);
+        registrar.playToClient(GuardianPowerPayload.TYPE, GuardianPowerPayload.STREAM_CODEC, GuardianPowerPayload::handle);
 
         registrar.playToClient(
             SyncCultivationPayload.TYPE,
@@ -113,9 +124,9 @@ public final class CTDNetworking {
         registrar.playToServer(
             FlameAttackPayload.TYPE,
             FlameAttackPayload.STREAM_CODEC,
-            FlameAttackPayload.Handler::handle
+            SealedInputs::flame
         );
-        registrar.playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, CombatInputPayload.Handler::handle);
+        registrar.playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, SealedInputs::combat);
         registrar.playToServer(DummySettingsPayload.TYPE, DummySettingsPayload.STREAM_CODEC, DummySettingsPayload.Handler::handle);
         registrar.playToClient(CombatCuePayload.TYPE, CombatCuePayload.STREAM_CODEC, CombatCuePayload.Handler::handle);
         registrar.playToClient(SlashMarkPayload.TYPE, SlashMarkPayload.STREAM_CODEC, SlashMarkPayload.Handler::handle);
@@ -127,10 +138,24 @@ public final class CTDNetworking {
         registrar.playBidirectional(LetGoSkillPayload.TYPE, LetGoSkillPayload.STREAM_CODEC, LetGoSkillPayload.Handler::handle);
         registrar.playToClient(LockedSlotPayload.TYPE, LockedSlotPayload.STREAM_CODEC, LockedSlotPayload.Handler::handle);
         registrar.playToClient(PalmPayload.TYPE, PalmPayload.STREAM_CODEC, PalmPayload.Handler::handle);
+        registrar.playToClient(SealPayload.TYPE, SealPayload.STREAM_CODEC, SealPayload.Handler::handle);
+        registrar.playToClient(StarDrainPayload.TYPE, StarDrainPayload.STREAM_CODEC, StarDrainPayload.Handler::handle);
+        registrar.playToClient(StarSwapPayload.TYPE, StarSwapPayload.STREAM_CODEC, StarSwapPayload.Handler::handle);
+        registrar.playToClient(SleevePayload.TYPE, SleevePayload.STREAM_CODEC, SleevePayload.Handler::handle);
+        registrar.playToClient(BriefFormationPayload.TYPE, BriefFormationPayload.STREAM_CODEC, BriefFormationPayload.Handler::handle);
+        registrar.playToClient(BriefEventPayload.TYPE, BriefEventPayload.STREAM_CODEC, BriefEventPayload.Handler::handle);
+        registrar.playToServer(ChooseForSkillPayload.TYPE, ChooseForSkillPayload.STREAM_CODEC, ChooseForSkillPayload.Handler::handle);
+        registrar.playToServer(CopyManuscriptPayload.TYPE, CopyManuscriptPayload.STREAM_CODEC, CopyManuscriptPayload.Handler::handle);
         registrar.playToServer(EquipSkillPayload.TYPE, EquipSkillPayload.STREAM_CODEC, EquipSkillPayload.Handler::handle);
+        registrar.playToServer(UseSkillSetPayload.TYPE, UseSkillSetPayload.STREAM_CODEC, UseSkillSetPayload.Handler::handle);
         registrar.playToClient(InnerCorePayload.TYPE, InnerCorePayload.STREAM_CODEC, InnerCorePayload.Handler::handle);
         registrar.playToClient(LightningLeapPayload.TYPE, LightningLeapPayload.STREAM_CODEC, LightningLeapPayload.Handler::handle);
+        registrar.playToClient(SkillLightPayload.TYPE, SkillLightPayload.STREAM_CODEC, SkillLightPayload.Handler::handle);
+        registrar.playToClient(SoulDeparturePayload.TYPE, SoulDeparturePayload.STREAM_CODEC, SoulDeparturePayload.Handler::handle);
         registrar.playToClient(LightningImagePayload.TYPE, LightningImagePayload.STREAM_CODEC, LightningImagePayload.Handler::handle);
+        registrar.playToClient(BellPayload.TYPE, BellPayload.STREAM_CODEC, BellPayload.Handler::handle);
+        registrar.playToClient(MoultFilmPayload.TYPE, MoultFilmPayload.STREAM_CODEC, MoultFilmPayload.Handler::handle);
+        registrar.playToClient(MoultPayload.TYPE, MoultPayload.STREAM_CODEC, MoultPayload.Handler::handle);
         registrar.playToClient(SyncCombatStylesPayload.TYPE, SyncCombatStylesPayload.STREAM_CODEC, SyncCombatStylesPayload.Handler::handle);
         registrar.playToClient(MasteryNewsPayload.TYPE, MasteryNewsPayload.STREAM_CODEC, MasteryNewsPayload.Handler::handle);
         registrar.playToClient(DeflectFlashPayload.TYPE, DeflectFlashPayload.STREAM_CODEC, DeflectFlashPayload.Handler::handle);

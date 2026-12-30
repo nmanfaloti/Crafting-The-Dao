@@ -28,6 +28,7 @@ import net.ctd.ctdmod.menu.CTDMenus;
 import net.ctd.ctdmod.minigame.MiniGameTypes;
 import net.ctd.ctdmod.recipe.CompletionEffects;
 import net.ctd.ctdmod.village.AlchemistVillager;
+import net.ctd.ctdmod.village.HerbalistVillager;
 
 import org.slf4j.Logger;
 
@@ -69,9 +70,19 @@ public class CTDMod {
         modEventBus.addListener(CTDMod::registerCapabilities);
         modEventBus.addListener(CTDNetwork::register);
         modEventBus.addListener(CTDDataMaps::register);
-        modEventBus.addListener(FormationTabContents::addPlans);
+        modEventBus.addListener(FormationTabContents::addPlansAndManuscripts);
 
         CTDDataComponents.DR.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDHerbs.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDInsects.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDRemedies.init();
+        net.ctd.ctdmod.core.definition.CTDCuisine.init();
+        net.ctd.ctdmod.core.definition.CTDGarden.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDOrchard.register();
+        net.ctd.ctdmod.core.definition.CTDSeasons.register();
+        net.ctd.ctdmod.core.definition.CTDLands.register();
+        net.ctd.ctdmod.core.definition.CTDGuardians.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDDivineBeasts.register(modEventBus);
         CTDItems.DR.register(modEventBus);
         net.ctd.ctdmod.forge.Forge.register(modEventBus);
         net.ctd.ctdmod.sect.outfit.SectOutfits.register(modEventBus);
@@ -94,12 +105,15 @@ public class CTDMod {
         net.ctd.ctdmod.combat.style.RandomStyleFunction.register(modEventBus);
         net.ctd.ctdmod.skill.SkillEffects.register(modEventBus);
         net.ctd.ctdmod.skill.RandomSkillFunction.register(modEventBus);
+        net.ctd.ctdmod.formation.ManuscriptLoot.register(modEventBus);
         AlchemistVillager.register(modEventBus);
+        HerbalistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);
         CTDMenus.register(modEventBus);
         CTDAttachments.DR.register(modEventBus);
         CTDParticles.DR.register(modEventBus);
         CTDFeatures.DR.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDLandmarks.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

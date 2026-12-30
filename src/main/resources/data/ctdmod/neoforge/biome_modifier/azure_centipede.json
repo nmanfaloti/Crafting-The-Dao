@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ctdmod:has_azure_centipede",
+  "spawners": {
+    "type": "ctdmod:azure_centipede",
+    "weight": 8,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

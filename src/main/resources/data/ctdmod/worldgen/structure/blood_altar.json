@@ -1,0 +1,14 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:demonic_wastes"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "site": "flat",
+  "templates": [
+    "ctdmod:land/blood_altar"
+  ],
+  "sink": 1
+}

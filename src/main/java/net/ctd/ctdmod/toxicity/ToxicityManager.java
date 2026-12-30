@@ -3,6 +3,8 @@ package net.ctd.ctdmod.toxicity;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
+import net.ctd.ctdmod.data.CultivationSettings;
+import net.ctd.ctdmod.data.GainQi;
 import net.ctd.ctdmod.data.CultivationUtil;
 import net.ctd.ctdmod.meditation.MeditationGainEvent;
 import net.ctd.ctdmod.meditation.MeditationServerHandler;
@@ -97,6 +99,9 @@ public final class ToxicityManager {
     public static void onMeditationGain(MeditationGainEvent event) {
         if (get(event.getPlayer()).slowsMeditation()) {
             event.multiply(0.5f);
+        }
+        if (event.getPlayer().level().getBiome(event.getPlayer().blockPosition()).is(GainQi.BIOMES_CORROMPUS)) {
+            add(event.getPlayer(), CultivationSettings.CORRUPTED_BIOME_TOXICITY);
         }
     }
 

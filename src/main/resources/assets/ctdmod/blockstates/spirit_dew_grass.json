@@ -1,0 +1,191 @@
+{
+  "variants": {
+    "age=0": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_sprout"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_sprout",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_sprout",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_sprout",
+        "y": 270
+      }
+    ],
+    "age=1": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 270
+      }
+    ],
+    "age=2": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 270
+      }
+    ],
+    "age=3": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 270
+      }
+    ],
+    "age=4": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_young",
+        "y": 270
+      }
+    ],
+    "age=5": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 270
+      }
+    ],
+    "age=6": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 270
+      }
+    ],
+    "age=7": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 270
+      }
+    ],
+    "age=8": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 270
+      }
+    ],
+    "age=9": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_mature",
+        "y": 270
+      }
+    ],
+    "age=10": [
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_ancestral"
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_ancestral",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_ancestral",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/herb/spirit_dew_grass_ancestral",
+        "y": 270
+      }
+    ]
+  }
+}

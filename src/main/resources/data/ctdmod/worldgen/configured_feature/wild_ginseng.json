@@ -1,0 +1,44 @@
+{
+  "type": "ctdmod:wild_herb",
+  "config": {
+    "herb": "ctdmod:ginseng",
+    "tries": 12,
+    "most": 3,
+    "spread": 4,
+    "ages": [
+      {
+        "data": 100,
+        "weight": 500
+      },
+      {
+        "data": 200,
+        "weight": 250
+      },
+      {
+        "data": 300,
+        "weight": 140
+      },
+      {
+        "data": 400,
+        "weight": 60
+      },
+      {
+        "data": 500,
+        "weight": 60
+      },
+      {
+        "data": 600,
+        "weight": 25
+      },
+      {
+        "data": 800,
+        "weight": 12
+      },
+      {
+        "data": 1000,
+        "weight": 6
+      }
+    ],
+    "guardian": "white_tiger"
+  }
+}

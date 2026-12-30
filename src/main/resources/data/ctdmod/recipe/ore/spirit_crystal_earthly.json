@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "ctdmod:spirit_crystal_fusion",
+  "key": {
+    "C": {
+      "type": "neoforge:components",
+      "items": "ctdmod:spirit_crystal",
+      "components": {},
+      "strict": true
+    }
+  },
+  "pattern": [
+    " C ",
+    "C C",
+    " C "
+  ],
+  "result": {
+    "id": "ctdmod:spirit_crystal",
+    "count": 1,
+    "components": {
+      "ctdmod:grade": 2
+    }
+  }
+}

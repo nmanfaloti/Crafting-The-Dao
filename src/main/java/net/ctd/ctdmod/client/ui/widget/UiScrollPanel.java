@@ -90,6 +90,19 @@ public class UiScrollPanel extends UiContainer {
         scroll = Mth.clamp(scroll + pixels, 0, maxScroll());
     }
 
+    /** Scrolls just enough to show one of the equal parts of what is in it, once it was measured. */
+    public void showPart(int index, int count) {
+        int top = contentHeight * index / count;
+        int bottom = contentHeight * (index + 1) / count;
+        scroll = Mth.clamp(Mth.clamp(scroll, bottom - viewportHeight, top), 0, maxScroll());
+    }
+
+    /** Scrolls just enough to show something that is in it, once it was placed. @param above what must be seen over it, in pixels */
+    public void show(UiElement inside, int above) {
+        int top = inside.y() - y() + scroll;
+        scroll = Mth.clamp(Mth.clamp(scroll, Math.min(top + inside.height() - viewportHeight, top - above), top - above), 0, maxScroll());
+    }
+
     private boolean isOverBar(double mouseX, double mouseY) {
         return maxScroll() > 0 && isMouseOver(mouseX, mouseY)
                 && mouseX >= x() + width - SCROLLBAR_WIDTH - SCROLLBAR_GAP;

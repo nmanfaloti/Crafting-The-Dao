@@ -11,9 +11,7 @@ import net.ctd.ctdmod.combat.mastery.StyleMastery;
 import net.ctd.ctdmod.combat.style.CombatStyle;
 import net.ctd.ctdmod.combat.style.CombatStyles;
 import net.ctd.ctdmod.combat.style.TechniqueProfile;
-import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -25,7 +23,7 @@ final class TechniquesPart implements HudPart {
     private static final float LOCK = 7;
     /** Of the first one, from the middle and the bottom of the screen. */
     private static final int BESIDE = 150;
-    private static final int UP = 42;
+    private static final int UP = 45;
     /** Where nothing fits beside the bars: over the one of Qi. */
     private static final int NARROW_BESIDE = 95;
     private static final int NARROW_UP = 57;
@@ -41,12 +39,11 @@ final class TechniquesPart implements HudPart {
         }
         Fighter fighter = Fighter.of(frame.player());
         CombatStyle rules = CombatStyles.get(frame.player().registryAccess(), style.get());
-        Component key = KeyMapping.createNameSupplier(SpiritWeaponItem.ART_KEY).get();
-        rules.technique().ifPresent(technique -> draw(frame, 0, fighter, technique, style.get(), Signs.TECHNIQUE, key));
-        StyleMastery.secret(frame.player(), style.get(), rules).ifPresent(technique -> draw(frame, 1, fighter, technique, style.get(), Signs.SECRET, Component.translatable("combat.ctdmod.hud.held")));
+        rules.technique().ifPresent(technique -> draw(frame, 0, fighter, technique, style.get(), Signs.TECHNIQUE));
+        StyleMastery.secret(frame.player(), style.get(), rules).ifPresent(technique -> draw(frame, 1, fighter, technique, style.get(), Signs.SECRET));
     }
 
-    private static void draw(Frame frame, int place, Fighter fighter, TechniqueProfile technique, String style, String which, Component key) {
+    private static void draw(Frame frame, int place, Fighter fighter, TechniqueProfile technique, String style, String which) {
         float alpha = frame.alpha();
         float x = frame.middle() + (frame.narrow() ? NARROW_BESIDE : BESIDE) + place * APART;
         float y = frame.bottom() - (frame.narrow() ? NARROW_UP : UP);
@@ -75,9 +72,6 @@ final class TechniquesPart implements HudPart {
         }
         if (locked) {
             UiSkin.motif(frame.graphics(), UiSkin.Motif.LOCK, x + RADIUS * 0.75f, y + RADIUS * 0.75f, LOCK, LOCK, UiSkin.fade(UiTheme.TEXT_HINT, alpha));
-        }
-        if (!frame.narrow()) {
-            frame.writeMiddle(UiSkin.texte(key), x, y + RADIUS + 2, ready ? UiTheme.TEXT_TITLE : UiTheme.TEXT_HINT);
         }
     }
 }

@@ -1,0 +1,40 @@
+{
+  "type": "ctdmod:giant_tree",
+  "config": {
+    "wood": {
+      "Name": "minecraft:dark_oak_wood",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "leaves": [
+      {
+        "Name": "ctdmod:red_maple_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "ctdmod:red_maple_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "ctdmod:golden_maple_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    ],
+    "lowest": 24,
+    "highest": 32,
+    "wide": 2.6
+  }
+}

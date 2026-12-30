@@ -31,8 +31,8 @@ Ce qu'on reprend de la page de maîtrise :
 |---|---|
 | Fond | Nuit bleue en dégradé sur tout l'écran, le monde flou derrière. Plus de cadre autour de la page |
 | Taille | Celle d'aujourd'hui, à l'échelle d'interface du joueur. Pas d'agrandissement à 92 % |
-| Titres | Police des titres, dorée, avec un fin trait doré dessous |
-| Textes | Petite police claire de la page ; gris doré pour ce qui est secondaire |
+| Titres | Lettres de Minecraft en gras, dorées, avec un fin trait doré dessous |
+| Textes | Lettres de Minecraft, claires ; gris doré pour ce qui est secondaire |
 | Ce qui est coupé ou fermé | Signe éteint et petit cadenas |
 | Boutons | Fond bleu nuit, bord doré fin qui s'allume au survol |
 

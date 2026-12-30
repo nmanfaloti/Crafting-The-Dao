@@ -1,10 +1,13 @@
 package net.ctd.ctdmod.command;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -14,6 +17,8 @@ import net.ctd.ctdmod.alchemy.alchemist.Alchemist;
 import net.ctd.ctdmod.alchemy.alchemist.Alchemists;
 import net.ctd.ctdmod.core.definition.CTDMobEffects;
 import net.ctd.ctdmod.core.definition.CTDRecipeTypes;
+import net.ctd.ctdmod.herb.Constitution;
+import net.ctd.ctdmod.herb.Constitutions;
 import net.ctd.ctdmod.toxicity.Toxicity;
 import net.ctd.ctdmod.toxicity.ToxicityManager;
 import net.ctd.ctdmod.toxicity.ToxicitySettings;
@@ -37,6 +42,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
  * <li>{@code /ctd toxicity set <value> [targets]} and {@code add <amount> [targets]}</li>
  * <li>{@code /ctd toxicity clear [targets]}: no toxicity, no deviation, no nausea</li>
  * <li>{@code /ctd pills clear [targets]}: removes every pill effect and the Tribulation blessing</li>
+ * <li>{@code /ctd constitution get|give <constitution>|clear [targets]}</li>
  * <li>{@code /ctd blessing get|clear [targets]}</li>
  * <li>{@code /ctd alchemist get|level <1-20>|xp <amount>|learn <recipe>|forget <recipe> [targets]}</li>
  * </ul>
@@ -69,6 +75,21 @@ public final class AlchemyAdminCommands {
                             player.removeEffect(MobEffects.INVISIBILITY);
                             TribulationBlessing.consume(player);
                             feedback(ctx, "Effets de pilules retirés : " + player.getName().getString());
+                        })))
+                .then(Commands.literal("constitution")
+                        .then(targeted(Commands.literal("get"), AlchemyAdminCommands::showConstitutions))
+                        .then(Commands.literal("give").then(targeted(Commands.argument("constitution", StringArgumentType.word())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                        Arrays.stream(Constitution.values()).map(Constitution::getSerializedName), builder)),
+                                (ctx, player) -> {
+                                    String name = StringArgumentType.getString(ctx, "constitution");
+                                    Arrays.stream(Constitution.values()).filter(one -> one.getSerializedName().equals(name))
+                                            .forEach(one -> Constitutions.give(player, one));
+                                    showConstitutions(ctx, player);
+                                })))
+                        .then(targeted(Commands.literal("clear"), (ctx, player) -> {
+                            Constitutions.clear(player);
+                            showConstitutions(ctx, player);
                         })))
                 .then(Commands.literal("alchemist")
                         .then(targeted(Commands.literal("get"), AlchemyAdminCommands::showAlchemist))
@@ -145,6 +166,11 @@ public final class AlchemyAdminCommands {
                 + (alchemist.xpToNext() > 0 ? " (" + alchemist.xp() + "/" + alchemist.xpToNext() + " XP)" : "") + ", rang "
                 + alchemist.maxRank() + " max, "
                 + alchemist.maxPills() + " pilule(s) max, " + alchemist.recipes().size() + " recette(s) connue(s)");
+    }
+
+    private static void showConstitutions(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
+        feedback(ctx, player.getName().getString() + " : " + (Constitutions.of(player).isEmpty() ? "aucune constitution"
+                : Constitutions.of(player).stream().map(one -> one.displayName().getString()).collect(Collectors.joining(", "))));
     }
 
     private static int each(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players, Consumer<ServerPlayer> action)

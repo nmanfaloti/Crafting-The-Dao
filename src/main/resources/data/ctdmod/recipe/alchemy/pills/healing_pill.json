@@ -3,19 +3,25 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:apple"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:ginseng",
+        "min_years": 100
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:glistering_melon_slice"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:spirit_dew_grass",
+        "min_years": 100
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:apple"
+        "type": "ctdmod:aged_herb",
+        "herb": "ctdmod:ginseng",
+        "min_years": 100
       },
       "count": 1
     }

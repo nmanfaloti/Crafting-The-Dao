@@ -1,0 +1,37 @@
+{
+  "realm": 5,
+  "qi": 0.15,
+  "gesture": {
+    "movement": "instant_formation",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.4
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:instant_formation",
+    "lasts": 160,
+    "longer": 20,
+    "reach": [
+      4,
+      4,
+      5,
+      5,
+      6
+    ],
+    "costs": {
+      "novice": 0.15,
+      "intermediate": 0.2,
+      "advanced": 0.25,
+      "grandmaster": 0.4
+    }
+  }
+}

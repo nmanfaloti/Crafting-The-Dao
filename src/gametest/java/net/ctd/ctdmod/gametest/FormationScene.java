@@ -86,7 +86,7 @@ final class FormationScene implements AutoCloseable {
     static ResourceKey<FormationRune> rune(String path) { return ResourceKey.create(CTDRegistries.FORMATION_RUNE, id(path)); }
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("ctdmod", path); }
 
-    /** A player in survival, over a block of the scene, who can be hurt. Not the mock one: they all have the same name. */
+    /** A player in survival who knows every formation, over a block of the scene, who can be hurt. Not the mock one: they all have the same name. */
     ServerPlayer player(String role, FormationLevel mastery, BlockPos at) {
         String full = name + "_" + role;
         GameProfile profile = new GameProfile(UUIDUtil.createOfflinePlayerUUID(full), full);
@@ -102,6 +102,7 @@ final class FormationScene implements AutoCloseable {
         p.setHealth(p.getMaxHealth());
         CombatGameTests.unprotected(p);
         FormationProgress.setLevel(p, mastery);
+        FormationKnowledge.set(p, level.registryAccess().registryOrThrow(CTDRegistries.FORMATION).registryKeySet());
         p.setPos(over(at));
         return p;
     }
@@ -115,6 +116,9 @@ final class FormationScene implements AutoCloseable {
         mobs.add(mob);
         return mob;
     }
+
+    /** Where a block of the scene is in the world. */
+    BlockPos at(BlockPos block) { return ORIGIN.offset(block); }
 
     private Vec3 over(BlockPos at) { return Vec3.atBottomCenterOf(ORIGIN.offset(at)); }
 

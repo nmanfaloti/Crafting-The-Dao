@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ctdmod:block/bamboo_canopy"
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_1"
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_1",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_1",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_1",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_2"
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_2",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_2",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_2",
+        "y": 270
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_3"
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_3",
+        "y": 90
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_3",
+        "y": 180
+      },
+      {
+        "model": "ctdmod:block/bamboo_canopy_3",
+        "y": 270
+      }
+    ]
+  }
+}

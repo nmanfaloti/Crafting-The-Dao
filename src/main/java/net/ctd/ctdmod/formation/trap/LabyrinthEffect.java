@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.HashCommon;
 import net.ctd.ctdmod.formation.ActiveFormation;
+import net.ctd.ctdmod.formation.FormationFriends;
 import net.ctd.ctdmod.formation.FormationLevel;
 import net.ctd.ctdmod.formation.effect.FormationEffect;
 import net.ctd.ctdmod.formation.effect.FormationTicker;
@@ -17,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -82,6 +84,11 @@ public record LabyrinthEffect(Map<FormationLevel, Integer> doorSeconds, float fr
 
     static float pearlFailure(ActiveFormation formation) {
         return formation.runes().change(RuneValues.PEARL_FAILURE, 0, formation.efficiency());
+    }
+
+    @Override
+    public boolean bars(ActiveFormation formation, LivingEntity entity) {
+        return FormationFriends.isEnemy(formation, entity);
     }
 
     @Override

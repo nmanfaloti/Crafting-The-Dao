@@ -1,15 +1,13 @@
 package net.ctd.ctdmod.client.ui;
 
-import org.joml.Matrix4f;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 
 /**
- * Draws in a leaning bar. Places in it are parts of its size: across from where it is full, down from its top.
+ * Draws in a leaning bar, on the grid of the pixels. Places in it are parts of its size: across from where it is full, down from its top.
  *
  * @param lean     how far its ends lean, in pixels
  * @param mirrored whether it is full on the right side
@@ -19,6 +17,10 @@ public record SlantPainter(GuiGraphics graphics, float x, float y, float width, 
     /** Where the light from above ends. */
     private static final float LIT = 0.55f;
     private static final float EDGE = 0.5f;
+    /** What is not even that part of a pixel is not drawn. */
+    private static final float LEAST = 0.2f;
+    /** Shades across, between two colours. */
+    private static final int STEPS = 12;
 
     /** @param light the colour of what is filled, at its upper edge */
     public record Look(int color, int light) {
@@ -36,16 +38,40 @@ public record SlantPainter(GuiGraphics graphics, float x, float y, float width, 
         float span = width - lean;
         float left = x + span * (mirrored ? 1 - to : from);
         float right = x + span * (mirrored ? 1 - from : to);
-        float above = lean * (mirrored ? 1 - top : top);
-        float under = lean * (mirrored ? 1 - bottom : bottom);
+        if (right - left < LEAST) {
+            return;
+        }
+        int leftAbove = mirrored ? toAbove : fromAbove, leftUnder = mirrored ? toUnder : fromUnder;
+        int rightAbove = mirrored ? fromAbove : toAbove, rightUnder = mirrored ? fromUnder : toUnder;
         float y1 = y + height * top;
         float y2 = y + height * bottom;
-        VertexConsumer buffer = graphics.bufferSource().getBuffer(RenderType.gui());
-        Matrix4f pose = graphics.pose().last().pose();
-        buffer.addVertex(pose, left + above, y1, 0).setColor(mirrored ? toAbove : fromAbove);
-        buffer.addVertex(pose, left + under, y2, 0).setColor(mirrored ? toUnder : fromUnder);
-        buffer.addVertex(pose, right + under, y2, 0).setColor(mirrored ? fromUnder : toUnder);
-        buffer.addVertex(pose, right + above, y1, 0).setColor(mirrored ? fromAbove : toAbove);
+        int first = start(y1, y2);
+        int last = end(y1, y2);
+        for (int row = first; row < last; row++) {
+            float share = (row + 0.5f - first) / (last - first);
+            float place = Mth.lerp(share, top, bottom);
+            float aside = lean * (mirrored ? 1 - place : place);
+            row(start(left + aside, right + aside), end(left + aside, right + aside), row,
+                    FastColor.ARGB32.lerp(share, leftAbove, leftUnder), FastColor.ARGB32.lerp(share, rightAbove, rightUnder));
+        }
+    }
+
+    /** The first pixel of what lies between two places: what is thinner than a pixel still takes one. */
+    private static int start(float from, float to) {
+        return to - from < 1 ? Mth.floor((from + to) / 2) : Math.round(from);
+    }
+
+    private static int end(float from, float to) {
+        return to - from < 1 ? Mth.floor((from + to) / 2) + 1 : Math.round(to);
+    }
+
+    /** One line of pixels, that goes from a colour to another by steps. */
+    private void row(int left, int right, int row, int from, int to) {
+        int steps = from == to ? 1 : Math.min(STEPS, right - left);
+        for (int i = 0; i < steps; i++) {
+            graphics.fill(left + (right - left) * i / steps, row, left + (right - left) * (i + 1) / steps, row + 1,
+                    steps == 1 ? from : FastColor.ARGB32.lerp((i + 0.5f) / steps, from, to));
+        }
     }
 
     /** Lit from above, darker under. */

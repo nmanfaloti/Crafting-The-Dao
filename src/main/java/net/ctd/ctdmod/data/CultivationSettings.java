@@ -68,6 +68,13 @@ public final class CultivationSettings {
     /** Multiplicateur du gain de Qi dans un biome pur (tag {@code ctdmod:pure_qi}). */
     public static final float PURE_BIOME_MULTIPLIER = 1.5F;
 
+    /** Le même, là où le Qi du ciel est le plus dense (tag {@code ctdmod:dense_qi}). */
+    public static final float DENSE_BIOME_MULTIPLIER = 2.5F;
+
+    /** Le même, là où il est corrompu (tag {@code ctdmod:corrupted_qi}), et la toxicité prise à chaque gain. */
+    public static final float CORRUPTED_BIOME_MULTIPLIER = 3.0F;
+    public static final float CORRUPTED_BIOME_TOXICITY = 1.0F;
+
     /** Multiplicateur du gain de Qi en méditant près d'une Veine Spirituelle ; se cumule avec le biome pur. */
     public static final float SPIRIT_VEIN_MULTIPLIER = 5.0F;
 
@@ -76,6 +83,9 @@ public final class CultivationSettings {
 
     /** Durée de méditation que remplace un Cristal d'Esprit, en ticks (30 s). */
     public static final double SPIRIT_CRYSTAL_TICKS = 600.0;
+
+    /** Cristaux d'un rang qu'il faut pour en faire un du rang suivant ; il vaut autant qu'eux. */
+    public static final int SPIRIT_CRYSTAL_FUSION = 4;
 
     /** Délai entre deux Cristaux d'Esprit, en ticks. */
     public static final int SPIRIT_CRYSTAL_COOLDOWN_TICKS = 20;

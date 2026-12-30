@@ -1,0 +1,14 @@
+{
+  "type": "ctdmod:landmark",
+  "biomes": [
+    "ctdmod:plum_mountains"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "site": "cliff",
+  "templates": [
+    "ctdmod:land/tea_pavilion"
+  ],
+  "sink": 0
+}
