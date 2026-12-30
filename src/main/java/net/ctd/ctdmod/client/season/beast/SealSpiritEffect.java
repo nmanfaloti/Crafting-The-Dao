@@ -13,6 +13,7 @@ import net.ctd.ctdmod.client.vfx.Aura.Effect;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.season.beast.DivineKind;
 import net.ctd.ctdmod.season.beast.DragonSettings;
+import net.ctd.ctdmod.season.beast.TortoiseSettings;
 import net.ctd.ctdmod.season.seal.SealSettings;
 import net.ctd.ctdmod.season.seal.SealSpirit;
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /** The spirit of a divine beast called by the seal: the beast itself, smaller, made of light, and what it does around it. */
@@ -38,13 +40,19 @@ public final class SealSpiritEffect implements WorldEffect {
     private static final float DRAGON = 0.5f;
     private static final float BIRD = 0.42f;
     private static final float TIGER = 0.5f;
-    private static final float TORTOISE = 0.32f;
+    private static final float TORTOISE = 0.66f;
     /** Of the ring that the dragon makes, and how high it flies. */
     private static final double RING = 5.2;
     private static final double LINK = DragonSettings.RING * DRAGON;
     private static final double RING_HIGH = 3.4;
     private static final float RING_TURNS = 0.055f;
     private static final Vec3 FAR_AWAY = new Vec3(0, 100_000, 0);
+    /** How far behind the bird its rider sees it from: all of it, and where it goes. */
+    private static final float BEHIND_BIRD = 11;
+    /** The tortoise lies on its dome: how low, how deep its belly goes into it, and from how high it comes down. */
+    private static final float LIES = 0.3f;
+    private static final double BELLY = 0.35;
+    private static final double FALLS = 5;
     /** Rows of plates of the dome, and plates in each row. */
     private static final int ROWS = 4;
     private static final int PLATES = 9;
@@ -66,6 +74,14 @@ public final class SealSpiritEffect implements WorldEffect {
     static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel() instanceof ClientLevel level && event.getEntity() instanceof SealSpirit spirit) {
             WorldEffects.add(new SealSpiritEffect(spirit, level));
+        }
+    }
+
+    @SubscribeEvent
+    static void onCameraDistance(CalculateDetachedCameraDistanceEvent event) {
+        if (event.getCamera().getEntity().getVehicle() instanceof SealSpirit spirit) {
+            float comes = Mth.clamp((spirit.tickCount + event.getCamera().getPartialTickTime()) / (2 * COMES), 0, 1);
+            event.setDistance(Mth.lerp((float) Mth.smoothstep(comes), event.getDistance(), Math.max(event.getDistance(), BEHIND_BIRD)));
         }
     }
 
@@ -197,9 +213,9 @@ public final class SealSpiritEffect implements WorldEffect {
 
     private void tortoise(FxBrush brush, Vec3 at, float now, float shown, int rgb) {
         double radius = SealSettings.DOME * (1 - Math.pow(1 - Mth.clamp(now / 10, 0, 1), 3));
-        double hover = SealSettings.DOME + 0.4 + 0.15 * Math.sin(now * 0.08);
-        TortoisePainter.Stance stance = new TortoisePainter.Stance(spirit.getYRot() + now * 0.8f, now * 0.05f, 0.2f, 0, 1, 0, 0.3f, 0, new Vec3(0, 20, 60), 0, 0, 0);
-        spirit(brush, at.add(0, hover, 0), TORTOISE, rgb, shown, buffers -> new TortoisePainter(brush.pose(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY).tortoise(stance, now));
+        double lies = SealSettings.DOME - BELLY - TortoiseSettings.STANDS * (1 - LIES) * TORTOISE + FALLS * Math.pow(1 - Mth.clamp(now / 10, 0, 1), 2);
+        TortoisePainter.Stance stance = new TortoisePainter.Stance(spirit.getYRot(), 0, 0, LIES, 0, 0, 0.3f, 0, new Vec3(0, 20, 60), 0, 0, 0);
+        spirit(brush, at.add(0, lies, 0), TORTOISE, rgb, shown, buffers -> new TortoisePainter(brush.pose(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY).tortoise(stance, now));
         brush.flat(Effect.FROST, at.add(0, 0.12, 0), (float) radius, rgb, 0.45f * shown, seed);
         float pulse = 0.55f + 0.2f * Mth.sin(now * 0.12f);
         double turn = now * 0.006;

@@ -25,6 +25,8 @@ Près de la barre d'objets, quatre cases montrent la bête choisie et celles qui
 
 Dans sa saison, une bête se repose deux fois moins longtemps.
 
+En vue de dos, la caméra recule à 11 blocs quand on vole sur l'oiseau : on le voit en entier et on voit où il va. La tortue descend se coucher sur son dôme (`SealSpiritEffect`).
+
 ## Changer la saison
 
 Dans l'Overworld seulement. Un sceau ne peut le faire qu'une fois jusqu'à la fin de la saison amenée, pour tout le monde (`Seasons.turn`) : deux joueurs ne peuvent pas se battre à coups de saisons. `/ctd season` lève cette attente.
