@@ -112,6 +112,11 @@ public abstract class PartPainter {
         pose.mulPose(Axis.YP.rotationDegrees(degrees));
     }
 
+    /** How high its ankle has to be for its toes, that far ahead of it, not to go into the ground when its paw is turned down. */
+    protected static float onToes(float toes, float degrees) {
+        return toes * Mth.sin(Mth.clamp(degrees, 0, 90) * Mth.DEG_TO_RAD);
+    }
+
     /** Where a paw is in its stride: how far behind its place, from -1 to 1, then how high it is lifted, from 0 to 1. It is on the ground at first. */
     protected static float[] step(float stride, float grounded) {
         float part = Mth.positiveModulo(stride / Mth.TWO_PI, 1);

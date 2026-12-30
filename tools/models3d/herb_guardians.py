@@ -175,13 +175,17 @@ def tiger():
     c, name = SNOWY, {}
     coat = lambda seed, tall, tone=0.0, marks=None: fur(c["fur"], seed, tall, tone, marks)
 
-    def body():
+    def chest():
         p = Boxes()
         p.box(None, (-6, -16, -6), (12, 17, 12), coat(1, 12, marks=bands(c, ((2.5, 2, 4, 12), (6.5, 1.4, 6, 12), (10, 2.2, 2, 12), (14, 1.4, 5, 12)), 1)))
         p.box(None, (-4.5, -14, 6), (9, 10, 2), coat(2, 2, 0.8, bands(c, ((2.5, 2, 0, 2), (6.5, 1.4, 0, 2)), 3)))
-        p.box(None, (-5, 0, -4), (10, 10, 9), coat(3, 9, marks=bands(c, ((2, 1.4, 4, 9), (5.5, 2, 2, 9), (8.6, 1.2, 4, 9)), 5)))
-        p.box(None, (-5.5, 9, -5), (11, 9, 11), coat(4, 11, marks=bands(c, ((2.4, 2, 4, 11), (6.2, 1.6, 6, 11)), 2)))
         p.box(p.node((0, -14, 2), rx=-8), (-4.5, -7, -5), (9, 8, 9), coat(5, 9, marks=bands(c, ((3, 1.6, 3, 9),), 4)))
+        return p
+
+    def rump():
+        p = Boxes()
+        p.box(None, (-5, -3, -4), (10, 13, 9), coat(3, 9, marks=bands(c, ((5, 1.4, 4, 9), (8.5, 2, 2, 9), (11.6, 1.2, 4, 9)), 5)))
+        p.box(None, (-5.5, 9, -5), (11, 9, 11), coat(4, 11, marks=bands(c, ((2.4, 2, 4, 11), (6.2, 1.6, 6, 11)), 2)))
         return p
 
     def head():
@@ -201,7 +205,7 @@ def tiger():
         return p
     legs = Legs(15, ((5, 6), (4, 5)), ((5, 8), (4, 4)), 8, lambda s, t: fur(c["fur"], 20 + s, t, marks=rings(c, (10, 6, 2))), lambda s, t: fur(c["fur"], 20 + s, t, marks=rings(c, (5, 1.5))), paw(5, 8, fur(c["paw"], 24, 3, 0.6)))
     tail = lambda: Boxes().box(None, (-1.5, 0, -1.5), (3, 6, 3), fur(c["fur"], 40, 3, marks=lambda q, n: (c["stripe"][2], False) if 3.5 < q[1] < 5 else None))
-    return dict(body=body, head=head, jaw=lambda: jaw_of(5, 8, 2, fur(c["belly"], 10, 2, 0.4), 2), tail=tail, **parts_of(legs))
+    return dict(chest=chest, rump=rump, head=head, jaw=lambda: jaw_of(5, 8, 2, fur(c["belly"], 10, 2, 0.4), 2), tail=tail, **parts_of(legs))
 
 
 def parts_of(legs):
@@ -221,16 +225,23 @@ def spike(p, node, wide, tall, tones=ICE):
 def wolf():
     coat, pale = (lambda seed, tall, tone=0.0: fur(FROST, seed, tall, tone)), (lambda seed, tall, tone=0.0: fur(PALE, seed, tall, tone))
 
-    def body():
-        p = Boxes()
-        p.box(None, (-4.5, -14, -6), (9, 14, 12), under(coat(1, 12), pale(2, 12), 2))
-        p.box(None, (-3.5, -1, -3), (7, 9, 8), under(coat(3, 8), pale(4, 8), 1))
-        p.box(None, (-4, 7, -4), (8, 7, 9), under(coat(5, 9), pale(6, 9), 1))
-        p.box(p.node((0, -12, 2), rx=-20), (-3.5, -7, -4), (7, 9, 8), under(coat(7, 8), pale(8, 8), 2))
-        collar(p, ((8, -14, 4, 9, 6, 26), (8, -11, 5, 9, 6, 22)), ("#22344f", "#55789a", "#aecbde", "#f2fafd"), False)
-        for y, wide, tall, rx, x in ((-9, 2, 6, -38, 1.5), (-6, 2, 8, -44, -1.5), (-2, 2, 6, -46, 1), (2, 2, 5, -50, -1), (6, 1, 5, -52, 0.8), (-10, 1, 5, -30, -2)):
+    def spikes(p, spots):
+        for y, wide, tall, rx, x in spots:
             spike(p, p.node((x, y, 4.4), rx=rx, ry=6 * x), wide, tall + 2)
         return p
+
+    def chest():
+        p = Boxes()
+        p.box(None, (-4.5, -14, -6), (9, 14, 12), under(coat(1, 12), pale(2, 12), 2))
+        p.box(p.node((0, -12, 2), rx=-20), (-3.5, -7, -4), (7, 9, 8), under(coat(7, 8), pale(8, 8), 2))
+        collar(p, ((8, -14, 4, 9, 6, 26), (8, -11, 5, 9, 6, 22)), ("#22344f", "#55789a", "#aecbde", "#f2fafd"), False)
+        return spikes(p, ((-9, 2, 6, -38, 1.5), (-6, 2, 8, -44, -1.5), (-2, 2, 6, -46, 1), (-10, 1, 5, -30, -2)))
+
+    def rump():
+        p = Boxes()
+        p.box(None, (-3.5, -4, -3), (7, 12, 8), under(coat(3, 8), pale(4, 8), 1))
+        p.box(None, (-4, 7, -4), (8, 7, 9), under(coat(5, 9), pale(6, 9), 1))
+        return spikes(p, ((2, 2, 5, -50, -1), (6, 1, 5, -52, 0.8)))
 
     def head():
         p = Boxes()
@@ -254,7 +265,7 @@ def wolf():
             of = torn(("#22344f", "#55789a", "#aecbde", "#f2fafd"), 3 + k, False)
             p.box(p.node(rx=7, ry=45 * k), (-3.5, 0, 0), (7, 9, 0), lambda q, n, of=of: of(q[1] / 9, q[0]))
         return p
-    return dict(body=body, head=head, jaw=lambda: jaw_of(3, 9, 1, pale(14, 1, 0.4), 2), tail=tail, **parts_of(legs))
+    return dict(chest=chest, rump=rump, head=head, jaw=lambda: jaw_of(3, 9, 1, pale(14, 1, 0.4), 2), tail=tail, **parts_of(legs))
 
 
 # ============================================================================= THE QILIN OF THUNDER
@@ -272,13 +283,19 @@ def qilin():
             p.box(p.node((0, y, z), rx=rx, parent=node), (-wide / 2, 0, 0), (wide, long, 0), lambda q, n, of=of, long=long: of(q[1] / long, q[0]))
             p.box(p.node((0, y, z), rx=rx, parent=node), (0, 0, -2), (0, long, 4), lambda q, n, of=of, long=long: of(q[1] / long, q[2]))
 
-    def body():
+    belly = plates(GOLD, 4, 3, 3, -1.6)
+
+    def chest():
         p = Boxes()
-        belly = plates(GOLD, 4, 3, 3, -1.6)
         p.box(None, (-4.5, -14, -5), (9, 13, 11), under(scale(1), belly, 1))
-        p.box(None, (-3.5, -2, -3), (7, 10, 8), under(scale(2), belly, 1))
+        crest(p, None, [(-10, 5.4, 7, 34), (-5, 5.4, 7, 34)], 3)
+        return p
+
+    def rump():
+        p = Boxes()
+        p.box(None, (-3.5, -4, -3), (7, 12, 8), under(scale(2), belly, 1))
         p.box(None, (-4, 7, -4), (8, 8, 9), scale(3))
-        crest(p, None, [(-10 + 5 * k, 5.4 - (k > 1) * 0.6, 7, 34) for k in range(5)], 3)
+        crest(p, None, [(0, 4.8, 7, 34), (5, 4.8, 7, 34), (10, 4.8, 7, 34)], 3)
         return p
 
     def head():
@@ -325,7 +342,7 @@ def qilin():
             of = torn(flame, 3 + k, True, 0.15)
             p.box(p.node(rx=8, ry=60 * k), (-2.5, 0, 0), (5, 9, 0), lambda q, n, of=of: of(q[1] / 9, q[0]))
         return p
-    return dict(body=body, head=head, tail=tail, **parts_of(legs))
+    return dict(chest=chest, rump=rump, head=head, tail=tail, **parts_of(legs))
 
 
 # ============================================================================= THE LION OF EMBERS
@@ -336,14 +353,22 @@ def lion():
     lava = lambda seed, much=0.5: cracks(FIRE, seed, 7, much)
     rock = lambda seed, tall, tone=0.0, much=0.5: fur(BASALT, seed, tall, tone, lava(seed, much), 4)
 
-    def body():
-        p = Boxes()
-        p.box(None, (-7, -16, -6), (14, 16, 13), rock(1, 13))
-        p.box(None, (-5, -1, -4), (10, 11, 10), rock(2, 10))
-        p.box(None, (-6, 9, -5), (12, 9, 12), rock(3, 12))
-        for y, x in ((-10, 0), (-4, 2), (2, -1), (7, 1), (12, 0)):                         # stones on its back
+    def stones(p, spots):
+        """On its back."""
+        for y, x in spots:
             p.box(p.node((x, y, 5), rx=-28, rz=20 * x), (-2, -2, 0), (4, 4, 4), lambda q, n, of=fur(BASALT, 40 + y, 4, 1): (FIRE[2], True) if n[2] == 0 and q[2] < 1.2 else of(q, n))
         return p
+
+    def chest():
+        p = Boxes()
+        p.box(None, (-7, -16, -6), (14, 16, 13), rock(1, 13))
+        return stones(p, ((-10, 0), (-4, 2)))
+
+    def rump():
+        p = Boxes()
+        p.box(None, (-5, -4, -4), (10, 14, 10), rock(2, 10))
+        p.box(None, (-6, 9, -5), (12, 9, 12), rock(3, 12))
+        return stones(p, ((2, -1), (7, 1), (12, 0)))
 
     def head():
         p = Boxes()
@@ -368,7 +393,7 @@ def lion():
         return p
     foot = paw(6, 8, fur(BASALT, 26, 3, 1), (FIRE[1], FIRE[2], FIRE[3]), FIRE[2])
     legs = Legs(15, ((6, 7), (5, 5)), ((6, 8), (5, 4)), 8, lambda s, t: rock(20 + s, t), lambda s, t: rock(24 + s, t, 0, 0.8), foot)
-    return dict(body=body, head=head, jaw=lambda: jaw_of(7, 8, 3, fur(BASALT, 10, 3, 1), 3), tail=lambda: Boxes().box(None, (-1.5, 0, -1.5), (3, 6, 3), rock(30, 3)), tuft=tuft, **parts_of(legs))
+    return dict(chest=chest, rump=rump, head=head, jaw=lambda: jaw_of(7, 8, 3, fur(BASALT, 10, 3, 1), 3), tail=lambda: Boxes().box(None, (-1.5, 0, -1.5), (3, 6, 3), rock(30, 3)), tuft=tuft, **parts_of(legs))
 
 
 # ============================================================================= THE SERPENT OF JADE
@@ -406,8 +431,12 @@ def snake():
         return p
 
     def jaw():
-        p = jaw_of(6, 13, 1, lambda q, n: (CREAM[3 if int(q[1]) % 3 else 1], False), 2)
-        p.box(p.node((0, -11, 0.5), rx=-6), (-1.5, -9, 0), (3, 10, 0), lambda q, n: ("#e0364a", False) if abs(q[0] - 1.5) < 0.6 and q[1] > 4 or abs(abs(q[0] - 1.5) - 1) < 0.6 and q[1] <= 4 else None)
+        return jaw_of(6, 13, 1, lambda q, n: (CREAM[3 if int(q[1]) % 3 else 1], False), 2)
+
+    def tongue():
+        """It goes out of its jaws, and back in."""
+        p = Boxes()
+        p.box(None, (-1.5, -10, 0), (3, 10, 0), lambda q, n: ("#e0364a", False) if abs(q[0] - 1.5) < 0.6 and q[1] > 4 or abs(abs(q[0] - 1.5) - 1) < 0.6 and q[1] <= 4 else None)
         return p
 
     def tip():
@@ -419,7 +448,7 @@ def snake():
             of = torn((JADE[2], GOLD[1], GOLD[2], GOLD[3]), k + 1, False)
             p.box(p.node((0, 10, 1), rx=8, ry=60 * k), (-2.5, 0, 0), (5, 8, 0), lambda q, n, of=of: of(q[1] / 8, q[0]))
         return p
-    return dict(head=head, jaw=jaw, neck=ring(((-1, 7, 7, 6),), 0), body=ring(((-1, 7, 8, 7),), 1), thin=ring(((-1, 7, 6, 5),), 1), tip=tip)
+    return dict(head=head, jaw=jaw, tongue=tongue, neck=ring(((-1, 7, 7, 6),), 0), body=ring(((-1, 7, 8, 7),), 1), thin=ring(((-1, 7, 6, 5),), 1), tip=tip)
 
 
 PARTS = {f"{beast.__name__}_{name}": of for beast in (tiger, wolf, qilin, lion, snake) for name, of in beast().items()}
@@ -433,7 +462,7 @@ FRAMES = {"tiger": (15, 4, -11, 12, 8, (-19, 5), (17, 5), (-3, -4)), "wolf": (16
 
 def whole(name, made, gait=1.0, roars=14):
     tall, wide, front, hind, knee, neck, back, jaw = FRAMES[name]
-    out = [(made[f"{name}_body"], Node(None, (0, 0, tall + 4)))]
+    out = [(made[f"{name}_{half}"], Node(None, (0, 0, tall + 4))) for half in ("chest", "rump")]
     head = Node(None, (0, neck[0], tall + 4 + neck[1]), rx=4)
     out.append((made[f"{name}_head"], head))
     if jaw:
@@ -465,8 +494,9 @@ def coiled(made):
     for i in range(4):
         out.append((made["snake_body" if i == 0 else "snake_neck"], node))
         node = Node(node, (0, -4.6, 0), rx=14 + 4 * (i > 1))
-    node = Node(node, (0, -3, 0), rx=-4)
-    out += [(made["snake_head"], node), (made["snake_jaw"], Node(node, (0, -1, 0), rx=24))]
+    out.append((made["snake_neck"], node))
+    node = Node(node, (0, -1.8, 0), rx=-4)
+    out += [(made["snake_head"], node), (made["snake_jaw"], Node(node, (0, -1, 0), rx=24)), (made["snake_tongue"], Node(node, (0, -12, 0.5), rx=18))]
     x, y, heading = 0.0, -14.0, 0.0
     for i in range(11):
         heading += 26 * math.sin(1 - i * 0.75)

@@ -36,10 +36,14 @@ public final class DragonPainter extends PartPainter {
      * @param body  the links of its body, then two more places behind them
      * @param open  how far its jaws are open, from 0 to 1
      * @param age   its time, in ticks
+     * @param swims how far its waves went down its body, in radians: more when it is fast
+     * @param fast  how fast it goes, from 0 to 1
      * @param eye   where it is seen from: the links around it are not drawn, for the view not to be inside them
      */
-    void dragon(Vec3 head, Vec3 look, List<Vec3> body, float open, float age, Vec3 eye) {
+    void dragon(Vec3 head, Vec3 look, List<Vec3> body, float open, float age, float swims, float fast, Vec3 eye) {
         at(head, look, HEAD_SIZE);
+        turnY(4 * Mth.sin(swims + 0.9f));                                                     // it leads the wave that runs down its body
+        pose.mulPose(Axis.ZP.rotationDegrees(3 * Mth.sin(swims + 0.2f)));
         pose.scale(1, 1, HEAD_SIZE);
         part("azure_head", 0, 0, 0);
         pose.pushPose();
@@ -48,14 +52,14 @@ public final class DragonPainter extends PartPainter {
         part("azure_jaw", 0, 0, 0);
         pose.popPose();
         for (int side = -1; side <= 1; side += 2) {
-            whisker(side, age);
+            whisker(side, age, fast);
         }
         pose.popPose();
 
         Vec3 before = head;
         for (int i = 0; i < DragonSettings.RINGS; i++) {
-            Vec3 here = waved(body, i, age);
-            Vec3 next = waved(body, i + 1, age);
+            Vec3 here = waved(body, i, swims);
+            Vec3 next = waved(body, i + 1, swims);
             if (here.distanceTo(eye) < TOO_CLOSE) {
                 before = here;
                 continue;
@@ -67,8 +71,10 @@ public final class DragonPainter extends PartPainter {
                 for (int side = -1; side <= 1; side += 2) {
                     at(here, before.subtract(next), 1);
                     pose.translate(side * 6.5f, -3, 0);
-                    pose.mulPose(Axis.ZP.rotationDegrees(side * 24));
-                    turnX(38 + 12 * Mth.sin(age * 0.09f + side + i));
+                    // Its legs lie along its body when it is fast; slowly, they step on the air, two by two across
+                    float steps = Mth.sin(swims * 0.8f + (side > 0 == (i == FRONT_LEGS) ? 0 : Mth.PI));
+                    pose.mulPose(Axis.ZP.rotationDegrees(side * (24 - 10 * fast)));
+                    turnX(Mth.lerp(fast, 34, 72) + Mth.lerp(fast, 24, 5) * steps);
                     part("azure_leg", 0, 0, 0);
                     pose.popPose();
                 }
@@ -83,15 +89,15 @@ public final class DragonPainter extends PartPainter {
         return part < 0.25f ? Mth.lerp(part / 0.25f, 0.86f, 1.08f) : Mth.lerp((part - 0.25f) / 0.75f, 1.08f, 0.5f);
     }
 
-    /** It ripples even when its head is still. */
-    private static Vec3 waved(List<Vec3> body, int link, float age) {
+    /** It swims as an eel does: the waves run from its neck to its tail, wider and wider, even when its head is still. */
+    private static Vec3 waved(List<Vec3> body, int link, float swims) {
         Vec3 here = body.get(link);
         Vec3 along = body.get(Math.max(0, link - 1)).subtract(body.get(link + 1));
         Vec3 aside = along.cross(new Vec3(0, 1, 0));
-        double much = Math.min(1, link / 7.0);
-        double wave = Math.sin(age * 0.09 - link * 0.42) * much;
+        double much = Math.min(1, link / 7.0) * (0.6 + 0.9 * link / DragonSettings.RINGS);
+        double wave = Math.sin(swims - link * 0.42) * much;
         aside = aside.lengthSqr() < 1.0e-4 ? Vec3.ZERO : aside.normalize().scale(1.1 * wave);
-        return here.add(aside).add(0, 0.5 * Math.sin(age * 0.07 - link * 0.33) * much, 0);
+        return here.add(aside).add(0, 0.5 * Math.sin(swims * 0.78 - link * 0.33) * much, 0);
     }
 
     /** Goes there, towards {@code look}, in pixels of the dragon. */
@@ -105,15 +111,15 @@ public final class DragonPainter extends PartPainter {
         pose.scale(pixel * thick, pixel * thick, pixel);
     }
 
-    private void whisker(int side, float age) {
+    private void whisker(int side, float age, float fast) {
         pose.pushPose();
         pose.translate(side * 3.6f, 1.5f, 23);
-        turnY(-side * 105);
+        turnY(-side * Mth.lerp(fast, 105, 62));                                                 // they stream behind it
         turnX(-14);
         for (int i = 0; i < WHISKER; i++) {
             part("azure_whisker", 0, 0, 0);
             pose.translate(0, 0, -5.6f);
-            turnY(side * (13 + 5 * Mth.sin(age * 0.08f - i * 0.8f)));
+            turnY(side * (Mth.lerp(fast, 13, 7) + 5 * Mth.sin(age * 0.08f - i * 0.8f)));
             turnX(5 * Mth.sin(age * 0.1f - i * 0.7f + side));
         }
         pose.popPose();

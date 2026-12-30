@@ -37,7 +37,7 @@ public class InsectRenderer extends EntityRenderer<VenomousInsect> {
         }
         pose.scale(size, size, size);
         new InsectPainter(pose, buffers, light, LivingEntityRenderer.getOverlayCoords(insect, 0)).draw(insect.kind(),
-                insect.walkAnimation.position(partialTick), Math.min(1, insect.walkAnimation.speed(partialTick)), insect.tickCount + partialTick);
+                insect.walkAnimation.position(partialTick), Math.min(1, insect.walkAnimation.speed(partialTick)), insect.tickCount + partialTick, insect.getAttackAnim(partialTick));
         pose.popPose();
         super.render(insect, yaw, partialTick, pose, buffers, light);
     }
