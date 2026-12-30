@@ -16,21 +16,31 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 /**
- * Adds the alchemist's house to the houses villages can be built with. Pools have no data format to add to them,
- * and replacing the files would undo what other mods add. The houses come from {@code tools/village/alchemist_house.py}.
+ * Adds the alchemist's house and the herbalist's field to the houses villages can be built with. Pools have no data format to add to them,
+ * and replacing the files would undo what other mods add. They come from {@code tools/village}.
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class VillageHouses {
-    /** Kinds of villages, each with its own {@code structure/village/<style>/alchemist_house.nbt}. */
+    /** Kinds of villages, each with its own structures in {@code structure/village/<style>}. */
     public static final List<String> STYLES = List.of("plains", "desert", "savanna", "snowy", "taiga");
     /** Out of the 70 to 90 of all the houses of a village. */
-    private static final int WEIGHT = 5;
+    private static final int HOUSES = 5;
+    /** Larger, so it often does not fit. */
+    private static final int FIELDS = 10;
 
     private VillageHouses() {
     }
 
     public static ResourceLocation house(String style) {
-        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "village/" + style + "/alchemist_house");
+        return structure(style, "alchemist_house");
+    }
+
+    public static ResourceLocation field(String style) {
+        return structure(style, "herb_field");
+    }
+
+    private static ResourceLocation structure(String style, String name) {
+        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "village/" + style + "/" + name);
     }
 
     @SubscribeEvent
@@ -39,16 +49,18 @@ public final class VillageHouses {
         for (String style : STYLES) {
             StructureTemplatePool pool = pools.get(ResourceLocation.withDefaultNamespace("village/" + style + "/houses"));
             if (pool != null) {
-                add(pool, StructurePoolElement.single(house(style).toString()).apply(StructureTemplatePool.Projection.RIGID));
+                add(pool, house(style), HOUSES);
+                add(pool, field(style), FIELDS);
             }
         }
     }
 
-    private static void add(StructureTemplatePool pool, StructurePoolElement house) {
+    private static void add(StructureTemplatePool pool, ResourceLocation structure, int weight) {
+        StructurePoolElement house = StructurePoolElement.single(structure.toString()).apply(StructureTemplatePool.Projection.RIGID);
         List<Pair<StructurePoolElement, Integer>> raw = new ArrayList<>(pool.rawTemplates);
-        raw.add(Pair.of(house, WEIGHT));
+        raw.add(Pair.of(house, weight));
         pool.rawTemplates = raw;
-        for (int i = 0; i < WEIGHT; i++) {
+        for (int i = 0; i < weight; i++) {
             pool.templates.add(house);
         }
     }

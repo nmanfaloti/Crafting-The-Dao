@@ -2301,5 +2301,18 @@
   "insight.ctdmod.herb.winter": "Winter slows it down",
   "livre.ctdmod.saisons": "The seasons",
   "livre.ctdmod.saisons.pousse": "Each herb grows faster in the season of its element. Winter slows the others down.",
-  "livre.ctdmod.saisons.toit": "Under a roof, even of glass, an herb feels no season."
+  "livre.ctdmod.saisons.toit": "Under a roof, even of glass, an herb feels no season.",
+  "block.ctdmod.herb_stall": "Herb Stall",
+  "entity.minecraft.villager.ctdmod.herbalist": "Herbalist",
+  "message.ctdmod.herb_stall.nobody": "Nobody keeps the stall",
+  "message.ctdmod.herb_stall.more": "It takes %s of them",
+  "message.ctdmod.herb_stall.empty": "The purse is empty until tomorrow",
+  "insight.ctdmod.herb_stall.purse": "Purse of the day: %s crystals",
+  "insight.ctdmod.herb_stall.deal": "%s for %s in crystals",
+  "insight.ctdmod.herb_stall.bring": "Buys spirit herbs and dishes",
+  "livre.ctdmod.village": "The village herbalist",
+  "livre.ctdmod.village.etal": "A villager without a trade settles there, and grows herbs on the tilled earth around.",
+  "livre.ctdmod.village.vendre": "Lay an herb or a dish on the stall to sell it. The older the herb or the better the dish, the higher the price.",
+  "livre.ctdmod.village.acheter": "Their money: %s. What they sell changes with the seasons.",
+  "livre.ctdmod.village.rare": "An herb out of season costs twice as much, and sells for twice as much."
 }

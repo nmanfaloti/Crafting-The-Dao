@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "children": {
+    "counter": {
+      "parent": "ctdmod:block/herb_stall/counter_spring"
+    },
+    "herb_0": {
+      "loader": "neoforge:obj",
+      "model": "ctdmod:models/block/herb_stall/shadow_mushroom_mature_3.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "emissive_ambient": true,
+      "textures": {
+        "texture": "ctdmod:block/herb/shadow_mushroom_mature",
+        "particle": "ctdmod:block/herb/shadow_mushroom_mature"
+      }
+    },
+    "herb_1": {
+      "loader": "neoforge:obj",
+      "model": "ctdmod:models/block/herb_stall/ginseng_young_8.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "emissive_ambient": true,
+      "textures": {
+        "texture": "ctdmod:block/herb/ginseng_young",
+        "particle": "ctdmod:block/herb/ginseng_young"
+      }
+    },
+    "herb_2": {
+      "loader": "neoforge:obj",
+      "model": "ctdmod:models/block/herb_stall/shadow_mushroom_young_13.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "emissive_ambient": true,
+      "textures": {
+        "texture": "ctdmod:block/herb/shadow_mushroom_young",
+        "particle": "ctdmod:block/herb/shadow_mushroom_young"
+      }
+    }
+  }
+}

@@ -50,7 +50,7 @@ final class PagesHerboriste {
         new PagesLivre.Chapitre("herbes.venins", 9), new PagesLivre.Chapitre("insectes", 10),
         new PagesLivre.Chapitre("remedes", 13), new PagesLivre.Chapitre("jardin", 17),
         new PagesLivre.Chapitre("arbres", 23), new PagesLivre.Chapitre("cuisine", 25),
-        new PagesLivre.Chapitre("saisons", 33));
+        new PagesLivre.Chapitre("saisons", 33), new PagesLivre.Chapitre("village", 34));
     /** Temps passé sur chaque créature dessinée. */
     private static final int PAR_CREATURE_MS = 4000;
     private static final float TICK_MS = 50;
@@ -78,7 +78,7 @@ final class PagesHerboriste {
         PagesHerboriste::ruche, PagesHerboriste::croiser, PagesHerboriste::arbres, PagesHerboriste::recolter,
         PagesHerboriste::cuisine, PagesHerboriste::geste, PagesHerboriste::platsLegers, PagesHerboriste::platsNourrissants,
         PagesHerboriste::legendes, PagesHerboriste::legendesSuite, PagesHerboriste::epices, PagesHerboriste::banquet,
-        PagesHerboriste::saisons);
+        PagesHerboriste::saisons, PagesHerboriste::village);
 
     private PagesHerboriste() {
     }
@@ -411,5 +411,14 @@ final class PagesHerboriste {
         }
         plume.trait();
         plume.note(mot("saisons.toit"));
+    }
+
+    private static void village(Plume plume) {
+        plume.titre(mot("village"));
+        plume.objet(CTDBlocks.HERB_STALL.stack(), mot("village.etal"));
+        plume.point(mot("village.vendre"));
+        plume.point(mot("village.acheter", CTDItems.SPIRIT_CRYSTAL.get().getDescription().copy().withColor(Plume.VERMILLON)));
+        plume.trait();
+        plume.note(mot("village.rare"));
     }
 }
