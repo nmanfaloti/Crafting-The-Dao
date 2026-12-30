@@ -25,8 +25,15 @@
       "damage": 1.0,
       "posture": 5
     },
-    "points": 3,
-    "fades": 120,
+    "points": {
+      "places": [
+        [-0.34, 0.76, 0.27],
+        [0.34, 0.68, 0.27],
+        [-0.08, 0.46, 0.27]
+      ],
+      "within": 0.3,
+      "fades": 120
+    },
     "seal": {
       "ticks": 60,
       "against_players": 30,

@@ -1,12 +1,15 @@
 package net.ctd.ctdmod.gametest;
 
 import static net.ctd.ctdmod.gametest.CombatGameTests.check;
+import static net.ctd.ctdmod.gametest.CombatGameTests.mob;
 import static net.ctd.ctdmod.gametest.FreeSkillGameTests.*;
 import static net.ctd.ctdmod.gametest.LightningStepGameTests.*;
 import static net.ctd.ctdmod.gametest.SealingFingerGameTests.facing;
 import static net.ctd.ctdmod.gametest.SkillGameTests.ALL;
 import static net.ctd.ctdmod.gametest.SkillGameTests.qi;
 
+import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.data.*;
 import net.ctd.ctdmod.skill.*;
 import net.ctd.ctdmod.skill.effect.StarDrain;
@@ -44,7 +47,6 @@ public class StarDrainGameTests {
         hold(h, p, 5);
         check(h, StarDrain.holds(zombie) && zombie.getDeltaMovement().z < -0.1, "towards the hand: " + zombie.getDeltaMovement());
         check(h, zombie.getDeltaMovement().z > -0.3, "not too fast: " + zombie.getDeltaMovement());
-        check(h, zombie.getHealth() == zombie.getMaxHealth(), "too far to be drunk");
         SkillCaster.of(p).letGo();
         ticks(p, 20);
         check(h, !StarDrain.holds(zombie) && uses(p, DRAIN) == 1, "let go, it served");
@@ -105,6 +107,39 @@ public class StarDrainGameTests {
         hold(h, p, 20);
         check(h, zombie.getHealth() < zombie.getMaxHealth(), "half a heart a second: " + zombie.getHealth());
         check(h, about(qi(p), ALL / 2), "and it gives back what the cast cost: " + qi(p));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aCreatureIsDrunkFromAfarButGivesLittle(GameTestHelper h) {
+        ServerPlayer p = open(h, 7);
+        Zombie zombie = zombie(h, p, 0, 6);
+        qi(p, ALL / 2, levelOf(5));
+        check(h, SkillCaster.of(p).cast(0, 0), "cast");
+        float before = qi(p);
+        ticks(p, STRIKE + 20);
+        check(h, zombie.distanceTo(p) > 5 && zombie.getHealth() < zombie.getMaxHealth(), "from where it is: " + zombie.distanceTo(p));
+        check(h, about(qi(p) - before, ALL * 0.03f), "three hundredths a second: " + (qi(p) - before));
+        ticks(p, 18);
+        check(h, StarDrain.holds(zombie) && Math.abs(qi(p) - before - ALL * 0.05f) < 0.05f, "five hundredths, no more: " + (qi(p) - before));
+        SkillCaster.of(p).letGo();
+        ticks(p, 20);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aCultivatorIsDrunkAsAPlayer(GameTestHelper h) {
+        ServerPlayer p = open(h, 8);
+        WanderingCultivator other = mob(h, CTDEntities.WANDERING_CULTIVATOR.get(), p, 0, 4);
+        qi(p, ALL / 2, levelOf(5));
+        check(h, SkillCaster.of(p).cast(0, 0), "cast");
+        float before = qi(p);
+        ticks(p, STRIKE + 38);
+        check(h, StarDrain.holds(other) && other.getHealth() == other.getMaxHealth(), "their Qi, not their life: " + other.getHealth());
+        check(h, about(qi(p) - before, ALL * 0.057f), "over what a monster gives: " + (qi(p) - before));
+        SkillCaster.of(p).letGo();
+        ticks(p, 20);
+        other.discard();
         h.succeed();
     }
 

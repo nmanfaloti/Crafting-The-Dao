@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.PlayerFlame;
 import net.ctd.ctdmod.combat.CombatInput;
+import net.ctd.ctdmod.cultivation.flight.ArtifactFlight;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.CombatInputPayload;
 import net.ctd.ctdmod.network.FlameAttackPayload;
@@ -46,13 +47,13 @@ public final class SealedInputs {
             case TECHNIQUE, SECRET, ART, TEMPER -> true;
             default -> false;
         };
-        return !special || !refuse(player);
+        return !special || !ArtifactFlight.refusesFight(player) && !refuse(player);
     }
 
     /** @param held whether the key is pressed, or let go */
     public static boolean allowsFlame(ServerPlayer player, boolean held) {
         if (held) {
-            if (refuse(player)) {
+            if (ArtifactFlight.refusesFight(player) || refuse(player)) {
                 return false;
             }
             PUT_OUT.remove(player.getUUID());

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "type": "neoforge:components",
+      "items": "ctdmod:spirit_crystal",
+      "components": {},
+      "strict": true
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "S": {
+      "item": "minecraft:iron_sword"
+    }
+  },
+  "pattern": [
+    "CFC",
+    " S ",
+    "CFC"
+  ],
+  "result": {
+    "id": "ctdmod:flying_sword",
+    "count": 1,
+    "components": {
+      "ctdmod:grade": 1
+    }
+  }
+}

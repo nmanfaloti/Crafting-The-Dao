@@ -1,11 +1,16 @@
 package net.ctd.ctdmod.skill.effect;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.CombatFoe;
@@ -16,8 +21,10 @@ import net.ctd.ctdmod.skill.Seal;
 import net.ctd.ctdmod.skill.SealedInputs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
@@ -35,7 +42,9 @@ public final class Seals {
     /** What is on one body, whoever struck it. */
     private static final class Mark {
         private final LivingEntity target;
-        private int points;
+        private final List<SealSpot> points = new ArrayList<>();
+        /** Who has lit some: they see the next one, and have to aim at it. */
+        private final Set<UUID> casters = new HashSet<>();
         /** Ticks before the points, or the seal, are gone. */
         private int left;
         private boolean sealed;
@@ -55,7 +64,8 @@ public final class Seals {
                 }
                 return true;
             }
-            tell(level, null, 0, 0);
+            points.clear();
+            tell(level, null, null, 0);
             free();
             return false;
         }
@@ -80,15 +90,34 @@ public final class Seals {
             }
         }
 
-        private void tell(ServerLevel level, @Nullable ServerPlayer caster, int shown, int ticks) {
-            CTDNetworking.sendNear(level, target.position(), SEEN, new SealPayload(target.getId(), caster == null ? SealPayload.NOBODY : caster.getId(), shown, sealed, ticks));
+        private void tell(ServerLevel level, @Nullable ServerPlayer caster, @Nullable Vector3f next, int ticks) {
+            CTDNetworking.sendNear(level, target.position(), SEEN,
+                    new SealPayload(target.getId(), caster == null ? SealPayload.NOBODY : caster.getId(), List.copyOf(points), Optional.ofNullable(next), sealed, ticks));
+        }
+
+        /** It always faces who aims at it. */
+        private boolean isNextAimed(ServerPlayer caster, SealingFinger.Points all) {
+            if (sealed || points.size() >= all.places().size()) {
+                return false;
+            }
+            Vec3 middle = target.position().add(new Vec3(new SealSpot(all.places().get(points.size()), 0).from(target, SealSpot.bearing(target.position(), caster.position()))));
+            Vec3 way = middle.subtract(caster.getEyePosition());
+            Vec3 look = caster.getLookAngle();
+            double along = way.dot(look);
+            return along > 0 && way.subtract(look.scale(along)).length() <= all.within() * SealSpot.size(target);
         }
     }
 
     private Seals() {
     }
 
-    /** One more point, or the seal. Bosses keep none, nor does a player who resists, nor someone already sealed. */
+    /** Whether they aim at the next point of a body. */
+    static boolean isNextAimed(ServerPlayer caster, LivingEntity target, SealingFinger.Points all) {
+        Mark mark = find(MARKS.getOrDefault(caster.serverLevel(), List.of()), target);
+        return mark != null && mark.isNextAimed(caster, all);
+    }
+
+    /** One more point if they aimed at it, or the seal. Bosses keep none, nor does a player who resists, nor someone already sealed. */
     static void touch(ServerPlayer caster, LivingEntity target, SealingFinger finger, int rank) {
         ServerLevel level = caster.serverLevel();
         if (target.getType().is(Tags.EntityTypes.BOSSES) || Seal.isSealed(target) || Resistance.resists(target)) {
@@ -100,13 +129,21 @@ public final class Seals {
             mark = new Mark(target);
             marks.add(mark);
         }
-        mark.points++;
-        mark.left = finger.fades();
+        SealingFinger.Points all = finger.points();
+        if (mark.casters.contains(caster.getUUID()) && !mark.isNextAimed(caster, all)) {
+            return;
+        }
+        mark.casters.add(caster.getUUID());
+        if (mark.points.size() < all.places().size()) {
+            mark.points.add(new SealSpot(all.places().get(mark.points.size()), Mth.wrapDegrees(SealSpot.bearing(target.position(), caster.position()) - target.yBodyRot)));
+        }
+        mark.left = all.fades();
         int held = finger.hold().on(target, rank);
-        if (mark.points >= finger.points() && Resistance.overcome(target, held, finger.hold().after())) {
+        boolean whole = mark.points.size() >= all.places().size();
+        if (whole && Resistance.overcome(target, held, finger.hold().after())) {
             mark.seal(held);
         }
-        mark.tell(level, caster, mark.points, mark.left);
+        mark.tell(level, caster, whole ? null : all.places().get(mark.points.size()), mark.left);
     }
 
     @Nullable
@@ -122,7 +159,7 @@ public final class Seals {
     /** How many points someone has on them, for now. */
     public static int points(LivingEntity target) {
         Mark mark = target.level() instanceof ServerLevel level ? find(MARKS.getOrDefault(level, List.of()), target) : null;
-        return mark == null ? 0 : mark.points;
+        return mark == null ? 0 : mark.points.size();
     }
 
     /** Before the creatures live their tick. */

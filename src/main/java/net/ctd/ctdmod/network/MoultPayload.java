@@ -12,11 +12,12 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Server to clients: someone left their skin, or waited for nothing.
  *
- * @param skin the number of their skin, or {@link #NONE}
- * @param from where their skin stays
- * @param to   where they are now
+ * @param skin    the number of their skin, or {@link #NONE}
+ * @param from    where their skin stays
+ * @param to      where they are now
+ * @param strikes whether they strike at once
  */
-public record MoultPayload(int caster, int skin, Vec3 from, Vec3 to) implements CustomPacketPayload {
+public record MoultPayload(int caster, int skin, Vec3 from, Vec3 to, boolean strikes) implements CustomPacketPayload {
     private static final int NONE = 0;
 
     public static final Type<MoultPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "moult"));
@@ -27,15 +28,16 @@ public record MoultPayload(int caster, int skin, Vec3 from, Vec3 to) implements 
             out.writeVarInt(moult.skin);
             out.writeVec3(moult.from);
             out.writeVec3(moult.to);
+            out.writeBoolean(moult.strikes);
         },
-        in -> new MoultPayload(in.readVarInt(), in.readVarInt(), in.readVec3(), in.readVec3()));
+        in -> new MoultPayload(in.readVarInt(), in.readVarInt(), in.readVec3(), in.readVec3(), in.readBoolean()));
 
-    public static MoultPayload shed(int caster, int skin, Vec3 from, Vec3 to) {
-        return new MoultPayload(caster, skin, from, to);
+    public static MoultPayload shed(int caster, int skin, Vec3 from, Vec3 to, boolean strikes) {
+        return new MoultPayload(caster, skin, from, to, strikes);
     }
 
     public static MoultPayload missed(int caster) {
-        return new MoultPayload(caster, NONE, Vec3.ZERO, Vec3.ZERO);
+        return new MoultPayload(caster, NONE, Vec3.ZERO, Vec3.ZERO, false);
     }
 
     public boolean missed() {

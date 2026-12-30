@@ -155,6 +155,7 @@ public final class CTDNetworking {
         registrar.playToClient(LightningImagePayload.TYPE, LightningImagePayload.STREAM_CODEC, LightningImagePayload.Handler::handle);
         registrar.playToClient(BellPayload.TYPE, BellPayload.STREAM_CODEC, BellPayload.Handler::handle);
         registrar.playToClient(MoultFilmPayload.TYPE, MoultFilmPayload.STREAM_CODEC, MoultFilmPayload.Handler::handle);
+        registrar.playToClient(MoultBlowPayload.TYPE, MoultBlowPayload.STREAM_CODEC, MoultBlowPayload.Handler::handle);
         registrar.playToClient(MoultPayload.TYPE, MoultPayload.STREAM_CODEC, MoultPayload.Handler::handle);
         registrar.playToClient(SyncCombatStylesPayload.TYPE, SyncCombatStylesPayload.STREAM_CODEC, SyncCombatStylesPayload.Handler::handle);
         registrar.playToClient(MasteryNewsPayload.TYPE, MasteryNewsPayload.STREAM_CODEC, MasteryNewsPayload.Handler::handle);

@@ -29,9 +29,15 @@ public final class ReserveQi {
 
     /** Contenance, ou 0 avant Qi Gathering. Valable des deux côtés, pour le joueur local côté client. */
     public static float max(Player player) {
-        int royaume = CultivationTier.getTierIndexFromSublevel(player.getData(CTDAttachments.CULTIVATION).level());
-        int depuis = royaume - CultivationTier.QI_GATHERING.getLevel();
-        return depuis < 0 ? 0 : CultivationSettings.RESERVE_BASE + depuis * CultivationSettings.RESERVE_PAR_ROYAUME;
+        return max(player.getData(CTDAttachments.CULTIVATION).level());
+    }
+
+    /** Contenance à ce sous-niveau (1..56) : chaque palier apporte sa part de ce qu'ajoute un royaume. */
+    public static float max(int palier) {
+        int ouverture = (CultivationTier.QI_GATHERING.getLevel() - 1) * CultivationSettings.PALIERS_PER_TIER + 1;
+        int dernier = CultivationTier.values().length * CultivationSettings.PALIERS_PER_TIER;
+        return palier < ouverture ? 0
+            : CultivationSettings.RESERVE_BASE + (Math.min(palier, dernier) - ouverture) * CultivationSettings.RESERVE_PAR_ROYAUME / CultivationSettings.PALIERS_PER_TIER;
     }
 
     /** Qi disponible. Valable des deux côtés, pour le joueur local côté client. */

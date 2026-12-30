@@ -4,6 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import org.joml.Vector3f;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -31,12 +33,25 @@ import net.minecraft.world.phys.Vec3;
  * @param arc    how wide it strikes ahead, in degrees
  * @param step   how hard the caster steps ahead first
  * @param touch  what the finger itself does
- * @param points for a seal
- * @param fades  ticks after which they go out, from the last one
  */
-public record SealingFinger(float reach, float arc, float step, InnerBlast.Force touch, int points, int fades, Hold hold) implements SkillEffect {
+public record SealingFinger(float reach, float arc, float step, InnerBlast.Force touch, Points points, Hold hold) implements SkillEffect {
     private static final ResourceKey<DamageType> TOUCH = InnerBlast.damage("skill_strike");
     private static final float HEART = 2;
+
+    /**
+     * What makes a seal once all of them are lit. After their first one, whoever lights them has to aim at the next.
+     *
+     * @param places in their order, see {@link SealSpot}
+     * @param within how far from the middle of the next one they may aim, in blocks, on a body as wide as a player
+     * @param fades  ticks after which they go out, from the last one
+     */
+    public record Points(List<Vector3f> places, float within, int fades) {
+        static final Codec<Points> CODEC = RecordCodecBuilder.create(in -> in.group(
+                ExtraCodecs.nonEmptyList(ExtraCodecs.VECTOR3F.listOf()).fieldOf("places").forGetter(Points::places),
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("within").forGetter(Points::within),
+                ExtraCodecs.POSITIVE_INT.fieldOf("fades").forGetter(Points::fades)
+        ).apply(in, Points::new));
+    }
 
     /**
      * How long the seal lasts, in ticks.
@@ -63,8 +78,7 @@ public record SealingFinger(float reach, float arc, float step, InnerBlast.Force
             Codec.floatRange(0, 360).fieldOf("arc").forGetter(SealingFinger::arc),
             Codec.floatRange(0, 2).fieldOf("step").forGetter(SealingFinger::step),
             InnerBlast.Force.CODEC.fieldOf("touch").forGetter(SealingFinger::touch),
-            ExtraCodecs.POSITIVE_INT.fieldOf("points").forGetter(SealingFinger::points),
-            ExtraCodecs.POSITIVE_INT.fieldOf("fades").forGetter(SealingFinger::fades),
+            Points.CODEC.fieldOf("points").forGetter(SealingFinger::points),
             Hold.CODEC.fieldOf("seal").forGetter(SealingFinger::hold)
     ).apply(in, SealingFinger::new));
 
@@ -77,7 +91,7 @@ public record SealingFinger(float reach, float arc, float step, InnerBlast.Force
     public List<Fact> facts(Player reader, int rank, float paid) {
         return List.of(
                 Fact.of("sealing_finger", "touch", touch.damage() / HEART, touch.posture()),
-                Fact.of("sealing_finger", "points", points, fades / 20f),
+                Fact.of("sealing_finger", "points", points.places().size(), points.fades() / 20f),
                 Fact.of("sealing_finger", "seal", (hold.ticks() + hold.growth() * (rank - 1)) / 20f, (hold.players() + hold.growth() * (rank - 1)) / 20f));
     }
 
@@ -100,12 +114,12 @@ public record SealingFinger(float reach, float arc, float step, InnerBlast.Force
         return true;
     }
 
-    /** The enemy ahead nearest to where they look, that no wall hides. */
+    /** The enemy whose point they aim at, or else the one ahead nearest to where they look, that no wall hides. */
     private Optional<LivingEntity> target(ServerPlayer caster) {
         Vec3 eyes = caster.getEyePosition();
         return caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(reach), other -> Blows.mayHit(caster, other) && other.isAlive() && !LightningStep.isLeaping(other)
                         && other.getBoundingBox().distanceToSqr(eyes) <= reach * reach && bearing(caster, other) <= arc / 2 && caster.hasLineOfSight(other))
-                .stream().min(Comparator.comparingDouble(other -> bearing(caster, other)));
+                .stream().min(Comparator.comparingDouble(other -> Seals.isNextAimed(caster, other, points) ? -1 : bearing(caster, other)));
     }
 
     /** How far aside someone is, in degrees; none against the caster. */

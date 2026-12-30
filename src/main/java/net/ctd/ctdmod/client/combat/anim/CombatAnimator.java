@@ -385,6 +385,10 @@ public final class CombatAnimator {
         if (entity == imposedOn) {
             return imposed;
         }
+        BodyPose rider = RiderPose.shown(entity);
+        if (rider != null) {
+            return rider;
+        }
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
         return animator == null || animator.body != entity || !animator.visible ? null : animator.shown;
     }
@@ -412,7 +416,8 @@ public final class CombatAnimator {
             return true;
         }
         CombatAnimator animator = ALL.isEmpty() ? null : ALL.get(entity.getId());
-        return animator != null && animator.body == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
+        boolean moved = animator != null && animator.body == entity && animator.pose(model, walk, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
+        return RiderPose.pose(entity, model, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD) || moved;
     }
 
     /** Brings the movement to this instant, before any walk or look. */
@@ -437,6 +442,19 @@ public final class CombatAnimator {
             moving.set(from);
             moving.mix(towards, (float) Mth.smoothstep(time / BLEND), WeaponHold.edge(body.getMainHandItem()).isDouble());
         }
+    }
+
+    /** Whether a skill moves the body of someone: a gesture, or a sword they lead. */
+    public static boolean casts(Player player) {
+        CombatAnimator animator = ALL.get(player.getId());
+        return animator != null && animator.body == player && animator.style.equals(net.ctd.ctdmod.skill.SkillGesture.STYLE) && animator.fights();
+    }
+
+    /** How the body of someone was last drawn by its movements, or nothing. */
+    @Nullable
+    static BodyPose moved(Player player) {
+        CombatAnimator animator = ALL.get(player.getId());
+        return animator == null || animator.body != player || !animator.visible ? null : animator.shown;
     }
 
     /** How much someone is in the fight, 0 to 1. */

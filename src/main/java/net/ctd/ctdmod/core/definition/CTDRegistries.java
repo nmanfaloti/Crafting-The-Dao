@@ -5,6 +5,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
 import net.ctd.ctdmod.combat.foe.world.ArrivalRules;
 import net.ctd.ctdmod.combat.mastery.MasteryRules;
+import net.ctd.ctdmod.cultivation.flight.FlyingArtifact;
 import net.ctd.ctdmod.skill.Skill;
 import net.ctd.ctdmod.skill.SkillEffect;
 import net.ctd.ctdmod.skill.effect.FlyingWeapon;
@@ -16,6 +17,7 @@ import net.ctd.ctdmod.alchemy.flame.FlameAttack;
 import net.ctd.ctdmod.alchemy.flame.FlamePassive;
 import net.ctd.ctdmod.alchemy.pill.Pill;
 import net.ctd.ctdmod.alchemy.pill.PillEffect;
+import net.ctd.ctdmod.cultivation.CultivationGains;
 import net.ctd.ctdmod.formation.DiscoveryRules;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.breach.BreachRules;
@@ -68,6 +70,10 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * {@code data/<namespace>/ctdmod/formation_fusion/}, synced);</li>
  * <li>{@link #FORMATION_BREACH}: the numbers of breaching a formation (datapack JSON in
  * {@code data/<namespace>/ctdmod/formation_breach/}, synced);</li>
+ * <li>{@link #CULTIVATION_GAINS}: what a body gains as its cultivation rises (datapack JSON in
+ * {@code data/<namespace>/ctdmod/cultivation_gains/}, synced);</li>
+ * <li>{@link #FLYING_ARTIFACT}: items that carry whoever stands on them (datapack JSON in
+ * {@code data/<namespace>/ctdmod/flying_artifact/}, synced);</li>
  * <li>{@link #FORMATION_DISCOVERY}: how the formations are discovered (datapack JSON in
  * {@code data/<namespace>/ctdmod/formation_discovery/}, synced for the guide);</li>
  * <li>{@link #SKILL_EFFECT_TYPES}: kinds of effects of skills (code);</li>
@@ -92,6 +98,8 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<FormationFusion>> FORMATION_FUSION = key("formation_fusion");
     public static final ResourceKey<Registry<BreachRules>> FORMATION_BREACH = key("formation_breach");
     public static final ResourceKey<Registry<DiscoveryRules>> FORMATION_DISCOVERY = key("formation_discovery");
+    public static final ResourceKey<Registry<CultivationGains>> CULTIVATION_GAINS = key("cultivation_gains");
+    public static final ResourceKey<Registry<FlyingArtifact>> FLYING_ARTIFACT = key("flying_artifact");
     public static final ResourceKey<Registry<ExplosionReaction>> EXPLOSION_REACTION_KEY = key("explosion_reaction");
     public static final ResourceKey<Registry<MultiblockPattern>> MULTIBLOCK_PATTERN = key("multiblock");
     public static final ResourceKey<Registry<CauldronTier>> CAULDRON_TIER = key("cauldron_tier");
@@ -177,6 +185,8 @@ public final class CTDRegistries {
         event.dataPackRegistry(FORMATION_FUSION, FormationFusion.CODEC, FormationFusion.CODEC);
         event.dataPackRegistry(FORMATION_BREACH, BreachRules.CODEC, BreachRules.CODEC);
         event.dataPackRegistry(FORMATION_DISCOVERY, DiscoveryRules.CODEC, DiscoveryRules.CODEC);
+        event.dataPackRegistry(CULTIVATION_GAINS, CultivationGains.CODEC, CultivationGains.CODEC);
+        event.dataPackRegistry(FLYING_ARTIFACT, FlyingArtifact.CODEC, FlyingArtifact.CODEC);
         event.dataPackRegistry(COMBAT_STYLE, CombatStyle.CODEC, CombatStyle.CODEC);
         event.dataPackRegistry(COMBAT_MASTERY, MasteryRules.CODEC, MasteryRules.CODEC);
         event.dataPackRegistry(CULTIVATOR_PATH, CultivatorPath.CODEC, CultivatorPath.CODEC);

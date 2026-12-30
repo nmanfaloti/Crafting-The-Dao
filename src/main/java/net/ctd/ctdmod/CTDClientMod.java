@@ -1,5 +1,7 @@
 package net.ctd.ctdmod;
 
+import java.util.List;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import net.ctd.ctdmod.client.ClientConfig;
 import net.ctd.ctdmod.client.alchemy.RecipeScrollTab;
@@ -12,6 +14,7 @@ import net.ctd.ctdmod.client.combat.TrainingDummyRenderer;
 import net.ctd.ctdmod.client.combat.hud.CombatHud;
 import net.ctd.ctdmod.client.combat.hud.FoeBars;
 import net.ctd.ctdmod.client.combat.hud.PosturePart;
+import net.ctd.ctdmod.client.cultivation.flight.FlyingMountRenderer;
 import net.ctd.ctdmod.client.formation.FormationKeys;
 import net.ctd.ctdmod.client.formation.FormationScreen;
 import net.ctd.ctdmod.client.formation.SecretRoomScreen;
@@ -54,6 +57,7 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -152,9 +156,11 @@ public class CTDClientMod {
         event.enqueueWork(() -> {
             CraftingAnimations.registerDefaults();
             MiniGameScreens.registerDefaults();
-            // Chaque rang de cristal a sa couleur
-            ItemProperties.register(CTDItems.SPIRIT_CRYSTAL.get(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "grade"),
-                    (stack, level, holder, seed) -> GradedItemStack.getGradeFromStack(stack));
+            // Chaque rang de cristal a sa couleur, chaque épée volante sa forme
+            for (Item graded : List.of(CTDItems.SPIRIT_CRYSTAL.get(), CTDItems.FLYING_SWORD.get())) {
+                ItemProperties.register(graded, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "grade"),
+                        (stack, level, holder, seed) -> GradedItemStack.getGradeFromStack(stack));
+            }
         });
     }
 
@@ -175,6 +181,7 @@ public class CTDClientMod {
         event.registerBlockEntityRenderer(CTDBlockEntities.FORMATION_CENTER_RUNE.get(), FormationCenterRuneRenderer::new);
         // Drawn with the circle of its formation
         event.registerEntityRenderer(CTDEntities.GATE_SWORD.get(), NoopRenderer::new);
+        event.registerEntityRenderer(CTDEntities.FLYING_MOUNT.get(), FlyingMountRenderer::new);
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
         event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);

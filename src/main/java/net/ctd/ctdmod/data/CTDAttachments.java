@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.cultivation.flight.PlacedArtifact;
 import net.ctd.ctdmod.formation.Cooldowns;
 import net.ctd.ctdmod.formation.Discoveries;
 import net.ctd.ctdmod.formation.DisplayChoice;
@@ -23,6 +24,7 @@ import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.network.payload.SyncAttachmentsPayload;
@@ -335,6 +337,14 @@ public final class CTDAttachments {
     /** Game time until which the Qi of someone is sealed, see {@link net.ctd.ctdmod.skill.Seal}. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> SEALED_UNTIL =
         DR.register("sealed_until", () -> AttachmentType.builder(() -> 0L).build());
+
+    /** The flying artifact a player has put in the world, see {@link net.ctd.ctdmod.cultivation.flight.ArtifactKeeping}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PlacedArtifact>> PLACED_ARTIFACT =
+        DR.register("placed_artifact", () ->
+            AttachmentType.builder(() -> new PlacedArtifact(net.minecraft.Util.NIL_UUID, ItemStack.EMPTY))
+                .serialize(PlacedArtifact.CODEC)
+                .copyOnDeath()
+                .build());
 
     /** The creature in the sleeve of a player; kept on death when there was no room for it to come out. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.effect.SleeveKeep>> SLEEVE =
