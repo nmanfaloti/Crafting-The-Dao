@@ -22,7 +22,8 @@ FINGER = STYLE + "/sealing_finger"
 DRAIN, EXCESS, DRAGGED = STYLE + "/star_drain", STYLE + "/star_excess", STYLE + "/star_dragged"
 SWAP = STYLE + "/star_swap"
 BELL = STYLE + "/guardian_bell"
-MOULT, SHED, MISSED = STYLE + "/cicada_moult", STYLE + "/cicada_moult_land", STYLE + "/cicada_moult_miss"
+MOULT, SHED, STRUCK, MISSED = STYLE + "/cicada_moult", STYLE + "/cicada_moult_land", STYLE + "/cicada_moult_strike", STYLE + "/cicada_moult_miss"
+OUT_OF_SKIN = dict(STANCE, turn=34, lean=34, nod=-8, move=(0, 2.0, -3.0), hand_r=(8.0, 4.0, -5.0), hand_l=(-6.0, -2.0, -5.0), foot_r=(4.4, 6.0, 1.6, -10), foot_l=(-3.4, -6.6, 1.6, 20))
 SLEEVE = STYLE + "/universe_sleeve"
 FORMATION = STYLE + "/instant_formation"
 # two fingers of the right hand ahead, the left fist at the hip
@@ -240,9 +241,17 @@ GESTURES = {
         move(0.05, "out", seen=2, turn=-6, lean=5, move=(0, -1.0, -3.2), hand_r=(1.0, 6.4, 1.6), hand_l=(-1.2, 5.4, -4.4), foot_r=(3.8, -4.2, 0, -35), foot_l=(-3.0, 2.6, 0, 5)),
         move(0.75, "smooth", lean=6, move=(0, -1.0, -3.4)), rest(0.30)]),
     # out of the skin, low, already turned to their back; the fist is ready
-    SHED: (dict(STANCE, turn=34, lean=34, nod=-8, move=(0, 2.0, -3.0), hand_r=(8.0, 4.0, -5.0), hand_l=(-6.0, -2.0, -5.0), foot_r=(4.4, 6.0, 1.6, -10), foot_l=(-3.4, -6.6, 1.6, 20)), False, [
+    SHED: (OUT_OF_SKIN, False, [
         move(0.07, "out", seen=4, turn=-30, lean=30, nod=-12, move=(0, 0.4, -6.4), hand_r=(4.8, 1.2, -5.4), hand_l=(-6.4, 7.0, -1.6), foot_r=(4.4, -5.4, 0, -45), foot_l=(-3.6, 5.4, 0, 0)),
         move(0.25, "smooth", lean=27, move=(0, 0.4, -5.8)), rest(0.35)]),
+    # out of the skin with the palm at the ribs; the back leg pushes, the hips turn, and it goes in between the shoulders
+    STRUCK: (OUT_OF_SKIN, False, [
+        move(0.07, "out", seen=4, turn=-34, lean=28, nod=-12, move=(0, 0.4, -6.0), hand_r=(4.4, 1.2, -5.0), hand_l=(-6.8, 6.6, -1.0), foot_r=(4.4, -5.4, 0, -45), foot_l=(-3.6, 5.4, 0, 0)),
+        move(0.08, "smooth", turn=-42, lean=24, hand_r=(4.0, 0.6, -4.6)),
+        move(0.05, "in", seen=3, turn=0, lean=20, nod=0, move=(0, 2.6, -4.6), hand_r=(4.6, 4.6, -1.6), hand_l=(-6.4, 2.6, -2.6), foot_l=(-3.0, 9.0, 0, 0)),
+        move(0.05, "line", seen=2, turn=46, lean=20, side=-3, move=(-0.4, 4.8, -4.4), hand_r=(9.2, 7.4, 2.0), hand_l=(-5.0, -2.6, -6.0), foot_r=(3.6, -4.0, 0, -30), foot_l=(-3.0, 9.0, 0, 5)),
+        move(0.05, "out", turn=49, lean=21, move=(-0.4, 5.2, -4.7)),
+        move(0.25, "smooth", lean=19), rest(0.35)]),
     # nothing came: the hands fall, and the head with them
     MISSED: ((MOULT, 2), False, [
         move(0.14, "in", seen=1, turn=-8, lean=20, nod=16, move=(0, -0.4, -2.6), hand_r=(4.6, 4.6, -6.4), hand_l=(-4.6, 4.6, -6.8)),
@@ -269,11 +278,11 @@ GESTURES = {
         move(0.9, "smooth", hand_r=(10.4, 5.4, -3.2), hand_l=(-10.8, 5.6, -2.6), move=(0, -0.6, -1.6)),
         move(0.9, "smooth", hand_r=(9.8, 6.2, -2.0), hand_l=(-10.2, 5.2, -3.4), move=(0, -0.6, -1.0))]),
 }
-FISTS = {INNER_FIST: "r"}
+FISTS = {INNER_FIST: "r", STRUCK: "r"}
 # when a foot falls, in seconds
-STOMPS = {INNER_FIST: [0.26], LIGHTNING_STEP: [0.15, 0.30, 0.50], PALM: [0.22], CRESCENT: [0.38], BANNER: [0.40], ART_PUSH: [0.38], ART_GROUND: [0.44], ART_THRUST: [0.33], ART_CHOP: [0.48], FINGER: [0.16], BELL: [0.44], SLEEVE: [0.25], FORMATION: [0.67], SLEEVE + "_open": [0.20]}
+STOMPS = {INNER_FIST: [0.26], LIGHTNING_STEP: [0.15, 0.30, 0.50], PALM: [0.22], CRESCENT: [0.38], BANNER: [0.40], ART_PUSH: [0.38], ART_GROUND: [0.44], ART_THRUST: [0.33], ART_CHOP: [0.48], FINGER: [0.16], STRUCK: [0.20], BELL: [0.44], SLEEVE: [0.25], FORMATION: [0.67], SLEEVE + "_open": [0.20]}
 # when the hand strikes, in seconds; no hand does in the step, in the palm, with the sword nor with the banner
-CUTS = {INNER_FIST: (0.22, 0.30), LIGHTNING_STEP: (0, 0), PALM: (0, 0), PALM + "_held": (0, 0), SWORD: (0, 0), SWORD + "_guide": (0, 0), SWORD + "_call": (0, 0), KATANA: (0, 0), SCYTHE: (0, 0), SPEAR: (0, 0), DAGGERS: (0, 0), GAUNTLETS: (0, 0), BANNER: (0, 0), CRESCENT: (0, 0), FINGER: (0.14, 0.20), DRAIN: (0, 0), DRAIN + "_held": (0, 0), EXCESS: (0, 0), DRAGGED: (0, 0), SWAP: (0, 0), BELL: (0, 0), BELL + "_held": (0, 0), MOULT: (0, 0), SHED: (0, 0), MISSED: (0, 0), SLEEVE: (0, 0), FORMATION: (0, 0), SLEEVE + "_open": (0, 0), SLEEVE + "_in": (0, 0), SLEEVE + "_in_held": (0, 0), **{art: (0, 0) for art in (ART_PUSH, ART_SKY, ART_GROUND, ART_THRUST, ART_CHOP, ART_OPEN, ART_DRAW, ART_THROW)}}
+CUTS = {INNER_FIST: (0.22, 0.30), LIGHTNING_STEP: (0, 0), PALM: (0, 0), PALM + "_held": (0, 0), SWORD: (0, 0), SWORD + "_guide": (0, 0), SWORD + "_call": (0, 0), KATANA: (0, 0), SCYTHE: (0, 0), SPEAR: (0, 0), DAGGERS: (0, 0), GAUNTLETS: (0, 0), BANNER: (0, 0), CRESCENT: (0, 0), FINGER: (0.14, 0.20), DRAIN: (0, 0), DRAIN + "_held": (0, 0), EXCESS: (0, 0), DRAGGED: (0, 0), SWAP: (0, 0), BELL: (0, 0), BELL + "_held": (0, 0), MOULT: (0, 0), SHED: (0, 0), STRUCK: (0.18, 0.26), MISSED: (0, 0), SLEEVE: (0, 0), FORMATION: (0, 0), SLEEVE + "_open": (0, 0), SLEEVE + "_in": (0, 0), SLEEVE + "_in_held": (0, 0), **{art: (0, 0) for art in (ART_PUSH, ART_SKY, ART_GROUND, ART_THRUST, ART_CHOP, ART_OPEN, ART_DRAW, ART_THROW)}}
 # the moment from which a gesture waits for its key
 HOLDS = {PALM: 2, DRAIN: 2, DRAGGED: 1, BELL: 3, SLEEVE + "_in": 1}
 

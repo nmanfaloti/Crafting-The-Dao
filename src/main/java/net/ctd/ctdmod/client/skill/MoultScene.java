@@ -55,7 +55,7 @@ public final class MoultScene implements WorldEffect {
         if (body instanceof Player player) {
             SkillCaster.of(player).finish();
         }
-        CombatAnimator.play(body, CombatCue.once(SkillGesture.STYLE, "cicada_moult_land"));
+        CombatAnimator.play(body, CombatCue.once(SkillGesture.STYLE, told.strikes() ? "cicada_moult_strike" : "cicada_moult_land"));
         WorldEffects.sound(told.from(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2f, 1.6f);
         WorldEffects.sound(told.to(), SoundEvents.PHANTOM_FLAP, 0.5f, 1.8f);
         if (told.from().distanceToSqr(told.to()) > 0.25) {

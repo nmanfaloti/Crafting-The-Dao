@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.skill.effect;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,7 +14,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.MoultFilmPayload;
 import net.ctd.ctdmod.network.MoultPayload;
@@ -46,11 +46,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * @param behind  how far behind the attacker they come out, in blocks
  * @param far     farther than this, in blocks, they only step back
  * @param back    how far they step back then, in blocks
- * @param posture what the attacker loses of theirs
  * @param stride  what stops them on their way
+ * @param blow    what they give by themselves once behind the attacker, if anything
  * @param skin    what stays
  */
-public record CicadaMoult(int window, int growth, float behind, float far, float back, float posture, Stride stride, Skin skin) implements SkillEffect {
+public record CicadaMoult(int window, int growth, float behind, float far, float back, Stride stride, Optional<Blow> blow, Skin skin) implements SkillEffect {
     /** What it does not avoid, though someone gives it: what strikes all around, or by itself. */
     private static final TagKey<DamageType> PASSES = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "passes_moult"));
     /** How far it is seen from, in blocks. */
@@ -60,6 +60,7 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
     /** So near to where they meant to go, they are there. */
     private static final double THERE = 0.1;
     private static final float TICKS = 20;
+    private static final float HEART = 2;
 
     private static final Map<ServerPlayer, Run> RUNS = new WeakHashMap<>();
 
@@ -71,27 +72,49 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
         ).apply(in, Skin::new));
     }
 
+    /**
+     * @param delay   ticks before it lands
+     * @param reach   in blocks
+     * @param growth  what each rank adds to the damage, as a share
+     * @param players share of the damage that a player takes
+     */
+    public record Blow(int delay, float reach, InnerBlast.Force force, float growth, float players) {
+        static final Codec<Blow> CODEC = RecordCodecBuilder.create(in -> in.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("delay").forGetter(Blow::delay),
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("reach").forGetter(Blow::reach),
+                InnerBlast.Force.CODEC.fieldOf("force").forGetter(Blow::force),
+                Codec.floatRange(0, Float.MAX_VALUE).fieldOf("growth").forGetter(Blow::growth),
+                Codec.floatRange(0, 1).fieldOf("against_players").forGetter(Blow::players)
+        ).apply(in, Blow::new));
+
+        float damage(int rank) {
+            return force.damage() * (1 + growth * (rank - 1));
+        }
+    }
+
     public static final MapCodec<CicadaMoult> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
             ExtraCodecs.POSITIVE_INT.fieldOf("window").forGetter(CicadaMoult::window),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("growth").forGetter(CicadaMoult::growth),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("behind").forGetter(CicadaMoult::behind),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("far").forGetter(CicadaMoult::far),
             ExtraCodecs.POSITIVE_FLOAT.fieldOf("back").forGetter(CicadaMoult::back),
-            Codec.floatRange(0, Float.MAX_VALUE).fieldOf("posture").forGetter(CicadaMoult::posture),
             Codec.doubleRange(0, 16).fieldOf("climb").forGetter(moult -> moult.stride.climb()),
             Codec.doubleRange(0, 64).fieldOf("drop").forGetter(moult -> moult.stride.drop()),
+            Blow.CODEC.optionalFieldOf("blow").forGetter(CicadaMoult::blow),
             Skin.CODEC.fieldOf("skin").forGetter(CicadaMoult::skin)
-    ).apply(in, (window, growth, behind, far, back, posture, climb, drop, skin) -> new CicadaMoult(window, growth, behind, far, back, posture, new Stride(climb, drop), skin)));
+    ).apply(in, (window, growth, behind, far, back, climb, drop, blow, skin) -> new CicadaMoult(window, growth, behind, far, back, new Stride(climb, drop), blow, skin)));
 
     /** Someone who waits for a blow. */
     private static final class Run implements Ward {
         private final CicadaMoult moult;
+        private final int rank;
         private final int lasts;
         private final Runnable served;
 
-        private Run(CicadaMoult moult, int lasts, Runnable served) {
+        private Run(CicadaMoult moult, int rank, Runnable served) {
             this.moult = moult;
-            this.lasts = lasts;
+            this.rank = rank;
+            lasts = moult.lasts(rank);
             this.served = served;
         }
 
@@ -101,7 +124,7 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
                 return false;
             }
             forget(body, this);
-            moult.shed(body, source);
+            moult.shed(body, source, rank);
             served.run();
             SkillCaster.of(body).finish();
             return true;
@@ -115,10 +138,11 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
 
     @Override
     public List<Fact> facts(Player reader, int rank, float paid) {
-        return List.of(
+        List<Fact> facts = new ArrayList<>(List.of(
                 Fact.of("cicada_moult", "window", Math.round(lasts(rank) * 1000 / TICKS)),
-                Fact.of("cicada_moult", "skin", skin.life / TICKS),
-                Fact.of("cicada_moult", "posture", posture));
+                Fact.of("cicada_moult", "skin", skin.life / TICKS)));
+        blow.ifPresent(given -> facts.add(Fact.of("cicada_moult", "blow", given.damage(rank) / HEART, given.force().posture())));
+        return facts;
     }
 
     private int lasts(int rank) {
@@ -130,7 +154,7 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
     /** Nobody but the caster is told that they wait. */
     @Override
     public boolean strike(ServerPlayer caster, int rank) {
-        Run run = new Run(this, lasts(rank), SkillCaster.of(caster).served());
+        Run run = new Run(this, rank, SkillCaster.of(caster).served());
         RUNS.put(caster, run);
         Wards.raise(caster, run);
         if (caster.connection != null && caster.connection.hasChannel(MoultFilmPayload.TYPE)) {
@@ -174,19 +198,19 @@ public record CicadaMoult(int window, int growth, float behind, float far, float
 
     // ------------------------------------------------------------------ the blow
 
-    private void shed(ServerPlayer caster, DamageSource source) {
+    private void shed(ServerPlayer caster, DamageSource source, int rank) {
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != caster && living.level() == caster.level() ? living : null;
         Vec3 from = caster.position();
         EmptySkin left = EmptySkin.leave(caster, skin.life);
         boolean near = attacker != null && attacker.distanceTo(caster) <= far;
         Optional<Vec3> place = near ? around(caster, attacker) : away(caster, attacker == null ? source.getSourcePosition() : attacker.position());
         // first: what they looked like stays
-        tell(caster, MoultPayload.shed(caster.getId(), left.getId(), from, place.orElse(from)));
+        boolean strikes = near && blow.isPresent();
+        tell(caster, MoultPayload.shed(caster.getId(), left.getId(), from, place.orElse(from), strikes));
         place.ifPresent(to -> go(caster, to, near ? attacker : null));
         Decoy.fool(caster, List.of(left), skin.fools);
-        Fighter fighter = Fighter.of(attacker);
-        if (fighter != null) {
-            fighter.losePosture(Wards.yields(attacker, posture));
+        if (strikes) {
+            MoultBlows.ready(caster, attacker, blow.orElseThrow(), rank);
         }
     }
 

@@ -32,9 +32,14 @@
       "resisted_after": 100
     },
     "drink": {
-      "near": 2.0,
       "qi": 0.03,
-      "damage": 1.0
+      "damage": 1.0,
+      "from_monsters": 0.05,
+      "reserves": {
+        "disciple": 100,
+        "expert": 175,
+        "master": 250
+      }
     },
     "excess": {
       "from": 0.06,

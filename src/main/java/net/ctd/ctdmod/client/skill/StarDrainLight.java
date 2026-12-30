@@ -37,8 +37,6 @@ public final class StarDrainLight implements WorldEffect {
     private static final int RIBBONS = 5;
     private static final int KNOTS = 18;
     private static final int STARS = 3;
-    /** Under this distance they go around the arm, in blocks. */
-    private static final double NEAR = 2;
     /** Share of the Qi of the caster at which the arm is black: over it, it is too much. */
     private static final float LIMIT = 0.06f;
     private static final float OPENS = 4;
@@ -166,13 +164,9 @@ public final class StarDrainLight implements WorldEffect {
             ink.box(new Vector3f(-wide, down, -ARM), new Vector3f(wide, TIPS, ARM), 0, BLACK, 0.96f);
             ink.box(new Vector3f(-wide - RIM, down, -ARM - RIM), new Vector3f(wide + RIM, down + 2 * RIM, ARM + RIM), 0, COLD, 1);
         }
-        if (light.state == State.HELD && light.isNear()) {
+        if (light.state == State.HELD) {
             light.coils(ink, light.age + partialTick);
         }
-    }
-
-    private boolean isNear() {
-        return target.distanceToSqr(caster) < NEAR * NEAR;
     }
 
     private void coils(StarInk ink, float now) {
@@ -200,7 +194,7 @@ public final class StarDrainLight implements WorldEffect {
         black = Mth.approach(black, wanted, state == State.HELD ? 0.06f : 0.09f);
         if (state == State.HELD) {
             if (age % 12 == 1) {
-                WorldEffects.sound(caster.getEyePosition(), SoundEvents.SOUL_ESCAPE.value(), 0.5f, isNear() ? 1.1f : 0.7f);
+                WorldEffects.sound(caster.getEyePosition(), SoundEvents.SOUL_ESCAPE.value(), 0.5f, 1.1f);
             }
             Vec3 way = target.position().subtract(target.xo, target.yo, target.zo).multiply(1, 0, 1);
             if (target.onGround() && way.lengthSqr() > 0.0025 && target.position().subtract(caster.position()).dot(way) < 0) {

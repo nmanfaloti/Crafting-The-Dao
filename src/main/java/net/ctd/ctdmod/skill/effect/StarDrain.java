@@ -13,6 +13,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.Blows;
 import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.data.ReserveQi;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.PushPayload;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 /**
- * An open hand that draws one enemy to it, as long as it is held, and drinks their Qi once they are near. Too much of it hurts who drinks.
+ * An open hand that draws one enemy to it, as long as it is held, and drinks their Qi meanwhile. Too much of it hurts who drinks.
  *
  * @param range  in blocks
  * @param growth what each rank adds to it
@@ -71,15 +72,17 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
     /**
      * Each second.
      *
-     * @param near   in blocks
-     * @param qi     as a share of all that the caster can hold
-     * @param damage to someone who has none, in half hearts
+     * @param qi       as a share of all that the caster can hold
+     * @param damage   to someone who has none, in half hearts
+     * @param monsters the most that those who have none give in one cast, as a share too
+     * @param reserves how much Qi the creatures that cultivate hold, see {@link CultivatorQi}
      */
-    public record Drink(float near, float qi, float damage) {
+    public record Drink(float qi, float damage, float monsters, Map<DuelSkill, Float> reserves) {
         static final Codec<Drink> CODEC = RecordCodecBuilder.create(in -> in.group(
-                ExtraCodecs.POSITIVE_FLOAT.fieldOf("near").forGetter(Drink::near),
                 Codec.floatRange(0, 1).fieldOf("qi").forGetter(Drink::qi),
-                Codec.floatRange(0, Float.MAX_VALUE).fieldOf("damage").forGetter(Drink::damage)
+                Codec.floatRange(0, Float.MAX_VALUE).fieldOf("damage").forGetter(Drink::damage),
+                Codec.floatRange(0, 1).fieldOf("from_monsters").forGetter(Drink::monsters),
+                Codec.unboundedMap(DuelSkill.CODEC, ExtraCodecs.POSITIVE_FLOAT).fieldOf("reserves").forGetter(Drink::reserves)
         ).apply(in, Drink::new));
     }
 
@@ -120,7 +123,7 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
     public List<Fact> facts(Player reader, int rank, float paid) {
         return List.of(
                 Fact.of("star_drain", "range", reach(rank)),
-                Fact.of("star_drain", "drink", drink.qi() * 100, drink.near()),
+                Fact.of("star_drain", "drink", drink.qi() * 100, drink.monsters() * 100),
                 Fact.of("star_drain", "excess", excess.from() * 100, excess.blow().damage() / HEART, excess.blow().posture()));
     }
 
@@ -155,16 +158,14 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
         }
         run.age++;
         draw(caster, target);
-        if (target.distanceTo(caster) < drink.near()) {
-            drink(caster, run, target);
-            if (run.drunk > excess.from() + 1e-4f) {
-                over(caster, run, State.EXCESS);
-                overflow(caster);
-                return false;
-            }
-            if (run.drinking % TOLD == 0) {
-                tell(caster, run, State.HELD);
-            }
+        drink(caster, run, target);
+        if (run.drunk > excess.from() + 1e-4f) {
+            over(caster, run, State.EXCESS);
+            overflow(caster);
+            return false;
+        }
+        if (run.drinking % TOLD == 0) {
+            tell(caster, run, State.HELD);
         }
         return true;
     }
@@ -205,18 +206,32 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
 
     private void drink(ServerPlayer caster, Run run, LivingEntity target) {
         run.drinking++;
-        float sip = drink.qi() / SECOND * ReserveQi.max(caster);
-        if (target instanceof ServerPlayer other) {
-            sip = Math.min(sip, ReserveQi.valeur(other));
-            if (sip <= 0) {
-                return;
+        float whole = ReserveQi.max(caster);
+        float sip = drink.qi() / SECOND * whole;
+        if (target instanceof ServerPlayer || CultivatorQi.isIn(target)) {
+            float taken = takeFrom(target, sip);
+            if (taken > 0) {
+                run.drunk += taken / whole;
+                ReserveQi.rendre(caster, taken);
             }
-            ReserveQi.prendre(other, sip);
-        } else if (run.drinking % SECOND == 0) {
+            return;
+        }
+        if (run.drinking % SECOND == 0) {
             InnerBlast.hurt(caster, target, DRUNK, drink.damage());
         }
-        run.drunk += sip > 0 ? sip / ReserveQi.max(caster) : drink.qi() / SECOND;
-        ReserveQi.rendre(caster, sip);
+        // it goes on, but gives nothing more
+        ReserveQi.rendre(caster, Math.min(sip, (drink.monsters() - run.drunk) * whole));
+        run.drunk += drink.qi() / SECOND;
+    }
+
+    /** What they had, up to this much. */
+    private float takeFrom(LivingEntity target, float wanted) {
+        if (target instanceof ServerPlayer player) {
+            float taken = Math.min(wanted, ReserveQi.valeur(player));
+            ReserveQi.prendre(player, taken);
+            return taken;
+        }
+        return CultivatorQi.take(target, wanted, drink.reserves());
     }
 
     private void overflow(ServerPlayer caster) {

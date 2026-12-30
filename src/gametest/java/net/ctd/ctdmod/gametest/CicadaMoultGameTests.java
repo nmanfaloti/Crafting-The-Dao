@@ -8,6 +8,7 @@ import static net.ctd.ctdmod.gametest.SkillGameTests.qi;
 import java.util.List;
 
 import net.ctd.ctdmod.combat.Fighter;
+import net.ctd.ctdmod.skill.Seal;
 import net.ctd.ctdmod.skill.SkillCaster;
 import net.ctd.ctdmod.skill.effect.EmptySkin;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.block.Blocks;
@@ -31,6 +33,9 @@ public class CicadaMoultGameTests {
     private static final String BATCH = "cicada_moult";
     /** Ticks they wait for a blow, and those a skin stays. */
     private static final int WINDOW = 8, LIFE = 40;
+    /** Ticks before the palm, and what it does. */
+    private static final int DELAY = 5;
+    private static final float DAMAGE = 5;
 
     private static ServerPlayer waiting(GameTestHelper h, int lane) {
         ServerPlayer p = who(h, lane, MOULT);
@@ -42,6 +47,8 @@ public class CicadaMoultGameTests {
     /** One that looks at them, and wants them. */
     private static Zombie facing(GameTestHelper h, ServerPlayer p, double far) {
         Zombie zombie = zombie(h, p, 0, far);
+        // the sun burns whoever has nothing on their head, and not at the same time in each run
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_BUTTON));
         zombie.setYRot(180);
         zombie.setYHeadRot(180);
         zombie.setTarget(p);
@@ -87,8 +94,49 @@ public class CicadaMoultGameTests {
         ServerPlayer other = SealingFingerGameTests.facing(h, p, 2);
         float posture = Fighter.of(other).posture().value();
         check(h, !struck(p, p.damageSources().playerAttack(other)), "it touches nothing");
-        check(h, Math.abs(posture - Fighter.of(other).posture().value() - 15) < 0.05, "less posture: " + Fighter.of(other).posture().value());
-        h.succeed();
+        check(h, Fighter.of(other).posture().value() == posture, "not yet");
+        float health = other.getHealth();
+        // no other tick of theirs meanwhile: posture comes back by itself
+        h.runAfterDelay(DELAY + 1, () -> {
+            check(h, posture - Fighter.of(other).posture().value() > 13, "less posture: " + Fighter.of(other).posture().value());
+            check(h, Math.abs(health - other.getHealth() - DAMAGE / 2) < 0.05, "half as much for a player: " + other.getHealth());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void thePalmComesByItself(GameTestHelper h) {
+        ServerPlayer p = waiting(h, 6);
+        Zombie zombie = facing(h, p, 2);
+        zombie.getAttribute(Attributes.ARMOR).setBaseValue(0);
+        float before = zombie.getHealth();
+        struck(p, p.damageSources().mobAttack(zombie));
+        check(h, zombie.getHealth() == before, "not at once");
+        h.runAfterDelay(DELAY + 1, () -> {
+            check(h, Math.abs(before - zombie.getHealth() - DAMAGE) < 0.05, "one palm: " + zombie.getHealth());
+        });
+        h.runAfterDelay(3 * DELAY, () -> {
+            check(h, Math.abs(before - zombie.getHealth() - DAMAGE) < 0.05, "and only one: " + zombie.getHealth());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void sealedOrTooFarThereIsNoPalm(GameTestHelper h) {
+        ServerPlayer p = waiting(h, 7);
+        Zombie zombie = facing(h, p, 2);
+        float before = zombie.getHealth();
+        struck(p, p.damageSources().mobAttack(zombie));
+        Seal.put(p, 20);
+        ServerPlayer other = waiting(h, 8);
+        Zombie gone = facing(h, other, 2);
+        struck(other, other.damageSources().mobAttack(gone));
+        gone.setPos(gone.position().add(0, 0, -5));
+        h.runAfterDelay(2 * DELAY, () -> {
+            check(h, zombie.getHealth() == before, "sealed: " + zombie.getHealth());
+            check(h, gone.getHealth() == before, "too far: " + gone.getHealth());
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = BATCH)
@@ -103,7 +151,11 @@ public class CicadaMoultGameTests {
         check(h, !struck(p, p.damageSources().arrow(arrow, archer)), "it touches nothing");
         check(h, at(p, start, 0, 0, -3), "three blocks back: " + p.position().subtract(start));
         check(h, skins(h, start).size() == 1, "the skin stays");
-        h.succeed();
+        float before = archer.getHealth();
+        h.runAfterDelay(2 * DELAY, () -> {
+            check(h, archer.getHealth() == before, "no palm: " + archer.getHealth());
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = BATCH)

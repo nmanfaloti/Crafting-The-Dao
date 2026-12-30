@@ -7,6 +7,7 @@ import static net.ctd.ctdmod.gametest.LightningStepGameTests.*;
 import net.ctd.ctdmod.combat.*;
 import net.ctd.ctdmod.skill.*;
 import net.ctd.ctdmod.skill.effect.*;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /** Three points of light, then a seal. */
@@ -39,13 +41,81 @@ public class SealingFingerGameTests {
         return other;
     }
 
-    /** As many times as it takes, whatever still protects them from the last blow. */
+    /** As many times as it takes, at the next point, whatever still protects them from the last blow. */
     private static void touch(GameTestHelper h, ServerPlayer p, LivingEntity target, int times) {
         for (int i = 0; i < times; i++) {
-            target.invulnerableTime = 0;
-            p.setDeltaMovement(0, 0, 0);
-            cast(h, p, FINGER);
+            aim(h, p, target, 0);
+            touch(h, p, target);
         }
+    }
+
+    private static void touch(GameTestHelper h, ServerPlayer p, LivingEntity target) {
+        target.invulnerableTime = 0;
+        p.setDeltaMovement(0, 0, 0);
+        cast(h, p, FINGER);
+    }
+
+    /** At the next point of a body, or this far above it. */
+    private static void aim(GameTestHelper h, ServerPlayer p, LivingEntity target, double above) {
+        SealingFinger finger = (SealingFinger) skill(h, FINGER).effect();
+        int next = Math.min(Seals.points(target), finger.points().places().size() - 1);
+        SealSpot spot = new SealSpot(finger.points().places().get(next), 0);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.position().add(new Vec3(spot.from(target, SealSpot.bearing(target.position(), p.position())))).add(0, above, 0));
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void theNextPointHasToBeAimedAt(GameTestHelper h) {
+        ServerPlayer p = finger(h, 7);
+        Zombie zombie = zombie(h, p, 0, 2);
+        touch(h, p, zombie);
+        check(h, Seals.points(zombie) == 1, "the first one only needs a body: " + Seals.points(zombie));
+        float before = zombie.getHealth();
+        aim(h, p, zombie, -0.5);
+        touch(h, p, zombie);
+        check(h, Seals.points(zombie) == 1 && zombie.getHealth() < before, "beside the ring it only hurts: " + Seals.points(zombie));
+        aim(h, p, zombie, -0.2);
+        touch(h, p, zombie);
+        check(h, Seals.points(zombie) == 2, "near enough: " + Seals.points(zombie));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aBackIsSealedToo(GameTestHelper h) {
+        ServerPlayer p = finger(h, 8);
+        Zombie zombie = zombie(h, p, 0, 2);
+        zombie.setYRot(0);
+        zombie.setYBodyRot(0);
+        zombie.setYHeadRot(0);
+        touch(h, p, zombie, 3);
+        check(h, Seal.isSealed(zombie), "from behind: " + Seals.points(zombie));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aLargeBodyHasALargeRing(GameTestHelper h) {
+        ServerPlayer p = finger(h, 9);
+        Ravager large = mob(h, EntityType.RAVAGER, p, 0, 3);
+        touch(h, p, large);
+        aim(h, p, large, -0.5);
+        touch(h, p, large);
+        check(h, Seals.points(large) == 2, "what misses a player touches it: " + Seals.points(large));
+        large.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void aMissDoesNotMakePointsLast(GameTestHelper h) {
+        ServerPlayer p = finger(h, 10);
+        Zombie zombie = zombie(h, p, 0, 2);
+        touch(h, p, zombie);
+        h.runAfterDelay(FADES - 20, () -> {
+            aim(h, p, zombie, -0.5);
+            touch(h, p, zombie);
+        });
+        h.runAfterDelay(FADES + 2, () -> {
+            check(h, Seals.points(zombie) == 0, "gone in their time");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = BATCH)
