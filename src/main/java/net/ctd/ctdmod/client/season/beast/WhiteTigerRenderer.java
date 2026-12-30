@@ -23,7 +23,7 @@ public class WhiteTigerRenderer extends EntityRenderer<WhiteTiger> {
     private static final int OWN_LIGHT = 8;
     /** Blocks it goes in one stride when it walks, then when it runs. */
     private static final float WALK = 5;
-    private static final float RUN = 11;
+    private static final float RUN = 13;
     /** How long its dark coat takes to cover it, and to go out. */
     private static final float DARKENS = 22;
     private static final float PALES = 9;

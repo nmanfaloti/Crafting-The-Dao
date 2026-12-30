@@ -29,6 +29,8 @@ public final class TortoisePainter extends PartPainter {
     private static final float HEAD_SIZE = 1.3f;
     /** That of its own head. */
     private static final float JAWS_SIZE = 1.25f;
+    /** Part of a stride when a leg is on the ground. */
+    private static final float STANDS_ON = 0.76f;
 
     /**
      * How it holds itself; all go from 0 to 1 but where it says so.
@@ -45,8 +47,9 @@ public final class TortoisePainter extends PartPainter {
      * @param rises  the serpent is ready to strike
      * @param bites  its head is where it looks
      * @param breathes its jaws are open
+     * @param rolls    how much its shell leans at each step: not while someone is on it
      */
-    record Stance(float yaw, float stride, float runs, float sunk, float swims, float rears, float roars, float shakes, Vec3 gaze, float rises, float bites, float breathes) {
+    record Stance(float yaw, float stride, float runs, float sunk, float swims, float rears, float roars, float shakes, Vec3 gaze, float rises, float bites, float breathes, float rolls) {
     }
 
     /** @param pose at the middle of its feet */
@@ -68,7 +71,7 @@ public final class TortoisePainter extends PartPainter {
         pose.pushPose();
         turnY(-how.yaw);
         pose.translate(0, TortoiseSettings.STANDS * (1 - how.sunk), 0);
-        turnZ(4.5f * how.shakes * Mth.sin(age * 1.7f));
+        turnZ(4.5f * how.shakes * Mth.sin(age * 1.7f) + 1.3f * how.rolls * walks(how) * Mth.sin(how.stride + 0.9f));
         turnX(-9 * how.rears + 2 * how.swims * Mth.sin(age * 0.07f));
         pose.scale(PIXEL * TortoiseSettings.SCALE, PIXEL * TortoiseSettings.SCALE, PIXEL * TortoiseSettings.SCALE);
         part("black_shell", 0, 0, 0);
@@ -91,14 +94,19 @@ public final class TortoisePainter extends PartPainter {
         return bite;
     }
 
+    private static float walks(Stance how) {
+        return Math.min(1, 2 * how.runs) * (1 - how.swims) * (1 - how.sunk);
+    }
+
+    /** Heavy, it always has three legs on the ground: each goes back slowly under it, then forward at once. */
     private void leg(int side, int front, Stance how, float age) {
-        float at = how.stride + (side * front > 0 ? 0 : Mth.PI);
-        float land = 1 - how.swims;
+        float[] step = step(how.stride + Mth.TWO_PI * (front > 0 ? side < 0 ? 0.65f : 0.15f : side < 0 ? 0 : 0.5f), STANDS_ON);
+        float walks = walks(how);
         pose.pushPose();
-        pose.translate(side * (40 - 4 * how.sunk), 2 + 5 * how.sunk + 4 * land * Math.min(1, 2 * how.runs) * Math.max(0, Mth.cos(at)) + (front > 0 ? 5 * how.rears : 0), front * 40);
+        pose.translate(side * (40 - 4 * how.sunk), 2 + 5 * how.sunk + 5 * walks * step[1] + (front > 0 ? 5 * how.rears : 0), front * 40);
         turnY(side * front * (12 + 14 * how.sunk));
         turnZ(side * (72 * how.sunk + 48 * how.swims));
-        turnX(-24 * land * Math.min(1, 2 * how.runs) * Mth.sin(at) + how.swims * (28 * Mth.sin(age * 0.09f + (front > 0 ? 0 : 1.6f)) - 15) - (front > 0 ? 28 * how.rears : -12 * how.rears));
+        turnX(22 * walks * step[0] + how.swims * (28 * Mth.sin(age * 0.09f + (front > 0 ? 0 : 1.6f)) - 15) - (front > 0 ? 28 * how.rears : -12 * how.rears));
         pose.scale(side, 1, 1);
         part("black_leg", 0, 0, 0);
         pose.popPose();
@@ -110,14 +118,14 @@ public final class TortoisePainter extends PartPainter {
         float proud = 17 * (1 - how.sunk) * (1 - how.rears);                                // its neck goes up, its head looks ahead
         pose.pushPose();
         pose.translate(0, 4, 49);
-        turnX(-10 - proud - 14 * how.sunk - 16 * up - 6 * how.rears + 1.5f * breath);
+        turnX(3.5f * walks(how) * Mth.sin(2 * how.stride) - 10 - proud - 14 * how.sunk - 16 * up - 6 * how.rears + 1.5f * breath);
         turnY(3 * Mth.sin(age * 0.021f));
         part("black_neck", 0, 0, 0);
         pose.translate(0, 0.5f, 10);
         turnX(-2 + 8 * how.sunk - 8 * up + breath);
         part("black_neck", 0, 0, 0);
         pose.translate(0, 1.5f, 13);
-        turnX(13 + proud + 4 * how.sunk - 8 * up + 14 * how.rears - breath);
+        turnX(-3.5f * walks(how) * Mth.sin(2 * how.stride) + 13 + proud + 4 * how.sunk - 8 * up + 14 * how.rears - breath);
         pose.scale(JAWS_SIZE, JAWS_SIZE, JAWS_SIZE);
         part("black_head", 0, 0, 0);
         pose.translate(0, -6, 9);

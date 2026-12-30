@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import net.ctd.ctdmod.client.creature.BeastPainter;
+import net.ctd.ctdmod.client.creature.BeastPose;
 import net.ctd.ctdmod.client.insect.InsectPainter;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDCuisine;
@@ -156,7 +157,7 @@ final class PagesHerboriste {
         GuardianKind bete = enCours(GuardianKind.values());
         float age = age();
         plume.creature(BETE, BETE_HAUTE, (pose, buffers, lumiere, teinte) -> new BeastPainter(pose, buffers, lumiere, teinte)
-            .draw(bete, new BeastPainter.Pose(age * PAS, PAS, age, 0, 0, 0, 0)));
+            .draw(bete, BeastPose.walking(age, 24)));
         plume.sousTitreCentre(CTDGuardians.type(bete).getDescription());
         plume.espace(4);
         plume.noteCentree(mot("gardiens.1"));

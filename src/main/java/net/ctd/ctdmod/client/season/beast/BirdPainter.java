@@ -25,6 +25,8 @@ public final class BirdPainter extends PartPainter {
     private static final float TALONS = 1.5f;
     /** How late the end of a wing is on the rest of it. */
     private static final float LAG = 0.9f;
+    /** How much slower its wings come down than they go up. */
+    private static final float DOWN = 0.3f;
 
     /**
      * How it holds itself.
@@ -58,19 +60,21 @@ public final class BirdPainter extends PartPainter {
     /** @return the tips of its wings, then that of its longest feather, in the space the pose started from */
     Vector3f[] bird(Flight how, float age) {
         Vector3f[] tips = new Vector3f[3];
+        float beat = how.beat + DOWN * Mth.sin(how.beat);
+        float rises = -0.07f * how.force * Mth.sin(beat + 0.4f);                               // it rises when its wings come down
         pose.pushPose();
         turnY(-how.yaw);
         float lean = Mth.lerp(how.bowed, Mth.lerp(how.upright, how.pitch, -38), 16);
         pose.mulPose(Axis.ZP.rotationDegrees(how.roll));
         turnX(lean);
         toPixels(BirdSettings.SCALE);
-        pose.translate(0, -0.06f * how.force * Mth.sin(how.beat), 0);              // it rises when they come down
+        pose.translate(0, rises, 0);
         part("vermilion_body", 0, 0, 0);
 
-        neck(how, lean, age);
+        neck(how, lean, rises, age);
 
         for (int side = -1; side <= 1; side += 2) {
-            tips[side < 0 ? 0 : 1] = wing(side, how);
+            tips[side < 0 ? 0 : 1] = wing(side, how, beat);
             pose.pushPose();
             pose.translate(side * 4, -6, -5);
             turnX(Mth.lerp(how.upright * (1 - how.bowed), 62, 28) + 4 * Mth.sin(age * 0.08f + side));
@@ -80,8 +84,11 @@ public final class BirdPainter extends PartPainter {
         }
 
         pose.translate(0, 3, -17);
-        turnX(-6 + 5 * Mth.sin(how.beat - 1.4f) * how.force / 40);
+        turnX(-6 + 5 * Mth.sin(beat - 1.4f) * how.force / 40);
+        pose.pushPose();
+        pose.scale(1 + 0.45f * how.upright * (1 - how.bowed) - 0.3f * how.folded, 1, 1);           // it opens its tail to stay there
         part("vermilion_fan", 0, 0, 0);
+        pose.popPose();
         for (int side = -2; side <= 2; side++) {
             Vector3f tip = plume(side, how, age);
             tips[2] = side == 0 ? tip : tips[2];
@@ -90,14 +97,14 @@ public final class BirdPainter extends PartPainter {
         return tips;
     }
 
-    /** It rises in an S from its breast; its head looks where it wants, whatever its body does. */
-    private void neck(Flight how, float lean, float age) {
+    /** It rises in an S from its breast; its head looks where it wants and stays at the same height, whatever its body does. */
+    private void neck(Flight how, float lean, float rises, float age) {
         pose.pushPose();
         pose.translate(0, 6.5f, 16);
         float low = Math.max(how.bowed * 0.75f, how.folded);
         float turned = lean;
         for (int i = 0; i < NECK; i++) {
-            float bend = Mth.lerp(low, i == 0 ? -52 - lean * 0.6f : -10 + 9 * i, i == 0 ? -12 : 5) + 2.5f * Mth.sin(age * 0.06f - i * 0.8f);
+            float bend = Mth.lerp(low, i == 0 ? -52 - lean * 0.6f : -10 + 9 * i, i == 0 ? -12 : 5) + (i == 0 ? 1.5f * rises : 0) + 2.5f * Mth.sin(age * 0.06f - i * 0.8f);
             turned += bend;
             turnX(bend);
             float thick = 1.25f - 0.13f * i;                                                 // it gets thinner towards its head
@@ -117,17 +124,24 @@ public final class BirdPainter extends PartPainter {
         return pose.last().pose().transformPosition(new Vector3f());
     }
 
-    private Vector3f wing(int side, Flight how) {
+    /**
+     * As those of an eagle: they come down open and strong, their ends bent up by the air; then the wrists rise first, and the wings
+     * go up half folded, faster.
+     */
+    private Vector3f wing(int side, Flight how, float beat) {
+        float much = how.force / 40;
+        float up = Math.max(0, Mth.cos(beat - 0.25f)) * Math.min(1, much * 1.3f) * (1 - how.folded);
+        float down = Math.max(0, -Mth.cos(beat - 0.25f)) * much * (1 - how.folded);
         pose.pushPose();
         pose.translate(side * 6, 5, 4);
         pose.scale(side, 1, 1);
-        turnY(48 * how.folded);
-        pose.mulPose(Axis.ZP.rotationDegrees(6 + how.force * Mth.sin(how.beat) * (1 - 0.7f * how.folded)));
-        turnX(-10 * how.upright - 0.25f * how.force * Mth.cos(how.beat));           // it scoops the air
+        turnY(48 * how.folded + 16 * up);
+        pose.mulPose(Axis.ZP.rotationDegrees(6 + how.force * Mth.sin(beat) * (1 - 0.7f * how.folded)));
+        turnX(-10 * how.upright + 12 * down - 16 * up);                                         // its edge goes down with it, then up
         part("vermilion_wing", 0, 0, 0);
         pose.translate(ARM, 0, 0);
-        turnY(62 * how.folded + 12 * Math.max(0, Mth.sin(how.beat + 1.2f)) * how.force / 40);
-        pose.mulPose(Axis.ZP.rotationDegrees(-6 + 0.95f * how.force * Mth.sin(how.beat - LAG) * (1 - 0.7f * how.folded)));
+        turnY(62 * how.folded + 44 * up);
+        pose.mulPose(Axis.ZP.rotationDegrees(-4 - 30 * up + 14 * down + 0.3f * how.force * Mth.sin(beat - LAG) * (1 - 0.7f * how.folded)));
         part("vermilion_pinion", 0, 0.05f, 0);
         pose.translate(48, 0, -8);
         Vector3f tip = here();

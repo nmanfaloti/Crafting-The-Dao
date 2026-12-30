@@ -18,7 +18,24 @@ quand le monde se génère. Une herbe plantée par un joueur n'a pas de gardien.
 - Il ne poursuit pas à plus de 28 blocs, sauf si l'herbe est cueillie : il traque alors le voleur pendant 30 s.
 - Sans herbe, il finit par disparaître. Butin : 1 à 3 cristaux spirituels.
 - L'herbe et son gardien : champ `guardian` de `worldgen/configured_feature/wild_<herbe>.json`.
-- Modèles : `tools/models3d/herb_guardians.py`, dans le style des bêtes divines (grandes pièces dessinées, voir `betes-divines.md`), animés par `client/creature/BeastPainter` : les pattes sont posées au sol, puis plient pour y être ; la gueule s'ouvre quand la bête mord ou rugit.
+- Modèles : `tools/models3d/herb_guardians.py`, dans le style des bêtes divines (grandes pièces dessinées, voir `betes-divines.md`), animés par `client/creature/BeastPainter` : les pattes sont posées au sol, puis plient pour y être.
+
+## Leurs mouvements
+
+Repris le 2026-12-30, d'après de vrais animaux. `Gait` calcule l'allure (pas, trot, galop) selon la vitesse et la longueur des pattes :
+la foulée suit la distance parcourue, les pattes ne glissent pas. `BeastMotion` garde l'état d'une bête d'une image à l'autre, `BeastPose`
+dit ce qu'elle fait. Le corps est en deux parties (`chest`, `rump`) pour que le dos plie.
+
+| Gardien | Vient de | Ce qui lui est propre |
+|---|---|---|
+| Tigre Blanc | tigre | se ramasse et piétine de l'arrière avant de bondir, frappe d'une patte puis de l'autre |
+| Loup de Givre | loup | trotte tête basse, halète, mord en secouant la tête, hurle museau au ciel |
+| Qilin de Foudre | cheval | dos raide, hoche la tête, gratte le sol, se cabre avant la foudre, donne des cornes |
+| Lion de Braise | lion | inspire tête basse, puis rugit le cou tendu |
+| Serpent de Jade | serpent | le corps passe où la tête est passée ; il se love ; seule sa langue bouge au repos |
+
+Au repos, ils regardent autour d'eux ; couchés, les fauves et le loup bâillent. Ils se couchent par l'arrière et se relèvent par l'avant.
+Un `gametest` lancé deux fois dans le même dossier réutilise `run/world` et peut échouer à tort : le lancer dans une copie propre.
 
 ## Leur grande attaque
 
