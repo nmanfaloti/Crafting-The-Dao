@@ -35,7 +35,7 @@ Donner plus de façons de jouer que frapper : se défendre, attraper, explorer, 
 Portée 3 blocs
 
 - Un doigt frappe un ennemi : 0,5 ❤* et 5 de posture*. Il se garde, se dévie et s'esquive ; dans ces trois cas, il ne laisse rien.
-- S'il touche, un **point** s'allume sur le corps. Les points s'effacent 6 s* après le dernier.
+- S'il touche, un **point** s'allume sur le corps. Les points s'effacent 10 s* après le dernier.
 - **Au troisième point**, l'ennemi est scellé 3 s* (1,5 s* contre un joueur) : ni compétence, ni technique d'arme, ni flamme. Il peut toujours marcher, frapper, garder et esquiver.
 - Un monstre de Minecraft scellé ne lance plus de sort, ne tire plus et n'explose plus ; il se bat au contact.
 - Maîtrise : +0,25 s de sceau par rang*.

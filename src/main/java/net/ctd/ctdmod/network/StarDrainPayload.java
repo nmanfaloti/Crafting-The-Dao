@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Server to clients: an open hand draws someone to it.
  *
- * @param drunk share of the Qi of the caster that they drank so far
+ * @param drunk how much they drank so far, as a share of what they can stand
  */
 public record StarDrainPayload(int caster, int target, State state, float drunk) implements CustomPacketPayload {
     public enum State {

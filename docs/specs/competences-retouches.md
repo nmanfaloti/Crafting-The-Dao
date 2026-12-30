@@ -21,50 +21,55 @@ Les valeurs marquées * sont des choix par défaut, réglables dans les fichiers
 
 - On boit **dès que l'ennemi est saisi**, à toute la portée : 8 blocs, +1 par rang.
 - L'ennemi est toujours attiré vers la main, mais ce n'est plus nécessaire pour boire.
-- **Un monstre ne rend jamais plus de 5 %*** du Qi du lanceur par lancer. Au-delà, il est encore attiré et blessé, mais ne donne plus rien.
+- **Un monstre ne rend jamais plus de 5 %*** du Qi du lanceur par lancer, au premier rang. Au-delà, il est encore attiré et blessé, mais ne donne plus rien.
 - Sur un joueur, pas de cette limite : son Qi est vraiment pris dans le sien.
-- **Les Cultivateurs et artistes martiaux** sont bus comme des joueurs : ils ne perdent pas de vie, et la limite de 5 % ne vaut pas pour eux. Ils n'avaient pas de réserve ; elle contient 100* pour un disciple, 175* pour un expert, 250* pour un maître. Elle se remplit comme celle d'un joueur. Vide, elle ne donne plus rien.
+- **Les Cultivateurs et artistes martiaux** sont bus comme des joueurs : ils ne perdent pas de vie, et cette limite ne vaut pas pour eux. Ils n'avaient pas de réserve ; elle contient 100* pour un disciple, 175* pour un expert, 250* pour un maître. Elle se remplit comme celle d'un joueur. Vide, elle ne donne plus rien.
 - Leurs arts restent gratuits, même la réserve vide.
-- Rien d'autre ne change : 3 % par seconde, excès au-delà de 6 %, arrêt si un mur passe entre les deux, si l'ennemi sort de la portée ou si le lanceur est blessé.
+- **Le Qi monte avec le rang de maîtrise*** :
+
+| Rang | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Bu par seconde | 3 % | 4 % | 5 % | 6 % | 7 % |
+| Rendu par un monstre, au plus | 5 % | 7 % | 9 % | 11 % | 13 % |
+| Limite avant de se blesser | 6 % | 8 % | 10 % | 12 % | 14 % |
+
+- La limite arrive donc toujours après 2 s.
+- **En 3e personne**, le corps cache le bras qui noircit : un arc sous le viseur montre la limite au lanceur seul. Il se remplit en bleu, devient rouge aux trois quarts et se brise si on boit trop.
+- Rien d'autre ne change : arrêt si un mur passe entre les deux, si l'ennemi sort de la portée ou si le lanceur est blessé.
 - Vu : les filets de lumière coulent de l'ennemi jusqu'à la main dès le début.
 
-Conséquence : la limite de 6 % arrive après 2 s de touche maintenue, au lieu de 2 s collé à l'ennemi.
+Conséquence : la limite arrive après 2 s de touche maintenue, au lieu de 2 s collé à l'ennemi.
 
-## 3. Doigt qui scelle : viser les ronds
+## 3. Doigt qui scelle : toucher suffit
 
-- **Premier doigt** : comme aujourd'hui, il suffit de toucher l'ennemi. Il allume le premier point.
-- Un **rond** apparaît alors sur le corps, là où sera le point suivant. Il faut le viser avec le viseur.
-- La visée est tolérante : à 0,3 bloc* du centre du rond, ça compte. Sur une grande créature, le rond et la tolérance grandissent avec elle.
-- **Rond touché** : le point s'allume et le rond passe à la place suivante. Au troisième point, l'ennemi est scellé.
-- **Rond manqué, mais ennemi touché** : les dégâts et la posture comptent, aucun point ne s'allume. Les points déjà là restent, et leurs 6 s ne repartent pas.
-- Ordre fixe, sans hasard : épaule, autre épaule, ventre.
-- Le rond est toujours **tourné vers le lanceur** : on peut donc sceller un ennemi de dos.
-- Lui seul voit le rond. Les points allumés restent vus de tous.
-- Chaque lanceur a son propre rond, mais les points d'un ennemi restent communs, comme aujourd'hui.
-- Le rond est un anneau fin et vide au milieu : il ne cache ni l'ennemi ni le viseur.
+**Revu le 2026-12-30** : les ronds à viser, essayés d'abord, sont abandonnés.
+
+- Chaque doigt qui touche le corps allume un point, où qu'on vise. Au troisième, l'ennemi est scellé.
+- Gardé, dévié, esquivé ou arrêté par un bouclier : aucun point.
+- Les points s'effacent **10 s*** après le dernier, au lieu de 6.
+- Les points s'allument du côté du lanceur : on les voit aussi sur un ennemi touché de dos.
 
 ## Découpage
 
 | Élément | Changement |
 |---|---|
 | `CicadaMoult` | Un coup facultatif `blow` : délai, portée, force, part contre les joueurs |
-| `StarDrain` | La distance `near` disparaît, et un champ `from_monsters` limite ce que rend un monstre |
-| `SealingFinger` | Les places des points et la tolérance passent dans le JSON |
-| `Seals` | N'ajoute un point que si le rond est visé |
-| `SealMarks` | Lit les places du serveur au lieu des siennes, et dessine le rond |
+| `StarDrain` | La distance `near` disparaît, et un champ `from_monsters` limite ce que rend un monstre. Les parts de Qi ont une valeur de départ et une hausse par rang |
+| `StarDrainGauge` | Nouveau : l'arc en 3e personne |
+| `SealingFinger` | Les places des points passent dans le JSON |
+| `SealMarks` | Lit les places du serveur au lieu des siennes |
 
-- Le serveur décide seul si le rond est touché, avec les mêmes places que celles dessinées.
 - Le nombre de points à allumer est le nombre de places écrites dans le JSON.
 - Réutilisé : `Defence`, `InnerBlast.hurt`, `Relocation`, `StarInk`. Aucun fichier de combat des coéquipiers modifié.
 
 ## Optimisation
-Le rond visé n'est calculé qu'au moment du doigt, pour la seule cible touchée. Le coup de la mue n'est suivi que pendant ses 0,25 s. Rien de plus à chaque tick.
+Le coup de la mue n'est suivi que pendant ses 0,25 s. Rien de plus à chaque tick.
 
 ## Tests
-Sans hasard : coup donné derrière et à côté, aucun coup sur un archer lointain, derrière un mur ou une fois scellé ; moitié contre un joueur ; Qi bu de loin, réserve d'un Cultivateur qui se vide puis se remplit, 5 % au plus d'un monstre, excès inchangé à 6 % ; rond visé, manqué, vu de dos et sur une grande créature ; troisième point qui scelle.
+Sans hasard : coup donné derrière et à côté, aucun coup sur un archer lointain, derrière un mur ou une fois scellé ; moitié contre un joueur ; Qi bu de loin, réserve d'un Cultivateur qui se vide puis se remplit, 5 % au plus d'un monstre, excès à la limite de chaque rang ; point allumé où qu'on vise, de dos, et aucun de plus à travers une garde ; troisième point qui scelle ; points effacés après 10 s.
 
 ## Hors périmètre
 Le coût des trois compétences.
 
 ## Images
-Le geste de paume et le rond te sont montrés avant d'être codés.
+Le geste de paume t'est montré avant d'être codé.

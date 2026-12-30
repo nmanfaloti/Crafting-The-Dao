@@ -70,6 +70,27 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
     }
 
     /**
+     * A share of the Qi of the caster.
+     *
+     * @param first  at the first rank
+     * @param growth what each rank adds to it
+     */
+    public record Share(float first, float growth) {
+        static final Codec<Share> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.floatRange(0, 1).fieldOf("first").forGetter(Share::first),
+                Codec.floatRange(0, 1).fieldOf("growth").forGetter(Share::growth)
+        ).apply(in, Share::new));
+
+        float at(int rank) {
+            return first + growth * (rank - 1);
+        }
+
+        float percent(int rank) {
+            return Math.round(at(rank) * 1000) / 10f;
+        }
+    }
+
+    /**
      * Each second.
      *
      * @param qi       as a share of all that the caster can hold
@@ -77,19 +98,19 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
      * @param monsters the most that those who have none give in one cast, as a share too
      * @param reserves how much Qi the creatures that cultivate hold, see {@link CultivatorQi}
      */
-    public record Drink(float qi, float damage, float monsters, Map<DuelSkill, Float> reserves) {
+    public record Drink(Share qi, float damage, Share monsters, Map<DuelSkill, Float> reserves) {
         static final Codec<Drink> CODEC = RecordCodecBuilder.create(in -> in.group(
-                Codec.floatRange(0, 1).fieldOf("qi").forGetter(Drink::qi),
+                Share.CODEC.fieldOf("qi").forGetter(Drink::qi),
                 Codec.floatRange(0, Float.MAX_VALUE).fieldOf("damage").forGetter(Drink::damage),
-                Codec.floatRange(0, 1).fieldOf("from_monsters").forGetter(Drink::monsters),
+                Share.CODEC.fieldOf("from_monsters").forGetter(Drink::monsters),
                 Codec.unboundedMap(DuelSkill.CODEC, ExtraCodecs.POSITIVE_FLOAT).fieldOf("reserves").forGetter(Drink::reserves)
         ).apply(in, Drink::new));
     }
 
     /** @param from more than this share of their Qi in one cast is too much */
-    public record Excess(float from, InnerBlast.Force blow) {
+    public record Excess(Share from, InnerBlast.Force blow) {
         static final Codec<Excess> CODEC = RecordCodecBuilder.create(in -> in.group(
-                ExtraCodecs.POSITIVE_FLOAT.fieldOf("from").forGetter(Excess::from),
+                Share.CODEC.fieldOf("from").forGetter(Excess::from),
                 InnerBlast.Force.CODEC.fieldOf("blow").forGetter(Excess::blow)
         ).apply(in, Excess::new));
     }
@@ -104,6 +125,9 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
 
     /** One cast of it. */
     private static final class Run {
+        private final int rank;
+        /** The share of their Qi over which it is too much. */
+        private final float limit;
         @Nullable
         private LivingEntity target;
         /** Ticks since the target is held, and spent drinking. */
@@ -112,6 +136,11 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
         /** Share of the Qi of the caster that they drank. */
         private float drunk;
         private boolean struck;
+
+        private Run(int rank, float limit) {
+            this.rank = rank;
+            this.limit = limit;
+        }
     }
 
     @Override
@@ -123,8 +152,8 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
     public List<Fact> facts(Player reader, int rank, float paid) {
         return List.of(
                 Fact.of("star_drain", "range", reach(rank)),
-                Fact.of("star_drain", "drink", drink.qi() * 100, drink.monsters() * 100),
-                Fact.of("star_drain", "excess", excess.from() * 100, excess.blow().damage() / HEART, excess.blow().posture()));
+                Fact.of("star_drain", "drink", drink.qi().percent(rank), drink.monsters().percent(rank)),
+                Fact.of("star_drain", "excess", excess.from().percent(rank), excess.blow().damage() / HEART, excess.blow().posture()));
     }
 
     private float reach(int rank) {
@@ -135,7 +164,7 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
 
     @Override
     public boolean strike(ServerPlayer caster, int rank) {
-        RUNS.put(caster, new Run());
+        RUNS.put(caster, new Run(rank, excess.from().at(rank)));
         return false;
     }
 
@@ -159,7 +188,7 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
         run.age++;
         draw(caster, target);
         drink(caster, run, target);
-        if (run.drunk > excess.from() + 1e-4f) {
+        if (run.drunk > run.limit + 1e-4f) {
             over(caster, run, State.EXCESS);
             overflow(caster);
             return false;
@@ -207,7 +236,8 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
     private void drink(ServerPlayer caster, Run run, LivingEntity target) {
         run.drinking++;
         float whole = ReserveQi.max(caster);
-        float sip = drink.qi() / SECOND * whole;
+        float share = drink.qi().at(run.rank) / SECOND;
+        float sip = share * whole;
         if (target instanceof ServerPlayer || CultivatorQi.isIn(target)) {
             float taken = takeFrom(target, sip);
             if (taken > 0) {
@@ -220,8 +250,8 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
             InnerBlast.hurt(caster, target, DRUNK, drink.damage());
         }
         // it goes on, but gives nothing more
-        ReserveQi.rendre(caster, Math.min(sip, (drink.monsters() - run.drunk) * whole));
-        run.drunk += drink.qi() / SECOND;
+        ReserveQi.rendre(caster, Math.min(sip, (drink.monsters().at(run.rank) - run.drunk) * whole));
+        run.drunk += share;
     }
 
     /** What they had, up to this much. */
@@ -265,7 +295,7 @@ public record StarDrain(float range, float growth, Pull pull, Drink drink, Exces
     }
 
     private static void tell(ServerPlayer caster, Run run, State state) {
-        CTDNetworking.sendNear(caster.serverLevel(), caster.position(), SEEN, new StarDrainPayload(caster.getId(), run.target.getId(), state, run.drunk));
+        CTDNetworking.sendNear(caster.serverLevel(), caster.position(), SEEN, new StarDrainPayload(caster.getId(), run.target.getId(), state, run.drunk / run.limit));
     }
 
     /** Whether someone is drawn to a hand. */

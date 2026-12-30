@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where a point of light is on a body: the server and the pictures count it the same way.
+ * Where a point of light is on a body: the server chooses it, the pictures show it.
  *
  * @param place aside to the left and ahead as shares of the width of the body, up as one of its height
  * @param turn  the side of the body it is on, in degrees from its front
@@ -23,7 +23,7 @@ public record SealSpot(Vector3f place, float turn) {
     private static final float SMALLEST = 0.8f;
     private static final float LARGEST = 2.5f;
 
-    /** How much larger than on a player all is drawn, and aimed at. */
+    /** How much larger than on a player all is drawn. */
     public static float size(LivingEntity body) {
         return Mth.clamp(body.getBbWidth() / USUAL_WIDTH, SMALLEST, LARGEST);
     }

@@ -2396,7 +2396,7 @@
   "message.ctdmod.star_swap.resists": "Il résiste encore aux déplacements",
   "message.ctdmod.star_swap.room": "L'un de vous deux ne peut pas aller là",
   "skill.ctdmod.sealing_finger": "Doigt qui scelle",
-  "skill.ctdmod.sealing_finger.desc": "Un doigt allume un point sur le corps, et un rond montre le suivant : visez-le. Au dernier, le Qi de l'ennemi est scellé : ni compétence, ni technique, ni flamme.",
+  "skill.ctdmod.sealing_finger.desc": "Un doigt allume un point sur le corps. Au troisième, le Qi de l'ennemi est scellé : ni compétence, ni technique, ni flamme.",
   "skill_effect.ctdmod.sealing_finger.touch": "Doigt",
   "skill_effect.ctdmod.sealing_finger.touch.value": "%s cœur, %s de posture",
   "skill_effect.ctdmod.sealing_finger.points": "Il faut",
