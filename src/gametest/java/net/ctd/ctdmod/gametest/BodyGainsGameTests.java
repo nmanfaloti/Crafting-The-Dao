@@ -14,6 +14,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -116,6 +117,22 @@ public class BodyGainsGameTests {
         BodyGains.update(reborn);
         same(h, 62, reborn.getMaxHealth(), "whole life after death");
         same(h, 62, reborn.getHealth(), "reborn unhurt");
+        h.succeed();
+    }
+
+    /** The game gives the one who comes back the number of the one who died. */
+    @GameTest(template = "empty")
+    public static void theGainsComeBackAfterARealDeath(GameTestHelper h) {
+        ServerPlayer p = player(h, CultivationGains.firstStep(8));
+        double fist = p.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double walk = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        p.setHealth(0);
+        ServerPlayer reborn = h.getLevel().getServer().getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
+        BodyGains.update(reborn);
+        same(h, 62, reborn.getMaxHealth(), "whole life");
+        same(h, 62, reborn.getHealth(), "reborn unhurt");
+        same(h, fist, reborn.getAttributeValue(Attributes.ATTACK_DAMAGE), "blows");
+        same(h, walk, reborn.getAttributeValue(Attributes.MOVEMENT_SPEED), "walk");
         h.succeed();
     }
 
