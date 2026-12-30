@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/beast/azure_whisker.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/beast/azure_whisker",
+    "particle": "ctdmod:block/beast/azure_whisker"
+  }
+}

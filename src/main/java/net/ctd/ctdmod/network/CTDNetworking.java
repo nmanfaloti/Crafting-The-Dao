@@ -36,6 +36,8 @@ public final class CTDNetworking {
         registrar.playToClient(net.ctd.ctdmod.cuisine.HeavenlyDishPayload.TYPE, net.ctd.ctdmod.cuisine.HeavenlyDishPayload.STREAM_CODEC, net.ctd.ctdmod.cuisine.HeavenlyDishPayload::handle);
         registrar.playToClient(net.ctd.ctdmod.season.CalendarPayload.TYPE, net.ctd.ctdmod.season.CalendarPayload.STREAM_CODEC, net.ctd.ctdmod.season.CalendarPayload::handle);
         registrar.playToClient(net.ctd.ctdmod.season.FallingStarPayload.TYPE, net.ctd.ctdmod.season.FallingStarPayload.STREAM_CODEC, net.ctd.ctdmod.season.FallingStarPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.beast.BeastVisitPayload.TYPE, net.ctd.ctdmod.season.beast.BeastVisitPayload.STREAM_CODEC, net.ctd.ctdmod.season.beast.BeastVisitPayload::handle);
+        registrar.playToClient(net.ctd.ctdmod.season.beast.BeastArtPayload.TYPE, net.ctd.ctdmod.season.beast.BeastArtPayload.STREAM_CODEC, net.ctd.ctdmod.season.beast.BeastArtPayload::handle);
         registrar.playToClient(GuardianPowerPayload.TYPE, GuardianPowerPayload.STREAM_CODEC, GuardianPowerPayload::handle);
 
         registrar.playToClient(

@@ -108,7 +108,9 @@ public final class Aura {
         /** Frost over the ground: for {@link #sheet}, across it round the centre, upwards from the centre out. */
         RIME,
         /** A hole in the sky, through which the stars are seen. */
-        NIGHT;
+        NIGHT,
+        /** Hides what is behind, more along its middle: under a {@link #BEAM}, for it to be seen on snow. */
+        SHADE;
 
         private final boolean inside;
 

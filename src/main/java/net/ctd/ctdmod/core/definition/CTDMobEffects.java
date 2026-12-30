@@ -60,6 +60,22 @@ public final class CTDMobEffects {
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xFFC94A) {
             });
 
+    /** What the Azure Dragon gives to who brings it an offering. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.AzureBlessing> AZURE_BLESSING =
+            DR.register("azure_blessing", net.ctd.ctdmod.season.beast.AzureBlessing::new);
+
+    /** What the Vermilion Bird gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.VermilionBlessing> VERMILION_BLESSING =
+            DR.register("vermilion_blessing", net.ctd.ctdmod.season.beast.VermilionBlessing::new);
+
+    /** What the White Tiger gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.WhiteBlessing> WHITE_BLESSING =
+            DR.register("white_blessing", net.ctd.ctdmod.season.beast.WhiteBlessing::new);
+
+    /** What the Black Tortoise gives. */
+    public static final DeferredHolder<MobEffect, net.ctd.ctdmod.season.beast.BlackBlessing> BLACK_BLESSING =
+            DR.register("black_blessing", net.ctd.ctdmod.season.beast.BlackBlessing::new);
+
     /** Entities that do not move with their speed attribute, see {@code SlowedFlightHandler}. */
     public static final TagKey<EntityType<?>> IGNORES_SPEED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "ignores_movement_speed"));

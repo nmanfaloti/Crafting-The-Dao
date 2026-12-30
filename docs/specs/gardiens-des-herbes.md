@@ -18,7 +18,7 @@ quand le monde se génère. Une herbe plantée par un joueur n'a pas de gardien.
 - Il ne poursuit pas à plus de 28 blocs, sauf si l'herbe est cueillie : il traque alors le voleur pendant 30 s.
 - Sans herbe, il finit par disparaître. Butin : 1 à 3 cristaux spirituels.
 - L'herbe et son gardien : champ `guardian` de `worldgen/configured_feature/wild_<herbe>.json`.
-- Modèles : `tools/models3d/spirit_beasts.py`, animés par `client/creature/BeastPainter`.
+- Modèles : `tools/models3d/herb_guardians.py`, dans le style des bêtes divines (grandes pièces dessinées, voir `betes-divines.md`), animés par `client/creature/BeastPainter` : les pattes sont posées au sol, puis plient pour y être ; la gueule s'ouvre quand la bête mord ou rugit.
 
 ## Leur grande attaque
 

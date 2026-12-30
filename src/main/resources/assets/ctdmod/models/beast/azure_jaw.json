@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/beast/azure_jaw.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/beast/azure_jaw",
+    "particle": "ctdmod:block/beast/azure_jaw"
+  }
+}

@@ -1238,6 +1238,9 @@ void main() {
         light += tint.rgb * 0.30 * smoothstep(-0.25, 0.05, field) * (1.0 - in_);
         cover = max(in_ * 0.95, 0.45 * smoothstep(-0.20, 0.05, field)) * smoothstep(1.0, 0.92, r);
         light *= smoothstep(1.0, 0.92, r);
+    } else if (effect < 42.5) {                          // SHADE, a dark band; a little of its colour is left
+        cover = 0.85 * smoothstep(1.0, 0.35, abs(p.x));
+        light = tint.rgb * vec3(0.10, 0.16, 0.30) * cover;
     }
     if (max(light.r, max(light.g, light.b)) + cover < 0.004) {
         discard;

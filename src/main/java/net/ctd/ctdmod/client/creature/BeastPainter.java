@@ -2,35 +2,57 @@ package net.ctd.ctdmod.client.creature;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.stream.Stream;
 import net.ctd.ctdmod.herb.guardian.GuardianKind;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 
-/** Puts together the beasts made by {@code tools/models3d/spirit_beasts.py}, and moves them. */
+/** Puts together the beasts made by {@code tools/models3d/herb_guardians.py}, and moves them: their paws are set on the ground, then their legs bend. */
 public final class BeastPainter extends PartPainter {
     static final String FOLDER = "beast";
-    static final List<String> PARTS = List.of("tiger_body", "tiger_head", "tiger_leg", "tiger_hind", "tiger_tail",
-            "wolf_body", "wolf_head", "wolf_leg", "wolf_hind", "wolf_tail", "qilin_body", "qilin_head", "qilin_leg", "qilin_hind", "qilin_tail",
-            "lion_body", "lion_head", "lion_leg", "lion_hind", "lion_tail", "lion_tuft",
-            "snake_head", "snake_neck", "snake_body", "snake_thin", "snake_tip");
+    private static final List<String> LEGS = List.of("leg", "shin", "hind", "shank", "heel", "paw");
+    static final List<String> PARTS = Stream.concat(
+            Stream.of("tiger", "wolf", "qilin", "lion").flatMap(beast -> Stream.concat(LEGS.stream(), Stream.of("body", "head", "tail")).map(part -> beast + "_" + part)),
+            Stream.of("tiger_jaw", "wolf_jaw", "lion_jaw", "lion_tuft", "snake_head", "snake_jaw", "snake_neck", "snake_body", "snake_thin", "snake_tip")).toList();
 
     /**
      * Where the parts of a four-legged beast go.
      *
-     * @param tall  length of its legs, from the ground to where they turn
-     * @param wide  how far they are from its middle
-     * @param front where the forelegs are, then the hind ones, its neck and its tail
-     * @param neck  how much higher than its back its head turns
+     * @param tall   how high its legs turn, and {@code bone} the length of the upper ones
+     * @param wide   how far they are from its middle
+     * @param fore   where the forelegs are, then the hind ones
+     * @param head   where its head turns, then how much higher than its back
+     * @param jaw    where its jaw turns from there, then how much lower; 0 if it is one with its head
+     * @param back   where its tail is, and of how many links
      */
-    private record Frame(String name, float tall, float wide, float front, float hind, float head, float neck, float back, int links, float droop) {
+    private record Frame(String name, float tall, float bone, float wide, float fore, float hind, float head, float neck, float jaw, float chin, float back, int links) {
+        float shin() {
+            return Math.round(tall - bone - ANKLE + 1);
+        }
+
+        float shank() {
+            return tall - bone - 1;
+        }
+
+        /** The bone over its hind paw. */
+        float heel() {
+            return tall < 16 ? 3 : 4;
+        }
     }
 
-    private static final Frame TIGER = new Frame("tiger", 15, 3.5f, 12, -12, 18, 3, -17, 5, 24);
-    private static final Frame WOLF = new Frame("wolf", 16, 3, 10, -10, 16, 3, -13, 3, 36);
-    private static final Frame QILIN = new Frame("qilin", 18, 3, 10, -11, 15, 3, -14, 4, 28);
-    private static final Frame LION = new Frame("lion", 15, 4, 12, -12, 19, 3, -17, 4, 26);
+    private static final Frame TIGER = new Frame("tiger", 15, 8, 4, 11, -12, 19, 5, 3, 4, -17, 6);
+    private static final Frame WOLF = new Frame("wolf", 16, 8, 3, 10, -10, 17, 6, 2, 3, -13, 3);
+    private static final Frame QILIN = new Frame("qilin", 18, 9, 3, 10, -11, 13, 5, 0, 0, -14, 4);
+    private static final Frame LION = new Frame("lion", 15, 8, 5, 11, -13, 18, 5, 3, 5, -17, 4);
 
     private static final float APART = 0.09f;
+    private static final float ANKLE = 2.5f;
+    /** How high its legs turn when it lies. */
+    private static final float LIES = 5;
+    /** Its stride turns this much for each step the game counts, a quarter of a block: its paws do not slide. */
+    private static final float STRIDE = 0.9f;
+    private static final float REACH = 4 * Mth.TWO_PI / STRIDE;
+    private static final float GROUNDED = 0.6f;
 
     /** Links of the serpent behind its raised neck, and the space between two. */
     private static final int RINGS = 11;
@@ -66,55 +88,89 @@ public final class BeastPainter extends PartPainter {
         pose.popPose();
     }
 
+    /** How far its jaws are open: it bites, or throws its head back to roar. */
+    private static float opens(Pose at) {
+        return Math.max(Mth.sin(at.bite * Mth.PI), Mth.clamp((-at.nod - 20) / 30, 0, 1));
+    }
+
     private void beast(Frame frame, Pose at) {
         float breath = Mth.sin(at.age * 0.07f);
         float strike = Mth.sin(at.bite * Mth.PI);
-        float stride = at.walk * 0.62f;
-        float bob = Math.abs(Mth.sin(stride)) * 1.2f * at.pace;
-        float hip = frame.tall - at.lying * (frame.tall - 5) + bob;
+        float stride = at.walk * STRIDE;
+        float moves = Math.min(1, at.pace * 2.5f) * (1 - at.lying);
+        float hip = Mth.lerp(at.lying, frame.tall - 0.4f, LIES) + 0.5f * moves * Mth.sin(2 * stride) - 1.5f * strike;
         pose.pushPose();
-        pose.translate(0, hip, 2 * strike);
+        pose.translate(0, hip, 0);
         pose.pushPose();
-        turnX(-6 * strike);
+        pose.translate(0, 0, 3 * strike);
+        turnX(5 * strike + 0.8f * moves * Mth.sin(2 * stride + 1));
+        turnY(2 * moves * Mth.sin(stride));
         part(frame.name + "_body", 0, 4 + 0.15f * breath, 0);
+        tail(frame, at);
 
         pose.translate(0, 4 + frame.neck, frame.head);
-        turnY(at.turn * 0.8f);
-        turnX(at.nod * 0.7f + 2 * breath + 8 * at.pace * Mth.sin(2 * stride) * 0.4f + 26 * strike - 4 * at.lying);
-        pose.scale(1 + APART / 8, 1 + APART / 8, 1);
-        part(frame.name + "_head", 0, APART, APART);
+        turnY(at.turn * 0.8f - 2 * moves * Mth.sin(stride));
+        turnX(at.nod * 0.7f + 2 * breath + 12 * strike + 10 * at.lying);
+        part(frame.name + "_head", 0, 0, 0);
+        if (frame.jaw > 0) {
+            pose.translate(0, -frame.chin, frame.jaw);
+            turnX(8 + 1.5f * breath + 34 * opens(at) - 5 * at.lying);
+            part(frame.name + "_jaw", 0, 0, 0);
+        }
         pose.popPose();
 
-        pose.pushPose();                                                                    // the tail falls, and rises at its end
-        pose.translate(0, 5, frame.back);
-        turnX(-frame.droop * (1 - 0.6f * at.lying));
+        for (int side = -1; side <= 1; side += 2) {
+            foreleg(frame, side, at, hip, moves, strike);
+            hindleg(frame, side, at, hip, moves);
+        }
+        pose.popPose();
+    }
+
+    /** It falls, and rises at its end. */
+    private void tail(Frame frame, Pose at) {
+        pose.pushPose();
+        pose.translate(0, 4 + frame.neck - 1, frame.back);
+        turnX(-50 + 34 * at.lying + 22 * Math.min(1, at.pace));
         for (int i = 0; i < frame.links; i++) {
             turnY((4 + 5 * at.pace) * Mth.sin(at.age * 0.08f - i * 0.7f));
             part(frame.name + "_tail", 0, 0, 0);
             pose.translate(0, 0, -5.4f);
-            turnX(i < 1 ? -14 : 17);
+            turnX(Mth.lerp(Math.min(1, at.pace), 16, 8) * (1 - 0.7f * at.lying));
         }
         if (frame == LION) {
             part("lion_tuft", 0, 0, 0);
         }
         pose.popPose();
+    }
 
-        // It walks a leg at a time; when it runs, the two of a pair nearly go together
-        float swing = 34 * at.pace;
-        for (int side = -1; side <= 1; side += 2) {
-            float late = side > 0 ? 0 : Mth.PI * (1 - 0.6f * at.pace);
-            // A hair apart, or the faces that touch those of the body would flicker
-            leg(frame.name + "_leg", side * (frame.wide + APART), frame.front + APART, Mth.sin(stride + late) * swing - 82 * at.lying - 30 * strike);
-            leg(frame.name + "_hind", side * (frame.wide + APART), frame.hind + APART, Mth.sin(stride + late + Mth.HALF_PI + 0.6f) * swing - 74 * at.lying);
-        }
+    private void foreleg(Frame frame, int side, Pose at, float hip, float moves, float strike) {
+        float[] step = step(at.walk * STRIDE + Mth.TWO_PI * (side < 0 ? 0.25f : 0.75f), GROUNDED);
+        float raised = side > 0 ? strike : 0;                                                 // it strikes with a paw as it bites
+        float back = -1 - side * (1 - moves) + moves * REACH * GROUNDED / 2 * step[0];
+        back = Mth.lerp(Math.max(at.lying, raised), back, 2 - frame.bone - frame.shin() + side * at.lying);
+        float up = 3.5f * moves * step[1] + 7 * raised;
+        pose.pushPose();
+        pose.translate(side * frame.wide, 0, frame.fore + 2 * strike);
+        bones(frame.name + "_leg", frame.bone, frame.name + "_shin", frame.shin(), back, hip - ANKLE - up, -1);
+        turnX(30 * moves * step[1] - 25 * raised);
+        part(frame.name + "_paw", 0, 0, 0);
         pose.popPose();
     }
 
-    private void leg(String part, float x, float z, float angle) {
+    private void hindleg(Frame frame, int side, Pose at, float hip, float moves) {
+        float[] step = step(at.walk * STRIDE + (side < 0 ? 0 : Mth.PI), GROUNDED);
+        float back = 2.5f + side * (1 - moves) + moves * REACH * GROUNDED / 2 * step[0];
+        float up = 3 * moves * step[1];
+        float tips = -78 * at.lying + 18 * moves * step[1];                                    // it sits on its heels when it lies
+        float heel = frame.heel() * Mth.cos(tips * Mth.DEG_TO_RAD);
         pose.pushPose();
-        pose.translate(x, 0, z);
-        turnX(angle);
-        part(part, 0, 0, 0);
+        pose.translate(side * frame.wide, 0, frame.hind);
+        bones(frame.name + "_hind", frame.bone, frame.name + "_shank", frame.shank(), Mth.lerp(at.lying, back, 3), hip - ANKLE - heel - up, 1);
+        turnX(tips);
+        part(frame.name + "_heel", 0, 0, 0);
+        pose.translate(0, -frame.heel(), 0);
+        turnX(-tips + 30 * moves * step[1]);
+        part(frame.name + "_paw", 0, 0, 0);
         pose.popPose();
     }
 
@@ -136,7 +192,11 @@ public final class BeastPainter extends PartPainter {
         }
         turnY(at.turn * 0.4f - sway);
         turnX(at.nod * 0.6f - 8 * raised + 6 * strike);
-        part("snake_head", 0, 0, 3);
+        pose.translate(0, 0, 3);
+        part("snake_head", 0, 0, 0);
+        pose.translate(0, 0, 1);
+        turnX(5 + 2 * Mth.sin(at.age * 0.07f) + 34 * opens(at));
+        part("snake_jaw", 0, 0, 0);
         pose.popPose();
 
         float x = 0;
