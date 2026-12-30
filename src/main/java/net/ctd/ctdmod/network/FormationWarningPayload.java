@@ -38,8 +38,8 @@ public record FormationWarningPayload(BlockPos center, Vec3 place, int ticks)
     }
 
     public void handle(Player player) {
-        if (player.level().isLoaded(center) && player.level().getBlockEntity(center) instanceof FormationCenter found) {
-            found.formationAnimation().warnings().add(place, ticks);
+        if (player.level().isLoaded(center)) {
+            FormationCenter.at(player.level(), center).ifPresent(found -> found.formationAnimation().warnings().add(place, ticks));
         }
     }
 }

@@ -15,6 +15,7 @@ import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
+import net.ctd.ctdmod.items.formation.FormationManuscriptItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
 import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.items.cultivation.LivreCultivationItem;
@@ -80,6 +81,14 @@ public class CTDItems {
             "formation_plan",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
             FormationPlanItem::new,
+            null
+    );
+
+    /** Not in a tab by itself: {@code FormationTabContents} adds one manuscript per formation. */
+    public static final ItemDefinition<FormationManuscriptItem> FORMATION_MANUSCRIPT = item(
+            "formation_manuscript",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_manuscript"),
+            FormationManuscriptItem::new,
             null
     );
 

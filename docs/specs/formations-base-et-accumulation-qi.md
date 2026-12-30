@@ -115,7 +115,7 @@ La première formation, l'Accumulation de Qi, augmente le Qi gagné en méditant
 | `items/formation/FormationPlanItem` | Plan : un seul objet, qui porte l'identifiant de sa formation |
 | `core/FormationTabContents` | Ajoute un plan par formation à l'onglet principal |
 | `core/definition/CTDDataMaps` | Déclare la table des carburants |
-| `command/FormationCommands` | `/formation level <1-4>` pour tester (opérateurs) |
+| `command/FormationCommands` | `/ctd formation level <1-4>` pour tester (opérateurs) |
 
 ### Fichiers existants modifiés
 

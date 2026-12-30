@@ -1,5 +1,8 @@
 {
   "values": [
-    "ctdmod:inner_blast"
+    "ctdmod:inner_blast",
+    "ctdmod:star_drain",
+    "ctdmod:star_excess",
+    "ctdmod:bell_wave"
   ]
 }

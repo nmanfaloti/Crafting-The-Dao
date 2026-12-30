@@ -50,6 +50,7 @@
     "cooldown_ticks": 0,
     "max_seen_creatures": 32
   },
+  "instant": false,
   "max_radius": {
     "novice": 1,
     "intermediate": 2,

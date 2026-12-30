@@ -1,0 +1,156 @@
+{
+  "known_at_start": [
+    "ctdmod:qi_gathering"
+  ],
+  "places": [
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.dungeon"
+      },
+      "loot_tables": [
+        "minecraft:chests/simple_dungeon"
+      ],
+      "level": "novice",
+      "chance": 0.25
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.jungle_temple"
+      },
+      "loot_tables": [
+        "minecraft:chests/jungle_temple"
+      ],
+      "level": "novice",
+      "chance": 0.25
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.desert_temple"
+      },
+      "loot_tables": [
+        "minecraft:chests/desert_pyramid"
+      ],
+      "level": "novice",
+      "chance": 0.25
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.shipwreck"
+      },
+      "loot_tables": [
+        "minecraft:chests/shipwreck_map",
+        "minecraft:chests/shipwreck_supply",
+        "minecraft:chests/shipwreck_treasure"
+      ],
+      "level": "novice",
+      "chance": 0.25
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.mineshaft"
+      },
+      "loot_tables": [
+        "minecraft:chests/abandoned_mineshaft"
+      ],
+      "level": "novice",
+      "chance": 0.25
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.stronghold_library"
+      },
+      "loot_tables": [
+        "minecraft:chests/stronghold_library"
+      ],
+      "level": "novice",
+      "chance": 0.25
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.nether_fortress"
+      },
+      "loot_tables": [
+        "minecraft:chests/nether_bridge"
+      ],
+      "level": "intermediate",
+      "chance": 0.15
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.bastion"
+      },
+      "loot_tables": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/bastion_bridge",
+        "minecraft:chests/bastion_hoglin_stable",
+        "minecraft:chests/bastion_other"
+      ],
+      "level": "intermediate",
+      "chance": 0.15
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.ancient_city"
+      },
+      "loot_tables": [
+        "minecraft:chests/ancient_city"
+      ],
+      "level": "advanced",
+      "chance": 0.15
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.wither"
+      },
+      "loot_tables": [
+        "minecraft:entities/wither"
+      ],
+      "formations": [
+        "ctdmod:immortal_extermination"
+      ]
+    },
+    {
+      "name": {
+        "translate": "formation_place.ctdmod.ender_dragon"
+      },
+      "loot_tables": [
+        "ctdmod:bosses/ender_dragon"
+      ],
+      "formations": [
+        "ctdmod:spirit_source"
+      ]
+    }
+  ],
+  "merchants": [
+    {
+      "profession": "minecraft:librarian",
+      "profession_level": 3,
+      "level": "novice",
+      "emeralds": 24,
+      "xp": 20
+    },
+    {
+      "profession": "minecraft:librarian",
+      "profession_level": 5,
+      "level": "intermediate",
+      "emeralds": 48
+    },
+    {
+      "level": "novice",
+      "emeralds": 32
+    }
+  ],
+  "copy": {
+    "items": {
+      "minecraft:paper": 1,
+      "minecraft:ink_sac": 1
+    },
+    "crystal": "ctdmod:spirit_crystal",
+    "crystals": {
+      "novice": 1,
+      "intermediate": 2,
+      "advanced": 4,
+      "grandmaster": 8
+    }
+  }
+}

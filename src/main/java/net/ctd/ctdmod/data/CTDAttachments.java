@@ -14,6 +14,7 @@ import net.ctd.ctdmod.formation.effect.AlertMemory;
 import net.ctd.ctdmod.formation.effect.Lingering;
 import net.ctd.ctdmod.formation.effect.Rebirth;
 import net.ctd.ctdmod.formation.effect.Serenity;
+import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.fusion.FormationFusion;
 import net.ctd.ctdmod.formation.fusion.room.RoomVisit;
 import net.ctd.ctdmod.formation.guest.Invitations;
@@ -127,6 +128,15 @@ public final class CTDAttachments {
             AttachmentType.builder(() -> Discoveries.<FormationFusion>none())
                 .serialize(Discoveries.codec(CTDRegistries.FORMATION_FUSION))
                 .sync((holder, to) -> holder == to, Discoveries.streamCodec(CTDRegistries.FORMATION_FUSION))
+                .copyOnDeath()
+                .build());
+
+    /** Formations découvertes par un joueur, gardées à la mort ; il est le seul client à les connaître. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Discoveries<Formation>>> FORMATIONS =
+        DR.register("formation_discoveries", () ->
+            AttachmentType.builder(() -> Discoveries.<Formation>none())
+                .serialize(Discoveries.codec(CTDRegistries.FORMATION))
+                .sync((holder, to) -> holder == to, Discoveries.streamCodec(CTDRegistries.FORMATION))
                 .copyOnDeath()
                 .build());
 
@@ -304,6 +314,15 @@ public final class CTDAttachments {
                 .build()
         );
 
+    /** The formation that a player chose to draw with their skill. They are the only client to know it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.minecraft.resources.ResourceLocation>> INSTANT_FORMATION =
+        DR.register("instant_formation", () ->
+            AttachmentType.builder(() -> net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "none"))
+                .serialize(net.minecraft.resources.ResourceLocation.CODEC)
+                .sync((holder, to) -> holder == to && to.connection != null && to.connection.hasChannel(SyncAttachmentsPayload.TYPE), net.minecraft.resources.ResourceLocation.STREAM_CODEC)
+                .copyOnDeath()
+                .build());
+
     /** Ticks the soul of a player can still stay away from their body, 0 when it is in it. Never saved: it is back when they are. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> SOUL_AWAY =
         DR.register("soul_away", () -> AttachmentType.builder(() -> 0).build());
@@ -312,6 +331,33 @@ public final class CTDAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.SkillCaster>> SKILL_CASTER =
         DR.register("skill_caster", () -> AttachmentType.builder(holder ->
                 new net.ctd.ctdmod.skill.SkillCaster((net.minecraft.world.entity.player.Player) holder)).build());
+
+    /** Game time until which the Qi of someone is sealed, see {@link net.ctd.ctdmod.skill.Seal}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> SEALED_UNTIL =
+        DR.register("sealed_until", () -> AttachmentType.builder(() -> 0L).build());
+
+    /** The creature in the sleeve of a player; kept on death when there was no room for it to come out. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.effect.SleeveKeep>> SLEEVE =
+        DR.register("sleeve", () ->
+            AttachmentType.builder(net.ctd.ctdmod.skill.effect.SleeveKeep::nothing)
+                .serialize(net.ctd.ctdmod.skill.effect.SleeveKeep.CODEC)
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Present on a player whose sleeve holds someone. All those who see them are told. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SLEEVE_FULL =
+        DR.register("sleeve_full", () ->
+            AttachmentType.builder(() -> true)
+                .sync((holder, to) -> to.connection != null && to.connection.hasChannel(SyncAttachmentsPayload.TYPE), ByteBufCodecs.BOOL)
+                .build());
+
+    /** Present on a player who is in the sleeve of another. All those who see them are told. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.skill.effect.SleeveStay>> IN_SLEEVE =
+        DR.register("in_sleeve", () ->
+            AttachmentType.builder(net.ctd.ctdmod.skill.effect.SleeveStay::nowhere)
+                .sync((holder, to) -> to.connection != null && to.connection.hasChannel(SyncAttachmentsPayload.TYPE), net.ctd.ctdmod.skill.effect.SleeveStay.STREAM_CODEC)
+                .build());
 
     /** Pill blessings waiting for the next Tribulation (protection, breakthrough). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ctd.ctdmod.tribulation.TribulationBlessing>> TRIBULATION_BLESSING =

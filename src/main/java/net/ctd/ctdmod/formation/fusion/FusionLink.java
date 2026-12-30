@@ -108,7 +108,7 @@ public final class FusionLink {
 
     /** Whether it may merge now. */
     boolean canMerge() {
-        return fusion == null && !refused && runner.isActive();
+        return fusion == null && !refused && runner.isActive() && !runner.isBrief();
     }
 
     /** Whether it was already merged the same way before. */

@@ -35,8 +35,8 @@ public record SwordStrikePayload(BlockPos center, int sword, int target, int fli
     }
 
     public void handle(Player player) {
-        if (player.level().isLoaded(center) && player.level().getBlockEntity(center) instanceof FormationCenter found) {
-            found.formationAnimation().swords().launch(sword, target, flightTicks);
+        if (player.level().isLoaded(center)) {
+            FormationCenter.at(player.level(), center).ifPresent(found -> found.formationAnimation().swords().launch(sword, target, flightTicks));
         }
     }
 }

@@ -52,6 +52,9 @@ public final class RuneDrawing {
             return answer(context, player -> Optional.of(
                     Component.translatable("message.ctdmod.formation.unknown_plan")));
         }
+        if (context.getPlayer() != null && !FormationKnowledge.canUse(context.getPlayer(), formation)) {
+            return answer(context, player -> Optional.of(Component.translatable(FormationKnowledge.UNKNOWN)));
+        }
         return draw(context, CTDBlocks.FORMATION_CENTER_RUNE.get(),
                 (rune, player) -> ((FormationCenterRuneEntity) rune).setDrawn(formation, player), cost);
     }

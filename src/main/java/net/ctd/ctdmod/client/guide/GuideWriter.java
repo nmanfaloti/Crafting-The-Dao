@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.client.guide;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import net.ctd.ctdmod.client.page.Page;
 import net.ctd.ctdmod.client.page.PageRule;
@@ -20,6 +22,8 @@ public final class GuideWriter {
     private static final int SPACE_ABOVE_HEADING = 4;
     private static final int LINE_INDENT = 8;
     private static final int SPACE_ABOVE_LINK = 2;
+    private static final int ACTION_WIDTH = 60;
+    private static final int ACTION_GAP = 6;
     /** Of the strongest of the three colours of a text, out of 255. */
     private static final int MIN_BRIGHTNESS = 190;
     private static final Component LINE_START = Component.literal("•");
@@ -81,6 +85,13 @@ public final class GuideWriter {
     public void link(Component name, ResourceLocation target) {
         page.add(new UiSpacer(0, SPACE_ABOVE_LINK),
                 new UiLink(Page.small(name), () -> opener.accept(target)).shadow().color(UiTheme.COLD_TEXT));
+    }
+
+    /** A button with a text next to it, which may both change. */
+    public void action(Component label, Runnable action, BooleanSupplier enabled, Supplier<Component> note) {
+        page.add(new UiSpacer(0, SPACE_ABOVE_LINK));
+        row(ACTION_GAP, Page.button(ACTION_WIDTH, label, action).enabledWhen(enabled),
+                Page.note(note).color(UiTheme.TEXT_HINT).wrap(width - ACTION_WIDTH - ACTION_GAP));
     }
 
     public void row(int gap, UiElement... elements) {

@@ -17,9 +17,10 @@ import net.minecraft.util.Mth;
  * ticks, clockwise if positive and the other way if negative.
  *
  * @param ready from 0 to 1, whether the effect of the formation has all it needs
+ * @param countdown of a formation that does not last: its edge shows it
  */
 record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, float partialTick, float ready,
-        float limit) {
+        float limit, @Nullable Countdown countdown) {
     /** Height of the light rising around a circle. */
     static final float LIGHT_HEIGHT = 1.1f;
     /** Rows of a picture of lines. */
@@ -31,6 +32,12 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
     static final float LIMIT_WIDTH = 0.35f;
     private static final int LIGHT_SEGMENTS = 64;
     private static final int RING_SEGMENTS = 96;
+    /** Parts of a segment that go out one after the other. */
+    private static final int COUNTDOWN_PARTS = 4;
+    /** Its edge is easier to see: it is read in a fight. */
+    private static final float COUNTDOWN_WIDTH = 0.5f;
+    /** Length of the end that burns, in turns. */
+    private static final float HEAD = 0.012f;
     /** The way from the centre to the ends of the segments of a ring, and to their middles. */
     private static final float[] RING_X = new float[RING_SEGMENTS + 1];
     private static final float[] RING_Z = new float[RING_SEGMENTS + 1];
@@ -224,6 +231,10 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
      * @param hole where it is not drawn, if there is one
      */
     void limitLine(Line line, ZoneForm form, float progress, @Nullable Hole hole) {
+        if (countdown != null) {
+            countdownLine(line, form, progress, countdown);
+            return;
+        }
         switch (form) {
             case ROUND -> ring(line.lines, line.row, limit, progress, LIMIT_WIDTH, hole);
             case SQUARE -> {
@@ -234,6 +245,46 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
                 }
             }
         }
+    }
+
+    /** The edge of a formation that does not last: it is drawn clockwise from the front, then goes out the same way. */
+    private void countdownLine(Line line, ZoneForm form, float progress, Countdown time) {
+        VertexConsumer buffer = buffers.getBuffer(line.lines);
+        float v0 = lineTop(line.row);
+        float v1 = lineBottom(line.row);
+        for (int i = 0; i < RING_SEGMENTS * COUNTDOWN_PARTS; i++) {
+            float from = (float) i / (RING_SEGMENTS * COUNTDOWN_PARTS);
+            float to = (float) (i + 1) / (RING_SEGMENTS * COUNTDOWN_PARTS);
+            if (time.has((from + to) / 2, progress)) {
+                part(buffer, form, from, to, COUNTDOWN_WIDTH, v0, v1);
+            }
+        }
+        if (time.left() > 0 && time.left() < 1) {
+            // its end burns
+            part(buffer, form, time.head(), time.head() + HEAD, COUNTDOWN_WIDTH * 2, v0, v1);
+            part(buffer, form, time.head(), time.head() + HEAD / 2, COUNTDOWN_WIDTH * 3, v0, v1);
+        }
+    }
+
+    /** A part of the edge between two turns. */
+    private void part(VertexConsumer buffer, ZoneForm form, float from, float to, float width, float v0, float v1) {
+        float in = 1 - width / 2 / limit;
+        float out = 1 + width / 2 / limit;
+        float start = edge(form, from);
+        float end = edge(form, to);
+        float startX = x(start, from), startZ = z(start, from), endX = x(end, to), endZ = z(end, to);
+        point(buffer, startX * out, 0, startZ * out, 0, v0, 1);
+        point(buffer, startX * in, 0, startZ * in, 0, v1, 1);
+        point(buffer, endX * in, 0, endZ * in, 1, v1, 1);
+        point(buffer, endX * out, 0, endZ * out, 1, v0, 1);
+    }
+
+    /** How far the edge of the zone is at this turn. */
+    private float edge(ZoneForm form, float turn) {
+        return switch (form) {
+            case ROUND -> limit;
+            case SQUARE -> limit / Math.max(Mth.abs(x(1, turn)), Mth.abs(z(1, turn)));
+        };
     }
 
     /** One side of a square edge, cut in two by the hole if it goes through it. */
@@ -264,9 +315,33 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
         }
     }
 
+    /** A wall of light only where the edge still is. */
+    private void countdownLight(RenderType type, ZoneForm form, int turnTicks, float progress, Countdown time) {
+        VertexConsumer buffer = buffers.getBuffer(type);
+        float turn = turn(turnTicks);
+        float height = LIGHT_HEIGHT * progress;
+        for (int i = 0; i < RING_SEGMENTS; i++) {
+            float from = (float) i / RING_SEGMENTS;
+            float to = (float) (i + 1) / RING_SEGMENTS;
+            if (!time.has((from + to) / 2, 1)) {
+                continue;
+            }
+            float start = edge(form, from);
+            float end = edge(form, to);
+            point(buffer, x(start, from), 0, z(start, from), from - turn, 1, progress);
+            point(buffer, x(end, to), 0, z(end, to), to - turn, 1, progress);
+            point(buffer, x(end, to), height, z(end, to), to - turn, 0, progress);
+            point(buffer, x(start, from), height, z(start, from), from - turn, 0, progress);
+        }
+    }
+
     /** Draws a wall of light rising around a round zone. */
     void light(RenderType type, int turnTicks, float progress) {
         if (progress <= 0) {
+            return;
+        }
+        if (countdown != null) {
+            countdownLight(type, ZoneForm.ROUND, turnTicks, progress, countdown);
             return;
         }
         VertexConsumer buffer = buffers.getBuffer(type);
@@ -291,6 +366,10 @@ record CirclePainter(PoseStack poseStack, MultiBufferSource buffers, long time, 
     /** Draws walls of light rising around a square zone, moving along it. */
     void squareLight(RenderType type, int turnTicks, float progress) {
         if (progress <= 0) {
+            return;
+        }
+        if (countdown != null) {
+            countdownLight(type, ZoneForm.SQUARE, turnTicks, progress, countdown);
             return;
         }
         VertexConsumer buffer = buffers.getBuffer(type);

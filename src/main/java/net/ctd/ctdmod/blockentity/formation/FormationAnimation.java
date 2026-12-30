@@ -22,8 +22,8 @@ public final class FormationAnimation {
     private static final int HIT_TICKS = 12;
     private static final int SHATTER_TICKS = 24;
 
-    private final Transition circle = new Transition(CIRCLE_TICKS);
-    private final Transition dome = new Transition(DOME_TICKS);
+    private final Transition circle;
+    private final Transition dome;
     private final Transition ready = new Transition(CIRCLE_TICKS);
     private final RuneSetAnimation runes = new RuneSetAnimation();
     private final SwordAnimation swords = new SwordAnimation();
@@ -44,7 +44,23 @@ public final class FormationAnimation {
     private AABB bounds;
     private long boundsTime;
 
-    void tick(FormationRunner runner) {
+    public FormationAnimation() {
+        this(CIRCLE_TICKS, DOME_TICKS);
+    }
+
+    /** One that does not take the usual time to open. */
+    public FormationAnimation(int circleTicks, int domeTicks) {
+        circle = new Transition(circleTicks);
+        dome = new Transition(domeTicks);
+    }
+
+    /** It opens now, and not some time ago. */
+    public void open() {
+        circle.restart();
+        dome.restart();
+    }
+
+    public void tick(FormationRunner runner) {
         boolean active = runner.isActive();
         if (runner.isBreached() && !breached) {
             stillSince = runner.level().getGameTime();
@@ -66,7 +82,7 @@ public final class FormationAnimation {
     }
 
     /** Handles a block event of the centre. Returns whether it was for the animation. */
-    boolean handleEvent(int event) {
+    public boolean handleEvent(int event) {
         switch (event) {
             case FormationRunner.EVENT_HIT -> hitAge = 0;
             case FormationRunner.EVENT_SHATTER -> {

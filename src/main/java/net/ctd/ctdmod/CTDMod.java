@@ -70,7 +70,7 @@ public class CTDMod {
         modEventBus.addListener(CTDMod::registerCapabilities);
         modEventBus.addListener(CTDNetwork::register);
         modEventBus.addListener(CTDDataMaps::register);
-        modEventBus.addListener(FormationTabContents::addPlans);
+        modEventBus.addListener(FormationTabContents::addPlansAndManuscripts);
 
         CTDDataComponents.DR.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDHerbs.register(modEventBus);
@@ -105,6 +105,7 @@ public class CTDMod {
         net.ctd.ctdmod.combat.style.RandomStyleFunction.register(modEventBus);
         net.ctd.ctdmod.skill.SkillEffects.register(modEventBus);
         net.ctd.ctdmod.skill.RandomSkillFunction.register(modEventBus);
+        net.ctd.ctdmod.formation.ManuscriptLoot.register(modEventBus);
         AlchemistVillager.register(modEventBus);
         HerbalistVillager.register(modEventBus);
         MiniGameTypes.register(modEventBus);

@@ -23,6 +23,10 @@ import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiLive;
 import net.ctd.ctdmod.client.ui.widget.UiScrollPanel;
 import net.ctd.ctdmod.client.ui.widget.UiSpacer;
+import net.ctd.ctdmod.client.render.formation.FormationSigns;
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.formation.Formation;
+import net.ctd.ctdmod.network.ChooseForSkillPayload;
 import net.ctd.ctdmod.network.EquipSkillPayload;
 import net.ctd.ctdmod.skill.PlayerSkills;
 import net.ctd.ctdmod.skill.Skill;
@@ -35,11 +39,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The skills of each sect on the left, the chosen one and those at hand on the right, and the player between them.
+ * The skills the player learned, by sect, on the left, the chosen one and those at hand on the right, and the player between them.
  * The arrows choose a skill, the key that casts from a slot puts it there, and the numbers go from one set to another.
  */
 final class SkillScreen extends PageScreen {
@@ -157,26 +162,24 @@ final class SkillScreen extends PageScreen {
 
     @Override
     protected void build() {
-        List<ResourceLocation> all = Skills.all(registries());
+        List<ResourceLocation> all = Skills.all(registries()).stream().filter(skills()::knows).toList();
         if (chosen == null && !all.isEmpty()) {
-            chosen = atHand().stream().flatMap(Optional::stream).filter(all::contains).findFirst()
-                    .orElseGet(() -> all.stream().filter(skills()::knows).findFirst().orElse(all.getFirst()));
+            chosen = atHand().stream().flatMap(Optional::stream).filter(all::contains).findFirst().orElse(all.getFirst());
         }
         int inner = panelWidth() - PADDING * 2;
         int innerHeight = height - MARGIN - panelTop() - PADDING * 2;
-        // How many are learned, where there is room for it
+        // How many there are, where there is room for it
         boolean narrow = font.width(UiSkin.grandTitre(title)) + GAP + font.width(Page.small(count(all))) > inner;
         UiElement left = UiContainer.column(GAP,
-                Page.heading(narrow ? Page.bigTitle(title) : new PageSides(inner, Page.bigTitle(title), Page.note(() -> count(all)).color(UiTheme.TEXT_HINT)), inner), list(all, inner, innerHeight - Page.HEADING_HEIGHT - GAP));
+                Page.heading(narrow ? Page.bigTitle(title) : new PageSides(inner, Page.bigTitle(title), Page.note(count(all)).color(UiTheme.TEXT_HINT)), inner), list(all, inner, innerHeight - Page.HEADING_HEIGHT - GAP));
         add(left, (UiRoots.Placement) (panel, screenWidth, screenHeight) -> panel.setPosition(MARGIN + PADDING, panelTop() + PADDING));
         add(side(inner, innerHeight), (UiRoots.Placement) (panel, screenWidth, screenHeight) ->
                 panel.setPosition(screenWidth - MARGIN - panelWidth() + PADDING, panelTop() + PADDING));
         reveal = true;
     }
 
-    /** How many of them are learned. */
-    private Component count(List<ResourceLocation> some) {
-        return text("count", some.stream().filter(skills()::knows).count(), some.size());
+    private static Component count(List<ResourceLocation> some) {
+        return Component.literal(String.valueOf(some.size()));
     }
 
     private UiElement list(List<ResourceLocation> all, int width, int height) {
@@ -184,6 +187,9 @@ final class SkillScreen extends PageScreen {
         rows.clear();
         int room = width - SCROLLBAR;
         UiContainer groups = UiContainer.column(GROUP_GAP);
+        if (all.isEmpty()) {
+            groups.add(Page.note(text("none")).color(UiTheme.TEXT_HINT).wrap(room));
+        }
         // Those of no sect have an empty name, which comes first
         all.stream().collect(Collectors.groupingBy(id -> Skills.get(registries(), id).flatMap(Skill::sect).map(ResourceLocation::toString).orElse(""), TreeMap::new, Collectors.toList()))
                 .values().forEach(group -> groups.add(group(group, room)));
@@ -193,7 +199,7 @@ final class SkillScreen extends PageScreen {
 
     private UiElement group(List<ResourceLocation> skills, int width) {
         UiContainer all = UiContainer.column(LINE_GAP, new PageSides(width, Page.title(sect(skills.getFirst())).color(SkillIcon.color(skills.getFirst())),
-                Page.note(() -> count(skills)).color(UiTheme.TEXT_HINT)));
+                Page.note(count(skills)).color(UiTheme.TEXT_HINT)));
         int columns = Math.max(1, width / CELL);
         for (int from = 0; from < skills.size(); from += columns) {
             List<ResourceLocation> row = skills.subList(from, Math.min(skills.size(), from + columns));
@@ -210,7 +216,7 @@ final class SkillScreen extends PageScreen {
     }
 
     private SkillOrb orb(ResourceLocation id) {
-        SkillOrb orb = new SkillOrb(CELL, RADIUS, () -> Optional.of(id), () -> skills().knows(id))
+        SkillOrb orb = new SkillOrb(CELL, RADIUS, () -> Optional.of(id), () -> true)
                 .chosenWhen(() -> id.equals(chosen)).atHandWhen(() -> atHand().contains(Optional.of(id))).onPress(button -> take(id, button));
         orb.tooltip(Skills.title(id));
         orbs.put(id, orb);
@@ -240,13 +246,13 @@ final class SkillScreen extends PageScreen {
         UiElement atHand = UiContainer.column(GAP, Page.heading(new PageSides(width, Page.title(Page.fit(font, text("slots"), width - SetTab.WIDTH * PlayerSkills.SETS - GAP, UiSkin::texte)), sets), width), UiContainer.column(GAP, places, Page.note(() -> Page.fit(font, hint(), width)).color(UiTheme.TEXT_HINT)));
         atHand.measure(font);
         return UiContainer.column(GAP, new UiScrollPanel(height - atHand.height() - GAP, 0, new UiSpacer(width - SCROLLBAR, 0),
-                new UiLive<>(() -> new Shown(chosen, skills()), now -> detail(width - SCROLLBAR))), atHand);
+                new UiLive<>(() -> new Shown(chosen, skills(), choice()), now -> detail(width - SCROLLBAR))), atHand);
     }
 
     /** What the keys of the slots would do. */
     private Component hint() {
-        if (chosen == null || !skills().knows(chosen)) {
-            return text("hint.unknown");
+        if (chosen == null) {
+            return Component.empty();
         }
         int place = atHand().indexOf(Optional.of(chosen));
         return place >= 0 ? text("hint.remove", SkillKeys.castKey(place))
@@ -254,7 +260,12 @@ final class SkillScreen extends PageScreen {
     }
 
     /** What the detail is made from. */
-    private record Shown(@Nullable ResourceLocation skill, PlayerSkills skills) {
+    private record Shown(@Nullable ResourceLocation skill, PlayerSkills skills, Optional<ResourceLocation> choice) {
+    }
+
+    /** The formation that the chosen skill draws, if it is one of those that offer some. */
+    private Optional<ResourceLocation> choice() {
+        return Optional.ofNullable(chosen).flatMap(id -> Skills.get(registries(), id)).flatMap(skill -> skill.effect().choice(minecraft.player));
     }
 
     /** What is in a slot, if a datapack did not take it away. */
@@ -269,28 +280,52 @@ final class SkillScreen extends PageScreen {
         if (skill == null) {
             return all;
         }
-        boolean known = skills().knows(id);
         int beside = width - BIG - GAP;
-        all.add(UiContainer.row(GAP, new SkillOrb(BIG, BIG_RADIUS, () -> Optional.of(id), () -> known), UiContainer.column(LINE_GAP,
+        all.add(UiContainer.row(GAP, new SkillOrb(BIG, BIG_RADIUS, () -> Optional.of(id), () -> true), UiContainer.column(LINE_GAP,
                 Page.title(Skills.title(id)).wrap(beside), Page.note(sect(id)).color(SkillIcon.color(id)), Page.hint(skill.realmName()).wrap(beside))).align(UiContainer.Align.CENTER));
-        if (!known) {
-            all.add(Page.note(text("unknown.tip", skill.realmName())).color(UiTheme.WARNING).wrap(width));
-        }
         all.add(Page.note(Skills.description(id)).wrap(width));
+        List<ResourceLocation> choices = skill.effect().choices(minecraft.player);
+        if (!choices.isEmpty()) {
+            all.add(Page.section(text("formation"), width, choices(id, choices, width)));
+        }
         int rank = rank(id, skill);
-        UiContainer facts = UiContainer.column(LINE_GAP, fact(text("cost"), Page.note(text("cost.value", SkillEffect.Fact.number(100 * skill.cost(rank))))));
+        UiContainer facts = UiContainer.column(LINE_GAP, fact(text("cost"), Page.note(text("cost.value", SkillEffect.Fact.number(100 * skill.cost(minecraft.player, rank))))));
         for (SkillEffect.Fact fact : skill.effect().facts(minecraft.player, rank, skill.mastery().costAt(rank))) {
             facts.add(fact(fact.name(), Page.note(fact.value()).wrap(width - NAMES)));
         }
         all.add(Page.section(text("effects"), width, facts));
-        if (known) {
-            int ranks = skill.mastery().ranks();
-            int uses = skills().uses(id);
-            UiContainer mastery = UiContainer.column(LINE_GAP, Page.note(text("mastery.value", rank, ranks)), new PagePips(rank, ranks));
-            skill.mastery().next(uses).ifPresent(needed -> mastery.add(Page.hint(text("mastery.next", uses, needed)).wrap(width)));
-            all.add(Page.section(text("mastery"), width, mastery));
+        int ranks = skill.mastery().ranks();
+        int uses = skills().uses(id);
+        UiContainer mastery = UiContainer.column(LINE_GAP, Page.note(text("mastery.value", rank, ranks)), new PagePips(rank, ranks));
+        skill.mastery().next(uses).ifPresent(needed -> mastery.add(Page.hint(text("mastery.next", uses, needed)).wrap(width)));
+        all.add(Page.section(text("mastery"), width, mastery));
+        return all;
+    }
+
+    /** The formations that a skill offers, with the name of the one it draws. */
+    private UiElement choices(ResourceLocation skill, List<ResourceLocation> some, int width) {
+        UiContainer all = UiContainer.column(LINE_GAP);
+        choice().ifPresent(now -> all.add(Page.note(nameOf(now)).wrap(width)));
+        int columns = Math.max(1, width / ChoiceButton.SIDE);
+        for (int from = 0; from < some.size(); from += columns) {
+            UiContainer line = UiContainer.row(0);
+            for (ResourceLocation one : some.subList(from, Math.min(some.size(), from + columns))) {
+                ChoiceButton button = new ChoiceButton(FormationSigns.texture(registries().registryOrThrow(CTDRegistries.FORMATION).getOrThrow(formation(one)).look()),
+                        () -> choice().equals(Optional.of(one)), () -> PacketDistributor.sendToServer(new ChooseForSkillPayload(skill, one)));
+                button.tooltip(nameOf(one));
+                line.add(button);
+            }
+            all.add(line);
         }
         return all;
+    }
+
+    private static ResourceKey<Formation> formation(ResourceLocation id) {
+        return ResourceKey.create(CTDRegistries.FORMATION, id);
+    }
+
+    private static Component nameOf(ResourceLocation formation) {
+        return Formation.displayName(formation(formation));
     }
 
     private static UiElement fact(Component name, UiElement value) {
@@ -301,13 +336,13 @@ final class SkillScreen extends PageScreen {
 
     private void take(ResourceLocation skill, int button) {
         chosen = skill;
-        held = button == InputConstants.MOUSE_BUTTON_LEFT && skills().knows(skill);
+        held = button == InputConstants.MOUSE_BUTTON_LEFT;
     }
 
     private void press(int slot, int button) {
         if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             equip(slot, Optional.empty());
-        } else if (button == InputConstants.MOUSE_BUTTON_LEFT && chosen != null && skills().knows(chosen)) {
+        } else if (button == InputConstants.MOUSE_BUTTON_LEFT && chosen != null) {
             equip(slot, Optional.of(chosen));
         }
     }
@@ -322,7 +357,7 @@ final class SkillScreen extends PageScreen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         for (int slot = 0; slot < PlayerSkills.SLOTS; slot++) {
             if (SkillKeys.CAST.get(slot).matches(keyCode, scanCode)) {
-                if (chosen != null && skills().knows(chosen)) {
+                if (chosen != null) {
                     equip(slot, atHand().get(slot).equals(Optional.of(chosen)) ? Optional.empty() : Optional.of(chosen));
                 }
                 return true;

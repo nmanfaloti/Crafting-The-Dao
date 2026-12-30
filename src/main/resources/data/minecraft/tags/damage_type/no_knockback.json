@@ -9,6 +9,9 @@
     "ctdmod:inner_blast",
     "ctdmod:soul_strike",
     "ctdmod:skill_strike",
-    "ctdmod:qi_art"
+    "ctdmod:qi_art",
+    "ctdmod:star_drain",
+    "ctdmod:star_excess",
+    "ctdmod:bell_wave"
   ]
 }

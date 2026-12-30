@@ -199,6 +199,7 @@ public class CTDClientMod {
         // drawn with the light it leaves
         event.registerEntityRenderer(CTDEntities.LOOSE_SOUL.get(), NoopRenderer::new);
         event.registerEntityRenderer(CTDEntities.LIGHTNING_IMAGE.get(), net.ctd.ctdmod.client.skill.LightningImageRenderer::new);
+        event.registerEntityRenderer(CTDEntities.EMPTY_SKIN.get(), net.ctd.ctdmod.client.skill.EmptySkinRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_FIELD.get(), FlameFieldRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLAME_SPIRIT.get(), FlameSpiritRenderer::new);
     }

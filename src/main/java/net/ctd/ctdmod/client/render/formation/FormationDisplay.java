@@ -7,6 +7,7 @@ import net.ctd.ctdmod.client.multiblock.GhostVertexConsumer;
 import net.ctd.ctdmod.formation.DomeShape;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationSight;
+import net.ctd.ctdmod.formation.brief.BriefCenter;
 import net.ctd.ctdmod.formation.effect.SwordOrbit;
 import net.ctd.ctdmod.formation.rune.RuneValues;
 import net.minecraft.client.Minecraft;
@@ -45,8 +46,8 @@ final class FormationDisplay {
         RuneLayers runes = new RuneLayers(painter, animation.runes(), animation.radius(), center.getLevel());
         if (animation.isShown()) {
             circle.draw(painter, animation.radius(), animation.circle(partialTick));
-            painter.limitLine(circle.limitLine(), animation.zone().form(),
-                    CirclePainter.part(animation.circle(partialTick), LIMIT_START, 1), FusionRibbon.holeIn(center));
+            float limit = CirclePainter.part(animation.circle(partialTick), LIMIT_START, 1);
+            painter.limitLine(circle.limitLine(), animation.zone().form(), limit, FusionRibbon.holeIn(center));
             runes.draw();
             LinkLayer.draw(painter, center, animation.circle(partialTick));
             FusionRibbon.draw(painter, center, animation.circle(partialTick));
@@ -78,8 +79,9 @@ final class FormationDisplay {
         float limit = (float) animation.zone().reach();
         return animation.isBreached()
                 ? new CirclePainter(poseStack, type -> new GhostVertexConsumer(buffers.getBuffer(type), BREACHED_LIGHT,
-                        BREACHED_LIGHT, BREACHED_LIGHT, BREACHED_ALPHA), time, 0, 0, limit)
-                : new CirclePainter(poseStack, buffers, time, partialTick, animation.ready(partialTick), limit);
+                        BREACHED_LIGHT, BREACHED_LIGHT, BREACHED_ALPHA), time, 0, 0, limit, null)
+                : new CirclePainter(poseStack, buffers, time, partialTick, animation.ready(partialTick), limit,
+                        center instanceof BriefCenter brief ? Countdown.of(brief, partialTick) : null);
     }
 
     /** Runes may make the warnings harder to see. */

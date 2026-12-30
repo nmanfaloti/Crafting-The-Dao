@@ -16,6 +16,7 @@
     "vein_factor": 1.5,
     "high_altitude": 100
   },
+  "instant": false,
   "max_radius": {
     "novice": 5,
     "intermediate": 9,

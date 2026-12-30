@@ -42,11 +42,15 @@ public final class FormationManager {
         return formations == null ? Set.of() : formations.all();
     }
 
-    /** The running formations of a kind that belong to the same player as another one, in any dimension. */
+    /**
+     * The running formations of a kind that belong to the same player as another one, in any dimension. Those a skill
+     * drew for a moment do not count.
+     */
     public static Stream<ActiveFormation> sameOwner(ActiveFormation formation, Formation kind) {
         return ACTIVE.values().stream().flatMap(formations -> formations.all().stream())
                 .filter(other -> other != formation && other.formation() == kind && other.owner() != null
-                        && other.owner().equals(formation.owner()));
+                        && other.owner().equals(formation.owner())
+                        && !(other instanceof FormationRunner runner && runner.isBrief()));
     }
 
     /** The running formations whose dome may be met on the way, without looking at those far from it. */

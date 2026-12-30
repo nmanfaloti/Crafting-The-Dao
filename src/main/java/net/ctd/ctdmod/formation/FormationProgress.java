@@ -3,13 +3,14 @@ package net.ctd.ctdmod.formation;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 /** Reads and raises a player's mastery of formations. */
 public final class FormationProgress {
     private FormationProgress() {
     }
 
-    public static FormationLevel levelOf(ServerPlayer player) {
+    public static FormationLevel levelOf(Player player) {
         return player.getData(CTDAttachments.FORMATION).level();
     }
 

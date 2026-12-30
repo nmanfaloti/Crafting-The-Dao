@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Commandes liées au système de cultivation.
  * <p>
- * Fournit notamment : {@code /cultivation add_qi <amount>}.
+ * Fournit notamment : {@code /ctd cultivation add_qi <amount>}.
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CultivationCommands {
@@ -36,8 +36,7 @@ public final class CultivationCommands {
      */
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("cultivation")
-            .requires(source -> source.hasPermission(2))
+        LiteralArgumentBuilder<CommandSourceStack> cultivation = Commands.literal("cultivation")
             .then(Commands.literal("add_qi")
                 .then(Commands.argument("amount", FloatArgumentType.floatArg())
                     .executes(ctx -> {
@@ -126,7 +125,7 @@ public final class CultivationCommands {
                 })
             );
 
-        event.getDispatcher().register(root);
+        event.getDispatcher().register(Commands.literal("ctd").requires(source -> source.hasPermission(2)).then(cultivation));
     }
 }
 

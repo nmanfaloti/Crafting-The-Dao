@@ -31,7 +31,7 @@ public class VoidStoneItem extends CTDBaseItem implements AuraSource {
     /** Only called on a centre that did not use the stone: any formation with a plan can be engraved on it. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        FormationRunner runner = FormationCenter.runnerAt(context.getLevel(), context.getClickedPos()).orElse(null);
+        FormationRunner runner = FormationCenter.builtAt(context.getLevel(), context.getClickedPos()).orElse(null);
         if (runner == null) {
             return InteractionResult.PASS;
         }

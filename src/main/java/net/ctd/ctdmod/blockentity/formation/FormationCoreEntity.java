@@ -10,6 +10,7 @@ import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.FormationCenter;
 import net.ctd.ctdmod.formation.FormationHost;
+import net.ctd.ctdmod.formation.FormationKnowledge;
 import net.ctd.ctdmod.formation.FormationInsight;
 import net.ctd.ctdmod.formation.FormationParticles;
 import net.ctd.ctdmod.formation.FormationRunner;
@@ -101,6 +102,10 @@ public class FormationCoreEntity extends BlockEntity implements FormationCenter,
     }
 
     private Optional<String> insertPlan(ItemStack held, ServerPlayer player) {
+        ResourceKey<Formation> formation = FormationPlanItem.formationOf(held);
+        if (formation != null && !FormationKnowledge.canUse(player, formation)) {
+            return Optional.of(FormationKnowledge.UNKNOWN);
+        }
         int inserted = held.getCount()
                 - inventory.insertItem(FormationCoreInventory.PLAN, held.copy(), false).getCount();
         if (inserted == 0) {

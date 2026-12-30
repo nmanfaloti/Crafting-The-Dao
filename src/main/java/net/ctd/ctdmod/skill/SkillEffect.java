@@ -1,12 +1,14 @@
 package net.ctd.ctdmod.skill;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -23,6 +25,10 @@ public interface SkillEffect {
     /** The gesture of the caster, when it is not the same whatever they hold. */
     default SkillGesture gesture(Player caster, SkillGesture usual) {
         return usual;
+    }
+
+    /** The gesture that ends it begins, for one that lasts. */
+    default void beginBack(ServerPlayer caster) {
     }
 
     /** The gesture begins. @param gesture the one they make */
@@ -50,6 +56,29 @@ public interface SkillEffect {
         return false;
     }
 
+    /**
+     * What it costs this caster at the first rank, when it is not the same whatever they chose.
+     *
+     * @param usual the cost of the JSON, as a share of all the Qi someone can hold
+     */
+    default float cost(Player caster, float usual) {
+        return usual;
+    }
+
+    /** The formations it offers to this one, when they must choose. */
+    default List<ResourceLocation> choices(Player caster) {
+        return List.of();
+    }
+
+    /** The one it draws now. */
+    default Optional<ResourceLocation> choice(Player caster) {
+        return Optional.empty();
+    }
+
+    /** They want another of the {@link #choices}. */
+    default void choose(ServerPlayer caster, ResourceLocation choice) {
+    }
+
     /** Whether they hold what it needs. */
     default boolean isArmed(Player caster) {
         return true;
@@ -71,6 +100,11 @@ public interface SkillEffect {
 
     /** The gesture is over, or something ended it. */
     default void end(ServerPlayer caster) {
+    }
+
+    /** What keeps them from casting it now, if anything does: they are told, and pay nothing. The server knows more of it than they do. */
+    default Optional<Component> obstacle(Player caster, int rank) {
+        return Optional.empty();
     }
 
     /**

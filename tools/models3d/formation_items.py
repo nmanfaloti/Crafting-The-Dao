@@ -1,5 +1,5 @@
 """
-The treatise of formations and the book of cultivation, in pixels like the items of pixel_items.py.
+The treatise of formations, their manuscript and the book of cultivation, in pixels like the items of pixel_items.py.
 
     python tools/models3d/formation_items.py       (plain Python: numpy and Pillow)
 
@@ -113,6 +113,37 @@ def cultivation_book():
     return p
 
 
+# ============================================================================= THE MANUSCRIPT
+def manuscript():
+    """An open scroll, with the circle of a formation drawn on it."""
+    p = ShiningPot()
+    for k in range(-5, 5):                                          # the paper, a little curved
+        for i in range(-5, 5):
+            worn = i in (-5, 4) and blotch(i, 0, k, 1.5) > 0.62
+            if not worn:
+                p.v[(i, 0, k)] = colour("paper", (1.8 if i in (-5, 4) else 3.2) + 0.7 * blotch(i, 0, k, 2.4))
+    for k in range(-4, 4):                                          # the circle, a square in it, and its core
+        for i in range(-4, 4):
+            d = math.hypot(i + 0.5, k + 0.5)
+            if 3.2 < d <= 4.2:
+                p.v[(i, 0, k)] = colour("silk", 2.4)
+            elif 1.7 < abs(i + 0.5) + abs(k + 0.5) <= 2.4:
+                p.shine((i, 0, k), "gold", 4.6)
+            elif d < 1:
+                p.shine((i, 0, k), "jade", 6.2 if k >= 0 else 5.0)
+    for middle in (6, -7):                                          # the rollers, from left to right
+        for i in range(-8, 8):
+            end = min(i + 8, 7 - i)
+            r = 1.0 if end == 0 else 1.6
+            for j in range(-2, 2):
+                for k in range(-2, 2):
+                    if math.hypot(j + 0.5, k + 0.5) <= r:
+                        p.v[(i, j, middle + k)] = (colour("gold", 4.2 + 0.5 * k) if end < 2
+                                                   else colour("silk", 2.6 + 0.5 * k + 0.5 * blotch(i, j, k, 2)))
+    return p
+
+
 if __name__ == "__main__":
     treatise().write("item/formation_treatise")
+    manuscript().write("item/formation_manuscript")
     cultivation_book().write("item/cultivation_book")

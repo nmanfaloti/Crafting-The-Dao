@@ -11,20 +11,25 @@ import net.ctd.ctdmod.client.ui.widget.UiItem;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.formation.Formation;
 import net.ctd.ctdmod.formation.FormationLevel;
+import net.ctd.ctdmod.formation.ManuscriptCopy;
 import net.ctd.ctdmod.formation.rune.FormationRune;
 import net.ctd.ctdmod.formation.rune.RuneSupport;
 import net.ctd.ctdmod.formation.rune.effect.RuneEffect;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
+import net.ctd.ctdmod.network.CopyManuscriptPayload;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * What a formation does, how to make its plan and what each rune does to it. All comes from its data.
@@ -59,10 +64,22 @@ record FormationPage(ResourceKey<Formation> key, Formation formation, List<Holde
         if (Language.getInstance().has(about)) {
             writer.paragraph(Component.translatable(about));
         }
+        writeCopy(writer);
         writeRecipe(writer);
         writeConditions(writer);
         writeLevels(writer);
         writeRunes(writer);
+    }
+
+    /** Writes a manuscript for someone else, or says what is missing. */
+    private void writeCopy(GuideWriter writer) {
+        Player player = Minecraft.getInstance().player;
+        Component cost = GuideWriter.text("copy.cost", ComponentUtils.formatList(
+                ManuscriptCopy.cost(player, key).entrySet(), Component.literal(", "),
+                asked -> GuideWriter.text("rune.ingredient", asked.getValue(), asked.getKey().getDescription())));
+        writer.action(GuideWriter.text("copy"), () -> PacketDistributor.sendToServer(new CopyManuscriptPayload(key)),
+                () -> ManuscriptCopy.problem(player, key).isEmpty(),
+                () -> ManuscriptCopy.problem(player, key).orElse(cost));
     }
 
     private void writeRecipe(GuideWriter writer) {

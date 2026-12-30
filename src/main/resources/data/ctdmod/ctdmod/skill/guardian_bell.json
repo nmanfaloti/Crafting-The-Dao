@@ -1,0 +1,39 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "guardian_bell",
+    "strike": 6,
+    "length": 16,
+    "pace": 0.2,
+    "hold": {
+      "limit": 60,
+      "release": 3
+    }
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "effect": {
+    "type": "ctdmod:guardian_bell",
+    "stops": 0.8,
+    "holds": 20.0,
+    "growth": 2.0,
+    "cracks": 40.0,
+    "ring": {
+      "reach": 5.0,
+      "returns": 0.5,
+      "least_posture": 10.0,
+      "most_posture": 40.0,
+      "push": 1.0,
+      "push_against_players": 0.5,
+      "resistance": 100
+    }
+  }
+}
