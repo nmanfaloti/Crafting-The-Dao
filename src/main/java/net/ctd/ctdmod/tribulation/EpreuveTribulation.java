@@ -126,7 +126,11 @@ public final class EpreuveTribulation {
             frapper(player, total * PART_CHATIMENT);
             // Une mort a déjà mis fin à l'épreuve dans onDeath.
             if (EN_COURS.remove(player.getUUID()) != null) {
-                Transition.jouer(player, player.getData(CTDAttachments.TRIBULATION), Tribulation.DUREE_TICKS - tick);
+                int royaume = player.getData(CTDAttachments.TRIBULATION);
+                // la commande la lance aussi sur un mortel, qui n'est entré dans aucun royaume
+                if (royaume >= 2) {
+                    Transition.jouer(player, royaume, Tribulation.DUREE_TICKS - tick);
+                }
                 player.removeData(CTDAttachments.TRIBULATION);
                 TribulationBlessing.consume(player);
                 player.displayClientMessage(Component.translatable("message.ctdmod.tribulation.success"), false);

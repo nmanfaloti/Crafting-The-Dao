@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/eye/slit.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/eye/slit",
+    "particle": "ctdmod:block/eye/slit"
+  }
+}

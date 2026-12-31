@@ -11,18 +11,18 @@ import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.ctd.ctdmod.tribulation.Transition;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -31,9 +31,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 
 /**
- * Transition vers le royaume 14, le dernier : Heavenly Dao. Le ciel devient d'or et le sol un immense diagramme ; un œil
- * s'ouvre dans les nuées au-dessus d'un souverain de jade colossal. Le joueur s'élève, le jour et la nuit défilent sous sa
- * loi, il tend la main au ciel, fait naître un monde dans une sphère et le referme en lumière. Un lotus d'or s'ouvre enfin
+ * Transition vers le royaume 14, le dernier : Heavenly Dao. Le ciel devient d'or et le sol un immense diagramme ; le
+ * ciel se fend, et un œil le remplit. Le joueur s'élève parmi les terres arrachées au sol ; la lune couvre le soleil, et l'œil se rouvre sur lui
+ * dans la nuit de l'éclipse. Il tend la main au ciel, fait naître un monde dans une sphère et le referme en lumière. Un lotus d'or s'ouvre enfin
  * sous lui, l'œil et le symbole du Dao ne font plus qu'un, et il reste immobile dans une aura souveraine.
  */
 final class PerceeDaoCeleste extends Percee {
@@ -46,8 +46,8 @@ final class PerceeDaoCeleste extends Percee {
     private static final int BLANC_OR = 0xFFF6DE;
     private static final int HORIZON = 0xFFD284;
     private static final int ZENITH = 0xB06C16;
-    private static final int HORIZON_NUIT = 0x8A541A;
-    private static final int ZENITH_NUIT = 0x1C1006;
+    private static final int HORIZON_NUIT = 0x54290C;
+    private static final int ZENITH_NUIT = 0x060410;
     private static final int LUNE_PALE = 0xF4EFE2;
 
     private static final float DUREE = Transition.duree(14);
@@ -56,7 +56,7 @@ final class PerceeDaoCeleste extends Percee {
     private static final float RUNES = .5F;
     private static final float DIAGRAMME = 1.9F;
     private static final float OEIL = 3.5F;
-    private static final float SOUVERAIN = 3.8F;
+    private static final float ENSEMBLE = 3.8F;
     private static final float ANNEAUX = 4.7F;
     private static final float PILIERS = 5.4F;
     private static final float LEVITATION = 6.8F;
@@ -79,33 +79,31 @@ final class PerceeDaoCeleste extends Percee {
     private static final float EXPLOSION = 20.7F;
 
     private static final float SOL = .02F;
-    private static final float ALTITUDE = 2.2F;
+    private static final float ALTITUDE = 5;
     private static final float RAYON_CIEL = 90;
     private static final float HAUT_CIEL = 60;
 
-    /** Souverain : distance derrière le joueur, hauteur du cadre carré de l'image (la statue en occupe 92 %), enfoncement. */
-    private static final float DISTANCE_SOUVERAIN = 16;
-    private static final float TAILLE_SOUVERAIN = 21;
-    private static final float BAS_SOUVERAIN = -1.8F;
-    private static final int LIGNES_SOUVERAIN = 16;
-    private static final ResourceLocation IMAGE_SOUVERAIN = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID,
-        "textures/vfx/transition/dao_celeste_souverain.png");
+    /** Il remplit le ciel, au-dessus et loin derrière le joueur. */
+    private static final Vector3f PLACE_OEIL = new Vector3f(0, 56, 44);
+    private static final float DEMI_OEIL = 40;
+    /** Instant où ses paupières s'écartent d'un coup. */
+    private static final float EVEIL = OEIL + .55F;
+    /** Instant où son rayon frappe le joueur. */
+    private static final float FRAPPE = RAYON + .45F;
 
-    private static final Vector3f PLACE_OEIL = new Vector3f(0, 24, 32.5F);
-    private static final float DEMI_OEIL = 13;
-    private static final float IMAGE_OEIL = 1 / 6F;
-
-    /** Anneaux du souverain : hauteur, rayon, inclinaisons, vitesse. */
-    private static final float[][] ANNEAUX_SOUVERAIN = {{6, 12.5F, .2F, .4F, .3F}, {10.5F, 11, -.26F, .55F, -.38F}, {15.8F, 7.4F, .1F, 1.3F, .46F}};
-    private static final String[] GRAVURES = {"runes_mille", "runes_branches", "runes_trigrammes"};
+    /** Anneaux qui ceignent l'œil : demi-largeur, profondeur, pente, vitesse. */
+    private static final float[][] ANNEAUX_OEIL = {{54, 24, -15, .16F}, {66, 20, 17, -.12F}};
+    /** Ondes de choc : instant, portée en blocs, force. */
+    private static final float[][] ONDES = {{EVEIL + .1F, 60, .8F}, {ONDE, 75, 1}, {FRAPPE, 40, .8F}, {ECLAT, 60, 1}, {EXPLOSION, 80, 1}};
+    private static final String[] GRAVURES = {"runes_mille", "runes_branches"};
     /** Cercles du ciel : texture, rayon, vitesse, retard. */
-    private static final Object[][] CERCLES_CIEL = {{"dao_rayons", 30F, .04F, .5F}, {"runes_mille", 24.5F, -.07F, 0F}, {"dao_trigrammes", 17.5F, .1F, .2F},
-        {"runes_etoile", 12F, -.14F, .4F}};
+    private static final Object[][] CERCLES_CIEL = {{"dao_rayons", 46F, .04F, .5F}, {"runes_mille", 38F, -.07F, 0F}, {"dao_trigrammes", 27F, .1F, .2F},
+        {"runes_etoile", 18F, -.14F, .4F}};
     /** Pieds des piliers de lumière et retard de chacun. */
-    private static final float[][] PIEDS_PILIERS = {{-6, 6, 0}, {6.5F, 5, .16F}, {-12, 11, .3F}, {12.5F, 10, .42F}, {-14, 20, .52F}, {15, 21, .6F}, {-21, 17, .7F},
-        {22, 16, .78F}};
+    private static final float[][] PIEDS_PILIERS = {{-11, 9, 0}, {12, 8, .16F}, {-21, 17, .3F}, {22, 16, .42F}, {-31, 30, .52F}, {33, 31, .6F}, {-44, 24, .7F},
+        {45, 23, .78F}};
 
-    private static final float ECHELLE_MONDE = 2.5F;
+    private static final float ECHELLE_MONDE = 4.6F;
     private static final int PORTEE_RELIEF = 16;
     private static final int CASES = 22;
     private static final float PAS_MONDE = 1.8F / CASES;
@@ -132,7 +130,9 @@ final class PerceeDaoCeleste extends Percee {
     private static final int NB_POUSSIERES = 620;
     /** Celles qui demeurent après la première phase. */
     private static final int NB_RESTE = 100;
-    private static final int NB_FRAGMENTS = 9;
+    private static final int NB_FRAGMENTS = 30;
+    /** Les premiers sont des mottes proches du joueur, les autres des îles entières. */
+    private static final int NB_MOTTES = 9;
     private static final int NB_BOUFFEES = 22;
     private static final int NB_ETOILES = 130;
     private static final int NB_ECLATS = 140;
@@ -140,22 +140,24 @@ final class PerceeDaoCeleste extends Percee {
     private static final int NB_RAYONS = 26;
     private static final int NB_GLYPHES = 8;
     private static final int NB_FLAMMES = 14;
+    private static final int NB_GLOIRE = 28;
     /** Ciel, terre, univers, flots, soleil, lune, astres : leur place dans l'anneau gravé « runes_mille ». */
     private static final int[] SIGNES = {0, 8, 1, 9, 4, 6, 5, 12};
     /** La Grande Ourse, en degrés sur le ciel : écart, hauteur. */
     private static final float[][] OURSE = {{-27, 33}, {-19, 37}, {-12, 35}, {-5, 32}, {-3, 25}, {8, 24}, {9, 33}};
 
-    private static final Map<Integer, Son> SONS = Map.of(
-        6, new Son(SoundEvents.BEACON_ACTIVATE, .8F, .6F),
-        Math.round(DIAGRAMME * 20), new Son(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .5F),
-        Math.round(SOUVERAIN * 20), new Son(SoundEvents.BELL_RESONATE, 1, .5F),
-        Math.round(SYMBOLE * 20), new Son(SoundEvents.CONDUIT_ACTIVATE, .9F, .7F),
-        Math.round(ONDE * 20), new Son(SoundEvents.TRIDENT_THUNDER.value(), .35F, .7F),
-        Math.round(MONDE * 20), new Son(SoundEvents.END_PORTAL_SPAWN, .3F, 1.3F),
-        Math.round(ECLAT * 20), new Son(SoundEvents.GENERIC_EXPLODE.value(), .5F, 1.2F),
-        Math.round(LOTUS * 20) + 14, new Son(SoundEvents.AMETHYST_BLOCK_CHIME, 1, .6F),
-        Math.round(EXPLOSION * 20), new Son(SoundEvents.TOTEM_USE, .6F, .6F),
-        Math.round(FIN * 20), new Son(SoundEvents.BEACON_POWER_SELECT, .6F, .8F));
+    private static final Map<Integer, Son> SONS = Map.ofEntries(
+        Map.entry(6, new Son(SoundEvents.BEACON_ACTIVATE, .8F, .6F)),
+        Map.entry(Math.round(DIAGRAMME * 20), new Son(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .5F)),
+        Map.entry(Math.round(EVEIL * 20), new Son(SoundEvents.BELL_RESONATE, 1, .5F)),
+        Map.entry(Math.round(FRAPPE * 20), new Son(SoundEvents.TRIDENT_THUNDER.value(), .4F, .5F)),
+        Map.entry(Math.round(SYMBOLE * 20), new Son(SoundEvents.CONDUIT_ACTIVATE, .9F, .7F)),
+        Map.entry(Math.round(ONDE * 20), new Son(SoundEvents.TRIDENT_THUNDER.value(), .35F, .7F)),
+        Map.entry(Math.round(MONDE * 20), new Son(SoundEvents.END_PORTAL_SPAWN, .3F, 1.3F)),
+        Map.entry(Math.round(ECLAT * 20), new Son(SoundEvents.GENERIC_EXPLODE.value(), .5F, 1.2F)),
+        Map.entry(Math.round(LOTUS * 20) + 14, new Son(SoundEvents.AMETHYST_BLOCK_CHIME, 1, .6F)),
+        Map.entry(Math.round(EXPLOSION * 20), new Son(SoundEvents.TOTEM_USE, .6F, .6F)),
+        Map.entry(Math.round(FIN * 20), new Son(SoundEvents.BEACON_POWER_SELECT, .6F, .8F)));
 
     /** Place ou élan, retard, durée et taille d'un petit élément. */
     private record Grain(Vector3f place, float debut, float duree, float taille) {
@@ -253,10 +255,6 @@ final class PerceeDaoCeleste extends Percee {
         }
         tracerDiagramme();
         modelerMonde();
-        if (joueur != null) {
-            // déjà chargée quand le souverain apparaît
-            Minecraft.getInstance().getTextureManager().preload(IMAGE_SOUVERAIN, Util.backgroundExecutor());
-        }
     }
 
     private Vector3f autour(float r0, float r1, float z) {
@@ -326,37 +324,55 @@ final class PerceeDaoCeleste extends Percee {
         diagramme.add(new Trace(xy, demi));
     }
 
-    /** Motte arrachée au sol : un plateau de blocs, la terre dessous, une pointe de pierre. */
+    /** Terre arrachée au sol : une petite motte, ou une île au plateau large ; la terre dessous, puis une pointe de roche. */
     private Fragment fragment(int numero) {
-        boolean[][][] plein = new boolean[5][5][5];
-        for (int x = 1; x < 4; x++) {
-            for (int y = 1; y < 4; y++) {
-                boolean coin = x != 2 && y != 2;
-                plein[x][y][3] = !coin || hasard.nextFloat() < .65F;
-                plein[x][y][2] = !coin && hasard.nextFloat() < .8F || x == 2 && y == 2;
+        boolean ile = numero >= NB_MOTTES;
+        int cote = ile ? 11 : 5;
+        int milieu = cote / 2;
+        int haut = ile ? 8 : 3;
+        boolean[][][] plein = new boolean[cote][cote][haut + 2];
+        for (int x = 1; x < cote - 1; x++) {
+            for (int y = 1; y < cote - 1; y++) {
+                float r = (float) Math.hypot(x - milieu, y - milieu) + entre(-.5F, .5F);
+                int profond = Math.round((haut - .4F) * (1 - puis(borne(r / (milieu - .3F)), .75F)));
+                for (int z = haut; z > 0 && z >= haut - profond && r < milieu - .3F; z--) {
+                    plein[x][y][z] = true;
+                }
             }
         }
-        plein[2][2][1] = true;
+        plein[milieu][milieu][haut] = true;
         List<Face> faces = new ArrayList<>();
         int[] c = new int[3];
-        for (int i = 0; i < 125; i++) {
-            c[0] = i % 5;
-            c[1] = i / 5 % 5;
-            c[2] = i / 25;
+        for (int i = 0; i < cote * cote * (haut + 1); i++) {
+            c[0] = i % cote;
+            c[1] = i / cote % cote;
+            c[2] = i / (cote * cote);
             if (!plein[c[0]][c[1]][c[2]]) {
                 continue;
             }
+            float x = c[0] - milieu;
+            float y = c[1] - milieu;
+            float z = c[2] - haut;
+            int couche = haut - c[2] < (ile ? 3 : 2) ? Math.min(1, haut - c[2]) : 2;
             for (int axe = 0; axe < 3; axe++) {
                 for (int sens = -1; sens <= 1; sens += 2) {
                     c[axe] += sens;
                     if (!plein[c[0]][c[1]][c[2]]) {
-                        faces.add(new Face(axe, sens, i % 5 - 2, i / 5 % 5 - 2, i / 25 - 2, 3 - i / 25));
+                        faces.add(new Face(axe, sens, x, y, z, couche));
                     }
                     c[axe] -= sens;
                 }
             }
         }
-        float angle = Mth.TWO_PI * (numero + .5F + entre(-.25F, .25F)) / NB_FRAGMENTS;
+        if (ile) {
+            int iles = NB_FRAGMENTS - NB_MOTTES;
+            float a = Mth.TWO_PI * (numero + entre(-.3F, .3F)) / iles;
+            float loin = entre(15, 38);
+            // celles qui passeraient devant l'œil restent basses
+            float monte = sin(a) > 0 && Math.abs(cos(a)) < .62F ? entre(.5F, 2) : entre(5, 22);
+            return new Fragment(faces, a, loin, monte, entre(.4F, .8F) * loin / 20, entre(0, 1.1F));
+        }
+        float angle = Mth.TWO_PI * (numero + .5F + entre(-.25F, .25F)) / NB_MOTTES;
         return new Fragment(faces, angle, entre(4, 7.5F), entre(.5F, 5), entre(.28F, .46F), .09F * numero + entre(0, .3F));
     }
 
@@ -490,20 +506,20 @@ final class PerceeDaoCeleste extends Percee {
     /** Le ciel, le sol, l'œil, le symbole, les astres, la main, le monde de côté, le lotus d'en haut, puis de face. */
     @Override
     Cadre cadre(float t) {
-        float lacet = doux(t, 0, 0, 1.4F, -10, 3, -16, 4.8F, -6, 6.6F, 8, 8.1F, 14, 9.1F, 5, 11.2F, -5, 12.6F, -7, 13.8F, -20, 15.4F, -52, 17.4F, -58, 19.2F, -12, 20.5F, -3, FIN, 0);
-        float tangage = doux(t, 0, 6, 1.2F, -24, 2.1F, -26, 3.1F, 31, 3.5F, 31, 4.9F, -24, 6.5F, -23, 8, 27, 8.4F, 26, 9.3F, -15, 11.3F, -15, 11.9F, -4, 12.7F, -23, 13.8F, -4, 15.4F, 13,
-            17.6F, 14, 19, 29, 19.6F, 27, 20.6F, 0, FIN, 3);
-        float distance = doux(t, 0, 4, 1.4F, 4.8F, 3, 11, 3.4F, 11, 4.8F, 5.4F, 6.5F, 6, 8, 8.6F, 9.3F, 6.4F, 11.3F, 6.6F, 12, 8.4F, 12.7F, 6, 13.8F, 3.5F, 15.4F, 8.6F, 17.6F, 8.4F, 19, 11,
-            19.6F, 10.6F, 20.6F, 7.4F, FIN, 3.8F);
-        float hauteur = doux(t, 0, 1.1F, 1.4F, 2.7F, 3, .6F, 3.4F, .6F, 4.8F, 3, 6.5F, 3, 8, .7F, 9.3F, 2.2F, 11.3F, 2.3F, 12.7F, 2.4F, 13.8F, 2.1F, 15.4F, 1.1F, 17.6F, 1.1F, 19, -.4F, 19.6F, -.4F,
-            20.6F, 1.8F, FIN, 1.2F);
+        float lacet = doux(t, 0, 0, 1.4F, -10, 3, -22, 4.2F, -5, 6.6F, 6, 8, 24, 9, 0, 11.4F, 0, 12.6F, -4, 13.8F, -13, 15.6F, -34, 17.4F, -42, 19.2F, -10, 20.5F, 0, FIN, 0);
+        float tangage = doux(t, 0, 6, 1.2F, -24, 2.1F, -26, 3, 34, 3.3F, 34, 4.1F, -21, 5.2F, -19, 6.6F, -17, 7.9F, 24, 8.3F, 20, 9.3F, -20, 11.4F, -24, 12.4F, -23, 13.1F, -21, 13.8F, -19,
+            15.6F, -8, 17.6F, -6, 18.7F, 20, 19.4F, 14, 20.5F, -12, FIN, 3);
+        float distance = doux(t, 0, 4, 1.4F, 4.8F, 3, 16, 3.3F, 16, 4.1F, 9, 5.2F, 12, 6.6F, 15, 7.9F, 24, 8.3F, 23, 9.3F, 11, 11.4F, 7.5F, 12.2F, 9, 13.1F, 11, 13.8F, 5.4F, 15.6F, 17, 17.6F, 16,
+            18.7F, 24, 19.4F, 22, 20.5F, 14, FIN, 3.8F);
+        float hauteur = doux(t, 0, 1.1F, 1.4F, 2.7F, 3, .6F, 3.3F, .6F, 4.1F, 4.4F, 5.2F, 5.2F, 6.6F, 5.6F, 7.9F, 2, 9.3F, 5, 11.4F, 4.3F, 12.4F, 4.8F, 13.1F, 5.2F, 13.8F, 3, 15.6F, 3.6F,
+            17.6F, 3.4F, 18.7F, 1, 19.4F, 1.5F, 20.5F, 3.6F, FIN, 1.2F);
         return new Cadre(lacet, tangage, distance, hauteur + elevation(t));
     }
 
     /** Pendant la création du monde, la caméra vise entre le joueur et la sphère. */
     @Override
     void viser(float t, Vector3f sortie) {
-        sortie.set(0, -2.9F * doux(t, 13.9F, 0, 15.4F, 1, 17.8F, 1, 19, 0), 0);
+        sortie.set(0, -5.4F * doux(t, 13.9F, 0, 15.4F, 1, 17.8F, 1, 19, 0), 0);
     }
 
     /** Regard au ciel, main levée, puis tendue sur le monde qu'elle referme ; bras ouverts sur le lotus ; immobile à la fin. */
@@ -543,10 +559,16 @@ final class PerceeDaoCeleste extends Percee {
         return doux(t, CIEL, 0, 1.3F, 1, FIN - .4F, 1, DUREE - 1.1F, .85F, DUREE - .1F, 0);
     }
 
-    /** Du plein or (0) à la nuit de bronze où brillent les astres (1). */
+    /** Du plein or (0) à la nuit de l'éclipse (1). */
     private static float nuit(float t) {
-        return doux(t, SOLEIL - .5F, 0, SOLEIL + .2F, .42F, LUNE - .1F, .5F, LUNE + .4F, .85F, ETOILES + .4F, 1, ONDE + .15F, 1, ONDE + 1, 0, RAYON - .1F, 0, RAYON + .7F, .4F, ECLAT - .1F, .5F,
-            ECLAT + .3F, .1F, COLONNE, .32F, EXPLOSION - .2F, .4F, EXPLOSION, 0, FIN - .2F, .12F, FIN + .6F, .45F);
+        return doux(t, .2F, .5F, 1.6F, 0, OEIL - .3F, .1F, OEIL + .2F, .62F, EVEIL + .1F, .3F, LEVITATION, .3F, SOLEIL - .3F, .12F, LUNE + .1F, .3F, ETOILES - .1F, 1, FRAPPE, .92F, FRAPPE + .5F, .6F,
+            MONDE + .8F, .74F, ECLAT - .05F, .82F, ECLAT + .15F, .05F, COLONNE, .3F, EXPLOSION - .15F, .7F, EXPLOSION, 0, FIN - .2F, .12F, FIN + .6F, .45F);
+    }
+
+    /** Pénombre jetée sur la terre et sur le joueur, pour que l'or éclate. */
+    private static float penombre(float t) {
+        return presenceCiel(t) * doux(t, OEIL - .3F, 0, OEIL + .2F, .55F, EVEIL + .15F, .12F, LEVITATION, .16F, SOLEIL, .1F, LUNE + .1F, .25F, ETOILES - .1F, .8F, REGARD, .74F, FRAPPE, .62F, FRAPPE + .5F, .32F,
+            MONDE + .8F, .45F, ECLAT - .05F, .6F, ECLAT + .15F, 0, COLONNE, .1F, EXPLOSION - .15F, .45F, EXPLOSION, 0);
     }
 
     private static float blancheur(float t) {
@@ -567,12 +589,12 @@ final class PerceeDaoCeleste extends Percee {
     @Override
     int voile(float t) {
         float explosion = lin(t, EXPLOSION - .06F, 0, EXPLOSION + .08F, .35F, EXPLOSION + .8F, 0);
-        return argb(BLANC_OR, Math.max(explosion, lin(t, ECLAT - .03F, 0, ECLAT + .07F, .18F, ECLAT + .5F, 0)));
+        return argb(BLANC_OR, Math.max(explosion, .5F * lin(t, EVEIL, 0, EVEIL + .07F, .4F, EVEIL + .5F, 0, FRAPPE - .02F, 0, FRAPPE + .05F, .4F, FRAPPE + .4F, 0) + lin(t, ECLAT - .03F, 0, ECLAT + .07F, .18F, ECLAT + .5F, 0)));
     }
 
     @Override
     float secousse(float t) {
-        return lin(t, PILIERS + .4F, 0, PILIERS + .5F, .16F, PILIERS + 1.4F, 0, ONDE, 0, ONDE + .08F, .3F, ONDE + .9F, 0, ECLAT, 0, ECLAT + .05F, .38F, ECLAT + .6F, 0, EXPLOSION, 0,
+        return lin(t, OEIL - .2F, 0, OEIL + .3F, .1F, EVEIL, .14F, EVEIL + .08F, .42F, EVEIL + 1, 0, PILIERS + .4F, 0, PILIERS + .5F, .2F, PILIERS + 1.4F, 0, FRAGMENTS - .2F, 0, FRAGMENTS + .3F, .16F, SOLEIL, 0, ONDE, 0, ONDE + .08F, .3F, ONDE + .9F, 0, FRAPPE, 0, FRAPPE + .06F, .4F, FRAPPE + .8F, .05F, MONDE, 0, ECLAT, 0, ECLAT + .05F, .38F, ECLAT + .6F, 0, EXPLOSION, 0,
             EXPLOSION + .06F, .48F, EXPLOSION + .8F, 0);
     }
 
@@ -634,39 +656,48 @@ final class PerceeDaoCeleste extends Percee {
 
     @Override
     void dessiner(float t) {
+        regard.set(d.ecranY).cross(d.ecranX).normalize();
+        penombre(argb(0x080410, penombre(t)));
         if (joueur != null && !premierePersonne) {
             corps.paupieres(d, (AbstractClientPlayer) joueur, fermeture(t));
         }
-        regard.set(d.ecranY).cross(d.ecranX).normalize();
         corps.point(d, Membre.BRAS_DROIT, 1, 11, 0, paume);
         corps.point(d, Membre.TETE, 0, -4, 0, tete);
-        centreMonde.set(0, -4.6F, altitude(t) + 1);
+        centreMonde.set(0, -9, altitude(t) + 2);
 
         ciel(t);
         nuees(t);
         cerclesCiel(t);
         astres(t);
+        gloire(t);
+        faille(t);
         diagramme(t);
         parterre(t);
+        boolean auCiel = fusion(t) <= 0;
         for (int passe = 0; passe < 2; passe++) {
             boolean fond = passe == 0;
             melanger(fond);
             ecrinOeil(t, fond);
-            piliers(t, fond, true);
-            anneauxSouverain(t, fond, true);
+            anneauxOeil(t, fond, true);
         }
-        souverain(t);
+        if (auCiel) {
+            oeil(t);
+        }
         for (int passe = 0; passe < 2; passe++) {
             boolean fond = passe == 0;
             melanger(fond);
-            anneauxSouverain(t, fond, false);
-            piliers(t, fond, false);
-            onde(t, fond);
+            anneauxOeil(t, fond, false);
+            piliers(t, fond);
+            for (float[] o : ONDES) {
+                onde(t - o[0], o[1], o[2], fond);
+            }
             colonne(t, fond);
         }
         lotus(t);
         symbole(t);
-        oeil(t);
+        if (!auCiel) {
+            oeil(t);
+        }
         for (int passe = 0; passe < 2; passe++) {
             melanger(passe == 0);
             rayon(t, passe == 0);
@@ -677,9 +708,25 @@ final class PerceeDaoCeleste extends Percee {
         poussieres(t);
         glyphes(t);
         petalesVolants(t);
-        eclat(t, ECLAT, centreMonde, 1);
-        eclat(t, EXPLOSION, p.set(0, 0, 1.1F + altitude(t)), 1.9F);
+        eclat(t, ECLAT, centreMonde, 2.4F);
+        eclat(t, EXPLOSION, p.set(0, 0, 1.1F + altitude(t)), 3);
         lumiereCorps(t);
+    }
+
+    /** Assombrit tout ce que Minecraft a déjà dessiné. */
+    private void penombre(int c) {
+        if (c >>> 24 == 0) {
+            return;
+        }
+        Dessin.translucide();
+        RenderSystem.disableDepthTest();
+        d.debutCouleur();
+        for (int k = 0; k < 4; k++) {
+            d.point(q.set(d.camera).fma(.3F, regard).fma(k == 0 || k == 3 ? -2 : 2, d.ecranX).fma(k < 2 ? -2 : 2, d.ecranY), c);
+        }
+        d.fin();
+        RenderSystem.enableDepthTest();
+        Dessin.additif();
     }
 
     private static void melanger(boolean fond) {
@@ -786,7 +833,7 @@ final class PerceeDaoCeleste extends Percee {
         if (force <= 0) {
             return;
         }
-        p.set(0, 30, 29);
+        p.set(0, 46, 44);
         for (int passe = 0; passe < 2; passe++) {
             melanger(passe == 0);
             for (Object[] c : CERCLES_CIEL) {
@@ -804,7 +851,7 @@ final class PerceeDaoCeleste extends Percee {
     }
 
     private static float presenceDiagramme(float t) {
-        return doux(t, DIAGRAMME, 1, SOUVERAIN, 1, SOUVERAIN + 1, .55F, LEVITATION, .55F, SYMBOLE, .85F, ONDE + 1, .7F, GLYPHES, .5F, MONDE + .2F, 0);
+        return doux(t, DIAGRAMME, 1, ENSEMBLE, 1, ENSEMBLE + 1, .55F, LEVITATION, .55F, SYMBOLE, .85F, ONDE + 1, .7F, GLYPHES, .5F, MONDE + .2F, 0);
     }
 
     /** Lignes de lumière qui courent du joueur vers l'horizon, couchées sur le relief. */
@@ -819,11 +866,11 @@ final class PerceeDaoCeleste extends Percee {
         d.plaque(p.set(0, 0, SOL), u.set(nappe, 0, 0), v.set(0, nappe, 0), 0, 0, 1, 1, argb(OR, .5F * force));
         d.fin();
         // le creux sombre ne sert qu'au plan d'ensemble
-        for (int passe = t < SOUVERAIN ? 0 : 1; passe < 2; passe++) {
+        for (int passe = t < ENSEMBLE ? 0 : 1; passe < 2; passe++) {
             melanger(passe == 0);
             d.debut("halo");
             for (Trace trace : diagramme) {
-                float part = trace.demi > DEMI_FIN ? 1 : 1 - lisse((t - SOUVERAIN) / .6F);
+                float part = trace.demi > DEMI_FIN ? 1 : 1 - lisse((t - ENSEMBLE) / .6F);
                 if (passe == 0 && trace.demi < .08F || part <= 0) {
                     continue;
                 }
@@ -882,7 +929,7 @@ final class PerceeDaoCeleste extends Percee {
         d.fin();
     }
 
-    // ------------------------------------------------------------------ 2. l'œil et le souverain
+    // ------------------------------------------------------------------ 2. l'œil
 
     /** Fusion de l'œil avec le symbole, de 0 à 1. */
     private static float fusion(float t) {
@@ -891,16 +938,56 @@ final class PerceeDaoCeleste extends Percee {
 
     /** Présence de l'œil : il s'efface pendant que défilent les astres. */
     private static float presenceOeil(float t) {
-        return doux(t, OEIL, 0, OEIL + .5F, 1, SOLEIL - .7F, 1, SOLEIL - .1F, 0, ONDE + .4F, 0, REGARD - .1F, 1, EXPLOSION, 1, EXPLOSION + .15F, 0);
-    }
-
-    /** Image de l'animation : il s'ouvre et regarde ailleurs, puis se fixe sur le joueur, la pupille étrécie. */
-    private static float imageOeil(float t) {
-        return t < SOLEIL ? lin(t, OEIL, 0, OEIL + 1.1F, 9, PILIERS, 11, LEVITATION, 15, SOLEIL, 14) : lin(t, REGARD, 14, REGARD + .9F, 16);
+        return doux(t, OEIL, 0, OEIL + .5F, 1, SOLEIL - .7F, 1, SOLEIL - .1F, 0, ONDE + .1F, 0, REGARD - .3F, 1, EXPLOSION, 1, EXPLOSION + .15F, 0);
     }
 
     private static float fixe(float t) {
         return lisse((t - REGARD - .7F) / .45F);
+    }
+
+    /** Trait de lumière qui fend le ciel d'un bord à l'autre avant que l'œil ne s'ouvre dedans. */
+    private void faille(float t) {
+        float force = doux(t, OEIL - .35F, 0, OEIL - .1F, 1, EVEIL + .1F, 1, EVEIL + .7F, 0) + .8F * doux(t, REGARD - .6F, 0, REGARD - .3F, 1, REGARD, 1, REGARD + .4F, 0);
+        if (force <= 0) {
+            return;
+        }
+        float large = (t < SOLEIL ? 1.9F * DEMI_OEIL * lisse((t - OEIL + .35F) / .55F) : DEMI_OEIL) + 25 * lisse((t - EVEIL) / .7F) * (t < SOLEIL ? 1 : 0);
+        d.debut("halo");
+        for (int cote = -1; cote <= 1; cote += 2) {
+            trait[0].set(PLACE_OEIL).add(0, .5F, 0);
+            trait[1].set(trait[0]).add(cote * large, 0, 0);
+            d.ruban(trait, s -> 4.2F * (1 - s), s -> argb(OR, .75F * force * (1 - .6F * s)));
+            d.ruban(trait, s -> 1.1F * (1 - s), s -> argb(BLANC, force));
+        }
+        d.fin();
+        d.debut("lueur");
+        d.plaque(p.set(PLACE_OEIL), u.set(1.2F * large, 0, 0), v.set(0, -4, 6), 0, 0, 1, 1, argb(OR_CLAIR, .7F * force));
+        d.fin();
+    }
+
+    /** Gloire : de longs rayons tournent lentement derrière l'œil, et jaillissent quand il s'ouvre. */
+    private void gloire(float t) {
+        float force = presenceOeil(t) * (1 - lisse(2 * fusion(t))) * lisse((t - EVEIL) / .5F);
+        if (force <= 0) {
+            return;
+        }
+        float elan = 1 + .5F * lin(t, EVEIL, 0, EVEIL + .15F, 1, EVEIL + 1.3F, 0) + .6F * lin(t, FRAPPE - .3F, 0, FRAPPE, 1, FRAPPE + 1.2F, 0);
+        // le plan de l'œil, tourné vers le joueur
+        u.set(1, 0, 0);
+        v.set(0, -.62F, .78F);
+        d.debut("halo");
+        for (int i = 0; i < NB_GLOIRE; i++) {
+            float a = Mth.TWO_PI * (i + .5F * alea[i]) / NB_GLOIRE + .03F * t * (i % 2 == 0 ? 1 : -1);
+            float l = (34 + 34 * alea[i + 28]) * elan;
+            float vif = Math.min(1, force * elan * (.2F + .13F * sin(.9F * t + 5 * alea[i])));
+            float bout = 2.2F + 3 * alea[63 - i];
+            int rgb = i % 3 == 0 ? BLANC_OR : OR_CLAIR;
+            n.set(u).mul(1.25F * cos(a)).fma(.8F * sin(a), v);
+            trait[0].set(PLACE_OEIL).add(0, 2, 1).fma(12, n);
+            trait[1].set(trait[0]).fma(l, n);
+            d.ruban(trait, s -> .8F + bout * s, s -> argb(rgb, vif * (1 - s)));
+        }
+        d.fin();
     }
 
     /** Lueur et nuages qui s'écartent autour de l'œil. */
@@ -911,20 +998,27 @@ final class PerceeDaoCeleste extends Percee {
         }
         d.debut("lueur");
         if (!fond) {
-            d.lueur(PLACE_OEIL.x, PLACE_OEIL.y + 1, PLACE_OEIL.z, 20, argb(OR, .45F * force));
+            d.lueur(PLACE_OEIL.x, PLACE_OEIL.y + 1, PLACE_OEIL.z, 1.5F * DEMI_OEIL, argb(OR, .45F * force));
         }
         float ouvre = .75F + .25F * lisse((t - OEIL) / 1.4F);
         for (Grain g : bouffees) {
+            float grosse = DEMI_OEIL / 13 * g.taille;
             float x = PLACE_OEIL.x + DEMI_OEIL * ouvre * (g.place.x + .05F * sin(.4F * t + g.debut));
             float z = PLACE_OEIL.z + DEMI_OEIL * ouvre * (g.place.y + g.place.z);
             float y = PLACE_OEIL.y + 1.2F - .8F * DEMI_OEIL * g.place.y;
             if (fond) {
-                d.lueur(x, y, z - .35F * g.taille, 1.25F * g.taille, Dessin.ombre(0x7A4A10, .5F * force * g.duree));
+                d.lueur(x, y, z - .35F * grosse, 1.25F * grosse, Dessin.ombre(0x7A4A10, .5F * force * g.duree));
             } else {
-                d.lueur(x, y, z, g.taille, argb(OR_CLAIR, .34F * force * g.duree));
+                d.lueur(x, y, z, grosse, argb(OR_CLAIR, .3F * force * g.duree));
             }
         }
         d.fin();
+    }
+
+    /** Son ouverture : il s'éveille, cligne, se ferme pendant que défilent les astres, puis se rouvre sur le joueur. */
+    private static float ouverture(float t) {
+        return doux(t, EVEIL - .1F, 0, EVEIL + .05F, .12F, EVEIL + .3F, 1.12F, EVEIL + .7F, 1, LEVITATION - .75F, 1, LEVITATION - .6F, .06F, LEVITATION - .35F, 1, SOLEIL - .75F, 1, SOLEIL - .2F, 0,
+            REGARD - .15F, 0, REGARD + .15F, 1.1F, REGARD + .4F, 1);
     }
 
     private void oeil(float t) {
@@ -933,110 +1027,42 @@ final class PerceeDaoCeleste extends Percee {
             return;
         }
         float k = fusion(t);
-        float demi = Mth.lerp(k, DEMI_OEIL, 1.7F);
-        float lacet = .75F * (1 - lisse((t - REGARD) / 1.1F)) * (t < SOLEIL ? lisse((t - OEIL - .5F) / 1.5F) : 1);
-        // tourné vers le joueur : de biais dans les nuées, puis droit devant dans le symbole
-        float penche = Mth.lerp(k, -.8F, 0);
-        u.set(cos(lacet), sin(lacet) * cos(penche), -sin(lacet) * sin(penche)).mul(demi);
-        v.set(0, sin(penche), cos(penche)).mul(demi * 352 / 640);
-        p.set(PLACE_OEIL).lerp(centreSymbole, k).add(0, -.06F * k, 0);
-        Dessin.translucide();
-        d.debut("oeil");
-        float image = imageOeil(t);
         float fixe = fixe(t);
-        plaqueOeil((int) image, force);
-        plaqueOeil((int) image + 1, force * fract(image));
-        plaqueOeil(22, force * fixe);
-        d.fin();
+        float taille = Mth.lerp(k, DEMI_OEIL, 3.9F) / EyePainter.HALF;
+        // tourné vers le joueur : de biais dans les nuées, puis droit devant dans le symbole, d'où son puits ne doit pas sortir
+        p.set(PLACE_OEIL).lerp(centreSymbole, k).add(0, -(.06F + 1.4F * EyePainter.DEEP * taille) * k, 0);
+        float cherche = t < SOLEIL ? lin(t, OEIL + 1.2F, 0, OEIL + 1.5F, -.9F, OEIL + 2.1F, -.9F, OEIL + 2.35F, .8F, LEVITATION - .5F, .8F, LEVITATION, 0) : .7F * (1 - lisse((t - REGARD - .55F) / .2F));
+        PoseStack repere = d.repere(p);
+        repere.mulPose(Axis.XP.rotation(.66F * (1 - k)));
+        repere.mulPose(Axis.YP.rotation(.22F * cherche));
+        repere.scale(taille, taille, taille);
+        MultiBufferSource.BufferSource tampons = Minecraft.getInstance().renderBuffers().bufferSource();
+        new EyePainter(EyePainter.GOLD, repere, tampons, t, new EyePainter.Look(ouverture(t), cherche, -.3F * Math.abs(cherche), fixe, force)).draw();
+        tampons.endBatch();
+        Dessin.ouvrir();
         Dessin.additif();
         d.debut("lueur");
-        // la pupille s'embrase quand il trouve le joueur
-        float braise = fixe * (.55F + .1F * sin(3 * t)) + .8F * lin(t, REGARD + .8F, 0, REGARD + 1.15F, 1, REGARD + 2, 0);
-        d.lueur(p.x, p.y - .3F, p.z, .42F * demi, argb(OR, Math.min(1, .8F * force * braise)));
+        // le fond du puits s'embrase quand il trouve le joueur
+        float braise = .22F * ouverture(t) + fixe * (.25F + .08F * sin(3 * t)) + .8F * lin(t, REGARD + .8F, 0, REGARD + 1.05F, 1, REGARD + 2, 0);
+        d.lueur(p.x, p.y - .3F, p.z, .36F * taille * EyePainter.HALF, argb(OR, Math.min(1, .8F * force * braise)));
         d.fin();
     }
 
-    private void plaqueOeil(int numero, float alpha) {
-        if (alpha <= 0) {
-            return;
-        }
-        float u0 = numero % 6 * IMAGE_OEIL;
-        float v0 = numero / 6 * IMAGE_OEIL;
-        d.plaque(p, u, v, u0 + .0005F, v0 + .0005F, u0 + IMAGE_OEIL - .0005F, v0 + IMAGE_OEIL - .0005F, argb(0xFFD688, alpha));
-    }
-
-    private static float presenceSouverain(float t) {
-        return doux(t, SOUVERAIN, 0, SOUVERAIN + .4F, 1, SOLEIL - .7F, 1, SOLEIL + .1F, .2F, ONDE + .3F, .2F, ONDE + 1, 1, EXPLOSION - .1F, 1, EXPLOSION + .35F, 0);
-    }
-
-    /** Montée du souverain hors des nuées, des genoux à la couronne. */
-    private static float apparition(float t, float s) {
-        return lisse((t - SOUVERAIN) / 1.5F * 1.4F - s);
-    }
-
-    /** Point du plan du souverain, tourné vers la caméra : abscisse, hauteur, avancée. */
-    private Vector3f surPlan(float x, float z, float avance, Vector3f sortie) {
-        float dx = d.camera.x;
-        float dy = d.camera.y - DISTANCE_SOUVERAIN;
-        float l = Math.max(.01F, Mth.sqrt(dx * dx + dy * dy));
-        return sortie.set(-dy / l * x + dx / l * avance, DISTANCE_SOUVERAIN + dx / l * x + dy / l * avance, z);
-    }
-
-    private void souverain(float t) {
-        float force = presenceSouverain(t);
-        if (force <= 0) {
-            return;
-        }
-        d.debut("lueur");
-        surPlan(0, BAS_SOUVERAIN + .75F * TAILLE_SOUVERAIN, -1, p);
-        d.lueur(p.x, p.y, p.z, 13, argb(BLANC_OR, .5F * force * apparition(t, .4F)));
-        d.fin();
-        Dessin.translucide();
-        imageSouverain(t, force, false);
-        Dessin.additif();
-        if (t < SOUVERAIN + 2.2F || t > EXPLOSION - .2F) {
-            imageSouverain(t, force, true);
-        }
-        // la perle qu'il tient respire
-        d.debut("lueur");
-        surPlan(0, BAS_SOUVERAIN + .352F * TAILLE_SOUVERAIN, .1F, p);
-        d.lueur(p.x, p.y, p.z, 2.7F + .2F * sin(2 * t), argb(OR_CLAIR, .75F * force * apparition(t, .35F)));
-        d.fin();
-    }
-
-    private void imageSouverain(float t, float force, boolean eclat) {
-        int rgb = melange(.45F * nuit(t), BLANC, 0xC89850);
-        d.debut(IMAGE_SOUVERAIN);
-        for (int j = 0; j < LIGNES_SOUVERAIN; j++) {
-            for (int i = 0; i < 4; i++) {
-                float x = i == 0 || i == 3 ? -.5F : .5F;
-                float s = (j + (i < 2 ? 0F : 1F)) / LIGNES_SOUVERAIN;
-                float venue = apparition(t, s);
-                surPlan(x * TAILLE_SOUVERAIN, BAS_SOUVERAIN + s * TAILLE_SOUVERAIN, 0, p);
-                d.point(p.x, p.y, p.z, .5F + x, 1 - s, argb(rgb, force * venue * (eclat ? .9F * (1 - lisse((t - SOUVERAIN) / 1.5F * 1.4F - s - .55F)) : 1)));
-            }
-        }
-        d.fin();
-    }
-
-    /** Anneaux gravés qui tournent autour du souverain ; la moitié arrière se trace avant lui. */
-    private void anneauxSouverain(float t, boolean fond, boolean arriere) {
-        float force = presenceSouverain(t) * (1 - lisse((t - MONDE + .5F) / .6F));
-        if (fond && t > SOLEIL) {
-            return;
-        }
-        for (int i = 0; i < ANNEAUX_SOUVERAIN.length; i++) {
-            float[] a = ANNEAUX_SOUVERAIN[i];
-            float k = lisse((t - ANNEAUX - .22F * i) / .9F);
+    /** Anneaux gravés qui ceignent l'œil comme une planète ; la moitié arrière se trace avant lui. */
+    private void anneauxOeil(float t, boolean fond, boolean arriere) {
+        float force = presenceOeil(t) * (1 - lisse(3 * fusion(t)));
+        for (int i = 0; i < ANNEAUX_OEIL.length; i++) {
+            float[] a = ANNEAUX_OEIL[i];
+            float k = t < SOLEIL ? lisse((t - ANNEAUX - .3F * i) / 1.1F) : lisse((t - REGARD - .2F * i) / .8F);
             if (k * force <= 0) {
                 continue;
             }
-            q.set(0, DISTANCE_SOUVERAIN, BAS_SOUVERAIN + a[0]);
-            u.set(cos(a[2]), 0, sin(a[2])).mul(a[1] * (1.35F - .35F * k));
-            v.set(0, cos(a[3]), sin(a[3])).mul(a[1] * (1.35F - .35F * k));
-            couronneGravee(GRAVURES[i], a[4] * t, i == 2 ? .66F : .78F, k * force, fond, arriere ? 1 : -1);
+            q.set(PLACE_OEIL);
+            u.set(a[0] * (1.4F - .4F * k), 0, 0);
+            v.set(0, a[1], a[2]).mul(1.4F - .4F * k);
+            couronneGravee(GRAVURES[i], a[3] * t, .84F, .9F * k * force, fond, arriere ? 1 : -1);
             if (!fond) {
-                cercleEpais(i == 2 ? .98F : .985F, .022F, k * force, arriere ? 1 : -1);
+                cercleEpais(.985F, .016F, k * force, arriere ? 1 : -1);
             }
         }
     }
@@ -1090,14 +1116,14 @@ final class PerceeDaoCeleste extends Percee {
     }
 
     /** Piliers de lumière qui tombent du ciel l'un après l'autre. */
-    private void piliers(float t, boolean fond, boolean arriere) {
+    private void piliers(float t, boolean fond) {
         float force = doux(t, PILIERS, 1, SOLEIL - .7F, 1, SOLEIL, 0);
         if (t <= PILIERS || force <= 0) {
             return;
         }
         for (float[] pied : PIEDS_PILIERS) {
             float k = borne((t - PILIERS - pied[2]) / .45F);
-            if (k <= 0 || pied[1] > DISTANCE_SOUVERAIN != arriere) {
+            if (k <= 0) {
                 continue;
             }
             float bas = HAUT_CIEL * (1 - k * k);
@@ -1108,12 +1134,12 @@ final class PerceeDaoCeleste extends Percee {
             }
             int large = teinte(fond, OR, (fond ? .55F : .6F) * force);
             int coeur = teinte(fond, BLANC_OR, .85F * force);
-            d.ruban(pilier, s -> (1.5F + .7F * choc) * (1 + .5F * s), s -> large);
-            d.ruban(pilier, s -> .5F + .3F * choc, s -> coeur);
+            d.ruban(pilier, s -> (3.4F + 2 * choc) * (1 + .5F * s), s -> large);
+            d.ruban(pilier, s -> 1.1F + .9F * choc, s -> coeur);
             d.fin();
             if (k >= 1) {
                 d.debut("lueur");
-                float r = 3 + 2.4F * choc;
+                float r = 7 + 6 * choc;
                 d.plaque(p.set(pied[0], pied[1], 3 * SOL + sol(pied[0], pied[1])), u.set(r, 0, 0), v.set(0, r, 0), 0, 0, 1, 1, teinte(fond, OR_CLAIR, (.6F + .4F * choc) * force));
                 d.fin();
             }
@@ -1127,11 +1153,11 @@ final class PerceeDaoCeleste extends Percee {
         float ouvre = doux(t, SYMBOLE, 0, SYMBOLE + 1, 1);
         float force = lisse((t - SYMBOLE) / .4F) * (1 - lisse((t - EXPLOSION) / .15F));
         float k = fusion(t);
-        centreSymbole.set(0, 1.9F * k, Mth.lerp(k, Math.max(.05F, altitude(t) - .3F), altitude(t) + 3.4F));
+        centreSymbole.set(0, 3.4F * k, Mth.lerp(k, Math.max(.05F, altitude(t) - .3F), altitude(t) + 6));
         if (force <= 0) {
             return;
         }
-        float r = Mth.lerp(k, doux(t, LOTUS - .2F, 3.7F, LOTUS + .7F, 1.7F), 2.2F) * ouvre * (1 + .12F * lin(t, FUSION + .95F, 0, FUSION + 1.1F, 1, EXPLOSION, 0));
+        float r = Mth.lerp(k, doux(t, LOTUS - .2F, 7, LOTUS + .7F, 2.4F), 5) * ouvre * (1 + .12F * lin(t, FUSION + .95F, 0, FUSION + 1.1F, 1, EXPLOSION, 0));
         float angle = .3F * (t - SYMBOLE) + 2.2F * (1 - ouvre);
         float dresse = Mth.HALF_PI * k;
         radial.set(1, 0, 0);
@@ -1218,12 +1244,13 @@ final class PerceeDaoCeleste extends Percee {
             if (monte <= 0) {
                 continue;
             }
-            float a = f.angle + .11F * (t - FRAGMENTS);
-            float r = f.rayon + 5 * chasse;
+            float a = f.angle + 1.1F / f.rayon * (t - FRAGMENTS);
+            float r = f.rayon + 9 * chasse;
             // écartées du champ pendant que la caméra passe de côté
-            origine.set(r * cos(a), r * sin(a), -.9F + (f.hauteur + .9F) * monte + .12F * sin(1.1F * t + 5 * f.debut) * monte);
-            taille = f.taille * (1 - lisse(chasse)) * lisse((origine.distance(d.camera) - 3) / 2.5F)
-                * Mth.lerp(ampleur(t), 1, lisse((origine.distance(centreMonde) - 5) / 1.5F));
+            origine.set(r * cos(a), r * sin(a), -9 * f.taille + (f.hauteur + 9 * f.taille) * monte + .12F * sin(1.1F * t + 5 * f.debut) * monte);
+            taille = f.taille * (1 - lisse(chasse)) * lisse((origine.distance(d.camera) - 3 - 5 * f.taille) / 3)
+                * (origine.y < 0 ? lisse((Math.abs(origine.x) - 1.6F) / 1.4F) : 1)
+                * Mth.lerp(ampleur(t), 1, lisse((origine.distance(centreMonde) - 8 - 3 * f.taille) / 2));
             if (taille <= .01F) {
                 continue;
             }
@@ -1277,46 +1304,60 @@ final class PerceeDaoCeleste extends Percee {
         d.point(n, c);
     }
 
-    /** Projections successives : un soleil qui se lève à gauche, une lune à droite, puis les étoiles et la Grande Ourse. */
+    /** Le soleil se lève derrière le joueur, la lune vient le couvrir, et les étoiles s'allument dans la nuit de l'éclipse. */
     private void astres(float t) {
-        float soleil = doux(t, SOLEIL - .2F, 0, SOLEIL + .3F, 1, LUNE - .1F, 1, LUNE + .25F, 0);
-        if (soleil > 0) {
-            soleil(t, soleil);
-        }
-        float lune = doux(t, LUNE + .05F, 0, LUNE + .5F, 1, ETOILES - .05F, 1, ETOILES + .3F, 0);
-        if (lune > 0) {
-            lune(t, lune);
-        }
-        float nuitee = doux(t, ETOILES + .1F, 0, ETOILES + .5F, 1, ONDE + .1F, 1, ONDE + .6F, 0);
+        float nuitee = doux(t, ETOILES - .1F, 0, ETOILES + .4F, 1, ECLAT - .1F, 1, ECLAT + .1F, 0) * (1 - .55F * lisse((t - FRAPPE) / .5F));
         if (nuitee > 0) {
             etoiles(t, nuitee);
         }
+        float force = doux(t, SOLEIL - .4F, 0, SOLEIL + .1F, 1, REGARD - .4F, 1, REGARD + .1F, 0);
+        if (force > 0) {
+            soleil(t, force);
+            lune(t, force * lisse((t - LUNE + .1F) / .3F));
+        }
+    }
+
+    /** Part du soleil que la lune a couverte. */
+    private static float eclipse(float t) {
+        return lisse((t - LUNE - .55F) / .5F);
     }
 
     /** Place un astre en {@link #q} et son plan, face au joueur, dans {@link #u} et {@link #v}. */
     private void placerAstre(float ecart, float hauteur, float rayon) {
-        q.set(surCiel(ecart, hauteur)).mul(70);
+        q.set(surCiel(ecart, hauteur)).mul(78);
         n.set(q).normalize();
         u.set(n.y, -n.x, 0).normalize(rayon);
         v.set(u).cross(n).normalize(rayon);
     }
 
     private void soleil(float t, float force) {
-        float leve = lisse((t - SOLEIL + .2F) / 1.3F);
-        placerAstre(-25, 17 + 13 * leve, 9.5F);
+        float leve = lisse((t - SOLEIL + .4F) / 1.4F);
+        float noir = eclipse(t);
+        placerAstre(0, Mth.lerp(leve, -8, 38), 17);
         d.debut("lueur");
-        d.lueur(q.x, q.y, q.z, 34, argb(OR, .75F * force));
+        d.lueur(q.x, q.y, q.z, 62, argb(OR, (.8F - .25F * noir) * force));
+        d.lueur(q.x, q.y, q.z, 30 + 2 * sin(2.3F * t), argb(BLANC_OR, .9F * noir * force));
+        d.fin();
+        // la couronne : de fins jets de lumière tout autour du disque noir
+        d.debut("halo");
+        for (int i = 0; i < NB_GLOIRE && noir > 0; i++) {
+            float a = Mth.TWO_PI * (i + alea[i]) / NB_GLOIRE + .02F * t;
+            float l = 1.35F + 1.5F * alea[i + 30] * (.8F + .2F * sin(1.7F * t + 9 * alea[i]));
+            trait[0].set(q).fma(.97F * cos(a), u).fma(.97F * sin(a), v);
+            trait[1].set(q).fma(l * cos(a), u).fma(l * sin(a), v);
+            d.ruban(trait, s -> 2.6F * (1 - s) + .1F, s -> argb(melange(s, BLANC, OR), noir * force * (1 - s)));
+        }
         d.fin();
         Dessin.translucide();
         d.debutCouleur();
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < 24 && noir < 1; i++) {
             float a = Mth.TWO_PI * i / 24 + .12F * t;
             float l = i % 2 == 0 ? 2.1F : 1.6F;
             float e = i % 2 == 0 ? .11F : .08F;
-            pointSymbole(1.12F * cos(a - e), 1.12F * sin(a - e), argb(0xFFE9A8, force));
-            pointSymbole(1.12F * cos(a + e), 1.12F * sin(a + e), argb(0xFFE9A8, force));
-            pointSymbole(l * cos(a), l * sin(a), argb(OR, .35F * force));
-            pointSymbole(l * cos(a), l * sin(a), argb(OR, .35F * force));
+            pointSymbole(1.12F * cos(a - e), 1.12F * sin(a - e), argb(0xFFE9A8, force * (1 - noir)));
+            pointSymbole(1.12F * cos(a + e), 1.12F * sin(a + e), argb(0xFFE9A8, force * (1 - noir)));
+            pointSymbole(l * cos(a), l * sin(a), argb(OR, .35F * force * (1 - noir)));
+            pointSymbole(l * cos(a), l * sin(a), argb(OR, .35F * force * (1 - noir)));
         }
         disque(0, argb(BLANC, force), .7F, argb(0xFFF6D0, force));
         disque(.7F, argb(0xFFF6D0, force), 1, argb(0xFFC03C, force));
@@ -1338,33 +1379,31 @@ final class PerceeDaoCeleste extends Percee {
         }
     }
 
-    /** Croissant ivoire sur le reste du disque, à peine éclairé. */
+    /** Disque sombre au bord ivoire, qui glisse devant le soleil et ne laisse qu'un anneau de feu. */
     private void lune(float t, float force) {
-        float leve = lisse((t - LUNE) / 1.3F);
-        placerAstre(25, 17 + 13 * leve, 9.5F);
-        d.debut("lueur");
-        d.lueur(q.x, q.y, q.z, 26, argb(0xE8D8B8, .55F * force));
-        d.fin();
+        if (force <= 0) {
+            return;
+        }
+        float glisse = puis(1 - lisse((t - LUNE + .1F) / 1.15F), 1.2F);
+        float noir = eclipse(t);
+        placerAstre(46 * glisse, 38 + 9 * glisse, 17);
         Dessin.translucide();
         d.debutCouleur();
-        disque(0, argb(0x6A5434, .5F * force), 1, argb(0x8A6A3C, .7F * force));
-        int cotes = 40;
-        for (int i = 0; i < cotes; i++) {
-            float a = Mth.PI * i / cotes;
-            float b = Mth.PI * (i + 1) / cotes;
-            pointCroissant(a, true, force);
-            pointCroissant(b, true, force);
-            pointCroissant(b, false, force);
-            pointCroissant(a, false, force);
-        }
+        disque(0, argb(0x07050C, force), .9F, argb(0x0C0810, force));
+        disque(.9F, argb(0x0C0810, force), .985F, argb(melange(noir, 0x6A5434, 0x140A08), force));
+        disque(.985F, argb(melange(noir, 0xE2D2AE, BLANC), force), 1.02F, argb(OR_CLAIR, force));
+        disque(1.02F, argb(OR_CLAIR, .9F * force * noir), 1.09F, argb(OR, 0));
         d.fin();
         Dessin.additif();
-    }
-
-    private void pointCroissant(float a, boolean bord, float force) {
-        float x = bord ? -sin(a) : -.42F * sin(a);
-        float y = cos(a);
-        pointSymbole(.94F * x - .34F * y, .94F * y + .34F * x, argb(bord ? BLANC : 0xE2D2AE, force));
+        // le diamant : dernier point de soleil au bord de la lune
+        float perle = lin(t, LUNE + .75F, 0, LUNE + 1, 1, LUNE + 1.5F, 0) * force;
+        if (perle > 0) {
+            p.set(q).fma(-.75F, u).fma(.65F, v);
+            d.debut("lueur");
+            d.lueur(p.x, p.y, p.z, 24 * perle, argb(OR_CLAIR, perle));
+            d.lueur(p.x, p.y, p.z, 9 * perle, argb(BLANC, perle));
+            d.fin();
+        }
     }
 
     private void etoiles(float t, float force) {
@@ -1415,16 +1454,16 @@ final class PerceeDaoCeleste extends Percee {
         d.fin();
     }
 
-    /** Onde d'or qui balaie tout l'horizon et ramène le jour. */
-    private void onde(float t, boolean fond) {
+    /** Onde de choc dorée qui balaie le sol jusqu'à l'horizon, {@code s} secondes après le choc. */
+    private void onde(float s, float portee, float vive, boolean fond) {
         for (int k = 0; k < (fond ? 1 : 2); k++) {
-            float x = (t - ONDE - .22F * k) / 1.5F;
+            float x = (s - .22F * k) / 1.5F;
             if (x <= 0 || x >= 1) {
                 continue;
             }
-            float r = .5F + 55 * puis(x, 1.35F);
-            float force = lisse(x * 10) * (1 - lisse((x - .5F) / .5F)) * (k == 0 ? 1 : .6F);
-            float h = 2 + 9 * x;
+            float r = .5F + portee * puis(x, 1.2F);
+            float force = lisse(x * 10) * (1 - lisse((x - .5F) / .5F)) * (k == 0 ? 1 : .6F) * vive;
+            float h = 2 + 12 * x;
             d.debut("halo");
             for (int i = 0; i < COTES_ANNEAU; i++) {
                 float a = Mth.TWO_PI * i / COTES_ANNEAU;
@@ -1464,7 +1503,7 @@ final class PerceeDaoCeleste extends Percee {
         if (force <= 0) {
             return;
         }
-        float descend = puis(borne((t - RAYON) / .7F), 1.4F);
+        float descend = puis(borne((t - RAYON) / .45F), 1.8F);
         q.set(0, .25F, altitude(t) + 1);
         // l'axe du rayon : de l'œil vers le corps, prolongé jusqu'au symbole
         n.set(PLACE_OEIL).sub(q).normalize();
@@ -1474,23 +1513,24 @@ final class PerceeDaoCeleste extends Percee {
         }
         d.debut("halo");
         float bout = premierePersonne ? .75F : 1;
-        d.ruban(ligne, s -> Mth.lerp(s, .9F, 1.5F), s -> s > bout ? teinte(fond, OR, 0) : teinte(fond, OR, .55F * force * lisse(s * 6)));
-        d.ruban(ligne, s -> Mth.lerp(s, .35F, .62F), s -> s > bout ? teinte(fond, OR, 0) : teinte(fond, BLANC_OR, .6F * force * lisse(s * 6)));
+        float choc = .9F * lin(t, FRAPPE - .1F, 0, FRAPPE, 1, FRAPPE + .8F, 0);
+        d.ruban(ligne, s -> Mth.lerp(s, 5.5F, 2.6F) * (1 + choc), s -> s > bout ? teinte(fond, OR, 0) : teinte(fond, OR, .55F * force * lisse(s * 6) * lisse((1 - s) * 12)));
+        d.ruban(ligne, s -> Mth.lerp(s, 2.2F, .9F) * (1 + choc), s -> s > bout ? teinte(fond, OR, 0) : teinte(fond, BLANC_OR, .6F * force * lisse(s * 6) * lisse((1 - s) * 20)));
         for (int k = 0; k < 8 && !fond; k++) {
             float a = Mth.TWO_PI * k / 8 + .5F * t;
             p.set(cos(a), .75F * sin(a), -.65F * sin(a));
-            trait[0].set(PLACE_OEIL).fma(.3F, p);
-            trait[1].set(PLACE_OEIL).lerp(q, bout * descend).fma(1.15F, p);
+            trait[0].set(PLACE_OEIL).fma(3, p);
+            trait[1].set(PLACE_OEIL).lerp(q, bout * descend).fma(1.9F, p);
             float vif = force * (.3F + .25F * sin(2.1F * t + 2 * k));
-            d.ruban(trait, s -> .035F, s -> argb(OR_CLAIR, vif * s));
+            d.ruban(trait, s -> .07F, s -> argb(OR_CLAIR, vif * s));
         }
         d.fin();
         d.debut("lueur");
         for (int k = 0; k < 40 && !fond; k++) {
             float s = fract(.45F * t + alea[k % 64]);
             float a = Mth.TWO_PI * alea[(k + 17) % 64] + t;
-            p.set(PLACE_OEIL).lerp(q, Math.min(s, descend)).add(1.1F * s * cos(a), 1.1F * s * sin(a), 0);
-            d.lueur(p.x, p.y, p.z, .05F + .2F * (1 - s), argb(BLANC_OR, force * sin(Math.PI * s) * recul(p, 1.4F, 2.4F)));
+            p.set(PLACE_OEIL).lerp(q, Math.min(s, descend)).add((3.4F - 2 * s) * cos(a), (3.4F - 2 * s) * sin(a), 0);
+            d.lueur(p.x, p.y, p.z, .08F + .9F * (1 - s), argb(BLANC_OR, force * sin(Math.PI * s) * recul(p, 1.4F, 2.4F)));
         }
         d.fin();
     }

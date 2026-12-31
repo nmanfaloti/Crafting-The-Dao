@@ -18,6 +18,10 @@ Le guerrier de l'Armée de Marionnettes, avec sa statue : `python tools/models3d
 
 **Le Souverain** de la percée vers Dao Refinement : `python tools/models3d/sovereign.py`, en grandes pièces (`boxes.py`) ; `SovereignPainter` les assemble et les anime.
 
+**L'œil du ciel** (la même percée, et la Tribulation en violet) : `python tools/models3d/celestial_eye.py` ; `EyePainter` l'ouvre et le fait regarder.
+
+**Le juge de la Tribulation** (percée 9→10) : `python tools/models3d/thunder_judge.py` ; `JudgePainter` éveille ses tambours et abat son marteau.
+
 **La figure céleste de Mahayana** (sans visage, huit bras) : `python tools/models3d/celestial.py` ; `CelestialPainter` l'assemble et l'anime.
 
 **Les ailes de Mahayana** : `python tools/models3d/mahayana_wings.py`, trois os et cinq sortes de plumes ; `WingsPainter` les ouvre, les fait battre et les disperse.

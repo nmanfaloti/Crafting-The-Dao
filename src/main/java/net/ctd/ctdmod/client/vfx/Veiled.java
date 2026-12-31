@@ -1,16 +1,26 @@
 package net.ctd.ctdmod.client.vfx;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.LightTexture;
 
-/** Draws the same, more or less seen: how much, from 0 to 1, depends on how high each point is. */
-record Veiled(VertexConsumer out, Veil veil) implements VertexConsumer {
+/**
+ * Draws the same, more or less seen: how much, from 0 to 1, depends on how high each point is.
+ *
+ * @param shining the veil of what shines, that is fully lit
+ */
+record Veiled(VertexConsumer out, Veil veil, Veil shining) implements VertexConsumer {
     interface Veil {
         float at(float y);
     }
 
+    Veiled(VertexConsumer out, Veil veil) {
+        this(out, veil, veil);
+    }
+
     @Override
     public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
-        out.addVertex(x, y, z, Dessin.argb(color, veil.at(y)), u, v, overlay, light, nx, ny, nz);
+        boolean lit = (light & 0xFFFF) >= LightTexture.FULL_BLOCK;
+        out.addVertex(x, y, z, Dessin.argb(color, (lit ? shining : veil).at(y)), u, v, overlay, light, nx, ny, nz);
     }
 
     @Override

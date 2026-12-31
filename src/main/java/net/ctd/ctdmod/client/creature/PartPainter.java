@@ -11,6 +11,8 @@ import net.ctd.ctdmod.client.season.beast.DragonPainter;
 import net.ctd.ctdmod.client.season.beast.TigerPainter;
 import net.ctd.ctdmod.client.season.beast.TortoisePainter;
 import net.ctd.ctdmod.client.vfx.CelestialPainter;
+import net.ctd.ctdmod.client.vfx.EyePainter;
+import net.ctd.ctdmod.client.vfx.JudgePainter;
 import net.ctd.ctdmod.client.vfx.SovereignPainter;
 import net.ctd.ctdmod.client.vfx.WingsPainter;
 import net.minecraft.client.Minecraft;
@@ -49,6 +51,9 @@ public abstract class PartPainter {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         register(event, SovereignPainter.FOLDER, SovereignPainter.PARTS);
         register(event, CelestialPainter.FOLDER, CelestialPainter.PARTS);
+        register(event, EyePainter.GOLD, EyePainter.PARTS);
+        register(event, EyePainter.VIOLET, EyePainter.PARTS);
+        register(event, JudgePainter.FOLDER, JudgePainter.PARTS);
         register(event, WingsPainter.FOLDER, WingsPainter.PARTS);
         register(event, InsectPainter.FOLDER, InsectPainter.PARTS);
         register(event, BeastPainter.FOLDER, BeastPainter.PARTS);
