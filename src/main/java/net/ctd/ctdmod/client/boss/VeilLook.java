@@ -25,7 +25,8 @@ record VeilLook(float leaf, Vector3f low, Vector3f high, Vector3f deep, Vector3f
     private static final VeilLook VENOM = new VeilLook(0, new Vector3f(0.03f, 0.02f, 0.07f), new Vector3f(0.10f, 0.05f, 0.18f), new Vector3f(0.24f, 0.08f, 0.38f), new Vector3f(0.30f, 0.86f, 0.50f), SoundEvents.CHORUS_FLOWER_GROW);
     /** Slips of paper, written in cinnabar, in the night. */
     private static final VeilLook TALISMANS = new VeilLook(1, new Vector3f(0.02f, 0.03f, 0.12f), new Vector3f(0.10f, 0.12f, 0.36f), new Vector3f(0.70f, 0.10f, 0.08f), new Vector3f(1, 0.82f, 0.42f), SoundEvents.BOOK_PAGE_TURN);
-    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES, TempleSky.WORLD, GOLD, InkSky.WORLD, INK, SunsetSky.WORLD, SUNSET, GardenSky.WORLD, VENOM, StarSky.WORLD, TALISMANS);
+    private static final VeilLook CLOUDS = new VeilLook(0, new Vector3f(0.30f, 0.56f, 0.94f), new Vector3f(0.86f, 0.94f, 1), new Vector3f(0.42f, 0.66f, 1), new Vector3f(1, 1, 1), SoundEvents.TRIDENT_RIPTIDE_2.value());
+    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES, TempleSky.WORLD, GOLD, InkSky.WORLD, INK, SunsetSky.WORLD, SUNSET, GardenSky.WORLD, VENOM, StarSky.WORLD, TALISMANS, AzureSky.WORLD, CLOUDS);
 
     static VeilLook of(ResourceKey<Level> world) {
         return ALL.getOrDefault(world, PETALS);

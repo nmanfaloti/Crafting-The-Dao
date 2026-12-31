@@ -22,6 +22,8 @@ import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
 import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
+import net.ctd.ctdmod.skill.art.shape.EdictShape;
+import net.ctd.ctdmod.skill.art.shape.SwordsShape;
 import net.ctd.ctdmod.skill.art.shape.LanternsShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
@@ -159,6 +161,15 @@ public class LeaderFightGameTests {
                     check(h, sky.half() + 0.3 <= RUN * sky.timing().warn(), "no time to leave a wall: " + sky);
                     // the next figure is told while the walls still stand, and never strikes before they fall
                     check(h, sky.figures().size() == 1 || sky.timing().gap() > sky.lasts() && sky.timing().gap() - sky.timing().warn() <= sky.lasts(), "two skies at once: " + sky);
+                }
+                case SwordsShape swords -> {
+                    check(h, Math.max(swords.radius(), swords.half()) + 0.3 <= RUN * swords.timing().warn(), "no time to leave a sword: " + swords);
+                    check(h, swords.length() == 0 || swords.waits() > 0 && swords.every() > 2, "no time to see which one topples: " + swords);
+                }
+                // from one shelter to the next on their circle, they are as far as it is wide when six stand
+                case EdictShape edict -> {
+                    check(h, edict.swords() == 6 && edict.apart() + edict.lee() / 2 <= RUN * edict.timing().warn(), "no time to reach a shelter: " + edict);
+                    check(h, edict.wide() > 0.9 && edict.swords() > edict.breaks() * (edict.waves() - 1), "no shelter is left: " + edict);
                 }
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }

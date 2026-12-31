@@ -20,8 +20,8 @@
   "effect": {
     "type": "ctdmod:qi_art",
     "ward": "guard",
-    "damage": 15,
-    "posture": 40,
+    "damage": 5,
+    "posture": 12,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
@@ -29,21 +29,19 @@
       "bright": "#D6ECFF"
     },
     "look": "azure_decree",
-    "ail": {
-      "id": "minecraft:slowness",
-      "amplifier": 1,
-      "duration": 60
-    },
     "shape": {
-      "kind": "blasts",
-      "pattern": "one",
+      "kind": "weight",
       "range": 18,
-      "radius": 3,
-      "high": 9,
-      "delay": 12,
-      "warn": 12,
-      "push": 0.3,
-      "lift": 0.3
+      "radius": 4.0,
+      "high": 7,
+      "lasts": 40,
+      "every": 10,
+      "weight": 0.32,
+      "burst": 2.6,
+      "delay": 16,
+      "warn": 16,
+      "push": 0.5,
+      "lift": 0.5
     }
   }
 }

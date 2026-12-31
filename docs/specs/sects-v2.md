@@ -135,6 +135,15 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Ultime**, l'Étoile du Nord : 22,8 blocs avec les sept talismans, 2,4 de moins par talisman déchiré, 6 au moins. Des morceaux tombent sur les joueurs pendant qu'elle descend.
 - **Monde** `star_terrace` : terrasse ronde, Grande Ourse et huit trigrammes au sol, sphère armillaire, îlots ; ciel en rivière d'étoiles.
 
+### Chef des Namgung (détail)
+
+- **Phase 1** (100 %) : Colonne d'azur (trois épées de 1,9 bloc de rayon, restent plantées), Décret du Ciel (4 blocs, 2 s : on ne peut plus sauter, puis l'épée tombe). Épreuve : La Tour, une épée de 50 blocs dont le souffle balaie tout ; six épées plantées servent d'abri, le côté abrité est doré.
+- **Phase 2** (65 %, dans son monde) : Le ciel partagé (cinq épées se plantent puis se renversent vers la cible), À genoux (la pression part de lui, 70 de posture ; abri derrière une épée). Épreuve : deux tours, la première brise trois abris.
+- **Phase 3** (30 %) : Allée impériale (six paires d'épées, puis une seule taille d'un bout à l'autre), À genoux, colonnes au sol. Épreuve : huit épées qui se renversent.
+- **Ultime**, Le ciel appartient à l'Empereur : trois tours, deux abris brisés à chaque fois, toujours face à face pour qu'il en reste un proche.
+- **Style** `sword/emperor`, quatre coups droits doublés par une épée géante ; V : pression (7 blocs, lenteur III pendant 3,5 s) ; secret : une coupe depuis le ciel, 17 blocs.
+- **Monde** `azure_palace` : cour de pierre grise (pour que les abris dorés se voient) bordée de blanc et d'azur, salle ronde à trois toits d'azur, mer de nuages, épées géantes plantées tout autour.
+
 ## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
 Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
 

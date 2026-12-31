@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.combat.foe.boss.world;
 
+import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -21,7 +22,14 @@ public final class Places {
         void tidy(ServerLevel level, BlockPos middle);
     }
 
-    private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak(), BambooGrove.KEY, new BambooGrove(), GoldenTemple.KEY, new GoldenTemple(), InkLake.KEY, new InkLake(), SunsetField.KEY, new SunsetField(), PoisonGarden.KEY, new PoisonGarden(), StarTerrace.KEY, new StarTerrace());
+    /** @param degrees from the north to the east @param far from the middle, and {@code high} over its ground, in blocks @param size of what stands there */
+    public record Stand(int degrees, int far, int high, float size) {
+    }
+
+    private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak(), BambooGrove.KEY, new BambooGrove(), GoldenTemple.KEY, new GoldenTemple(), InkLake.KEY, new InkLake(), SunsetField.KEY, new SunsetField(), PoisonGarden.KEY, new PoisonGarden(), StarTerrace.KEY, new StarTerrace(), AzurePalace.KEY, new AzurePalace());
+    /** Where the great swords stand around the court of the Namgung: the server builds a rock under each, and the clients draw it. */
+    public static final List<Stand> AZURE_SWORDS = List.of(new Stand(48, 62, -9, 6.5f), new Stand(70, 52, -4, 4.5f), new Stand(96, 68, -12, 8), new Stand(124, 54, -6, 5),
+            new Stand(152, 64, -10, 7), new Stand(186, 56, -5, 5.5f), new Stand(214, 68, -13, 8), new Stand(242, 53, -5, 4.5f), new Stand(268, 64, -9, 7), new Stand(306, 58, -7, 6));
     /** From one to the next, in blocks: nobody sees the others. */
     private static final int APART = 1024;
     private static final int HIGH = 100;

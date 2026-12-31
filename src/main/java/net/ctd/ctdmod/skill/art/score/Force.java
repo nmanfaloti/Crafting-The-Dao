@@ -32,6 +32,11 @@ public record Force(Vec3 from, Vec3 way, double strength, double lift, boolean t
         return new Force(to, null, -strength, 0, false);
     }
 
+    /** Held down, as long as it lasts: one who jumps does not leave the ground. */
+    public static Force weigh(double weight) {
+        return new Force(null, Vec3.ZERO, 0, -weight, false);
+    }
+
     /** Snatched to a place: their own motion is lost, however far they are. */
     public static Force snatch(Vec3 to, double strength) {
         return new Force(to, null, -strength, 0, true);

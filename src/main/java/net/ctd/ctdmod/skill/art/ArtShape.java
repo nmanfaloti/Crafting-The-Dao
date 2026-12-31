@@ -8,6 +8,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.skill.SkillEffect;
+import net.ctd.ctdmod.skill.art.shape.AvenueShape;
 import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
 import net.ctd.ctdmod.skill.art.shape.NorthStarShape;
 import net.ctd.ctdmod.skill.art.shape.RelayShape;
@@ -25,6 +26,7 @@ import net.ctd.ctdmod.skill.art.shape.CoilShape;
 import net.ctd.ctdmod.skill.art.shape.CrescentShape;
 import net.ctd.ctdmod.skill.art.shape.CrossingShape;
 import net.ctd.ctdmod.skill.art.shape.EddyShape;
+import net.ctd.ctdmod.skill.art.shape.EdictShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.GivenBackShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
@@ -44,10 +46,12 @@ import net.ctd.ctdmod.skill.art.shape.SparedShape;
 import net.ctd.ctdmod.skill.art.shape.StationsShape;
 import net.ctd.ctdmod.skill.art.shape.SpiderShape;
 import net.ctd.ctdmod.skill.art.shape.SwoopShape;
+import net.ctd.ctdmod.skill.art.shape.SwordsShape;
 import net.ctd.ctdmod.skill.art.shape.TideShape;
 import net.ctd.ctdmod.skill.art.shape.ThreadShape;
 import net.ctd.ctdmod.skill.art.shape.WaveShape;
 import net.ctd.ctdmod.skill.art.shape.WebShape;
+import net.ctd.ctdmod.skill.art.shape.WeightShape;
 import net.ctd.ctdmod.skill.art.shape.WheelShape;
 import net.ctd.ctdmod.skill.art.shape.WhirlShape;
 
@@ -95,7 +99,11 @@ public interface ArtShape {
             Map.entry(ConstellationShape.KIND, ConstellationShape.CODEC),
             Map.entry(SealShape.KIND, SealShape.CODEC),
             Map.entry(YuStepsShape.KIND, YuStepsShape.CODEC),
-            Map.entry(NorthStarShape.KIND, NorthStarShape.CODEC));
+            Map.entry(NorthStarShape.KIND, NorthStarShape.CODEC),
+            Map.entry(SwordsShape.KIND, SwordsShape.CODEC),
+            Map.entry(WeightShape.KIND, WeightShape.CODEC),
+            Map.entry(EdictShape.KIND, EdictShape.CODEC),
+            Map.entry(AvenueShape.KIND, AvenueShape.CODEC));
 
     /** Lazy: one of them is made of others. */
     Codec<ArtShape> CODEC = Codec.lazyInitialized(() -> Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown shape: " + kind), kind -> kind)

@@ -79,7 +79,13 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A swarm of throwing knives opens around the body as a lotus, and shut after {@code delay}. */
         BLADE_LOTUS("blade_lotus"),
         /** The cut of a crescent, that leaves stars behind it, tied by lightning. */
-        STAR_ARC("star_arc");
+        STAR_ARC("star_arc"),
+        /** The sword of the sky, held by nobody, goes through the cut of a crescent. */
+        SKY_BLADE("sky_blade"),
+        /** A sword of the sky falls {@code roll} degrees to the right of what is ahead, and stays planted for a moment. */
+        PLANTED_SWORD("planted_sword"),
+        /** The sky comes down all around, sheet after sheet. */
+        PRESSURE("pressure");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

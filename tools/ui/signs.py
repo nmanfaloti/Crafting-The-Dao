@@ -24,6 +24,7 @@ SIGNS = {
     "gauntlets": "拳", "gauntlets/extremes": "極", "gauntlets/extremes_technique": "震", "gauntlets/extremes_secret": "山",
     "gauntlets/arhat": "掌", "gauntlets/arhat_technique": "還", "gauntlets/arhat_secret": "佛",
     "sword/seven_stars": "星", "sword/seven_stars_technique": "符", "sword/seven_stars_secret": "斗",
+    "sword/emperor": "帝", "sword/emperor_technique": "壓", "sword/emperor_secret": "天",
     "sword/taiji": "太", "sword/taiji_technique": "黏", "sword/taiji_secret": "圓",
     "katana": "刀", "katana/lightning": "雷", "katana/lightning_technique": "閃", "katana/lightning_secret": "月",
     "scythe": "鐮", "scythe/harvest": "禾", "scythe/harvest_technique": "輪", "scythe/harvest_secret": "終",

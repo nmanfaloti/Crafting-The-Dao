@@ -110,6 +110,17 @@ public final class Shocks {
             }
             case WATER -> WorldEffects.add(new WaterShock(new Vec3(at.x, under(body).y, at.z), shock.size()));
             case TWO_INKS -> WorldEffects.add(new TwoInksShock(body, shock));
+            case SKY_BLADE -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new SkyBladeShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
+            case PLANTED_SWORD -> {
+                Vec3 way = heading.yRot(-shock.roll() * Mth.DEG_TO_RAD);
+                Vec3 foot = body.position().add(way.scale(shock.ahead()));
+                WorldEffects.add(new PlantedSwordShock(body.level(), new Vec3(foot.x, under(body).y, foot.z), way.toVector3f().cross(0, 1, 0), shock.size()));
+            }
+            case PRESSURE -> WorldEffects.add(new PressureShock(under(body), shock.size()));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();
