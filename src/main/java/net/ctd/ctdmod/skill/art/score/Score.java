@@ -34,6 +34,8 @@ public final class Score {
     private final Map<Integer, Vec3> found;
     /** The ground as it was when it was first looked for: the art itself digs it. Shared as well. */
     private final Map<Vec3, Vec3> grounds;
+    /** When each part that someone broke was, by its number. Shared as well. */
+    private final Map<Integer, Integer> lost;
     private final List<Call> calls = new ArrayList<>();
     /** Marks that wait for a call: nobody knows yet where they are. */
     private final Set<Mark> vague = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -52,10 +54,10 @@ public final class Score {
 
     /** @param origin the feet of its author @param heading where they look, level @param place the one they aim at, on the ground */
     public Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed) {
-        this(level, origin, heading, place, seed, new HashMap<>(), new HashMap<>());
+        this(level, origin, heading, place, seed, new HashMap<>(), new HashMap<>(), new HashMap<>());
     }
 
-    private Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed, Map<Integer, Vec3> found, Map<Vec3, Vec3> grounds) {
+    private Score(Level level, Vec3 origin, Vec3 heading, Vec3 place, long seed, Map<Integer, Vec3> found, Map<Vec3, Vec3> grounds, Map<Integer, Integer> lost) {
         this.level = level;
         this.origin = origin;
         this.heading = heading;
@@ -63,6 +65,7 @@ public final class Score {
         this.seed = seed;
         this.found = found;
         this.grounds = grounds;
+        this.lost = lost;
         random = RandomSource.create(seed);
         // the first numbers of near seeds are alike
         random.nextLong();
@@ -109,6 +112,11 @@ public final class Score {
         calls.add(call);
         waits = !found.containsKey(call.which);
         return found.getOrDefault(call.which, place);
+    }
+
+    /** Whether whom a call is for is known. @param which calls are numbered from 0, in the order they are written */
+    public boolean isFound(int which) {
+        return found.containsKey(which);
     }
 
     /** The way to them, level. */
@@ -169,9 +177,19 @@ public final class Score {
 
     /** The same art, with all those that were found since. */
     public Score again(ScoreShape shape) {
-        Score next = new Score(level, origin, heading, place, seed, found, grounds);
+        Score next = new Score(level, origin, heading, place, seed, found, grounds, lost);
         shape.write(next);
         return next;
+    }
+
+    /** Someone broke a part of it: it must be written again. */
+    public void lose(int part, int at) {
+        lost.putIfAbsent(part, at);
+    }
+
+    /** Ticks after it left when someone broke that part; far beyond its end if nobody did. What is written must not call for less prey because of it. */
+    public int lostAt(int part) {
+        return lost.getOrDefault(part, Integer.MAX_VALUE);
     }
 
     /** Whether nobody knows yet where it will be. */

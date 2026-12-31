@@ -35,17 +35,17 @@
       "duration": 60
     },
     "shape": {
-      "kind": "blasts",
-      "pattern": "rain",
+      "kind": "needle_ring",
       "range": 20,
-      "count": 30,
-      "radius": 1.7,
-      "high": 6,
-      "spread": 7,
-      "delay": 10,
-      "gap": 2,
-      "warn": 10,
-      "scar": 0.6
+      "from": 9,
+      "closes": 26,
+      "gap": 3.4,
+      "heart": 2.2,
+      "finale": 1.5,
+      "delay": 18,
+      "warn": 18,
+      "lift": 0.35,
+      "scar": 0.8
     }
   }
 }

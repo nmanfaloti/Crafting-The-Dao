@@ -183,7 +183,7 @@ abstract class BossSky extends DimensionSpecialEffects {
     @EventBusSubscriber(modid = CTDMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     static final class Registration {
         /** Here, for none of them to be made before their own class is ready. */
-        private static final List<BossSky> ALL = List.of(new PlumSky(), new BambooSky(), new TempleSky(), new InkSky(), new SunsetSky());
+        private static final List<BossSky> ALL = List.of(new PlumSky(), new BambooSky(), new TempleSky(), new InkSky(), new SunsetSky(), new GardenSky());
 
         private Registration() {
         }

@@ -32,6 +32,11 @@ public record Force(Vec3 from, Vec3 way, double strength, double lift, boolean t
         return new Force(to, null, -strength, 0, false);
     }
 
+    /** Snatched to a place: their own motion is lost, however far they are. */
+    public static Force snatch(Vec3 to, double strength) {
+        return new Force(to, null, -strength, 0, true);
+    }
+
     /** Thrown to a place, the faster the farther they are. @param share of the way, in a tick */
     public static Force back(Vec3 to, double share, double lift) {
         return new Force(to, null, -share, lift, true, Course.BY_DISTANCE);

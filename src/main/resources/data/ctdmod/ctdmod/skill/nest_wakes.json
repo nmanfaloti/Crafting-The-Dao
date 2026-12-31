@@ -35,15 +35,17 @@
       "duration": 60
     },
     "shape": {
-      "kind": "field",
+      "kind": "nest",
       "range": 14,
-      "radius": 4.5,
-      "lasts": 70,
+      "radius": 5,
+      "half": 0.15,
+      "high": 0.9,
+      "lasts": 60,
       "again": 14,
-      "draw": 0.05,
-      "burst": 2,
-      "delay": 10,
-      "warn": 10
+      "holds": 30,
+      "delay": 14,
+      "gap": 5,
+      "warn": 14
     }
   }
 }

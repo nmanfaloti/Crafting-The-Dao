@@ -15,6 +15,7 @@ import net.ctd.ctdmod.combat.boon.Hoard;
 import net.ctd.ctdmod.combat.boon.Mountain;
 import net.ctd.ctdmod.combat.boon.Reply;
 import net.ctd.ctdmod.combat.boon.Shadows;
+import net.ctd.ctdmod.combat.boon.Smoked;
 import net.ctd.ctdmod.combat.boon.Swallows;
 import net.ctd.ctdmod.combat.boon.Lurking;
 import net.ctd.ctdmod.combat.boon.Tolling;
@@ -37,7 +38,8 @@ public final class BoonLights {
             Map.entry(Cling.KEY, ClingLight::new),
             Map.entry(Circle.KEY, CircleLight::new),
             Map.entry(Hoard.KEY, HoardLight::new),
-            Map.entry(Rushing.KEY, RushVeil::new));
+            Map.entry(Rushing.KEY, RushVeil::new),
+            Map.entry(Smoked.KEY, SmokeVeil::new));
     private static final List<BoonLight> LIT = new ArrayList<>();
 
     private BoonLights() {

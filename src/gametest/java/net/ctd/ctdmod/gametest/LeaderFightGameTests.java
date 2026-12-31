@@ -21,6 +21,7 @@ import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.LanternsShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
@@ -123,6 +124,11 @@ public class LeaderFightGameTests {
                 }
                 // from the middle of a square to the next one of the other ink
                 case BoardShape board -> check(h, board.radius() / board.many() / 2 + 0.3 <= RUN * Math.min(board.last(), board.delay()), "no time to change square: " + board);
+                case LanternsShape lanterns -> {
+                    double apart = 2 * lanterns.radius() * Math.sin(Math.PI / lanterns.count());
+                    check(h, apart - lanterns.lit() <= RUN * lanterns.timing().warn(), "no time to reach the next one: " + lanterns);
+                    check(h, apart <= 2 * lanterns.lit() && lanterns.out() < lanterns.count() - 1, "no way from one to the next: " + lanterns);
+                }
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }
         }));

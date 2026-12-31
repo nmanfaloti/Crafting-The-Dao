@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "daggers/claws",
+      "style": "daggers/hidden_hands",
       "outfit": "ctdmod:tang_disciple",
       "weapon": {
         "item": "ctdmod:tang_disciple_daggers",
@@ -19,7 +19,7 @@
     },
     "expert": {
       "skill": "expert",
-      "style": "daggers/claws",
+      "style": "daggers/hidden_hands",
       "outfit": "ctdmod:tang_expert",
       "weapon": {
         "item": "ctdmod:tang_expert_daggers",
@@ -38,7 +38,7 @@
     },
     "master": {
       "skill": "master",
-      "style": "daggers/claws",
+      "style": "daggers/hidden_hands",
       "outfit": "ctdmod:tang_master",
       "weapon": {
         "item": "ctdmod:tang_master_daggers",
@@ -60,23 +60,345 @@
     },
     "leader": {
       "skill": "master",
-      "style": "daggers/claws",
+      "style": "daggers/hidden_hands",
       "outfit": "ctdmod:tang_leader",
       "weapon": {
         "item": "ctdmod:tang_leader_daggers",
         "drops": 0.05
       },
-      "arts": [
-        {
-          "skill": "ctdmod:needle_fan"
+      "arts": [],
+      "leader": {
+        "vigor": {
+          "health": 400,
+          "each_player_more": 0.5,
+          "steady": 0.75
         },
-        {
-          "skill": "ctdmod:nest_wakes"
+        "arena": {
+          "radius": 48,
+          "forgets": 600
         },
-        {
-          "skill": "ctdmod:flower_rain"
-        }
-      ]
+        "phases": [
+          {
+            "from": 1,
+            "rest": 110,
+            "arts": [
+              "ctdmod:needle_fan",
+              "ctdmod:nest_wakes"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  0,
+                  0,
+                  7,
+                  0
+                ],
+                [
+                  0,
+                  9,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 14,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            }
+          },
+          {
+            "from": 0.65,
+            "rest": 95,
+            "arts": [
+              "ctdmod:flower_rain",
+              "ctdmod:spider_legs"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  6,
+                  0,
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 10,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 560,
+              "lasts": 206,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 5,
+                    "posture": 10,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#35D67A",
+                      "bright": "#C58BFF"
+                    },
+                    "look": "lanterns_go_out",
+                    "ail": {
+                      "id": "minecraft:poison",
+                      "amplifier": 0,
+                      "duration": 40
+                    },
+                    "shape": {
+                      "kind": "lanterns",
+                      "count": 8,
+                      "radius": 11,
+                      "field": 26,
+                      "lit": 4.25,
+                      "out": 4,
+                      "lasts": 24,
+                      "again": 10,
+                      "delay": 24,
+                      "gap": 34,
+                      "warn": 26
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.3,
+            "rest": 75,
+            "arts": [
+              "ctdmod:great_web"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  6,
+                  0,
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  8,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 7,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 640,
+              "lasts": 246,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 5,
+                    "posture": 10,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#35D67A",
+                      "bright": "#C58BFF"
+                    },
+                    "look": "lanterns_go_out",
+                    "ail": {
+                      "id": "minecraft:poison",
+                      "amplifier": 0,
+                      "duration": 40
+                    },
+                    "shape": {
+                      "kind": "lanterns",
+                      "count": 8,
+                      "radius": 11,
+                      "field": 26,
+                      "lit": 4.25,
+                      "out": 6,
+                      "lasts": 24,
+                      "again": 10,
+                      "delay": 24,
+                      "gap": 30,
+                      "warn": 24
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 70,
+                "every": 90,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 6,
+                  "posture": 14,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#35D67A",
+                    "bright": "#C58BFF"
+                  },
+                  "look": "poison_bloom",
+                  "ail": {
+                    "id": "minecraft:poison",
+                    "amplifier": 0,
+                    "duration": 60
+                  },
+                  "shape": {
+                    "kind": "blasts",
+                    "pattern": "one",
+                    "range": 40,
+                    "count": 3,
+                    "radius": 2.3,
+                    "high": 5,
+                    "delay": 16,
+                    "gap": 12,
+                    "warn": 15,
+                    "push": 0.1,
+                    "lift": 0.5
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ultimate": {
+          "art": "ctdmod:thousand_hidden_hands",
+          "from": 0.3,
+          "every": 800,
+          "falls": 180,
+          "opens": 80
+        },
+        "turn": {
+          "type": "ctdmod:qi_art",
+          "ward": "dodge",
+          "damage": 6,
+          "posture": 20,
+          "growth": 0.1,
+          "against_players": 0.8,
+          "color": {
+            "deep": "#35D67A",
+            "bright": "#C58BFF"
+          },
+          "look": "needle_burst",
+          "ail": {
+            "id": "minecraft:poison",
+            "amplifier": 0,
+            "duration": 60
+          },
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "aim": "author",
+            "range": 12,
+            "radius": 9,
+            "high": 4,
+            "push": 1.3,
+            "lift": 0.5
+          }
+        },
+        "held": 60,
+        "leaves": [
+          "ctdmod:spider_legs",
+          "ctdmod:great_web",
+          "ctdmod:thousand_hidden_hands"
+        ],
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:poison_garden",
+          "place": "poison_garden",
+          "phase": 1,
+          "passes": 45
+        },
+        "bar": "green"
+      }
     }
   }
 }

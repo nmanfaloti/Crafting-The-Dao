@@ -21,7 +21,7 @@ public final class Places {
         void tidy(ServerLevel level, BlockPos middle);
     }
 
-    private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak(), BambooGrove.KEY, new BambooGrove(), GoldenTemple.KEY, new GoldenTemple(), InkLake.KEY, new InkLake(), SunsetField.KEY, new SunsetField());
+    private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak(), BambooGrove.KEY, new BambooGrove(), GoldenTemple.KEY, new GoldenTemple(), InkLake.KEY, new InkLake(), SunsetField.KEY, new SunsetField(), PoisonGarden.KEY, new PoisonGarden());
     /** From one to the next, in blocks: nobody sees the others. */
     private static final int APART = 1024;
     private static final int HIGH = 100;

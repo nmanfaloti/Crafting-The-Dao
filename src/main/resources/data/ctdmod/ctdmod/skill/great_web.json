@@ -1,0 +1,57 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:tang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 5,
+    "posture": 12,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#35D67A",
+      "bright": "#C58BFF"
+    },
+    "look": "great_web",
+    "ail": {
+      "id": "minecraft:poison",
+      "amplifier": 0,
+      "duration": 60
+    },
+    "shape": {
+      "kind": "web",
+      "range": 24,
+      "radius": 9.5,
+      "rays": 8,
+      "rings": 3,
+      "half": 0.15,
+      "high": 0.6,
+      "lasts": 80,
+      "again": 12,
+      "pull": 0.13,
+      "heart": 2.8,
+      "finale": 3,
+      "delay": 22,
+      "warn": 22,
+      "push": 0.2,
+      "lift": 0.6,
+      "scar": 1.5
+    }
+  }
+}

@@ -31,6 +31,7 @@ SIGNS = {
     "katana": "刀", "katana/lightning": "雷", "katana/lightning_technique": "閃", "katana/lightning_secret": "月",
     "scythe": "鐮", "scythe/harvest": "禾", "scythe/harvest_technique": "輪", "scythe/harvest_secret": "終",
     "daggers": "匕", "daggers/claws": "爪", "daggers/claws_technique": "裂", "daggers/claws_secret": "影",
+    "daggers/hidden_hands": "藏", "daggers/hidden_hands_technique": "煙", "daggers/hidden_hands_secret": "千",
     "bow": "弓", "bow/moon": "月", "bow/moon_technique": "躍", "bow/moon_secret": "雨",
 }
 # The way, and one for each realm

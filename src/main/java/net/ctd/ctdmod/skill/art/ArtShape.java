@@ -19,6 +19,11 @@ import net.ctd.ctdmod.skill.art.shape.CrossingShape;
 import net.ctd.ctdmod.skill.art.shape.EddyShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
 import net.ctd.ctdmod.skill.art.shape.WheelShape;
+import net.ctd.ctdmod.skill.art.shape.NestShape;
+import net.ctd.ctdmod.skill.art.shape.NeedleRingShape;
+import net.ctd.ctdmod.skill.art.shape.WebShape;
+import net.ctd.ctdmod.skill.art.shape.HailShape;
+import net.ctd.ctdmod.skill.art.shape.LanternsShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.GivenBackShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
@@ -65,7 +70,12 @@ public interface ArtShape {
             Map.entry(RankShape.KIND, RankShape.CODEC),
             Map.entry(CoilShape.KIND, CoilShape.CODEC),
             Map.entry(BandsShape.KIND, BandsShape.CODEC),
-            Map.entry(ChargeShape.KIND, ChargeShape.CODEC));
+            Map.entry(ChargeShape.KIND, ChargeShape.CODEC),
+            Map.entry(NestShape.KIND, NestShape.CODEC),
+            Map.entry(NeedleRingShape.KIND, NeedleRingShape.CODEC),
+            Map.entry(WebShape.KIND, WebShape.CODEC),
+            Map.entry(HailShape.KIND, HailShape.CODEC),
+            Map.entry(LanternsShape.KIND, LanternsShape.CODEC));
 
     /** Lazy: one of them is made of others. */
     Codec<ArtShape> CODEC = Codec.lazyInitialized(() -> Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown shape: " + kind), kind -> kind)

@@ -11,6 +11,7 @@ import net.ctd.ctdmod.skill.art.ArtColor;
 import it.unimi.dsi.fastutil.floats.FloatUnaryOperator;
 import net.ctd.ctdmod.client.vfx.DragonBody;
 import net.ctd.ctdmod.client.vfx.GoldenHand;
+import net.ctd.ctdmod.client.vfx.IronBrush;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.client.vfx.TigerBody;
 import net.ctd.ctdmod.client.vfx.WarPikes;
@@ -62,6 +63,7 @@ public final class ArtLight {
     /** For those that paint with ink: it hides what is behind, so it comes before the light. */
     @Nullable
     private InkBrush ink;
+    private final IronBrush iron = new IronBrush();
     private final List<Runnable> images = new ArrayList<>();
 
     ArtLight(FxBrush fx) {
@@ -141,7 +143,6 @@ public final class ArtLight {
         });
     }
 
-    /** All that was painted, then the images. */
     public InkBrush ink() {
         if (ink == null) {
             ink = new InkBrush(fx);
@@ -154,7 +155,9 @@ public final class ArtLight {
         return fx.camera();
     }
 
+    /** All that was painted, then the images. */
     void finish() {
+        iron.paint();
         if (ink != null) {
             ink.paint();
         }
@@ -292,6 +295,33 @@ public final class ArtLight {
         stack.popPose();
         if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
             now.endBatch();
+        }
+    }
+
+    /** Something solid from a place to another, under all the light. @param half its thickness at its start, and {@code end} at its end */
+    public void bar(IronBrush.Matter matter, Vec3 from, Vec3 to, float half, float end, int sides, int rgb, float shown) {
+        iron.bar(matter, local(from), local(to), half, end, sides, rgb, shown);
+    }
+
+    /** A solid sheet between two edges, from its root to its tip. */
+    public void leaf(IronBrush.Matter matter, Vec3[] left, Vec3[] right, int rgb, float shown) {
+        Vector3f[] a = new Vector3f[left.length];
+        Vector3f[] b = new Vector3f[right.length];
+        for (int i = 0; i < left.length; i++) {
+            a[i] = local(left[i]);
+            b[i] = local(right[i]);
+        }
+        iron.sheet(matter, a, b, rgb, shown);
+    }
+
+    /** A line of light through places, turned to the viewer. @param whole whether its ends are thin */
+    public void path(Light light, Vec3[] places, float half, int rgb, float strength, boolean whole, int seed) {
+        if (strength >= 0.01f) {
+            Vector3f[] line = new Vector3f[places.length];
+            for (int i = 0; i < places.length; i++) {
+                line[i] = local(places[i]);
+            }
+            brush.ribbon(light, line, along -> half, rgb, along -> strength, whole, seed);
         }
     }
 
