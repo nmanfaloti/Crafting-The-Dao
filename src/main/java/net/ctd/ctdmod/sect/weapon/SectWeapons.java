@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public final class SectWeapons {
     /** What a sword of each rank hurts: a little more than that of someone who wanders, 7. */
-    private static final float DISCIPLE = 7, EXPERT = 8, MASTER = 9;
+    private static final float DISCIPLE = 7, EXPERT = 8, MASTER = 9, LEADER = 9;
 
     /**
      * One of them, known before the items are made.
@@ -39,7 +39,10 @@ public final class SectWeapons {
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CTDMod.MODID);
 
-    /** Sect by sect, from the disciple to the master. A new one goes at the end: the code of a weapon is its place. */
+    /** The rank of the chiefs, who have a weapon of their own. */
+    private static final String LEADERS = "leader";
+
+    /** Sect by sect, from the disciple to the master, then those of the chiefs. A new one goes at the end: the code of a weapon is its place. */
     public static final List<Make> MAKES = new ArrayList<>();
     public static final List<DeferredItem<SectWeaponItem>> ALL = new ArrayList<>();
 
@@ -58,6 +61,9 @@ public final class SectWeapons {
         ranks("demon_celeste", WeaponKind.SWORD);
         REAPER = weapon("demon_celeste", "reaper", WeaponKind.SCYTHE, MASTER);
         ranks("dongying", WeaponKind.KATANA);
+        weapon("mont_hua", LEADERS, WeaponKind.SWORD, LEADER);
+        weapon("peng", LEADERS, WeaponKind.SABRE, LEADER);
+        weapon("shaolin", LEADERS, WeaponKind.GAUNTLETS, LEADER);
     }
 
     private SectWeapons() {

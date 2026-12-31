@@ -78,6 +78,10 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 | Dongying | Mer calme, lune géante, pluie | Il marche sur l'eau, la marée monte |
 | Démon Céleste | Trône sous une éclipse rouge | La lumière rétrécit autour des joueurs |
 
+### Chef du Mont Hua
+- **Tenue** (validée sur images le 2026-12-31), *le vieil immortel* : robe blanche qui finit en encre, cheveux et barbe blancs, une branche de prunier en fleurs qui forme un cercle dans son dos.
+- Son combat : `sect-leaders.md`. Armes des chefs : `sect-weapons.md`.
+
 ### Chef des Peng (détail)
 - **Tenue** (validée sur images le 2026-12-31), *le Tigre blanc* : la tête du tigre en casque, sa peau jusqu’au sol sur une cape rouge, plaques noires et or, griffes.
 - **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements lourds, *Griffe du tigre*, *Le Tigre bondit*.

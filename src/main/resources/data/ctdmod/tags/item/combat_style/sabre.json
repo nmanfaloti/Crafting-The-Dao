@@ -2,6 +2,7 @@
   "values": [
     "ctdmod:peng_disciple_sabre",
     "ctdmod:peng_expert_sabre",
-    "ctdmod:peng_master_sabre"
+    "ctdmod:peng_master_sabre",
+    "ctdmod:peng_leader_sabre"
   ]
 }

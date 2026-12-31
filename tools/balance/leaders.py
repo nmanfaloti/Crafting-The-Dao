@@ -131,8 +131,8 @@ def called(sect):
 
 
 def weapon(member):
-    kind = member["weapon"]["item"].rsplit("_", 1)[1]
-    master = float(re.search(r"MASTER = (\d+)", read(f"{JAVA}/sect/weapon/SectWeapons.java"))[1])
+    rank, kind = member["weapon"]["item"].rsplit("_", 2)[1:]
+    master = float(re.search(rf"{rank.upper()} = (\d+)", read(f"{JAVA}/sect/weapon/SectWeapons.java"))[1])
     return round(master * float(enum("forge/weapon/WeaponKind", kind.upper())[1]))
 
 

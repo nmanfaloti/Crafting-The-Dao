@@ -1,6 +1,6 @@
 # Spec : Chefs de secte
 
-Statut : **pilote Mont Hua réalisé le 2026-12-27 sur délégation**, d'après les règles validées dans `sect-arts-mont-hua.md`. Sa tenue et son épée restent à valider : il porte celles d'un maître en attendant.
+Statut : **pilote Mont Hua réalisé le 2026-12-27 sur délégation**, d'après les règles validées dans `sect-arts-mont-hua.md`. Les chefs du Mont Hua, des Peng et de Shaolin ont leur propre tenue et leur propre arme (validées sur images le 2026-12-31).
 
 ## Le combat
 - Rang `leader` de la secte. Il vient par œuf ou par `/ctd dev member mont_hua leader`, jamais tout seul.
@@ -28,4 +28,4 @@ Tout est dans `leader` du JSON de la secte : vie, arène, phases, ultime, butin.
 Chiffres de tous les chefs (vie, dégâts, posture) : `leaders-balance.md`, écrit par `tools/balance/leaders.py`.
 
 ## Reste à faire
-Tenue et épée du Mont Hua (images d'abord), armes propres aux chefs des Peng et de Shaolin (ils portent celles d'un maître), chefs des autres sectes, structures.
+Chefs des autres sectes, avec leur tenue et leur arme (images d'abord), structures.

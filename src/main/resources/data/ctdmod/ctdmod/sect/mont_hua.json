@@ -61,9 +61,9 @@
     "leader": {
       "skill": "master",
       "style": "sword/plum",
-      "outfit": "ctdmod:mont_hua_master",
+      "outfit": "ctdmod:mont_hua_leader",
       "weapon": {
-        "item": "ctdmod:mont_hua_master_sword",
+        "item": "ctdmod:mont_hua_leader_sword",
         "drops": 0.05
       },
       "arts": [],

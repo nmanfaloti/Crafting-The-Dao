@@ -105,7 +105,7 @@ abstract class SectWeapon extends PlainWeapon {
         }
     }
 
-    private Vector3f laid(float x, float y, float relief, int front) {
+    Vector3f laid(float x, float y, float relief, int front) {
         return v(x, y, front * (skin.apply(x, y) + LAID + relief));
     }
 
