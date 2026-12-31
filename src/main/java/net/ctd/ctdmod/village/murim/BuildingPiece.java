@@ -107,7 +107,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
         switch (footing) {
             case WILD -> settle(level);
-            case FLAT, RAISED, THROUGH -> flatten(level, box);
+            case FLAT, LONE, RAISED, THROUGH -> flatten(level, box);
             case OVER, TOWER -> {
             }
         }
@@ -134,16 +134,20 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         }
     }
 
-    /** The marks of tools/village/murim/kit.py: a villager, or the rank of a member of the sect. */
+    /** The marks of tools/village/murim/kit.py: a villager, an animal by its id, or the rank of a member of the sect. */
     @Override
     protected void handleDataMarker(String name, BlockPos at, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
         if (!box.isInside(at)) {
             return;
         }
-        if (!name.equals(Residents.VILLAGER)) {
+        if (name.equals(Residents.VILLAGER)) {
+            if (isHome) {
+                Residents.villager(level, at);
+            }
+        } else if (name.indexOf(ResourceLocation.NAMESPACE_SEPARATOR) >= 0) {
+            Residents.animal(level, at, ResourceLocation.parse(name));
+        } else {
             Residents.member(level, at, sect, name);
-        } else if (isHome) {
-            Residents.villager(level, at);
         }
     }
 
@@ -158,7 +162,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
 
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
-        return footing == Footing.FLAT || footing == Footing.THROUGH ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
+        return footing == Footing.FLAT || footing == Footing.LONE || footing == Footing.THROUGH ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
     }
 
     @Override

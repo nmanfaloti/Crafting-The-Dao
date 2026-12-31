@@ -11,6 +11,30 @@
     {
       "structure": "ctdmod:large_temperate_village",
       "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_desert_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_desert_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_desert_village",
+      "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_badlands_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_badlands_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_badlands_village",
+      "weight": 10
     }
   ],
   "placement": {

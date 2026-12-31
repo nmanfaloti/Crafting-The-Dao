@@ -1,0 +1,277 @@
+{
+  "sects": [
+    {
+      "among": [
+        "ctdmod:peng",
+        "ctdmod:yang",
+        "ctdmod:shaolin"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo": [
+      "ctdmod:desert_dojo",
+      "ctdmod:desert_dojo_stage"
+    ],
+    "well": [
+      "ctdmod:desert_well",
+      "ctdmod:desert_well_wood"
+    ],
+    "stall": [
+      "ctdmod:desert_stall_food",
+      "ctdmod:desert_stall_cloth",
+      "ctdmod:desert_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:desert_temple",
+      "ctdmod:desert_pagoda"
+    ],
+    "inn": [
+      "ctdmod:caravan_small"
+    ],
+    "apothecary": [
+      "ctdmod:desert_apothecary"
+    ],
+    "herbalist": [
+      "ctdmod:desert_herbalist_wide"
+    ],
+    "smithy": [
+      "ctdmod:desert_smithy",
+      "ctdmod:desert_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:earth_small",
+      "ctdmod:earth_steps",
+      "ctdmod:earth_court",
+      "ctdmod:earth_twins",
+      "ctdmod:earth_tower"
+    ],
+    "court_house": [
+      "ctdmod:earth_court",
+      "ctdmod:earth_twins",
+      "ctdmod:earth_steps"
+    ],
+    "field": [
+      "ctdmod:oasis",
+      "ctdmod:oasis_long"
+    ],
+    "tree": [
+      "ctdmod:tree_palm",
+      "ctdmod:tree_palm_small"
+    ],
+    "large_inn": [
+      "ctdmod:caravan"
+    ],
+    "market": [
+      "ctdmod:bazaar"
+    ],
+    "noodles": [
+      "ctdmod:desert_noodles"
+    ],
+    "tea_house": [
+      "ctdmod:desert_tea_house"
+    ],
+    "escort": [
+      "ctdmod:desert_escort"
+    ],
+    "town_house": [
+      "ctdmod:desert_town_weaver",
+      "ctdmod:desert_town_balcony",
+      "ctdmod:earth_tower"
+    ],
+    "gate": [
+      "ctdmod:desert_paifang"
+    ],
+    "great_inn": [
+      "ctdmod:caravan_storey"
+    ],
+    "treasure": [
+      "ctdmod:desert_treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:desert_music_house"
+    ],
+    "manor": [
+      "ctdmod:desert_manor",
+      "ctdmod:desert_manor_garden"
+    ],
+    "city_gate": [
+      "ctdmod:desert_city_gate"
+    ],
+    "postern": [
+      "ctdmod:desert_postern"
+    ],
+    "tower": [
+      "ctdmod:desert_watchtower"
+    ],
+    "kitchen_garden": [
+      "ctdmod:desert_vegetables"
+    ],
+    "souk": [
+      "ctdmod:souk"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:cut_sandstone"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:smooth_sandstone"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 6,
+          "data": {
+            "Name": "minecraft:smooth_sandstone"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:packed_mud"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:cut_sandstone"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:sand"
+    },
+    "soil": {
+      "Name": "minecraft:sandstone"
+    },
+    "foundation": {
+      "Name": "minecraft:cut_sandstone"
+    },
+    "step": {
+      "Name": "minecraft:smooth_sandstone_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:sandstone_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 18,
+          "data": {
+            "Name": "ctdmod:rammed_earth"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:packed_mud"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cut_sandstone"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "ctdmod:rammed_earth"
+    },
+    "cap": {
+      "Name": "minecraft:smooth_sandstone_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "shade": {
+    "cloths": [
+      {
+        "Name": "ctdmod:red_canvas"
+      },
+      {
+        "Name": "ctdmod:green_canvas"
+      },
+      {
+        "Name": "ctdmod:ochre_canvas"
+      },
+      {
+        "Name": "ctdmod:blue_canvas"
+      }
+    ],
+    "post": {
+      "Name": "ctdmod:murim_pillar",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "beam": {
+      "Name": "ctdmod:murim_beam",
+      "Properties": {
+        "axis": "x"
+      }
+    },
+    "light": {
+      "Name": "ctdmod:red_paper_lantern",
+      "Properties": {
+        "hanging": "true"
+      }
+    }
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

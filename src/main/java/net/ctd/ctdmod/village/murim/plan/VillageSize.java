@@ -20,10 +20,11 @@ import net.minecraft.util.valueproviders.IntProvider;
  * @param square  its size
  * @param mount   when what is at the end of the street stands over the village
  * @param town    when it has a wall
+ * @param fence   when it has only a palisade
  * @param people  how many live there
  * @param wanted  what is built, the first ones choosing their place first
  */
-public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, IntProvider people, List<Wanted> wanted) {
+public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, IntProvider people, List<Wanted> wanted) {
     /** Room for what stands at the end of the street. */
     private static final int END = 26;
 
@@ -85,6 +86,33 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
         }
     }
 
+    /**
+     * A palisade around all that is built, which the main street goes through.
+     *
+     * @param front   row of the main street where it is
+     * @param height  of its stakes
+     * @param margin  between them and what is built, at least
+     * @param gate    kind of what is built over the main street
+     * @param postern over another way out, where a lane can go that far
+     * @param tower   in each corner, if any
+     */
+    public record Fence(int front, int height, int margin, String gate, String postern, Optional<String> tower) {
+        private static final Codec<Fence> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.intRange(32, 120).fieldOf("front").forGetter(Fence::front),
+                Codec.intRange(3, 6).fieldOf("height").forGetter(Fence::height),
+                Codec.intRange(2, 16).fieldOf("margin").forGetter(Fence::margin),
+                Codec.STRING.fieldOf("gate").forGetter(Fence::gate),
+                Codec.STRING.fieldOf("postern").forGetter(Fence::postern),
+                Codec.STRING.optionalFieldOf("tower").forGetter(Fence::tower)).apply(in, Fence::new));
+        /** How much further it may go to make room for its towers. */
+        static final int ROOM = 12;
+    }
+
+    /** The row of the main street where one comes in, when something is around the village. */
+    Optional<Integer> front() {
+        return town.map(Town::front).or(() -> fence.map(Fence::front));
+    }
+
     /** The middle of the main street is this far from the middle of the village. */
     int shift() {
         return town.isPresent() ? (town.get().back + Town.OUT) / 2 : mount.map(high -> (high.run(high.highest) + END) / 2).orElse(0);
@@ -95,7 +123,7 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
         if (town.isPresent()) {
             return Math.max((street + town.get().back + Town.OUT) / 2, town.get().half());
         }
-        return Math.max(street / 2 + (mount.isPresent() ? shift() : END), lane + END);
+        return Math.max(street / 2 + (mount.isPresent() ? shift() : END), lane + END) + (fence.isPresent() ? Fence.ROOM : 0);
     }
 
     /** Where something is built. */
@@ -110,6 +138,8 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
         /** Or along a lane, when there is no place left. */
         STREET("street"),
         LANE("lane"),
+        /** On both sides of the main gate, behind the wall. */
+        WATCH("watch"),
         /** Out of the wall, not far from the main gate. */
         OUTSIDE("outside"),
         /** Anywhere between the houses, on the ground as it is. */
@@ -148,6 +178,7 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
             Square.CODEC.fieldOf("square").forGetter(VillageSize::square),
             Mount.CODEC.optionalFieldOf("mount").forGetter(VillageSize::mount),
             Town.CODEC.optionalFieldOf("town").forGetter(VillageSize::town),
+            Fence.CODEC.optionalFieldOf("fence").forGetter(VillageSize::fence),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("people").forGetter(VillageSize::people),
             ExtraCodecs.nonEmptyList(Wanted.CODEC.listOf()).fieldOf("wanted").forGetter(VillageSize::wanted)).apply(in, VillageSize::new));
 }

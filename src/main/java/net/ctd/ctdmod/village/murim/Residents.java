@@ -8,8 +8,14 @@ import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.sect.Sect;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.npc.Villager;
@@ -45,6 +51,24 @@ public final class Residents {
             one.setData(CTDAttachments.VILLAGE_POST, at);
             add(level, one, at);
         }
+    }
+
+    /** Tied to the post next to it, if there is one. */
+    static void animal(ServerLevelAccessor level, BlockPos at, ResourceLocation kind) {
+        BuiltInRegistries.ENTITY_TYPE.getOptional(kind).map(type -> type.create(level.getLevel())).filter(Mob.class::isInstance).map(Mob.class::cast).ifPresent(one -> {
+            one.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+            one.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.STRUCTURE, null);
+            Direction.Plane.HORIZONTAL.stream().map(at::relative).filter(post -> level.getBlockState(post).is(BlockTags.FENCES)).findFirst().ifPresent(post -> tie(one, post));
+            one.setPersistenceRequired();
+            level.addFreshEntityWithPassengers(one);
+        });
+    }
+
+    /** The knot cannot be made while the world is: the game makes it when it finds this in what was saved. */
+    private static void tie(Mob one, BlockPos post) {
+        CompoundTag saved = one.saveWithoutId(new CompoundTag());
+        saved.put(Leashable.LEASH_TAG, NbtUtils.writeBlockPos(post));
+        one.load(saved);
     }
 
     private static void add(ServerLevelAccessor level, Mob one, BlockPos at) {

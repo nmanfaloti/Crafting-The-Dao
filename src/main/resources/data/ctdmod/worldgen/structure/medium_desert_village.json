@@ -1,0 +1,9 @@
+{
+  "type": "ctdmod:murim_village",
+  "biomes": "#ctdmod:has_murim_village/desert",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "style": "ctdmod:desert",
+  "size": "ctdmod:medium_desert"
+}

@@ -71,8 +71,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         }
         fixtures = new ArrayList<>();
         kept = tag.getIntArray(FIXTURES);
-        for (int i = 0; i < kept.length; i += 4) {
-            fixtures.add(new Fixture(new BlockPos(kept[i], kept[i + 1], kept[i + 2]), Fitting.values()[kept[i + 3]]));
+        for (int i = 0; i < kept.length; i += 5) {
+            fixtures.add(new Fixture(new BlockPos(kept[i], kept[i + 1], kept[i + 2]), Fitting.values()[kept[i + 3]], kept[i + 4]));
         }
     }
 
@@ -93,23 +93,27 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
     }
 
     private static int step(VillagePlan plan, BlockPos ground, Way way) {
-        if (way.surface() == Surface.VERGE) {
+        if (!isWalked(way.surface())) {
             return NO_STEP;
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             Way next = plan.ways().get(BlockPos.asLong(ground.getX() + side.getStepX(), 0, ground.getZ() + side.getStepZ()));
-            if (next != null && next.surface() != Surface.VERGE && (next.surface() == Surface.WALL) == (way.surface() == Surface.WALL) && next.y() == way.y() + 1) {
+            if (next != null && isWalked(next.surface()) && (next.surface() == Surface.WALL) == (way.surface() == Surface.WALL) && next.y() == way.y() + 1) {
                 return side.get2DDataValue();
             }
         }
         return NO_STEP;
     }
 
+    private static boolean isWalked(Surface surface) {
+        return surface != Surface.VERGE && surface != Surface.STAKE;
+    }
+
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putString(STYLE, styleId.toString());
         tag.putIntArray(CELLS, cells.stream().flatMapToInt(cell -> IntStream.of(cell.ground.getX(), cell.ground.getY(), cell.ground.getZ(), cell.surface.ordinal(), cell.step)).toArray());
-        tag.putIntArray(FIXTURES, fixtures.stream().flatMapToInt(fixture -> IntStream.of(fixture.pos().getX(), fixture.pos().getY(), fixture.pos().getZ(), fixture.fitting().ordinal())).toArray());
+        tag.putIntArray(FIXTURES, fixtures.stream().flatMapToInt(fixture -> IntStream.of(fixture.pos().getX(), fixture.pos().getY(), fixture.pos().getZ(), fixture.fitting().ordinal(), fixture.variant())).toArray());
     }
 
     @Override
@@ -125,11 +129,11 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
                 case PAVED -> materials.paving().getState(random, cell.ground);
                 // A path would turn to dirt under a step
                 case PATH -> (isStep ? materials.paving() : materials.path()).getState(random, cell.ground);
-                case VERGE -> materials.verge();
+                case VERGE, STAKE -> materials.verge();
                 case STAIRS, TERRACE -> materials.foundation();
                 case WALL -> materials.wall().getState(random, cell.ground);
             }, below -> switch (cell.surface) {
-                case PAVED, PATH, VERGE -> materials.soil();
+                case PAVED, PATH, VERGE, STAKE -> materials.soil();
                 case STAIRS, TERRACE -> materials.foundation();
                 case WALL -> materials.wall().getState(random, below);
             });
@@ -139,22 +143,47 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         }
         for (Fixture fixture : fixtures) {
             if (box.isInside(fixture.pos())) {
-                level.setBlock(fixture.pos(), state(materials, fixture), Block.UPDATE_CLIENTS);
-                Groundwork.settle(level, fixture.pos());
+                if (fixture.fitting() == Fitting.STAKE) {
+                    drive(level, fixture);
+                } else {
+                    level.setBlock(fixture.pos(), state(fixture), Block.UPDATE_CLIENTS);
+                    Groundwork.settle(level, fixture.pos());
+                }
             }
         }
     }
 
-    private static BlockState state(VillageStyle.Materials materials, Fixture fixture) {
+    private void drive(WorldGenLevel level, Fixture stake) {
+        VillageStyle.Palisade palisade = style.palisade().orElseThrow();
+        for (int i = 0; i < stake.variant(); i++) {
+            level.setBlock(stake.pos().above(i), palisade.stake(), Block.UPDATE_CLIENTS);
+        }
+        BlockPos tip = stake.pos().above(stake.variant());
+        level.setBlock(tip, palisade.tip(), Block.UPDATE_CLIENTS);
+        Groundwork.settle(level, tip);
+    }
+
+    private BlockState state(Fixture fixture) {
+        VillageStyle.Materials materials = style.materials();
         return switch (fixture.fitting()) {
             case LAMP -> materials.lamp();
             case POST -> materials.post();
             case PARAPET -> materials.parapet();
             case MERLON -> materials.merlon();
             case CAP -> materials.cap();
+            case PILLAR -> shade().post();
+            case BEAM_X -> shade().beam().trySetValue(BlockStateProperties.AXIS, Direction.Axis.X);
+            case BEAM_Z -> shade().beam().trySetValue(BlockStateProperties.AXIS, Direction.Axis.Z);
+            case HANGING -> shade().light();
+            case CLOTH -> shade().cloths().get(fixture.variant() % shade().cloths().size());
+            case STAKE -> style.palisade().orElseThrow().stake();
             case LINE_X -> line(materials, Direction.Axis.X, fixture.pos());
             case LINE_Z -> line(materials, Direction.Axis.Z, fixture.pos());
         };
+    }
+
+    private VillageStyle.Shade shade() {
+        return style.shade().orElseThrow();
     }
 
     private static BlockState line(VillageStyle.Materials materials, Direction.Axis axis, BlockPos at) {

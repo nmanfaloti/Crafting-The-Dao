@@ -164,7 +164,7 @@ public class EarthPiece extends StructurePiece implements PieceBeardifierModifie
         }
         VillageStyle.Materials materials = style.materials();
         for (BlockPos at : BlockPos.betweenClosed(top.atY(Math.max(low, top.getY() - DEEPEST)), top)) {
-            level.setBlock(at, materials.wall().getState(random, at), Block.UPDATE_CLIENTS);
+            level.setBlock(at, style.earth().wall().orElse(materials.wall()).getState(random, at), Block.UPDATE_CLIENTS);
         }
         level.setBlock(top.above(), Math.floorMod(top.getX() + top.getZ(), WATCH) == 0 ? materials.lamp() : materials.parapet(), Block.UPDATE_CLIENTS);
         Groundwork.settle(level, top.above());

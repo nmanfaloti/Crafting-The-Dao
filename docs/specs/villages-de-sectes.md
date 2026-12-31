@@ -153,6 +153,57 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 
 **Images du grand village, validées le 31/12/2026 :** [le village](villages-de-sectes/lot3b-village.jpg), [la muraille et ses portes](villages-de-sectes/lot3b-muraille.jpg), [les bâtiments](villages-de-sectes/lot3b-batiments.jpg), [les intérieurs](villages-de-sectes/lot3b-interieurs.jpg).
 
+### Les autres ambiances (lot 4), choix du 31/12/2026 — 4a validé
+
+**Pour toutes**
+
+| Sujet | Choix |
+|---|---|
+| Découpage | 4a : désert et terres rouges. 4b : neige et montagnes. 4c : rivières, mer et marais. Chaque lot est montré, codé et essayé avant le suivant |
+| Bâtiments | Un mélange : les actuels changent de matériaux, et chaque ambiance reçoit ses propres bâtiments |
+| Tailles | Petit, moyen et grand partout, à 60 / 30 / 10 % |
+| Villages de Minecraft | Ils restent, à la même distance des nôtres qu'en plaine (lot 3c) |
+
+**Lot 4a : désert et terres rouges**
+
+| Sujet | Désert, route de la soie | Terres rouges, fort de frontière |
+|---|---|---|
+| Biomes *(par défaut)* | Désert | Les trois biomes de terres rouges |
+| Murs et toits | Terre battue, toits plats ; tuiles brunes pour le dojo, le temple, le puits et les portes | Enduit ocre et bois sombre ; tuiles grises |
+| Sol des rues *(par défaut)* | Pavés usés et grès au centre, sable ailleurs | Pavés et boue séchée (l'herbe n'y pousse pas), sable rouge ailleurs |
+| Bâtiments à lui | Caravansérail (remplace l'auberge), bazar couvert (remplace le marché), oasis avec palmiers et potagers (remplace les rizières) | Tours de guet en bois, caserne avec terrain d'entraînement, entrée de mine, relais de chevaux |
+| Enceinte | Muraille de terre au grand seulement | Palissade de bois et portes à toutes les tailles |
+| Sectes | Peng, Yang, Shaolin | Peng, Yang, Shaolin, Dongying |
+| Butin | Comme en plaine en valeur, avec tissus et épices | Comme en plaine en valeur, avec fer, charbon et or |
+
+- **Versions :** 5 maisons par ambiance, 2 versions de chaque autre bâtiment neuf.
+- **Toits plats du désert :** on monte sur la plupart par une échelle ou un escalier ; tapis, jarres et linge en haut. On passe parfois d'un toit à l'autre. Un rebord évite de tomber.
+- **Toiles tendues** *(par défaut)* : au-dessus de la rue du désert, assez hautes pour passer à cheval. Elles sont tendues entre deux poutres posées sur des poteaux, jamais posées sur un poteau nu.
+- **Par taille** *(par défaut)* :
+
+| Bâtiment | Petit | Moyen | Grand |
+|---|---|---|---|
+| Caravansérail | Petit, un seul niveau | Grande cour | Grande cour, à étage |
+| Bazar | Quelques étals sous une toile | Oui | Place entière |
+| Oasis | Oui | Oui | Oui, dehors ou près d'une porte |
+| Tours de guet | 2, à la porte | 4, aux coins | 4 aux coins et 2 à la porte |
+| Caserne, relais de chevaux | L'un des deux | Oui | Oui |
+| Entrée de mine | Une fois sur deux | Oui | Oui |
+
+- **La mine** est un décor : une galerie de 10 à 15 blocs, étayée et éclairée, qui finit par un éboulis. Elle ne donne pas de minerai rare.
+- **Animaux** *(par défaut)* : un ou deux chameaux au caravansérail, des chevaux au relais, ceux de Minecraft.
+- **Terrassement :** mêmes règles ; murs de soutènement en terre ou en grès au désert, en bois et pierre aux terres rouges.
+- **`/locate structure` :** `ctdmod:small_desert_village`, `ctdmod:small_badlands_village`, et de même pour `medium` et `large`. Les étiquettes par taille les contiennent aussi.
+- **Code :** une ambiance est un fichier de données de plus (`village_style`), avec ses bâtiments, ses matériaux et son enceinte. La palissade est une enceinte de plus, pas un cas à part.
+- **Blocs :** aucun nouveau bloc prévu. S'il en faut un, je le demande avant.
+- **Performances :** choix de la place sous 50 ms, comme au lot 3c.
+- **Tests :** ceux des villages actuels, relancés pour chaque ambiance et chaque taille ; en plus, l'enceinte du fort est fermée sauf aux portes, et chaque toit prévu s'atteint à pied.
+
+**Images du lot 4a, validées le 31/12/2026 :** désert : [le village](villages-de-sectes/lot4a-desert.jpg), [les bâtiments](villages-de-sectes/lot4a-desert-batiments.jpg), [les intérieurs](villages-de-sectes/lot4a-desert-interieurs.jpg) ; terres rouges : [le fort](villages-de-sectes/lot4a-fort.jpg), [les bâtiments](villages-de-sectes/lot4a-fort-batiments.jpg), [les intérieurs](villages-de-sectes/lot4a-fort-interieurs.jpg).
+- **En jeu, dans un vrai monde :** [les trois tailles](villages-de-sectes/lot4a-en-jeu.jpg).
+- **Codé :** `Shade` (toiles) et `Palisade` (pieux) sont deux parties facultatives d'un `village_style` ; `Fence` (palissade, ses portes et ses tours) est une partie facultative d'un `village_size`. Une marque avec « : » dans un dessin (`minecraft:camel`) pose un animal, attaché au poteau voisin s'il y en a un.
+- **Tailles propres :** `*_desert` (place plus large pour le bazar, étals sous une toile au petit) et `*_fort`.
+
 ## 7. Les nouveaux blocs (lot 1)
 
 [Textures](villages-de-sectes/lot1-textures.png) et [bannières](villages-de-sectes/lot1-bannieres.png), validées le 30/12/2026, essayées sur une [rue](villages-de-sectes/lot1-rue.jpg) et un [dojo](villages-de-sectes/lot1-dojo.jpg).
@@ -287,7 +338,9 @@ Un lot à la fois, avec images avant de coder, puis essai en jeu.
 | 3a | Placement plus rapide, puis village moyen |
 | 3b | Grand village et muraille |
 | 3c | Lootr, villages normaux, `/locate`, terrassement |
-| 4 | Autres ambiances : désert, terres rouges, eau, neige |
+| 4a | Désert et terres rouges |
+| 4b | Neige et montagnes |
+| 4c | Rivières et lacs, bords de mer, marais |
 | 5 | Apparence, journée des habitants, disciples et défense |
 | 6 | Personnages spéciaux et dialogues |
 | 7 | Événements et attaques |

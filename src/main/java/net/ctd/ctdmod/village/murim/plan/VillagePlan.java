@@ -39,6 +39,8 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         RAISED,
         /** On ground made flat for it, and the street goes through. */
         THROUGH,
+        /** On ground made flat for it, away from the streets. */
+        LONE,
         /** On the wall of the town. */
         TOWER
     }
@@ -52,14 +54,29 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         /** Of the same stone as the foundations. */
         STAIRS, TERRACE,
         /** The walk on the wall of the town, and all that is under it. */
-        WALL
+        WALL,
+        /** Under a stake of the palisade. */
+        STAKE
     }
 
     public enum Fitting {
-        LAMP, POST, LINE_X, LINE_Z, PARAPET, MERLON, CAP
+        LAMP, POST, LINE_X, LINE_Z, PARAPET, MERLON, CAP,
+        /** What holds the cloths over a street. */
+        PILLAR, BEAM_X, BEAM_Z, HANGING,
+        /** Its variant is the number of its colour. */
+        CLOTH,
+        /** A whole stake: its variant is its height. */
+        STAKE;
+
+        public boolean isLight() {
+            return this == LAMP || this == LINE_X || this == LINE_Z || this == HANGING;
+        }
     }
 
-    public record Fixture(BlockPos pos, Fitting fitting) {
+    public record Fixture(BlockPos pos, Fitting fitting, int variant) {
+        Fixture(BlockPos pos, Fitting fitting) {
+            this(pos, fitting, 0);
+        }
     }
 
     static long column(int x, int z) {

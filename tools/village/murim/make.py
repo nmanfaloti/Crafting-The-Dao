@@ -10,6 +10,8 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import desert
+import fort
 from city import CITY, ON_WALL
 from houses import HOUSES
 from kit import Site
@@ -21,17 +23,27 @@ DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/villag
 # Their first layer takes the place of the ground instead of standing on it
 FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda", "market_hall", "market_row", "noodles", "noodles_bar", "tea_garden", "escort", "escort_ochre",
         "city_gate", "postern", "watchtower", "music_house", "manor", "manor_garden"}
+PLAINS = {**HOUSES, **SHOPS, **TOWN, **CITY}
+LANDS = (desert, fort)
+ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS)}
+ON_WALL = {**ON_WALL, **desert.ON_WALL, **fort.ON_WALL}
 FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
 # One walks through these, or over them
 OPEN = ("_door", "_lantern", "_lantern_string", "_gate", "_cushion", "tatami", "petals", "_sign", "lantern", "_awning", "_eave", "bracket", "wheat", "carrots", "potatoes", "beetroots",
-        "structure_block", "ink_scroll", "hanging_food", "_banner", "floor_mattress", "ladder", "key_rack", "smith_rack", "ginseng", "grass", "ginger", "_beam_end")
+        "structure_block", "ink_scroll", "hanging_food", "_banner", "floor_mattress", "ladder", "key_rack", "smith_rack", "ginseng", "grass", "ginger", "_beam_end", "_canvas", "rail", "sugar_cane", "lily_pad", "fern", "orchid", "carpet", "dead_bush")
 BARRIERS = ("fence", "_wall", "balustrade")
 # Light goes through all but these
-OPAQUE = ("_planks", "_plaster", "_bricks", "bricks", "_tiles", "rammed_earth", "_log", "_wood", "andesite", "_paving", "_block", "zen_sand", "zen_gravel", "dirt", "farmland", "_beam", "_slope", "ridge", "_stairs")
+OPAQUE = ("_planks", "_plaster", "_bricks", "bricks", "_tiles", "rammed_earth", "_log", "_wood", "andesite", "_paving", "_block", "zen_sand", "zen_gravel", "dirt", "farmland", "_beam", "_slope", "ridge", "_stairs", "sandstone", "terracotta", "sand", "_mud")
 LIGHTS = {"red_paper_lantern": 15, "lantern": 15, "stone_lantern": 15, "lantern_string": 14, "floor_lamp": 14}
 
 # Stairs to the walk of the wall, west of a tower
 WALK = {(-1 - k, 6 - k, 5): ("minecraft:stone_bricks", {}) for k in range(6)}
+
+
+def is_flat(name):
+    """One of the plains that was only dressed is like it."""
+    plain = name.replace("city_postern", "postern").split("_", 1)[-1]
+    return any(name in land.FLAT for land in LANDS) or name not in PLAINS and plain in PLAINS and is_flat(plain) or name in FLAT or name in PLAINS and name.startswith(FLAT_KINDS) and name not in TOWN
 
 
 def is_open(b, p):
@@ -49,8 +61,8 @@ def stands(b, p, ground):
     return y == ground
 
 
-def inspect(name, b, ground):
-    """What is wrong with it, and where one comes in from."""
+def inspect(name, b, ground, roof=None):
+    """What is wrong with it, and where one comes in from. roof: a height that one must be able to go up to."""
     lo, hi = [min(p[k] for p in b) for k in range(3)], [max(p[k] for p in b) for k in range(3)]
     front = hi[2] + 1
     seen = {(x, ground, front) for x in range(lo[0] - 1, hi[0] + 2)}
@@ -84,7 +96,7 @@ def inspect(name, b, ground):
             if light[x, y, z] - 1 > light.get(q, 0) and all(lo[k] - 1 <= q[k] <= hi[k] + 1 for k in range(3)) and not (q in b and b[q][0].endswith(OPAQUE) and not b[q][0].endswith("structure_block")):
                 light[q] = light[x, y, z] - 1
                 todo.append(q)
-    wrong = []
+    wrong = [f"nobody comes up to {roof}"] if roof and not any(y >= roof for _, y, _ in seen) else []
     for x, y, z in seen:
         if (x, y - 1, z) in b and any((x, h, z) in b for h in range(y + 2, hi[1] + 1)) and light.get((x, y, z), 0) == 0:
             wrong.append(f"dark {x} {y} {z}")
@@ -102,13 +114,13 @@ def inspect(name, b, ground):
 def build():
     DATA.mkdir(parents=True, exist_ok=True)
     total = 0
-    for i, (name, draw) in enumerate({**HOUSES, **SHOPS, **TOWN, **CITY}.items()):
+    for i, (name, draw) in enumerate(ALL.items()):
         s = Site(i)
         draw(s)
         b = s.done()
-        flat = name in FLAT or name.startswith(FLAT_KINDS) and name not in TOWN
+        flat = is_flat(name)
         # One only comes to a tower from the wall
-        wrong, door = inspect(name, {**b, **WALK} if name == "watchtower" else b, 1 if flat else 0) if not name.startswith("tree") else ([], 0)
+        wrong, door = inspect(name, {**b, **WALK} if name.endswith("watchtower") else b, 1 if flat else 0, desert.ROOFS.get(name)) if not name.startswith("tree") else ([], 0)
         total += len(wrong)
         if wrong:
             print(name, len(wrong), "; ".join(sorted(wrong)[:12]))

@@ -1,5 +1,7 @@
 {
   "values": [
-    "ctdmod:medium_temperate_village"
+    "ctdmod:medium_temperate_village",
+    "ctdmod:medium_desert_village",
+    "ctdmod:medium_badlands_village"
   ]
 }

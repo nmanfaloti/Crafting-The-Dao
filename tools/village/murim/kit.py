@@ -163,7 +163,7 @@ class Site:
         self.roofs = []
 
     def mark(self, x, y, z, what):
-        """Someone who lives there: see BuildingPiece#handleDataMarker."""
+        """Who lives there: a villager, a rank of the sect, or an animal by its id. See BuildingPiece#handleDataMarker."""
         self.b[x, y, z] = ("minecraft:structure_block", {"mode": "data"}, {"id": "minecraft:structure_block", "mode": "DATA", "metadata": what})
 
     # what is put in and around
