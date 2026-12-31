@@ -126,12 +126,6 @@ final class YangTrials {
     private static final class DragonSpear implements ArtPainter {
         private static final float AROUND = 0.95f;
         private static final float AHEAD = 1.25f;
-        /** It is longer than the model: how much its body is drawn out behind its head, whose length is this, in blocks, and how thin it is there. */
-        private static final float DRAWN_OUT = 2.1f;
-        private static final float HEAD = 2.4f;
-        private static final float THIN = 0.62f;
-        private static final int LACQUER = 0xB01412;
-        private static final int GOLD = 0xFFB648;
         /** Turns it makes while it is told, then in the blow itself. */
         private static final float SLOW = 0.75f;
         private static final float FAST = 1.15f;
@@ -169,7 +163,7 @@ final class YangTrials {
                 coiled(light, around, ahead, point, time);
             } else {
                 // what has not left yet is still in the spear
-                light.dragon(behind -> flown(ahead, point, went - drawn(behind)), behind -> thick(behind) * Mth.clamp((went - drawn(behind)) / 3, 0, 1), AHEAD, LACQUER, GOLD, 1 - gone, 5);
+                light.dragon(behind -> flown(ahead, point, went - RedDragon.drawn(behind)), behind -> RedDragon.thick(behind) * Mth.clamp((went - RedDragon.drawn(behind)) / 3, 0, 1), AHEAD, RedDragon.LACQUER, RedDragon.GOLD, 1 - gone, 5);
             }
             whip(scene, light, around, time);
             if (aimed) {
@@ -177,29 +171,21 @@ final class YangTrials {
             }
         }
 
-        private static float drawn(float behind) {
-            return behind < HEAD ? behind : HEAD + (behind - HEAD) * DRAWN_OUT;
-        }
-
-        private static float thick(float behind) {
-            return Mth.lerp(ramp(behind, HEAD * 0.7f, HEAD), 1, THIN);
-        }
-
         /** Its head on the circle, its tail in the spear, and between them a spiral that trails behind the way it turns. */
         private static void coiled(ArtLight light, Mark around, Mark ahead, Vec3 point, float time) {
-            float whole = drawn((Spirit.DRAGON_LENGTH + HEAD) * AROUND);
+            float whole = RedDragon.drawn((Spirit.DRAGON_LENGTH + RedDragon.HEAD) * AROUND);
             float back = ramp(time, around.at() + WHIPS, ahead.at() - around.at() - WHIPS - 1);
             float out = whole * ramp(time, 0, LEAVES) * (1 - back);
             float wide = (around.length() + around.size()) / 2;
             float turn = angle(around, time);
             light.dragon(behind -> {
-                float at = drawn(behind);
+                float at = RedDragon.drawn(behind);
                 float left = out < 0.1f ? 0 : Mth.clamp(1 - at / out, 0, 1);
                 float open = (float) Math.sqrt(left) * Math.min(1, out / whole * 1.6f);
                 float angle = turn + at / (wide * 0.85f);
                 Vec3 on = around.place().add(wide * Mth.cos(angle), HEART + 0.45 * Mth.sin(0.45f * at + 0.3f * time), wide * Mth.sin(angle));
                 return point.lerp(on, open);
-            }, behind -> thick(behind) * Mth.clamp((out - drawn(behind)) / 4, 0, 1), AROUND, LACQUER, GOLD, 1, 5);
+            }, behind -> RedDragon.thick(behind) * Mth.clamp((out - RedDragon.drawn(behind)) / 4, 0, 1), AROUND, RedDragon.LACQUER, RedDragon.GOLD, 1, 5);
         }
 
         private static Vec3 flown(Mark ahead, Vec3 point, float at) {

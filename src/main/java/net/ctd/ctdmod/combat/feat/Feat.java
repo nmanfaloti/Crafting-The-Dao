@@ -17,7 +17,7 @@ public interface Feat {
             Map.entry(LateWounds.KIND, LateWounds.CODEC), Map.entry(Tear.KEY, Tear.CODEC),
             Map.entry("arrow", ArrowFeat.CODEC), Map.entry("step", StepFeat.CODEC), Map.entry("skyfall", SkyfallFeat.CODEC), Map.entry(TurnFeat.KEY, TurnFeat.CODEC), Map.entry(RiftFeat.KEY, RiftFeat.CODEC),
             Map.entry(PalmFeat.KEY, PalmFeat.CODEC), Map.entry(RippleFeat.KEY, RippleFeat.CODEC),
-            Map.entry(SwirlFeat.KEY, SwirlFeat.CODEC),
+            Map.entry(SwirlFeat.KEY, SwirlFeat.CODEC), Map.entry(LotusFeat.KEY, LotusFeat.CODEC),
             Map.entry(VolleyFeat.KEY, VolleyFeat.CODEC), Map.entry(SnareFeat.KEY, SnareFeat.CODEC));
 
     Codec<Feat> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown feat: " + kind), kind -> kind)

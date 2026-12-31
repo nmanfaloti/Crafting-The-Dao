@@ -6,6 +6,7 @@ import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
 import net.ctd.ctdmod.combat.boon.Smoked;
+import net.ctd.ctdmod.combat.feat.LotusFeat;
 import net.ctd.ctdmod.combat.feat.SnareFeat;
 import net.ctd.ctdmod.combat.feat.VolleyFeat;
 import net.ctd.ctdmod.combat.mastery.MasteryLevel;
@@ -171,10 +172,29 @@ public class HiddenHandsGameTests {
         });
     }
 
+    /** All around, twice: as it opens and as it shuts, when it brings them nearer. */
+    @GameTest(template = "empty")
+    public static void theLotusTakesEveryoneAround(GameTestHelper h) {
+        ServerPlayer p = armed(h);
+        Fighter f = Fighter.of(p);
+        StrikeProfile heavy = f.rules().heavy();
+        LotusFeat lotus = (LotusFeat) heavy.feats().stream().filter(LotusFeat.class::isInstance).findFirst().orElseThrow();
+        check(h, lotus.at() + lotus.hangs() < heavy.next(), "it shuts after the gesture");
+        Husk far = post(h, p, 0, 5), side = post(h, p, 3, 1);
+        f.begin(StrikeAction.sudden(heavy));
+        ticks(f, heavy.length());
+        float once = HEALTH - far.getHealth();
+        check(h, once > 0 && side.getHealth() < HEALTH, "it opens on them: " + once);
+        h.runAfterDelay(lotus.hangs() + 2, () -> {
+            check(h, HEALTH - far.getHealth() > 1.5 * once && far.getDeltaMovement().z * (p.getZ() - far.getZ()) >= 0, "it shuts on them: " + (HEALTH - far.getHealth()));
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty")
     public static void theGesturesFollowWhatFlies(GameTestHelper h) {
         Fighter f = Fighter.of(armed(h));
-        for (StrikeProfile blow : new StrikeProfile[] {f.rules().heavy(), f.rules().secret().orElseThrow().blow(), f.rules().strikes().getLast()}) {
+        for (StrikeProfile blow : new StrikeProfile[] {f.rules().secret().orElseThrow().blow(), f.rules().strikes().getLast()}) {
             VolleyFeat volley = volley(blow);
             check(h, volley.at() + volley.out() + volley.stays() + volley.back() <= blow.length(), blow.movement() + " ends before its blades are back");
         }

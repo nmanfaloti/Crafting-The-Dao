@@ -2,9 +2,15 @@ package net.ctd.ctdmod.gametest;
 
 import static net.ctd.ctdmod.gametest.CombatGameTests.check;
 
+import java.util.Optional;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.stream.Stream;
 
+import net.ctd.ctdmod.skill.art.shape.Blow;
+import net.ctd.ctdmod.skill.art.ArtColor;
+import net.ctd.ctdmod.skill.art.Ward;
+import net.ctd.ctdmod.combat.Reappear;
 import net.ctd.ctdmod.combat.foe.boss.Leadership;
 import net.ctd.ctdmod.combat.foe.boss.world.BossWorld;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
@@ -20,11 +26,17 @@ import net.ctd.ctdmod.skill.art.shape.PalmsShape;
 import net.ctd.ctdmod.skill.art.shape.PlantedShape;
 import net.ctd.ctdmod.skill.art.shape.RankShape;
 import net.ctd.ctdmod.skill.art.shape.StationsShape;
+import net.ctd.ctdmod.skill.art.shape.WhirlShape;
+import net.ctd.ctdmod.skill.art.shape.SwoopShape;
+import net.ctd.ctdmod.skill.art.shape.SkySpearShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -157,7 +169,9 @@ public class YangLeaderGameTests {
         Vec3 prey = prey(h);
         int[] charges = {0};
         rules(h).phases().forEach(phase -> phase.trial().ifPresent(trial -> trial.waves().forEach(wave -> {
-            PalmsShape charge = (PalmsShape) wave.art().shape();
+            if (!(wave.art().shape() instanceof PalmsShape charge)) {
+                return;
+            }
             charges[0]++;
             for (int seed = 0; seed < SEEDS; seed++) {
                 Score score = new Score(h.getLevel(), prey.subtract(0, 0, AWAY), AHEAD, prey, seed);
@@ -171,7 +185,7 @@ public class YangLeaderGameTests {
                 }
             }
         })));
-        check(h, charges[0] == 4, "two in each trial: " + charges[0]);
+        check(h, charges[0] == 1, "one, in the second part: " + charges[0]);
         h.succeed();
     }
 
@@ -194,5 +208,114 @@ public class YangLeaderGameTests {
             }
             check(h, closed, "open at " + degrees + " degrees");
         }
+    }
+
+    /** Their prey has their back to the wall that nobody sees: the stations, and who runs through them, stay on this side. */
+    @GameTest(template = "empty")
+    public static void noStationStandsPastTheWall(GameTestHelper h) {
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 8; z++) {
+                double far = Math.hypot(x - 4, z - 4);
+                for (int y = 2; y <= 4 && far >= 3 && far < 4.5; y++) {
+                    h.setBlock(x, y, z, Blocks.BARRIER);
+                }
+            }
+        }
+        Vec3 prey = prey(h);
+        Score score = written(h, shape(h, "seven_banners"));
+        score.tracks().forEach(run -> check(h, run.points().getLast().subtract(prey).horizontalDistance() < 3, "one is past the wall: " + run.points().getLast().subtract(prey)));
+        Husk husk = h.spawnWithNoFreeWill(EntityType.HUSK, 4, 2, 4);
+        Reappear.near(husk, prey.add(9, 0, 0), prey, AHEAD);
+        check(h, husk.position().subtract(prey).horizontalDistance() < 3, "they went through: " + husk.position().subtract(prey));
+        h.succeed();
+    }
+
+    private static ScoreShape wonder(GameTestHelper h, int phase, String kind) {
+        return (ScoreShape) rules(h).phases().get(phase).trial().orElseThrow().waves().stream().map(wave -> wave.art().shape()).filter(shape -> shape.kind().equals(kind)).findFirst().orElseThrow();
+    }
+
+    /** The same art once everyone it calls for is found, one after the other, where they are said to be. */
+    private static Score played(GameTestHelper h, ScoreShape shape, Vec3 from, IntFunction<Vec3> where) {
+        Score score = new Score(h.getLevel(), from, AHEAD, prey(h), 1);
+        shape.write(score);
+        for (int i = 0; i < score.calls().size(); i++) {
+            score.find(i, where.apply(i));
+            score = score.again(shape);
+        }
+        return score;
+    }
+
+    @GameTest(template = "empty")
+    public static void oneRunsFasterThanTheWheelOfFire(GameTestHelper h) {
+        WhirlShape shape = (WhirlShape) wonder(h, 0, WhirlShape.KIND);
+        Vec3 prey = prey(h);
+        Score score = played(h, shape, prey.subtract(0, 0, 3), i -> prey);
+        check(h, strikes(score.beats().stream(), prey), "it comes to whoever waits");
+        double opens = (shape.to() - shape.from()) / (shape.legs() * shape.leg());
+        check(h, shape.speed() + opens < RUNS * 0.8, "nobody runs away from it: " + (shape.speed() + opens));
+        check(h, shape.from() + 0.3 < RUNS * shape.timing().warn(), "nobody leaves him before it begins");
+        check(h, rules(h).phases().getFirst().trial().orElseThrow().rises() == 0, "he walks");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void oneJumpsOverTheWavesOfTheSkySpear(GameTestHelper h) {
+        SkySpearShape shape = (SkySpearShape) wonder(h, 1, SkySpearShape.KIND);
+        Vec3 prey = prey(h);
+        Score score = played(h, shape, prey, i -> prey);
+        check(h, strikes(ofGroup(score, 0).stream(), prey) && !strikes(ofGroup(score, 0).stream(), prey.add(shape.radius() + 0.4, 0, 0)), "it falls on them, and not farther");
+        check(h, shape.radius() + 0.3 < RUNS * shape.timing().warn(), "nobody can leave it");
+        for (int wave = 1; wave <= shape.waves(); wave++) {
+            List<Beat> beats = ofGroup(score, wave);
+            Vec3 there = prey.add(0, 0, shape.radius() + 6);
+            List<Integer> under = beats.stream().filter(beat -> strikes(beat, there)).map(Beat::at).toList();
+            // a jump lasts twelve ticks, eight of them higher than this
+            check(h, !under.isEmpty() && under.getLast() - under.getFirst() < 7, "it stays under them too long: " + under);
+            check(h, !strikes(beats.stream(), there.add(0, 0.85, 0)), "it is too high to be jumped over");
+        }
+        check(h, shape.timing().gap() > 14, "no time to land between two");
+        h.succeed();
+    }
+
+    /** It dives where each of them is, wherever they run, and never cuts the place in two for good. */
+    @GameTest(template = "empty")
+    public static void theDragonDivesOnWhoeverRuns(GameTestHelper h) {
+        SwoopShape shape = (SwoopShape) wonder(h, 2, SwoopShape.KIND);
+        Vec3 prey = prey(h);
+        IntFunction<Vec3> where = i -> prey.add(3 * Math.cos(i * 2.4), 0, 3 * Math.sin(i * 2.4));
+        Score score = played(h, shape, prey, where);
+        check(h, score.calls().size() == shape.count() && score.marks().size() == shape.count(), "one dive for each call");
+        for (int i = 0; i < shape.count(); i++) {
+            Mark dive = score.marks().get(i);
+            List<Beat> hits = ofGroup(score, 2 * i);
+            Vec3 aside = new Vec3(-dive.way().z, 0, dive.way().x).scale(shape.width() / 2 + 0.4);
+            check(h, strikes(hits.stream(), where.apply(i)), "dive " + i + " misses whoever does not move");
+            check(h, !strikes(hits.stream(), where.apply(i).add(aside)), "one step aside is enough");
+            check(h, strikes(ofGroup(score, 2 * i + 1).stream(), where.apply(i)), "the ground burns behind it");
+            check(h, hits.getLast().at() < (i + 1 < shape.count() ? score.marks().get(i + 1).from() : Integer.MAX_VALUE), "it dives again before it is over");
+        }
+        check(h, shape.width() / 2 + 0.3 < RUNS * shape.timing().warn(), "no time to leave its way");
+        List<Vec3> flight = score.tracks().getFirst().points();
+        for (int i = 1; i < flight.size(); i++) {
+            check(h, flight.get(i).distanceTo(flight.get(i - 1)) < 4, "it jumps from a place to another at " + i);
+        }
+        h.succeed();
+    }
+
+    /** He goes where the wheel goes, and he is back on the ground once the spear has fallen. */
+    @GameTest(template = "empty")
+    public static void theGeneralGoesWithHisSpear(GameTestHelper h) {
+        SkySpearShape told = (SkySpearShape) wonder(h, 1, SkySpearShape.KIND);
+        // the same, but it goes no farther than the box of this test, nor looks for anyone in another
+        SkySpearShape shape = new SkySpearShape(1, 2, told.high(), told.leaves(), 1, 3, told.thick(), told.crest(), told.speed(), told.timing(), new Blow(0, 0, 0));
+        Vec3 floor = prey(h);
+        Husk husk = h.spawnWithNoFreeWill(EntityType.HUSK, 4, 2, 4);
+        husk.setPos(floor);
+        new QiArt(Ward.GUARD, 2, 0, 0, 1, new ArtColor(0, 0), "", Optional.empty(), shape).unleash(husk, 1, () -> { });
+        h.runAfterDelay(shape.timing().delay() - 15, () -> check(h, husk.getY() > floor.y + 20, "he is still there: " + (husk.getY() - floor.y)));
+        h.runAfterDelay(shape.timing().delay() + 12, () -> {
+            check(h, husk.position().distanceTo(floor) < 3, "he did not come back: " + husk.position().subtract(floor));
+            h.succeed();
+        });
     }
 }

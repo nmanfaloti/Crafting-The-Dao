@@ -34,6 +34,7 @@ public final class YangArts {
             "seven_banners", new SevenBanners());
     /** Those of their head alone. */
     public static final Map<String, ArtPainter> TRIALS = YangTrials.LOOKS;
+    public static final Map<String, ArtPainter> WONDERS = YangWonders.LOOKS;
     static final int BLOSSOM = 0xFFF3EE;
 
     private YangArts() {

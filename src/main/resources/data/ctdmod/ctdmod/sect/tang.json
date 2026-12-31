@@ -124,6 +124,50 @@
                 "pressed": 4,
                 "again": 80
               }
+            },
+            "trial": {
+              "first": 260,
+              "every": 620,
+              "lasts": 206,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 5,
+                    "posture": 10,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#35D67A",
+                      "bright": "#C58BFF"
+                    },
+                    "look": "lanterns_go_out",
+                    "ail": {
+                      "id": "minecraft:poison",
+                      "amplifier": 0,
+                      "duration": 40
+                    },
+                    "shape": {
+                      "kind": "lanterns",
+                      "count": 8,
+                      "radius": 11,
+                      "field": 26,
+                      "lit": 4.25,
+                      "out": 4,
+                      "lasts": 24,
+                      "again": 10,
+                      "delay": 24,
+                      "gap": 34,
+                      "warn": 26
+                    }
+                  }
+                }
+              ]
             }
           },
           {
@@ -175,43 +219,46 @@
             },
             "trial": {
               "first": 160,
-              "every": 560,
-              "lasts": 206,
-              "opens": 60,
+              "every": 620,
+              "lasts": 286,
+              "opens": 70,
               "rises": 3,
               "waves": [
                 {
-                  "at": 10,
+                  "at": 6,
                   "movement": "martial",
                   "art": {
                     "type": "ctdmod:qi_art",
                     "ward": "dodge",
-                    "damage": 5,
-                    "posture": 10,
+                    "damage": 8,
+                    "posture": 24,
                     "growth": 0.1,
                     "against_players": 0.8,
                     "color": {
                       "deep": "#35D67A",
                       "bright": "#C58BFF"
                     },
-                    "look": "lanterns_go_out",
+                    "look": "poison_tide",
                     "ail": {
                       "id": "minecraft:poison",
                       "amplifier": 0,
-                      "duration": 40
+                      "duration": 80
                     },
                     "shape": {
-                      "kind": "lanterns",
-                      "count": 8,
-                      "radius": 11,
+                      "kind": "tide",
                       "field": 26,
-                      "lit": 4.25,
-                      "out": 4,
-                      "lasts": 24,
-                      "again": 10,
-                      "delay": 24,
-                      "gap": 34,
-                      "warn": 26
+                      "tides": 3,
+                      "turn": 120,
+                      "thick": 3,
+                      "high": 2.7,
+                      "speed": 0.65,
+                      "perches": 12,
+                      "radius": 14,
+                      "delay": 62,
+                      "gap": 64,
+                      "warn": 60,
+                      "push": 0.8,
+                      "lift": 0.35
                     }
                   }
                 }
@@ -270,41 +317,45 @@
               "first": 260,
               "every": 640,
               "lasts": 246,
-              "opens": 60,
+              "opens": 70,
               "rises": 3,
               "waves": [
                 {
-                  "at": 10,
-                  "movement": "martial",
+                  "at": 4,
+                  "movement": "secret",
                   "art": {
                     "type": "ctdmod:qi_art",
                     "ward": "dodge",
-                    "damage": 5,
-                    "posture": 10,
+                    "damage": 9,
+                    "posture": 24,
                     "growth": 0.1,
                     "against_players": 0.8,
                     "color": {
                       "deep": "#35D67A",
                       "bright": "#C58BFF"
                     },
-                    "look": "lanterns_go_out",
+                    "look": "giant_spider",
                     "ail": {
                       "id": "minecraft:poison",
                       "amplifier": 0,
-                      "duration": 40
+                      "duration": 60
                     },
                     "shape": {
-                      "kind": "lanterns",
-                      "count": 8,
-                      "radius": 11,
-                      "field": 26,
-                      "lit": 4.25,
-                      "out": 6,
-                      "lasts": 24,
-                      "again": 10,
-                      "delay": 24,
-                      "gap": 30,
-                      "warn": 24
+                      "kind": "spider",
+                      "range": 40,
+                      "steps": 5,
+                      "reach": 7,
+                      "walks": 4.5,
+                      "radius": 3.2,
+                      "falls": 7,
+                      "last": 40,
+                      "high": 4,
+                      "delay": 52,
+                      "gap": 32,
+                      "warn": 28,
+                      "push": 0.8,
+                      "lift": 0.4,
+                      "scar": 0.8
                     }
                   }
                 }

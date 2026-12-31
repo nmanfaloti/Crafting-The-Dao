@@ -324,22 +324,22 @@ public class BossWorldGameTests {
     }
 
     @GameTest(template = "empty", batch = "boss_world_10", timeoutTicks = 6000)
-    public static void theLanternsOfTheTangGoOut(GameTestHelper h) {
+    public static void theTideOfTheTangRises(GameTestHelper h) {
         ServerPlayer p = only(h);
         pass(h, head(h, "tang"), p, lord -> {
             TangLeaderGameTests.theGardenIsClosed(h, p.serverLevel(), BlockPos.containing(lord.exile().orElseThrow().middle()));
-            // all they are asked is to last until the lanterns are lit
+            // all they are asked is to last until the tide has gone
             p.setInvulnerable(true);
             int waited = 0;
             while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
                 lord.tick();
             }
-            check(h, lord.leads().orElseThrow().isTrying(), "they are lit: " + waited);
+            check(h, lord.leads().orElseThrow().isTrying(), "it rises: " + waited);
             int lasted = 0;
             while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
                 lord.tick();
             }
-            check(h, lasted > 150 && lasted < 280 && Fighter.of(lord).isBroken(), "for a while, then she is out of breath: " + lasted);
+            check(h, lasted > 150 && lasted < 330 && Fighter.of(lord).isBroken(), "for a while, then she is out of breath: " + lasted);
             lord.discard();
             p.discard();
             h.succeed();

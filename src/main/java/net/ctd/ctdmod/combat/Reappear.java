@@ -33,8 +33,9 @@ public final class Reappear {
         return true;
     }
 
-    /** As near to a place as they can, on the way there from another. */
+    /** As near to a place as they can, on the way there from another, and never past a {@link SealedWay sealed} wall. */
     public static boolean near(LivingEntity body, Vec3 place, Vec3 from, Vec3 way) {
+        place = SealedWay.before(body.level(), from, place);
         Vec3 back = from.subtract(place);
         double far = back.length();
         for (double gone = 0; gone < far; gone += STEP) {

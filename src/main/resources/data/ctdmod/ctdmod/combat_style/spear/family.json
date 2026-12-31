@@ -34,16 +34,16 @@
     },
     {
       "movement": "strike_3",
-      "from": 4,
-      "to": 7,
-      "next": 12,
-      "length": 20,
+      "from": 6,
+      "to": 10,
+      "next": 14,
+      "length": 23,
       "sweep": [
-        95,
-        -100
+        180,
+        -180
       ],
-      "reach": 4.4,
-      "posture": 14,
+      "reach": 4.8,
+      "posture": 18,
       "step": 0.25,
       "push": 0.45
     },
@@ -64,27 +64,26 @@
     },
     {
       "movement": "strike_5",
-      "from": 6,
-      "to": 8,
-      "next": 15,
-      "length": 25,
+      "from": 10,
+      "to": 12,
+      "next": 18,
+      "length": 28,
       "sweep": [
         0,
         0
       ],
       "reach": 4.8,
-      "posture": 24,
+      "posture": 30,
       "step": 0.8,
-      "wide": 10,
-      "force": 1.3,
-      "push": 0.5,
+      "wide": 14,
+      "force": 1.4,
+      "push": 0.6,
       "feats": [
         {
-          "kind": "palm",
-          "at": 8,
-          "ahead": 1.6,
-          "length": 4,
-          "wide": 0.7,
+          "kind": "ripple",
+          "at": 12,
+          "ahead": 2.0,
+          "size": 3.6,
           "posture": 0.6,
           "force": 0.6
         }
@@ -111,9 +110,9 @@
         "kind": "palm",
         "at": 11,
         "ahead": 1.6,
-        "length": 6,
-        "wide": 0.8,
-        "posture": 0.6,
+        "length": 9,
+        "wide": 1.2,
+        "posture": 0.7,
         "force": 0.6
       }
     ]

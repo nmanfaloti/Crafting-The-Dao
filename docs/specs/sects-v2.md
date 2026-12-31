@@ -127,6 +127,26 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - Elle laisse un manuel parmi *Pattes de l'araignée*, *La Toile*, *Mille mains cachées*.
 - La lumière chaude est réservée à ce qui protège : les lanternes du décor sont froides.
 
+## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
+Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
+
+**Style des Yang**
+- Coup 3, *Le grand moulinet* : la lance tourne en hélice au-dessus de la tête, puis fauche à 360° ; un anneau de feu rouge et or court au sol tout autour.
+- Coup 5, *Le saut du général* : il saute haut, tourne avec la lance et la plante ; le sol éclate, des lances de lumière sortent en cercle.
+- Coup lourd, *Le Dragon* : une tête de dragon rouge et or sort de la pointe et traverse tout en ligne droite.
+
+**Chef des Yang**
+- *Moulinet de feu* (phase 1) : il avance en faisant tourner sa lance, un tourbillon de feu de plus en plus large l'entoure. Fuir, puis le punir quand il s'arrête.
+- *Lance géante du ciel* (phase 2) : il saute hors de vue et retombe avec une lance haute comme une tour ; une onde traverse l'arène, on saute par-dessus.
+- *Le Dragon vivant* (phase 3) : le dragon sort de la lance, vole autour de l'arène, plonge plusieurs fois et laisse des traînées de feu.
+
+**Tang**
+- Style, coup lourd, *Lotus de lames* : des dizaines de dagues s'ouvrent en fleur géante autour de soi, puis se referment sur les ennemis.
+- Cheffe, *Marée de poison* (phase 2) : une vague violette et verte traverse l'arène ; des fleurs géantes s'ouvrent, on monte dessus pour y échapper. Les lanternes qui s'éteignent passent en phase 1.
+- Cheffe, *Araignée géante* (phase 3) : une araignée d'acier et de jade, grande comme une maison, descend de la toile et écrase des zones avec ses pattes.
+
+**Règle pour tous les chefs** : rien ne les fait passer derrière les murs invisibles de leur arène (`SealedWay`).
+
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.
 

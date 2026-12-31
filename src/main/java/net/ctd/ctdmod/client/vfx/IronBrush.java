@@ -21,7 +21,7 @@ import net.minecraft.util.Mth;
  */
 public final class IronBrush {
     /** The order is the number the shader knows them by. */
-    public enum Matter { IRON, NEEDLE, WOOD, PAPER, PETAL }
+    public enum Matter { IRON, NEEDLE, WOOD, PAPER, PETAL, JADE, VENOM }
 
     static final VertexFormat FORMAT = VertexFormat.builder()
             .add("Position", VertexFormatElement.POSITION)

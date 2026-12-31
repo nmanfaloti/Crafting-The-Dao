@@ -69,7 +69,15 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A spear of light goes on where the point stops; {@code roll} is how far aside it leaves from, in blocks, and {@code delay} how long it waits there. */
         PIKE("pike"),
         /** The cut of a crescent, in the red of those spears whatever the weapon is. */
-        LASH("lash");
+        LASH("lash"),
+        /** A ring of flames runs away on the ground from a spear that went once round. */
+        FLAME_WHEEL("flame_wheel"),
+        /** The spears of a whole line burst out of the ground around the place where one is planted. */
+        SPEAR_CROWN("spear_crown"),
+        /** A red and gold dragon leaves the point, and goes {@code far} blocks straight ahead. */
+        DRAGON_THRUST("dragon_thrust"),
+        /** Dozens of daggers open around the body as a lotus, and shut after {@code delay}. */
+        BLADE_LOTUS("blade_lotus");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

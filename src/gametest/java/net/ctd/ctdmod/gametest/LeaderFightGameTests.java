@@ -31,6 +31,11 @@ import net.ctd.ctdmod.skill.art.shape.ClosingShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
 import net.ctd.ctdmod.skill.art.shape.WheelShape;
+import net.ctd.ctdmod.skill.art.shape.WhirlShape;
+import net.ctd.ctdmod.skill.art.shape.SkySpearShape;
+import net.ctd.ctdmod.skill.art.shape.SpiderShape;
+import net.ctd.ctdmod.skill.art.shape.SwoopShape;
+import net.ctd.ctdmod.skill.art.shape.TideShape;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -82,7 +87,7 @@ public class LeaderFightGameTests {
         eachPhase(h, (rules, phase) -> ownArts(phase).forEach(art -> {
             ScoreShape shape = (ScoreShape) art.shape();
             // one stands far from the middle for what closes on it, and on this side of the wall of the test for what runs over the ground
-            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape ? 3 : 7);
+            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape || shape instanceof WhirlShape ? 3 : 7);
             Score score = written(h, shape, middle, prey);
             check(h, score.beats().stream().anyMatch(beat -> touches(beat, body(new Vec3(prey.x, ground(score, prey), prey.z)))), shape + " misses who does not move");
         }));
@@ -92,6 +97,9 @@ public class LeaderFightGameTests {
     private static double ground(Score score, Vec3 at) {
         return score.ground(at).y;
     }
+
+    /** As far from the middle as the walls of their worlds let anyone go, in blocks. */
+    private static final double WALL = 24;
 
     @GameTest(template = "empty")
     public static void nothingOfTheirsIsUnavoidable(GameTestHelper h) {
@@ -128,6 +136,18 @@ public class LeaderFightGameTests {
                     double apart = 2 * lanterns.radius() * Math.sin(Math.PI / lanterns.count());
                     check(h, apart - lanterns.lit() <= RUN * lanterns.timing().warn(), "no time to reach the next one: " + lanterns);
                     check(h, apart <= 2 * lanterns.lit() && lanterns.out() < lanterns.count() - 1, "no way from one to the next: " + lanterns);
+                }
+                case WhirlShape whirl -> check(h, whirl.speed() + (whirl.to() - whirl.from()) / (whirl.legs() * whirl.leg()) < RUN && whirl.from() + 0.3 <= RUN * whirl.timing().warn(), "nobody outruns it: " + whirl);
+                case SkySpearShape spear -> check(h, spear.radius() + 0.3 <= RUN * spear.timing().warn() && spear.crest() <= 1, "nobody leaves it, or jumps over what follows: " + spear);
+                case SwoopShape beast -> check(h, beast.width() / 2 + 0.3 <= RUN * beast.timing().warn() && beast.trail() <= beast.width(), "no time to leave its way: " + beast);
+                case TideShape tide -> {
+                    // from the wall to a flower that is half a flower too far
+                    double run = Math.sqrt(WALL * WALL + tide.radius() * tide.radius() - 2 * WALL * tide.radius() * Math.cos(2 * Math.PI / tide.perches()));
+                    check(h, run - 1.5 <= RUN * tide.timing().warn(), "no time to reach a flower: " + tide);
+                }
+                case SpiderShape beast -> {
+                    check(h, Math.max(beast.radius(), beast.falls()) + 0.3 <= RUN * beast.timing().warn() && beast.last() >= beast.timing().warn(), "no time to leave: " + beast);
+                    check(h, beast.reach() * Math.sqrt(2) > 2 * beast.radius() + 1.2, "no room between its legs: " + beast);
                 }
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }

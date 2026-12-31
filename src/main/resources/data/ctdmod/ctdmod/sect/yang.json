@@ -122,6 +122,47 @@
                 "pressed": 4,
                 "again": 80
               }
+            },
+            "trial": {
+              "first": 260,
+              "every": 620,
+              "lasts": 132,
+              "opens": 75,
+              "rises": 0,
+              "waves": [
+                {
+                  "at": 2,
+                  "movement": "whirl",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 8,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0322E",
+                      "bright": "#FFE6DE"
+                    },
+                    "look": "fire_whirl",
+                    "shape": {
+                      "kind": "whirl",
+                      "range": 40,
+                      "from": 2.6,
+                      "to": 8.5,
+                      "high": 4,
+                      "speed": 0.15,
+                      "legs": 14,
+                      "leg": 6,
+                      "again": 12,
+                      "delay": 24,
+                      "warn": 24,
+                      "push": 0.7,
+                      "lift": 0.3
+                    }
+                  }
+                }
+              ]
             }
           },
           {
@@ -174,7 +215,7 @@
             "trial": {
               "first": 160,
               "every": 560,
-              "lasts": 200,
+              "lasts": 236,
               "opens": 60,
               "rises": 3,
               "waves": [
@@ -215,11 +256,11 @@
                 },
                 {
                   "at": 104,
-                  "movement": "heavy",
+                  "movement": "plunge",
                   "art": {
                     "type": "ctdmod:qi_art",
                     "ward": "dodge",
-                    "damage": 9,
+                    "damage": 11,
                     "posture": 26,
                     "growth": 0.1,
                     "against_players": 0.8,
@@ -227,24 +268,24 @@
                       "deep": "#F0322E",
                       "bright": "#FFE6DE"
                     },
-                    "look": "spear_charge",
+                    "look": "sky_spear",
                     "shape": {
-                      "kind": "palms",
+                      "kind": "sky_spear",
                       "range": 40,
-                      "rows": 2,
-                      "turn": 60,
-                      "slots": 9,
-                      "faces": false,
-                      "width": 6,
-                      "depth": 2.5,
-                      "high": 4,
-                      "from": 24,
-                      "speed": 1.35,
-                      "delay": 22,
-                      "gap": 36,
-                      "warn": 20,
-                      "push": 0.9,
-                      "lift": 0.25
+                      "radius": 5,
+                      "high": 8,
+                      "leaves": 8,
+                      "waves": 2,
+                      "reach": 27,
+                      "thick": 1.2,
+                      "crest": 0.8,
+                      "speed": 0.55,
+                      "delay": 56,
+                      "gap": 22,
+                      "warn": 26,
+                      "push": 0.8,
+                      "lift": 0.4,
+                      "scar": 1.5
                     }
                   }
                 }
@@ -302,17 +343,17 @@
             "trial": {
               "first": 260,
               "every": 640,
-              "lasts": 245,
+              "lasts": 226,
               "opens": 60,
               "rises": 3,
               "waves": [
                 {
-                  "at": 10,
+                  "at": 6,
                   "movement": "martial",
                   "art": {
                     "type": "ctdmod:qi_art",
                     "ward": "dodge",
-                    "damage": 9,
+                    "damage": 10,
                     "posture": 26,
                     "growth": 0.1,
                     "against_players": 0.8,
@@ -320,59 +361,25 @@
                       "deep": "#F0322E",
                       "bright": "#FFE6DE"
                     },
-                    "look": "spear_charge",
+                    "look": "living_dragon",
                     "shape": {
-                      "kind": "palms",
+                      "kind": "swoop",
                       "range": 40,
-                      "rows": 3,
-                      "turn": 90,
-                      "slots": 9,
-                      "faces": false,
-                      "width": 6,
-                      "depth": 2.5,
-                      "high": 4,
-                      "from": 24,
-                      "speed": 1.4,
-                      "delay": 22,
-                      "gap": 34,
+                      "circle": 17,
+                      "height": 11,
+                      "count": 5,
+                      "width": 4,
+                      "high": 3.5,
+                      "speed": 2.4,
+                      "trail": 2.6,
+                      "burns": 80,
+                      "again": 12,
+                      "share": 0.35,
+                      "delay": 44,
+                      "gap": 38,
                       "warn": 20,
                       "push": 0.9,
-                      "lift": 0.25
-                    }
-                  }
-                },
-                {
-                  "at": 122,
-                  "movement": "heavy",
-                  "art": {
-                    "type": "ctdmod:qi_art",
-                    "ward": "dodge",
-                    "damage": 9,
-                    "posture": 26,
-                    "growth": 0.1,
-                    "against_players": 0.8,
-                    "color": {
-                      "deep": "#F0322E",
-                      "bright": "#FFE6DE"
-                    },
-                    "look": "spear_charge",
-                    "shape": {
-                      "kind": "palms",
-                      "range": 40,
-                      "rows": 3,
-                      "turn": 120,
-                      "slots": 9,
-                      "faces": false,
-                      "width": 6,
-                      "depth": 2.5,
-                      "high": 4,
-                      "from": 24,
-                      "speed": 1.4,
-                      "delay": 22,
-                      "gap": 34,
-                      "warn": 20,
-                      "push": 0.9,
-                      "lift": 0.25
+                      "lift": 0.4
                     }
                   }
                 }

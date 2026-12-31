@@ -1,6 +1,6 @@
 #version 150
 
-// What the Tang fight with: dark steel veined with poison, needles, wood, paper lanterns, petals of the night.
+// What the Tang fight with: dark steel veined with poison, needles, wood, paper lanterns, petals of the night, jade, and poison that flows.
 uniform float GameTime;
 
 in vec3 eye;
@@ -58,12 +58,24 @@ void main() {
         float flame = 0.85 + 0.15 * soft(vec2(t * 9.0, 3.0));
         light = tint.rgb * (1.15 - 0.45 * rim) * flame + vec3(1.0, 0.85, 0.55) * pow(1.0 - rim, 3.0) * 0.55 * max(tint.r, max(tint.g, tint.b));
         light *= 1.0 - 0.45 * rib;
-    } else {                                             // PETAL: across, then from its root to its tip
+    } else if (matter == 4) {                            // PETAL: across, then from its root to its tip
         float across = abs(around - 0.5) * 2.0;
         float vein = smoothstep(0.10, 0.02, across) + 0.5 * smoothstep(0.16, 0.05, abs(fract(across * 3.0 - along * 1.2) - 0.5));
         light = mix(tint.rgb * 0.16, tint.rgb * 0.95, 0.35 * day + 0.65 * smoothstep(0.1, 1.0, along));
         light = mix(light, vec3(0.45, 1.0, 0.55), 0.55 * (1.0 - smoothstep(0.0, 0.35, along)));
         light += tint.rgb * (0.45 * vein + 0.7 * smoothstep(0.75, 1.0, across)) + vec3(0.8) * gleam * 0.5;
+    } else if (matter == 5) {                            // JADE: light goes into it, and clouds hang there
+        float cloud = soft(vec2(cos(around * 6.2832), sin(around * 6.2832)) * 1.7 + vec2(along * 1.3, 4.0));
+        light = mix(tint.rgb * 0.22, tint.rgb * 0.85 + vec3(0.10), cloud * 0.6 + 0.4 * day);
+        light += tint.rgb * (0.35 + 0.25 * sin(t * 3.0 + along)) * (1.0 - rim) + vec3(0.9) * gleam + vec3(0.7, 1.0, 0.85) * pow(rim, 3.0) * 0.5;
+    } else {                                             // VENOM: around goes once along the wave, along from its foot over its crest and down its back
+        vec2 turn = vec2(cos(around * 6.2832), sin(around * 6.2832));
+        float flow = soft(turn * 0.55 + vec2(0.0, along * 6.0 - t * 1.6)) * 0.6 + soft(turn * 1.2 + vec2(3.0, along * 13.0 - t * 2.6)) * 0.4;
+        float crest = smoothstep(0.24, 0.0, abs(along - 0.46));
+        light = mix(vec3(0.10, 0.02, 0.20), vec3(0.46, 0.17, 0.78), flow) * (0.55 + 0.6 * day);
+        light = mix(light, tint.rgb, smoothstep(0.52, 0.72, flow) * 0.75);
+        light = mix(light, mix(tint.rgb, vec3(0.92, 1.0, 0.94), 0.55), smoothstep(0.45, 0.95, crest * (0.55 + 0.75 * flow)));
+        light += vec3(0.75, 0.6, 1.0) * gleam * 0.7 + tint.rgb * pow(rim, 3.0) * 0.35;
     }
     fragColor = vec4(light, 1.0) * tint.a;
 }

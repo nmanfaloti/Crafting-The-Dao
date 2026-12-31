@@ -27,14 +27,16 @@ ANIMS = {
         move(0.05, "line", seen=-2, turn=40, lean=4, side=-6, move=(0, 7.9, -2.0), hand_r=(4.6, 8.2, 2.8), blade=(-0.02, 0.90, 0.43), apart=4.5, foot_r=(3.0, 11.9, 0, 0), foot_l=(-3.0, 0.5, 1.2, 30)),
         move(0.09, "out", turn=46, lean=1, move=(0, 8.7, -1.8), foot_l=(-3.0, 1.5, 0.6, 30)),
         move(0.13, "smooth", lean=2), rest(0.38)]),
-    # 3 the field is cleared: the shaft flies round over the head, then mows from the right to the left, held by its very end
+    # 3 the great wheel: the shaft flies round over the head, both arms up, then he goes down on his heels and the whole body turns with it
     STYLE + "/strike_3": (STYLE + "/strike_2", False, [
-        move(0.12, "smooth", seen=-1, turn=20, lean=-6, side=4, move=(0.4, 2.0, -1.0), hand_r=(4.0, 3.6, 7.6), blade=(-0.72, -0.62, 0.20), apart=4.0, along=15.0, foot_r=(3.6, 1.0, 0, -30)),
-        move(0.08, "smooth", seen=2, turn=-50, lean=4, side=8, move=(1.2, 1.4, -2.8), hand_r=(4.6, 3.0, 3.6), blade=(0.62, -0.74, 0.10), foot_l=(-3.0, 4.0, 1.4, 0)),
-        move(0.06, "in", seen=5, turn=-6, lean=18, side=0, move=(0, 3.6, -5.6), hand_r=(4.0, 7.4, -3.0), blade=(0.40, 0.90, 0.0), edge=(-0.9, 0.4, 0), along=17.0, foot_l=(-4.0, 8.4, 0, 10)),
-        move(0.07, "line", seen=5, turn=50, lean=26, side=-12, move=(-1.2, 4.4, -7.0), hand_r=(1.8, 6.4, -4.2), blade=(-0.96, 0.24, 0.02), edge=(-0.24, -0.96, 0), foot_r=(4.6, -2.0, 0, -20)),
-        move(0.10, "out", turn=66, lean=28, side=-15, blade=(-0.92, -0.38, 0.04), edge=None),
-        move(0.15, "smooth", lean=27), rest(0.42)]),
+        move(0.09, "smooth", seen=-2, turn=16, lean=-6, side=2, move=(0.2, 3.0, 0.6), hand_r=(2.6, 4.0, 10.0), blade=(-0.94, -0.30, 0.12), apart=5.0, along=11.0, foot_r=(3.6, 1.0, 0, -30)),
+        move(0.07, "line", seen=-2, turn=-14, lean=-8, move=(0.2, 3.2, 1.6), blade=(0.36, -0.92, 0.12), foot_l=(-3.0, 4.6, 0, 0)),
+        move(0.07, "line", seen=-1, turn=-30, side=4, blade=(0.88, 0.46, 0.10)),
+        move(0.09, "smooth", seen=5, spin=-60, turn=-40, lean=20, side=0, move=(0.4, 2.6, -5.8), hand_r=(2.4, 3.6, -4.2), blade=(0.40, 0.91, -0.06), apart=4.0, along=17.0, foot_r=(4.0, -3.0, 0, -40), foot_l=(-3.2, 6.6, 0, 0)),
+        move(0.08, "in", seen=6, spin=150, turn=-30, lean=22, move=(0, 3.4, -6.4), hand_r=(2.0, 5.6, -4.0), blade=(0.12, 0.99, -0.05), foot_r=(3.2, 2.6, 1.4, -10)),
+        move(0.08, "line", seen=6, spin=360, turn=-20, lean=26, move=(0, 4.4, -7.0), blade=(0.30, 0.95, -0.05), foot_r=(4.6, -2.0, 0, -45), foot_l=(-3.8, 8.6, 0, 0)),
+        move(0.10, "out", seen=6, turn=30, lean=28, side=-8, hand_r=(1.6, 5.6, -4.4), blade=(-0.86, 0.50, 0.0)),
+        move(0.12, "smooth", lean=27), rest(0.42)]),
     # 4 off the ground, the knee before the chest, the butt over the shoulder: the point falls on them from above
     STYLE + "/strike_4": (STYLE + "/strike_3", False, [
         move(0.15, "smooth", seen=-3, turn=-46, lean=-10, side=4, move=(0.4, 0.0, 5.0), hand_r=(6.2, -1.0, 5.6), blade=(-0.04, 0.94, -0.34), apart=11.0, along=17.0, foot_r=(3.4, -7.0, 5.6, -30), foot_l=(-2.4, 4.0, 11.0, 0)),
@@ -43,14 +45,16 @@ ANIMS = {
         move(0.05, "line", seen=3, turn=30, lean=34, move=(0, 7.0, -5.0), hand_r=(3.4, 9.0, -0.6), blade=(0, 0.90, -0.43), apart=4.5, foot_l=(-3.0, 13.0, 0, 0), foot_r=(3.6, -5.0, 1.0, -30)),
         move(0.08, "out", turn=36, lean=38, move=(0, 7.6, -6.4), foot_r=(3.8, -5.0, 0, -35)),
         move(0.14, "smooth", lean=37), rest(0.46)]),
-    # 5 one line: the shaft drawn back as far as arms go, then heel, hips, fists and point make a single one, down on the ground
+    # 5 the leap of the general: down on both legs, up as high as a house, once over with the spear, and all of him comes down behind the point
     STYLE + "/strike_5": (STYLE + "/strike_4", False, [
-        move(0.20, "smooth", seen=6, turn=-88, lean=12, side=12, move=(1.8, -6.0, -7.2), hand_r=(6.4, -0.4, -4.6), blade=(-0.04, 1.0, 0.02), apart=13.0, foot_l=(-2.6, 1.0, 0.6, 0), foot_r=(4.6, -11.0, 0, -80)),
-        move(0.09, "smooth", lean=14, move=(1.9, -6.6, -7.8)),
-        move(0.05, "in", seen=6, turn=-24, lean=26, side=0, move=(0, 2.0, -7.4), hand_r=(4.0, 6.0, -3.0), blade=(0, 1.0, 0.02), apart=7.0, foot_l=(-3.0, 10.0, 1.4, 0)),
-        move(0.05, "line", seen=6, turn=44, lean=42, side=-4, move=(0, 7.4, -8.6), hand_r=(5.4, 9.2, 1.6), blade=(0, 1.0, 0.04), apart=4.0, foot_l=(-3.2, 14.6, 0, 0), foot_r=(4.0, -7.4, 0, -55)),
-        move(0.10, "out", turn=50, lean=45, move=(0, 8.4, -9.2)),
-        move(0.24, "smooth", lean=44), rest(0.50)]),
+        move(0.13, "smooth", seen=5, turn=-30, lean=30, side=4, move=(0.6, 1.0, -8.4), hand_r=(5.6, 1.4, -3.0), blade=(-0.10, 0.96, -0.24), apart=10.0, foot_l=(-3.0, 5.0, 0, 0), foot_r=(3.8, -3.4, 0, -35)),
+        move(0.13, "out", seen=-2, flip=40, turn=-10, lean=6, side=0, move=(0, 5.0, 34.0), hand_r=(4.0, 4.0, 7.4), blade=(-0.10, 0.30, 0.94), apart=8.0, foot_l=(-2.6, 7.0, 37.0, 0), foot_r=(2.8, 0.0, 31.0, -30)),
+        move(0.13, "line", seen=-3, flip=230, lean=24, move=(0, 9.0, 50.0), hand_r=(3.6, 6.0, 5.6), blade=(-0.06, 0.70, 0.70), foot_l=(-2.6, 11.0, 55.0, 0), foot_r=(2.8, 7.0, 54.0, 0)),
+        move(0.09, "smooth", seen=-2, flip=360, lean=-20, nod=8, move=(0, 12.0, 44.0), hand_r=(4.8, 1.4, 9.0), blade=(-0.04, 0.72, -0.69), apart=9.0, foot_l=(-2.8, 15.0, 44.0, 0), foot_r=(3.0, 4.0, 41.0, -20)),
+        move(0.06, "in", seen=3, lean=16, nod=0, move=(0, 13.6, 20.0), hand_r=(3.4, 6.0, 4.0), blade=(0, 0.62, -0.78), apart=7.0, foot_l=(-3.0, 18.0, 20.0, 0), foot_r=(3.4, 6.0, 19.0, -25)),
+        move(0.05, "line", seen=6, lean=44, move=(0, 14.4, -7.4), hand_r=(2.6, 8.6, -1.6), blade=(0, 0.66, -0.75), apart=5.0, foot_l=(-3.6, 19.6, 0, 0), foot_r=(4.2, 2.4, 0, -45)),
+        move(0.08, "out", lean=49, move=(0, 14.6, -8.8)),
+        move(0.24, "smooth", lean=48), rest(0.50)]),
     # heavy: the point sinks behind him as if the spear were too heavy, he runs at them, and lets all of it go past his fist
     STYLE + "/heavy": (STANCE, False, [
         move(0.30, "smooth", seen=6, turn=-96, lean=20, side=10, move=(1.8, -4.6, -6.8), hand_r=(6.0, -0.8, -3.6), blade=(-0.02, 1.0, -0.10), apart=14.0, foot_l=(-2.6, 3.4, 0, 0), foot_r=(4.4, -7.0, 0, -80)),
@@ -98,6 +102,30 @@ ANIMS[STYLE + "/secret"] = (STANCE, False, [
 # the same: only how far the seven go is not
 ANIMS[STYLE + "/secret_unity"] = ANIMS[STYLE + "/secret"]
 
+# only the general: the shaft flies round over his head, then his whole body goes round with it, turn after turn, until he has no breath left
+TURNS, TURN = 10, 0.42
+ANIMS[STYLE + "/whirl"] = (STANCE, False, [
+    move(0.18, "smooth", seen=-2, turn=16, lean=-6, side=2, move=(0.2, 1.0, 0.6), hand_r=(2.6, 4.0, 10.0), blade=(-0.94, -0.30, 0.12), apart=5.0, along=11.0),
+    *[step for _ in range(3) for step in (
+        move(0.08, "line", turn=-14, lean=-8, blade=(0.36, -0.92, 0.12)),
+        move(0.08, "line", turn=-20, blade=(0.88, 0.46, 0.10)),
+        move(0.08, "line", turn=12, blade=(-0.94, -0.30, 0.12)))],
+    move(0.16, "smooth", seen=5, turn=-30, lean=20, side=0, move=(0.2, 0.6, -5.4), hand_r=(2.2, 5.4, -3.6), blade=(0.12, 0.99, -0.03), along=17.0, foot_r=(4.0, -3.0, 0, -40), foot_l=(-3.6, 4.6, 0, 10)),
+    *[step for i in range(TURNS) for step in (
+        move(TURN / 2, "line", spin=360 * i + 180, lean=24, foot_r=(3.6, -1.6, 1.4, -20), foot_l=(-3.6, 4.6, 0, 10)),
+        move(TURN / 2, "line", spin=360 * i + 360, lean=20, foot_r=(4.0, -3.0, 0, -40), foot_l=(-3.4, 3.4, 1.2, 0)))],
+    move(0.14, "out", turn=20, lean=34, blade=(-0.70, 0.70, -0.10), foot_l=(-3.6, 6.4, 0, 10)),
+    move(0.50, "smooth", lean=30), rest(0.50)])
+# only the general: a leap, the spear held high while he is in the sky, and the plunge behind its point
+ANIMS[STYLE + "/plunge"] = (STANCE, False, [
+    move(0.36, "smooth", seen=5, turn=-20, lean=34, move=(0.4, 0.6, -8.6), hand_r=(5.0, 2.0, -2.0), blade=(-0.10, 0.90, 0.10), apart=9.0, foot_l=(-3.0, 4.0, 0, 0), foot_r=(3.8, -3.0, 0, -35)),
+    move(0.12, "out", seen=-2, turn=0, lean=-8, move=(0, 0.0, 2.0), hand_r=(3.4, 2.6, 9.4), blade=(0, 0.10, 0.99), foot_l=(-2.0, 1.0, 1.0, 0), foot_r=(2.2, -2.0, 0.0, -10)),
+    move(2.00, "smooth", lean=-10),
+    move(0.18, "in", seen=2, lean=26, hand_r=(3.0, 6.6, 3.0), blade=(0, 0.20, -0.98), apart=8.0, foot_l=(-2.6, 1.0, 5.0, 0), foot_r=(2.8, -5.0, 6.0, 0)),
+    move(0.17, "line", seen=2, lean=30),
+    move(0.10, "out", seen=6, lean=46, move=(0, 2.0, -8.0), hand_r=(2.6, 7.6, -1.0), blade=(0, 0.40, -0.91), foot_l=(-3.6, 5.6, 0, 0), foot_r=(4.2, -5.0, 0, -45)),
+    move(0.70, "smooth", lean=44), rest(0.50)])
+
 BASES = [("spear", STYLE)]
 SECRETS = (STYLE + "/secret", STYLE + "/secret_unity")
 PIERCES = {STYLE + "/" + name for name in ("strike_1", "strike_2", "strike_4", "strike_5", "heavy", "martial", "secret", "secret_unity")}
@@ -106,7 +134,7 @@ CUTS = {STYLE + "/martial": (0.63, 0.75), **{name: (0.48, 0.53) for name in SECR
 # when each of the seven leaves, in seconds
 SEVEN = [round(0.48 + 0.12 * i, 2) for i in range(6)] + [1.36]
 SWINGS = {name: [{"from": at, "to": round(at + 0.05, 2)} for at in SEVEN[1:6]] + [{"from": 1.31, "to": 1.41}] for name in SECRETS}
-STOMPS = {STYLE + "/strike_5": [0.39], STYLE + "/martial": [0.75], **{name: [1.41] for name in SECRETS}}
+STOMPS = {STYLE + "/strike_5": [0.59], STYLE + "/martial": [0.75], **{name: [1.41] for name in SECRETS}}
 GRIPS = {STYLE + "/stance": dict(hand=[0.52, -0.34, -0.60], blade=[-0.36, -0.02, -0.93], edge=[1, 0, 0], elbow=[0.92, -0.62, 0.05], along=1.0, apart=0.52)}
 
 
@@ -133,18 +161,17 @@ def quake(at, size, ahead):
     return {"at": at, "kind": "quake", "size": size, "ahead": ahead}
 
 
-def rank(at, far, size, apart, up=1.25):
-    """Three spears of light abreast, as a line of soldiers: that of the middle leaves first and goes farther."""
-    return [pike(at, far, size, 1.6, up)] + [pike(round(at + 0.05, 2), round(far * 0.8, 2), round(size * 0.62, 2), 1.0, up, roll=aside) for aside in (-apart, apart)]
+def one(kind, at, size, **more):
+    return {"at": at, "kind": kind, "size": size, **more}
 
 
 SHOCKS = {
     STYLE + "/strike_1": [pike(0.16, 1.6, 0.8)],
     STYLE + "/strike_2": [pike(0.16, 1.6, 0.8, up=1.6)],
-    STYLE + "/strike_3": [lash(0.24, 3.4, 0.75, 170), lash(0.28, 4.6, 0.95, 230)],
+    STYLE + "/strike_3": [one("lash", 0.09, 2.6, up=2.5, roll=180, arc=350), one("lash", 0.20, 3.0, up=2.6, roll=180, arc=350), one("lash", 0.40, 5.0, up=0.8, roll=180, arc=350), one("flame_wheel", 0.42, 6.0)],
     STYLE + "/strike_4": [pike(0.21, 1.8, 0.75, up=1.2, roll=-0.45), pike(0.24, 1.8, 0.75, up=1.2, roll=0.45)],
-    STYLE + "/strike_5": [pike(0.38, 3.0, 1.5), quake(0.40, 1.5, 2.4)],
-    STYLE + "/heavy": rank(0.54, 5.0, 1.9, 1.0) + [quake(0.56, 2.2, 2.6)],
+    STYLE + "/strike_5": [quake(0.13, 1.6, 0.0), one("lash", 0.24, 2.8, up=3.6, roll=90, arc=350), pike(0.57, 1.0, 1.7, 1.8, 1.0), one("spear_crown", 0.59, 4.4, ahead=2.0), quake(0.59, 2.4, 2.0)],
+    STYLE + "/heavy": [one("dragon_thrust", 0.54, 0.72, ahead=1.4, up=1.3, far=9.0), pike(0.54, 6.0, 1.9), quake(0.56, 2.2, 2.6)],
     STYLE + "/martial": [pike(0.73, 8.0, 2.1), quake(0.74, 1.8, 1.2)],
     STYLE + "/secret": seven(9.0),
     STYLE + "/secret_unity": seven(16.0),

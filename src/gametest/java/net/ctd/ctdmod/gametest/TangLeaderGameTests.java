@@ -20,8 +20,12 @@ import net.ctd.ctdmod.skill.art.shape.HailShape;
 import net.ctd.ctdmod.skill.art.shape.LanternsShape;
 import net.ctd.ctdmod.skill.art.shape.NeedleRingShape;
 import net.ctd.ctdmod.skill.art.shape.NestShape;
+import net.ctd.ctdmod.skill.art.shape.Perch;
+import net.ctd.ctdmod.skill.art.shape.SpiderShape;
+import net.ctd.ctdmod.skill.art.shape.TideShape;
 import net.ctd.ctdmod.skill.art.shape.Timing;
 import net.ctd.ctdmod.skill.art.shape.WebShape;
+import net.ctd.ctdmod.skill.art.shape.Blow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -191,8 +195,12 @@ public class TangLeaderGameTests {
 
     private static List<LanternsShape> trials(GameTestHelper h) {
         List<LanternsShape> trials = new ArrayList<>();
-        rules(h).phases().forEach(phase -> phase.trial().ifPresent(trial -> trial.waves().forEach(wave -> trials.add((LanternsShape) wave.art().shape()))));
-        check(h, trials.size() == 2, "one in each of the last two phases: " + trials.size());
+        rules(h).phases().forEach(phase -> phase.trial().ifPresent(trial -> trial.waves().forEach(wave -> {
+            if (wave.art().shape() instanceof LanternsShape lanterns) {
+                trials.add(lanterns);
+            }
+        })));
+        check(h, trials.size() == 1, "in the first phase: " + trials.size());
         return trials;
     }
 
@@ -241,6 +249,89 @@ public class TangLeaderGameTests {
             check(h, strikes(known.beats(), under), "it goes out over them");
             check(h, strikes(known.beats(), middle), "the middle is dark");
             check(h, known.marks().stream().filter(mark -> mark.length() > 0).count() == shape.out(), "as many go out as told");
+        }
+        h.succeed();
+    }
+
+    private static ScoreShape wonder(GameTestHelper h, int phase) {
+        return (ScoreShape) rules(h).phases().get(phase).trial().orElseThrow().waves().getFirst().art().shape();
+    }
+
+    /** The tide takes all who stand on the ground, and nobody on top of a flower. */
+    @GameTest(template = "empty")
+    public static void theFlowersAreOutOfReachOfTheTide(GameTestHelper h) {
+        TideShape shape = (TideShape) wonder(h, 1);
+        Vec3 middle = prey(h);
+        Score score = new Score(h.getLevel(), middle, AHEAD, middle, 1);
+        shape.write(score);
+        check(h, score.calls().isEmpty(), "it is after nobody");
+        for (int tide = 0; tide < shape.tides(); tide++) {
+            Mark wave = score.marks().stream().filter(mark -> mark.index() < TideShape.PERCHES).toList().get(tide);
+            List<Beat> beats = score.beats().stream().filter(beat -> beat.at() >= wave.at() && beat.at() <= wave.until()).toList();
+            for (int turn = 0; turn < 360; turn += 30) {
+                check(h, strikes(beats, middle.add(Score.turned(AHEAD, turn).scale(20))), "one is spared on the ground, at " + turn);
+                check(h, strikes(beats, middle.add(Score.turned(AHEAD, turn).scale(20)).add(0, 1.2, 0)), "one jumps over it");
+            }
+            List<Mark> flowers = score.marks().stream().filter(mark -> mark.index() >= TideShape.PERCHES && mark.at() == wave.at()).toList();
+            check(h, flowers.size() == shape.perches() / 2, "half of the flowers open: " + flowers.size());
+            for (Mark flower : flowers) {
+                check(h, !strikes(beats, new Vec3(flower.place().x, wave.place().y + Perch.HIGH, flower.place().z)), "it reaches the top of a flower");
+                check(h, flower.until() > wave.until(), "a flower goes before the tide");
+            }
+        }
+        h.succeed();
+    }
+
+    /** One really climbs on it, a block at a time, and nothing of it is left. */
+    @GameTest(template = "empty")
+    public static void aFlowerCarriesThenIsGone(GameTestHelper h) {
+        Husk husk = h.spawnWithNoFreeWill(EntityType.HUSK, 4, 2, 4);
+        BlockPos foot = BlockPos.containing(prey(h).add(0, 0.1, 0));
+        husk.setPos(prey(h));
+        TideShape shape = new TideShape(3, 1, 90, 1, 1, 1, 4, 0.01f, new Timing(10, 0, 10), new Blow(0, 0, 0));
+        new QiArt(Ward.GUARD, DAMAGE, 0, 0, 1, new ArtColor(0, 0), "", Optional.empty(), shape).unleash(husk, 1, () -> { });
+        h.runAfterDelay(5, () -> {
+            for (int step = 0; step < Perch.HIGH; step++) {
+                BlockPos edge = foot.offset((int) Perch.half(step), step, 0);
+                check(h, !h.getLevel().getBlockState(edge).isAir() && h.getLevel().getBlockState(edge.above()).isAir(), "no step " + step);
+            }
+            check(h, h.getLevel().getBlockState(foot).isAir(), "someone is walled in");
+        });
+        h.runAfterDelay(40, () -> {
+            BlockPos.betweenClosed(foot.offset(-3, 0, -3), foot.offset(3, Perch.HIGH, 3)).forEach(pos -> check(h, h.getLevel().getBlockState(pos).isAir(), "something is left at " + pos));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void theSpiderStepsOnWhoeverStays(GameTestHelper h) {
+        SpiderShape shape = (SpiderShape) wonder(h, 2);
+        Vec3 middle = prey(h);
+        Score score = new Score(h.getLevel(), middle, AHEAD, middle, 1);
+        shape.write(score);
+        for (int i = 0; i < score.calls().size(); i++) {
+            score.find(i, middle.add(Score.turned(AHEAD, 70 * i).scale(4)));
+            score = score.again(shape);
+        }
+        check(h, score.calls().size() == shape.steps(), "once for each step");
+        for (int i = 0; i < shape.steps(); i++) {
+            int step = i;
+            Vec3 prey = middle.add(Score.turned(AHEAD, 70 * i).scale(4));
+            List<Mark> legs = score.marks().stream().filter(mark -> mark.index() != SpiderShape.BODY && mark.length() == step).toList();
+            List<Beat> beats = score.beats().stream().filter(beat -> beat.at() == legs.getFirst().at()).toList();
+            check(h, legs.size() == SpiderShape.LEGS / 2, "four legs at once");
+            check(h, strikes(beats, prey), "step " + i + " misses whoever does not move");
+            boolean spared = false;
+            for (int turn = 0; turn < 360; turn += 15) {
+                spared |= !strikes(beats, prey.add(Score.turned(AHEAD, turn).scale(shape.radius() + 0.5)));
+            }
+            check(h, spared, "nowhere to go from step " + i);
+        }
+        Mark fall = score.marks().getLast();
+        check(h, fall.index() == SpiderShape.BODY && strikes(from(score, fall.at()), fall.place()), "it falls in the end");
+        List<Vec3> under = score.tracks().getFirst().points();
+        for (int i = 1; i < under.size(); i++) {
+            check(h, under.get(i).distanceTo(under.get(i - 1)) < 0.5, "it jumps from a place to another at " + i);
         }
         h.succeed();
     }

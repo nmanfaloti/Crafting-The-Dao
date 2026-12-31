@@ -24,6 +24,8 @@ public final class TangArts {
             "flower_rain", new ClosingRing());
     /** Those that only the head of the clan has. */
     public static final Map<String, ArtPainter> TRIALS = TangTrials.LOOKS;
+    /** The greatest of them, that only the head of the clan knows. */
+    public static final Map<String, ArtPainter> WONDERS = TangWonders.LOOKS;
 
     private TangArts() {
     }

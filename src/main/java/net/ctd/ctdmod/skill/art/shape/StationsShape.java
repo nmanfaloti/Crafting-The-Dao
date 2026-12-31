@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.Reappear;
+import net.ctd.ctdmod.combat.SealedWay;
 import net.ctd.ctdmod.combat.boon.Rushing;
 import net.ctd.ctdmod.skill.SkillEffect.Fact;
 import net.ctd.ctdmod.skill.art.ArtCast;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Stations around whom its author aims at, that they run through one after the other: first across the middle, then from each to one of
- * those opposite, as a star is drawn in one stroke. Each way is told before they take it.
+ * those opposite, as a star is drawn in one stroke. Each way is told before they take it. A station never stands past a wall that closes the place.
  *
  * @param radius of the circle of the stations, in blocks
  * @param width  of a way
@@ -54,7 +55,7 @@ public record StationsShape(float range, int count, float radius, float width, f
         Vec3 toward = score.toward(prey);
         Vec3 from = score.ground(score.origin());
         for (int i = 0; i < count; i++) {
-            Vec3 to = score.ground(prey.add(Score.turned(toward, 360.0 * (i * SKIPS % count) / count).scale(radius)));
+            Vec3 to = score.ground(SealedWay.before(score.level(), prey, prey.add(Score.turned(toward, 360.0 * (i * SKIPS % count) / count).scale(radius))));
             Vec3 off = to.subtract(from).multiply(1, 0, 1);
             Vec3 way = off.normalize();
             float far = (float) off.length();

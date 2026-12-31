@@ -64,18 +64,18 @@ ANIMS = {
         move(0.13, "smooth", lean=6, move=(0, -0.4, -4.6)),
         move(0.08, "in", seen=1, lean=-4, move=(0, -1.6, -4.4), **PULLED),
         move(0.20, "smooth", lean=0), rest(0.40)]),
-    # two blades that wait behind the back are hurled into the ground far ahead; the body leans on the threads, then tears all of it back
+    # folded low like a bud; the body turns once on itself, the sleeves open wide and dozens of blades with them; then both fists shut the flower
     STYLE + "/heavy": (STANCE, False, [
-        move(0.30, "smooth", seen=1, turn=0, lean=26, nod=8, move=(0, -2.6, -5.6), foot_l=(-3.0, 4.6, 0, 0), foot_r=(3.8, -6.4, 0, -45), **FOLDED_BEHIND),
-        move(0.10, "smooth", lean=29, move=(0, -3.0, -6.2)),
-        move(0.06, "in", seen=1, lean=20, nod=0, move=(0, 2.6, -3.0), hand_r=(9.0, 4.6, 6.0), blade=(0.20, 0.60, 0.77), hand_l=(-9.0, 4.6, 6.0), blade_l=(-0.20, 0.60, 0.77), foot_l=(-3.0, 8.0, 1.2, 0)),
-        move(0.05, "line", seen=2, lean=30, move=(0, 6.0, -4.8), hand_r=(4.0, 9.4, 1.6), blade=(-0.05, 0.94, -0.30), hand_l=(-4.0, 9.4, 1.6), blade_l=(0.05, 0.94, -0.30), foot_l=(-3.2, 11.6, 0, 0)),
-        move(0.09, "out", seen=2, lean=33, move=(0, 6.4, -5.4)),
-        move(0.22, "smooth", seen=2, lean=26, move=(0, 5.0, -5.8), hand_r=(4.0, 9.0, 0.0), hand_l=(-4.0, 9.0, 0.0)),
-        move(0.06, "in", seen=0, lean=6, move=(0, 1.0, -5.0), hand_r=(6.6, 4.0, -2.0), hand_l=(-6.6, 4.0, -2.0)),
-        move(0.07, "line", seen=0, lean=-14, move=(0, -2.4, -5.0), foot_l=(-3.2, 9.0, 0, 5), foot_r=(4.0, -8.4, 0, -50), hand_r=(10.4, -2.6, -1.0), blade=(0.70, 0.60, 0.30), hand_l=(-10.4, -2.6, -1.0), blade_l=(-0.70, 0.60, 0.30)),
-        move(0.08, "out", seen=0, lean=-18),
-        move(0.20, "smooth", lean=-14), rest(0.44)]),
+        move(0.30, "smooth", seen=1, turn=26, lean=30, nod=8, move=(0, -3.4, -6.4), foot_l=(-3.0, 4.6, 0, 0), foot_r=(3.8, -6.4, 0, -45), **FOLDED),
+        move(0.10, "smooth", lean=33, turn=32, move=(0, -3.8, -7.0)),
+        move(0.06, "in", seen=1, turn=10, lean=10, nod=0, spin=-90, move=(0, -1.0, -1.6), hand_r=(8.0, 6.0, 1.0), blade=(0.70, 0.70, 0.0), hand_l=(-8.0, 6.0, 1.0), blade_l=(-0.70, 0.70, 0.0), foot_l=(-3.0, 4.0, 1.0, 0)),
+        move(0.05, "line", seen=1, turn=0, lean=-4, spin=-230, move=(0, 0.0, 0.4), foot_l=(-3.4, 4.0, 0.6, 0), foot_r=(3.8, -4.0, 0, -40), **FLUNG),
+        move(0.09, "out", seen=1, lean=-12, nod=-6, spin=-345, move=(0, 0.2, 0.6), hand_r=(12.8, 5.4, 4.2), hand_l=(-12.8, 5.4, 4.2)),
+        move(0.22, "smooth", seen=1, lean=-8, spin=-360, move=(0, 0.0, -0.4), hand_r=(12.4, 6.0, 3.2), hand_l=(-12.4, 6.0, 3.2)),
+        move(0.06, "in", seen=0, lean=4, nod=0, move=(0, -0.4, -3.0), hand_r=(8.0, 6.6, 1.0), blade=(0.0, 0.90, 0.40), hand_l=(-8.0, 6.6, 1.0), blade_l=(0.0, 0.90, 0.40)),
+        move(0.07, "line", seen=1, lean=24, nod=-6, move=(0, -2.4, -6.4), foot_l=(-3.2, 5.0, 0, 5), foot_r=(4.0, -6.4, 0, -50), hand_r=(-3.0, 5.0, -2.0), blade=(-0.86, 0.30, -0.40), hand_l=(3.0, 5.8, 0.0), blade_l=(0.86, 0.30, -0.40)),
+        move(0.08, "out", seen=1, lean=27),
+        move(0.20, "smooth", lean=24), rest(0.44)]),
     # V: a fist strikes the ground before the feet, all is smoke; what steps back out of it has left its nest there
     STYLE + "/martial": (STANCE, False, [
         move(0.10, "smooth", seen=1, turn=-20, lean=0, move=(0, 0.6, 0.0), hand_r=(6.0, 3.0, 9.0), blade=(-0.10, 0.30, 0.94), hand_l=(-5.0, 6.0, -2.0)),
@@ -104,7 +104,7 @@ GRIPS = {STYLE + "/stance": dict(hand=[0.44, -0.46, -0.84], blade=[0.36, 0.72, -
 HOLDS = {STYLE + "/heavy": 2, STYLE + "/martial": 1, STYLE + "/secret": 2}
 CUTS = {STYLE + "/martial": (0.10, 0.15)}
 SWINGS = {STYLE + "/strike_4": [{"from": 0.10, "to": 0.33, "fists": "rl"}], STYLE + "/heavy": [{"from": 0.88, "to": 1.02, "fists": "rl"}]}
-SHOCKS = {}
+SHOCKS = {STYLE + "/heavy": [dict(at=0.46, kind="blade_lotus", size=6.5, delay=0.55)]}
 FISTS = {f"{STYLE}/{name}": hands for name, hands in dict(strike_1="r", strike_2="l", strike_3="r", strike_4="rl", strike_5="rl", strike_6="rl", heavy="rl", martial="r", secret="rl").items()}
 # what only throws has no edge to turn
 PIERCES = {f"{STYLE}/{name}" for name in ("strike_3", "strike_6", "heavy", "martial", "secret")}
