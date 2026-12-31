@@ -67,7 +67,7 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 | Pavillon aux trésors, maison des plaisirs (musique et danse, tout public) | Non | Non | Oui |
 
 - **Détails :** fils de lanternes, enseignes, jarres, caisses, bois, linge, charrettes, pots de fleurs, chats.
-- **De la branche `evel` :** ses 51 blocs de décor, et quatre bâtiments retouchés à notre style (auberge, forge, marché, écurie). Le reste est neuf. Le collègue doit être prévenu.
+- **De la branche `evel` :** ses 51 blocs de décor. Ses bâtiments (auberge, forge, marché, écurie) servent d'inspiration ; les nôtres sont neufs.
 - L'alchimiste et l'herboriste actuels gardent leur métier, leurs échanges et leur champ.
 
 ## 6. Le plan
@@ -93,6 +93,23 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 | Branche `evel` | Seuls ses 51 blocs de décor sont repris dans `iba` (commit de llogeve2) ; sa fusion complète touche trop la forge |
 | Biomes *(choix par défaut)* | Plaines, prairie, plaines de tournesols, savanes, forêts claires et cerisiers ; les forêts et les cerisiers n'avaient pas de village dans Minecraft |
 | Arbres et lave | À la création du monde, aucun arbre ne pousse contre une maison ou une rue, et les lacs de lave du village sont comblés |
+
+### Le moyen et le grand village (lot 3), choix du 31/12/2026
+
+| Sujet | Choix |
+|---|---|
+| Dojo du moyen | Sur une vraie colline s'il y en a une ; sinon sur une terrasse de pierre de 5 ou 6 blocs, avec son escalier |
+| Plan du grand | La grand-rue va de la porte principale au dojo, au centre ; des quartiers de maisons l'entourent, aussi derrière lui |
+| Muraille | En pierre, 6 blocs de haut environ, avec chemin de ronde, escaliers et tours d'angle ; elle suit le terrain en marches et son tracé peut se plier un peu |
+| Portes de ville | Une grande avec un pavillon à tuiles, au bout de la grand-rue, et une petite plus simple |
+| Champs du grand | Dehors, près des portes ; seulement de petits potagers à l'intérieur |
+| Eau | Ni ruisseau ni canal avant le lot 4 |
+| Pas de place pour un grand | On essaie un moyen, puis un petit ; les grands seront un peu sous les 10 % |
+| Maisons | 6 de plus : maisons de ville étroites à étage, et deux grandes demeures à plusieurs cours |
+| Versions | 2 par nouveau bâtiment ; une seule pour l'auberge à 3 étages, le pavillon aux trésors et la maison des plaisirs |
+| Bâtiments d'`evel` | On s'en inspire sans toucher à ses fichiers ; une écurie va avec le bureau d'escorte |
+
+**Images du village moyen, validées le 31/12/2026 :** [le village](villages-de-sectes/lot3a-village.jpg), [le dojo sur colline et sur terrasse](villages-de-sectes/lot3a-dojo.jpg), [les bâtiments](villages-de-sectes/lot3a-batiments.jpg), [les intérieurs](villages-de-sectes/lot3a-interieurs.jpg). Les deux grandes demeures viennent avec le lot 3b.
 
 ## 7. Les nouveaux blocs (lot 1)
 
@@ -225,7 +242,8 @@ Un lot à la fois, avec images avant de coder, puis essai en jeu.
 | 1a | Les blocs de construction |
 | 1b | Les meubles |
 | 2 | Petit village tempéré : maisons, dojo, plan, remplacement des villages |
-| 3 | Moyen et grand villages |
+| 3a | Placement plus rapide, puis village moyen |
+| 3b | Grand village et muraille |
 | 4 | Autres ambiances : désert, terres rouges, eau, neige |
 | 5 | Apparence, journée des habitants, disciples et défense |
 | 6 | Personnages spéciaux et dialogues |

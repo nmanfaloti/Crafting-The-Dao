@@ -8,7 +8,9 @@ final class Road {
     /** Rows between two steps. */
     private static final int LANDING = 3;
     /** How far from the ground it may pass. */
-    private static final double OFF = 4;
+    private static final double OFF = 5;
+    /** It climbs once it is this far. */
+    private static final double LATE = 0.7;
 
     final BlockPos origin;
     final Direction along;
@@ -38,32 +40,59 @@ final class Road {
         return origin.relative(along, t).relative(right, s).atY(y[Math.clamp(t, 0, y.length - 1)]);
     }
 
+    /** The height of the ground between these rows, about. */
+    int level(Relief relief, int from, int to) {
+        double sum = 0;
+        for (int t = from; t <= to; t++) {
+            sum += ground(relief, t);
+        }
+        return (int) Math.round(sum / (to - from + 1));
+    }
+
     /**
-     * Follows the ground.
+     * Follows the ground, from a flat part.
      *
-     * @param start height of its first row
-     * @param from  no step from this row
-     * @param to    to this one
-     * @param shortest what it must be long of at least: it ends where it cannot stay close to the ground, above the water
+     * @param level    height of the flat part
+     * @param from     its first row
+     * @param to       its last one
+     * @param shortest what it must be long of at least: it ends where it cannot stay close to the ground
      */
-    boolean settle(Relief relief, int start, int from, int to, int driest, int shortest) {
-        int last = -LANDING;
-        y[0] = start;
-        for (int t = 0; t < y.length; t++) {
-            BlockPos middle = at(t, drift[t]);
-            double ground = relief.height(middle.getX(), middle.getZ());
-            if (t > 0) {
-                y[t] = y[t - 1];
-                if (Math.abs(ground - y[t]) > 0.7 && t - last >= LANDING && (t < from || t > to)) {
-                    y[t] += ground > y[t] ? 1 : -1;
-                    last = t;
-                }
-            }
-            if (Math.abs(ground - y[t]) > OFF || y[t] < driest) {
-                length = t;
-                return t >= shortest;
+    boolean settle(Relief relief, int level, int from, int to, int driest, int shortest) {
+        for (int t = from; t <= to; t++) {
+            y[t] = Math.max(driest, level);
+            if (isOff(relief, t)) {
+                return false;
             }
         }
-        return true;
+        length = climb(relief, to, 1, driest);
+        return length >= shortest && climb(relief, from, -1, driest) < 0;
+    }
+
+    /** @return the row where it had to stop */
+    private int climb(Relief relief, int from, int way, int driest) {
+        int last = from;
+        int t = from + way;
+        for (; t >= 0 && t < y.length; t += way) {
+            double ground = ground(relief, t);
+            y[t] = y[t - way];
+            if (Math.abs(ground - y[t]) > LATE && Math.abs(t - last) >= LANDING) {
+                // Low land is filled rather than left under water
+                y[t] = Math.max(driest, y[t] + (ground > y[t] ? 1 : -1));
+                last = t;
+            }
+            if (isOff(relief, t)) {
+                break;
+            }
+        }
+        return t;
+    }
+
+    private boolean isOff(Relief relief, int t) {
+        return Math.abs(ground(relief, t) - y[t]) > OFF;
+    }
+
+    private double ground(Relief relief, int t) {
+        BlockPos middle = at(t, drift[t]);
+        return relief.height(middle.getX(), middle.getZ());
     }
 }

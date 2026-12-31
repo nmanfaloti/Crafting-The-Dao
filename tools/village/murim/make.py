@@ -14,10 +14,11 @@ from houses import HOUSES
 from kit import Site
 from shops import SHOPS
 from structure import OUT, save
+from town import TOWN
 
 DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/village_building"
 # Their first layer takes the place of the ground instead of standing on it
-FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda"}
+FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda", "market_hall", "market_row", "noodles", "noodles_bar", "tea_garden", "escort", "escort_ochre"}
 FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
 # One walks through these, or over them
 OPEN = ("_door", "_lantern", "_lantern_string", "_gate", "_cushion", "tatami", "petals", "_sign", "lantern", "_awning", "_eave", "bracket", "wheat", "carrots", "potatoes", "beetroots",
@@ -96,11 +97,11 @@ def inspect(name, b, ground):
 def build():
     DATA.mkdir(parents=True, exist_ok=True)
     total = 0
-    for i, (name, draw) in enumerate({**HOUSES, **SHOPS}.items()):
+    for i, (name, draw) in enumerate({**HOUSES, **SHOPS, **TOWN}.items()):
         s = Site(i)
         draw(s)
         b = s.done()
-        flat = name in FLAT or name.startswith(FLAT_KINDS)
+        flat = name in FLAT or name.startswith(FLAT_KINDS) and name not in TOWN
         wrong, door = inspect(name, b, 1 if flat else 0) if not name.startswith("tree") else ([], 0)
         total += len(wrong)
         if wrong:

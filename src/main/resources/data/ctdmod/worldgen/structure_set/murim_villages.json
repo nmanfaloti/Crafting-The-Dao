@@ -2,7 +2,11 @@
   "structures": [
     {
       "structure": "ctdmod:small_temperate_village",
-      "weight": 1
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_temperate_village",
+      "weight": 30
     }
   ],
   "placement": {

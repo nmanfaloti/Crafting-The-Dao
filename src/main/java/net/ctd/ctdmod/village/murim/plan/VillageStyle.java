@@ -38,8 +38,9 @@ public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>
      *
      * @param step set where the way climbs, turned that way
      * @param line hangs between two posts, over the street
+     * @param parapet around a terrace
      */
-    public record Materials(BlockStateProvider paving, BlockStateProvider path, BlockState verge, BlockState soil, BlockState foundation, BlockState step, BlockState lamp, BlockState post, BlockState line) {
+    public record Materials(BlockStateProvider paving, BlockStateProvider path, BlockState verge, BlockState soil, BlockState foundation, BlockState step, BlockState lamp, BlockState post, BlockState line, BlockState parapet) {
         private static final Codec<Materials> CODEC = RecordCodecBuilder.create(in -> in.group(
                 BlockStateProvider.CODEC.fieldOf("paving").forGetter(Materials::paving),
                 BlockStateProvider.CODEC.fieldOf("path").forGetter(Materials::path),
@@ -49,7 +50,8 @@ public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>
                 BlockState.CODEC.fieldOf("step").forGetter(Materials::step),
                 BlockState.CODEC.fieldOf("lamp").forGetter(Materials::lamp),
                 BlockState.CODEC.fieldOf("post").forGetter(Materials::post),
-                BlockState.CODEC.fieldOf("line").forGetter(Materials::line)).apply(in, Materials::new));
+                BlockState.CODEC.fieldOf("line").forGetter(Materials::line),
+                BlockState.CODEC.fieldOf("parapet").forGetter(Materials::parapet)).apply(in, Materials::new));
     }
 
     public static final Codec<VillageStyle> CODEC = RecordCodecBuilder.create(in -> in.group(

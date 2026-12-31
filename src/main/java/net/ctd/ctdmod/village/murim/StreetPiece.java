@@ -126,7 +126,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
                 // A path would turn to dirt under a step
                 case PATH -> (isStep ? materials.paving() : materials.path()).getState(random, cell.ground);
                 case VERGE -> materials.verge();
-            }, materials.soil());
+                case STAIRS, TERRACE -> materials.foundation();
+            }, cell.surface == Surface.TERRACE || cell.surface == Surface.STAIRS ? materials.foundation() : materials.soil());
             if (isStep) {
                 level.setBlock(cell.ground.above(), materials.step().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(cell.step)), Block.UPDATE_CLIENTS);
             }
@@ -143,6 +144,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         return switch (fixture.fitting()) {
             case LAMP -> materials.lamp();
             case POST -> materials.post();
+            case PARAPET -> materials.parapet();
             case LINE_X -> line(materials, Direction.Axis.X, fixture.pos());
             case LINE_Z -> line(materials, Direction.Axis.Z, fixture.pos());
         };
@@ -161,7 +163,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
 
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
-        return TerrainAdjustment.BEARD_THIN;
+        // The land would hide the walls of a terrace
+        return cells.stream().anyMatch(cell -> cell.surface == Surface.TERRACE) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
     }
 
     @Override

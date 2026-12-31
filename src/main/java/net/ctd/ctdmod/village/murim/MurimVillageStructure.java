@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -45,14 +47,18 @@ public class MurimVillageStructure extends Structure {
             ResourceKey.codec(CTDRegistries.VILLAGE_STYLE).fieldOf("style").forGetter(structure -> structure.style),
             ResourceKey.codec(CTDRegistries.VILLAGE_SIZE).fieldOf("size").forGetter(structure -> structure.size)).apply(in, MurimVillageStructure::new));
 
-    /** Its streets can climb, but not this much from one end to the other. */
-    private static final int CLIMB = 16;
+    /** Its streets can climb, but not more than this part of their length. */
+    private static final int CLIMB = 3;
+    /** The game does not build further than 128 blocks from the chunk a village starts in, and it shapes the land 12 blocks around. */
+    private static final int FURTHEST = 116;
     /** How far from its chunk a village may be. */
     private static final int AROUND = 48;
     /** Its ground is looked at each so many blocks, always at the same places: they are soon known. */
     private static final int STEP = 16;
+    /** Each place in the water counts as much as this many blocks. */
+    private static final int WET = 1;
     /** Places tried, the most even first. */
-    private static final int TRIED = 6;
+    private static final int TRIED = 12;
 
     private final ResourceKey<VillageStyle> style;
     private final ResourceKey<VillageSize> size;
@@ -69,26 +75,31 @@ public class MurimVillageStructure extends Structure {
         if (!terrain.isHome()) {
             return Optional.empty();
         }
-        Relief relief = new Relief(terrain::rough, (x, z) -> terrain.surface(x, z).getY());
-        for (BlockPos at : places(context, terrain)) {
-            Optional<VillagePlan> plan = plan(context, relief, at);
-            Optional<ResourceLocation> sect = sect(context, at);
-            if (plan.isPresent() && sect.isPresent()) {
-                return Optional.of(new GenerationStub(at, pieces -> pieces(context, plan.get(), sect.get()).forEach(pieces::addPiece)));
-            }
+        return plan(context, relief(context, terrain), places(context, terrain)).flatMap(plan -> {
+            BlockPos at = plan.square();
+            return sect(context, at).map(sect -> new GenerationStub(at, pieces -> pieces(context, plan, sect).forEach(pieces::addPiece)));
+        });
+    }
+
+    private static Relief relief(GenerationContext context, Terrain terrain) {
+        if (context.chunkGenerator() instanceof NoiseBasedChunkGenerator drawn) {
+            GroundProbe probe = new GroundProbe(context.randomState(), drawn.generatorSettings().value().noiseSettings());
+            return new Relief((x, z) -> probe.height(x, z, terrain.rough(x, z)));
         }
-        return Optional.empty();
+        return new Relief((x, z) -> terrain.surface(x, z).getY());
     }
 
     private List<BlockPos> places(GenerationContext context, Terrain terrain) {
-        int half = context.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_SIZE).getOrThrow(size).street() / 2;
+        VillageSize wanted = size(context);
+        int half = wanted.street() / 2;
+        int around = Math.min(AROUND, (FURTHEST - wanted.reach()) / STEP * STEP);
         BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
         Map<BlockPos, Integer> climbs = new LinkedHashMap<>();
-        for (int x = -AROUND; x <= AROUND; x += STEP) {
-            for (int z = -AROUND; z <= AROUND; z += STEP) {
+        for (int x = -around; x <= around; x += STEP) {
+            for (int z = -around; z <= around; z += STEP) {
                 BlockPos at = middle.offset(x, terrain.rough(middle.getX() + x, middle.getZ() + z), z);
-                int climb = climb(terrain, at, half);
-                if (climb <= CLIMB && context.validBiome().test(biome(context, at))) {
+                int climb = climb(terrain, at, half, context.chunkGenerator().getSeaLevel());
+                if (climb <= wanted.street() / CLIMB && context.validBiome().test(biome(context, at))) {
                     climbs.put(at, climb);
                 }
             }
@@ -96,7 +107,9 @@ public class MurimVillageStructure extends Structure {
         return climbs.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(TRIED).map(Map.Entry::getKey).toList();
     }
 
-    private static int climb(Terrain terrain, BlockPos at, int half) {
+    /** How uneven it is there, water being worse than any hill. */
+    private static int climb(Terrain terrain, BlockPos at, int half, int driest) {
+        int wet = 0;
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
         for (int x = -half; x <= half; x += STEP) {
@@ -104,18 +117,24 @@ public class MurimVillageStructure extends Structure {
                 int y = terrain.rough(at.getX() + x, at.getZ() + z);
                 low = Math.min(low, y);
                 high = Math.max(high, y);
+                wet += y < driest ? 1 : 0;
             }
         }
-        return high - low;
+        return high - low + wet * WET;
     }
 
-    /** Where all would go, around this place. */
-    public Optional<VillagePlan> plan(GenerationContext context, Relief relief, BlockPos centre) {
+    /** Where all would go, around the first of these places that is good enough. A hill anywhere is better than a terrace. */
+    public Optional<VillagePlan> plan(GenerationContext context, Relief relief, List<BlockPos> centres) {
+        VillagePlanner planner = planner(context, relief);
+        return Stream.of(true, false).flatMap(onHill -> centres.stream().map(centre -> planner.plan(centre, onHill))).flatMap(Optional::stream).findFirst();
+    }
+
+    private VillagePlanner planner(GenerationContext context, Relief relief) {
         Registry<VillageBuilding> buildings = context.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_BUILDING);
-        return new VillagePlanner(style(context), context.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_SIZE).getOrThrow(size),
+        return new VillagePlanner(style(context), size(context),
                 id -> buildings.getOptional(id).orElseThrow(() -> new IllegalStateException("No village building " + id)),
                 template -> context.structureTemplateManager().getOrCreate(template).getSize(),
-                relief, context.chunkGenerator().getSeaLevel(), context.random()).plan(centre);
+                relief, context.chunkGenerator().getSeaLevel(), context.random());
     }
 
     /** Who watches over a village there. */
@@ -155,6 +174,10 @@ public class MurimVillageStructure extends Structure {
             }
         }
         return false;
+    }
+
+    private VillageSize size(GenerationContext context) {
+        return context.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_SIZE).getOrThrow(size);
     }
 
     private VillageStyle style(GenerationContext context) {

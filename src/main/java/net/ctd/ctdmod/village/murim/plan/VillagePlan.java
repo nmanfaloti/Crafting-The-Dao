@@ -20,9 +20,23 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
      * @param front   where its door looks
      * @param ground  height of the ground it stands on
      * @param door    the ground before it
-     * @param isWild  on the ground as it is, whatever its height
      */
-    public record Placed(ResourceLocation id, VillageBuilding building, BlockPos corner, Direction front, BoundingBox box, int ground, BlockPos door, boolean isHome, boolean isWild) {
+    public record Placed(ResourceLocation id, VillageBuilding building, BlockPos corner, Direction front, BoundingBox box, int ground, BlockPos door, boolean isHome, Footing footing) {
+        public boolean isWild() {
+            return footing == Footing.WILD;
+        }
+    }
+
+    /** How something stands on the ground. */
+    public enum Footing {
+        /** On ground made flat for it. */
+        FLAT,
+        /** On the ground as it is, whatever its height. */
+        WILD,
+        /** Over a street, whose ground is left alone. */
+        OVER,
+        /** On a terrace: the land does not come up to it. */
+        RAISED
     }
 
     /** @param y of the ground */
@@ -30,11 +44,13 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
     }
 
     public enum Surface {
-        PAVED, PATH, VERGE
+        PAVED, PATH, VERGE,
+        /** Of the same stone as the foundations. */
+        STAIRS, TERRACE
     }
 
     public enum Fitting {
-        LAMP, POST, LINE_X, LINE_Z
+        LAMP, POST, LINE_X, LINE_Z, PARAPET
     }
 
     public record Fixture(BlockPos pos, Fitting fitting) {

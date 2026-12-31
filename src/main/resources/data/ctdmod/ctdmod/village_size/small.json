@@ -1,7 +1,20 @@
 {
   "street": 64,
-  "lanes": 2,
+  "lanes": [
+    {
+      "from": 0.4,
+      "to": 0.5
+    },
+    {
+      "from": 0.76,
+      "to": 0.82
+    }
+  ],
   "lane": 36,
+  "square": {
+    "half": 8,
+    "depth": 14
+  },
   "people": {
     "type": "minecraft:uniform",
     "min_inclusive": 8,

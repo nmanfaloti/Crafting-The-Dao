@@ -2,6 +2,7 @@ package net.ctd.ctdmod.village.murim;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
+import net.ctd.ctdmod.village.murim.plan.VillagePlan.Footing;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Placed;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
 import net.minecraft.core.BlockPos;
@@ -37,7 +38,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     private static final String FRONT = "Front";
     private static final String GROUND = "Ground";
     private static final String HOME = "Home";
-    private static final String WILD = "Wild";
+    private static final String FOOTING = "Footing";
     private static final String SETTLED = "Settled";
 
     private final ResourceLocation styleId;
@@ -47,7 +48,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     private final Direction front;
     private final int ground;
     private final boolean isHome;
-    private final boolean isWild;
+    private final Footing footing;
     /** Whether something wild has found the height of the ground. */
     private boolean isSettled;
 
@@ -60,7 +61,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         this.front = placed.front();
         this.ground = placed.ground();
         this.isHome = placed.isHome();
-        this.isWild = placed.isWild();
+        this.footing = placed.footing();
     }
 
     public BuildingPiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -72,7 +73,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         front = Direction.from2DDataValue(tag.getInt(FRONT));
         ground = tag.getInt(GROUND);
         isHome = tag.getBoolean(HOME);
-        isWild = tag.getBoolean(WILD);
+        footing = Footing.values()[tag.getInt(FOOTING)];
         isSettled = tag.getBoolean(SETTLED);
     }
 
@@ -100,16 +101,17 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         tag.putInt(FRONT, front.get2DDataValue());
         tag.putInt(GROUND, ground);
         tag.putBoolean(HOME, isHome);
-        tag.putBoolean(WILD, isWild);
+        tag.putInt(FOOTING, footing.ordinal());
         tag.putBoolean(SETTLED, isSettled);
     }
 
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
-        if (isWild) {
-            settle(level);
-        } else {
-            flatten(level, box);
+        switch (footing) {
+            case WILD -> settle(level);
+            case FLAT, RAISED -> flatten(level, box);
+            case OVER -> {
+            }
         }
         super.postProcess(level, structures, generator, random, box, chunk, pivot);
     }
@@ -150,7 +152,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     }
 
     boolean isWild() {
-        return isWild;
+        return footing == Footing.WILD;
     }
 
     @Override
@@ -160,7 +162,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
 
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
-        return isWild ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
+        return footing == Footing.FLAT ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
     }
 
     @Override

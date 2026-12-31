@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.command;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.IntBinaryOperator;
 import java.util.stream.Stream;
@@ -84,7 +85,7 @@ public final class VillageDevCommands {
         // Another one each time
         var generation = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(),
                 level.getSeed() + level.getGameTime(), new ChunkPos(centre), level, biome -> true);
-        Optional<VillagePlan> plan = village.plan(generation, new Relief(ground, ground), centre);
+        Optional<VillagePlan> plan = village.plan(generation, new Relief(ground), List.of(centre));
         Optional<ResourceLocation> guardian = Optional.ofNullable(sect).or(() -> village.sect(generation, centre));
         if (plan.isEmpty() || guardian.isEmpty()) {
             return fail(context, "message.ctdmod.village.no_place");

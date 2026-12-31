@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntBinaryOperator;
@@ -35,6 +36,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.ChunkPos;
@@ -66,19 +68,22 @@ public class MurimVillageGameTests {
     private static final ResourceLocation SMALL = id("small");
     private static final ResourceLocation DEMONS = id("demon_celeste");
     private static final int PLANS = 40;
-    private static final int LEAST = 10;
+    /** Each size, and how many buildings and people it has at least. */
+    private static final Map<ResourceLocation, int[]> SIZES = Map.of(SMALL, new int[] {10, 7}, id("medium"), new int[] {22, 16});
     private static final int DARK = 13;
+    private static final int FURTHEST = 8 * 16 + 7;
     private static final long SEED = 7;
 
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name);
     }
 
-    private static Optional<VillagePlan> plan(GameTestHelper h, IntBinaryOperator ground, long seed) {
+    private static Optional<VillagePlan> plan(GameTestHelper h, ResourceLocation size, IntBinaryOperator ground, long seed) {
         RegistryAccess registries = h.getLevel().registryAccess();
-        return new VillagePlanner(registries.registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(TEMPERATE), registries.registryOrThrow(CTDRegistries.VILLAGE_SIZE).get(SMALL),
-                registries.registryOrThrow(CTDRegistries.VILLAGE_BUILDING)::get, template -> h.getLevel().getStructureManager().getOrCreate(template).getSize(), new Relief(ground, ground), 63, new LegacyRandomSource(seed))
-                .plan(new BlockPos(100, 0, -300));
+        VillagePlanner planner = new VillagePlanner(registries.registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(TEMPERATE), registries.registryOrThrow(CTDRegistries.VILLAGE_SIZE).get(size),
+                registries.registryOrThrow(CTDRegistries.VILLAGE_BUILDING)::get, template -> h.getLevel().getStructureManager().getOrCreate(template).getSize(), new Relief(ground), 63, new LegacyRandomSource(seed));
+        BlockPos centre = new BlockPos(100, 0, -300);
+        return planner.plan(centre, true).or(() -> planner.plan(centre, false));
     }
 
     private static int hills(int x, int z) {
@@ -87,41 +92,64 @@ public class MurimVillageGameTests {
 
     @GameTest(template = "empty")
     public static void sameSeedSameVillage(GameTestHelper h) {
-        VillagePlan one = plan(h, MurimVillageGameTests::hills, 3).orElseThrow();
-        if (!one.equals(plan(h, MurimVillageGameTests::hills, 3).orElseThrow())) {
+        VillagePlan one = plan(h, SMALL, MurimVillageGameTests::hills, 3).orElseThrow();
+        if (!one.equals(plan(h, SMALL, MurimVillageGameTests::hills, 3).orElseThrow())) {
             h.fail("Two villages from one seed");
         }
-        if (one.equals(plan(h, MurimVillageGameTests::hills, 4).orElseThrow())) {
+        if (one.equals(plan(h, SMALL, MurimVillageGameTests::hills, 4).orElseThrow())) {
             h.fail("The same village from two seeds");
         }
         h.succeed();
     }
 
-    /** On flat ground and in the hills. */
+    /** On flat ground, in the hills, and under a high one. */
     @GameTest(template = "empty")
     public static void plansAreSound(GameTestHelper h) {
-        int found = 0;
-        for (int seed = 0; seed < PLANS; seed++) {
-            for (IntBinaryOperator ground : List.<IntBinaryOperator>of((x, z) -> 70, MurimVillageGameTests::hills)) {
-                Optional<VillagePlan> plan = plan(h, ground, seed);
-                if (plan.isPresent()) {
-                    found++;
-                    check(h, plan.get(), "seed " + seed + ": ");
+        SIZES.forEach((size, least) -> {
+            for (IntBinaryOperator ground : List.<IntBinaryOperator>of((x, z) -> 70, MurimVillageGameTests::hills, MurimVillageGameTests::mountain)) {
+                int found = 0;
+                for (int seed = 0; seed < PLANS; seed++) {
+                    Optional<VillagePlan> plan = plan(h, size, ground, seed);
+                    if (plan.isPresent()) {
+                        found++;
+                        check(h, plan.get(), least, size + " seed " + seed + ": ");
+                    }
+                }
+                if (found < PLANS * 9 / 10) {
+                    h.fail(size + ": " + found + " plans in " + PLANS);
                 }
             }
-        }
-        if (found < PLANS * 2 * 9 / 10) {
-            h.fail(found + " plans in " + PLANS * 2);
+        });
+        h.succeed();
+    }
+
+    /** Ten blocks high, behind the place of the village. */
+    private static int mountain(int x, int z) {
+        return (int) Math.round(70 + 10 * Mth.clamp((-340 - z) / 20.0, 0, 1));
+    }
+
+    /** The dojo of a middle village is over it: on the hill when there is one, on its terrace otherwise. */
+    @GameTest(template = "empty")
+    public static void dojoStandsOverTheVillage(GameTestHelper h) {
+        for (int seed = 0; seed < PLANS; seed++) {
+            VillagePlan flat = plan(h, id("medium"), (x, z) -> 70, seed).orElseThrow();
+            VillagePlan high = plan(h, id("medium"), MurimVillageGameTests::mountain, seed).orElseThrow();
+            if (flat.buildings().getFirst().footing() != VillagePlan.Footing.RAISED || flat.buildings().getFirst().ground() != 76) {
+                h.fail("No terrace: " + flat.buildings().getFirst());
+            }
+            if (high.buildings().getFirst().footing() != VillagePlan.Footing.FLAT || high.buildings().getFirst().ground() < 78) {
+                h.fail("Not on the hill: " + high.buildings().getFirst());
+            }
         }
         h.succeed();
     }
 
-    private static void check(GameTestHelper h, VillagePlan plan, String which) {
+    private static void check(GameTestHelper h, VillagePlan plan, int[] least, String which) {
         List<Placed> buildings = plan.buildings().stream().filter(placed -> !placed.isWild()).toList();
-        if (buildings.size() < LEAST) {
+        if (buildings.size() < least[0]) {
             h.fail(which + buildings.size() + " buildings");
         }
-        if (plan.buildings().stream().filter(Placed::isHome).mapToInt(placed -> placed.building().homes()).sum() < 7) {
+        if (plan.buildings().stream().filter(Placed::isHome).mapToInt(placed -> placed.building().homes()).sum() < least[1]) {
             h.fail(which + "nobody lives there");
         }
         for (int i = 0; i < plan.buildings().size(); i++) {
@@ -153,6 +181,9 @@ public class MurimVillageGameTests {
         Set<Long> blocked = new HashSet<>();
         plan.fixtures().stream().filter(fixture -> fixture.fitting() == Fitting.LAMP || fixture.fitting() == Fitting.POST).forEach(fixture -> blocked.add(fixture.pos().atY(0).asLong()));
         for (Placed placed : plan.buildings()) {
+            if (placed.footing() == VillagePlan.Footing.OVER) {
+                continue;
+            }
             BlockPos.betweenClosed(placed.box().minX(), 0, placed.box().minZ(), placed.box().maxX(), 0, placed.box().maxZ()).forEach(at -> blocked.add(at.asLong()));
         }
         Set<BlockPos> reached = new HashSet<>();
@@ -205,20 +236,33 @@ public class MurimVillageGameTests {
             h.fail("Old villages: " + old);
         }
         var structures = registries.registryOrThrow(Registries.STRUCTURE);
-        if (!structures.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, id("small_temperate_village"))).is(StructureTags.VILLAGE) || !structures.getHolderOrThrow(BuiltinStructures.VILLAGE_DESERT).is(StructureTags.VILLAGE)) {
+        if (SIZES.keySet().stream().anyMatch(size -> !structures.getHolderOrThrow(structure(size)).is(StructureTags.VILLAGE)) || !structures.getHolderOrThrow(BuiltinStructures.VILLAGE_DESERT).is(StructureTags.VILLAGE)) {
             h.fail("Not a village");
         }
         h.succeed();
     }
 
+    private static ResourceKey<Structure> structure(ResourceLocation size) {
+        return ResourceKey.create(Registries.STRUCTURE, id(size.getPath() + "_temperate_village"));
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
-    public static void villagesFindTheirPlace(GameTestHelper h) {
+    public static void smallVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, SMALL);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void mediumVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, id("medium"));
+    }
+
+    private static void findTheirPlace(GameTestHelper h, ResourceLocation size) {
         ServerLevel level = h.getLevel();
         RegistryAccess registries = level.registryAccess();
         ChunkGenerator world = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions().get(LevelStem.OVERWORLD).orElseThrow().generator();
         RandomState noise = RandomState.create(registries.asGetterLookup(), NoiseGeneratorSettings.OVERWORLD, SEED);
         BiomeSource biomes = world.getBiomeSource();
-        Structure village = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, id("small_temperate_village")));
+        Structure village = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(structure(size));
         List<ChunkPos> home = new ArrayList<>();
         for (int x = -300; x <= 300 && home.size() < 30; x += 20) {
             for (int z = -300; z <= 300 && home.size() < 30; z += 20) {
@@ -239,14 +283,14 @@ public class MurimVillageGameTests {
                 one = placed.getBoundingBox().getCenter();
                 BoundingBox box = placed.getBoundingBox();
                 BlockPos middle = chunk.getMiddleBlockPosition(0);
-                // The game does not build further than this from where it starts
-                if (Math.max(Math.max(middle.getX() - box.minX(), box.maxX() - middle.getX()), Math.max(middle.getZ() - box.minZ(), box.maxZ() - middle.getZ())) > 128) {
+                // The game does not build further than eight chunks from the one it starts in
+                if (Math.max(Math.max(middle.getX() - box.minX(), box.maxX() - middle.getX()), Math.max(middle.getZ() - box.minZ(), box.maxZ() - middle.getZ())) > FURTHEST) {
                     h.fail("Too far: " + box);
                 }
                 saved(h, placed);
             }
         }
-        CTDMod.LOGGER.info("VILLAGE {}/{} {} in {} ms", found, home.size(), one, times);
+        CTDMod.LOGGER.info("VILLAGE {} {}/{} {} in {} ms", size, found, home.size(), one, times);
         if (found * 3 < home.size()) {
             h.fail("A place " + found + " times in " + home.size());
         }
@@ -269,7 +313,7 @@ public class MurimVillageGameTests {
     public static void peopleLiveThere(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(BlockPos.ZERO).above(180);
-        VillagePlan whole = plan(h, (x, z) -> at.getY(), 3).orElseThrow();
+        VillagePlan whole = plan(h, SMALL, (x, z) -> at.getY(), 3).orElseThrow();
         Placed dojo = move(whole, "dojo", at);
         Placed house = move(whole, "small", at.south(60));
         var chunks = level.getChunkSource();
@@ -313,6 +357,6 @@ public class MurimVillageGameTests {
     private static Placed move(VillagePlan plan, String name, BlockPos to) {
         Placed dojo = plan.buildings().getFirst();
         VillageBuilding building = new VillageBuilding(id("village/murim/" + name), name.equals("dojo") ? 1 : 0, 0, 1);
-        return new Placed(id(name), building, to.above(1 - building.sunk()), Direction.SOUTH, dojo.box(), to.getY(), to, true, false);
+        return new Placed(id(name), building, to.above(1 - building.sunk()), Direction.SOUTH, dojo.box(), to.getY(), to, true, VillagePlan.Footing.FLAT);
     }
 }

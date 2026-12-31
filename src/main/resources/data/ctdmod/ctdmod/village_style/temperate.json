@@ -106,6 +106,35 @@
       "ctdmod:tree_cherry_small",
       "ctdmod:tree_oak",
       "ctdmod:tree_pine"
+    ],
+    "large_inn": [
+      "ctdmod:inn_tall",
+      "ctdmod:inn_tall_timber"
+    ],
+    "market": [
+      "ctdmod:market_hall",
+      "ctdmod:market_row"
+    ],
+    "noodles": [
+      "ctdmod:noodles",
+      "ctdmod:noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:tea_house",
+      "ctdmod:tea_garden"
+    ],
+    "escort": [
+      "ctdmod:escort",
+      "ctdmod:escort_ochre"
+    ],
+    "town_house": [
+      "ctdmod:town_weaver",
+      "ctdmod:town_jut",
+      "ctdmod:town_balcony",
+      "ctdmod:town_red"
+    ],
+    "gate": [
+      "ctdmod:paifang"
     ]
   },
   "materials": {
@@ -181,6 +210,9 @@
     },
     "line": {
       "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:stone_brick_wall"
     }
   },
   "swaps": [
