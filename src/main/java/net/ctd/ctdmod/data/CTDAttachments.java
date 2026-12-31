@@ -24,6 +24,7 @@ import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.ctd.ctdmod.village.murim.folk.Duty;
 import net.ctd.ctdmod.village.murim.folk.Resident;
+import net.ctd.ctdmod.village.murim.talk.Acquaintances;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
@@ -61,6 +62,10 @@ public final class CTDAttachments {
         DR.register("resident", () -> AttachmentType.<Resident>builder(() -> {
                 throw new IllegalStateException("Only for who lives in a village");
             }).serialize(Resident.CODEC).sync(Resident.STREAM_CODEC).build());
+
+    /** Whom someone of a village talked and fought with. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Acquaintances>> ACQUAINTANCES =
+        DR.register("acquaintances", () -> AttachmentType.builder(() -> Acquaintances.NONE).serialize(Acquaintances.CODEC).build());
 
     /** Of a cultivator in a village. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Duty>> DUTY =

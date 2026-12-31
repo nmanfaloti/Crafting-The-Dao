@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.village.murim.folk;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -10,6 +11,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.sect.SectMember;
+import net.ctd.ctdmod.village.murim.notable.Notables;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -53,14 +55,18 @@ public final class Villages extends SavedData {
 
     private static Villages load(CompoundTag tag, HolderLookup.Provider registries) {
         Villages all = new Villages();
-        Village.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get(ALL)).resultOrPartial(CTDMod.LOGGER::error).ifPresent(kept -> kept.forEach(village -> all.villages.put(village.id(), village)));
+        Village.CODEC.listOf().parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(ALL)).resultOrPartial(CTDMod.LOGGER::error).ifPresent(kept -> kept.forEach(village -> all.villages.put(village.id(), village)));
         return all;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.put(ALL, Village.CODEC.listOf().encodeStart(NbtOps.INSTANCE, java.util.List.copyOf(villages.values())).getOrThrow());
+        tag.put(ALL, Village.CODEC.listOf().encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), java.util.List.copyOf(villages.values())).getOrThrow());
         return tag;
+    }
+
+    public Collection<Village> all() {
+        return villages.values();
     }
 
     public Optional<Village> get(long id) {
@@ -101,6 +107,10 @@ public final class Villages extends SavedData {
             village.enroll(at, one instanceof WanderingCultivator member ? member.member().map(SectMember::rank) : Optional.empty(), one.getUUID());
             of(level).setDirty();
         }));
+        role(one).ifPresent(role -> of(one).ifPresent(village -> {
+            village.enroll(role, one.getUUID());
+            of(level).setDirty();
+        }));
     }
 
     static void lose(ServerLevel level, Entity one) {
@@ -108,6 +118,14 @@ public final class Villages extends SavedData {
             village.lose(at, one.getUUID(), level.getGameTime(), one instanceof Villager villager ? villager.getBrain().getMemory(MemoryModuleType.HOME).map(GlobalPos::pos) : Optional.empty());
             of(level).setDirty();
         }));
+        role(one).ifPresent(role -> of(one).ifPresent(village -> {
+            village.lose(role, one.getUUID(), level.getGameTime());
+            of(level).setDirty();
+        }));
+    }
+
+    private static Optional<ResourceLocation> role(Entity one) {
+        return one instanceof Villager villager ? Notables.role(villager) : Optional.empty();
     }
 
     @SubscribeEvent
@@ -137,6 +155,8 @@ public final class Villages extends SavedData {
         if (Newcomers.come(level, village, life)) {
             of(level).setDirty();
         }
+        Notables.come(level, village, life);
+        village.dealings().look(level, village, life);
     }
 
     private static boolean isAwake(ServerLevel level, Village village, int distance) {

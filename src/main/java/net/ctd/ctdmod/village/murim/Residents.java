@@ -58,7 +58,11 @@ public final class Residents {
         Optional<Boolean> joined = Sect.all(level.registryAccess()).filter(found -> found.key().location().equals(sect)).findFirst().map(found -> one != null && Sect.enlist(one, found, rank));
         if (joined.orElse(false)) {
             one.setData(CTDAttachments.VILLAGE_POST, at);
-            village.ifPresent(id -> one.setData(CTDAttachments.DUTY, new Duty(id, Optional.of(at), Optional.empty())));
+            village.ifPresent(id -> {
+                one.setData(CTDAttachments.DUTY, new Duty(id, Optional.of(at), Optional.empty()));
+                // whatever their path, those who come to their village are welcome
+                one.take(one.pathId(), false);
+            });
             add(level, one, at);
         }
     }

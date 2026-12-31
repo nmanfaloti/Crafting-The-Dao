@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.village.murim.duel.Duels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -118,7 +119,7 @@ public final class Watch {
         }
         foes = found;
         List<LivingEntity> feared = new ArrayList<>(found);
-        village.members(level).stream().map(WanderingCultivator::getTarget).filter(Player.class::isInstance).forEach(feared::add);
+        village.members(level).stream().map(WanderingCultivator::getTarget).filter(Player.class::isInstance).filter(player -> !Duels.isBusy(player)).forEach(feared::add);
         if (!feared.isEmpty()) {
             ring(level, bounds.get(), feared, rules, now);
         }

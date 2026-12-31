@@ -33,6 +33,10 @@ import net.ctd.ctdmod.recipe.CompletionEffect;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.ctd.ctdmod.village.murim.folk.VillageLife;
+import net.ctd.ctdmod.village.murim.notable.Notable;
+import net.ctd.ctdmod.village.murim.talk.TalkScript;
+import net.ctd.ctdmod.village.murim.talk.Treasures;
+import net.ctd.ctdmod.village.murim.talk.reply.Reply;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillageSize;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
@@ -129,6 +133,11 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<VillageBuilding>> VILLAGE_BUILDING = key("village_building");
     /** How people live there. */
     public static final ResourceKey<Registry<VillageLife>> VILLAGE_LIFE = key("village_life");
+    /** Those everybody knows there, what they say and what they sell. */
+    public static final ResourceKey<Registry<Notable>> VILLAGE_NOTABLE = key("village_notable");
+    public static final ResourceKey<Registry<TalkScript>> TALK = key("talk");
+    public static final ResourceKey<Registry<Treasures>> TREASURE = key("treasure");
+    public static final ResourceKey<Registry<MapCodec<? extends Reply>>> REPLY_TYPE_KEY = key("reply_type");
     public static final ResourceKey<Registry<Skill>> SKILL = key("skill");
     public static final ResourceKey<Registry<FlyingWeapon>> FLYING_WEAPON = key("flying_weapon");
     public static final ResourceKey<Registry<MapCodec<? extends SkillEffect>>> SKILL_EFFECT_TYPE_KEY = key("skill_effect_type");
@@ -155,6 +164,7 @@ public final class CTDRegistries {
             new RegistryBuilder<>(FLAME_ATTACK_TYPE_KEY).sync(true).create();
     public static final Registry<MapCodec<? extends SkillEffect>> SKILL_EFFECT_TYPES =
             new RegistryBuilder<>(SKILL_EFFECT_TYPE_KEY).create();
+    public static final Registry<MapCodec<? extends Reply>> REPLY_TYPES = new RegistryBuilder<>(REPLY_TYPE_KEY).create();
 
     private CTDRegistries() {
     }
@@ -179,6 +189,7 @@ public final class CTDRegistries {
         event.register(RUNE_EFFECT_TYPES);
         event.register(FUSION_POWER_TYPES);
         event.register(SKILL_EFFECT_TYPES);
+        event.register(REPLY_TYPES);
     }
 
     /**
@@ -210,6 +221,9 @@ public final class CTDRegistries {
         event.dataPackRegistry(VILLAGE_SIZE, VillageSize.CODEC);
         event.dataPackRegistry(VILLAGE_BUILDING, VillageBuilding.CODEC);
         event.dataPackRegistry(VILLAGE_LIFE, VillageLife.CODEC);
+        event.dataPackRegistry(VILLAGE_NOTABLE, Notable.CODEC);
+        event.dataPackRegistry(TALK, TalkScript.CODEC);
+        event.dataPackRegistry(TREASURE, Treasures.CODEC);
         event.dataPackRegistry(SKILL, Skill.CODEC, Skill.CODEC);
         event.dataPackRegistry(FLYING_WEAPON, FlyingWeapon.CODEC, FlyingWeapon.CODEC);
     }

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.village.murim.folk;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.village.murim.notable.Tenant;
+import net.ctd.ctdmod.village.murim.talk.Dealings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +31,9 @@ public final class Village {
             Codec.STRING.fieldOf("cut").forGetter(village -> village.cut),
             House.CODEC.listOf().fieldOf("houses").forGetter(village -> village.houses),
             Slot.CODEC.listOf().fieldOf("slots").forGetter(village -> List.copyOf(village.slots.values())),
-            Codec.LONG.fieldOf("evening").forGetter(village -> village.evening)).apply(in, Village::new));
+            Codec.LONG.fieldOf("evening").forGetter(village -> village.evening),
+            Codec.unboundedMap(ResourceLocation.CODEC, Tenant.CODEC).optionalFieldOf("notables", Map.of()).forGetter(village -> village.notables),
+            Dealings.CODEC.optionalFieldOf("dealings").forGetter(village -> Optional.of(village.dealings))).apply(in, Village::new));
     private static final long NEVER = -1;
 
     private final long id;
@@ -36,6 +41,8 @@ public final class Village {
     private final String cut;
     private final List<House> houses;
     private final Map<BlockPos, Slot> slots = new LinkedHashMap<>();
+    private final Map<ResourceLocation, Tenant> notables;
+    private final Dealings dealings;
     /** The last day a guest could come. */
     private long evening;
     /** Not kept: how it is now. */
@@ -44,15 +51,17 @@ public final class Village {
     private BoundingBox bounds;
 
     Village(long id, ResourceLocation sect, String cut) {
-        this(id, sect, cut, List.of(), List.of(), NEVER);
+        this(id, sect, cut, List.of(), List.of(), NEVER, Map.of(), Optional.empty());
     }
 
-    private Village(long id, ResourceLocation sect, String cut, List<House> houses, List<Slot> slots, long evening) {
+    private Village(long id, ResourceLocation sect, String cut, List<House> houses, List<Slot> slots, long evening, Map<ResourceLocation, Tenant> notables, Optional<Dealings> dealings) {
         this.id = id;
         this.sect = sect;
         this.cut = cut;
         this.houses = new ArrayList<>(houses);
         this.evening = evening;
+        this.notables = new HashMap<>(notables);
+        this.dealings = dealings.orElseGet(Dealings::new);
         slots.forEach(slot -> this.slots.put(slot.at(), slot));
     }
 
@@ -66,6 +75,10 @@ public final class Village {
 
     public String cut() {
         return cut;
+    }
+
+    public Dealings dealings() {
+        return dealings;
     }
 
     public Watch watch() {
@@ -116,6 +129,26 @@ public final class Village {
         if (had != null && had.who().equals(who) && had.lost().isEmpty()) {
             slots.put(at, new Slot(at, had.rank(), who, Optional.of(now), bed.or(had::bed)));
         }
+    }
+
+    /** The last one who had this role. */
+    public Optional<Tenant> tenant(ResourceLocation role) {
+        return Optional.ofNullable(notables.get(role));
+    }
+
+    void enroll(ResourceLocation role, UUID who) {
+        if (tenant(role).filter(had -> had.lost().isEmpty()).isEmpty()) {
+            notables.put(role, new Tenant(who, Optional.empty()));
+        }
+    }
+
+    void lose(ResourceLocation role, UUID who, long now) {
+        notables.computeIfPresent(role, (name, had) -> had.who().equals(who) && had.lost().isEmpty() ? new Tenant(who, Optional.of(now)) : had);
+    }
+
+    /** They only go away: another may come at any time. */
+    public void dismiss(ResourceLocation role) {
+        notables.remove(role);
     }
 
     /** The members of its sect who are there now. */

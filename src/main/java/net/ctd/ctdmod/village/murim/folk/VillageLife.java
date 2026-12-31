@@ -8,6 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.village.murim.duel.DuelRules;
+import net.ctd.ctdmod.village.murim.notable.Names;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -19,9 +21,12 @@ import net.minecraft.world.entity.schedule.Activity;
 /**
  * How people live in the villages of the murim, from {@code data/ctdmod/ctdmod/village_life/default.json}. Distances are in blocks, times in ticks.
  *
- * @param awake how close a player must be to a village for anything to happen there
+ * @param awake   how close a player must be to a village for anything to happen there
+ * @param names   what they are called
+ * @param hearing how far from each other two people can talk
+ * @param news    how far people know what there is
  */
-public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense defense, Newcomers newcomers, Guests guests) {
+public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense defense, Newcomers newcomers, Guests guests, Names names, int hearing, int news, Night night, DuelRules duel) {
     /** @param at time of the day */
     public record Moment(int at, Activity activity) {
         private static final Codec<Moment> CODEC = RecordCodecBuilder.create(in -> in.group(
@@ -134,6 +139,13 @@ public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense de
         }
     }
 
+    /** After a night in a bed that was paid for. @param strength of the Qi that comes back, in percent by the minute @param lasts how long, in ticks */
+    public record Night(int strength, int lasts) {
+        private static final Codec<Night> CODEC = RecordCodecBuilder.create(in -> in.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("strength").forGetter(Night::strength),
+                ExtraCodecs.POSITIVE_INT.fieldOf("lasts").forGetter(Night::lasts)).apply(in, Night::new));
+    }
+
     public static final Codec<VillageLife> CODEC = RecordCodecBuilder.create(in -> in.group(
             ExtraCodecs.POSITIVE_INT.fieldOf("awake").forGetter(VillageLife::awake),
             Day.CODEC.fieldOf("day").forGetter(VillageLife::day),
@@ -141,7 +153,12 @@ public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense de
             Rota.CODEC.fieldOf("rota").forGetter(VillageLife::rota),
             Defense.CODEC.fieldOf("defense").forGetter(VillageLife::defense),
             Newcomers.CODEC.fieldOf("newcomers").forGetter(VillageLife::newcomers),
-            Guests.CODEC.fieldOf("guests").forGetter(VillageLife::guests)).apply(in, VillageLife::new));
+            Guests.CODEC.fieldOf("guests").forGetter(VillageLife::guests),
+            Names.CODEC.fieldOf("names").forGetter(VillageLife::names),
+            ExtraCodecs.POSITIVE_INT.fieldOf("hearing").forGetter(VillageLife::hearing),
+            ExtraCodecs.POSITIVE_INT.fieldOf("news").forGetter(VillageLife::news),
+            Night.CODEC.fieldOf("night").forGetter(VillageLife::night),
+            DuelRules.CODEC.fieldOf("duel").forGetter(VillageLife::duel)).apply(in, VillageLife::new));
 
     private static final ResourceKey<VillageLife> DEFAULT = ResourceKey.create(CTDRegistries.VILLAGE_LIFE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "default"));
 

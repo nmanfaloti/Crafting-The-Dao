@@ -3,7 +3,7 @@ Puts the clothes and the heads of the villagers in the game, in the format of to
 
     python tools/outfits/village/export.py
 
-Clothes are outfits/village/<trade>_<cut>_<man|woman>.json, heads are outfits/village/head_<face>_<hair>.json: "person" is what is always there,
+Clothes are outfits/village/<trade or role>_<cut>_<man|woman>.json, heads are outfits/village/head_<face>_<hair>.json: "person" is what is always there,
 "head" is the hair that a hat hides.
 """
 import json
@@ -47,7 +47,7 @@ def write(name, pieces, bare=None):
 if __name__ == "__main__":
     for folder in ("outfits/village", "textures/entity/outfit/village"):
         os.makedirs(f"{sects.ASSETS}/{folder}", exist_ok=True)
-    for trade in folk.TRADES:
+    for trade in [*folk.TRADES, *folk.ROLES]:
         for cut in folk.CUTS:
             for woman in (False, True):
                 body, hat = folk.clothes(trade, cut, woman)

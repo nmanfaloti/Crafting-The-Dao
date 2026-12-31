@@ -1,0 +1,183 @@
+{
+  "start": {
+    "says": [
+      {"text": "talk.ctdmod.innkeeper.hello", "versions": 4, "when": {"met": false}},
+      {"text": "talk.ctdmod.innkeeper.again", "versions": 3, "when": {"met": true}},
+      {"text": "talk.ctdmod.innkeeper.morning", "versions": 3, "when": {"from": 0, "until": 4000}},
+      {"text": "talk.ctdmod.innkeeper.evening", "versions": 3, "when": {"from": 11000, "until": 23000}},
+      {"text": "talk.ctdmod.innkeeper.rain", "versions": 3, "when": {"rain": true}},
+      {"text": "talk.ctdmod.innkeeper.kin", "versions": 3, "when": {"kin": true}}
+    ],
+    "replies": [
+      {"type": "ctdmod:go", "text": "talk.ctdmod.innkeeper.eat", "to": "menu"},
+      {
+        "type": "ctdmod:lodge",
+        "text": "talk.ctdmod.innkeeper.room",
+        "icon": {"id": "ctdmod:floor_mattress"},
+        "price": {"item": "minecraft:emerald", "count": 5},
+        "inns": ["great_inn", "large_inn", "inn"],
+        "given": "talk.ctdmod.innkeeper.room_given",
+        "full": "talk.ctdmod.innkeeper.room_full",
+        "then": "start"
+      },
+      {"type": "ctdmod:go", "text": "talk.ctdmod.innkeeper.village", "to": "village"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  },
+  "menu": {
+    "says": [{"text": "talk.ctdmod.innkeeper.menu", "versions": 3}],
+    "replies": [
+      {
+        "type": "ctdmod:sell",
+        "lands": [
+          {
+            "biomes": "#ctdmod:has_murim_village/desert",
+            "things": [
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}},
+              {"item": {"id": "ctdmod:honey_cakes"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/badlands",
+            "things": [
+              {"item": {"id": "ctdmod:hunter_stew"}, "price": {"item": "minecraft:emerald", "count": 6}},
+              {"item": {"id": "ctdmod:honey_cakes"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/snowy",
+            "things": [
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}},
+              {"item": {"id": "ctdmod:hunter_stew"}, "price": {"item": "minecraft:emerald", "count": 6}},
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/mountain",
+            "things": [
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}},
+              {"item": {"id": "ctdmod:mushroom_noodles"}, "price": {"item": "minecraft:emerald", "count": 5}},
+              {"item": {"id": "ctdmod:hunter_stew"}, "price": {"item": "minecraft:emerald", "count": 6}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/swamp",
+            "things": [
+              {"item": {"id": "ctdmod:mushroom_noodles"}, "price": {"item": "minecraft:emerald", "count": 5}},
+              {"item": {"id": "ctdmod:bamboo_shoots"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/harbor",
+            "things": [
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}},
+              {"item": {"id": "ctdmod:mushroom_noodles"}, "price": {"item": "minecraft:emerald", "count": 5}},
+              {"item": {"id": "ctdmod:peach_compote"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/river",
+            "things": [
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:bamboo_shoots"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:peach_compote"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "things": [
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}},
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}}
+            ]
+          }
+        ],
+        "then": "served"
+      },
+      {"type": "ctdmod:go", "text": "talk.ctdmod.back", "to": "start"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  },
+  "village": {
+    "says": [{"text": "talk.ctdmod.innkeeper.about", "versions": 4}],
+    "replies": [{"type": "ctdmod:go", "text": "talk.ctdmod.back", "to": "start"}, {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}]
+  },
+  "served": {
+    "says": [{"text": "talk.ctdmod.innkeeper.served", "versions": 4}],
+    "replies": [
+      {
+        "type": "ctdmod:sell",
+        "lands": [
+          {
+            "biomes": "#ctdmod:has_murim_village/desert",
+            "things": [
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}},
+              {"item": {"id": "ctdmod:honey_cakes"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/badlands",
+            "things": [
+              {"item": {"id": "ctdmod:hunter_stew"}, "price": {"item": "minecraft:emerald", "count": 6}},
+              {"item": {"id": "ctdmod:honey_cakes"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/snowy",
+            "things": [
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}},
+              {"item": {"id": "ctdmod:hunter_stew"}, "price": {"item": "minecraft:emerald", "count": 6}},
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/mountain",
+            "things": [
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}},
+              {"item": {"id": "ctdmod:mushroom_noodles"}, "price": {"item": "minecraft:emerald", "count": 5}},
+              {"item": {"id": "ctdmod:hunter_stew"}, "price": {"item": "minecraft:emerald", "count": 6}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/swamp",
+            "things": [
+              {"item": {"id": "ctdmod:mushroom_noodles"}, "price": {"item": "minecraft:emerald", "count": 5}},
+              {"item": {"id": "ctdmod:bamboo_shoots"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/harbor",
+            "things": [
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}},
+              {"item": {"id": "ctdmod:mushroom_noodles"}, "price": {"item": "minecraft:emerald", "count": 5}},
+              {"item": {"id": "ctdmod:peach_compote"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "biomes": "#ctdmod:has_murim_village/river",
+            "things": [
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:bamboo_shoots"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:peach_compote"}, "price": {"item": "minecraft:emerald", "count": 3}}
+            ]
+          },
+          {
+            "things": [
+              {"item": {"id": "ctdmod:jade_congee"}, "price": {"item": "minecraft:emerald", "count": 3}},
+              {"item": {"id": "ctdmod:ginger_soup"}, "price": {"item": "minecraft:emerald", "count": 4}},
+              {"item": {"id": "ctdmod:tea_eggs"}, "price": {"item": "minecraft:emerald", "count": 2}}
+            ]
+          }
+        ],
+        "then": "served"
+      },
+      {"type": "ctdmod:go", "text": "talk.ctdmod.back", "to": "start"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  }
+}

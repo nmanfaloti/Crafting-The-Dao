@@ -5,6 +5,7 @@ import net.ctd.ctdmod.village.murim.BuildingPiece;
 import net.ctd.ctdmod.village.murim.EarthPiece;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.StreetPiece;
+import net.ctd.ctdmod.village.murim.talk.reply.Replies;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -31,6 +32,9 @@ public final class CTDVillages {
     /** Children who do as the disciples do. */
     public static final DeferredHolder<Activity, Activity> MIMICRY = activity("mimicry");
 
+    /** Those everybody knows are where they are expected. */
+    public static final DeferredHolder<Activity, Activity> KEEPING = activity("keeping");
+
     private CTDVillages() {
     }
 
@@ -40,6 +44,7 @@ public final class CTDVillages {
 
     public static void register(IEventBus modEventBus) {
         ACTIVITIES.register(modEventBus);
+        Replies.register(modEventBus);
         STRUCTURES.register(modEventBus);
         PIECES.register(modEventBus);
     }

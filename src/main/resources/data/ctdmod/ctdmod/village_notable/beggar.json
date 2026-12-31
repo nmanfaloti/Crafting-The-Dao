@@ -1,0 +1,7 @@
+{
+  "needs": ["market", "fish_market", "souk", "stall", "well"],
+  "stays": [{"from": 0, "kinds": ["market", "fish_market", "souk", "stall", "well"], "spot": "door"}],
+  "rest": 13000,
+  "talk": "ctdmod:beggar",
+  "names": 6
+}

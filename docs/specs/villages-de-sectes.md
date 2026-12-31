@@ -488,6 +488,100 @@ Un seul lot. Les personnages à dialogue restent au lot 6, les attaques organis�
 
 **Images du lot 5, validées :** [les tenues](villages-de-sectes/lot5-tenues.jpg), [des scènes au village](villages-de-sectes/lot5-scene.jpg), [photos en jeu](villages-de-sectes/lot5-en-jeu.jpg). Dessins : `tools/outfits/village`.
 
+### Personnages spéciaux et dialogues (lot 6), choix du 31/12/2026 — spec validée
+
+Un seul lot. Les fêtes et les attaques restent au lot 7.
+
+| Sujet | Choix |
+|---|---|
+| Fenêtre | Bandeau en bas de l'écran ; la caméra ne bouge pas, le personnage regarde le joueur |
+| Monnaie | Émeraudes pour repas, chambre et renseignements ; cristaux spirituels pour les trésors |
+| Chambre | Un vrai lit de l'auberge pour la nuit, et un bonus de Qi au réveil |
+| Repas | Plats simples du mod, différents selon la région |
+| Conteur | Direction et distance en mots, une rumeur gratuite par jour |
+| Mendiant | Position précise, fausse 1 fois sur 5 ; un détail de sa phrase trahit le mensonge |
+| Trésors | Herbes et graines, pilules et remèdes, formations et runes, armes et matériaux de forge |
+| Duel | On choisit son rival : disciple, Expert ou Maître. Arrêt à 1 cœur, puis soin |
+| Récompense du duel | Aucune pour l'instant, sauf son respect |
+| Noms | Nom murim et rôle, dans la fenêtre seulement |
+| Repère | Une tenue unique et une place fixe |
+| Ton | Vivant, un peu d'humour, plusieurs versions |
+| Mort | Remplacé après 7 jours, par quelqu'un d'autre |
+
+**Où on les trouve**
+
+| | Petit | Moyen | Grand |
+|---|---|---|---|
+| Aubergiste, à l'auberge | Oui | Oui | Oui |
+| Mendiant, au bord de la rue marchande | Oui | Oui | Oui |
+| Conteur, à la maison de thé, le soir à l'auberge | Non | Oui | Oui |
+| Marchand de trésors | Non | De passage : 2 jours sur 7 *(par défaut)*, sur la place | Toujours, à la maison des trésors |
+| Rival pour le duel | Disciple, Expert | Disciple, Expert, Maître | Disciple, Expert, Maître |
+
+Ils s'ajoutent aux habitants prévus. Ils suivent la journée du village, sauf l'aubergiste qui reste à son comptoir jusqu'à minuit *(par défaut)*. En cas de danger ils se cachent comme les autres.
+
+**La fenêtre**
+
+- Nom et rôle, une phrase qui s'écrit lettre par lettre, et 2 à 6 réponses. Un clic affiche toute la phrase ; réponses à la souris, à la molette ou aux touches 1 à 6 ; Échap pour partir.
+- Le jeu continue derrière. Elle se ferme si l'un des deux s'éloigne de plus de 6 blocs *(par défaut)*, est frappé, ou si le personnage doit se cacher.
+- Une réponse qu'on ne peut pas choisir reste visible, grisée, avec la raison (« il te manque 3 émeraudes »).
+- Plusieurs joueurs peuvent parler au même personnage en même temps.
+- Même style que les autres écrans du mod. Textes en français et en anglais.
+
+**Ce qu'ils disent :** 3 à 5 versions de chaque salut, selon l'heure, la pluie, la secte du joueur ou celle du village, et si on se connaît déjà.
+
+**Aubergiste** *(prix par défaut)*
+
+- **Repas :** 3 plats simples par région, 2 à 6 émeraudes. Jamais de plat légendaire.
+- **Chambre :** 5 émeraudes, du soir au matin. Un lit libre de l'auberge est réservé au joueur ; les autres ne peuvent pas y dormir. S'il n'y a plus de lit, il le dit et ne fait pas payer.
+- **Au réveil :** Qi rempli et récupération de Qi un peu plus rapide pendant 5 minutes *(par défaut)*. Le point de réapparition ne change pas.
+
+**Conteur**
+
+- Il parle d'un autre village ou d'un bâtiment des terres (temple du ciel, forge abandonnée, champ de bataille…), à 3 000 blocs au plus *(par défaut)*.
+- « Vers le nord-est, à une demi-journée de marche, un temple dort au-dessus des nuages. » La direction est vraie, la distance est approximative.
+- La rumeur gratuite est la même toute la journée ; une autre coûte 3 émeraudes *(par défaut)*.
+
+**Mendiant**
+
+- Pour 8 émeraudes *(par défaut)*, il donne la position (X et Z, à 30 blocs près) d'un lieu rare choisi par le joueur : grand village, bâtiment des terres, ou marchand de trésors.
+- Quand il ment, sa phrase contient un signe : il hésite, change un détail, ou évite le regard. Le signe vient de plusieurs phrases, pour ne pas s'apprendre d'un coup.
+- Vrai ou faux est décidé avant de payer et ne change pas si on redemande le même jour.
+
+**Marchand de trésors**
+
+- 5 objets *(par défaut)* : un par famille, plus un au hasard. Un seul exemplaire de chacun, partagé entre les joueurs. Le stock change tous les 7 jours.
+- Prix en cristaux spirituels, selon la rareté. Rien qui dépasse ce qu'on peut déjà trouver dans les coffres et par la découverte du mod *(par défaut)*.
+- Les objets, chances et prix sont en données : un objet ajouté demande une ligne.
+
+**Duel amical**
+
+- On parle à un disciple, un Expert ou au Maître au dojo, le jour. Compte à rebours de 5 secondes dans la cour.
+- Le premier à 1 cœur perd. **Personne ne peut mourir**, même par un effet ou une chute : le coup de trop est arrêté. Tous deux sont soignés à la fin ; la faim, l'armure et les objets utilisés ne sont pas rendus *(par défaut)*.
+- Sortir de la cour de plus de 10 blocs, c'est abandonner *(par défaut)*. Une vraie attaque arrête le duel sans perdant.
+- Les autres disciples regardent et n'interviennent pas. Pas d'avertissement, pas de rancune.
+- Un duel à la fois par dojo ; 10 minutes de repos pour ce rival *(par défaut)*.
+- **Respect :** celui qui a été battu salue mains jointes et parle autrement à ce joueur, pour toujours.
+
+**Tenues :** aubergiste (tablier, serviette sur l'épaule), conteur (gat et éventail), mendiant (haillons, bol, bâton), marchand (robe riche, bagues, coffre au dos). Le Maître garde la sienne.
+
+**Code**
+
+- `village/murim/talk` : une discussion = un fichier de données `data/ctdmod/ctdmod/talk/*.json` (phrases, conditions, réponses). Une classe par action (payer, louer, raconter, vendre, défier), dans un registre : un personnage de plus ne change pas le reste.
+- Le serveur décide de tout ; le client ne fait qu'afficher et renvoyer le numéro de la réponse, vérifié (distance, argent, choix permis).
+- Les personnages sont des habitants du lot 5 avec un rôle ; ils sont décrits dans `data/ctdmod/ctdmod/village_notable/*.json` : le bâtiment qu'il leur faut (auberge, maison de thé, maison des trésors), et non la taille du village. Même résultat, et les villages du lot 5 les reçoivent aussi. Le duel a sa propre classe, `village/murim/duel`.
+- La recherche d'un lieu est faite une fois par jour et par village, et gardée : elle peut coûter cher. Objectif : aucune pointe de plus de 50 ms *(par défaut)*.
+- **Villages déjà créés** *(par défaut)* : ceux du lot 5 reçoivent aussi les personnages ; ceux d'avant ne changent pas.
+- `WanderingCultivator` (nmanfaloti) : si le duel oblige à y toucher, ce sera le minimum, et signalé.
+
+**Tests :** chaque phrase existe dans les deux langues ; une réponse interdite ou trop lointaine est refusée ; on ne paie jamais sans recevoir ; un lit loué n'a qu'un occupant ; la direction du conteur est juste ; le mensonge arrive 1 fois sur 5 et a toujours son signe ; le stock est partagé, change à 7 jours et survit à un redémarrage ; un duel ne tue jamais ; un personnage mort est remplacé une seule fois.
+
+**Ordre :** deux planches d'images à valider (les quatre tenues, la fenêtre de dialogue), puis le code, puis l'essai en jeu.
+
+**Corrigé au passage (lot 5) :** les disciples des sectes non orthodoxes attaquaient à vue les visiteurs de leur propre village.
+
+**Images du lot 6, validées :** [les tenues](villages-de-sectes/lot6-tenues.jpg), [la fenêtre](villages-de-sectes/lot6-fenetre.jpg), et [photos en jeu](villages-de-sectes/lot6-en-jeu.jpg). Dessins : `tools/outfits/village/notables.py`.
+
 ## 9. Attaques et défense
 
 - Ni golem naturel, ni pillards : à la place, **des bandits et des cultivateurs démoniaques** attaquent.

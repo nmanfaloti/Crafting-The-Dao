@@ -1,10 +1,15 @@
 package net.ctd.ctdmod.village.murim.folk;
 
+import java.util.Optional;
+
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 
 import net.ctd.ctdmod.core.definition.CTDVillages;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.village.murim.notable.Keeping;
+import net.ctd.ctdmod.village.murim.notable.Notable;
+import net.ctd.ctdmod.village.murim.notable.Notables;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
@@ -24,6 +29,8 @@ import net.minecraft.world.entity.schedule.ScheduleBuilder;
 public final class DayPlan {
     private static final float SEES = 8;
     private static final int TALKS = 4;
+    /** When those everybody knows are up. */
+    private static final int WAKES = 10;
 
     private DayPlan() {
     }
@@ -31,6 +38,12 @@ public final class DayPlan {
     /** After the game gave them its own; nothing for the other villagers. */
     public static void give(Villager one, Brain<Villager> brain) {
         if (!(one.level() instanceof ServerLevel level) || !one.hasData(CTDAttachments.RESIDENT)) {
+            return;
+        }
+        Optional<Notable> notable = Notables.role(one).flatMap(role -> Notable.of(level.registryAccess(), role));
+        if (notable.isPresent()) {
+            brain.setSchedule(new ScheduleBuilder(new Schedule()).changeActivityAt(WAKES, CTDVillages.KEEPING.get()).changeActivityAt(notable.get().rest(), Activity.REST).build());
+            brain.addActivity(CTDVillages.KEEPING.get(), doing(new Keeping(notable.get())));
             return;
         }
         VillageLife.Day day = VillageLife.of(level.registryAccess()).day();

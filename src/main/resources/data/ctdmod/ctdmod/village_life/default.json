@@ -54,5 +54,45 @@
     "paths": ["ctdmod:demonic"]
   },
   "newcomers": {"resident": 168000, "member": 72000, "unseen": 24},
-  "guests": {"chance": 0.35, "from": 11000, "until": 23500}
+  "guests": {"chance": 0.35, "from": 11000, "until": 23500},
+  "names": {
+    "families": ["Baek", "Go", "Jin", "Namgung", "Seo", "Han", "Yun", "Ma", "Cheon", "Hwang", "Dan", "Geum", "Ryu", "Sa", "Pyo", "Mok", "Tak", "Jegal"],
+    "men": [
+      "Mu-jin",
+      "Cheol-su",
+      "Dae-ho",
+      "Un-hak",
+      "Seong-min",
+      "Gang-u",
+      "Tae-san",
+      "Man-su",
+      "Ho-cheon",
+      "Il-do",
+      "Won-gi",
+      "Sang-un",
+      "Jun-ho",
+      "Ki-tae",
+      "Yeong-jae"
+    ],
+    "women": [
+      "So-yeon",
+      "Hwa-yeong",
+      "Mi-rae",
+      "Yeon-hwa",
+      "Seol-hui",
+      "Ok-bun",
+      "Ha-eun",
+      "Cho-hui",
+      "Un-seon",
+      "Ye-rin",
+      "Bo-ra",
+      "Dan-bi",
+      "Sun-ja",
+      "A-ran"
+    ]
+  },
+  "hearing": 6,
+  "news": 3000,
+  "night": {"strength": 10, "lasts": 6000},
+  "duel": {"talk": "ctdmod:sect_member", "from": 0, "until": 12000, "meets": 1200, "counts": 100, "left": 2.0, "leaves": 10, "rests": 12000}
 }

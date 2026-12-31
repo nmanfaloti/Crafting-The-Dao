@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {"item": {"id": "ctdmod:healing_pill", "count": 2}, "price": {"item": "ctdmod:spirit_crystal", "count": 5}, "chance": 4},
+    {"item": {"id": "ctdmod:qi_recovery_pill", "count": 2}, "price": {"item": "ctdmod:spirit_crystal", "count": 5}, "chance": 4},
+    {"item": {"id": "ctdmod:purifying_pill"}, "price": {"item": "ctdmod:spirit_crystal", "count": 8}, "chance": 3},
+    {"item": {"id": "ctdmod:accumulation_pill"}, "price": {"item": "ctdmod:spirit_crystal", "count": 10}, "chance": 2},
+    {"item": {"id": "ctdmod:shadow_pill"}, "price": {"item": "ctdmod:spirit_crystal", "count": 8}, "chance": 2},
+    {"item": {"id": "ctdmod:hundred_venoms_pill"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 2},
+    {"loot": "ctdmod:treasures/recipe", "price": {"item": "ctdmod:spirit_crystal", "count": 14}, "chance": 2}
+  ]
+}

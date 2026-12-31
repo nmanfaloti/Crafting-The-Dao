@@ -11,6 +11,6 @@
   "client": ["CampfireBlockEntityMixin", "CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "EntityRenderDispatcherMixin", "ForgeWeaponPoseMixin", "HeldProjectileMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
     "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
     "PlayerModelMixin",
-    "PlayerRendererMixin", "RestingHandMixin", "SeatedPoseMixin", "WinterSkyMixin"],
+    "PlayerRendererMixin", "RestingHandMixin", "SalutePoseMixin", "SeatedPoseMixin", "WinterSkyMixin"],
   "injectors": { "defaultRequire": 1 }
 }

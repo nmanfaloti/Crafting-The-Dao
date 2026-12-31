@@ -1,0 +1,61 @@
+{
+  "start": {
+    "says": [
+      {"text": "talk.ctdmod.beggar.hello", "versions": 4, "when": {"met": false}},
+      {"text": "talk.ctdmod.beggar.again", "versions": 3, "when": {"met": true}},
+      {"text": "talk.ctdmod.beggar.morning", "versions": 3, "when": {"from": 0, "until": 4000}},
+      {"text": "talk.ctdmod.beggar.evening", "versions": 3, "when": {"from": 11000, "until": 23000}},
+      {"text": "talk.ctdmod.beggar.rain", "versions": 3, "when": {"rain": true}},
+      {"text": "talk.ctdmod.beggar.kin", "versions": 3, "when": {"kin": true}}
+    ],
+    "replies": [
+      {
+        "type": "ctdmod:secret",
+        "text": "talk.ctdmod.beggar.ask_village",
+        "among": "#ctdmod:murim_village/large",
+        "price": {"item": "minecraft:emerald", "count": 8},
+        "lies": 5,
+        "blur": 30,
+        "truth": {"text": "talk.ctdmod.beggar.true", "versions": 5},
+        "lie": {"text": "talk.ctdmod.beggar.lie", "versions": 6},
+        "then": "told"
+      },
+      {
+        "type": "ctdmod:secret",
+        "text": "talk.ctdmod.beggar.ask_ruin",
+        "among": "#ctdmod:landmark",
+        "price": {"item": "minecraft:emerald", "count": 8},
+        "lies": 5,
+        "blur": 30,
+        "truth": {"text": "talk.ctdmod.beggar.true", "versions": 5},
+        "lie": {"text": "talk.ctdmod.beggar.lie", "versions": 6},
+        "then": "told"
+      },
+      {
+        "type": "ctdmod:secret",
+        "text": "talk.ctdmod.beggar.ask_dealer",
+        "among": "#ctdmod:rich_village",
+        "guest": {"who": "ctdmod:dealer", "passing": "#ctdmod:murim_village/medium"},
+        "price": {"item": "minecraft:emerald", "count": 8},
+        "lies": 5,
+        "blur": 30,
+        "truth": {"text": "talk.ctdmod.beggar.true", "versions": 5},
+        "lie": {"text": "talk.ctdmod.beggar.lie", "versions": 6},
+        "then": "told"
+      },
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  },
+  "told": {
+    "says": [{"text": "talk.ctdmod.beggar.more", "versions": 3}],
+    "replies": [
+      {"type": "ctdmod:go", "text": "talk.ctdmod.beggar.sure", "to": "sure"},
+      {"type": "ctdmod:go", "text": "talk.ctdmod.beggar.other", "to": "start"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  },
+  "sure": {
+    "says": [{"text": "talk.ctdmod.beggar.sure_of_it", "versions": 4}],
+    "replies": [{"type": "ctdmod:go", "text": "talk.ctdmod.beggar.other", "to": "start"}, {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}]
+  }
+}

@@ -56,7 +56,7 @@ public final class Posts {
         return one.member().map(SectMember::rank).map(rota.fixed()::get);
     }
 
-    static Optional<House> dojo(Village village) {
+    public static Optional<House> dojo(Village village) {
         return village.houses(List.of(DOJO)).findFirst();
     }
 

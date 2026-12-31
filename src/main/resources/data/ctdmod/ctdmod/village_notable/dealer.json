@@ -1,0 +1,13 @@
+{
+  "needs": ["treasure"],
+  "stays": [{"from": 0, "kinds": ["treasure"], "spot": "counter"}],
+  "rest": 13000,
+  "passing": {
+    "needs": ["large_inn"],
+    "every": 7,
+    "days": 2,
+    "stays": [{"from": 0, "kinds": ["market", "fish_market", "souk", "stall", "well"], "spot": "door"}]
+  },
+  "talk": "ctdmod:dealer",
+  "names": 2
+}

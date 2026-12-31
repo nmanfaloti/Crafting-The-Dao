@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
@@ -78,26 +79,31 @@ public class MurimFolkGameTests {
     }
 
     /** A dojo and a house, alone in the sky, that remember who lives there. */
-    private record Hamlet(Village village, List<StructurePiece> pieces, BoundingBox box, ServerLevel level) {
+    record Hamlet(Village village, List<StructurePiece> pieces, BoundingBox box, ServerLevel level) {
         private static final int AROUND = 7;
         /** Its land is there by then. */
         private static final int READY = 20;
 
         /** @param then in turn, each so many ticks after the one before */
         static void build(GameTestHelper h, Consumer<Hamlet> then) {
-            force(h.getLevel(), h.absolutePos(BlockPos.ZERO), true);
-            Agenda.open(h);
-            after(h, READY, () -> then.accept(build(h)));
+            build(h, at -> List.of(placed("dojo", 1, at), placed("small", 0, at.south(40))), then);
         }
 
-        private static Hamlet build(GameTestHelper h) {
+        /** @param houses from the place of the first one */
+        static void build(GameTestHelper h, Function<BlockPos, List<Placed>> houses, Consumer<Hamlet> then) {
+            force(h.getLevel(), h.absolutePos(BlockPos.ZERO), true);
+            Agenda.open(h);
+            after(h, READY, () -> then.accept(build(h, houses)));
+        }
+
+        private static Hamlet build(GameTestHelper h, Function<BlockPos, List<Placed>> choice) {
             ServerLevel level = h.getLevel();
             BlockPos at = h.absolutePos(BlockPos.ZERO).above(180);
             var chunks = level.getChunkSource();
             var context = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(), 7, new ChunkPos(at), level, biome -> true);
             var made = new MurimVillageStructure(new Structure.StructureSettings(HolderSet.<Biome>direct(List.<Holder<Biome>>of())), ResourceKey.create(CTDRegistries.VILLAGE_STYLE, id("temperate")),
                     ResourceKey.create(CTDRegistries.VILLAGE_SIZE, id("small")));
-            List<Placed> houses = List.of(placed("dojo", 1, at), placed("small", 0, at.south(40)));
+            List<Placed> houses = choice.apply(at);
             List<StructurePiece> pieces = made.pieces(context, new MurimVillageStructure.Site(at, new VillagePlan(houses, Map.of(), List.of(), at, at), Optional.empty()), id("tang"));
             BoundingBox all = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
             // Something to walk on from one to the other
@@ -109,7 +115,7 @@ public class MurimFolkGameTests {
             return new Hamlet(Villages.of(level).get(new ChunkPos(at).toLong()).orElseThrow(), pieces, all, level);
         }
 
-        private static Placed placed(String name, int sunk, BlockPos to) {
+        static Placed placed(String name, int sunk, BlockPos to) {
             return new Placed(id(name), new VillageBuilding(id("village/murim/" + name), sunk, 0, 1, 0), to.above(1 - sunk), Direction.SOUTH, new BoundingBox(to), to.getY(), to, true, VillagePlan.Footing.FLAT);
         }
 
@@ -130,7 +136,7 @@ public class MurimFolkGameTests {
     }
 
     /** What is left to do in a test. The game cannot be told of something to do later while it does what it was told: it crashes. */
-    private record Agenda(List<Task> tasks) {
+    record Agenda(List<Task> tasks) {
         private static final int LONGEST = 900;
         private static final Map<GameTestHelper, Agenda> ALL = new WeakHashMap<>();
 
@@ -152,11 +158,11 @@ public class MurimFolkGameTests {
         }
     }
 
-    private static void after(GameTestHelper h, int ticks, Runnable what) {
+    static void after(GameTestHelper h, int ticks, Runnable what) {
         Agenda.ALL.get(h).tasks().add(new Agenda.Task(h.getTick() + ticks, what));
     }
 
-    private static void every(GameTestHelper h, int ticks, int until, Runnable what) {
+    static void every(GameTestHelper h, int ticks, int until, Runnable what) {
         for (int i = ticks; i < until; i += ticks) {
             after(h, i, what);
         }

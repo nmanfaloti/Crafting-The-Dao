@@ -63,6 +63,7 @@ public final class Newcomers {
             WanderingCultivator one = CTDEntities.WANDERING_CULTIVATOR.get().create(level);
             Optional<Holder.Reference<Sect>> sect = Sect.all(level.registryAccess()).filter(found -> found.key().location().equals(village.sect())).findFirst();
             if (one != null && sect.isPresent() && Sect.enlist(one, sect.get(), slot.rank().get())) {
+                one.take(one.pathId(), false);
                 one.setData(CTDAttachments.VILLAGE_POST, slot.at());
                 one.setData(CTDAttachments.DUTY, new Duty(village.id(), Optional.of(slot.at()), Optional.empty()));
                 add(level, one, at);
@@ -99,7 +100,7 @@ public final class Newcomers {
     }
 
     /** By a gate if one is free, else before any house. */
-    static Optional<BlockPos> unseen(ServerLevel level, Village village, int distance) {
+    public static Optional<BlockPos> unseen(ServerLevel level, Village village, int distance) {
         List<House> gates = new ArrayList<>(village.houses(Posts.GATES).toList());
         List<House> others = new ArrayList<>(village.houses());
         others.removeAll(gates);

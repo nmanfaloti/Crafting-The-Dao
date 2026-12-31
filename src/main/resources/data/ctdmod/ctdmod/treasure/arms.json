@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {"loot": "ctdmod:treasures/style", "price": {"item": "ctdmod:spirit_crystal", "count": 12}, "chance": 3},
+    {"loot": "ctdmod:treasures/skill", "price": {"item": "ctdmod:spirit_crystal", "count": 20}, "chance": 2},
+    {"item": {"id": "ctdmod:star_shard"}, "price": {"item": "ctdmod:spirit_crystal", "count": 24}, "chance": 1},
+    {"item": {"id": "minecraft:diamond", "count": 3}, "price": {"item": "ctdmod:spirit_crystal", "count": 6}, "chance": 3},
+    {"item": {"id": "ctdmod:mont_hua_disciple_sword"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 1},
+    {"item": {"id": "ctdmod:tang_disciple_daggers"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 1},
+    {"item": {"id": "ctdmod:yang_disciple_spear"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 1},
+    {"item": {"id": "ctdmod:peng_disciple_sabre"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 1},
+    {"item": {"id": "ctdmod:dongying_disciple_katana"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 1},
+    {"item": {"id": "ctdmod:shaolin_disciple_gauntlets"}, "price": {"item": "ctdmod:spirit_crystal", "count": 9}, "chance": 1}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "needs": ["tea_house"],
+  "stays": [{"from": 0, "kinds": ["tea_house"], "spot": "seat"}, {"from": 10500, "kinds": ["great_inn", "large_inn", "inn"], "spot": "seat"}],
+  "rest": 14000,
+  "talk": "ctdmod:storyteller",
+  "names": 2
+}

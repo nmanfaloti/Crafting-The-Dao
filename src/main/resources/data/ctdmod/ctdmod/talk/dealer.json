@@ -1,0 +1,16 @@
+{
+  "start": {
+    "says": [
+      {"text": "talk.ctdmod.dealer.hello", "versions": 4, "when": {"met": false}},
+      {"text": "talk.ctdmod.dealer.again", "versions": 3, "when": {"met": true}},
+      {"text": "talk.ctdmod.dealer.morning", "versions": 3, "when": {"from": 0, "until": 4000}},
+      {"text": "talk.ctdmod.dealer.evening", "versions": 3, "when": {"from": 11000, "until": 23000}},
+      {"text": "talk.ctdmod.dealer.rain", "versions": 3, "when": {"rain": true}},
+      {"text": "talk.ctdmod.dealer.kin", "versions": 3, "when": {"kin": true}}
+    ],
+    "replies": [
+      {"type": "ctdmod:treasures", "more": 1, "days": 7, "sold": "talk.ctdmod.dealer.bought", "then": "start"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  }
+}

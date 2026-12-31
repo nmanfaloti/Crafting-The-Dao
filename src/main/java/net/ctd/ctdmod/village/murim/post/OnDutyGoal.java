@@ -6,7 +6,9 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.village.murim.duel.Duels;
 import net.ctd.ctdmod.village.murim.folk.Villages;
+import net.ctd.ctdmod.village.murim.talk.Talks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -35,7 +37,7 @@ public final class OnDutyGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return one.getTarget() == null && Villages.of(one).isPresent();
+        return one.getTarget() == null && !Duels.isBusy(one) && Villages.of(one).isPresent();
     }
 
     @Override
@@ -45,6 +47,9 @@ public final class OnDutyGoal extends Goal {
 
     @Override
     public void tick() {
+        if (Talks.isTalking(one)) {
+            return;
+        }
         if (one.tickCount >= next) {
             next = one.tickCount + LOOKS;
             look();
