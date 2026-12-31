@@ -105,6 +105,23 @@ public final class VillagePlanner {
     /** The same, between two tiers. */
     private static final int RAIL = 3;
 
+    /** Between two lights at the edge of a quay, and between a pier and one of them. */
+    private static final int MOORING = 10;
+    /** Where a pier may be, from the end of a quay, and what is left between two of them for the boats. */
+    private static final int BERTH = 8;
+    private static final int WATERS = 5;
+    /** The sea is this deep at the end of a pier, and where a ship is moored. */
+    private static final int DEEP = 2;
+    private static final int DEEPER = 3;
+    /** From the middle of a pier to its corners, where one goes aboard. */
+    private static final int[] GANGWAYS = {3, -3};
+    /** A way down to the land is looked for this far; without one, the street goes on a little over the water. */
+    private static final int LANDFALL = 28;
+    private static final int JETTY = 5;
+    private static final double BUMP = 3;
+    /** Between two ladders. */
+    private static final int LADDERS = 26;
+
     /** One has nothing to do there: these have their own lights, or none. */
     private static final Set<Surface> UNWALKED = Set.of(Surface.WALL, Surface.STAKE, Surface.RAIL);
     /** What is built before the lanes are drawn. */
@@ -150,12 +167,22 @@ public final class VillagePlanner {
         return Stream.generate(() -> new Draft(tiers).draw()).limit(DRAFTS).flatMap(Optional::stream).findFirst();
     }
 
+    /** By this sea. */
+    public Optional<VillagePlan> plan(Shore shore) {
+        return Stream.generate(() -> new Draft(shore).draw()).limit(DRAFTS).flatMap(Optional::stream).findFirst();
+    }
+
     /** One try. */
     private final class Draft {
         private final BlockPos centre;
         private final Direction along;
         private final boolean onHill;
         private final Optional<Tiers> tiers;
+        private final Optional<Shore> shore;
+        /** On both sides of the main street, where it comes to the quay. */
+        private final List<Road> quays = new ArrayList<>();
+        /** Where a deck ends on the land, without a rail. */
+        private final Set<Long> landing = new HashSet<>();
         private final List<Placed> placed = new ArrayList<>();
         private final Map<Long, Way> ways = new LinkedHashMap<>();
         /** Where nothing may stand: the streets, and the way to the doors. */
@@ -181,6 +208,7 @@ public final class VillagePlanner {
             this.along = along;
             this.onHill = onHill;
             this.tiers = Optional.empty();
+            this.shore = Optional.empty();
         }
 
         private Draft(Tiers tiers) {
@@ -189,18 +217,38 @@ public final class VillagePlanner {
             this.along = street.along;
             this.onHill = false;
             this.tiers = Optional.of(tiers);
+            this.shore = Optional.empty();
+        }
+
+        private Draft(Shore shore) {
+            int[] drift = drift(size.street());
+            int straight = shore.first() - APPROACH;
+            Arrays.fill(drift, straight, drift.length, drift[straight]);
+            this.street = shore.street(STREET, drift);
+            this.centre = street.origin;
+            this.along = street.along;
+            this.onHill = false;
+            this.tiers = Optional.empty();
+            this.shore = Optional.of(shore);
         }
 
         private Optional<VillagePlan> draw() {
             people = size.people().sample(random);
             // What stands at the end of the street is the hardest to place: the rest waits for it
-            if (!tiers.map(this::descend).orElseGet(this::trace) || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !size.town().map(this::enclose).orElse(true) || !size.fence().map(this::open).orElse(true)
+            if (!tiers.map(this::descend).or(() -> shore.map(this::dock)).orElseGet(this::trace) || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !size.town().map(this::enclose).orElse(true) || !size.fence().map(this::open).orElse(true)
                     || !build(wanted -> wanted.spot() == VillageSize.Spot.WATCH) || !tiers.map(this::cross).orElseGet(this::branch) || !build(wanted -> !EARLY.contains(wanted.spot()) && wanted.spot() != VillageSize.Spot.GARDEN)
                     || !size.fence().map(this::close).orElse(true) || !build(wanted -> wanted.spot() == VillageSize.Spot.GARDEN)) {
                 return Optional.empty();
             }
+            BlockPos entrance = street.at(street.length() - 1, street.drift[street.length() - 1]);
+            if (size.stilts().isPresent()) {
+                entrance = land(entrance);
+            }
             light();
-            return Optional.of(new VillagePlan(List.copyOf(placed), ways, List.copyOf(fixtures), street.at(street.length() - 1, street.drift[street.length() - 1]), heart));
+            if (size.stilts().isPresent()) {
+                rail();
+            }
+            return Optional.of(new VillagePlan(List.copyOf(placed), ways, List.copyOf(fixtures), entrance, heart));
         }
 
         /** @return whether all that is needed among these is there */
@@ -382,6 +430,141 @@ public final class VillagePlanner {
             return true;
         }
 
+        // THE SEA
+
+        /** The main street, down to the quay. */
+        private boolean dock(Shore sea) {
+            middle = row(size.lanes().getFirst());
+            if (!street.settle(relief, sea.level(), sea.first(), sea.last(), driest, street.length())) {
+                return false;
+            }
+            for (int t = 0; t < street.length(); t++) {
+                boolean isQuay = t >= sea.first();
+                int half = isQuay ? sea.half() : STREET;
+                for (int s = -half; s <= half; s++) {
+                    way(street.at(t, street.drift[t] + s), isQuay ? Surface.QUAY : Surface.PAVED, true);
+                }
+            }
+            int row = sea.first() + LANE;
+            for (Direction out : List.of(street.right, street.right.getOpposite())) {
+                Road quay = new Road(street.at(row, street.drift[row]).relative(out, STREET + 1), out, LANE, new int[sea.half() - STREET - Math.abs(street.drift[row])]);
+                Arrays.fill(quay.y, sea.level());
+                quays.add(quay);
+            }
+            return true;
+        }
+
+        /** From the edge of the quay, the closest to the main street first. */
+        private boolean pier(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            Shore sea = shore.orElseThrow();
+            for (int far = 0; far <= sea.half() - BERTH; far++) {
+                for (int side : new int[] {1, -1}) {
+                    BlockPos door = street.at(sea.last() + 1, street.drift[sea.last()] + side * far);
+                    BoundingBox box = box(corner(building, volume, door, along.getOpposite()), along.getOpposite(), volume, 0);
+                    if (isOpen(box.inflatedBy(WATERS)) && isDeep(door.relative(along, volume.getZ() - 1), DEEP)) {
+                        put(id, building, volume, door, along.getOpposite(), sea.level(), sea.level(), Footing.PIER);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /** Across the end of a pier: its gangway comes to one of the corners. */
+        private boolean moor(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            Direction front = along.getOpposite();
+            for (Placed pier : placed.stream().filter(other -> other.footing() == Footing.PIER).toList()) {
+                int length = along.getAxis() == Direction.Axis.X ? pier.box().getXSpan() : pier.box().getZSpan();
+                for (int gangway : GANGWAYS) {
+                    BlockPos door = pier.door().relative(along, length + 1).relative(street.right, gangway);
+                    BoundingBox box = box(corner(building, volume, door, front), front, volume, 0);
+                    if (isOpen(box) && Stream.of(new BlockPos(box.minX(), 0, box.minZ()), new BlockPos(box.maxX(), 0, box.minZ()), new BlockPos(box.minX(), 0, box.maxZ()), new BlockPos(box.maxX(), 0, box.maxZ())).allMatch(at -> isDeep(at, DEEPER))) {
+                        put(id, building, volume, door, front, pier.ground(), pier.ground(), Footing.AFLOAT);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private boolean isOpen(BoundingBox box) {
+            return placed.stream().noneMatch(other -> other.box().intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ()));
+        }
+
+        private boolean isDeep(BlockPos at, int depth) {
+            return relief.floor(at.getX(), at.getZ()) <= driest - depth;
+        }
+
+        // THE STILTS
+
+        /** The main street goes on until it comes down to the land. @return its new end */
+        private BlockPos land(BlockPos end) {
+            List<BlockPos> middles = new ArrayList<>();
+            BlockPos at = end;
+            boolean isLand = false;
+            while (middles.size() < LANDFALL && !isLand) {
+                at = at.relative(along);
+                BlockPos foot = at.relative(along, Math.max(0, at.getY() - driest));
+                double under = relief.floor(at.getX(), at.getZ());
+                if (at.getY() > under && relief.floor(foot.getX(), foot.getZ()) >= driest || at.getY() < end.getY()) {
+                    at = at.below();
+                }
+                middles.add(at);
+                isLand = at.getY() <= Math.max(driest, Math.round(under));
+            }
+            if (!isLand) {
+                middles = middles.stream().limit(JETTY).map(row -> row.atY(end.getY())).toList();
+            }
+            for (BlockPos row : middles) {
+                for (int s = -STREET; s <= STREET; s++) {
+                    way(row.relative(street.right, s), Surface.PAVED, true);
+                }
+            }
+            if (isLand) {
+                for (int s = -STREET; s <= STREET; s++) {
+                    landing.add(column(middles.getLast().relative(along).relative(street.right, s)));
+                }
+            }
+            return middles.getLast();
+        }
+
+        /** A rail around all that is over the void, with ladders here and there, and posts under it. */
+        private void rail() {
+            Set<Long> parapets = new HashSet<>();
+            fixtures.stream().filter(fixture -> fixture.fitting() == Fitting.PARAPET).forEach(fixture -> parapets.add(column(fixture.pos())));
+            List<BlockPos> ladders = new ArrayList<>();
+            Map<Long, Way> edge = new LinkedHashMap<>();
+            for (Map.Entry<Long, Way> way : ways.entrySet()) {
+                BlockPos at = BlockPos.of(way.getKey()).atY(way.getValue().y());
+                for (Direction out : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = at.relative(out);
+                    if (parapets.contains(way.getKey()) || ways.containsKey(column(next)) || landing.contains(column(next)) || isHouse(next)) {
+                        continue;
+                    }
+                    BlockPos beyond = next.relative(out);
+                    boolean isLadder = !edge.containsKey(column(next)) && lights.reach(next) && ladders.stream().allMatch(other -> other.distManhattan(at) > LADDERS) && !ways.containsKey(column(beyond)) && !isHouse(beyond) && next.getY() > relief.floor(beyond.getX(), beyond.getZ()) + 1;
+                    if (isLadder) {
+                        ladders.add(at);
+                        fixtures.add(new Fixture(beyond, Fitting.LADDER, out.get2DDataValue()));
+                        edge.put(column(next), new Way(at.getY(), Surface.PILE));
+                    } else if (edge.putIfAbsent(column(next), new Way(at.getY(), Surface.DECK)) == null) {
+                        fixtures.add(new Fixture(next.above(), Fitting.PARAPET));
+                    }
+                }
+            }
+            ways.putAll(edge);
+            ways.replaceAll((column, way) -> new Way(way.y(), way.surface() == Surface.PILE || isPost(BlockPos.getX(column)) && isPost(BlockPos.getZ(column)) ? Surface.PILE : Surface.DECK));
+        }
+
+        private static boolean isPost(int at) {
+            return Math.floorMod(at, VillagePlan.BAY) == 0;
+        }
+
+        /** Trees aside. */
+        private boolean isHouse(BlockPos at) {
+            return placed.stream().anyMatch(other -> !other.isWild() && isIn(other.box(), at.getX(), at.getZ()));
+        }
+
         // THE TOWN
 
         /** The ways around the end of the street, the gates, and the wall. */
@@ -399,13 +582,17 @@ public final class VillagePlanner {
                 return false;
             }
             Road way = alleys.getFirst();
-            Optional<Rampart.Gate> gate = gate(town.gate(), street, town.front(), town.height());
-            Optional<Rampart.Gate> postern = gate(town.postern(), way, town.back() - 1, town.height());
-            if (gate.isEmpty() || postern.isEmpty()) {
+            List<Rampart.Gate> gates = new ArrayList<>();
+            // The sea is the other way in
+            if (shore.isEmpty()) {
+                gate(town.gate(), street, town.front(), town.height()).ifPresent(gates::add);
+            }
+            gate(town.postern(), way, town.back() - 1, town.height()).ifPresent(gates::add);
+            if (gates.size() < (shore.isPresent() ? 1 : 2)) {
                 return false;
             }
             alleys.forEach(alley -> alley.cut(town.back() - APPROACH));
-            Rampart wall = new Rampart(relief, corners(town), town.height(), driest, List.of(gate.get(), postern.get()));
+            Rampart wall = new Rampart(relief, corners(town), town.height(), driest, gates, shore.isPresent());
             if (!wall.settle()) {
                 return false;
             }
@@ -508,7 +695,7 @@ public final class VillagePlanner {
             int unlit = WATCH;
             for (int row = 0; row < wall.rows(); row++) {
                 unlit++;
-                if (wall.isGate(row) || wall.isTower(row)) {
+                if (wall.isGate(row) || wall.isGap(row) || wall.isTower(row)) {
                     continue;
                 }
                 for (int across = -Rampart.HALF; across <= Rampart.HALF; across++) {
@@ -546,6 +733,9 @@ public final class VillagePlanner {
                         }
                     }
                 }
+            }
+            if (shore.isPresent()) {
+                return;
             }
             int inside = lanes.size();
             lane(street, town.front() + FIELDS, true, false);
@@ -766,6 +956,9 @@ public final class VillagePlanner {
                     case LANE -> along(id, building, volume);
                     case WATCH -> watch(id, building, volume);
                     case OUTSIDE -> shuffled(fields).stream().anyMatch(lane -> front(id, building, volume, lane, 0, lane.length() - 1, false));
+                    case QUAY -> shuffled(quays).stream().anyMatch(quay -> front(id, building, volume, quay, 0, quay.length() - 1, false));
+                    case PIER -> pier(id, building, volume);
+                    case MOORED -> moor(id, building, volume);
                     case GARDEN -> garden(id, building, volume);
                 };
                 if (done) {
@@ -794,7 +987,7 @@ public final class VillagePlanner {
         }
 
         private boolean along(ResourceLocation id, VillageBuilding building, Vec3i volume) {
-            return shuffled(lanes).stream().anyMatch(lane -> front(id, building, volume, lane, 0, lane.length() - 1, false));
+            return shuffled(Stream.concat(lanes.stream(), quays.stream()).toList()).stream().anyMatch(lane -> front(id, building, volume, lane, 0, lane.length() - 1, false));
         }
 
         /** The first free place on either side of a road, between these rows. */
@@ -828,7 +1021,7 @@ public final class VillagePlanner {
 
         /** Between the road and the houses. */
         private void verge(Road road, int low, int high, int door, int side, int edge) {
-            boolean paved = ways.get(column(road.at(door, road.drift[door]))).surface() == Surface.PAVED;
+            boolean paved = ways.get(column(road.at(door, road.drift[door]))).surface() != Surface.PATH;
             for (int t = low; t <= high; t++) {
                 boolean isWay = Math.abs(t - door) <= 1;
                 for (int s = road.drift[t] * side + road.half + 1; s <= edge; s++) {
@@ -868,7 +1061,8 @@ public final class VillagePlanner {
                 people -= building.homes();
             }
             BlockPos corner = corner(building, volume, door, front).atY(ground + 1 - building.sunk());
-            placed.add(new Placed(id, building, corner, front, box(corner, front, volume, corner.getY()), ground, door.relative(front).atY(road), isHome, footing));
+            Footing stands = size.stilts().isPresent() && footing != Footing.OVER ? Footing.STILTS : footing;
+            placed.add(new Placed(id, building, corner, front, box(corner, front, volume, corner.getY()), ground, door.relative(front).atY(road), isHome, stands));
         }
 
         /** As far from the houses as the main street goes. */
@@ -940,7 +1134,9 @@ public final class VillagePlanner {
             BoundingBox box = box(corner(building, volume, door, along), along, volume, 0);
             int low = street.y[0];
             BoundingBox lower = box.inflatedBy(UPPER + LOWER);
-            if (!isWithin(lower, low - UNEVEN, low + rise)) {
+            // Stilts can be longer there, and a bump cut away
+            double spare = size.stilts().isPresent() ? BUMP : 0;
+            if (!isWithin(lower, low - UNEVEN - spare, low + rise + spare)) {
                 return false;
             }
             put(id, building, volume, door, along, low + rise, low + rise, Footing.RAISED);
@@ -1067,6 +1263,14 @@ public final class VillagePlanner {
                     lamp(lane.at(t, LANE + 1), lane.at(t, -LANE - 1));
                 }
             }
+            shore.ifPresent(sea -> {
+                for (int s = -sea.half(); s <= sea.half(); s += MOORING) {
+                    BlockPos at = street.at(sea.last(), street.drift[sea.last()] + s);
+                    if (!isHouse(at.relative(along)) && !isHouse(at.relative(along).relative(street.right)) && !isHouse(at.relative(along).relative(street.right, -1))) {
+                        lantern(at);
+                    }
+                }
+            });
             // What is still dark
             for (Map.Entry<Long, Way> way : List.copyOf(ways.entrySet())) {
                 BlockPos at = BlockPos.of(way.getKey()).atY(way.getValue().y());

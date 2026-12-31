@@ -36,6 +36,14 @@ final class Groundwork {
         }
     }
 
+    /** From under there to the bottom, if something holds it from above. */
+    static void prop(WorldGenLevel level, BlockPos at, BlockState post) {
+        BlockPos.MutableBlockPos down = at.mutable();
+        for (int i = 0; i < DEEPEST && !level.getBlockState(down.move(0, -1, 0)).isSolid(); i++) {
+            level.setBlock(down, post, Block.UPDATE_CLIENTS);
+        }
+    }
+
     /** The highest block of the ground, before anything was built or dug there. */
     static int natural(WorldGenLevel level, int x, int z) {
         // Only a world being made keeps the height of its first ground

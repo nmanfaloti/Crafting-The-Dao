@@ -4,17 +4,21 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Footing;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Placed;
+import net.ctd.ctdmod.village.murim.plan.VillagePlan;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
@@ -108,10 +112,14 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         switch (footing) {
             case WILD -> settle(level);
             case FLAT, LONE, RAISED, THROUGH -> flatten(level, box);
-            case OVER, TOWER -> {
+            case STILTS -> raise(level, box);
+            case OVER, TOWER, PIER, AFLOAT -> {
             }
         }
         super.postProcess(level, structures, generator, random, box, chunk, pivot);
+        if (footing == Footing.PIER) {
+            prolong(level, box);
+        }
     }
 
     /** Where the ground is only known once it is there. */
@@ -132,6 +140,35 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
                 Groundwork.lay(level, at, style.materials().verge(), style.materials().foundation());
             }
         }
+    }
+
+    /** On planks, held here and there by a post. */
+    private void raise(WorldGenLevel level, BoundingBox box) {
+        for (BlockPos at : columns(box, ground)) {
+            Groundwork.clear(level, at, Math.max(HEADROOM, boundingBox.maxY() - ground));
+            level.setBlock(at, style.materials().verge(), Block.UPDATE_CLIENTS);
+            if (isPost(at.getX(), boundingBox.minX(), boundingBox.maxX()) && isPost(at.getZ(), boundingBox.minZ(), boundingBox.maxZ())) {
+                Groundwork.prop(level, at.atY(Math.min(ground, boundingBox.minY())), style.materials().soil());
+            }
+        }
+    }
+
+    private static boolean isPost(int at, int from, int to) {
+        return at == to || (at - from) % VillagePlan.BAY == 0;
+    }
+
+    /** Its posts, to the bottom. */
+    private void prolong(WorldGenLevel level, BoundingBox box) {
+        for (BlockPos at : columns(box, boundingBox.minY())) {
+            BlockState post = level.getBlockState(at);
+            if (post.is(BlockTags.LOGS)) {
+                Groundwork.prop(level, at, post);
+            }
+        }
+    }
+
+    private Iterable<BlockPos> columns(BoundingBox box, int y) {
+        return BlockPos.betweenClosed(Math.max(box.minX(), boundingBox.minX()), y, Math.max(box.minZ(), boundingBox.minZ()), Math.min(box.maxX(), boundingBox.maxX()), y, Math.min(box.maxZ(), boundingBox.maxZ()));
     }
 
     /** The marks of tools/village/murim/kit.py: a villager, an animal by its id, or the rank of a member of the sect. */

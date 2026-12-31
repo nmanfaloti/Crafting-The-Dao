@@ -4,6 +4,8 @@
     "ctdmod:medium_desert_village",
     "ctdmod:medium_badlands_village",
     "ctdmod:medium_snowy_village",
-    "ctdmod:medium_mountain_village"
+    "ctdmod:medium_mountain_village",
+    "ctdmod:medium_swamp_village",
+    "ctdmod:medium_harbor_village"
   ]
 }

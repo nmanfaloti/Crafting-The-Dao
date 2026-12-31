@@ -41,17 +41,19 @@ final class Rampart {
     private final int height;
     private final int driest;
     private final List<Gate> gates;
+    private final boolean isOpen;
     private final List<BlockPos> path = new ArrayList<>();
     private final List<Direction> inside = new ArrayList<>();
     private final List<Integer> corners = new ArrayList<>();
     private final int[] top;
 
-    /** @param corners clockwise */
-    Rampart(Ground relief, List<BlockPos> corners, int height, int driest, List<Gate> gates) {
+    /** @param corners clockwise @param isOpen whether there is no wall between the first two */
+    Rampart(Ground relief, List<BlockPos> corners, int height, int driest, List<Gate> gates, boolean isOpen) {
         this.relief = relief;
         this.height = height;
         this.driest = driest;
         this.gates = gates;
+        this.isOpen = isOpen;
         for (int i = 0; i < corners.size(); i++) {
             BlockPos from = corners.get(i);
             BlockPos to = corners.get((i + 1) % corners.size());
@@ -76,6 +78,11 @@ final class Rampart {
 
     boolean isGate(int row) {
         return gates.stream().anyMatch(gate -> gate.box().isInside(path.get(row).atY(gate.box().minY())));
+    }
+
+    /** Whether there is no wall there. */
+    boolean isGap(int row) {
+        return isOpen && row < corners.get(1) && !isTower(row);
     }
 
     boolean isTower(int row) {
@@ -107,7 +114,7 @@ final class Rampart {
                 low[row] = Math.min(low[row], Mth.floor(ground));
                 high[row] = Math.max(high[row], Mth.ceil(ground));
             }
-            wet += high[row] < driest ? 1 : 0;
+            wet += high[row] < driest && !isGap(row) ? 1 : 0;
             walk[row] = Math.max(high[row], driest) + height;
         }
         if (wet * DRY > rows()) {
@@ -121,7 +128,7 @@ final class Rampart {
         }
         for (int row = 0; row < rows(); row++) {
             top[row] = walk[row];
-            if (!isGate(row) && (top[row] - high[row] < LEAST || top[row] - low[row] > MOST)) {
+            if (!isGate(row) && !isGap(row) && (top[row] - high[row] < LEAST || top[row] - low[row] > MOST)) {
                 return false;
             }
         }
@@ -189,7 +196,7 @@ final class Rampart {
             return Optional.empty();
         }
         for (int i = row; i <= row + rise + 1; i++) {
-            if (isGate(i) || isTower(i) || top[i] != top[row] || inside.get(i) != inside.get(row)) {
+            if (isGate(i) || isGap(i) || isTower(i) || top[i] != top[row] || inside.get(i) != inside.get(row)) {
                 return Optional.empty();
             }
         }

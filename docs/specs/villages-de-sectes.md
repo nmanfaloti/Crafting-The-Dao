@@ -159,7 +159,7 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 
 | Sujet | Choix |
 |---|---|
-| Découpage | 4a : désert et terres rouges. 4b : neige et montagnes. 4c : rivières, mer et marais. Chaque lot est montré, codé et essayé avant le suivant |
+| Découpage | 4a : désert et terres rouges. 4b : neige et montagnes. 4c : marais et mer. 4d : rivières. Chaque lot est montré, codé et essayé avant le suivant |
 | Bâtiments | Un mélange : les actuels changent de matériaux, et chaque ambiance reçoit ses propres bâtiments |
 | Tailles | Petit, moyen et grand partout, à 60 / 30 / 10 % |
 | Villages de Minecraft | Ils restent, à la même distance des nôtres qu'en plaine (lot 3c) |
@@ -250,6 +250,53 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 - **Codé :** `Tiers` (les paliers) est une partie facultative d'un `village_size` : profondeur, ruelle et place de chaque palier, hauteur minimum et maximum. La place et la direction choisies sont celles où il y a le moins de terre à déplacer.
 - **Mesuré :** choix de la place en 14, 29 et 50 ms en moyenne pour la neige (petit, moyen, grand), 19 et 35 ms pour la montagne ; pointes à 106 et 115 ms. Place trouvée 27 fois sur 30 en montagne.
 - **Limite :** si le haut d'un village de montagne touche un biome enneigé, la neige couvre une partie de ses ruelles.
+
+**Lot 4c : marais et bords de mer** — choix du 31/12/2026, spec et images validées, codé
+
+| Sujet | Marais, village sur pilotis | Bord de mer, bourg et port |
+|---|---|---|
+| Biomes | Marais, mangrove, les trois jungles | Plage : le centre du village est sur le sable, la mer d'un côté |
+| Tailles | Petit et moyen, à 60 / 30 | Petit, moyen, grand, à 60 / 30 / 10 % |
+| Forme | Toutes les maisons et les rues sont en planches, au-dessus de l'eau et de la boue, qui restent dessous | La grand-rue descend du dojo, sur la terre, jusqu'à un quai de pierre ; des pontons avancent sur l'eau |
+| Murs et toits *(par défaut)* | Bois de palétuvier et bambou, nattes ; tuiles brunes | Enduit blanc et bois sombre, bas des murs en pierre ; tuiles grises |
+| Sol des rues *(par défaut)* | Planches, garde-corps et lanternes au bord | Pavés, gravier et sable ; planches sur les pontons |
+| Bâtiments à lui | Bassins de lotus (remplacent les rizières), maison aux poisons, sanctuaire dans l'arbre | Marché aux poissons (remplace le marché), grande jonque que l'on visite, chantier naval |
+| Enceinte *(par défaut)* | Aucune ; un portique à l'entrée de la passerelle | Muraille au grand seulement, côté terre ; elle s'arrête au quai |
+| Sectes | Tang, taoïstes | Dongying |
+| Butin *(par défaut)* | Même valeur qu'en plaine, avec champignons, bambou, slime et fioles | Même valeur qu'en plaine, avec poissons, cordes, encre et prismarine |
+
+- **Hauteur des planches** *(par défaut)* : 2 blocs au-dessus de l'eau ; en jungle, 2 à 4 blocs au-dessus du sol. Les poteaux descendent jusqu'au fond. L'eau et le sol sous le village ne sont pas comblés.
+- **Relief du marais** *(par défaut)* : tout le village est au même niveau, avec quelques marches. Une jungle trop en pente n'est pas choisie. Une rampe ou un escalier rejoint la terre à l'entrée, et des échelles permettent de remonter de l'eau.
+- **Arbres :** ceux qui gênent les maisons et les passerelles sont enlevés ; la mangrove reste autour.
+- **Dojo** *(par défaut)* : au marais, sur sa propre plateforme, un peu plus haute, au bout de la passerelle principale. Au port, en haut de la rue, face à la mer.
+- **Port :** il cherche une plage avec assez de terre derrière et assez d'eau devant. Le quai est à 1 ou 2 blocs au-dessus de l'eau. La mer n'est pas comblée, sauf sous le quai.
+- **Bateaux :** de vrais bateaux de Minecraft, utilisables, amarrés aux pontons, et des barques en blocs comme décor. La jonque et la coque du chantier sont en blocs, elles ne naviguent pas.
+- **Par taille** *(par défaut)* :
+
+| Bâtiment | Petit | Moyen | Grand |
+|---|---|---|---|
+| Bassins de lotus (marais) | Oui | Oui | – |
+| Maison aux poisons (marais) | Une fois sur deux | Oui | – |
+| Sanctuaire dans l'arbre (marais) | Oui | Oui | – |
+| Pontons et bateaux (port) | 1 ponton | 2 pontons | 3 pontons |
+| Marché aux poissons (port) | Quelques étals | Oui | Oui |
+| Grande jonque (port) | Une fois sur deux | Oui | Oui |
+| Chantier naval (port) | Non | Oui | Oui |
+
+- **Versions :** 5 maisons par ambiance, 2 versions de chaque autre bâtiment neuf, comme aux lots 4a et 4b.
+- **Nouveaux blocs :** aucun. Lotus, filets et voiles sont faits avec les blocs du jeu et du mod. Un bloc neuf est demandé avant.
+- **`/locate structure` :** `ctdmod:small_swamp_village`, `ctdmod:medium_swamp_village`, `ctdmod:small_harbor_village`, `ctdmod:medium_harbor_village`, `ctdmod:large_harbor_village`. Les étiquettes par taille les contiennent aussi.
+- **Code :** les pilotis et le port sont deux parties facultatives d'un `village_size`, comme les paliers et la palissade. Les villages actuels ne changent pas.
+- **Fréquence :** la jungle, le marais et la plage n'ont pas de village murim aujourd'hui ; ils en gagnent. Les ports seront plus rares, car une plage est étroite.
+- **Performances :** objectif de 50 ms pour choisir la place.
+- **Tests :** ceux des autres ambiances, plus : aucune maison dans l'eau ; chaque maison et chaque ponton s'atteint à pied ; un garde-corps là où une passerelle domine l'eau ou le vide ; l'eau reste sous le village ; le bout de chaque ponton est sur l'eau ; on peut entrer dans la jonque.
+- **Ordre :** bâtiments, puis images à valider (les deux villages moyens, les bâtiments, les intérieurs), puis le code.
+
+Constaté en codant : une plage n'est retenue que si la mer est assez profonde devant et qu'il y a assez de terre sans falaise derrière. Sur 30 plages essayées, il y a place pour un petit port sur 19, un moyen sur 10, un grand sur 3 ; dans les jungles très pentues, il n'y a pas de village sur pilotis. Le sol sur pilotis suit de loin les pentes de la jungle, et coupe à moitié les petites bosses.
+
+![Lot 4c en jeu](villages-de-sectes/lot4c-en-jeu.jpg)
+
+**Lot 4d : rivières et lacs** — un canal creusé longe la grand-rue, avec quais, ponts en arc et barques. Le reste du QCM se fera après le lot 4c.
 
 ## 7. Les nouveaux blocs (lot 1)
 
@@ -387,7 +434,8 @@ Un lot à la fois, avec images avant de coder, puis essai en jeu.
 | 3c | Lootr, villages normaux, `/locate`, terrassement |
 | 4a | Désert et terres rouges |
 | 4b | Neige et montagnes |
-| 4c | Rivières et lacs, bords de mer, marais |
+| 4c | Marais et jungle, bords de mer |
+| 4d | Rivières et lacs |
 | 5 | Apparence, journée des habitants, disciples et défense |
 | 6 | Personnages spéciaux et dialogues |
 | 7 | Événements et attaques |

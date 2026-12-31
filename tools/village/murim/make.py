@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 import desert
 import fort
 import frost
+import harbor
+import marsh
 import peaks
 from city import CITY, ON_WALL
 from houses import HOUSES
@@ -26,12 +28,12 @@ DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/villag
 FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda", "market_hall", "market_row", "noodles", "noodles_bar", "tea_garden", "escort", "escort_ochre",
         "city_gate", "postern", "watchtower", "music_house", "manor", "manor_garden"}
 PLAINS = {**HOUSES, **SHOPS, **TOWN, **CITY}
-LANDS = (desert, fort, frost, peaks)
+LANDS = (desert, fort, frost, peaks, marsh, harbor)
 FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
 # One walks through these, or over them
 OPEN = ("_door", "_lantern", "_lantern_string", "_gate", "_cushion", "tatami", "petals", "_sign", "lantern", "_awning", "_eave", "bracket", "wheat", "carrots", "potatoes", "beetroots",
         "structure_block", "ink_scroll", "hanging_food", "_banner", "floor_mattress", "ladder", "key_rack", "smith_rack", "ginseng", "grass", "ginger", "_beam_end", "_canvas", "rail", "sugar_cane", "lily_pad", "fern", "orchid", "carpet", "dead_bush",
-        "snow", "_trapdoor", "campfire", "azalea", "allium", "lily_of_the_valley", "poppy")
+        "snow", "_trapdoor", "campfire", "azalea", "allium", "lily_of_the_valley", "poppy", "_mushroom", "cobweb", "chain", "dripleaf")
 BARRIERS = ("fence", "_wall", "balustrade")
 # Light goes through all but these
 OPAQUE = ("_planks", "_plaster", "_bricks", "bricks", "_tiles", "rammed_earth", "_log", "_wood", "andesite", "_paving", "_block", "zen_sand", "zen_gravel", "dirt", "farmland", "_beam", "_slope", "ridge", "_stairs", "sandstone", "terracotta", "sand", "_mud",
@@ -49,13 +51,13 @@ def is_flat(name):
 
 
 # A new land comes last: the draws of the others stay what they are
-ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS), **frost.frost(PLAINS, is_flat), **peaks.peaks(PLAINS)}
+ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS), **frost.frost(PLAINS, is_flat), **peaks.peaks(PLAINS), **marsh.marsh(PLAINS), **harbor.harbor(PLAINS)}
 ON_WALL = {name: height for part in (ON_WALL, *(land.ON_WALL for land in LANDS)) for name, height in part.items()}
 
 
 def is_open(b, p):
     name = b[p][0] if p in b else "air"
-    return name == "air" or name.endswith(OPEN)
+    return name.split(":")[-1] == "air" or name.endswith(OPEN)
 
 
 def stands(b, p, ground):
@@ -110,7 +112,7 @@ def inspect(name, b, ground, roof=None):
     for (x, y, z), (block, props, *more) in b.items():
         if block.endswith("lattice_door") and props["half"] == "lower" and (x, y, z) not in seen:
             wrong.append(f"door {x} {y} {z}")
-        if block.endswith("structure_block") and (x, y, z) not in seen:
+        if block.endswith("structure_block") and (x, y, z) not in seen and not more[0]["metadata"].endswith(":boat"):
             wrong.append(f"{more[0]['metadata']} {x} {y} {z}")
         if block.endswith(("floor_mattress", "_canopy_bed")) and props["part"] == "foot" and not any((x + a, y, z + c) in seen for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 0))):
             wrong.append(f"bed {x} {y} {z}")

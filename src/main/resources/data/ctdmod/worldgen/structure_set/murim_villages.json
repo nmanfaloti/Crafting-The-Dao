@@ -55,6 +55,26 @@
     {
       "structure": "ctdmod:medium_mountain_village",
       "weight": 30
+    },
+    {
+      "structure": "ctdmod:small_swamp_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_swamp_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:small_harbor_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_harbor_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_harbor_village",
+      "weight": 10
     }
   ],
   "placement": {

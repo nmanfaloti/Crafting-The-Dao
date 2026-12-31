@@ -147,6 +147,10 @@ public final class Earthwork {
             for (int z = bounds.minZ(); z <= bounds.maxZ(); z++) {
                 int i = index(x, z);
                 int square = square(x, z);
+                if (shaped.isSea(x, z)) {
+                    slacks[i] = NONE;
+                    continue;
+                }
                 if (ground[square]) {
                     levels[i] = (short) Math.round(shaped.height(x, z));
                     continue;

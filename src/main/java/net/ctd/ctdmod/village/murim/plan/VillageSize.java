@@ -2,6 +2,7 @@ package net.ctd.ctdmod.village.murim.plan;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -24,10 +25,12 @@ import net.minecraft.util.valueproviders.IntProvider;
  * @param town    when it has a wall
  * @param fence   when it has only a palisade
  * @param tiers   when it goes down a slope
+ * @param stilts  when it stands over the water
+ * @param quay    when it goes down to the sea
  * @param people  how many live there
  * @param wanted  what is built, the first ones choosing their place first
  */
-public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, IntProvider people, List<Wanted> wanted) {
+public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, Optional<Stilts> stilts, Optional<Quay> quay, IntProvider people, List<Wanted> wanted) {
     /** Room for what stands at the end of the street. */
     private static final int END = 26;
 
@@ -144,6 +147,20 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
                 Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(Tier::chance)).apply(in, Tier::new));
     }
 
+    /** @param rise over the ground, where it is not under water @param deepest how long the stilts can be */
+    public record Stilts(int rise, int deepest) {
+        private static final Codec<Stilts> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.intRange(1, 8).fieldOf("rise").forGetter(Stilts::rise),
+                Codec.intRange(4, 24).fieldOf("deepest").forGetter(Stilts::deepest)).apply(in, Stilts::new));
+    }
+
+    /** At the end of the main street. @param depth its rows @param half how far it goes on both sides */
+    public record Quay(int depth, int half) {
+        private static final Codec<Quay> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.intRange(6, 24).fieldOf("depth").forGetter(Quay::depth),
+                Codec.intRange(16, 80).fieldOf("half").forGetter(Quay::half)).apply(in, Quay::new));
+    }
+
     /** The row of the main street where one comes in, when something is around the village. */
     Optional<Integer> front() {
         return town.map(Town::front).or(() -> fence.map(Fence::front));
@@ -155,6 +172,15 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
             return END / 2;
         }
         return town.isPresent() ? (town.get().back + Town.OUT) / 2 : mount.map(high -> (high.run(high.highest) + END) / 2).orElse(0);
+    }
+
+    /** How far it goes behind the end of the main street, and on both sides of it. */
+    int behind() {
+        return town.map(wall -> wall.back + Town.OUT).orElse(END + mount.map(high -> high.run(high.terrace)).orElse(0));
+    }
+
+    int aside() {
+        return Math.max(quay.map(Quay::half).orElse(0), town.map(Town::half).orElse(lane + END));
     }
 
     /** How far the village goes from its middle. */
@@ -184,6 +210,12 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
         WATCH("watch"),
         /** Out of the wall, not far from the main gate. */
         OUTSIDE("outside"),
+        /** On the quay, facing the sea. */
+        QUAY("quay"),
+        /** From the quay, over the sea. */
+        PIER("pier"),
+        /** Afloat, at the end of a pier. */
+        MOORED("moored"),
         /** Anywhere between the houses, on the ground as it is. */
         GARDEN("garden");
 
@@ -222,7 +254,10 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
             Town.CODEC.optionalFieldOf("town").forGetter(VillageSize::town),
             Fence.CODEC.optionalFieldOf("fence").forGetter(VillageSize::fence),
             Tiers.CODEC.optionalFieldOf("tiers").forGetter(VillageSize::tiers),
+            Stilts.CODEC.optionalFieldOf("stilts").forGetter(VillageSize::stilts),
+            Quay.CODEC.optionalFieldOf("quay").forGetter(VillageSize::quay),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("people").forGetter(VillageSize::people),
             ExtraCodecs.nonEmptyList(Wanted.CODEC.listOf()).fieldOf("wanted").forGetter(VillageSize::wanted)).apply(in, VillageSize::new))
-            .validate(size -> size.lanes.isEmpty() == size.tiers.isPresent() ? DataResult.success(size) : DataResult.error(() -> "A village has either lanes or tiers"));
+            .validate(size -> size.lanes.isEmpty() == size.tiers.isPresent() ? DataResult.success(size) : DataResult.error(() -> "A village has either lanes or tiers"))
+            .validate(size -> Stream.of(size.tiers, size.stilts, size.quay).filter(Optional::isPresent).count() <= 1 ? DataResult.success(size) : DataResult.error(() -> "A village has only one of tiers, stilts and a quay"));
 }

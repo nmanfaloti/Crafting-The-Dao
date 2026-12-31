@@ -1,0 +1,245 @@
+{
+  "street": 82,
+  "lanes": [
+    {
+      "from": 0.4,
+      "to": 0.42,
+      "both": true
+    },
+    {
+      "from": 0.1,
+      "to": 0.12,
+      "both": true
+    }
+  ],
+  "lane": 78,
+  "square": {
+    "half": 18,
+    "depth": 30
+  },
+  "town": {
+    "front": 70,
+    "back": 56,
+    "sides": [
+      78,
+      64
+    ],
+    "height": 6,
+    "lanes": [
+      {
+        "from": 0.5,
+        "to": 0.52,
+        "both": true
+      }
+    ],
+    "gate": "city_gate",
+    "postern": "postern",
+    "tower": "tower"
+  },
+  "people": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 35,
+    "max_inclusive": 45
+  },
+  "quay": {
+    "depth": 12,
+    "half": 56
+  },
+  "wanted": [
+    {
+      "kinds": [
+        "dojo"
+      ],
+      "spot": "end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "pier"
+      ],
+      "spot": "pier",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "junk"
+      ],
+      "spot": "moored",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "pier"
+      ],
+      "spot": "pier",
+      "count": 2,
+      "needed": true
+    },
+    {
+      "kinds": [
+        "fish_market"
+      ],
+      "spot": "quay",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "shipyard"
+      ],
+      "spot": "quay",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "manor"
+      ],
+      "spot": "lane",
+      "count": 2
+    },
+    {
+      "kinds": [
+        "music"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "great_inn"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "treasure"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "well"
+      ],
+      "spot": "square",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "stall"
+      ],
+      "spot": "square",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "kinds": [
+        "temple"
+      ],
+      "spot": "lane_end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "escort"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "tea_house"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "noodles"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "apothecary"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "smithy"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "herbalist"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "town_house"
+      ],
+      "spot": "street",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 6,
+        "max_inclusive": 8
+      }
+    },
+    {
+      "kinds": [
+        "house"
+      ],
+      "spot": "quay",
+      "count": 5
+    },
+    {
+      "kinds": [
+        "large_inn"
+      ],
+      "spot": "street"
+    },
+    {
+      "kinds": [
+        "house"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 26,
+        "max_inclusive": 34
+      }
+    },
+    {
+      "kinds": [
+        "kitchen_garden"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "kinds": [
+        "tree"
+      ],
+      "spot": "garden",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 36,
+        "max_inclusive": 50
+      }
+    }
+  ]
+}

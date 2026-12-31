@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
@@ -55,7 +56,12 @@ public final class Residents {
 
     /** Tied to the post next to it, if there is one. */
     static void animal(ServerLevelAccessor level, BlockPos at, ResourceLocation kind) {
-        BuiltInRegistries.ENTITY_TYPE.getOptional(kind).map(type -> type.create(level.getLevel())).filter(Mob.class::isInstance).map(Mob.class::cast).ifPresent(one -> {
+        Optional<? extends Entity> made = BuiltInRegistries.ENTITY_TYPE.getOptional(kind).map(type -> type.create(level.getLevel()));
+        made.filter(one -> !(one instanceof Mob)).ifPresent(one -> {
+            one.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextInt(4) * 90, 0);
+            level.addFreshEntity(one);
+        });
+        made.filter(Mob.class::isInstance).map(Mob.class::cast).ifPresent(one -> {
             one.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
             one.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.STRUCTURE, null);
             Direction.Plane.HORIZONTAL.stream().map(at::relative).filter(post -> level.getBlockState(post).is(BlockTags.FENCES)).findFirst().ifPresent(post -> tie(one, post));

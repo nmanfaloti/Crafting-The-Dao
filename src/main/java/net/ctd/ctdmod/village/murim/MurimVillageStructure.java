@@ -12,9 +12,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
+import net.ctd.ctdmod.village.murim.plan.Deck;
 import net.ctd.ctdmod.village.murim.plan.Earthwork;
 import net.ctd.ctdmod.village.murim.plan.Ground;
 import net.ctd.ctdmod.village.murim.plan.Relief;
+import net.ctd.ctdmod.village.murim.plan.Shore;
 import net.ctd.ctdmod.village.murim.plan.Tiers;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan;
@@ -65,6 +67,10 @@ public class MurimVillageStructure extends Structure {
     private static final int WET = 1;
     /** Places tried, the most even first. */
     private static final int TRIED = 5;
+    /** The same, for a village on stilts: nothing can be done where the land goes through its floor. */
+    private static final int RAISED = 12;
+    /** How far the sea may be from its chunk: most of a harbour is behind its shore. */
+    private static final int SHORE = 80;
     /** Those whose land is shaped when none is good as it is: there is hardly ever a second one. */
     private static final int SHAPED = 3;
 
@@ -76,6 +82,9 @@ public class MurimVillageStructure extends Structure {
     }
 
     private record Slope(BlockPos centre, Tiers tiers) {
+    }
+
+    private record Coast(BlockPos centre, Shore shore) {
     }
 
     private final ResourceKey<VillageStyle> style;
@@ -103,7 +112,17 @@ public class MurimVillageStructure extends Structure {
 
     /** @param even places where the land may be good as it is @param all the most even first */
     public Optional<Site> choose(GenerationContext context, Relief relief, List<BlockPos> even, List<BlockPos> all) {
-        return size(context).tiers().isPresent() ? step(context, relief, all) : settle(context, relief, even).or(() -> shape(context, relief, all.stream().limit(SHAPED).toList()));
+        VillageSize wanted = size(context);
+        if (wanted.tiers().isPresent()) {
+            return step(context, relief, all);
+        }
+        if (wanted.stilts().isPresent()) {
+            return raise(context, relief, all, wanted.stilts().get());
+        }
+        if (wanted.quay().isPresent()) {
+            return moor(context, relief, all);
+        }
+        return settle(context, relief, even).or(() -> shape(context, relief, all.stream().limit(SHAPED).toList()));
     }
 
     private static Relief relief(GenerationContext context, Terrain terrain) {
@@ -118,7 +137,8 @@ public class MurimVillageStructure extends Structure {
     private List<Place> places(GenerationContext context, Terrain terrain) {
         VillageSize wanted = size(context);
         int half = wanted.street() / 2;
-        int around = Math.min(AROUND, (FURTHEST - wanted.reach()) / STEP * STEP);
+        // Those by the sea are not around their place: each one is looked at
+        int around = wanted.quay().isPresent() ? SHORE : Math.min(AROUND, (FURTHEST - wanted.reach()) / STEP * STEP);
         BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
         List<Place> places = new ArrayList<>();
         for (int x = -around; x <= around; x += STEP) {
@@ -180,6 +200,32 @@ public class MurimVillageStructure extends Structure {
                     Earthwork earth = new Earthwork(plan, style(context).earth(), relief, slope.tiers(), driest, limit);
                     return new Site(slope.centre(), earth.settle(plan), Optional.of(earth));
                 }).stream()).findFirst();
+    }
+
+    /** Over the first of these places where the ground is not too far down: the land stays as it is. */
+    private Optional<Site> raise(GenerationContext context, Relief relief, List<BlockPos> centres, VillageSize.Stilts stilts) {
+        return centres.stream().limit(RAISED).flatMap(centre -> planner(context, new Deck(relief, centre, size(context).reach(), stilts, context.chunkGenerator().getSeaLevel())).plan(centre, false).stream())
+                .map(plan -> new Site(plan.square(), plan, Optional.empty())).findFirst();
+    }
+
+    /** By the sea, around the one of these places, and the way, where the least land has to be moved. */
+    private Optional<Site> moor(GenerationContext context, Relief relief, List<BlockPos> centres) {
+        int driest = context.chunkGenerator().getSeaLevel();
+        BoundingBox start = new BoundingBox(context.chunkPos().getMiddleBlockPosition(0));
+        BoundingBox village = start.inflatedBy(FURTHEST);
+        return centres.stream().flatMap(centre -> Direction.Plane.HORIZONTAL.stream().flatMap(along -> Shore.fit(size(context), relief, centre, along, driest).map(shore -> new Coast(centre, shore)).stream()))
+                .filter(coast -> isIn(coast.shore().bounds(), village)).sorted(Comparator.comparingDouble(coast -> coast.shore().effort())).limit(SHAPED)
+                .flatMap(coast -> {
+                    Shore shore = coast.shore().soften(relief, driest);
+                    return planner(context, shore).plan(shore).map(plan -> {
+                        Earthwork earth = new Earthwork(plan, style(context).earth(), relief, shore, driest, start.inflatedBy(LAST));
+                        return new Site(coast.centre(), earth.settle(plan), Optional.of(earth));
+                    }).stream();
+                }).findFirst();
+    }
+
+    private static boolean isIn(BoundingBox small, BoundingBox big) {
+        return small.minX() >= big.minX() && small.maxX() <= big.maxX() && small.minZ() >= big.minZ() && small.maxZ() <= big.maxZ();
     }
 
     private VillagePlanner planner(GenerationContext context, Ground relief) {

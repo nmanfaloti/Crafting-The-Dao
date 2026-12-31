@@ -1,9 +1,11 @@
 package net.ctd.ctdmod.village.murim;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
@@ -19,11 +21,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -42,6 +46,10 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
     private static final String CELLS = "Cells";
     private static final String FIXTURES = "Fixtures";
     private static final int NO_STEP = -1;
+    /** The longest one. */
+    private static final int LADDER = 24;
+    /** The land would hide the walls, and must not come up to a deck. */
+    private static final Set<Surface> BARE = EnumSet.of(Surface.TERRACE, Surface.WALL, Surface.RAIL, Surface.DECK, Surface.PILE, Surface.QUAY);
 
     /** @param step the way up, none if it is flat */
     private record Cell(BlockPos ground, Surface surface, int step) {
@@ -125,18 +133,11 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
             }
             Groundwork.clear(level, cell.ground, HEADROOM);
             boolean isStep = cell.step != NO_STEP;
-            Groundwork.lay(level, cell.ground, switch (cell.surface) {
-                case PAVED -> materials.paving().getState(random, cell.ground);
-                // A path would turn to dirt under a step
-                case PATH -> (isStep ? materials.paving() : materials.path()).getState(random, cell.ground);
-                case VERGE, STAKE -> materials.verge();
-                case STAIRS, TERRACE -> materials.foundation();
-                case WALL, RAIL -> materials.wall().getState(random, cell.ground);
-            }, below -> switch (cell.surface) {
-                case PAVED, PATH, VERGE, STAKE -> materials.soil();
-                case STAIRS, TERRACE -> materials.foundation();
-                case WALL, RAIL -> materials.wall().getState(random, below);
-            });
+            if (cell.surface == Surface.DECK) {
+                level.setBlock(cell.ground, materials.paving().getState(random, cell.ground), Block.UPDATE_CLIENTS);
+            } else {
+                lay(level, random, cell);
+            }
             if (isStep) {
                 level.setBlock(cell.ground.above(), materials.step().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(cell.step)), Block.UPDATE_CLIENTS);
             }
@@ -145,12 +146,32 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
             if (box.isInside(fixture.pos())) {
                 if (fixture.fitting() == Fitting.STAKE) {
                     drive(level, fixture);
+                } else if (fixture.fitting() == Fitting.LADDER) {
+                    hang(level, fixture);
                 } else {
                     level.setBlock(fixture.pos(), state(fixture), Block.UPDATE_CLIENTS);
                     Groundwork.settle(level, fixture.pos());
                 }
             }
         }
+    }
+
+    private void lay(WorldGenLevel level, RandomSource random, Cell cell) {
+        VillageStyle.Materials materials = style.materials();
+        Groundwork.lay(level, cell.ground, switch (cell.surface) {
+            case PAVED, PILE -> materials.paving().getState(random, cell.ground);
+            // A path would turn to dirt under a step
+            case PATH -> (cell.step != NO_STEP ? materials.paving() : materials.path()).getState(random, cell.ground);
+            case VERGE, STAKE -> materials.verge();
+            case STAIRS, TERRACE -> materials.foundation();
+            case WALL, RAIL, QUAY -> materials.wall().getState(random, cell.ground);
+            case DECK -> throw new IllegalStateException("Nothing is under a deck");
+        }, below -> switch (cell.surface) {
+            case PAVED, PATH, VERGE, STAKE, PILE -> materials.soil();
+            case STAIRS, TERRACE, QUAY -> materials.foundation();
+            case WALL, RAIL -> materials.wall().getState(random, below);
+            case DECK -> throw new IllegalStateException("Nothing is under a deck");
+        });
     }
 
     private void drive(WorldGenLevel level, Fixture stake) {
@@ -161,6 +182,16 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         BlockPos tip = stake.pos().above(stake.variant());
         level.setBlock(tip, palisade.tip(), Block.UPDATE_CLIENTS);
         Groundwork.settle(level, tip);
+    }
+
+    /** From the edge of a deck to the ground, through the water. */
+    private static void hang(WorldGenLevel level, Fixture ladder) {
+        BlockState rungs = Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(ladder.variant()));
+        BlockPos.MutableBlockPos at = ladder.pos().mutable();
+        for (int i = 0; i < LADDER && !level.getBlockState(at).isSolid(); i++) {
+            level.setBlock(at, rungs.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(at).is(FluidTags.WATER)), Block.UPDATE_CLIENTS);
+            at.move(Direction.DOWN);
+        }
     }
 
     private BlockState state(Fixture fixture) {
@@ -177,6 +208,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
             case HANGING -> shade().light();
             case CLOTH -> shade().cloths().get(fixture.variant() % shade().cloths().size());
             case STAKE -> style.palisade().orElseThrow().stake();
+            case LADDER -> Blocks.LADDER.defaultBlockState();
             case LINE_X -> line(materials, Direction.Axis.X, fixture.pos());
             case LINE_Z -> line(materials, Direction.Axis.Z, fixture.pos());
         };
@@ -199,8 +231,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
 
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
-        // The land would hide the walls
-        return cells.stream().anyMatch(cell -> cell.surface == Surface.TERRACE || cell.surface == Surface.WALL || cell.surface == Surface.RAIL) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
+        return cells.stream().anyMatch(cell -> BARE.contains(cell.surface)) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
     }
 
     @Override
