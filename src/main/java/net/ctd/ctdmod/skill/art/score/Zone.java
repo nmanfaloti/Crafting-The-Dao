@@ -14,7 +14,7 @@ public interface Zone {
     /** All of it, and maybe more. */
     AABB bounds();
 
-    private static boolean isLevel(AABB body, double foot, double high) {
+    static boolean isLevel(AABB body, double foot, double high) {
         return body.minY <= foot + high && body.maxY >= foot - UNDER;
     }
 
@@ -22,7 +22,7 @@ public interface Zone {
         return (body.getXsize() + body.getZsize()) / 4;
     }
 
-    private static AABB box(Vec3 centre, double reach, double high) {
+    static AABB box(Vec3 centre, double reach, double high) {
         return new AABB(centre.x - reach, centre.y - UNDER, centre.z - reach, centre.x + reach, centre.y + high, centre.z + reach);
     }
 

@@ -267,4 +267,33 @@ public class BossWorldGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "empty", batch = "boss_world_8", timeoutTicks = 6000)
+    public static void theHeadOfWudangTurnsTheLakeOver(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        Vec3 before = p.position();
+        pass(h, head(h, "wudang"), p, lord -> {
+            WudangLeaderGameTests.theLakeIsClosed(h, p.serverLevel(), BlockPos.containing(lord.exile().orElseThrow().middle()));
+            // all they are asked is to last until he rises
+            p.setInvulnerable(true);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying(), "he rises: " + waited);
+            int lasted = 0;
+            while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
+                check(h, lord.leads().orElseThrow().isUntouched(), "nothing hurts him meanwhile");
+                lord.tick();
+            }
+            check(h, lasted > 200 && lasted < 280, "for a while: " + lasted);
+            check(h, Fighter.of(lord).isBroken(), "then he is out of breath");
+            p.setInvulnerable(false);
+            lord.kill();
+            live(p, 100);
+            check(h, p.level() == h.getLevel() && p.position().distanceTo(before) < 0.01, "back where they were: " + p.position().subtract(before));
+            p.discard();
+            h.succeed();
+        });
+    }
 }

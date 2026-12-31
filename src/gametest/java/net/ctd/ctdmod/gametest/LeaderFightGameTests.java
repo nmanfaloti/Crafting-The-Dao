@@ -25,6 +25,7 @@ import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
+import net.ctd.ctdmod.skill.art.shape.BoardShape;
 import net.ctd.ctdmod.skill.art.shape.ClosingShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
@@ -120,6 +121,8 @@ public class LeaderFightGameTests {
                     check(h, run <= RUN * (hands.timing().warn() + hands.from() / hands.speed()), "no time to reach the way out: " + hands);
                     check(h, hands.rows() == 1 || run <= RUN * hands.timing().gap(), "no time between two rows: " + hands);
                 }
+                // from the middle of a square to the next one of the other ink
+                case BoardShape board -> check(h, board.radius() / board.many() / 2 + 0.3 <= RUN * Math.min(board.last(), board.delay()), "no time to change square: " + board);
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }
         }));

@@ -31,6 +31,7 @@ import org.joml.Vector3f;
 import net.ctd.ctdmod.client.forge.weapon.LightBrush;
 import net.ctd.ctdmod.client.forge.weapon.LightBrush.Light;
 import net.ctd.ctdmod.client.fx.FxBrush;
+import net.ctd.ctdmod.client.vfx.InkBrush;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,6 +55,9 @@ public final class ArtLight {
 
     private final FxBrush fx;
     final LightBrush brush = new LightBrush(new Matrix4f());
+    /** For those that paint with ink: it hides what is behind, so it comes before the light. */
+    @Nullable
+    private InkBrush ink;
     private final List<Runnable> images = new ArrayList<>();
 
     ArtLight(FxBrush fx) {
@@ -134,7 +138,22 @@ public final class ArtLight {
     }
 
     /** All that was painted, then the images. */
+    public InkBrush ink() {
+        if (ink == null) {
+            ink = new InkBrush(fx);
+        }
+        return ink;
+    }
+
+    /** Where it is all seen from. */
+    public Vec3 eye() {
+        return fx.camera();
+    }
+
     void finish() {
+        if (ink != null) {
+            ink.paint();
+        }
         brush.paint();
         images.forEach(Runnable::run);
     }

@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "sword/swallow",
+      "style": "sword/taiji",
       "outfit": "ctdmod:wudang_disciple",
       "weapon": {
         "item": "ctdmod:wudang_disciple_sword",
@@ -12,14 +12,14 @@
       },
       "arts": [
         {
-          "skill": "ctdmod:twin_crescents",
+          "skill": "ctdmod:ink_thread",
           "drops": 0.05
         }
       ]
     },
     "expert": {
       "skill": "expert",
-      "style": "sword/swallow",
+      "style": "sword/taiji",
       "outfit": "ctdmod:wudang_expert",
       "weapon": {
         "item": "ctdmod:wudang_expert_sword",
@@ -27,7 +27,7 @@
       },
       "arts": [
         {
-          "skill": "ctdmod:twin_crescents",
+          "skill": "ctdmod:ink_thread",
           "drops": 0.05
         },
         {
@@ -38,7 +38,7 @@
     },
     "master": {
       "skill": "master",
-      "style": "sword/swallow",
+      "style": "sword/taiji",
       "outfit": "ctdmod:wudang_master",
       "weapon": {
         "item": "ctdmod:wudang_master_sword",
@@ -46,37 +46,328 @@
       },
       "arts": [
         {
-          "skill": "ctdmod:twin_crescents"
+          "skill": "ctdmod:ink_thread"
         },
         {
           "skill": "ctdmod:endless_circle",
           "drops": 0.04
         },
         {
-          "skill": "ctdmod:two_into_one",
+          "skill": "ctdmod:two_principles",
           "drops": 0.03
         }
       ]
     },
     "leader": {
       "skill": "master",
-      "style": "sword/swallow",
+      "style": "sword/taiji",
       "outfit": "ctdmod:wudang_leader",
       "weapon": {
         "item": "ctdmod:wudang_leader_sword",
         "drops": 0.05
       },
-      "arts": [
-        {
-          "skill": "ctdmod:twin_crescents"
+      "arts": [],
+      "leader": {
+        "vigor": {
+          "health": 420,
+          "each_player_more": 0.5,
+          "steady": 0.75
         },
-        {
-          "skill": "ctdmod:endless_circle"
+        "arena": {
+          "radius": 48,
+          "forgets": 600
         },
-        {
-          "skill": "ctdmod:two_into_one"
-        }
-      ]
+        "phases": [
+          {
+            "from": 1,
+            "rest": 110,
+            "arts": [
+              "ctdmod:ink_thread",
+              "ctdmod:endless_circle"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  7
+                ],
+                [
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 16,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            }
+          },
+          {
+            "from": 0.65,
+            "rest": 95,
+            "arts": [
+              "ctdmod:two_principles",
+              "ctdmod:force_returned"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  6,
+                  0,
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  8,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 12,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 560,
+              "lasts": 238,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "heavy",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#7F92B8",
+                      "bright": "#F2F6FF"
+                    },
+                    "look": "lake_turns",
+                    "shape": {
+                      "kind": "board",
+                      "radius": 25.5,
+                      "many": 7,
+                      "turns": 9,
+                      "delay": 32,
+                      "gap": 30,
+                      "last": 16,
+                      "high": 1.6,
+                      "lift": 0.42
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.3,
+            "rest": 75,
+            "arts": [
+              "ctdmod:whirlpool"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  5,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 8,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 300,
+              "every": 680,
+              "lasts": 290,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "heavy",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#7F92B8",
+                      "bright": "#F2F6FF"
+                    },
+                    "look": "lake_turns",
+                    "shape": {
+                      "kind": "board",
+                      "radius": 25.5,
+                      "many": 7,
+                      "turns": 13,
+                      "delay": 32,
+                      "gap": 26,
+                      "last": 13,
+                      "high": 1.6,
+                      "lift": 0.42
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 90,
+                "every": 110,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 6,
+                  "posture": 14,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#7F92B8",
+                    "bright": "#F2F6FF"
+                  },
+                  "look": "ink_jets",
+                  "shape": {
+                    "kind": "blasts",
+                    "pattern": "spiral",
+                    "range": 40,
+                    "count": 5,
+                    "radius": 2.4,
+                    "high": 5,
+                    "spread": 7,
+                    "delay": 16,
+                    "gap": 9,
+                    "warn": 15,
+                    "push": 0.1,
+                    "lift": 0.55
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ultimate": {
+          "art": "ctdmod:return_to_summit",
+          "from": 0.3,
+          "every": 800,
+          "falls": 185,
+          "opens": 80
+        },
+        "turn": {
+          "type": "ctdmod:qi_art",
+          "ward": "dodge",
+          "damage": 6,
+          "posture": 20,
+          "growth": 0.1,
+          "against_players": 0.8,
+          "color": {
+            "deep": "#7F92B8",
+            "bright": "#F2F6FF"
+          },
+          "look": "ink_opens",
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "aim": "author",
+            "range": 12,
+            "radius": 9,
+            "high": 4,
+            "push": 1.3,
+            "lift": 0.5
+          }
+        },
+        "held": 60,
+        "leaves": [
+          "ctdmod:force_returned",
+          "ctdmod:whirlpool",
+          "ctdmod:return_to_summit"
+        ],
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:ink_lake",
+          "place": "ink_lake",
+          "phase": 1,
+          "passes": 45
+        },
+        "bar": "white"
+      }
     }
   }
 }

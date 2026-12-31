@@ -97,7 +97,7 @@ public final class Defence {
     }
 
     /** A blow was turned against who gave it: their posture suffers, or they stagger if they have none. */
-    private static void unsettle(LivingEntity attacker, LivingEntity from, float cost) {
+    public static void unsettle(LivingEntity attacker, LivingEntity from, float cost) {
         Fighter fighter = Fighter.of(attacker);
         if (fighter != null) {
             if (fighter.losePosture(cost)) {

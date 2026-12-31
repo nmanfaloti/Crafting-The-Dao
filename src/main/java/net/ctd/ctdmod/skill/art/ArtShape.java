@@ -10,18 +10,24 @@ import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.skill.SkillEffect;
 import net.ctd.ctdmod.skill.art.shape.BellShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
+import net.ctd.ctdmod.skill.art.shape.BoardShape;
 import net.ctd.ctdmod.skill.art.shape.CageShape;
 import net.ctd.ctdmod.skill.art.shape.ChainShape;
 import net.ctd.ctdmod.skill.art.shape.CrescentShape;
 import net.ctd.ctdmod.skill.art.shape.ClosingShape;
 import net.ctd.ctdmod.skill.art.shape.CrossingShape;
+import net.ctd.ctdmod.skill.art.shape.EddyShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
 import net.ctd.ctdmod.skill.art.shape.WheelShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
+import net.ctd.ctdmod.skill.art.shape.GivenBackShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
+import net.ctd.ctdmod.skill.art.shape.PrinciplesShape;
 import net.ctd.ctdmod.skill.art.shape.PrintShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
+import net.ctd.ctdmod.skill.art.shape.SparedShape;
+import net.ctd.ctdmod.skill.art.shape.ThreadShape;
 import net.ctd.ctdmod.skill.art.shape.WaveShape;
 
 /** The form that the Qi of a {@link QiArt} takes in the world. It is told in the data of the art, and a new one only has to be added to {@link #KINDS}. */
@@ -41,7 +47,13 @@ public interface ArtShape {
             Map.entry(CrossingShape.KIND, CrossingShape.CODEC),
             Map.entry(WheelShape.KIND, WheelShape.CODEC),
             Map.entry(GrateShape.KIND, GrateShape.CODEC),
-            Map.entry(ClosingShape.KIND, ClosingShape.CODEC));
+            Map.entry(ClosingShape.KIND, ClosingShape.CODEC),
+            Map.entry(ThreadShape.KIND, ThreadShape.CODEC),
+            Map.entry(EddyShape.KIND, EddyShape.CODEC),
+            Map.entry(PrinciplesShape.KIND, PrinciplesShape.CODEC),
+            Map.entry(BoardShape.KIND, BoardShape.CODEC),
+            Map.entry(SparedShape.KIND, SparedShape.CODEC),
+            Map.entry(GivenBackShape.KIND, GivenBackShape.CODEC));
 
     /** Lazy: one of them is made of others. */
     Codec<ArtShape> CODEC = Codec.lazyInitialized(() -> Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown shape: " + kind), kind -> kind)
