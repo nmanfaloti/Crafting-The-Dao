@@ -6,6 +6,7 @@ import net.ctd.ctdmod.client.combat.MoonCut;
 import net.ctd.ctdmod.client.combat.anim.Shock;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.combat.feat.RiftWay;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -85,7 +86,25 @@ public final class Shocks {
             }
             case PALM -> WorldEffects.add(new PalmShock(at, heading.toVector3f(), shock.size(), shock.far(), shock.roll() * Mth.DEG_TO_RAD));
             case RIPPLE -> WorldEffects.add(new RippleShock(body.level(), new Vec3(at.x, under(body).y, at.z), shock.size(), rgb));
+            case LASH -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new CrescentShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD, PikeShock.CRIMSON));
+                WorldEffects.add(new CrescentShock(at, heading.toVector3f(), aside, shock.size() * PikeShock.WITHIN, shock.arc() * Mth.DEG_TO_RAD, PikeShock.PALE));
+            }
+            case FLAME_WHEEL -> WorldEffects.add(new FlameWheelShock(new Vec3(at.x, under(body).y, at.z), shock.size()));
+            case SPEAR_CROWN -> WorldEffects.add(new SpearCrownShock(new Vec3(at.x, under(body).y, at.z), shock.size()));
+            case DRAGON_THRUST -> WorldEffects.add(new DragonThrustShock(at, heading.toVector3f(), shock.size(), shock.far()));
+            case BLADE_LOTUS -> WorldEffects.add(new BladeLotusShock(new Vec3(at.x, under(body).y, at.z), shock.size(), shock.delay() * SharedConstants.TICKS_PER_SECOND));
+            case PIKE -> WorldEffects.add(new PikeShock(body, heading.toVector3f(), shock));
             case HANDS -> WorldEffects.add(new HandsShock(body, shock));
+            case INK -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vec3 aside = heading.cross(new Vec3(0, 1, 0)).scale(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new InkShock(at, heading, aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
+            case WATER -> WorldEffects.add(new WaterShock(new Vec3(at.x, under(body).y, at.z), shock.size()));
+            case TWO_INKS -> WorldEffects.add(new TwoInksShock(body, shock));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

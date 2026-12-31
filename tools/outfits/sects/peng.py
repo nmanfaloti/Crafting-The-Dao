@@ -214,4 +214,98 @@ def master():
     return out
 
 
-OUTFITS = {"disciple": disciple, "expert": expert, "master": master}
+FROST, NIGHT, GOLD, STEEL, SILVER, ICE = (rgb(c) for c in ("#ECEAE6", "#24232B", "#D6A445", "#2E2D35", "#B9B6B6", "#8FE6FF"))
+
+
+def white_pelt(seed=0):
+    return pelt(seed, FROST, NIGHT)
+
+
+def scarred(u, v, w, h, side):
+    """A bare chest: its muscles, and the four cuts a tiger left there."""
+    if side == "front":
+        if int(u + v * 0.55) % 3 == 0 and 3 < u + v * 0.55 < 10 and 2 < v < 9:
+            return tone(rgb("#B4553F"), 0.6)
+        if int(v) == 4 and u != w / 2 or int(u) == 4 and v > 5 or int(v) in (7, 9) and 2 < u < 6:
+            return tone(TAN, -1.8)
+    return tone(TAN, 0.4 if side == "top" else -0.2)
+
+
+def crown(u, v, w, h, side):
+    """The top of its head: stripes that come from the sides and point at the middle, as on a real one."""
+    if side == "bottom":
+        return tone(NIGHT, 0)
+    if side == "front":
+        far = abs(u - w / 2)
+        return NIGHT if v < h * 0.3 and (far < 0.6 or int(v) == 1 and far < 2.6) else tone(FROST, 0.2)
+    far, row = abs(u - w / 2) / (w / 2), int(v)
+    if side in ("left", "right"):
+        return NIGHT if int(u + v * 0.5) % 3 == 1 and v > 1 else tone(FROST, 0)
+    return NIGHT if row % 3 == 1 and far > 0.28 or row % 3 == 2 and far > 0.75 else tone(FROST, 0.5)
+
+
+def hood():
+    """The upper half of the white tiger, worn as a helmet: its fangs hang over his brow."""
+    k, at = 1.8, (0, 34.2, -0.2)
+    head = tiger("head", at, k, coat=FROST, stripe=NIGHT, light=tone(FROST, 1), eye=ICE)
+    out = head[:6] + head[10:]                              # without its lower jaw
+    out[0].paint = crown
+    for eye in out[-2:]:
+        eye.glow = True
+    fang = plain(IVORY, 0.1)
+    out += [Box("head", (s * 3.5 - 0.55, 28.6, -5.6), (1.1, 2.6, 1.1), fang) for s in (-1, 1)] + [Box("head", (s * 3.5 - 0.3, 27.7, -5.4), (0.6, 1, 0.7), fang) for s in (-1, 1)]
+    out += [Box("head", (x, 30.4, -5.9), (0.7, 0.9, 0.7), fang) for x in (-1.9, -0.9, 0.2, 1.2)]
+    # the skin of its neck falls behind him
+    out += [Box("head", (-5.4, 22.6, 3.9), (10.8, 11.4, 1.4), lobes(white_pelt(2), 4, 1.6), (-6, 0, 0), (0, 31, 4.4))]
+    out += [Box("head", (s * 5.3 - 0.6, 23, -1.6), (1.2, 8, 6), lobes(white_pelt(1), 2, 2), (0, 0, s * 9), (s * 5, 31, 0)) for s in (-1, 1)]
+    # a golden stone on its brow
+    out += [Box("head", (-0.8, 36.9, -5), (1.6, 1.6, 1.8), plain(GOLD, 0.3), (0, 0, 45))]
+    return out
+
+
+def leader():
+    """The White Tiger: he wears the one he killed, down to the ground."""
+    out = body(cloth(COAL, 0.4), TAN, eyes="#2F8FB5", brow="#D8D5D2")
+    out[1].paint = scarred
+    out += greaves(STEEL) + coat(COAL, GOLD, 12, 3)
+    # the great belt, and a tiger of gold that bites it
+    out += [Box("body", (-5.7, 10.8, -4), (11.4, 3.8, 8), edged(plain(BRICK, 0.35), GOLD, 1, ("top", "bottom")))] + tiger("body", (0, 12.9, -4.3), 0.95, coat=GOLD, stripe=LEATHER, light=tone(GOLD, 2), eye=ICE)
+    out += [Box("body", (-1.9, 1.6, -4.9), (3.8, 9, 0.6), lobes(edged(white_pelt(1), GOLD, 1, ("top",)), 1, 1.6), (6, 0, 0), (0, 10.6, -4.6))]
+    out += rivets([(s * 4.3, 12.7, -4.1) for s in (-1, 1)] + [(x, 12.7, 4.1) for x in (-4, -1.4, 1.4, 4)], GOLD)
+    # the red cape, torn, then the white skin over it
+    out += [Box("body", (-7.4, 1.8, 4.6), (7.5, 21.8, 0.5), lobes(cloth(BRICK, 1, 3), 2, 4), (-11, 0, -5), (0, 23.6, 4.6)), Box("body", (-0.1, 1.2, 4.6), (7.5, 22.4, 0.5), lobes(cloth(BRICK, 1, 5), 3, 4.6), (-11, 0, 5), (0, 23.6, 4.6)),
+            Box("body", (-5.8, 6.6, 5.4), (11.6, 17.6, 1), lobes(white_pelt(0), 3, 2.6), (-12, 0, 0), (0, 24, 5.4))]
+    out += [Box("body", (-6.6, 23, 1.2), (13.2, 2.8, 4.2), white_pelt(1), (-6, 0, 0))]
+    line = [(0, 8.6, 9), (0.3, 6.2, 10), (1, 4.3, 11), (2.2, 3.1, 12), (3.8, 2.8, 12.8), (5.3, 3.5, 13.3)]
+    # each part of the tail goes a little into the next one, or the bends would be open
+    longer = lambda a, b: tuple(q + (q - p) * 0.22 for p, q in zip(a, b))
+    out += [bar("body", longer(b, a), longer(a, b), 1.7 - 0.02 * i, plain(NIGHT if i % 2 else FROST, 0.3)) for i, (a, b) in enumerate(zip(line, line[1:]))]
+    # its fore paws are tied on his chest
+    for s, y in ((-1, 16.6), (1, 17.4)):
+        x = s * 4.5
+        out += [Box("body", (x - 1.3, y + 1.4, -4.5), (2.6, 23.6 - y, 1.1), white_pelt(s + 1), (0, 0, -s * 6), (x, 24, -4)), Box("body", (x - 1.7, y - 0.6, -5.2), (3.4, 2.5, 1.9), plain(FROST, 0.3))]
+        out += [Box("body", (x - 1.5 + i * 1.1, y - 1.5, -5.4), (0.8, 1.5, 0.8), plain(NIGHT, 0.15)) for i in range(3)]
+    for arm, x, s in ARMS:
+        m = x + 2
+        # black plates edged with gold, the highest one raised like a wing
+        for i, (y, reach, lean) in enumerate(((23.2, 3.9, 16), (20.8, 3.5, 13), (18.7, 3.2, 10))):
+            low = m - 3.6 if s < 0 else m - 2.4
+            out.append(Box(arm, (low, y, -reach), (6, 2.4, reach * 2), edged(plain(tone(STEEL, 0.7 * i), 0.4), GOLD, 0.9), (0, 0, -s * lean), (m - s * 1.6, y + 2, 0)))
+            out.append(Box(arm, (m + s * 3.6 - 0.8, y + 0.4 + 0.5 * (2 - i), -0.9), (1.6, 1.4, 1.8), plain(GOLD, 0.3), (0, 0, -s * lean), (m - s * 1.6, y + 2, 0)))
+        out += [bar(arm, (m + s * 1.6, 25.4, z), (m + s * 4.6, 28.4 - abs(z) * 0.5, z * 1.3), 1.1, plain(IVORY, 0.2)) for z in (-2, 0, 2)]
+        # bare arms, then bracers with the claws of the beast
+        out += [Box(arm, (x - 0.9, 12.9, -2.9), (5.8, 5, 5.8), edged(plain(COAL, 0.3), GOLD, 0.8, ("top", "bottom")))] + [Box(arm, (x - 1.1, 15, -3.1), (6.2, 0.8, 6.2), plain(GOLD, 0.3))]
+        out += [bar(arm, (m + s * 2.8, 17.4, z), (m + s * 4.9, 13.2, z), 0.8, plain(IVORY, 0.15)) for z in (-1.7, 0, 1.7)]
+    # silver hair under the hood, and a beard in two braids
+    s0 = strands(SILVER)
+    out += hood() + [Box("head", (-4.5, 23.6, 1), (9, 6.6, 3.4), s0)]
+    for s in (-1, 1):
+        out += [Box("head", (s * 4.5 - 0.5, 21.4, -4.3), (1, 7.6, 2.6), s0, (0, 0, s * 4), (s * 4.5, 29, -3)), Box("head", (s * 1.4 - 1.3, 25.1, -4.9), (2.6, 0.9, 1), s0, (0, 0, -s * 13))]
+        out += [Box("head", (s * 1.3 - 0.75, 20.4, -5.3), (1.5, 2.6, 1.4), strands(SILVER, 2 + s), (0, 0, s * 5)), Box("head", (s * 1.4 - 0.9, 19.8, -5.5), (1.8, 0.9, 1.8), plain(GOLD, 0.3), own=True), Box("head", (s * 1.4 - 0.55, 18.4, -5.2), (1.1, 1.6, 1.2), strands(SILVER, 3))]
+    out += [Box("head", (-4.3, 22.6, -4.9), (8.6, 2.6, 1.6), lobes(s0, 4, 1.2))]
+    # an old cut across his left eye
+    out += [Box("head", (1.7, 25.6, -4.12), (0.6, 4, 0.2), plain(rgb("#B4553F"), 0.2), (0, 0, -12))]
+    return out
+
+
+OUTFITS = {"disciple": disciple, "expert": expert, "master": master, "leader": leader}

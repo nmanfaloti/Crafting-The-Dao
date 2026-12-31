@@ -61,9 +61,9 @@
     "leader": {
       "skill": "master",
       "style": "sabre/tiger",
-      "outfit": "ctdmod:peng_master",
+      "outfit": "ctdmod:peng_leader",
       "weapon": {
-        "item": "ctdmod:peng_master_sabre",
+        "item": "ctdmod:peng_leader_sabre",
         "drops": 0.05
       },
       "arts": [],

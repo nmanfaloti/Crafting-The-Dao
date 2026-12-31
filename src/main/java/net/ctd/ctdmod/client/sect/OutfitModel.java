@@ -4,11 +4,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.StreamSupport;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import net.ctd.ctdmod.CTDMod;
@@ -34,12 +37,13 @@ final class OutfitModel {
 
     private OutfitModel(JsonObject json) {
         float size = GsonHelper.getAsFloat(json, "size");
+        List<OutfitFloat> floats = StreamSupport.stream(GsonHelper.getAsJsonArray(json, "floats", new JsonArray()).spliterator(), false).map(each -> OutfitFloat.read(each.getAsJsonObject())).toList();
         NAMES.forEach((slot, name) -> {
             if (json.has(name)) {
-                pieces.put(slot, new OutfitPiece(GsonHelper.getAsJsonArray(json, name), size));
+                pieces.put(slot, new OutfitPiece(GsonHelper.getAsJsonArray(json, name), size, floats));
             }
         });
-        person = json.has(PERSON) ? new OutfitPiece(GsonHelper.getAsJsonArray(json, PERSON), size) : null;
+        person = json.has(PERSON) ? new OutfitPiece(GsonHelper.getAsJsonArray(json, PERSON), size, floats) : null;
     }
 
     static void register(RegisterClientReloadListenersEvent event) {

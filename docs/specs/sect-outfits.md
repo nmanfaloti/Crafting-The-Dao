@@ -46,7 +46,9 @@ Donner un visage aux dix sectes : leurs membres portent leur tenue en volume, et
 | Expert | 15 | Fer |
 | Maître | 20, avec un peu de solidité | Diamant |
 
-Elles s'usent, s'enchantent et se réparent entre elles à l'enclume. Aucune ne se fabrique.
+Elles s'usent, s'enchantent et se réparent entre elles à l'enclume. Aucune ne se fabrique. La tenue d'un chef de secte protège et tombe comme celle d'un maître *(choix par défaut)*.
+
+Certains morceaux d'une tenue peuvent flotter autour de celui qui la porte : ils se balancent doucement, repliés, et s'ouvrent quand il se bat. Les joueurs qui portent la tenue ont le même effet.
 
 ### Butin
 
@@ -69,6 +71,7 @@ La pièce est tirée au hasard parmi celles de sa tenue, et seulement si c'est u
 | `combat/foe/WanderingCultivator` | Peut appartenir à une secte ; ses errants n'en ont pas |
 | `client/sect/OutfitModel` | Lit les volumes d'une tenue, par partie du corps |
 | `client/sect/OutfitLayer` | Les dessine sur le joueur et sur le PNJ, avec la même pose que le corps |
+| `tools/outfits/sects/leaders.py` | Les chefs de sept sectes ; `floating(...)` de `tailor.py` y décrit ce qui flotte, et `OutfitFloat` le joue en jeu |
 | `tools/outfits/sects/export.py` | Range chaque morceau dans sa pièce et écrit volumes et textures |
 
 ## Extensibilité

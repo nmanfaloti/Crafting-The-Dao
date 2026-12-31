@@ -322,6 +322,7 @@ public class MasteryGameTests {
         check(h, StyleKnowledge.of(p).learned().containsAll(all), "all are learned");
         command(p, "mastery all master");
         check(h, all.stream().allMatch(style -> StyleMastery.level(p, style) == MasteryLevel.MASTER), "and mastered");
+        command(p, "style " + SWALLOW);                                  // the one they fight with: all of them share the sword
         command(p, "forget " + SWALLOW);
         PlayerStyles left = StyleKnowledge.of(p);
         check(h, !left.knows(SWALLOW) && left.of("sword").equals("sword") && left.progress(SWALLOW).equals(StyleProgress.NONE), "one is forgotten, with its mastery");

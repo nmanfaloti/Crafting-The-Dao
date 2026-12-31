@@ -1,0 +1,53 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:tang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 10,
+    "posture": 24,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#35D67A",
+      "bright": "#C58BFF"
+    },
+    "look": "spider_legs",
+    "ail": {
+      "id": "minecraft:poison",
+      "amplifier": 0,
+      "duration": 60
+    },
+    "shape": {
+      "kind": "blasts",
+      "pattern": "spiral",
+      "range": 24,
+      "count": 6,
+      "radius": 1.7,
+      "high": 7,
+      "spread": 5.5,
+      "delay": 20,
+      "gap": 9,
+      "warn": 14,
+      "push": 0.2,
+      "lift": 0.35,
+      "scar": 1.5
+    }
+  }
+}

@@ -7,6 +7,7 @@ place in pixels from the top left corner, as seen from outside, and answers a co
 """
 import colorsys
 import math
+from dataclasses import dataclass
 
 SIDES = ("front", "back", "left", "right", "top", "bottom")
 # where each part of the body turns
@@ -130,10 +131,14 @@ def product(a, b):
 
 
 class Box:
-    """A painted box: its low corner, its size, and a turn around a point."""
+    """
+    A painted box: its low corner, its size, and a turn around a point. own: it is flesh, that nobody else can wear.
+    piece: which one it belongs to, when its place does not tell it. floats: how it moves by itself.
+    """
+    piece = floats = None
 
-    def __init__(self, part, low, size, paint, turn=None, around=None, glow=False):
-        self.glow = glow
+    def __init__(self, part, low, size, paint, turn=None, around=None, glow=False, own=False):
+        self.glow, self.own = glow, own
         self.part, self.low, self.size, self.paint = part, low, size, paint
         self.turn = turn if turn is None or isinstance(turn[0], tuple) else rotation(*turn)
         self.around = around or tuple(a + b / 2 for a, b in zip(low, size))
@@ -156,6 +161,36 @@ class Box:
                 ("top", ((x, Y, Z), (X, Y, Z), (X, Y, z), (x, Y, z)), (w, d)),
                 ("bottom", ((x, y, z), (X, y, z), (X, y, Z), (x, y, Z)), (w, d))):
             yield side, [self.placed(c) for c in corners], size
+
+
+@dataclass(frozen=True)
+class Floating:
+    """
+    How something hovers around its wearer. It is sewn where it goes when they fight; the rest of the time it is moved by rest, in pixels, and turned by turn.
+    period: seconds of a swing, phase: where it starts in it, from 0 to 1. bob: how high it goes, in pixels, sway: how far it leans, in degrees.
+    late: from 0 to 1, how long after the first ones it goes to its place. Turns are in degrees around its middle, from the front, to the left of whoever looks.
+    """
+    middle: tuple
+    rest: tuple = (0, 0, 0)
+    turn: float = 0
+    period: float = 4
+    phase: float = 0
+    bob: float = 0
+    sway: float = 0
+    late: float = 0
+
+
+def floating(how, boxes):
+    for box in boxes:
+        box.floats = how
+    return boxes
+
+
+def worn(piece, boxes):
+    """Boxes that belong to a piece, wherever they are."""
+    for box in boxes:
+        box.piece = piece
+    return boxes
 
 
 def bar(part, a, b, thick, paint, glow=False):
@@ -190,14 +225,14 @@ def flower(part, centre, size, petal, heart, turn=(0, 0, 0), count=5):
 
 
 def sheet(boxes, density=1):
-    """Paints all the faces in one picture. Answers its size, its pixels, and the faces: part, corners, place in it, whether it glows."""
+    """Paints all the faces in one picture. Answers its size, its pixels, and the faces: part, corners, place in it, whether it glows, how it floats."""
     todo = []
     for box in boxes:
         for side, corners, (w, h) in box.faces():
             cols, rows = max(1, round(w * density)), max(1, round(h * density))
             pixels = [[box.paint((i + 0.5) * w / cols, (j + 0.5) * h / rows, w, h, side) for i in range(cols)] for j in range(rows)]
             if any(p is not None for row in pixels for p in row):
-                todo.append((box.part, corners, pixels, box.glow))
+                todo.append((box.part, corners, pixels, box.glow, box.floats))
     order = sorted(range(len(todo)), key=lambda i: (-len(todo[i][2]), -len(todo[i][2][0])))
     size = 64
     while True:
@@ -216,9 +251,9 @@ def sheet(boxes, density=1):
         size *= 2
     picture = [[None] * size for _ in range(size)]
     faces = []
-    for i, (part, corners, pixels, glow) in enumerate(todo):
+    for i, (part, corners, pixels, glow, floats) in enumerate(todo):
         x, y = at[i]
         for j, row in enumerate(pixels):
             picture[y + j][x:x + len(row)] = row
-        faces.append((part, corners, (x, y, len(pixels[0]), len(pixels)), glow))
+        faces.append((part, corners, (x, y, len(pixels[0]), len(pixels)), glow, floats))
     return size, picture, faces

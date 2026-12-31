@@ -57,6 +57,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:taoistes_leader",
+      "weapon": {
+        "item": "ctdmod:taoistes_leader_sword",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:thunder_talisman"
+        },
+        {
+          "skill": "ctdmod:five_thunders"
+        },
+        {
+          "skill": "ctdmod:dipper_altar"
+        }
+      ]
     }
   }
 }

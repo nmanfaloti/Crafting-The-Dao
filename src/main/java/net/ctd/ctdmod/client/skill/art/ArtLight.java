@@ -2,14 +2,19 @@ package net.ctd.ctdmod.client.skill.art;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.ctd.ctdmod.client.vfx.Spirit;
 import net.ctd.ctdmod.skill.art.ArtColor;
+import it.unimi.dsi.fastutil.floats.FloatUnaryOperator;
+import net.ctd.ctdmod.client.vfx.DragonBody;
 import net.ctd.ctdmod.client.vfx.GoldenHand;
+import net.ctd.ctdmod.client.vfx.IronBrush;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.client.vfx.TigerBody;
+import net.ctd.ctdmod.client.vfx.WarPikes;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimations;
@@ -31,6 +36,7 @@ import org.joml.Vector3f;
 import net.ctd.ctdmod.client.forge.weapon.LightBrush;
 import net.ctd.ctdmod.client.forge.weapon.LightBrush.Light;
 import net.ctd.ctdmod.client.fx.FxBrush;
+import net.ctd.ctdmod.client.vfx.InkBrush;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,6 +60,10 @@ public final class ArtLight {
 
     private final FxBrush fx;
     final LightBrush brush = new LightBrush(new Matrix4f());
+    /** For those that paint with ink: it hides what is behind, so it comes before the light. */
+    @Nullable
+    private InkBrush ink;
+    private final IronBrush iron = new IronBrush();
     private final List<Runnable> images = new ArrayList<>();
 
     ArtLight(FxBrush fx) {
@@ -133,8 +143,24 @@ public final class ArtLight {
         });
     }
 
+    public InkBrush ink() {
+        if (ink == null) {
+            ink = new InkBrush(fx);
+        }
+        return ink;
+    }
+
+    /** Where it is all seen from. */
+    public Vec3 eye() {
+        return fx.camera();
+    }
+
     /** All that was painted, then the images. */
     void finish() {
+        iron.paint();
+        if (ink != null) {
+            ink.paint();
+        }
         brush.paint();
         images.forEach(Runnable::run);
     }
@@ -182,6 +208,39 @@ public final class ArtLight {
     public void spreadHand(Vec3 at, Vec3 way, Vec3 fingers, float half, boolean right, int rgb, float shown) {
         if (shown > 0.01f) {
             GoldenHand.spread(fx, local(at), way.toVector3f(), fingers.toVector3f(), half, right, rgb, shown);
+        }
+    }
+
+    /**
+     * Spears of the Yang, painted at once, under all the light.
+     *
+     * @param foot  the origin of the model: see {@link WarPikes.Model}
+     * @param along where the points look, of length 1
+     * @param ahead what is before the model, as far as it is square to them
+     * @param heat  how much the blades burn, 0 to 1
+     */
+    public void pikes(WarPikes.Model model, Vec3 foot, Vec3 along, Vec3 ahead, float size, int rgb, float heat, float shown) {
+        if (shown > 0.01f) {
+            Vector3f up = along.toVector3f();
+            Vector3f front = ahead.toVector3f();
+            front.fma(-front.dot(up), up).normalize();
+            WarPikes.paint(fx, model, local(foot), up, front, size, rgb, heat, shown);
+        }
+    }
+
+    /**
+     * A dragon of red lacquer and gold whose body follows a path, painted at once, under all the light.
+     *
+     * @param path  from the distance behind its snout, in blocks
+     * @param thick share of its thickness that is left, from the same distance
+     */
+    public void dragon(Function<Float, Vec3> path, FloatUnaryOperator thick, float size, int rgb, int glow, float shown, int seed) {
+        if (shown > 0.01f) {
+            boolean far = local(path.apply(0f)).lengthSquared() > FAR * FAR;
+            DragonBody.render(fx.pose(), fx.buffers(), behind -> local(path.apply(behind)), null, size, thick, far, Spirit.Matter.LACQUER, rgb, glow, Math.min(1, shown), seed);
+            if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+                now.endBatch();
+            }
         }
     }
 
@@ -236,6 +295,33 @@ public final class ArtLight {
         stack.popPose();
         if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
             now.endBatch();
+        }
+    }
+
+    /** Something solid from a place to another, under all the light. @param half its thickness at its start, and {@code end} at its end */
+    public void bar(IronBrush.Matter matter, Vec3 from, Vec3 to, float half, float end, int sides, int rgb, float shown) {
+        iron.bar(matter, local(from), local(to), half, end, sides, rgb, shown);
+    }
+
+    /** A solid sheet between two edges, from its root to its tip. */
+    public void leaf(IronBrush.Matter matter, Vec3[] left, Vec3[] right, int rgb, float shown) {
+        Vector3f[] a = new Vector3f[left.length];
+        Vector3f[] b = new Vector3f[right.length];
+        for (int i = 0; i < left.length; i++) {
+            a[i] = local(left[i]);
+            b[i] = local(right[i]);
+        }
+        iron.sheet(matter, a, b, rgb, shown);
+    }
+
+    /** A line of light through places, turned to the viewer. @param whole whether its ends are thin */
+    public void path(Light light, Vec3[] places, float half, int rgb, float strength, boolean whole, int seed) {
+        if (strength >= 0.01f) {
+            Vector3f[] line = new Vector3f[places.length];
+            for (int i = 0; i < places.length; i++) {
+                line[i] = local(places[i]);
+            }
+            brush.ribbon(light, line, along -> half, rgb, along -> strength, whole, seed);
         }
     }
 

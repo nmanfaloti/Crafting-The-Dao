@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "spear/dragon",
+      "style": "spear/family",
       "outfit": "ctdmod:yang_disciple",
       "weapon": {
         "item": "ctdmod:yang_disciple_spear",
@@ -19,7 +19,7 @@
     },
     "expert": {
       "skill": "expert",
-      "style": "spear/dragon",
+      "style": "spear/family",
       "outfit": "ctdmod:yang_expert",
       "weapon": {
         "item": "ctdmod:yang_expert_spear",
@@ -38,7 +38,7 @@
     },
     "master": {
       "skill": "master",
-      "style": "spear/dragon",
+      "style": "spear/family",
       "outfit": "ctdmod:yang_master",
       "weapon": {
         "item": "ctdmod:yang_master_spear",
@@ -57,6 +57,413 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "spear/family",
+      "outfit": "ctdmod:yang_leader",
+      "weapon": {
+        "item": "ctdmod:yang_leader_spear",
+        "drops": 0.05
+      },
+      "arts": [],
+      "leader": {
+        "vigor": {
+          "health": 420,
+          "each_player_more": 0.5,
+          "steady": 0.75
+        },
+        "arena": {
+          "radius": 48,
+          "forgets": 600
+        },
+        "phases": [
+          {
+            "from": 1,
+            "rest": 110,
+            "arts": [
+              "ctdmod:breakthrough",
+              "ctdmod:pear_blossoms"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  0,
+                  0,
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 16,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 620,
+              "lasts": 132,
+              "opens": 75,
+              "rises": 0,
+              "waves": [
+                {
+                  "at": 2,
+                  "movement": "whirl",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 8,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0322E",
+                      "bright": "#FFE6DE"
+                    },
+                    "look": "fire_whirl",
+                    "shape": {
+                      "kind": "whirl",
+                      "range": 40,
+                      "from": 2.6,
+                      "to": 8.5,
+                      "high": 4,
+                      "speed": 0.15,
+                      "legs": 14,
+                      "leg": 6,
+                      "again": 12,
+                      "delay": 24,
+                      "warn": 24,
+                      "push": 0.7,
+                      "lift": 0.3
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.65,
+            "rest": 95,
+            "arts": [
+              "ctdmod:seven_banners",
+              "ctdmod:iron_rank"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  6,
+                  0,
+                  0,
+                  0,
+                  5
+                ],
+                [
+                  0,
+                  0,
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 12,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 560,
+              "lasts": 236,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 10,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 9,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0322E",
+                      "bright": "#FFE6DE"
+                    },
+                    "look": "spear_charge",
+                    "shape": {
+                      "kind": "palms",
+                      "range": 40,
+                      "rows": 2,
+                      "turn": 90,
+                      "slots": 9,
+                      "faces": false,
+                      "width": 6,
+                      "depth": 2.5,
+                      "high": 4,
+                      "from": 24,
+                      "speed": 1.2,
+                      "delay": 22,
+                      "gap": 36,
+                      "warn": 20,
+                      "push": 0.9,
+                      "lift": 0.25
+                    }
+                  }
+                },
+                {
+                  "at": 104,
+                  "movement": "plunge",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 11,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0322E",
+                      "bright": "#FFE6DE"
+                    },
+                    "look": "sky_spear",
+                    "shape": {
+                      "kind": "sky_spear",
+                      "range": 40,
+                      "radius": 5,
+                      "high": 8,
+                      "leaves": 8,
+                      "waves": 2,
+                      "reach": 27,
+                      "thick": 1.2,
+                      "crest": 0.8,
+                      "speed": 0.55,
+                      "delay": 56,
+                      "gap": 22,
+                      "warn": 26,
+                      "push": 0.8,
+                      "lift": 0.4,
+                      "scar": 1.5
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.3,
+            "rest": 75,
+            "arts": [
+              "ctdmod:dragon_spear"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  5,
+                  0,
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 8,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 640,
+              "lasts": 226,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 10,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#F0322E",
+                      "bright": "#FFE6DE"
+                    },
+                    "look": "living_dragon",
+                    "shape": {
+                      "kind": "swoop",
+                      "range": 40,
+                      "circle": 17,
+                      "height": 11,
+                      "count": 5,
+                      "width": 4,
+                      "high": 3.5,
+                      "speed": 2.4,
+                      "trail": 2.6,
+                      "burns": 80,
+                      "again": 12,
+                      "share": 0.35,
+                      "delay": 44,
+                      "gap": 38,
+                      "warn": 20,
+                      "push": 0.9,
+                      "lift": 0.4
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 70,
+                "every": 90,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 6,
+                  "posture": 14,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#F0322E",
+                    "bright": "#FFE6DE"
+                  },
+                  "look": "falling_spear",
+                  "shape": {
+                    "kind": "blasts",
+                    "pattern": "one",
+                    "range": 40,
+                    "count": 3,
+                    "radius": 2.4,
+                    "high": 5,
+                    "delay": 18,
+                    "gap": 12,
+                    "warn": 16,
+                    "push": 0.3,
+                    "lift": 0.3
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ultimate": {
+          "art": "ctdmod:thousand_spears",
+          "from": 0.3,
+          "every": 800,
+          "falls": 150,
+          "opens": 80
+        },
+        "turn": {
+          "type": "ctdmod:qi_art",
+          "ward": "dodge",
+          "damage": 6,
+          "posture": 20,
+          "growth": 0.1,
+          "against_players": 0.8,
+          "color": {
+            "deep": "#F0322E",
+            "bright": "#FFE6DE"
+          },
+          "look": "general_turn",
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "aim": "author",
+            "range": 12,
+            "radius": 9,
+            "high": 4,
+            "push": 1.3,
+            "lift": 0.5
+          }
+        },
+        "held": 60,
+        "leaves": [
+          "ctdmod:iron_rank",
+          "ctdmod:dragon_spear",
+          "ctdmod:thousand_spears"
+        ],
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:sunset_field",
+          "place": "sunset_field",
+          "phase": 1,
+          "passes": 45
+        },
+        "bar": "red"
+      }
     }
   }
 }

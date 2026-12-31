@@ -31,6 +31,14 @@ final class DongyingScabbard extends PlainScabbard {
         return scabbard;
     }
 
+    /** Deep blue lacquer that the foam covers from end to end. */
+    static DongyingScabbard leader() {
+        DongyingScabbard scabbard = new DongyingScabbard(dyed(PAINT, 0x18285C), dyed(METAL, 0xDDB04A), dyed(SILK, 0xE6EAF2));
+        scabbard.sea(FOAM, 0.985f, 17, 0.0021f);
+        scabbard.moon(dyed(METAL, 0xDDB04A), dyed(SPIRIT_GEM, 0x5C9CF0), 0.36f);
+        return scabbard;
+    }
+
     /** A place on one of its flats, from the back at -1 to the edge at 1. */
     private static Vector3f on(float y, float aside, int front, float above) {
         return around(y, front * (float) Math.acos(Mth.clamp(aside, -1, 1)) / Mth.TWO_PI, above);

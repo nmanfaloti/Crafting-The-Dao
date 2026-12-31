@@ -16,8 +16,6 @@ record CrescentLook(int edge, int body, boolean dark, Light motes, SoundEvent so
         int bright = told.color().bright();
         boolean odd = told.index() % 2 == 1;
         return switch (told.look()) {
-            // the night first, then the day
-            case "yin_yang" -> new CrescentLook(bright, deep, !odd, Light.SHARD, SoundEvents.BREEZE_IDLE_AIR);
             // soot, then the fire that was under it
             case "soot" -> new CrescentLook(odd ? bright : deep, deep, !odd, Light.SHARD, SoundEvents.BLAZE_SHOOT);
             default -> new CrescentLook(bright, deep, false, Light.PETAL, SoundEvents.CHERRY_LEAVES_BREAK);

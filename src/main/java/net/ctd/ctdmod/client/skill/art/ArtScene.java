@@ -15,6 +15,7 @@ import net.ctd.ctdmod.client.fx.WorldEffect;
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.network.ArtAimPayload;
 import net.ctd.ctdmod.network.ArtHitPayload;
+import net.ctd.ctdmod.network.ArtLostPayload;
 import net.ctd.ctdmod.network.ArtPayload;
 import net.ctd.ctdmod.skill.art.ArtColor;
 import net.ctd.ctdmod.skill.art.score.Beat;
@@ -79,6 +80,16 @@ public final class ArtScene implements WorldEffect {
         if (scene != null) {
             scene.score.find(told.which(), told.prey());
             scene.score = scene.score.again(scene.told.shape());
+        }
+    }
+
+    /** Someone broke a part of it. */
+    public static void lose(ArtLostPayload told) {
+        ArtScene scene = SCENES.get(told.art());
+        if (scene != null) {
+            scene.score.lose(told.part(), told.at());
+            scene.score = scene.score.again(scene.told.shape());
+            scene.painter.lost(scene, told.part());
         }
     }
 

@@ -267,4 +267,82 @@ public class BossWorldGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "empty", batch = "boss_world_8", timeoutTicks = 6000)
+    public static void theHeadOfWudangTurnsTheLakeOver(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        Vec3 before = p.position();
+        pass(h, head(h, "wudang"), p, lord -> {
+            WudangLeaderGameTests.theLakeIsClosed(h, p.serverLevel(), BlockPos.containing(lord.exile().orElseThrow().middle()));
+            // all they are asked is to last until he rises
+            p.setInvulnerable(true);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying(), "he rises: " + waited);
+            int lasted = 0;
+            while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
+                check(h, lord.leads().orElseThrow().isUntouched(), "nothing hurts him meanwhile");
+                lord.tick();
+            }
+            check(h, lasted > 200 && lasted < 280, "for a while: " + lasted);
+            check(h, Fighter.of(lord).isBroken(), "then he is out of breath");
+            p.setInvulnerable(false);
+            lord.kill();
+            live(p, 100);
+            check(h, p.level() == h.getLevel() && p.position().distanceTo(before) < 0.01, "back where they were: " + p.position().subtract(before));
+            p.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "boss_world_9", timeoutTicks = 6000)
+    public static void theGeneralOfTheYangRisesOverHisField(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        pass(h, head(h, "yang"), p, lord -> {
+            BlockPos middle = BlockPos.containing(lord.exile().orElseThrow().middle());
+            YangLeaderGameTests.theFieldIsClosed(h, p.serverLevel(), middle);
+            // all they are asked is to last until he rises
+            p.setInvulnerable(true);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying(), "he rises: " + waited);
+            int lasted = 0;
+            double highest = 0;
+            while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
+                lord.tick();
+                highest = Math.max(highest, lord.getY() - middle.getY());
+            }
+            check(h, highest > 2 && lasted > 150 && lasted < 260, "over the field, for a while: " + highest + " " + lasted);
+            lord.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "boss_world_10", timeoutTicks = 6000)
+    public static void theTideOfTheTangRises(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        pass(h, head(h, "tang"), p, lord -> {
+            TangLeaderGameTests.theGardenIsClosed(h, p.serverLevel(), BlockPos.containing(lord.exile().orElseThrow().middle()));
+            // all they are asked is to last until the tide has gone
+            p.setInvulnerable(true);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying(), "it rises: " + waited);
+            int lasted = 0;
+            while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
+                lord.tick();
+            }
+            check(h, lasted > 150 && lasted < 330 && Fighter.of(lord).isBroken(), "for a while, then she is out of breath: " + lasted);
+            lord.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
 }

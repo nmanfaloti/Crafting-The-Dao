@@ -3,7 +3,7 @@
 // Petals that fly before the eyes until nothing else is seen (see PetalVeil.java).
 uniform float Time;                                      // in seconds
 uniform float Cover;                                     // 0 none, 1 nothing else is seen
-uniform float Leaf;                                      // 0 petals, 1 long leaves
+uniform float Leaf;                                      // 0 petals, 1 long leaves, 2 blots of ink
 uniform vec3 Low;                                        // what is behind them, at the bottom and at the top
 uniform vec3 High;
 uniform vec3 Deep;                                       // their own colours
@@ -36,6 +36,13 @@ float blade(vec2 p, float size) {
     return (abs(p.x) - 0.24 * max(0.0, 1.0 - p.y * p.y)) * size + max(0.0, abs(p.y) - 1.0) * size;
 }
 
+// A blot, with what it threw around as it fell.
+float blot(vec2 p, float size, float own) {
+    float a = atan(p.y, p.x);
+    float rays = 0.5 + 0.5 * sin(a * 5.0 + own * 40.0) * sin(a * 3.0 + own * 17.0);
+    return length(p) - size * (0.72 + 0.75 * rays * rays);
+}
+
 void main() {
     vec2 screen = vec2(texCoord0.x * Wide, 1.0 - texCoord0.y);
     vec3 c = mix(Low, High, screen.y);
@@ -60,7 +67,7 @@ void main() {
             off = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * off;
             off.x /= 0.45 + 0.55 * abs(cos(Time * 2.0 + own.y * 9.0));                   // it turns over as it flies
             float size = (0.34 + 0.34 * own.y) * (0.35 + 0.65 * comes) * (1.0 + 0.6 * Cover);
-            float edge = Leaf > 0.5 ? blade(off, size * 1.35) : petal(off, size);
+            float edge = Leaf > 1.5 ? blot(off, size * 0.95, own.x) : Leaf > 0.5 ? blade(off, size * 1.35) : petal(off, size);
             float soft = 0.02 + 0.012 * layer;
             float shown = smoothstep(soft, -soft, edge);
             vec3 tone = mix(Deep, Bright, 0.35 + 0.5 * own.x + 0.25 * off.y);

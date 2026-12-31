@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-/** A {@link Leadership.Trial} under way: they stand in the air out of reach, and all that others can do is not to be struck. On the server only. */
+/** A {@link Leadership.Trial} under way: they stand out of reach, in the air if it says so, and all that others can do is not to be struck. On the server only. */
 final class TrialRun {
     /** Share of the way that is left that they rise by at each tick, and the most, in blocks. */
     private static final double EASE = 0.2;
@@ -34,7 +34,7 @@ final class TrialRun {
         this.rank = rank;
         Reappear.near(body, home, body.position(), Vec3.directionFromRotation(0, body.getYRot()));
         high = body.getY() + rules.rises();
-        body.setNoGravity(true);
+        body.setNoGravity(rules.rises() > 0);
         Fighter.of(body).begin(pose);
         if (rules.hides()) {
             lurking = new Lurking(rules.lasts());
@@ -45,7 +45,8 @@ final class TrialRun {
     /** One tick more. Tells whether it goes on. */
     boolean tick() {
         if (age < rules.lasts()) {
-            body.setDeltaMovement(0, Mth.clamp((high - body.getY()) * EASE, -FASTEST, FASTEST), 0);
+            double lift = rules.rises() > 0 ? Mth.clamp((high - body.getY()) * EASE, -FASTEST, FASTEST) : body.getDeltaMovement().y;
+            body.setDeltaMovement(0, lift, 0);
             body.hasImpulse = true;
             rules.waves().stream().filter(wave -> wave.at() == age).forEach(this::strike);
         } else if (age == rules.lasts()) {

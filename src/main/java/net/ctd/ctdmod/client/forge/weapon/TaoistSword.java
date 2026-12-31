@@ -1,6 +1,11 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
 import java.util.Map;
+import java.util.function.Function;
+
+import org.joml.Vector3f;
+
+import net.minecraft.util.Mth;
 
 /** The swords of the Taoists of the Dragon and Tiger: peach wood that ghosts fear, bronze, cinnabar and the seven stars of the Dipper. */
 final class TaoistSword extends SectWeapon {
@@ -69,6 +74,46 @@ final class TaoistSword extends SectWeapon {
         sword.hangingRing(GOLD, -0.452f, 0.0170f, 0.0060f);
         sword.tassel(v(0, -0.468, 0), v(0.010, -0.525, 0.004), 0.170f, 40);
         return sword;
+    }
+
+    /** A piece of the night sky for a blade: the river of heaven runs along it, and the seven stars shine there. */
+    static TaoistSword leader() {
+        TaoistSword sword = new TaoistSword(Map.of(STEEL, dyed(METAL, 0x35428C), EDGE, dyed(METAL, 0xE6E4F6), HAIR, dyed(TRESS, 0x4A3FA0)));
+        sword.blade(LOW, TIP + 0.06f, 0.0150f, straight(0.049f, 0.80f, 0.87f));
+        sword.river();
+        sword.dipper(0.0092f, GOLD, LIVING_AMBER);
+        sword.collar(GOLD, 0.049f, 0.048f);
+        Plate rays = Plate.angular(GUARD, 0.0290f, 0, 0.078f, 0.018f, 0.034f, 0.062f, 0.062f, 0.050f, 0.024f, 0.146f, 0.010f, 0.052f, -0.014f, 0.066f, -0.050f, 0.018f, -0.032f, 0, -0.066f);
+        sword.plate(rays, NIGHT, GOLD, 0.0048f);
+        sword.raised(rays, GOLD, 0.0030f, line(12, v(0.034, GUARD + 0.008, 0), v(0.080, GUARD + 0.009, 0), v(0.122, GUARD + 0.009, 0)));
+        sword.jewel(LIVING_AMBER, GOLD, 0, GUARD, 0.0295f, 0.0205f, 0.0205f);
+        sword.ferrule(BRONZE, GOLD, -0.096f, -0.068f, 0.0318f);
+        sword.laces(NIGHT, dyed(SILK, 0xC8952C), -0.342f, -0.094f);
+        sword.ferrule(BRONZE, GOLD, -0.368f, -0.340f, 0.0318f);
+        sword.pommel(0.0520f, NIGHT, GOLD);
+        sword.taiji(dyed(PAINT, 0xEEE4C8), NIGHT, GOLD, POMMEL, 0.0240f, 0.0175f);
+        sword.hangingRing(GOLD, -0.456f, 0.0190f, 0.0066f);
+        sword.tassel(v(0, -0.474, 0), v(0.010, -0.532, 0.004), 0.195f, 46);
+        return sword;
+    }
+
+    /** A pale band that winds between the stars, with dust on both sides of it. */
+    private void river() {
+        int pale = dyed(METAL, 0x7F86DC);
+        int dust = dyed(METAL, 0xD8DCFF);
+        Function<Float, Float> aside = y -> 0.016f * Mth.sin(9 * y);
+        Vector3f[] middle = new Vector3f[10];
+        for (int i = 0; i < middle.length; i++) {
+            float y = 0.10f + 0.105f * i;
+            middle[i] = v(aside.apply(y), y, 0);
+        }
+        drawn(pale, k -> 0.0085f * Mth.sin(Mth.PI * (0.10f + 0.86f * k)), 0.0002f, middle);
+        for (int i = 0; i < 34; i++) {
+            float y = 0.10f + 0.028f * i;
+            float far = aside.apply(y) + 0.013f * Mth.sin(i * 2.4f);
+            float size = 0.0013f + 0.0008f * Mth.abs(Mth.sin(i * 1.7f));
+            stamp(dust, Mth.clamp(far, -0.030f, 0.030f), y, 0.0010f, angle -> size);
+        }
     }
 
     private Plate guard(float thick, float size, int hollow, int band) {
