@@ -2,6 +2,7 @@ package net.ctd.ctdmod.gametest;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,16 +15,20 @@ import java.util.function.IntBinaryOperator;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.village.murim.EarthPiece;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.block.SectBannerBlock;
 import net.ctd.ctdmod.village.murim.furniture.StorageEntity;
 import net.ctd.ctdmod.village.murim.plan.Earthwork;
+import net.ctd.ctdmod.village.murim.plan.Ground;
 import net.ctd.ctdmod.village.murim.plan.Relief;
+import net.ctd.ctdmod.village.murim.plan.Tiers;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Fitting;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Placed;
 import net.ctd.ctdmod.village.murim.plan.VillagePlanner;
+import net.ctd.ctdmod.village.murim.plan.VillageSize;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,7 +83,9 @@ public class MurimVillageGameTests {
     /** All there are. */
     private static final List<Kind> KINDS = List.of(PLAIN, new Kind(TEMPERATE, id("medium"), 22, 16), new Kind(TEMPERATE, LARGE, 45, 30),
             new Kind(id("desert"), id("small_desert"), 11, 7), new Kind(id("desert"), id("medium_desert"), 22, 16), new Kind(id("desert"), id("large_desert"), 45, 30),
-            new Kind(id("badlands"), id("small_fort"), 11, 7), new Kind(id("badlands"), id("medium_fort"), 24, 16), new Kind(id("badlands"), id("large_fort"), 40, 30));
+            new Kind(id("badlands"), id("small_fort"), 11, 7), new Kind(id("badlands"), id("medium_fort"), 24, 16), new Kind(id("badlands"), id("large_fort"), 40, 30),
+            new Kind(id("snowy"), id("small_snowy"), 11, 7), new Kind(id("snowy"), id("medium_snowy"), 24, 16), new Kind(id("snowy"), id("large_snowy"), 40, 30),
+            new Kind(id("mountain"), id("small_mountain"), 12, 7), new Kind(id("mountain"), id("medium_mountain"), 22, 16));
 
     /** A village of this style and size, and how many buildings and people it has at least. */
     private record Kind(ResourceLocation style, ResourceLocation size, int buildings, int people) {
@@ -112,12 +119,27 @@ public class MurimVillageGameTests {
     }
 
     private static Optional<VillagePlan> plan(GameTestHelper h, Kind kind, IntBinaryOperator ground, long seed) {
+        if (size(h, kind).tiers().isPresent()) {
+            Tiers tiers = tiers(h, kind, new Relief(ground), seed);
+            return planner(h, kind, tiers, seed).plan(tiers);
+        }
         VillagePlanner planner = planner(h, kind, new Relief(ground), seed);
         BlockPos centre = new BlockPos(100, 0, -300);
         return planner.plan(centre, true).or(() -> planner.plan(centre, false));
     }
 
-    private static VillagePlanner planner(GameTestHelper h, Kind kind, Relief relief, long seed) {
+    private static VillageSize size(GameTestHelper h, Kind kind) {
+        return h.getLevel().registryAccess().registryOrThrow(CTDRegistries.VILLAGE_SIZE).getOrThrow(ResourceKey.create(CTDRegistries.VILLAGE_SIZE, kind.size()));
+    }
+
+    /** The way down that suits this land best. */
+    private static Tiers tiers(GameTestHelper h, Kind kind, Relief land, long seed) {
+        VillageSize size = size(h, kind);
+        List<VillageSize.Tier> wanted = size.tiers().orElseThrow().draw(new LegacyRandomSource(seed));
+        return Direction.Plane.HORIZONTAL.stream().map(along -> Tiers.fit(size, wanted, land, new BlockPos(100, 0, -300), along, 63)).min(Comparator.comparingDouble(Tiers::effort)).orElseThrow();
+    }
+
+    private static VillagePlanner planner(GameTestHelper h, Kind kind, Ground relief, long seed) {
         RegistryAccess registries = h.getLevel().registryAccess();
         return new VillagePlanner(registries.registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(kind.style()), registries.registryOrThrow(CTDRegistries.VILLAGE_SIZE).get(kind.size()),
                 registries.registryOrThrow(CTDRegistries.VILLAGE_BUILDING)::get, template -> h.getLevel().getStructureManager().getOrCreate(template).getSize(), relief, 63, new LegacyRandomSource(seed));
@@ -451,6 +473,31 @@ public class MurimVillageGameTests {
         findTheirPlace(h, kind("large", "badlands"));
     }
 
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void smallSnowyVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("small", "snowy"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void mediumSnowyVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("medium", "snowy"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void largeSnowyVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("large", "snowy"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void smallMountainVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("small", "mountain"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void mediumMountainVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("medium", "mountain"));
+    }
+
     private static void findTheirPlace(GameTestHelper h, Kind kind) {
         ServerLevel level = h.getLevel();
         RegistryAccess registries = level.registryAccess();
@@ -501,8 +548,10 @@ public class MurimVillageGameTests {
             for (int seed = 0; seed < 8; seed++) {
                 Relief land = new Relief(cliff);
                 BlockPos centre = new BlockPos(100, 0, -300);
-                Relief shaped = land.soften(centre, 100, 63);
-                VillagePlan plan = planner(h, kind, shaped, seed).plan(centre, false).orElse(null);
+                boolean isTiered = size(h, kind).tiers().isPresent();
+                Tiers tiers = isTiered ? tiers(h, kind, land, seed) : null;
+                Ground shaped = isTiered ? tiers : land.soften(centre, 100, 63);
+                VillagePlan plan = (isTiered ? planner(h, kind, shaped, seed).plan(tiers) : planner(h, kind, shaped, seed).plan(centre, false)).orElse(null);
                 if (plan == null) {
                     h.fail(kind + " finds no place on shaped land");
                     return;
@@ -519,12 +568,140 @@ public class MurimVillageGameTests {
                     for (int z = earth.bounds().minZ(); z < earth.bounds().maxZ(); z++) {
                         var here = earth.cell(x, z);
                         var next = earth.cell(x + 1, z);
-                        if (here.isPresent() && next.isPresent() && here.get().isVillage() && next.get().isVillage() && Math.abs(here.get().level() - next.get().level()) > 1) {
+                        if (here.isPresent() && next.isPresent() && here.get().isVillage() && next.get().isVillage() && Math.abs(here.get().level() - next.get().level()) > 1
+                                // A tier ends at once, over a wall
+                                && !(isTiered && Math.abs(here.get().level() - next.get().level()) >= 3)) {
                             h.fail(kind + ": a step at " + x + " " + z);
                         }
                     }
                 }
             }
+        }
+        h.succeed();
+    }
+
+    /** One goes from the gate to each tier, down to up, on foot; the highest wall is no more than the land asks for. */
+    @GameTest(template = "empty")
+    public static void tiersAreJoined(GameTestHelper h) {
+        for (Kind kind : List.of(kind("small", "mountain"), kind("medium", "mountain"))) {
+            for (int fall = 0; fall <= 60; fall += 20) {
+                double slope = fall / 160.0;
+                for (int seed = 0; seed < PLANS / 4; seed++) {
+                    String which = kind + " falling by " + fall + ", seed " + seed + ": ";
+                    Relief land = new Relief((x, z) -> (int) Math.round(120 + (z + 300) * slope));
+                    Tiers tiers = tiers(h, kind, land, seed);
+                    VillagePlan plan = planner(h, kind, tiers, seed).plan(tiers).orElse(null);
+                    if (plan == null) {
+                        h.fail(which + "no village");
+                        return;
+                    }
+                    Set<BlockPos> reached = walk(plan);
+                    for (int i = 0; i < tiers.all().size(); i++) {
+                        Tiers.Tier tier = tiers.all().get(i);
+                        if (reached.stream().filter(at -> at.getY() == tier.level()).count() < 100) {
+                            h.fail(which + "no way to tier " + i);
+                        }
+                        if (i > 0) {
+                            int high = tiers.all().get(i - 1).level() - tier.level();
+                            if (high < 3 || high > 8 || fall == 0 && high != 3) {
+                                h.fail(which + "a wall of " + high);
+                            }
+                        }
+                    }
+                    if (plan.buildings().getFirst().ground() != tiers.all().getFirst().level() || plan.entrance().getY() != tiers.all().getLast().level()) {
+                        h.fail(which + "upside down");
+                    }
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    /** The edge of a tier, as it is built: a wall down to the next one, and something to hold on to over it. */
+    @GameTest(template = "empty")
+    public static void tiersHaveParapets(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO).above(180);
+        Kind kind = kind("small", "mountain");
+        VillageSize size = size(h, kind);
+        Relief land = new Relief((x, z) -> at.getY());
+        Tiers tiers = Tiers.fit(size, size.tiers().orElseThrow().draw(new LegacyRandomSource(1)), land, at, Direction.SOUTH, 63);
+        VillagePlan plan = planner(h, kind, tiers, 1).plan(tiers).orElseThrow();
+        VillageStyle style = level.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(kind.style());
+        Earthwork earth = new Earthwork(plan, style.earth(), land, tiers, 63, new BoundingBox(at).inflatedBy(134));
+        var chunks = level.getChunkSource();
+        var context = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(), SEED, new ChunkPos(at), level, biome -> true);
+        var village = new MurimVillageStructure(new Structure.StructureSettings(HolderSet.<Biome>direct(List.<Holder<Biome>>of())), ResourceKey.create(CTDRegistries.VILLAGE_STYLE, kind.style()), ResourceKey.create(CTDRegistries.VILLAGE_SIZE, kind.size()));
+        // Away from the street, where the first tier ends
+        BlockPos edge = null;
+        for (int z = earth.bounds().minZ(); z < earth.bounds().maxZ() && edge == null; z++) {
+            if (tiers.height(at.getX() + 20, z) > tiers.height(at.getX() + 20, z + 1)) {
+                edge = new BlockPos(at.getX() + 20, (int) tiers.height(at.getX() + 20, z), z);
+            }
+        }
+        int low = (int) tiers.height(edge.getX(), edge.getZ() + 1);
+        BoundingBox part = new BoundingBox(edge).inflatedBy(3, 0, 3);
+        BoundingBox tall = new BoundingBox(part.minX(), low - 70, part.minZ(), part.maxX(), edge.getY() + 20, part.maxZ());
+        village.pieces(context, new MurimVillageStructure.Site(at, plan, Optional.of(earth)), id("wudang")).stream().filter(piece -> piece instanceof EarthPiece && piece.getBoundingBox().intersects(part.minX(), part.minZ(), part.maxX(), part.maxZ()))
+                .forEach(piece -> piece.postProcess(level, level.structureManager(), chunks.getGenerator(), level.getRandom(), tall, new ChunkPos(at), at));
+        String wrong = null;
+        for (int x = part.minX(); x <= part.maxX(); x++) {
+            for (int y = low + 1; y <= edge.getY() + 1; y++) {
+                if (level.getBlockState(new BlockPos(x, y, edge.getZ())).isAir()) {
+                    wrong = "A hole at " + x + " " + y;
+                }
+            }
+            if (!level.getBlockState(new BlockPos(x, low + 1, edge.getZ() + 1)).isAir() || level.getBlockState(new BlockPos(x, low, edge.getZ() + 1)).isAir()) {
+                wrong = "The lower tier is not level at " + x;
+            }
+        }
+        BlockPos.betweenClosed(tall.minX(), tall.minY(), tall.minZ(), tall.maxX(), tall.maxY(), tall.maxZ()).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18));
+        if (wrong != null) {
+            h.fail(wrong);
+        }
+        h.succeed();
+    }
+
+    /** In the cold, snow covers all but the streets, and the water of the baths stays water. */
+    @GameTest(template = "empty")
+    public static void coldSparesStreetsAndBaths(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Biome cold = level.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS);
+        BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
+        VillageStyle.Materials materials = level.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(id("snowy")).materials();
+        for (int i = 0; i < 40; i++) {
+            for (var street : List.of(materials.paving().getState(level.getRandom(), at), materials.path().getState(level.getRandom(), at), materials.step())) {
+                level.setBlock(at, street, 18);
+                if (Blocks.SNOW.defaultBlockState().canSurvive(level, at.above())) {
+                    h.fail("Snow stays on " + street);
+                }
+            }
+        }
+        level.setBlock(at, materials.verge(), 18);
+        if (!Blocks.SNOW.defaultBlockState().canSurvive(level, at.above())) {
+            h.fail("No snow next to the streets");
+        }
+        level.setBlock(at, Blocks.WATER.defaultBlockState(), 18);
+        if (!cold.shouldFreeze(level, at, false)) {
+            h.fail("Even water does not freeze here: this test says nothing");
+        }
+        int warm = 0;
+        for (String bath : List.of("baths", "baths_roofed", "ice_pond", "ice_pond_long", "spring", "spring_left")) {
+            var template = level.getStructureManager().get(id("village/murim/" + bath)).orElseThrow();
+            for (var block : template.filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), Blocks.LIGHT)) {
+                level.setBlock(at, block.state(), 18);
+                if (level.getFluidState(at).isEmpty() || cold.shouldFreeze(level, at, false)) {
+                    h.fail(bath + " freezes");
+                }
+                warm++;
+            }
+            if (!template.filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), Blocks.WATER).isEmpty()) {
+                h.fail("Water that can freeze in " + bath);
+            }
+        }
+        level.setBlock(at, Blocks.AIR.defaultBlockState(), 18);
+        if (warm < 100) {
+            h.fail("Only " + warm + " blocks of hot water");
         }
         h.succeed();
     }

@@ -17,6 +17,7 @@ WOOD=P('3f2618 54331f 6b4228 805232 96643f ab7a50');LACQUER=P('4a1412 681b17 862
 LIME=P('b3a893 c7bda8 d8cfbb e4dcca ece6d6 f4efe3');OCHRE=P('a3764a b88a59 c99c69 d6ac79 e0ba8a eac99c');EARTH=P('8a6440 9c744c ad845a bc9368 c9a277 d5b188')
 STONE=P('58564f 6c6a62 807e75 939187 a5a398 b7b5aa');PAPER=P('b89f70 cdb688 dcc99e e8d9b4 f0e4c6 f7efd8');GOLD=P('7a4f16 a8731f cf9a2e e9bd4c f6d874 fdeeb0')
 RED=P('5e0f10 861716 ad2119 cf3022 e74c34 f7774f');GREEN=P('123a36 1a524b 246c61 338878 4ba390 73bfa9');BLACK=P('120d0c 1c1614 2a211d 3a2e28 4b3d35 5e4e44')
+SNOW=P('a9bccb c3d3df d9e5ed e8f0f5 f4f8fa ffffff')
 V=(0,0,0,0)
 def rnd(x,y,s=0):
     n=(x*374761393+y*668265263+s*2147483647+1274126177)&0xffffffff;n=((n^n>>13)*1274126177)&0xffffffff;return((n^n>>16)&0xffff)/65536
@@ -65,6 +66,20 @@ def ridge_side(p):
         return clamp(p,[3,2,0][y-13]-(1 if x%8==7 else 0))
     return T(f)
 def ridge_top(p):return T(lambda x,y:clamp(p,[0,2,3,4,5,5,4,4,4,4,5,4,3,3,2,0][y]-(2 if x%8==7 else 0)))
+# --- The same under the snow: it fills the channels and lies on the round tiles, whose joints show
+def snowed(tiles,cover):
+    """cover: how white it is there, from 0 to 5, or None where the tile shows."""
+    def f(x,y):
+        i=cover(x,y);return tuple(tiles[y,x]) if i is None else clamp(SNOW,round(i))
+    return T(f)
+def snowy(p):
+    slate=lambda x,y,s:rnd(x//2,y//2,s)<.09 and rnd(x,y,s+1)<.75
+    return {"hollow":snowed(hollow(p),lambda x,y:None if slate(x,y,91) else [2.2,2.6,3.2,3.6,3.6,3.2,2.8,2.4][x%8]-(y%8==7)*.8-(rnd(x,y,92)<.1)),
+        "round":snowed(rounded(p),lambda x,y:None if x%8 in(0,6) and rnd(x,y//3,93)<.55 or y%8==7 and x%8 in(0,1,5,6) else [3,3.6,4.6,5,4.6,3.6,3,2.6][x%8]-(y%8==7)*1.6-(rnd(x,y,94)<.08)),
+        "lip":snowed(lip(p),lambda x,y:4-y*.8 if y<2 else None),
+        "edge":snowed(edge(p),lambda x,y:4.6-y*.5 if y<[3,4,4,5,4,4,3,2][x%8]-(rnd(x,0,95)<.3) else None),
+        "ridge":snowed(ridge_side(p),lambda x,y:5-y*.5 if y<3+(rnd(x,1,96)<.45)+(rnd(x//2,2,97)<.25) else None),
+        "ridge_top":T(lambda x,y:clamp(SNOW,round([1,3,4,4,5,5,4.6,4.6,4.6,5,5,4.4,4,4,3,1][y]-(rnd(x,y,98)<.1))))}
 # --- Wood
 def planks(p,step=8,upright=True,s=0):
     def f(x,y):
@@ -604,6 +619,7 @@ if __name__ == "__main__":
     blocks = {}
     for name, p in (("gray", GRAY), ("brown", BROWN)):
         blocks |= {f"{name}_hollow": hollow(p), f"{name}_round": rounded(p), f"{name}_lip": lip(p), f"{name}_edge": edge(p), f"{name}_ridge": ridge_side(p), f"{name}_ridge_top": ridge_top(p)}
+    blocks |= {f"snowy_{part}": a for part, a in snowy(GRAY).items()}
     for name, p, seed in (("murim", WOOD, 5), ("lacquer", LACQUER, 9)):
         blocks |= {f"{name}_planks": planks(p, s=seed), f"{name}_pillar": post(p), f"{name}_end": post_end(p), f"{name}_beam": np.rot90(post(p, 3)).copy(), f"{name}_balustrade": balustrade(p)}
     blocks |= {"painted_beam": painted_beam(), "white_plaster": plaster(LIME, 1), "ochre_plaster": plaster(OCHRE, 2), "rammed_earth": rammed_earth(), "paving": paving(),

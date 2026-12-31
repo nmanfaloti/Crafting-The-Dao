@@ -37,7 +37,7 @@ final class Rampart {
     record Ramp(List<BlockPos> steps, int first, int last) {
     }
 
-    private final Relief relief;
+    private final Ground relief;
     private final int height;
     private final int driest;
     private final List<Gate> gates;
@@ -47,7 +47,7 @@ final class Rampart {
     private final int[] top;
 
     /** @param corners clockwise */
-    Rampart(Relief relief, List<BlockPos> corners, int height, int driest, List<Gate> gates) {
+    Rampart(Ground relief, List<BlockPos> corners, int height, int driest, List<Gate> gates) {
         this.relief = relief;
         this.height = height;
         this.driest = driest;

@@ -12,6 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import desert
 import fort
+import frost
+import peaks
 from city import CITY, ON_WALL
 from houses import HOUSES
 from kit import Site
@@ -24,16 +26,16 @@ DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/villag
 FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda", "market_hall", "market_row", "noodles", "noodles_bar", "tea_garden", "escort", "escort_ochre",
         "city_gate", "postern", "watchtower", "music_house", "manor", "manor_garden"}
 PLAINS = {**HOUSES, **SHOPS, **TOWN, **CITY}
-LANDS = (desert, fort)
-ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS)}
-ON_WALL = {**ON_WALL, **desert.ON_WALL, **fort.ON_WALL}
+LANDS = (desert, fort, frost, peaks)
 FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
 # One walks through these, or over them
 OPEN = ("_door", "_lantern", "_lantern_string", "_gate", "_cushion", "tatami", "petals", "_sign", "lantern", "_awning", "_eave", "bracket", "wheat", "carrots", "potatoes", "beetroots",
-        "structure_block", "ink_scroll", "hanging_food", "_banner", "floor_mattress", "ladder", "key_rack", "smith_rack", "ginseng", "grass", "ginger", "_beam_end", "_canvas", "rail", "sugar_cane", "lily_pad", "fern", "orchid", "carpet", "dead_bush")
+        "structure_block", "ink_scroll", "hanging_food", "_banner", "floor_mattress", "ladder", "key_rack", "smith_rack", "ginseng", "grass", "ginger", "_beam_end", "_canvas", "rail", "sugar_cane", "lily_pad", "fern", "orchid", "carpet", "dead_bush",
+        "snow", "_trapdoor", "campfire", "azalea", "allium", "lily_of_the_valley", "poppy")
 BARRIERS = ("fence", "_wall", "balustrade")
 # Light goes through all but these
-OPAQUE = ("_planks", "_plaster", "_bricks", "bricks", "_tiles", "rammed_earth", "_log", "_wood", "andesite", "_paving", "_block", "zen_sand", "zen_gravel", "dirt", "farmland", "_beam", "_slope", "ridge", "_stairs", "sandstone", "terracotta", "sand", "_mud")
+OPAQUE = ("_planks", "_plaster", "_bricks", "bricks", "_tiles", "rammed_earth", "_log", "_wood", "andesite", "_paving", "_block", "zen_sand", "zen_gravel", "dirt", "farmland", "_beam", "_slope", "ridge", "_stairs", "sandstone", "terracotta", "sand", "_mud",
+          "cobblestone", "stone", "gravel", "podzol", "_ice", "tuff")
 LIGHTS = {"red_paper_lantern": 15, "lantern": 15, "stone_lantern": 15, "lantern_string": 14, "floor_lamp": 14}
 
 # Stairs to the walk of the wall, west of a tower
@@ -44,6 +46,11 @@ def is_flat(name):
     """One of the plains that was only dressed is like it."""
     plain = name.replace("city_postern", "postern").split("_", 1)[-1]
     return any(name in land.FLAT for land in LANDS) or name not in PLAINS and plain in PLAINS and is_flat(plain) or name in FLAT or name in PLAINS and name.startswith(FLAT_KINDS) and name not in TOWN
+
+
+# A new land comes last: the draws of the others stay what they are
+ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS), **frost.frost(PLAINS, is_flat), **peaks.peaks(PLAINS)}
+ON_WALL = {name: height for part in (ON_WALL, *(land.ON_WALL for land in LANDS)) for name, height in part.items()}
 
 
 def is_open(b, p):
@@ -57,7 +64,7 @@ def stands(b, p, ground):
     if not (is_open(b, p) and is_open(b, (x, y + 1, z))):
         return False
     if low in b:
-        return not b[low][0].endswith(BARRIERS + ("water",)) and (not is_open(b, low) or b[low][0].endswith("tatami"))
+        return not b[low][0].endswith(BARRIERS + ("water", ":light")) and (not is_open(b, low) or b[low][0].endswith("tatami"))
     return y == ground
 
 

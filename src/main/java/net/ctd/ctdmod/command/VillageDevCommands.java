@@ -85,7 +85,7 @@ public final class VillageDevCommands {
         var generation = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(),
                 level.getSeed() + level.getGameTime(), new ChunkPos(centre), level, biome -> true);
         Relief relief = new Relief(ground);
-        Optional<MurimVillageStructure.Site> site = village.settle(generation, relief, List.of(centre)).or(() -> village.shape(generation, relief, List.of(centre)));
+        Optional<MurimVillageStructure.Site> site = village.choose(generation, relief, List.of(centre), List.of(centre));
         Optional<ResourceLocation> guardian = Optional.ofNullable(sect).or(() -> village.sect(generation, centre));
         if (site.isEmpty() || guardian.isEmpty()) {
             return fail(context, "message.ctdmod.village.no_place");

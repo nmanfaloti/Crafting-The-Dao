@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
 /** The height of the ground: known every few blocks, smooth between. */
-public final class Relief {
+public final class Relief implements Ground {
     private static final int STEP = 12;
     /** To soften it, the ground is seen as the mean of this many steps around, and comes that much closer to its level. */
     private static final int SOFT = 2;
@@ -50,7 +50,8 @@ public final class Relief {
         });
     }
 
-    double height(int x, int z) {
+    @Override
+    public double height(int x, int z) {
         int column = Mth.floorDiv(x, STEP);
         int row = Mth.floorDiv(z, STEP);
         return Mth.lerp2((double) Mth.positiveModulo(x, STEP) / STEP, (double) Mth.positiveModulo(z, STEP) / STEP,

@@ -2,6 +2,8 @@
   "values": [
     "ctdmod:small_temperate_village",
     "ctdmod:small_desert_village",
-    "ctdmod:small_badlands_village"
+    "ctdmod:small_badlands_village",
+    "ctdmod:small_snowy_village",
+    "ctdmod:small_mountain_village"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "values": [
-    "#minecraft:has_structure/village_plains",
+    "minecraft:plains",
     "#minecraft:has_structure/village_savanna",
     "minecraft:sunflower_plains",
     "minecraft:savanna_plateau",

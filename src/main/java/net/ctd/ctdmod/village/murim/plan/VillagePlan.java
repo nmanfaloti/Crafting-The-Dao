@@ -56,7 +56,9 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         /** The walk on the wall of the town, and all that is under it. */
         WALL,
         /** Under a stake of the palisade. */
-        STAKE
+        STAKE,
+        /** On both sides of the stairs between two tiers: a low wall, down to the ground. */
+        RAIL
     }
 
     public enum Fitting {

@@ -1,0 +1,9 @@
+{
+  "type": "ctdmod:murim_village",
+  "biomes": "#ctdmod:has_murim_village/snowy",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "style": "ctdmod:snowy",
+  "size": "ctdmod:small_snowy"
+}

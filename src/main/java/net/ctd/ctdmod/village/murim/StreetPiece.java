@@ -106,7 +106,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
     }
 
     private static boolean isWalked(Surface surface) {
-        return surface != Surface.VERGE && surface != Surface.STAKE;
+        return surface != Surface.VERGE && surface != Surface.STAKE && surface != Surface.RAIL;
     }
 
     @Override
@@ -131,11 +131,11 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
                 case PATH -> (isStep ? materials.paving() : materials.path()).getState(random, cell.ground);
                 case VERGE, STAKE -> materials.verge();
                 case STAIRS, TERRACE -> materials.foundation();
-                case WALL -> materials.wall().getState(random, cell.ground);
+                case WALL, RAIL -> materials.wall().getState(random, cell.ground);
             }, below -> switch (cell.surface) {
                 case PAVED, PATH, VERGE, STAKE -> materials.soil();
                 case STAIRS, TERRACE -> materials.foundation();
-                case WALL -> materials.wall().getState(random, below);
+                case WALL, RAIL -> materials.wall().getState(random, below);
             });
             if (isStep) {
                 level.setBlock(cell.ground.above(), materials.step().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(cell.step)), Block.UPDATE_CLIENTS);
@@ -200,7 +200,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
         // The land would hide the walls
-        return cells.stream().anyMatch(cell -> cell.surface == Surface.TERRACE || cell.surface == Surface.WALL) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
+        return cells.stream().anyMatch(cell -> cell.surface == Surface.TERRACE || cell.surface == Surface.WALL || cell.surface == Surface.RAIL) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
     }
 
     @Override

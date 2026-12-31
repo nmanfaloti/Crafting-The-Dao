@@ -44,8 +44,8 @@ public final class Earthwork {
     }
 
     private final VillageStyle.Earth shape;
-    private final Relief natural;
-    private final Relief shaped;
+    private final Ground natural;
+    private final Ground shaped;
     private final int driest;
     private final BoundingBox bounds;
     private final short[] levels;
@@ -61,7 +61,7 @@ public final class Earthwork {
      * @param driest  lowest ground that is not under water
      * @param limit   no further than this
      */
-    public Earthwork(VillagePlan plan, VillageStyle.Earth shape, Relief natural, Relief shaped, int driest, BoundingBox limit) {
+    public Earthwork(VillagePlan plan, VillageStyle.Earth shape, Ground natural, Ground shaped, int driest, BoundingBox limit) {
         this.shape = shape;
         this.natural = natural;
         this.shaped = shaped;
@@ -95,7 +95,7 @@ public final class Earthwork {
     /** The same village, its trees on the new ground. Those further would not know how high they are. */
     public VillagePlan settle(VillagePlan plan) {
         return new VillagePlan(plan.buildings().stream().flatMap(placed -> placed.footing() == VillagePlan.Footing.WILD ? settle(placed).stream() : Stream.of(placed)).toList(),
-                plan.ways(), plan.fixtures(), plan.square(), plan.entrance());
+                plan.ways(), plan.fixtures(), plan.entrance(), plan.square());
     }
 
     private Optional<VillagePlan.Placed> settle(VillagePlan.Placed tree) {

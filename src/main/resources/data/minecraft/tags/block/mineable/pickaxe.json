@@ -73,6 +73,15 @@
     "ctdmod:chain_anchor",
     "ctdmod:demon_throne",
     "ctdmod:great_bellows",
-    "ctdmod:chained_skeleton"
+    "ctdmod:chained_skeleton",
+    "ctdmod:snowy_roof_tiles",
+    "ctdmod:snowy_roof_slab",
+    "ctdmod:snowy_roof_stairs",
+    "ctdmod:snowy_roof_slope",
+    "ctdmod:snowy_gentle_roof_slope",
+    "ctdmod:snowy_roof_eave",
+    "ctdmod:snowy_great_roof_eave",
+    "ctdmod:snowy_roof_ridge",
+    "ctdmod:snowy_roof_ridge_end"
   ]
 }

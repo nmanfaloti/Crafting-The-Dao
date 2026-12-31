@@ -1,0 +1,265 @@
+{
+  "sects": [
+    {
+      "among": [
+        "ctdmod:mont_hua",
+        "ctdmod:wudang"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo": [
+      "ctdmod:peak_dojo",
+      "ctdmod:peak_dojo_pine"
+    ],
+    "well": [
+      "ctdmod:peak_well",
+      "ctdmod:peak_well_tree"
+    ],
+    "stall": [
+      "ctdmod:peak_stall_food",
+      "ctdmod:peak_stall_cloth",
+      "ctdmod:peak_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:peak_temple",
+      "ctdmod:peak_pagoda"
+    ],
+    "inn": [
+      "ctdmod:peak_inn",
+      "ctdmod:peak_inn_timber"
+    ],
+    "apothecary": [
+      "ctdmod:peak_apothecary",
+      "ctdmod:peak_apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:peak_herbalist_wide",
+      "ctdmod:peak_herbalist_left"
+    ],
+    "smithy": [
+      "ctdmod:peak_smithy",
+      "ctdmod:peak_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:crag_small",
+      "ctdmod:crag_balcony",
+      "ctdmod:crag_court",
+      "ctdmod:crag_gallery",
+      "ctdmod:crag_scholar"
+    ],
+    "field": [
+      "ctdmod:tea_steps",
+      "ctdmod:tea_steps_wide"
+    ],
+    "spring": [
+      "ctdmod:spring",
+      "ctdmod:spring_left"
+    ],
+    "pavilion": [
+      "ctdmod:sky_pavilion",
+      "ctdmod:sky_pavilion_red"
+    ],
+    "cave": [
+      "ctdmod:cave",
+      "ctdmod:cave_left"
+    ],
+    "kitchen_garden": [
+      "ctdmod:peak_vegetables"
+    ],
+    "tree": [
+      "ctdmod:tree_crag_pine",
+      "ctdmod:tree_crag_pine_small",
+      "ctdmod:tree_cherry_small"
+    ],
+    "large_inn": [
+      "ctdmod:peak_inn_tall",
+      "ctdmod:peak_inn_tall_timber"
+    ],
+    "market": [
+      "ctdmod:peak_market_hall",
+      "ctdmod:peak_market_row"
+    ],
+    "noodles": [
+      "ctdmod:peak_noodles",
+      "ctdmod:peak_noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:peak_tea_house",
+      "ctdmod:peak_tea_garden"
+    ],
+    "escort": [
+      "ctdmod:peak_escort",
+      "ctdmod:peak_escort_ochre"
+    ],
+    "town_house": [
+      "ctdmod:peak_town_weaver",
+      "ctdmod:peak_town_balcony"
+    ],
+    "gate": [
+      "ctdmod:mountain_gate"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:polished_andesite"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 4,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:polished_andesite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:smooth_stone"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:grass_block",
+      "Properties": {
+        "snowy": "false"
+      }
+    },
+    "soil": {
+      "Name": "minecraft:dirt"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:stone_brick_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 12,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:stone"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

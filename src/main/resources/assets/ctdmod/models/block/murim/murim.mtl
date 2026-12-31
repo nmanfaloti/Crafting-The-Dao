@@ -3,6 +3,11 @@ Ka 0 0 0
 Kd 1 1 1
 map_Kd #hollow
 
+newmtl flank
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #flank
+
 newmtl round
 Ka 0 0 0
 Kd 1 1 1

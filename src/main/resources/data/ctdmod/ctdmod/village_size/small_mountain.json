@@ -1,0 +1,151 @@
+{
+  "street": 83,
+  "lane": 44,
+  "square": {
+    "half": 8,
+    "depth": 14
+  },
+  "tiers": {
+    "lowest": 3,
+    "highest": 8,
+    "all": [
+      {
+        "depth": 9,
+        "lane": 4
+      },
+      {
+        "depth": 38,
+        "lane": 20,
+        "square": true
+      },
+      {
+        "depth": 36,
+        "lane": 20
+      }
+    ]
+  },
+  "people": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 8,
+    "max_inclusive": 10
+  },
+  "wanted": [
+    {
+      "kinds": [
+        "dojo"
+      ],
+      "spot": "end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "gate"
+      ],
+      "spot": "gate",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "well"
+      ],
+      "spot": "square",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "stall"
+      ],
+      "spot": "square",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      }
+    },
+    {
+      "kinds": [
+        "spring"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "temple"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "inn"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "apothecary",
+        "herbalist"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "pavilion"
+      ],
+      "spot": "lane",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "cave"
+      ],
+      "spot": "lane",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "field"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      },
+      "needed": true
+    },
+    {
+      "kinds": [
+        "smithy"
+      ],
+      "spot": "lane",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "house"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 5,
+        "max_inclusive": 7
+      },
+      "needed": true
+    },
+    {
+      "kinds": [
+        "tree"
+      ],
+      "spot": "garden",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 12,
+        "max_inclusive": 18
+      }
+    }
+  ]
+}

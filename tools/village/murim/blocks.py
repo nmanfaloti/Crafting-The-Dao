@@ -15,7 +15,8 @@ MODEL = "ctdmod:block/murim/"
 CLOTHS = {"red": "red", "blue": "blue", "green": "green", "ochre": "yellow"}  # and the wool each is made of
 SIGNS = {"inn": "glass_bottle", "tea": "bowl", "apothecary": "brown_mushroom", "forge": "iron_ingot", "escort": "leather", "treasure": "gold_ingot", "dojo": "stick"}
 SECTS = ("mont_hua", "wudang", "shaolin", "peng", "yang", "tang", "taoistes", "namgung", "dongying")
-ROOFS = {"gray": "gray_dye", "brown": "brown_dye"}
+# What eight tiles are made from, around what gives them their colour
+ROOFS = {"gray": ("minecraft:brick", "gray_dye"), "brown": ("minecraft:brick", "brown_dye"), "snowy": ("gray_roof_tiles", "snow_block", "gray")}
 WOODS = {"murim": "brown_dye", "lacquer": "red_dye"}
 # Turn of a model that looks to the east
 TURN = {"east": 0, "south": 90, "west": 180, "north": 270}
@@ -239,7 +240,7 @@ def slope(name, corner, base, rise):
     if corner == "_outer":
         round_tiles(obj, [(p, height(p, p), p) for p in (0, 8, 16)], (DIAGONAL, -DIAGONAL), (1.25, 1.25, 1.25), True)
     for a, b in AROUND:
-        wall(obj, "hollow", a, b, lambda x, z: 0, height)
+        wall(obj, "flank", a, b, lambda x, z: 0, height)
     obj.face("under", (0, 0, 0, 0, 0), (16, 0, 0, 16, 0), (16, 0, 16, 16, 16), (0, 0, 16, 0, 16))
     obj.save()
 
@@ -309,7 +310,7 @@ def eave(name, corner, base, points):
             wall(obj, "lip", a, b, middle, top, n, (0, 3))
             wall(obj, "wood", a, b, under, middle, n, (1, 3.5))
         else:
-            wall(obj, "hollow", a, b, under, top, n, (0, 5.5))
+            wall(obj, "flank", a, b, under, top, n, (0, 5.5))
     for c in ROWS:
         for axis in ("x", "z")[:len(fronts)]:
             disc(obj, axis, c, top(*((0, c) if axis == "x" else (c, 0))) + .1)
@@ -336,7 +337,7 @@ def awning_shape(name, base, valance):
 
 
 def shapes():
-    names = ("hollow", "round", "lip", "under", "edge", "wood", "end", "side", "cloth", "valance")
+    names = ("hollow", "flank", "round", "lip", "under", "edge", "wood", "end", "side", "cloth", "valance")
     write(ASSETS / "models/block/murim/murim.mtl", "\n".join(f"newmtl {n}\nKa 0 0 0\nKd 1 1 1\nmap_Kd #{n}\n" for n in names))
     for corner in HIGH:
         slope("steep" + corner, corner, 0, 1)
@@ -398,9 +399,10 @@ def box_rows(corner, height, top, hanging=False):
     return out
 
 
-def roofs(colour, dye):
+def roofs(colour, stuff_of, dye, flank=None):
+    """flank: whose tiles are seen on the sides, where nothing lies on them."""
     hollow = f"{colour}_hollow"
-    stuff = {"hollow": hollow, "round": f"{colour}_round", "lip": f"{colour}_lip", "under": "murim_planks", "edge": f"{colour}_edge", "wood": "murim_beam", "end": "murim_end", "particle": hollow}
+    stuff = {"hollow": hollow, "flank": f"{flank or colour}_hollow", "round": f"{colour}_round", "lip": f"{colour}_lip", "under": "murim_planks", "edge": f"{colour}_edge", "wood": "murim_beam", "end": "murim_end", "particle": hollow}
     blocky = {"all": hollow, "round": f"{colour}_round", "particle": hollow}
     along = {"up": 90, "down": 90}  # the tiles run to the east
     name = f"{colour}_roof_tiles"
@@ -457,7 +459,7 @@ def roofs(colour, dye):
           + [box([16, 17, 4], [17, 25, 12], {"all": "#top", "east": "#edge"}, uv={"east": [0, 2, 8, 10], "up": [0, 3, 1, 11], "down": [0, 3, 1, 11], "north": [0, 3, 1, 11], "south": [0, 3, 1, 11]}, cull=False)])
     variants(end, {f"facing={f}": at(end, t) for f, t in TURN.items()})
 
-    craft(name, 8, ["BBB", "BDB", "BBB"], B="minecraft:brick", D=f"minecraft:{dye}")
+    craft(name, 8, ["BBB", "BDB", "BBB"], B=stuff_of, D=f"minecraft:{dye}")
     craft(slab, 6, ["TTT"], T=name)
     craft(stairs, 4, ["T  ", "TT ", "TTT"], T=name)
     craft(ridge, 6, ["TTT", "PPP"], T=name, P="white_plaster")
@@ -814,8 +816,8 @@ def banners():
 
 if __name__ == "__main__":
     shapes()
-    for args in ROOFS.items():
-        roofs(*args)
+    for colour, args in ROOFS.items():
+        roofs(colour, *args)
     for args in WOODS.items():
         woods(*args)
     for part in (walls, framed, garden, lattices, door, cloths, lanterns, signs, banners):

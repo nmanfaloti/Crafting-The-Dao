@@ -13,7 +13,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
 import net.ctd.ctdmod.village.murim.plan.Earthwork;
+import net.ctd.ctdmod.village.murim.plan.Ground;
 import net.ctd.ctdmod.village.murim.plan.Relief;
+import net.ctd.ctdmod.village.murim.plan.Tiers;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan;
 import net.ctd.ctdmod.village.murim.plan.VillagePlanner;
@@ -21,6 +23,7 @@ import net.ctd.ctdmod.village.murim.plan.VillageSize;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
 import net.ctd.ctdmod.worldgen.landmark.Terrain;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
@@ -72,6 +75,9 @@ public class MurimVillageStructure extends Structure {
     private record Place(BlockPos at, int climb) {
     }
 
+    private record Slope(BlockPos centre, Tiers tiers) {
+    }
+
     private final ResourceKey<VillageStyle> style;
     private final ResourceKey<VillageSize> size;
 
@@ -91,8 +97,13 @@ public class MurimVillageStructure extends Structure {
         List<Place> places = places(context, terrain);
         int highest = size(context).street() / CLIMB;
         List<BlockPos> even = places.stream().filter(place -> place.climb() <= highest).limit(TRIED).map(Place::at).toList();
-        return settle(context, relief, even).or(() -> shape(context, relief, places.stream().limit(SHAPED).map(Place::at).toList()))
+        return choose(context, relief, even, places.stream().map(Place::at).toList())
                 .flatMap(site -> sect(context, site.at()).map(sect -> new GenerationStub(site.at(), pieces -> pieces(context, site, sect).forEach(pieces::addPiece))));
+    }
+
+    /** @param even places where the land may be good as it is @param all the most even first */
+    public Optional<Site> choose(GenerationContext context, Relief relief, List<BlockPos> even, List<BlockPos> all) {
+        return size(context).tiers().isPresent() ? step(context, relief, all) : settle(context, relief, even).or(() -> shape(context, relief, all.stream().limit(SHAPED).toList()));
     }
 
     private static Relief relief(GenerationContext context, Terrain terrain) {
@@ -139,13 +150,13 @@ public class MurimVillageStructure extends Structure {
     }
 
     /** Where all would go, around the first of these places that is good enough. A hill anywhere is better than a terrace. */
-    public Optional<Site> settle(GenerationContext context, Relief relief, List<BlockPos> centres) {
+    private Optional<Site> settle(GenerationContext context, Relief relief, List<BlockPos> centres) {
         VillagePlanner planner = planner(context, relief);
         return Stream.of(true, false).flatMap(onHill -> centres.stream().map(centre -> planner.plan(centre, onHill))).flatMap(Optional::stream).findFirst().map(plan -> new Site(plan.square(), plan, Optional.empty()));
     }
 
     /** Where all would go around the first of these places, once its land is shaped for that. */
-    public Optional<Site> shape(GenerationContext context, Relief relief, List<BlockPos> centres) {
+    private Optional<Site> shape(GenerationContext context, Relief relief, List<BlockPos> centres) {
         int driest = context.chunkGenerator().getSeaLevel();
         BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
         BoundingBox limit = new BoundingBox(middle).inflatedBy(LAST);
@@ -158,7 +169,20 @@ public class MurimVillageStructure extends Structure {
         }).findFirst();
     }
 
-    private VillagePlanner planner(GenerationContext context, Relief relief) {
+    /** Where all would go down a slope, on tiers made for it: around the one of these places, and the way, where the least land has to be moved. */
+    private Optional<Site> step(GenerationContext context, Relief relief, List<BlockPos> centres) {
+        int driest = context.chunkGenerator().getSeaLevel();
+        BoundingBox limit = new BoundingBox(context.chunkPos().getMiddleBlockPosition(0)).inflatedBy(LAST);
+        List<VillageSize.Tier> wanted = size(context).tiers().orElseThrow().draw(context.random());
+        return centres.stream().flatMap(centre -> Direction.Plane.HORIZONTAL.stream().map(along -> new Slope(centre, Tiers.fit(size(context), wanted, relief, centre, along, driest))))
+                .sorted(Comparator.comparingDouble(slope -> slope.tiers().effort())).limit(SHAPED)
+                .flatMap(slope -> planner(context, slope.tiers()).plan(slope.tiers()).map(plan -> {
+                    Earthwork earth = new Earthwork(plan, style(context).earth(), relief, slope.tiers(), driest, limit);
+                    return new Site(slope.centre(), earth.settle(plan), Optional.of(earth));
+                }).stream()).findFirst();
+    }
+
+    private VillagePlanner planner(GenerationContext context, Ground relief) {
         Registry<VillageBuilding> buildings = context.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_BUILDING);
         return new VillagePlanner(style(context), size(context),
                 id -> buildings.getOptional(id).orElseThrow(() -> new IllegalStateException("No village building " + id)),

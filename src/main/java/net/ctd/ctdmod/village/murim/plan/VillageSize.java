@@ -4,9 +4,11 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -14,17 +16,18 @@ import net.minecraft.util.valueproviders.IntProvider;
 /**
  * How big a village is.
  *
- * @param street  length of the main street
- * @param lanes   where they leave it; the first one crosses the square
+ * @param street  length of the main street; with tiers, it is as long as they are
+ * @param lanes   where they leave it; the first one crosses the square. With tiers, each one has its own
  * @param lane    their length
  * @param square  its size
  * @param mount   when what is at the end of the street stands over the village
  * @param town    when it has a wall
  * @param fence   when it has only a palisade
+ * @param tiers   when it goes down a slope
  * @param people  how many live there
  * @param wanted  what is built, the first ones choosing their place first
  */
-public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, IntProvider people, List<Wanted> wanted) {
+public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, IntProvider people, List<Wanted> wanted) {
     /** Room for what stands at the end of the street. */
     private static final int END = 26;
 
@@ -108,6 +111,39 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
         static final int ROOM = 12;
     }
 
+    /**
+     * Level ground, each part of it under the last one and held by a wall.
+     *
+     * @param lowest  how high such a wall is, where there is hardly a slope
+     * @param highest and where there is
+     * @param all     from the one of what stands at the end of the street
+     */
+    public record Tiers(int lowest, int highest, List<Tier> all) {
+        private static final Codec<Tiers> CODEC = RecordCodecBuilder.<Tiers>create(in -> in.group(
+                Codec.intRange(3, 12).fieldOf("lowest").forGetter(Tiers::lowest),
+                Codec.intRange(3, 12).fieldOf("highest").forGetter(Tiers::highest),
+                Tier.CODEC.listOf(2, 8).fieldOf("all").forGetter(Tiers::all)).apply(in, Tiers::new))
+                .validate(tiers -> tiers.all.stream().filter(Tier::hasSquare).count() == 1 && tiers.lowest <= tiers.highest ? DataResult.success(tiers) : DataResult.error(() -> "Tiers have one square, and a lowest wall no higher than the highest"));
+
+        /** Those of one village. */
+        public List<Tier> draw(RandomSource random) {
+            return all.stream().filter(tier -> tier.hasSquare || random.nextFloat() < tier.chance).toList();
+        }
+
+        private int length() {
+            return all.stream().mapToInt(Tier::depth).sum();
+        }
+    }
+
+    /** @param depth along the main street @param lane the row of its lane, from its highest side @param chance that a village has it */
+    public record Tier(int depth, int lane, boolean hasSquare, float chance) {
+        private static final Codec<Tier> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.intRange(8, 64).fieldOf("depth").forGetter(Tier::depth),
+                Codec.intRange(2, 48).fieldOf("lane").forGetter(Tier::lane),
+                Codec.BOOL.optionalFieldOf("square", false).forGetter(Tier::hasSquare),
+                Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(Tier::chance)).apply(in, Tier::new));
+    }
+
     /** The row of the main street where one comes in, when something is around the village. */
     Optional<Integer> front() {
         return town.map(Town::front).or(() -> fence.map(Fence::front));
@@ -115,11 +151,17 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
 
     /** The middle of the main street is this far from the middle of the village. */
     int shift() {
+        if (tiers.isPresent()) {
+            return END / 2;
+        }
         return town.isPresent() ? (town.get().back + Town.OUT) / 2 : mount.map(high -> (high.run(high.highest) + END) / 2).orElse(0);
     }
 
     /** How far the village goes from its middle. */
     public int reach() {
+        if (tiers.isPresent()) {
+            return Math.max((tiers.get().length() + END) / 2, lane + END);
+        }
         if (town.isPresent()) {
             return Math.max((street + town.get().back + Town.OUT) / 2, town.get().half());
         }
@@ -171,14 +213,16 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
                 Codec.BOOL.optionalFieldOf("needed", false).forGetter(Wanted::needed)).apply(in, Wanted::new));
     }
 
-    public static final Codec<VillageSize> CODEC = RecordCodecBuilder.create(in -> in.group(
+    public static final Codec<VillageSize> CODEC = RecordCodecBuilder.<VillageSize>create(in -> in.group(
             Codec.intRange(32, 160).fieldOf("street").forGetter(VillageSize::street),
-            ExtraCodecs.nonEmptyList(Lane.CODEC.listOf()).fieldOf("lanes").forGetter(VillageSize::lanes),
+            Lane.CODEC.listOf().optionalFieldOf("lanes", List.of()).forGetter(VillageSize::lanes),
             Codec.intRange(20, 80).fieldOf("lane").forGetter(VillageSize::lane),
             Square.CODEC.fieldOf("square").forGetter(VillageSize::square),
             Mount.CODEC.optionalFieldOf("mount").forGetter(VillageSize::mount),
             Town.CODEC.optionalFieldOf("town").forGetter(VillageSize::town),
             Fence.CODEC.optionalFieldOf("fence").forGetter(VillageSize::fence),
+            Tiers.CODEC.optionalFieldOf("tiers").forGetter(VillageSize::tiers),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("people").forGetter(VillageSize::people),
-            ExtraCodecs.nonEmptyList(Wanted.CODEC.listOf()).fieldOf("wanted").forGetter(VillageSize::wanted)).apply(in, VillageSize::new));
+            ExtraCodecs.nonEmptyList(Wanted.CODEC.listOf()).fieldOf("wanted").forGetter(VillageSize::wanted)).apply(in, VillageSize::new))
+            .validate(size -> size.lanes.isEmpty() == size.tiers.isPresent() ? DataResult.success(size) : DataResult.error(() -> "A village has either lanes or tiers"));
 }

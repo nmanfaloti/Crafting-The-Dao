@@ -41,7 +41,7 @@ final class Road {
     }
 
     /** The height of the ground between these rows, about. */
-    int level(Relief relief, int from, int to) {
+    int level(Ground relief, int from, int to) {
         double sum = 0;
         for (int t = from; t <= to; t++) {
             sum += ground(relief, t);
@@ -57,7 +57,7 @@ final class Road {
      * @param to       its last one
      * @param shortest what it must be long of at least: it ends where it cannot stay close to the ground
      */
-    boolean settle(Relief relief, int level, int from, int to, int driest, int shortest) {
+    boolean settle(Ground relief, int level, int from, int to, int driest, int shortest) {
         for (int t = from; t <= to; t++) {
             y[t] = Math.max(driest, level);
             if (isOff(relief, t)) {
@@ -69,7 +69,7 @@ final class Road {
     }
 
     /** Makes these rows level, and follows the ground again from there. @return whether it could */
-    boolean flatten(Relief relief, int from, int to, int driest) {
+    boolean flatten(Ground relief, int from, int to, int driest) {
         for (int t = from; t <= to; t++) {
             y[t] = y[from];
         }
@@ -82,7 +82,7 @@ final class Road {
     }
 
     /** @return the row where it had to stop */
-    private int climb(Relief relief, int from, int way, int driest) {
+    private int climb(Ground relief, int from, int way, int driest) {
         int last = from;
         int t = from + way;
         for (; t >= 0 && t < y.length; t += way) {
@@ -100,11 +100,11 @@ final class Road {
         return t;
     }
 
-    private boolean isOff(Relief relief, int t) {
+    private boolean isOff(Ground relief, int t) {
         return Math.abs(ground(relief, t) - y[t]) > OFF;
     }
 
-    private double ground(Relief relief, int t) {
+    private double ground(Ground relief, int t) {
         BlockPos middle = at(t, drift[t]);
         return relief.height(middle.getX(), middle.getZ());
     }

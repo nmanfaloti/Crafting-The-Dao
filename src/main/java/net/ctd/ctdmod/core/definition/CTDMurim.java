@@ -51,6 +51,7 @@ public final class CTDMurim {
 
     public static final Roof GRAY_ROOF = new Roof("Gray", "gray", MapColor.COLOR_GRAY);
     public static final Roof BROWN_ROOF = new Roof("Brown", "brown", MapColor.COLOR_BROWN);
+    public static final Roof SNOWY_ROOF = new Roof("Snowy", "snowy", MapColor.SNOW);
     public static final Wood MURIM_WOOD = new Wood("Murim", "murim", MapColor.PODZOL);
     public static final Wood RED_LACQUER = new Wood("Red Lacquer", "red_lacquer", MapColor.COLOR_RED);
     public static final BlockDefinition<RotatedPillarBlock> PAINTED_BEAM = add("Painted Beam", "painted_beam", p -> new RotatedPillarBlock(wood(p, MapColor.COLOR_CYAN)));

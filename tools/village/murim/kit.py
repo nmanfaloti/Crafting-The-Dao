@@ -12,7 +12,7 @@ MOD = {"white_plaster", "ochre_plaster", "framed_white_plaster", "framed_ochre_p
        "wooden_dummy", "balance_post", "punching_bag", "floor_mattress", "red_cushion", "blue_cushion", "paper_parasol", "red_parasol",
        "herb_stall", "alchemy_cauldron", "drying_rack", "mortar", "sword_rack", "folding_screen", "ink_scroll", "tea_table", "guqin_table",
        "penjing", "floor_lamp", "incense_burner", "herb_rack", "apothecary_cabinet", "scroll_rack", "pill_shelf", "war_drum",
-       "smith_rack", "great_bellows", "fruit_offering", "lotus_vase", "prayer_cushion", "ancestor_tablet", "arhat_statue", "cooking_pot"}
+       "smith_rack", "great_bellows", "fruit_offering", "lotus_vase", "prayer_cushion", "ancestor_tablet", "arhat_statue", "cooking_pot", "hot_spring_stone", "meditation_cushion"}
 TALL = ("_armchair", "_wardrobe", "_clothes_rack", "_display_case", "_gong", "_parasol", "wooden_dummy", "pipa")
 STORES = {"_trunk": "house", "_wardrobe": "house", "_dresser": "house", "_counter": "kitchen", "wine_jar": "cellar"}
 BEDS = ("_canopy_bed", "floor_mattress")
@@ -21,7 +21,7 @@ BEDS = ("_canopy_bed", "floor_mattress")
 def full(name):
     if ":" in name:
         return name
-    return ("ctdmod:" if name in MOD or name.startswith(("murim_", "red_lacquer_", "gray_", "brown_")) and name not in
+    return ("ctdmod:" if name in MOD or name.startswith(("murim_", "red_lacquer_", "gray_", "brown_", "snowy_")) and name not in
             ("brown_wool", "gray_wool") or name.endswith(("_sign", "_awning", "_canvas", "_banner")) else "minecraft:") + name
 
 

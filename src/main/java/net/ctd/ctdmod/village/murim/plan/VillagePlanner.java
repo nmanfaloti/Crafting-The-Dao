@@ -102,7 +102,11 @@ public final class VillagePlanner {
     private static final int DRY = 4;
     /** From a pair of lights to the next, along the stairs. */
     private static final int FLIGHT = 6;
+    /** The same, between two tiers. */
+    private static final int RAIL = 3;
 
+    /** One has nothing to do there: these have their own lights, or none. */
+    private static final Set<Surface> UNWALKED = Set.of(Surface.WALL, Surface.STAKE, Surface.RAIL);
     /** What is built before the lanes are drawn. */
     private static final Set<VillageSize.Spot> EARLY = Set.of(VillageSize.Spot.END, VillageSize.Spot.WATCH);
 
@@ -110,12 +114,12 @@ public final class VillagePlanner {
     private final VillageSize size;
     private final Function<ResourceLocation, VillageBuilding> buildings;
     private final Function<ResourceLocation, Vec3i> sizes;
-    private final Relief relief;
+    private final Ground relief;
     private final int driest;
     private final RandomSource random;
 
     /** @param sizes of the templates @param driest lowest ground to build on */
-    public VillagePlanner(VillageStyle style, VillageSize size, Function<ResourceLocation, VillageBuilding> buildings, Function<ResourceLocation, Vec3i> sizes, Relief relief, int driest, RandomSource random) {
+    public VillagePlanner(VillageStyle style, VillageSize size, Function<ResourceLocation, VillageBuilding> buildings, Function<ResourceLocation, Vec3i> sizes, Ground relief, int driest, RandomSource random) {
         this.style = style;
         this.size = size;
         this.buildings = buildings;
@@ -141,11 +145,17 @@ public final class VillagePlanner {
         return Optional.empty();
     }
 
+    /** On these tiers, which are its land too. */
+    public Optional<VillagePlan> plan(Tiers tiers) {
+        return Stream.generate(() -> new Draft(tiers).draw()).limit(DRAFTS).flatMap(Optional::stream).findFirst();
+    }
+
     /** One try. */
     private final class Draft {
         private final BlockPos centre;
         private final Direction along;
         private final boolean onHill;
+        private final Optional<Tiers> tiers;
         private final List<Placed> placed = new ArrayList<>();
         private final Map<Long, Way> ways = new LinkedHashMap<>();
         /** Where nothing may stand: the streets, and the way to the doors. */
@@ -170,13 +180,22 @@ public final class VillagePlanner {
             this.centre = centre;
             this.along = along;
             this.onHill = onHill;
+            this.tiers = Optional.empty();
+        }
+
+        private Draft(Tiers tiers) {
+            this.street = tiers.street(STREET);
+            this.centre = street.origin;
+            this.along = street.along;
+            this.onHill = false;
+            this.tiers = Optional.of(tiers);
         }
 
         private Optional<VillagePlan> draw() {
             people = size.people().sample(random);
             // What stands at the end of the street is the hardest to place: the rest waits for it
-            if (!trace() || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !size.town().map(this::enclose).orElse(true) || !size.fence().map(this::open).orElse(true)
-                    || !build(wanted -> wanted.spot() == VillageSize.Spot.WATCH) || !branch() || !build(wanted -> !EARLY.contains(wanted.spot()) && wanted.spot() != VillageSize.Spot.GARDEN)
+            if (!tiers.map(this::descend).orElseGet(this::trace) || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !size.town().map(this::enclose).orElse(true) || !size.fence().map(this::open).orElse(true)
+                    || !build(wanted -> wanted.spot() == VillageSize.Spot.WATCH) || !tiers.map(this::cross).orElseGet(this::branch) || !build(wanted -> !EARLY.contains(wanted.spot()) && wanted.spot() != VillageSize.Spot.GARDEN)
                     || !size.fence().map(this::close).orElse(true) || !build(wanted -> wanted.spot() == VillageSize.Spot.GARDEN)) {
                 return Optional.empty();
             }
@@ -316,6 +335,51 @@ public final class VillagePlanner {
             if (keep) {
                 kept.add(column);
             }
+        }
+
+        // THE TIERS
+
+        /** The main street and its stairs, between two rails with lights. */
+        private boolean descend(Tiers slope) {
+            middle = slope.square().lane();
+            for (int t = 0; t < street.length(); t++) {
+                boolean isFlight = slope.isFlight(t);
+                for (int s = -STREET; s <= STREET; s++) {
+                    way(street.at(t, s), isFlight ? Surface.STAIRS : Surface.PAVED, true);
+                }
+                for (int s : isFlight ? new int[] {-STREET - 1, STREET + 1} : new int[0]) {
+                    BlockPos rail = street.at(t, s).above();
+                    way(rail, Surface.RAIL, true);
+                    if (Math.floorMod(t, RAIL) == 0) {
+                        lantern(rail);
+                    }
+                }
+            }
+            // Nothing stands on the edge of a tier, nor under it
+            for (Tiers.Tier tier : slope.all().subList(0, slope.all().size() - 1)) {
+                for (int s = -size.reach(); s <= size.reach(); s++) {
+                    kept.add(column(street.at(tier.last(), s)));
+                    kept.add(column(street.at(tier.last() + 1, s)));
+                }
+            }
+            return true;
+        }
+
+        /** A lane on each tier, on both sides of the street. */
+        private boolean cross(Tiers slope) {
+            boolean right = random.nextBoolean();
+            if (!lane(street, middle, right, true)) {
+                return false;
+            }
+            lane(street, middle, !right, false);
+            for (Tiers.Tier tier : slope.all()) {
+                if (!tier.hasSquare()) {
+                    lane(street, tier.lane(), right, false);
+                    lane(street, tier.lane(), !right, false);
+                }
+            }
+            heart = lanes.getFirst().at(size.square().depth() / 2, 0);
+            return true;
         }
 
         // THE TOWN
@@ -1006,7 +1070,7 @@ public final class VillagePlanner {
             // What is still dark
             for (Map.Entry<Long, Way> way : List.copyOf(ways.entrySet())) {
                 BlockPos at = BlockPos.of(way.getKey()).atY(way.getValue().y());
-                if (way.getValue().surface() != Surface.WALL && way.getValue().surface() != Surface.STAKE && !lights.reach(at) && !isBuilt(at)) {
+                if (!UNWALKED.contains(way.getValue().surface()) && !lights.reach(at) && !isBuilt(at)) {
                     nearest(at).ifPresentOrElse(this::lamp, () -> narrow(at).ifPresent(this::lantern));
                 }
             }

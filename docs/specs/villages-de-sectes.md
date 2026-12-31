@@ -204,6 +204,53 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 - **Codé :** `Shade` (toiles) et `Palisade` (pieux) sont deux parties facultatives d'un `village_style` ; `Fence` (palissade, ses portes et ses tours) est une partie facultative d'un `village_size`. Une marque avec « : » dans un dessin (`minecraft:camel`) pose un animal, attaché au poteau voisin s'il y en a un.
 - **Tailles propres :** `*_desert` (place plus large pour le bazar, étals sous une toile au petit) et `*_fort`.
 
+**Lot 4b : neige et montagnes** — validé le 31/12/2026
+
+| Sujet | Neige, bourg du grand froid | Montagne, village en terrasses |
+|---|---|---|
+| Biomes | Plaines enneigées, taïga enneigée | Prairies d'altitude (`meadow`) ; elles quittent la liste du village tempéré |
+| Tailles | Petit, moyen, grand, à 60 / 30 / 10 % | Petit et moyen, à 60 / 30 |
+| Murs et toits *(par défaut)* | Maisons basses et serrées, bas des murs en pierre, bois épais ; tuiles grises enneigées ; cheminées qui fument | Soubassements de pierre, enduit blanc, bois sombre ; tuiles grises sans neige |
+| Sol des rues *(par défaut)* | Pavés et gravier déneigés, neige ailleurs | Dalles et escaliers de pierre, herbe et fleurs ailleurs |
+| Bâtiments à lui | Bains chauds, fumoir et fourreur, étang gelé de pêche (remplace les rizières), serre à herbes | Champs de thé en terrasses (remplacent les rizières), source chaude en plein air, pavillon du ciel, grotte de méditation |
+| Enceinte | Muraille de pierre au grand seulement | Aucune ; une porte monumentale au bas de l'escalier |
+| Sectes | Peng | Mont Hua, Wudang |
+| Butin *(par défaut)* | Même valeur qu'en plaine, avec fourrures, cuir, poisson et viande séchée | Même valeur qu'en plaine, avec thé, encens et papier |
+
+- **Village en paliers (montagne) :** il suit vraiment la pente. 3 paliers plats au petit, 4 ou 5 au moyen *(par défaut)*, reliés par un grand escalier au centre et tenus par des murs de pierre. La porte est en bas, la place au milieu, le dojo tout en haut.
+- **Hauteur d'un palier** *(par défaut)* : 4 à 8 blocs, selon la pente. Tout s'atteint à pied, sans saut, avec des lanternes le long des marches.
+- **Si la pente manque** *(par défaut)* : une prairie presque plate reçoit des paliers plus bas (3 blocs). Le terrassement du lot 3c complète là où la pente est trop forte ou irrégulière.
+- **Neige :** couche de neige sur les toits, les murets et les jardins ; rues, cours, escaliers et pas de porte dégagés. La neige du jeu qui tombe ensuite n'est pas empêchée : *(par défaut)* les rues sont faites de blocs où elle ne tient pas, ou assez éclairées pour qu'elle fonde.
+- **Eau du nord** *(par défaut)* : l'étang est en glace, avec des trous de pêche éclairés pour qu'ils ne gèlent pas. Les bains et sources chaudes fument et ne gèlent pas.
+- **Par taille** *(par défaut)* :
+
+| Bâtiment | Petit | Moyen | Grand |
+|---|---|---|---|
+| Bains chauds (neige) | Une fois sur deux | Oui | Oui |
+| Fumoir et fourreur (neige) | Oui | Oui | Oui |
+| Étang gelé (neige) | Oui | Oui | Oui, hors des murs |
+| Serre à herbes (neige) | Une fois sur deux | Oui | Oui |
+| Champs de thé (montagne) | Oui | Oui | – |
+| Source chaude (montagne) | Oui | Oui | – |
+| Pavillon du ciel (montagne) | Une fois sur deux | Oui | – |
+| Grotte de méditation (montagne) | Une fois sur deux | Oui | – |
+
+- **Versions :** 5 maisons par ambiance, 2 versions de chaque autre bâtiment neuf, comme au lot 4a.
+- **Nouveaux blocs :** une couleur de tuiles de plus, « enneigée », avec les 9 formes des tuiles grises et brunes. Tout autre bloc est demandé avant.
+- **`/locate structure` :** `ctdmod:small_snowy_village`, `ctdmod:medium_snowy_village`, `ctdmod:large_snowy_village`, `ctdmod:small_mountain_village`, `ctdmod:medium_mountain_village`. Les étiquettes par taille les contiennent aussi.
+- **Code :** la neige est un `village_style` de plus. Les paliers sont une partie facultative d'un `village_size`, comme la palissade ; les villages actuels ne changent pas, sauf les prairies d'altitude.
+- **Mondes existants :** un village déjà créé ne change pas. Dans une prairie d'altitude pas encore explorée, le village de montagne remplace le village tempéré.
+- **Performances :** objectif de 50 ms pour choisir la place. Au lot 4a, les grands villages le dépassent parfois (jusqu'à environ 100 ms).
+- **Tests :** ceux des autres ambiances, plus : chaque palier s'atteint à pied depuis la porte ; chaque bord de palier a un muret ; les rues n'ont pas de neige à la création ; rien ne gèle dans les bains et les sources.
+- **Ordre :** tuiles et bâtiments, puis images à valider (les deux villages moyens, les bâtiments, les intérieurs), puis le code.
+
+**Images du lot 4b, validées le 31/12/2026 :** neige : [le village](villages-de-sectes/lot4b-neige.jpg), [les bâtiments](villages-de-sectes/lot4b-neige-batiments.jpg), [les intérieurs](villages-de-sectes/lot4b-neige-interieurs.jpg) ; montagne : [le village](villages-de-sectes/lot4b-montagne.jpg), [les bâtiments](villages-de-sectes/lot4b-montagne-batiments.jpg), [les intérieurs](villages-de-sectes/lot4b-montagne-interieurs.jpg).
+
+- **En jeu, dans un vrai monde :** [les cinq villages](villages-de-sectes/lot4b-en-jeu.jpg).
+- **Codé :** `Tiers` (les paliers) est une partie facultative d'un `village_size` : profondeur, ruelle et place de chaque palier, hauteur minimum et maximum. La place et la direction choisies sont celles où il y a le moins de terre à déplacer.
+- **Mesuré :** choix de la place en 14, 29 et 50 ms en moyenne pour la neige (petit, moyen, grand), 19 et 35 ms pour la montagne ; pointes à 106 et 115 ms. Place trouvée 27 fois sur 30 en montagne.
+- **Limite :** si le haut d'un village de montagne touche un biome enneigé, la neige couvre une partie de ses ruelles.
+
 ## 7. Les nouveaux blocs (lot 1)
 
 [Textures](villages-de-sectes/lot1-textures.png) et [bannières](villages-de-sectes/lot1-bannieres.png), validées le 30/12/2026, essayées sur une [rue](villages-de-sectes/lot1-rue.jpg) et un [dojo](villages-de-sectes/lot1-dojo.jpg).
