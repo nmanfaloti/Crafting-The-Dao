@@ -413,11 +413,86 @@ Les autres habitants gardent la fenêtre d'échange de Minecraft.
 
 **Les disciples** sont les cultivateurs qui existent déjà. On leur donne un poste : entraînement, garde, patrouille, repos. Vaincus, ils sont remplacés après 3 jours *(choix par défaut)*.
 
+### Habitants, disciples et défense (lot 5), choix du 31/12/2026 — images validées, code fait
+
+Un seul lot. Les personnages à dialogue restent au lot 6, les attaques organisées et les fêtes au lot 7.
+
+| Sujet | Choix |
+|---|---|
+| Tenue | Selon le métier et la région |
+| Style | Mélange de hanbok coréen et de hanfu chinois |
+| Relief | Tenue peinte sur le corps, plus des accessoires en volume |
+| Journée | Visible : travail, marché et thé, auberge, maison ; ils s'assoient |
+| Enfants | Ils jouent et imitent les disciples |
+| Postes des disciples | Entraînement, garde, patrouille, repos |
+| Défense | Contre les monstres et les agresseurs qui approchent |
+| Joueur qui frappe un habitant | Un avertissement, puis l'attaque |
+| Danger | Les habitants se cachent chez eux |
+| Remplacement | Habitant : après 7 jours de jeu. Disciple : après 3 jours |
+| Noms | Aucun nom affiché |
+
+**Apparence**
+
+- **Tenues** *(par défaut)* : une par métier du jeu et du mod (herboriste, alchimiste), une pour les habitants sans métier, une pour les enfants. Un métier ajouté par un autre mod porte celle des habitants sans métier.
+- **Régions** *(par défaut)* : trois coupes. Chaude (neige, montagne) : col et manches de fourrure. Légère (désert, terres rouges, marais, port) : manches courtes, couleurs claires. Normale ailleurs.
+- **Visages** *(par défaut)* : 6 visages et 6 coiffures, hommes et femmes, jeunes et vieux. Le visage reste le même toute la vie de l'habitant.
+- **Accessoires en volume** *(par défaut)* : chapeau de paille, chapeau gat, bandeau, chignon, tablier, panier au dos, col de fourrure.
+- Seuls les habitants de nos villages changent. Les villageois des autres villages gardent l'apparence de Minecraft.
+
+**Journée** *(heures par défaut)*
+
+| Moment | Ce qu'ils font |
+|---|---|
+| Matin | Travail à leur poste |
+| Après-midi | Marché, puits et maison de thé |
+| Soir | Auberge ou maison de thé, assis aux tables ; chez eux s'il n'y en a pas |
+| Nuit | Au lit |
+
+- Ils s'assoient sur les sièges et bancs qui existent déjà, et laissent la place à un joueur qui veut s'asseoir.
+- Échanges, stocks et naissances marchent comme dans Minecraft : on peut commercer même avec un habitant assis.
+- Les enfants courent dans les rues. Le matin, quelques-uns se mettent devant le dojo et répètent les gestes des disciples.
+- **Errants de passage** *(par défaut)* : de temps en temps, un cultivateur non démoniaque vient s'asseoir à l'auberge le soir, puis repart le matin.
+
+**Disciples**
+
+| Poste | Ce qu'on voit |
+|---|---|
+| Entraînement | En rang dans la cour, ou face aux mannequins, le jour |
+| Garde | Debout à la porte du dojo et aux portes de la muraille |
+| Patrouille | Le tour des rues, surtout la nuit |
+| Repos | Méditation, thé et sommeil au dojo |
+
+- Ils tournent plusieurs fois par jour. Il y a toujours au moins un garde ou une patrouille. Le Maître reste au dojo.
+- Le nombre par taille ne change pas. Il n'y a jamais plus de membres que prévu, même après un redémarrage.
+
+**Défense**
+
+- **Qui est attaqué :** monstres, cultivateurs démoniaques et bêtes sauvages dangereuses à moins de 24 blocs d'une maison *(distance par défaut)*. Les bêtes paisibles et les errants calmes ne craignent rien.
+- **Jusqu'où :** ils ne poursuivent pas à plus de 32 blocs du village, puis reprennent leur poste.
+- **Joueur :** au premier coup sur un habitant, un disciple proche lance un avertissement dans la barre d'action. Un autre coup dans les 5 minutes *(par défaut)*, et ceux qui sont proches l'attaquent jusqu'à ce qu'il soit à 32 blocs. Frapper un disciple donne une riposte tout de suite, comme aujourd'hui. Aucune rancune ensuite.
+- **Habitants :** ils courent dans la maison la plus proche, ferment la porte, et ressortent quand il n'y a plus de danger depuis 10 secondes *(par défaut)*.
+- **Remplaçants :** ils arrivent par la rue, jamais sous les yeux d'un joueur *(par défaut)*. Un habitant remplacé reprend le lit de l'ancien.
+
+**Code**
+
+- Une classe par poste (`village/murim/post`), une fiche de données par tenue ; heures, distances et délais sont en données.
+- Les habitants restent des villageois de Minecraft, avec une marque « habitant du village » ; le village garde en mémoire sa zone, ses postes et ceux qui manquent.
+- Aucun fichier de collègue touché : `WanderingCultivator` (nmanfaloti) reste tel quel.
+- **Villages déjà créés** *(par défaut)* : ceux d'avant ce lot gardent leurs habitants tels quels.
+
+**Performances :** loin de tout joueur, rien ne tourne. Objectif : moins de 2 ms par tick pour un grand village entier *(par défaut)*.
+
+**Tests :** chaque métier et chaque région a une tenue ; la journée suit les heures ; un siège n'a qu'une personne ; un joueur averti, puis attaqué, puis laissé tranquille à 32 blocs ; les habitants se cachent puis ressortent ; un remplaçant arrive une seule fois, même après un redémarrage ; les villageois des autres villages ne changent pas ; un village sans attaque reste paisible une journée entière.
+
+**Ordre :** deux planches d'images à valider (les tenues par métier et par région, une scène au village), puis le code, puis l'essai en jeu.
+
+**Images du lot 5, validées :** [les tenues](villages-de-sectes/lot5-tenues.jpg), [des scènes au village](villages-de-sectes/lot5-scene.jpg), [photos en jeu](villages-de-sectes/lot5-en-jeu.jpg). Dessins : `tools/outfits/village`.
+
 ## 9. Attaques et défense
 
 - Ni golem naturel, ni pillards : à la place, **des bandits et des cultivateurs démoniaques** attaquent.
 - Les membres de la secte du village le défendent. Les habitants se cachent.
-- Un joueur qui blesse un habitant est attaqué jusqu'à ce qu'il s'éloigne de 32 blocs, puis tout se calme.
+- Un joueur qui blesse un habitant reçoit d'abord un avertissement ; s'il recommence, il est attaqué jusqu'à ce qu'il s'éloigne de 32 blocs, puis tout se calme *(changé au lot 5)*.
 
 ## 10. Fêtes et événements
 
@@ -455,7 +530,7 @@ Un événement tous les 5 à 10 jours de jeu, au hasard, seulement si un joueur 
 
 - Réutilisés : `Terrain`, `LandmarkPiece`, `Sect.enlist`, `CultivatorArrivals`, les métiers existants.
 - Une ambiance, un bâtiment ou un événement de plus ne change pas le reste.
-- Fichier de collègue touché au minimum : `WanderingCultivator` (son poste et son village).
+- `WanderingCultivator` n'a pas été touché.
 
 ## 13. Performances
 

@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -56,6 +57,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class MurimBlockGameTests {
     private static final BlockPos POS = new BlockPos(3, 2, 3);
+    /** What one climbs without a jump. */
+    private static final double STEP = 0.6;
 
     private static void check(GameTestHelper h, boolean ok, String what) {
         if (!ok) {
@@ -398,6 +401,17 @@ public class MurimBlockGameTests {
         h.setBlock(POS.north(), CTDMurim.GRAY_ROOF.eave.block().defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
         BlockState corner = placed(h, CTDMurim.GRAY_ROOF.greatEave.block(), POS, Direction.UP, Direction.NORTH, false, 0);
         check(h, corner.getValue(StairBlock.SHAPE) == StairsShape.OUTER_RIGHT, "the corner is " + corner);
+        h.succeed();
+    }
+
+    /** Whoever walks goes around what stops them: the game takes all that is not a full block for a way through. */
+    @GameTest(template = "empty")
+    public static void nobodyWalksIntoThem(GameTestHelper h) {
+        BlockPos at = h.absolutePos(POS);
+        List<String> wrong = BuiltInRegistries.BLOCK.stream().filter(block -> block.getClass().getPackageName().startsWith("net.ctd.ctdmod.village.murim") && !(block instanceof DoorBlock))
+            .filter(block -> block.getStateDefinition().getPossibleStates().stream().anyMatch(state -> state.isPathfindable(PathComputationType.LAND) && state.getCollisionShape(h.getLevel(), at).max(Direction.Axis.Y) > STEP))
+            .map(block -> BuiltInRegistries.BLOCK.getKey(block).getPath()).toList();
+        check(h, wrong.isEmpty(), "One would walk into " + wrong);
         h.succeed();
     }
 }

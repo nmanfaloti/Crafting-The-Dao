@@ -1,7 +1,11 @@
 package net.ctd.ctdmod.village.murim;
 
+import java.util.Optional;
+
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
+import net.ctd.ctdmod.village.murim.folk.House;
+import net.ctd.ctdmod.village.murim.folk.Villages;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Footing;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Placed;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan;
@@ -42,11 +46,16 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     private static final String HOME = "Home";
     private static final String FOOTING = "Footing";
     private static final String SETTLED = "Settled";
+    private static final String VILLAGE = "Village";
+    private static final String KIND = "Kind";
 
     private final ResourceLocation styleId;
     private final VillageStyle style;
     private final ResourceLocation sect;
     private final int seed;
+    /** The one that remembers it, none for those from before villages did. */
+    private final Optional<Long> village;
+    private final String kind;
     private final Direction front;
     private final int ground;
     private final boolean isHome;
@@ -54,12 +63,14 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     /** Whether something wild has found the height of the ground. */
     private boolean isSettled;
 
-    BuildingPiece(StructureTemplateManager templates, ResourceLocation styleId, VillageStyle style, Placed placed, ResourceLocation sect, int seed) {
+    BuildingPiece(StructureTemplateManager templates, ResourceLocation styleId, VillageStyle style, Placed placed, String kind, ResourceLocation sect, int seed, long village) {
         super(CTDVillages.BUILDING.get(), 0, templates, placed.building().template(), placed.building().template().toString(), settings(placed.front(), style, sect, seed), placed.corner());
         this.styleId = styleId;
         this.style = style;
         this.sect = sect;
         this.seed = seed;
+        this.village = Optional.of(village);
+        this.kind = kind;
         this.front = placed.front();
         this.ground = placed.ground();
         this.isHome = placed.isHome();
@@ -72,6 +83,8 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         style = style(context, tag);
         sect = ResourceLocation.parse(tag.getString(SECT));
         seed = tag.getInt(SEED);
+        village = tag.contains(VILLAGE) ? Optional.of(tag.getLong(VILLAGE)) : Optional.empty();
+        kind = tag.getString(KIND);
         front = Direction.from2DDataValue(tag.getInt(FRONT));
         ground = tag.getInt(GROUND);
         isHome = tag.getBoolean(HOME);
@@ -100,6 +113,8 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         tag.putString(STYLE, styleId.toString());
         tag.putString(SECT, sect.toString());
         tag.putInt(SEED, seed);
+        village.ifPresent(id -> tag.putLong(VILLAGE, id));
+        tag.putString(KIND, kind);
         tag.putInt(FRONT, front.get2DDataValue());
         tag.putInt(GROUND, ground);
         tag.putBoolean(HOME, isHome);
@@ -116,6 +131,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
             case OVER, TOWER, PIER, AFLOAT, ASTRIDE -> {
             }
         }
+        village.filter(id -> !isWild()).ifPresent(id -> Villages.tell(level.getLevel(), id, sect, style.cut(), new House(kind, boundingBox, front, ground)));
         super.postProcess(level, structures, generator, random, box, chunk, pivot);
         if (footing == Footing.PIER) {
             prolong(level, box);
@@ -179,12 +195,12 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
         }
         if (name.equals(Residents.VILLAGER)) {
             if (isHome) {
-                Residents.villager(level, at);
+                Residents.villager(level, at, village, style.cut());
             }
         } else if (name.indexOf(ResourceLocation.NAMESPACE_SEPARATOR) >= 0) {
             Residents.animal(level, at, ResourceLocation.parse(name));
         } else {
-            Residents.member(level, at, sect, name);
+            Residents.member(level, at, sect, name, village);
         }
     }
 

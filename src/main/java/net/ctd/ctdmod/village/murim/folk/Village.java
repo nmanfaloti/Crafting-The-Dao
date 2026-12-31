@@ -1,0 +1,138 @@
+package net.ctd.ctdmod.village.murim.folk;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+/** What a village remembers: its buildings, who lives there and who is missing. */
+public final class Village {
+    public static final Codec<Village> CODEC = RecordCodecBuilder.create(in -> in.group(
+            Codec.LONG.fieldOf("id").forGetter(village -> village.id),
+            ResourceLocation.CODEC.fieldOf("sect").forGetter(village -> village.sect),
+            Codec.STRING.fieldOf("cut").forGetter(village -> village.cut),
+            House.CODEC.listOf().fieldOf("houses").forGetter(village -> village.houses),
+            Slot.CODEC.listOf().fieldOf("slots").forGetter(village -> List.copyOf(village.slots.values())),
+            Codec.LONG.fieldOf("evening").forGetter(village -> village.evening)).apply(in, Village::new));
+    private static final long NEVER = -1;
+
+    private final long id;
+    private final ResourceLocation sect;
+    private final String cut;
+    private final List<House> houses;
+    private final Map<BlockPos, Slot> slots = new LinkedHashMap<>();
+    /** The last day a guest could come. */
+    private long evening;
+    /** Not kept: how it is now. */
+    private final Watch watch = new Watch(this);
+    @Nullable
+    private BoundingBox bounds;
+
+    Village(long id, ResourceLocation sect, String cut) {
+        this(id, sect, cut, List.of(), List.of(), NEVER);
+    }
+
+    private Village(long id, ResourceLocation sect, String cut, List<House> houses, List<Slot> slots, long evening) {
+        this.id = id;
+        this.sect = sect;
+        this.cut = cut;
+        this.houses = new ArrayList<>(houses);
+        this.evening = evening;
+        slots.forEach(slot -> this.slots.put(slot.at(), slot));
+    }
+
+    public long id() {
+        return id;
+    }
+
+    public ResourceLocation sect() {
+        return sect;
+    }
+
+    public String cut() {
+        return cut;
+    }
+
+    public Watch watch() {
+        return watch;
+    }
+
+    // ------------------------------------------------------------------ its buildings
+
+    void add(House house) {
+        if (!houses.contains(house)) {
+            houses.add(house);
+            bounds = null;
+        }
+    }
+
+    public List<House> houses() {
+        return houses;
+    }
+
+    public Stream<House> houses(Collection<String> kinds) {
+        return houses.stream().filter(house -> kinds.contains(house.kind()));
+    }
+
+    /** Around all of its buildings. */
+    public Optional<BoundingBox> bounds() {
+        if (bounds == null) {
+            bounds = BoundingBox.encapsulatingBoxes(houses.stream().map(House::box).toList()).orElse(null);
+        }
+        return Optional.ofNullable(bounds);
+    }
+
+    // ------------------------------------------------------------------ its people
+
+    public Collection<Slot> slots() {
+        return slots.values();
+    }
+
+    /** They have this place, if nobody else does. */
+    public void enroll(BlockPos at, Optional<String> rank, UUID who) {
+        Slot had = slots.get(at);
+        if (had == null || had.lost().isPresent()) {
+            slots.put(at, new Slot(at, rank, who, Optional.empty(), Optional.ofNullable(had).flatMap(Slot::bed)));
+        }
+    }
+
+    public void lose(BlockPos at, UUID who, long now, Optional<BlockPos> bed) {
+        Slot had = slots.get(at);
+        if (had != null && had.who().equals(who) && had.lost().isEmpty()) {
+            slots.put(at, new Slot(at, had.rank(), who, Optional.of(now), bed.or(had::bed)));
+        }
+    }
+
+    /** The members of its sect who are there now. */
+    public List<WanderingCultivator> members(ServerLevel level) {
+        List<WanderingCultivator> there = new ArrayList<>();
+        for (Slot slot : slots.values()) {
+            if (slot.rank().isPresent() && slot.lost().isEmpty() && level.getEntity(slot.who()) instanceof WanderingCultivator one && one.isAlive()) {
+                there.add(one);
+            }
+        }
+        return there;
+    }
+
+    /** Whether this is the first time it is asked for this day. */
+    boolean isNewEvening(long day) {
+        boolean isNew = evening != day;
+        evening = day;
+        return isNew;
+    }
+}

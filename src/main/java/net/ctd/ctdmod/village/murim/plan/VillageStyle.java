@@ -28,9 +28,10 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
  * @param shade     what hangs over its main street against the sun, if anything does: lines of lanterns do otherwise
  * @param palisade  what its fences are made of, for the sizes that have one
  * @param waterside what is along a canal, for the sizes that have one
+ * @param cut       of the clothes of its people: see tools/outfits/village
  * @param swaps     blocks that take the place of one another from one house to the next
  */
-public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>> buildings, Materials materials, Earth earth, Optional<Shade> shade, Optional<Palisade> palisade, Optional<Waterside> waterside, List<List<Block>> swaps) {
+public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>> buildings, Materials materials, Earth earth, Optional<Shade> shade, Optional<Palisade> palisade, Optional<Waterside> waterside, List<List<Block>> swaps, String cut) {
     public record Sects(Optional<HolderSet<Biome>> biomes, List<ResourceLocation> among) {
         private static final Codec<Sects> CODEC = RecordCodecBuilder.create(in -> in.group(
                 RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("biomes").forGetter(Sects::biomes),
@@ -114,7 +115,8 @@ public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>
             Shade.CODEC.optionalFieldOf("shade").forGetter(VillageStyle::shade),
             Palisade.CODEC.optionalFieldOf("palisade").forGetter(VillageStyle::palisade),
             Waterside.CODEC.optionalFieldOf("waterside").forGetter(VillageStyle::waterside),
-            BuiltInRegistries.BLOCK.byNameCodec().listOf().listOf().optionalFieldOf("swaps", List.of()).forGetter(VillageStyle::swaps)).apply(in, VillageStyle::new));
+            BuiltInRegistries.BLOCK.byNameCodec().listOf().listOf().optionalFieldOf("swaps", List.of()).forGetter(VillageStyle::swaps),
+            Codec.STRING.optionalFieldOf("cut", "plain").forGetter(VillageStyle::cut)).apply(in, VillageStyle::new));
 
     /** The sect of a village of this biome. */
     public Optional<ResourceLocation> sect(Holder<Biome> biome, RandomSource random) {

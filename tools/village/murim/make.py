@@ -19,6 +19,7 @@ import marsh
 import peaks
 from city import CITY, ON_WALL
 from houses import HOUSES
+from flights import ease
 from kit import Site
 from shops import SHOPS
 from structure import OUT, save
@@ -129,9 +130,11 @@ def build():
         s = Site(i)
         draw(s)
         b = s.done()
+        climbs = ease(b, is_open)
         flat = is_flat(name)
         # One only comes to a tower from the wall
         wrong, door = inspect(name, {**b, **WALK} if name.endswith("watchtower") else b, 1 if flat else 0, desert.ROOFS.get(name)) if not name.startswith("tree") else ([], 0)
+        wrong += climbs
         total += len(wrong)
         if wrong:
             print(name, len(wrong), "; ".join(sorted(wrong)[:12]))

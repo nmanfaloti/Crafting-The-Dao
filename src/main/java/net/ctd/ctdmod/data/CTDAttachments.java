@@ -22,6 +22,8 @@ import net.ctd.ctdmod.formation.guest.Invitations;
 import net.ctd.ctdmod.formation.rune.RuneCombination;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
+import net.ctd.ctdmod.village.murim.folk.Duty;
+import net.ctd.ctdmod.village.murim.folk.Resident;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +55,18 @@ public final class CTDAttachments {
     /** Where a member of a sect stays, in a village. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<BlockPos>> VILLAGE_POST =
         DR.register("village_post", () -> AttachmentType.builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC).build());
+
+    /** Of a villager of a village of the murim: clients draw them by it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Resident>> RESIDENT =
+        DR.register("resident", () -> AttachmentType.<Resident>builder(() -> {
+                throw new IllegalStateException("Only for who lives in a village");
+            }).serialize(Resident.CODEC).sync(Resident.STREAM_CODEC).build());
+
+    /** Of a cultivator in a village. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Duty>> DUTY =
+        DR.register("duty", () -> AttachmentType.<Duty>builder(() -> {
+                throw new IllegalStateException("Only for who lives in a village");
+            }).serialize(Duty.CODEC).build());
 
     /**
      * Données de cultivation d'un joueur (Qi, Qi max, niveau).

@@ -3,6 +3,7 @@ package net.ctd.ctdmod.village.murim;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -241,12 +242,17 @@ public class MurimVillageStructure extends Structure {
         return style(context).sect(biome(context, at), context.random());
     }
 
+    /** The first one this building is of, in the style of the village. */
+    private String kind(GenerationContext context, ResourceLocation building) {
+        return style(context).buildings().entrySet().stream().filter(kind -> kind.getValue().contains(building)).map(Map.Entry::getKey).sorted().findFirst().orElse("");
+    }
+
     /** The ground first, then what stands on it. */
     public List<StructurePiece> pieces(GenerationContext context, Site site, ResourceLocation sect) {
         List<StructurePiece> pieces = new ArrayList<>();
         site.earth().ifPresent(earth -> pieces.addAll(EarthPiece.of(style.location(), style(context), earth)));
         pieces.addAll(StreetPiece.of(style.location(), style(context), site.plan()));
-        site.plan().buildings().forEach(placed -> pieces.add(new BuildingPiece(context.structureTemplateManager(), style.location(), style(context), placed, sect, context.random().nextInt())));
+        site.plan().buildings().forEach(placed -> pieces.add(new BuildingPiece(context.structureTemplateManager(), style.location(), style(context), placed, kind(context, placed.id()), sect, context.random().nextInt(), context.chunkPos().toLong())));
         return pieces;
     }
 

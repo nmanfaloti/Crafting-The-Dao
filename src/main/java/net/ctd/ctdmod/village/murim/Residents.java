@@ -7,6 +7,9 @@ import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.sect.Sect;
+import net.ctd.ctdmod.village.murim.folk.Duty;
+import net.ctd.ctdmod.village.murim.folk.Resident;
+import net.ctd.ctdmod.village.murim.folk.VillageLife;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,19 +40,25 @@ public final class Residents {
     }
 
     /** They find their trade by themselves, at what there is to work with. */
-    static void villager(ServerLevelAccessor level, BlockPos at) {
+    static void villager(ServerLevelAccessor level, BlockPos at, Optional<Long> village, String cut) {
         Villager one = EntityType.VILLAGER.create(level.getLevel());
         if (one != null) {
+            VillageLife.Looks looks = VillageLife.of(level.registryAccess()).looks();
+            village.ifPresent(id -> {
+                one.setData(CTDAttachments.RESIDENT, Resident.draw(looks, id, Optional.of(at), cut, level.getRandom()));
+                one.setBaby(level.getRandom().nextFloat() < looks.children());
+            });
             add(level, one, at);
         }
     }
 
     /** @param rank in the sect: nobody comes if it has none of this name */
-    static void member(ServerLevelAccessor level, BlockPos at, ResourceLocation sect, String rank) {
+    static void member(ServerLevelAccessor level, BlockPos at, ResourceLocation sect, String rank, Optional<Long> village) {
         WanderingCultivator one = CTDEntities.WANDERING_CULTIVATOR.get().create(level.getLevel());
         Optional<Boolean> joined = Sect.all(level.registryAccess()).filter(found -> found.key().location().equals(sect)).findFirst().map(found -> one != null && Sect.enlist(one, found, rank));
         if (joined.orElse(false)) {
             one.setData(CTDAttachments.VILLAGE_POST, at);
+            village.ifPresent(id -> one.setData(CTDAttachments.DUTY, new Duty(id, Optional.of(at), Optional.empty())));
             add(level, one, at);
         }
     }
@@ -86,10 +95,10 @@ public final class Residents {
         level.addFreshEntityWithPassengers(one);
     }
 
-    /** The game forgets it each time they are loaded. */
+    /** Only for those from before they had a duty. The game forgets it each time they are loaded. */
     @SubscribeEvent
     static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof WanderingCultivator one && one.hasData(CTDAttachments.VILLAGE_POST)) {
+        if (event.getEntity() instanceof WanderingCultivator one && one.hasData(CTDAttachments.VILLAGE_POST) && !one.hasData(CTDAttachments.DUTY)) {
             one.restrictTo(one.getData(CTDAttachments.VILLAGE_POST), STROLL);
         }
     }

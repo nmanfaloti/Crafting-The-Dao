@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Someone can sit on it. height: of the seat, in sixteenths of a block. */
 public record Sitting(double height) implements Role {
-    private static final double BLOCK = 16;
+    static final double BLOCK = 16;
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player) {

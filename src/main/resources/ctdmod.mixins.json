@@ -6,11 +6,11 @@
     "CropBlockMixin", "EntityCollisionMixin", "FloatingAccessor", "FlowingFluidMixin", "FlyingSpeedMixin", "FurnaceExperienceMixin", "GameEventListenersMixin", "HopperAccessor", "InteractPacketAccessor", "InventoryMixin", "ItemCostMixin",
     "LivingEntityAccessor", "MapItemMixin", "MobEffectInstanceAccessor", "OverworldBiomesMixin", "PistonMixin", "PlantLightMixin", "PlayerChunkSenderAccessor", "PlayerHandMixin",
     "PlayerInteractionMixin", "ServerLevelMixin", "ServerMessagesMixin",
-    "ShulkerBulletAccessor", "SwordOnBackMixin", "TrackedEntityAccessor", "TrackedEntityMixin", "VanillaRegistriesMixin", "VillagerWorkMixin", "WorldDimensionsMixin",
+    "ShulkerBulletAccessor", "SwordOnBackMixin", "TrackedEntityAccessor", "TrackedEntityMixin", "VanillaRegistriesMixin", "VillagerDayMixin", "VillagerWorkMixin", "WorldDimensionsMixin",
     "TreeFeatureMixin"],
   "client": ["CampfireBlockEntityMixin", "CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "EntityRenderDispatcherMixin", "ForgeWeaponPoseMixin", "HeldProjectileMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
     "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
     "PlayerModelMixin",
-    "PlayerRendererMixin", "WinterSkyMixin"],
+    "PlayerRendererMixin", "RestingHandMixin", "SeatedPoseMixin", "WinterSkyMixin"],
   "injectors": { "defaultRequire": 1 }
 }

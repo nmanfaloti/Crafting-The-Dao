@@ -15,6 +15,7 @@ import java.util.function.IntBinaryOperator;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.village.murim.EarthPiece;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.block.SectBannerBlock;
@@ -1012,7 +1013,7 @@ public class MurimVillageGameTests {
             }
         }
         List<Entity> people = level.getEntitiesOfClass(Entity.class, AABB.of(all));
-        long members = people.stream().filter(one -> one instanceof WanderingCultivator cultivator && cultivator.member().filter(place -> place.sect().equals(id("tang"))).isPresent() && cultivator.hasRestriction()).count();
+        long members = people.stream().filter(one -> one instanceof WanderingCultivator cultivator && cultivator.member().filter(place -> place.sect().equals(id("tang"))).isPresent() && cultivator.hasData(CTDAttachments.DUTY)).count();
         long villagers = people.stream().filter(Villager.class::isInstance).count();
         people.forEach(Entity::discard);
         BlockPos.betweenClosed(all.minX(), all.minY() - 24, all.minZ(), all.maxX(), all.maxY(), all.maxZ()).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18));

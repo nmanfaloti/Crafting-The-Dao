@@ -207,6 +207,7 @@ public class CTDClientMod {
             event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDInsects.type(kind), net.ctd.ctdmod.client.insect.InsectRenderer::new);
         }
         event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), net.ctd.ctdmod.client.combat.foe.CultivatorRenderer::new);
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.VILLAGER, net.ctd.ctdmod.client.sect.ResidentRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLYING_SWORD.get(), net.ctd.ctdmod.client.skill.FlyingSwordRenderer::new);
         event.registerEntityRenderer(CTDEntities.PLANTED_BANNER.get(), net.ctd.ctdmod.client.skill.PlantedBannerRenderer::new);
         // drawn with the light it leaves

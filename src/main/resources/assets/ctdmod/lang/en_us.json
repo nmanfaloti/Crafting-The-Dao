@@ -1799,6 +1799,7 @@
   "weapon.ctdmod.scythe.demon_celeste": "Scythe",
   "creative_tab.ctdmod.sect_outfits": "Sect Outfits and Weapons - CTD Mod",
   "message.ctdmod.sect.none": "This sect has no such rank",
+  "message.ctdmod.village.warning": "A disciple is watching you: leave the people of this village alone",
   "message.ctdmod.village.unknown": "There is no such village",
   "message.ctdmod.village.no_place": "No place for a village here",
   "message.ctdmod.village.built": "A village of %s stands before you; one enters it at %s %s %s",

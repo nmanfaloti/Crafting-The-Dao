@@ -1,0 +1,58 @@
+{
+  "awake": 96,
+  "day": {
+    "adults": [
+      {"at": 10, "activity": "minecraft:idle"},
+      {"at": 1000, "activity": "minecraft:work"},
+      {"at": 6000, "activity": "ctdmod:outing"},
+      {"at": 9000, "activity": "minecraft:idle"},
+      {"at": 10500, "activity": "ctdmod:evening"},
+      {"at": 13000, "activity": "minecraft:rest"}
+    ],
+    "children": [
+      {"at": 10, "activity": "minecraft:idle"},
+      {"at": 1000, "activity": "ctdmod:mimicry"},
+      {"at": 5000, "activity": "minecraft:play"},
+      {"at": 8000, "activity": "minecraft:idle"},
+      {"at": 9000, "activity": "minecraft:play"},
+      {"at": 12000, "activity": "minecraft:rest"}
+    ],
+    "outings": {
+      "ctdmod:outing": ["market", "souk", "fish_market", "stall", "well", "tea_house", "tea_pavilion", "noodles", "pavilion"],
+      "ctdmod:evening": ["inn", "large_inn", "great_inn", "tea_house", "noodles", "music"]
+    },
+    "stays": 600,
+    "mimics": 0.6
+  },
+  "looks": {
+    "children": 0.2,
+    "faces": [
+      {"face": "young_man", "woman": false, "hairs": ["topknot", "loose", "tied"]},
+      {"face": "man", "woman": false, "hairs": ["topknot", "tied"]},
+      {"face": "old_man", "woman": false, "hairs": ["topknot", "loose"]},
+      {"face": "young_woman", "woman": true, "hairs": ["braid", "buns", "loose"]},
+      {"face": "woman", "woman": true, "hairs": ["chignon", "braid"]},
+      {"face": "old_woman", "woman": true, "hairs": ["chignon"]}
+    ]
+  },
+  "rota": {
+    "shifts": [
+      {"at": 0, "posts": ["guard", "training", "training", "training", "patrol", "training", "guard"]},
+      {"at": 6000, "posts": ["patrol", "training", "rest", "guard", "training", "training"]},
+      {"at": 12000, "posts": ["patrol", "guard", "rest", "patrol", "rest", "guard"]},
+      {"at": 18000, "posts": ["guard", "patrol", "rest", "rest", "patrol"]}
+    ],
+    "fixed": {"master": "rest"}
+  },
+  "defense": {
+    "reach": 24,
+    "chases": 32,
+    "hears": 48,
+    "calm": 200,
+    "warning": 6000,
+    "forgets": 1200,
+    "paths": ["ctdmod:demonic"]
+  },
+  "newcomers": {"resident": 168000, "member": 72000, "unseen": 24},
+  "guests": {"chance": 0.35, "from": 11000, "until": 23500}
+}

@@ -1,0 +1,93 @@
+package net.ctd.ctdmod.village.murim.post;
+
+import java.util.EnumSet;
+import java.util.Optional;
+
+import org.jetbrains.annotations.Nullable;
+
+import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.village.murim.folk.Villages;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.goal.Goal;
+
+/** A disciple goes to their {@link Post} and holds it, unless they have someone to fight. */
+public final class OnDutyGoal extends Goal {
+    private static final double SPEED = 0.7;
+    /** Their post is looked at again after this many ticks. */
+    private static final int LOOKS = 20;
+    private static final int SIGHT = 48;
+    /** On the flat, and in height. */
+    private static final double THERE = 1.5;
+    private static final double LEVEL = 2;
+
+    private final WanderingCultivator one;
+    @Nullable
+    private Posts.Turn turn;
+    @Nullable
+    private BlockPos place;
+    private int next;
+
+    public OnDutyGoal(WanderingCultivator one) {
+        this.one = one;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        return one.getTarget() == null && Villages.of(one).isPresent();
+    }
+
+    @Override
+    public void start() {
+        next = 0;
+    }
+
+    @Override
+    public void tick() {
+        if (one.tickCount >= next) {
+            next = one.tickCount + LOOKS;
+            look();
+        }
+        if (turn != null && place != null && isThere()) {
+            one.getNavigation().stop();
+            turn.post().hold(turn.station());
+        }
+    }
+
+    private void look() {
+        Posts.Turn before = turn;
+        turn = Villages.of(one).flatMap(village -> Posts.of((ServerLevel) one.level(), village, one)).orElse(null);
+        Optional<BlockPos> now = turn == null ? Optional.empty() : turn.post().place(turn.station());
+        if (before != null && (turn == null || turn.post() != before.post() || !now.equals(Optional.ofNullable(place)))) {
+            before.post().leave(one);
+        }
+        boolean isElsewhere = !now.equals(Optional.ofNullable(place));
+        place = now.orElse(null);
+        if (place != null && (isElsewhere || one.getNavigation().isDone()) && !isThere() && !one.isPassenger() && !one.isSleeping()) {
+            walk();
+        }
+    }
+
+    /** As far as they can see: the game would only look as far as they notice a foe. */
+    private void walk() {
+        one.getNavigation().moveTo(one.getNavigation().createPath(place, 0, SIGHT), SPEED);
+    }
+
+    /** Those who sit or lie are where they should be. */
+    private boolean isThere() {
+        double x = one.getX() - place.getX() - 0.5;
+        double z = one.getZ() - place.getZ() - 0.5;
+        return one.isPassenger() || one.isSleeping() || x * x + z * z < THERE * THERE && Math.abs(one.getY() - place.getY()) < LEVEL;
+    }
+
+    @Override
+    public void stop() {
+        if (turn != null) {
+            turn.post().leave(one);
+        }
+        turn = null;
+        place = null;
+        one.getNavigation().stop();
+    }
+}

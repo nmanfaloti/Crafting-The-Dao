@@ -1799,6 +1799,7 @@
   "weapon.ctdmod.scythe.demon_celeste": "Faux",
   "creative_tab.ctdmod.sect_outfits": "Tenues et armes des sectes - CTD Mod",
   "message.ctdmod.sect.none": "Cette secte n'a pas ce rang",
+  "message.ctdmod.village.warning": "Un disciple vous regarde : ne touchez plus aux gens du village",
   "message.ctdmod.village.unknown": "Ce village n'existe pas",
   "message.ctdmod.village.no_place": "Pas de place pour un village ici",
   "message.ctdmod.village.built": "Un village de la secte %s est devant vous ; on y entre par %s %s %s",

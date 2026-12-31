@@ -32,6 +32,7 @@ import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.recipe.CompletionEffect;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.outfit.Outfit;
+import net.ctd.ctdmod.village.murim.folk.VillageLife;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillageSize;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
@@ -126,6 +127,8 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<VillageStyle>> VILLAGE_STYLE = key("village_style");
     public static final ResourceKey<Registry<VillageSize>> VILLAGE_SIZE = key("village_size");
     public static final ResourceKey<Registry<VillageBuilding>> VILLAGE_BUILDING = key("village_building");
+    /** How people live there. */
+    public static final ResourceKey<Registry<VillageLife>> VILLAGE_LIFE = key("village_life");
     public static final ResourceKey<Registry<Skill>> SKILL = key("skill");
     public static final ResourceKey<Registry<FlyingWeapon>> FLYING_WEAPON = key("flying_weapon");
     public static final ResourceKey<Registry<MapCodec<? extends SkillEffect>>> SKILL_EFFECT_TYPE_KEY = key("skill_effect_type");
@@ -206,6 +209,7 @@ public final class CTDRegistries {
         event.dataPackRegistry(VILLAGE_STYLE, VillageStyle.CODEC);
         event.dataPackRegistry(VILLAGE_SIZE, VillageSize.CODEC);
         event.dataPackRegistry(VILLAGE_BUILDING, VillageBuilding.CODEC);
+        event.dataPackRegistry(VILLAGE_LIFE, VillageLife.CODEC);
         event.dataPackRegistry(SKILL, Skill.CODEC, Skill.CODEC);
         event.dataPackRegistry(FLYING_WEAPON, FlyingWeapon.CODEC, FlyingWeapon.CODEC);
     }
