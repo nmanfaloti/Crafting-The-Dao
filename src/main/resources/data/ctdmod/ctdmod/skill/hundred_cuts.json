@@ -20,27 +20,24 @@
   "effect": {
     "type": "ctdmod:qi_art",
     "ward": "guard",
-    "damage": 2.4,
-    "posture": 6,
+    "damage": 14,
+    "posture": 30,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
       "deep": "#2E6BE8",
       "bright": "#DCEBFF"
     },
-    "look": "hundred_cuts",
+    "look": "rain_cuts",
     "shape": {
-      "kind": "lines",
-      "pattern": "cuts",
-      "range": 14,
-      "count": 12,
-      "length": 8,
-      "width": 2,
-      "high": 4,
-      "spread": 1.6,
-      "delay": 8,
-      "gap": 3,
-      "warn": 8
+      "kind": "rain_cuts",
+      "range": 18,
+      "count": 9,
+      "radius": 6,
+      "half": 0.65,
+      "waits": 16,
+      "delay": 4,
+      "gap": 2
     }
   }
 }

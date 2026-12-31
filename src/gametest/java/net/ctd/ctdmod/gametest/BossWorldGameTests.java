@@ -391,4 +391,28 @@ public class BossWorldGameTests {
             h.succeed();
         });
     }
+
+
+    @GameTest(template = "empty", batch = "boss_world_13", timeoutTicks = 6000)
+    public static void theTideOfDongyingGoesDown(GameTestHelper h) {
+        ServerPlayer p = only(h);
+        pass(h, head(h, "dongying"), p, lord -> {
+            DongyingLeaderGameTests.theShoalIsClosed(h, p.serverLevel(), BlockPos.containing(lord.exile().orElseThrow().middle()));
+            // all they are asked is to last until the tide is gone
+            p.setInvulnerable(true);
+            int waited = 0;
+            while (!lord.leads().orElseThrow().isTrying() && waited++ < 1000) {
+                lord.tick();
+            }
+            check(h, lord.leads().orElseThrow().isTrying(), "it comes up: " + waited);
+            int lasted = 0;
+            while (lord.leads().orElseThrow().isTrying() && lasted++ < 400) {
+                lord.tick();
+            }
+            check(h, lasted > 150 && lasted < 360 && Fighter.of(lord).isBroken(), "for a while, then they are out of breath: " + lasted);
+            lord.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
 }

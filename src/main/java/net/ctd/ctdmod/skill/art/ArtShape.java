@@ -10,6 +10,12 @@ import com.mojang.serialization.MapCodec;
 import net.ctd.ctdmod.skill.SkillEffect;
 import net.ctd.ctdmod.skill.art.shape.AvenueShape;
 import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
+import net.ctd.ctdmod.skill.art.shape.HighTideShape;
+import net.ctd.ctdmod.skill.art.shape.MoonCutShape;
+import net.ctd.ctdmod.skill.art.shape.PartedSeaShape;
+import net.ctd.ctdmod.skill.art.shape.RainCutsShape;
+import net.ctd.ctdmod.skill.art.shape.ReflectionShape;
+import net.ctd.ctdmod.skill.art.shape.SheatheShape;
 import net.ctd.ctdmod.skill.art.shape.NorthStarShape;
 import net.ctd.ctdmod.skill.art.shape.RelayShape;
 import net.ctd.ctdmod.skill.art.shape.SealShape;
@@ -103,7 +109,13 @@ public interface ArtShape {
             Map.entry(SwordsShape.KIND, SwordsShape.CODEC),
             Map.entry(WeightShape.KIND, WeightShape.CODEC),
             Map.entry(EdictShape.KIND, EdictShape.CODEC),
-            Map.entry(AvenueShape.KIND, AvenueShape.CODEC));
+            Map.entry(AvenueShape.KIND, AvenueShape.CODEC),
+            Map.entry(HighTideShape.KIND, HighTideShape.CODEC),
+            Map.entry(MoonCutShape.KIND, MoonCutShape.CODEC),
+            Map.entry(PartedSeaShape.KIND, PartedSeaShape.CODEC),
+            Map.entry(RainCutsShape.KIND, RainCutsShape.CODEC),
+            Map.entry(ReflectionShape.KIND, ReflectionShape.CODEC),
+            Map.entry(SheatheShape.KIND, SheatheShape.CODEC));
 
     /** Lazy: one of them is made of others. */
     Codec<ArtShape> CODEC = Codec.lazyInitialized(() -> Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown shape: " + kind), kind -> kind)

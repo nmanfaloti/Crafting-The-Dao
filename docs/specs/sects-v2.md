@@ -144,6 +144,16 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Style** `sword/emperor`, quatre coups droits doublés par une épée géante ; V : pression (7 blocs, lenteur III pendant 3,5 s) ; secret : une coupe depuis le ciel, 17 blocs.
 - **Monde** `azure_palace` : cour de pierre grise (pour que les abris dorés se voient) bordée de blanc et d'azur, salle ronde à trois toits d'azur, mer de nuages, épées géantes plantées tout autour.
 
+### Chef de Dongying (détail)
+
+- **Règle de la secte** : la coupe d'abord, la blessure après. On voit un fil de lumière, puis il s'ouvre.
+- **Phase 1** (100 %) : Iai, Cent coupes sous la pluie (neuf coupes restent en l'air et s'ouvrent ensemble 0,8 s après la dernière ; il reste toujours un vide proche). Épreuve : il passe quatre fois, puis rengaine, tous ses passages s'ouvrent.
+- **Phase 2** (65 %, dans son monde) : La mer fendue (mur d'eau avec un passage de 3,4 blocs, à 3 blocs de la cible), Reflet (quatre coupes, chacune part du reflet, en face de lui). Épreuve « La marée monte » : cinq coupes au ras de l'eau, on saute ou on monte sur un rocher ; un rocher coule après chaque coupe, l'eau tire vers le milieu.
+- **Phase 3** (30 %) : Rengaine (cinq passages), Reflet, coupes de pluie au sol. Épreuve : quatre coupes de lune, hautes ou basses.
+- **Ultime**, La lune coupée en deux : une seule coupe d'un bord à l'autre, annoncée 1,3 s avant. Haute (bleue, flèches vers le bas) : s'accroupir. Basse (rouge, flèches vers le haut) : sauter.
+- **Style** `katana/silent` : quatre coups dégainés très rapides, chacun laisse une coupe fermée 2,2 s sur l'ennemi (huit au plus). V : traverse, la coupe s'ouvre derrière lui. Secret : il rengaine, toutes les coupes s'ouvrent ensemble.
+- **Monde** `moon_tide` : haut-fond noir sous un doigt d'eau, trois portes rouges vers une lune géante, rochers, pluie fine.
+
 ## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
 Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
 
