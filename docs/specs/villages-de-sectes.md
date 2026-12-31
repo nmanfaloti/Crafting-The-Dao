@@ -111,6 +111,8 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 
 **Images du village moyen, validées le 31/12/2026 :** [le village](villages-de-sectes/lot3a-village.jpg), [le dojo sur colline et sur terrasse](villages-de-sectes/lot3a-dojo.jpg), [les bâtiments](villages-de-sectes/lot3a-batiments.jpg), [les intérieurs](villages-de-sectes/lot3a-interieurs.jpg). Les deux grandes demeures viennent avec le lot 3b.
 
+**Images du grand village, validées le 31/12/2026 :** [le village](villages-de-sectes/lot3b-village.jpg), [la muraille et ses portes](villages-de-sectes/lot3b-muraille.jpg), [les bâtiments](villages-de-sectes/lot3b-batiments.jpg), [les intérieurs](villages-de-sectes/lot3b-interieurs.jpg).
+
 ## 7. Les nouveaux blocs (lot 1)
 
 [Textures](villages-de-sectes/lot1-textures.png) et [bannières](villages-de-sectes/lot1-bannieres.png), validées le 30/12/2026, essayées sur une [rue](villages-de-sectes/lot1-rue.jpg) et un [dojo](villages-de-sectes/lot1-dojo.jpg).

@@ -98,7 +98,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             Way next = plan.ways().get(BlockPos.asLong(ground.getX() + side.getStepX(), 0, ground.getZ() + side.getStepZ()));
-            if (next != null && next.surface() != Surface.VERGE && next.y() == way.y() + 1) {
+            if (next != null && next.surface() != Surface.VERGE && (next.surface() == Surface.WALL) == (way.surface() == Surface.WALL) && next.y() == way.y() + 1) {
                 return side.get2DDataValue();
             }
         }
@@ -127,7 +127,12 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
                 case PATH -> (isStep ? materials.paving() : materials.path()).getState(random, cell.ground);
                 case VERGE -> materials.verge();
                 case STAIRS, TERRACE -> materials.foundation();
-            }, cell.surface == Surface.TERRACE || cell.surface == Surface.STAIRS ? materials.foundation() : materials.soil());
+                case WALL -> materials.wall().getState(random, cell.ground);
+            }, below -> switch (cell.surface) {
+                case PAVED, PATH, VERGE -> materials.soil();
+                case STAIRS, TERRACE -> materials.foundation();
+                case WALL -> materials.wall().getState(random, below);
+            });
             if (isStep) {
                 level.setBlock(cell.ground.above(), materials.step().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(cell.step)), Block.UPDATE_CLIENTS);
             }
@@ -145,6 +150,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
             case LAMP -> materials.lamp();
             case POST -> materials.post();
             case PARAPET -> materials.parapet();
+            case MERLON -> materials.merlon();
+            case CAP -> materials.cap();
             case LINE_X -> line(materials, Direction.Axis.X, fixture.pos());
             case LINE_Z -> line(materials, Direction.Axis.Z, fixture.pos());
         };
@@ -163,8 +170,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
 
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
-        // The land would hide the walls of a terrace
-        return cells.stream().anyMatch(cell -> cell.surface == Surface.TERRACE) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
+        // The land would hide the walls
+        return cells.stream().anyMatch(cell -> cell.surface == Surface.TERRACE || cell.surface == Surface.WALL) ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
     }
 
     @Override

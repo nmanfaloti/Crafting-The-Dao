@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.village.murim.plan;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -11,6 +12,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import com.google.common.collect.Iterables;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Fitting;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Fixture;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Footing;
@@ -66,6 +68,24 @@ public final class VillagePlanner {
     /** Around what stands on a terrace, and around that again, half as high. */
     private static final int UPPER = 3;
     private static final int LOWER = 3;
+    /** The same where the ground is dug or filled for what a town cannot do without. */
+    private static final double DUG = 8;
+    /** The main street is level this far before a gate and after it. */
+    private static final int APPROACH = 8;
+    /** Rows of the main street that are as wide as what stands at its end, and the ways around it. */
+    private static final int FORECOURT = 4;
+    /** The wall can be closer or further on each side of this row. */
+    private static final int FOLD = -12;
+    /** The fields out of the wall are along a lane this far from it. */
+    private static final int FIELDS = 21;
+    /** The ground under a wall is looked at each so many rows, and one that is a little worse can be chosen. */
+    private static final int LOOK = 8;
+    private static final int LUCK = 4;
+    /** Between two lights on the wall, and between two of its stairs. */
+    private static final int WATCH = 10;
+    private static final int RAMPS = 60;
+    /** One merlon in so many has no cap. */
+    private static final int CAPS = 3;
     /** From a pair of lights to the next, along the stairs. */
     private static final int FLIGHT = 6;
 
@@ -118,6 +138,9 @@ public final class VillagePlanner {
         private final List<BlockPos> lights = new ArrayList<>();
         private final Map<String, List<ResourceLocation>> bags = new HashMap<>();
         private final List<Road> lanes = new ArrayList<>();
+        /** Behind the end of the main street, on both sides of it: the first one goes out of the town. */
+        private final List<Road> alleys = new ArrayList<>();
+        private final List<Road> fields = new ArrayList<>();
         private Road street;
         /** The row of the square. */
         private int middle;
@@ -133,7 +156,7 @@ public final class VillagePlanner {
         private Optional<VillagePlan> draw() {
             people = size.people().sample(random);
             // What stands at the end of the street is the hardest to place: the rest waits for it
-            if (!trace() || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !branch() || !build(wanted -> wanted.spot() != VillageSize.Spot.END)) {
+            if (!trace() || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !size.town().map(this::enclose).orElse(true) || !branch() || !build(wanted -> wanted.spot() != VillageSize.Spot.END)) {
                 return Optional.empty();
             }
             light();
@@ -162,10 +185,13 @@ public final class VillagePlanner {
             int half = size.square().half();
             middle = row(size.lanes().getFirst());
             street = new Road(centre.relative(along, size.shift() - size.street() / 2), along, STREET, drift(size.street()));
-            if (!street.settle(relief, street.level(relief, middle - half, middle + half), middle - half, middle + half, driest, Math.max(middle + half, (int) (street.length() * CUT)))) {
+            size.town().ifPresent(town -> Arrays.fill(street.drift, town.front() - APPROACH, street.drift.length, street.drift[town.front() - APPROACH]));
+            int shortest = size.town().map(town -> town.front() + FIELDS + SHORTEST / 2).orElse((int) (street.length() * CUT));
+            if (!street.settle(relief, street.level(relief, middle - half, middle + half), middle - half, middle + half, driest, Math.max(middle + half, shortest))
+                    || !size.town().map(town -> street.flatten(relief, town.front() - APPROACH, town.front() + APPROACH, driest) && street.length() >= shortest).orElse(true)) {
                 return false;
             }
-            int paved = (int) (street.length() * PAVED);
+            int paved = size.town().map(town -> town.front() + APPROACH).orElse((int) (street.length() * PAVED));
             for (int t = 0; t < street.length(); t++) {
                 for (int s = -STREET; s <= STREET; s++) {
                     way(street.at(t, street.drift[t] + s), t < paved ? Surface.PAVED : Surface.PATH, true);
@@ -182,13 +208,14 @@ public final class VillagePlanner {
                 if (t >= street.length()) {
                     continue;
                 }
-                if (!lane(t, right, i == 0) && i == 0) {
+                if (!lane(street, t, right, i == 0) && i == 0) {
                     return false;
                 }
                 if (wanted.isBoth()) {
-                    lane(t, !right, false);
+                    lane(street, t, !right, false);
                 }
             }
+            size.town().ifPresent(this::spread);
             heart = lanes.getFirst().at(size.square().depth() / 2, 0);
             return true;
         }
@@ -206,13 +233,18 @@ public final class VillagePlanner {
             return drift;
         }
 
-        private boolean lane(int t, boolean right, boolean hasSquare) {
+        /** Leaves a road, until it comes to another. */
+        private boolean lane(Road from, int t, boolean right, boolean hasSquare) {
             int half = size.square().half();
             int depth = hasSquare ? size.square().depth() : 0;
-            Direction out = right ? street.right : street.right.getOpposite();
-            BlockPos start = street.at(t, street.drift[t]).relative(out, STREET + 1);
+            Direction out = right ? from.right : from.right.getOpposite();
+            BlockPos start = from.at(t, from.drift[t]).relative(out, from.half + 1);
             Road lane = new Road(start, out, LANE, new int[size.lane()]);
             if (!lane.settle(relief, start.getY(), 0, depth, driest, depth + SHORTEST)) {
+                return false;
+            }
+            lane.cut(free(lane));
+            if (lane.length() < depth + SHORTEST) {
                 return false;
             }
             if (hasSquare) {
@@ -239,12 +271,198 @@ public final class VillagePlanner {
             return true;
         }
 
+        /** Rows of a lane before another road, or before the wall. */
+        private int free(Road lane) {
+            // The first ones may touch the road it leaves
+            for (int t = LANE + 1; t < lane.length(); t++) {
+                for (int s = -LANE; s <= LANE; s++) {
+                    if (ways.containsKey(column(lane.at(t, s)))) {
+                        return t;
+                    }
+                    Way next = ways.get(column(lane.at(t, s).relative(lane.along, LANE + 1)));
+                    if (next != null && next.surface() == Surface.WALL) {
+                        return t;
+                    }
+                }
+            }
+            return lane.length();
+        }
+
         private void way(BlockPos at, Surface surface, boolean keep) {
             long column = VillagePlan.column(at.getX(), at.getZ());
             ways.putIfAbsent(column, new Way(at.getY(), surface));
             if (keep) {
                 kept.add(column);
             }
+        }
+
+        // THE TOWN
+
+        /** The ways around the end of the street, the gates, and the wall. */
+        private boolean enclose(VillageSize.Town town) {
+            BoundingBox end = placed.getFirst().box();
+            BlockPos middle = street.at(0, street.drift[0]);
+            int aside = LANE + 2 + (street.right.getAxis() == Direction.Axis.X ? Math.max(end.maxX() - middle.getX(), middle.getX() - end.minX()) : Math.max(end.maxZ() - middle.getZ(), middle.getZ() - end.minZ()));
+            for (int t = 0; t < FORECOURT; t++) {
+                for (int s = -aside - LANE; s <= aside + LANE; s++) {
+                    way(street.at(t, street.drift[0] + s), Surface.PAVED, true);
+                }
+            }
+            int side = random.nextBoolean() ? 1 : -1;
+            if (!alley(town, side * aside, true) && !alley(town, (side = -side) * aside, true) || !alley(town, -side * aside, false)) {
+                return false;
+            }
+            Road way = alleys.getFirst();
+            Optional<Rampart.Gate> gate = gate(town, town.gate(), street, town.front());
+            Optional<Rampart.Gate> postern = gate(town, town.postern(), way, town.back() - 1);
+            if (gate.isEmpty() || postern.isEmpty()) {
+                return false;
+            }
+            alleys.forEach(alley -> alley.cut(town.back() - APPROACH));
+            Rampart wall = new Rampart(relief, corners(town), town.height(), driest, List.of(gate.get(), postern.get()));
+            if (!wall.settle()) {
+                return false;
+            }
+            raise(town, wall);
+            return true;
+        }
+
+        /** Goes along what stands at the end of the street, and then to the wall or through it. */
+        private boolean alley(VillageSize.Town town, int side, boolean isOut) {
+            int wall = town.back() - 1;
+            Road alley = new Road(street.at(-1, street.drift[0] + side), along.getOpposite(), LANE, new int[isOut ? wall + VillageSize.Town.OUT : wall - Rampart.HALF - LANE]);
+            if (!alley.settle(relief, street.y[0], 0, 0, driest, isOut ? alley.length() : SHORTEST) || isOut && (!alley.flatten(relief, wall - APPROACH, wall + APPROACH - 2, driest) || alley.length() < wall + APPROACH - 1)) {
+                return false;
+            }
+            for (int t = 0; t < alley.length(); t++) {
+                for (int s = -LANE; s <= LANE; s++) {
+                    way(alley.at(t, s), t < FORECOURT ? Surface.PAVED : Surface.PATH, true);
+                }
+            }
+            alleys.add(alley);
+            return true;
+        }
+
+        /** Over a road, where it comes to the wall. */
+        private Optional<Rampart.Gate> gate(VillageSize.Town town, String kind, Road road, int row) {
+            ResourceLocation id = next(kind);
+            VillageBuilding building = buildings.apply(id);
+            Vec3i volume = sizes.apply(building.template());
+            BlockPos door = road.at(row, road.drift[row]).relative(road.along, building.wall());
+            BoundingBox box = box(corner(building, volume, door, road.along), road.along, volume, 0);
+            if (!isWithin(box, road.y[row] - DUG, road.y[row] + DUG)) {
+                return Optional.empty();
+            }
+            put(id, building, volume, door, road.along, road.y[row], road.y[row], Footing.THROUGH);
+            return Optional.of(new Rampart.Gate(box, road.y[row] + town.height()));
+        }
+
+        /** Of the wall, clockwise. It is as far on each side as the land likes it to be. */
+        private List<BlockPos> corners(VillageSize.Town town) {
+            int[] right = {best(town, 1, FOLD, town.front()), best(town, 1, -town.back(), FOLD)};
+            int[] left = {best(town, -1, FOLD, town.front()), best(town, -1, -town.back(), FOLD)};
+            List<BlockPos> corners = new ArrayList<>(List.of(spot(town.front(), -left[0]), spot(town.front(), right[0])));
+            if (right[0] != right[1]) {
+                corners.addAll(List.of(spot(FOLD, right[0]), spot(FOLD, right[1])));
+            }
+            corners.addAll(List.of(spot(-town.back(), right[1]), spot(-town.back(), -left[1])));
+            if (left[0] != left[1]) {
+                corners.addAll(List.of(spot(FOLD, -left[1]), spot(FOLD, -left[0])));
+            }
+            return corners;
+        }
+
+        private int best(VillageSize.Town town, int side, int from, int to) {
+            int best = 0;
+            double least = Double.MAX_VALUE;
+            for (int far : town.sides()) {
+                double low = Double.MAX_VALUE;
+                double high = -Double.MAX_VALUE;
+                int wet = random.nextInt(LUCK);
+                for (int t = from; t <= to; t += LOOK) {
+                    BlockPos at = spot(t, side * far);
+                    double height = relief.height(at.getX(), at.getZ());
+                    low = Math.min(low, height);
+                    high = Math.max(high, height);
+                    wet += height < driest ? 1 : 0;
+                }
+                if (high - low + wet < least) {
+                    least = high - low + wet;
+                    best = far;
+                }
+            }
+            return best;
+        }
+
+        /** From the main street, as if it were straight. */
+        private BlockPos spot(int t, int s) {
+            return street.origin.relative(along, t).relative(street.right, s).atY(0);
+        }
+
+        /** The wall, its towers, its lights and its stairs. */
+        private void raise(VillageSize.Town town, Rampart wall) {
+            for (Rampart.Tower tower : wall.towers()) {
+                ResourceLocation id = next(town.tower());
+                VillageBuilding building = buildings.apply(id);
+                // Its doors are at its back and on its left
+                Direction front = Direction.Plane.HORIZONTAL.stream().filter(way -> Set.of(way.getOpposite(), way.getClockWise()).equals(Set.of(tower.one(), tower.other()))).findFirst().orElseThrow();
+                int ground = tower.at().getY() - town.height();
+                put(id, building, sizes.apply(building.template()), tower.at().relative(front, building.wall()), front, ground, ground, Footing.TOWER);
+                BlockPos.betweenClosed(tower.at().offset(-Rampart.BODY, 0, -Rampart.BODY), tower.at().offset(Rampart.BODY, 0, Rampart.BODY)).forEach(at -> way(at.immutable(), Surface.WALL, true));
+            }
+            Set<Integer> open = new HashSet<>();
+            for (int next = RAMPS / 2; next < wall.rows(); next++) {
+                Optional<Rampart.Ramp> ramp = wall.ramp(next).filter(found -> found.steps().stream().noneMatch(at -> ways.containsKey(column(at)) || isBuilt(at)));
+                if (ramp.isPresent()) {
+                    ramp.get().steps().forEach(at -> way(at, Surface.WALL, true));
+                    open.addAll(List.of(ramp.get().first(), ramp.get().last()));
+                    next += RAMPS;
+                }
+            }
+            for (int row = 0; row < wall.rows(); row++) {
+                if (wall.isGate(row) || wall.isTower(row)) {
+                    continue;
+                }
+                for (int across = -Rampart.HALF; across <= Rampart.HALF; across++) {
+                    way(wall.at(row, across), Surface.WALL, true);
+                }
+                BlockPos out = wall.at(row, -Rampart.HALF).above();
+                fixtures.add(new Fixture(out, Fitting.MERLON));
+                if (row % CAPS != 0) {
+                    fixtures.add(new Fixture(out.above(), Fitting.CAP));
+                }
+                if (!open.contains(row)) {
+                    boolean isLight = row % WATCH == 0;
+                    fixtures.add(new Fixture(wall.at(row, Rampart.HALF).above(), isLight ? Fitting.LAMP : Fitting.PARAPET));
+                    if (isLight) {
+                        lights.add(wall.at(row, Rampart.HALF));
+                    }
+                }
+            }
+        }
+
+        /** The lanes at the back of the town, and those of its fields. */
+        private void spread(VillageSize.Town town) {
+            lanes.addAll(alleys);
+            for (VillageSize.Lane wanted : town.lanes()) {
+                for (Road alley : alleys) {
+                    int t = Mth.randomBetweenInclusive(random, (int) (town.back() * wanted.from()), (int) (town.back() * wanted.to()));
+                    // The ways out of the town look back at it: their right is its left
+                    boolean isOnRight = alley.origin.get(street.right.getAxis()) * street.right.getAxisDirection().getStep() > street.at(0, street.drift[0]).get(street.right.getAxis()) * street.right.getAxisDirection().getStep();
+                    if (t < alley.length()) {
+                        lane(alley, t, isOnRight, false);
+                        if (wanted.isBoth()) {
+                            lane(alley, t, !isOnRight, false);
+                        }
+                    }
+                }
+            }
+            int inside = lanes.size();
+            lane(street, town.front() + FIELDS, true, false);
+            lane(street, town.front() + FIELDS, false, false);
+            List<Road> out = lanes.subList(inside, lanes.size());
+            fields.addAll(out);
+            out.clear();
         }
 
         // THE BUILDINGS
@@ -256,12 +474,13 @@ public final class VillagePlanner {
                 Vec3i volume = sizes.apply(building.template());
                 boolean done = switch (spot) {
                     case END -> size.mount().map(mount -> onHill ? climb(id, building, volume, mount) : raise(id, building, volume, mount.terrace()))
-                            .orElseGet(() -> stand(id, building, volume, street.at(-1, street.drift[0]), along, street.y[0]));
+                            .orElseGet(() -> stand(id, building, volume, street.at(-1, street.drift[0]), along, street.y[0], false, size.town().isPresent() ? DUG : UNEVEN));
                     case GATE -> gate(id, building, volume);
                     case SQUARE -> front(id, building, volume, lanes.getFirst(), 0, size.square().depth() - 1, true);
                     case LANE_END -> lanes.stream().anyMatch(lane -> stand(id, building, volume, lane.at(lane.length(), 0), lane.along.getOpposite(), lane.y[lane.length() - 1])) || along(id, building, volume);
-                    case STREET -> front(id, building, volume, street, 1, street.length() - 1, false) || along(id, building, volume);
+                    case STREET -> front(id, building, volume, street, 1, size.town().map(town -> town.front() - APPROACH).orElse(street.length() - 1), false) || along(id, building, volume);
                     case LANE -> along(id, building, volume);
+                    case OUTSIDE -> shuffled(fields).stream().anyMatch(lane -> front(id, building, volume, lane, 0, lane.length() - 1, false));
                     case GARDEN -> garden(id, building, volume);
                 };
                 if (done) {
@@ -339,11 +558,15 @@ public final class VillagePlanner {
 
         /** @param door the middle of its front row @param road the height of the ground before it */
         private boolean stand(ResourceLocation id, VillageBuilding building, Vec3i volume, BlockPos door, Direction front, int road, boolean onSquare) {
+            return stand(id, building, volume, door, front, road, onSquare, UNEVEN);
+        }
+
+        private boolean stand(ResourceLocation id, VillageBuilding building, Vec3i volume, BlockPos door, Direction front, int road, boolean onSquare, double uneven) {
             BoundingBox box = box(corner(building, volume, door, front), front, volume, 0);
             BlockPos middle = box.getCenter();
             int ground = road + Mth.clamp((int) Math.round(relief.height(middle.getX(), middle.getZ()) - road), -1, 1);
             ground = onSquare ? road : Math.max(driest, ground);
-            if (!isFree(box, onSquare) || !isEven(box, ground)) {
+            if (!isFree(box, onSquare) || !isWithin(box, ground - uneven, ground + uneven)) {
                 return false;
             }
             put(id, building, volume, door, front, road, ground, Footing.FLAT);
@@ -486,8 +709,9 @@ public final class VillagePlanner {
         }
 
         private boolean garden(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            int behind = size.town().map(VillageSize.Town::back).orElse(0);
             for (int i = 0; i < GARDEN_TRIES; i++) {
-                BlockPos corner = street.at(random.nextInt(street.length()), Mth.randomBetweenInclusive(random, -size.lane(), size.lane()));
+                BlockPos corner = street.at(random.nextInt(street.length() + behind) - behind, Mth.randomBetweenInclusive(random, -size.lane(), size.lane()));
                 BoundingBox box = box(corner, Direction.SOUTH, volume, 0);
                 double height = relief.height(corner.getX(), corner.getZ());
                 if (height >= driest && isFree(box.inflatedBy(1), false)) {
@@ -548,7 +772,7 @@ public final class VillagePlanner {
                     hang(t);
                 }
             }
-            for (Road lane : lanes) {
+            for (Road lane : Iterables.concat(lanes, fields)) {
                 for (int t = LIT; t < lane.length(); t += LIT) {
                     lamp(lane.at(t, LANE + 1), lane.at(t, -LANE - 1));
                 }
@@ -556,8 +780,8 @@ public final class VillagePlanner {
             // What is still dark
             for (Map.Entry<Long, Way> way : List.copyOf(ways.entrySet())) {
                 BlockPos at = BlockPos.of(way.getKey()).atY(way.getValue().y());
-                if (!isBuilt(at) && lights.stream().noneMatch(light -> light.distManhattan(at) <= DARK)) {
-                    nearest(at).ifPresent(this::lamp);
+                if (way.getValue().surface() != Surface.WALL && !isBuilt(at) && lights.stream().noneMatch(light -> light.distManhattan(at) <= DARK)) {
+                    nearest(at).ifPresentOrElse(this::lamp, () -> narrow(at).ifPresent(this::lantern));
                 }
             }
         }
@@ -584,11 +808,21 @@ public final class VillagePlanner {
             for (BlockPos at : places) {
                 if (isBare(at)) {
                     way(at, Surface.VERGE, true);
-                    fixtures.add(new Fixture(at.above(), Fitting.LAMP));
-                    lights.add(at);
+                    lantern(at);
                     return;
                 }
             }
+        }
+
+        private void lantern(BlockPos at) {
+            fixtures.add(new Fixture(at.above(), Fitting.LAMP));
+            lights.add(at);
+        }
+
+        /** Between two houses, against one of them: there is still room to walk. */
+        private Optional<BlockPos> narrow(BlockPos dark) {
+            return BlockPos.findClosestMatch(dark, DARK / 2 + 1, 0, at -> ways.containsKey(column(at)) && !isBuilt(at) && Direction.Plane.HORIZONTAL.stream().filter(side -> isBuilt(at.relative(side))).count() == 1
+                    && placed.stream().noneMatch(house -> house.door().atY(at.getY()).distManhattan(at) <= 1)).map(at -> at.atY(ways.get(column(at)).y()));
         }
 
         private Optional<BlockPos> nearest(BlockPos dark) {

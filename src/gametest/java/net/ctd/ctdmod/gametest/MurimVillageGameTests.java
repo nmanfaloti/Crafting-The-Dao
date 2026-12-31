@@ -3,6 +3,7 @@ package net.ctd.ctdmod.gametest;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -66,10 +67,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class MurimVillageGameTests {
     private static final ResourceLocation TEMPERATE = id("temperate");
     private static final ResourceLocation SMALL = id("small");
+    private static final ResourceLocation LARGE = id("large");
     private static final ResourceLocation DEMONS = id("demon_celeste");
     private static final int PLANS = 40;
     /** Each size, and how many buildings and people it has at least. */
-    private static final Map<ResourceLocation, int[]> SIZES = Map.of(SMALL, new int[] {10, 7}, id("medium"), new int[] {22, 16});
+    private static final Map<ResourceLocation, int[]> SIZES = Map.of(SMALL, new int[] {10, 7}, id("medium"), new int[] {22, 16}, LARGE, new int[] {45, 30});
     private static final int DARK = 13;
     private static final int FURTHEST = 8 * 16 + 7;
     private static final long SEED = 7;
@@ -144,6 +146,56 @@ public class MurimVillageGameTests {
         h.succeed();
     }
 
+    /** One walks all around a town on its wall, through its towers and over its gates, and comes up there by stairs. */
+    @GameTest(template = "empty")
+    public static void wallGoesAroundTheTown(GameTestHelper h) {
+        for (IntBinaryOperator ground : List.<IntBinaryOperator>of((x, z) -> 70, MurimVillageGameTests::hills)) {
+            for (int seed = 0; seed < PLANS; seed++) {
+                Optional<VillagePlan> plan = plan(h, LARGE, ground, seed);
+                plan.ifPresent(town -> checkWall(h, town, ground));
+            }
+        }
+        h.succeed();
+    }
+
+    private static void checkWall(GameTestHelper h, VillagePlan town, IntBinaryOperator ground) {
+        List<Placed> gates = town.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.THROUGH).toList();
+        List<Placed> towers = town.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.TOWER).toList();
+        if (gates.size() != 2 || towers.size() < 4) {
+            h.fail(gates.size() + " gates and " + towers.size() + " towers");
+        }
+        Set<Long> parapets = new HashSet<>();
+        town.fixtures().stream().filter(fixture -> fixture.fitting() != Fitting.LINE_X && fixture.fitting() != Fitting.LINE_Z).forEach(fixture -> parapets.add(fixture.pos().atY(0).asLong()));
+        Map<Long, Integer> walk = new HashMap<>();
+        town.ways().forEach((column, way) -> {
+            if (way.surface() == VillagePlan.Surface.WALL && !parapets.contains(column)) {
+                walk.put(column, way.y());
+            }
+        });
+        for (Placed gate : gates) {
+            BlockPos.betweenClosed(gate.box().minX(), 0, gate.box().minZ(), gate.box().maxX(), 0, gate.box().maxZ()).forEach(at -> walk.put(at.asLong(), gate.ground() + 6));
+        }
+        Deque<Long> next = new ArrayDeque<>(List.of(BlockPos.asLong(towers.getFirst().box().getCenter().getX(), 0, towers.getFirst().box().getCenter().getZ())));
+        Set<Long> reached = new HashSet<>();
+        while (!next.isEmpty()) {
+            long column = next.poll();
+            if (reached.add(column)) {
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    long other = BlockPos.of(column).relative(side).asLong();
+                    if (walk.containsKey(other) && Math.abs(walk.get(other) - walk.get(column)) <= 1) {
+                        next.add(other);
+                    }
+                }
+            }
+        }
+        if (reached.size() != walk.size()) {
+            h.fail("The wall is cut: " + reached.size() + " of " + walk.size());
+        }
+        if (reached.stream().filter(column -> walk.get(column) <= ground.applyAsInt(BlockPos.getX(column), BlockPos.getZ(column)) + 2).count() < 4) {
+            h.fail("No stairs to the wall");
+        }
+    }
+
     private static void check(GameTestHelper h, VillagePlan plan, int[] least, String which) {
         List<Placed> buildings = plan.buildings().stream().filter(placed -> !placed.isWild()).toList();
         if (buildings.size() < least[0]) {
@@ -161,6 +213,9 @@ public class MurimVillageGameTests {
         }
         Set<BlockPos> reached = walk(plan);
         for (Placed placed : buildings) {
+            if (placed.footing() == VillagePlan.Footing.TOWER) {
+                continue;
+            }
             if (!reached.contains(placed.door())) {
                 h.fail(which + "no way to " + placed.id() + " at " + placed.door());
             }
@@ -181,7 +236,7 @@ public class MurimVillageGameTests {
         Set<Long> blocked = new HashSet<>();
         plan.fixtures().stream().filter(fixture -> fixture.fitting() == Fitting.LAMP || fixture.fitting() == Fitting.POST).forEach(fixture -> blocked.add(fixture.pos().atY(0).asLong()));
         for (Placed placed : plan.buildings()) {
-            if (placed.footing() == VillagePlan.Footing.OVER) {
+            if (placed.footing() == VillagePlan.Footing.OVER || placed.footing() == VillagePlan.Footing.THROUGH) {
                 continue;
             }
             BlockPos.betweenClosed(placed.box().minX(), 0, placed.box().minZ(), placed.box().maxX(), 0, placed.box().maxZ()).forEach(at -> blocked.add(at.asLong()));
@@ -248,15 +303,21 @@ public class MurimVillageGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void smallVillagesFindTheirPlace(GameTestHelper h) {
-        findTheirPlace(h, SMALL);
+        findTheirPlace(h, SMALL, 3);
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void mediumVillagesFindTheirPlace(GameTestHelper h) {
-        findTheirPlace(h, id("medium"));
+        findTheirPlace(h, id("medium"), 3);
     }
 
-    private static void findTheirPlace(GameTestHelper h, ResourceLocation size) {
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void largeVillagesFindTheirPlace(GameTestHelper h) {
+        // So much even land is rare: a smaller one is built where it finds no place
+        findTheirPlace(h, LARGE, 10);
+    }
+
+    private static void findTheirPlace(GameTestHelper h, ResourceLocation size, int rarest) {
         ServerLevel level = h.getLevel();
         RegistryAccess registries = level.registryAccess();
         ChunkGenerator world = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions().get(LevelStem.OVERWORLD).orElseThrow().generator();
@@ -291,7 +352,7 @@ public class MurimVillageGameTests {
             }
         }
         CTDMod.LOGGER.info("VILLAGE {} {}/{} {} in {} ms", size, found, home.size(), one, times);
-        if (found * 3 < home.size()) {
+        if (found * rarest < home.size()) {
             h.fail("A place " + found + " times in " + home.size());
         }
         h.succeed();
@@ -356,7 +417,7 @@ public class MurimVillageGameTests {
     /** The first building of this name, or that starts by it, taken there. */
     private static Placed move(VillagePlan plan, String name, BlockPos to) {
         Placed dojo = plan.buildings().getFirst();
-        VillageBuilding building = new VillageBuilding(id("village/murim/" + name), name.equals("dojo") ? 1 : 0, 0, 1);
+        VillageBuilding building = new VillageBuilding(id("village/murim/" + name), name.equals("dojo") ? 1 : 0, 0, 1, 0);
         return new Placed(id(name), building, to.above(1 - building.sunk()), Direction.SOUTH, dojo.box(), to.getY(), to, true, VillagePlan.Footing.FLAT);
     }
 }

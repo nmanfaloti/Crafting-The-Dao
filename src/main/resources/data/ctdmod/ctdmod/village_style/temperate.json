@@ -135,6 +135,31 @@
     ],
     "gate": [
       "ctdmod:paifang"
+    ],
+    "great_inn": [
+      "ctdmod:inn_great"
+    ],
+    "treasure": [
+      "ctdmod:treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:music_house"
+    ],
+    "manor": [
+      "ctdmod:manor",
+      "ctdmod:manor_garden"
+    ],
+    "city_gate": [
+      "ctdmod:city_gate"
+    ],
+    "postern": [
+      "ctdmod:postern"
+    ],
+    "tower": [
+      "ctdmod:watchtower"
+    ],
+    "kitchen_garden": [
+      "ctdmod:vegetables"
     ]
   },
   "materials": {
@@ -213,6 +238,41 @@
     },
     "parapet": {
       "Name": "minecraft:stone_brick_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 18,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cracked_stone_bricks"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
     }
   },
   "swaps": [

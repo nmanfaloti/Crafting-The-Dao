@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.village.murim;
 
 import java.util.Set;
+import java.util.function.Function;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -22,10 +23,14 @@ final class Groundwork {
 
     /** @param at the top of the ground @param below what fills the void under it */
     static void lay(WorldGenLevel level, BlockPos at, BlockState top, BlockState below) {
+        lay(level, at, top, pos -> below);
+    }
+
+    static void lay(WorldGenLevel level, BlockPos at, BlockState top, Function<BlockPos, BlockState> below) {
         level.setBlock(at, top, Block.UPDATE_CLIENTS);
         BlockPos.MutableBlockPos down = at.mutable();
         for (int i = 0; i < DEEPEST && !level.getBlockState(down.move(0, -1, 0)).isSolid(); i++) {
-            level.setBlock(down, below, Block.UPDATE_CLIENTS);
+            level.setBlock(down, below.apply(down), Block.UPDATE_CLIENTS);
         }
     }
 

@@ -109,8 +109,8 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
         switch (footing) {
             case WILD -> settle(level);
-            case FLAT, RAISED -> flatten(level, box);
-            case OVER -> {
+            case FLAT, RAISED, THROUGH -> flatten(level, box);
+            case OVER, TOWER -> {
             }
         }
         super.postProcess(level, structures, generator, random, box, chunk, pivot);
@@ -162,7 +162,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
 
     @Override
     public TerrainAdjustment getTerrainAdjustment() {
-        return footing == Footing.FLAT ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
+        return footing == Footing.FLAT || footing == Footing.THROUGH ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
     }
 
     @Override

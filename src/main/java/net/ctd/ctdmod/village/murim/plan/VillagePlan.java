@@ -36,7 +36,11 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         /** Over a street, whose ground is left alone. */
         OVER,
         /** On a terrace: the land does not come up to it. */
-        RAISED
+        RAISED,
+        /** On ground made flat for it, and the street goes through. */
+        THROUGH,
+        /** On the wall of the town. */
+        TOWER
     }
 
     /** @param y of the ground */
@@ -46,11 +50,13 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
     public enum Surface {
         PAVED, PATH, VERGE,
         /** Of the same stone as the foundations. */
-        STAIRS, TERRACE
+        STAIRS, TERRACE,
+        /** The walk on the wall of the town, and all that is under it. */
+        WALL
     }
 
     public enum Fitting {
-        LAMP, POST, LINE_X, LINE_Z, PARAPET
+        LAMP, POST, LINE_X, LINE_Z, PARAPET, MERLON, CAP
     }
 
     public record Fixture(BlockPos pos, Fitting fitting) {

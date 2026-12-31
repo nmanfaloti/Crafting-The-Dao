@@ -7,6 +7,10 @@
     {
       "structure": "ctdmod:medium_temperate_village",
       "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_temperate_village",
+      "weight": 10
     }
   ],
   "placement": {

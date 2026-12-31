@@ -38,9 +38,10 @@ public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>
      *
      * @param step set where the way climbs, turned that way
      * @param line hangs between two posts, over the street
-     * @param parapet around a terrace
+     * @param parapet around a terrace, and on the side of the wall that looks to the town
+     * @param wall of the town @param merlon on its other side @param cap on most of these
      */
-    public record Materials(BlockStateProvider paving, BlockStateProvider path, BlockState verge, BlockState soil, BlockState foundation, BlockState step, BlockState lamp, BlockState post, BlockState line, BlockState parapet) {
+    public record Materials(BlockStateProvider paving, BlockStateProvider path, BlockState verge, BlockState soil, BlockState foundation, BlockState step, BlockState lamp, BlockState post, BlockState line, BlockState parapet, BlockStateProvider wall, BlockState merlon, BlockState cap) {
         private static final Codec<Materials> CODEC = RecordCodecBuilder.create(in -> in.group(
                 BlockStateProvider.CODEC.fieldOf("paving").forGetter(Materials::paving),
                 BlockStateProvider.CODEC.fieldOf("path").forGetter(Materials::path),
@@ -51,7 +52,10 @@ public record VillageStyle(List<Sects> sects, Map<String, List<ResourceLocation>
                 BlockState.CODEC.fieldOf("lamp").forGetter(Materials::lamp),
                 BlockState.CODEC.fieldOf("post").forGetter(Materials::post),
                 BlockState.CODEC.fieldOf("line").forGetter(Materials::line),
-                BlockState.CODEC.fieldOf("parapet").forGetter(Materials::parapet)).apply(in, Materials::new));
+                BlockState.CODEC.fieldOf("parapet").forGetter(Materials::parapet),
+                BlockStateProvider.CODEC.fieldOf("wall").forGetter(Materials::wall),
+                BlockState.CODEC.fieldOf("merlon").forGetter(Materials::merlon),
+                BlockState.CODEC.fieldOf("cap").forGetter(Materials::cap)).apply(in, Materials::new));
     }
 
     public static final Codec<VillageStyle> CODEC = RecordCodecBuilder.create(in -> in.group(

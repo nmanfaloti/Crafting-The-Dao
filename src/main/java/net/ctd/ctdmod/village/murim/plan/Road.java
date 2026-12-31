@@ -68,6 +68,19 @@ final class Road {
         return length >= shortest && climb(relief, from, -1, driest) < 0;
     }
 
+    /** Makes these rows level, and follows the ground again from there. @return whether it could */
+    boolean flatten(Relief relief, int from, int to, int driest) {
+        for (int t = from; t <= to; t++) {
+            y[t] = y[from];
+        }
+        length = climb(relief, to, 1, driest);
+        return length > to;
+    }
+
+    void cut(int rows) {
+        length = Math.min(length, rows);
+    }
+
     /** @return the row where it had to stop */
     private int climb(Relief relief, int from, int way, int driest) {
         int last = from;
