@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.village.murim.furniture;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
@@ -14,7 +15,11 @@ public record Storing(SoundEvent open, SoundEvent close) implements Role {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageEntity storage) {
-            player.openMenu(storage);
+            if (storage.isForEach() && player instanceof ServerPlayer someone) {
+                OwnLoot.INSTANCE.open(storage, someone);
+            } else {
+                player.openMenu(storage);
+            }
             player.awardStat(Stats.OPEN_CHEST);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

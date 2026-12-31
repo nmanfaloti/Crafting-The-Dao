@@ -135,7 +135,7 @@ public final class VillagePlanner {
         private final Set<Long> kept = new HashSet<>();
         private final Set<Long> square = new HashSet<>();
         private final List<Fixture> fixtures = new ArrayList<>();
-        private final List<BlockPos> lights = new ArrayList<>();
+        private final Lights lights = new Lights(DARK);
         private final Map<String, List<ResourceLocation>> bags = new HashMap<>();
         private final List<Road> lanes = new ArrayList<>();
         /** Behind the end of the main street, on both sides of it: the first one goes out of the town. */
@@ -780,7 +780,7 @@ public final class VillagePlanner {
             // What is still dark
             for (Map.Entry<Long, Way> way : List.copyOf(ways.entrySet())) {
                 BlockPos at = BlockPos.of(way.getKey()).atY(way.getValue().y());
-                if (way.getValue().surface() != Surface.WALL && !isBuilt(at) && lights.stream().noneMatch(light -> light.distManhattan(at) <= DARK)) {
+                if (way.getValue().surface() != Surface.WALL && !lights.reach(at) && !isBuilt(at)) {
                     nearest(at).ifPresentOrElse(this::lamp, () -> narrow(at).ifPresent(this::lantern));
                 }
             }

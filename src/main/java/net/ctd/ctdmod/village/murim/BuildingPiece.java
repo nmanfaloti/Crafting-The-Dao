@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
@@ -120,9 +118,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
     private void settle(WorldGenLevel level) {
         if (!isSettled) {
             BlockPos middle = boundingBox.getCenter();
-            // Only a world being made keeps the height of its first ground
-            Heightmap.Types floor = level instanceof WorldGenRegion ? Heightmap.Types.OCEAN_FLOOR_WG : Heightmap.Types.OCEAN_FLOOR;
-            move(0, level.getHeight(floor, middle.getX(), middle.getZ()) - templatePosition.getY(), 0);
+            move(0, Groundwork.natural(level, middle.getX(), middle.getZ()) + 1 - templatePosition.getY(), 0);
             isSettled = true;
         }
     }

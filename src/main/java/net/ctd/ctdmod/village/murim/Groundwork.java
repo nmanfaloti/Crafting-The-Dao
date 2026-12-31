@@ -7,6 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -32,6 +34,12 @@ final class Groundwork {
         for (int i = 0; i < DEEPEST && !level.getBlockState(down.move(0, -1, 0)).isSolid(); i++) {
             level.setBlock(down, below.apply(down), Block.UPDATE_CLIENTS);
         }
+    }
+
+    /** The highest block of the ground, before anything was built or dug there. */
+    static int natural(WorldGenLevel level, int x, int z) {
+        // Only a world being made keeps the height of its first ground
+        return level.getHeight(level instanceof WorldGenRegion ? Heightmap.Types.OCEAN_FLOOR_WG : Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
     }
 
     /** Fills the lakes of lava around: the houses are made of wood. */

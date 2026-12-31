@@ -1,10 +1,10 @@
 package net.ctd.ctdmod.village.murim;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.MapCodec;
@@ -12,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
+import net.ctd.ctdmod.village.murim.plan.Earthwork;
 import net.ctd.ctdmod.village.murim.plan.Relief;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan;
@@ -51,6 +52,8 @@ public class MurimVillageStructure extends Structure {
     private static final int CLIMB = 3;
     /** The game does not build further than 128 blocks from the chunk a village starts in, and it shapes the land 12 blocks around. */
     private static final int FURTHEST = 116;
+    /** The last blocks it builds. */
+    private static final int LAST = 134;
     /** How far from its chunk a village may be. */
     private static final int AROUND = 48;
     /** Its ground is looked at each so many blocks, always at the same places: they are soon known. */
@@ -58,7 +61,16 @@ public class MurimVillageStructure extends Structure {
     /** Each place in the water counts as much as this many blocks. */
     private static final int WET = 1;
     /** Places tried, the most even first. */
-    private static final int TRIED = 12;
+    private static final int TRIED = 5;
+    /** Those whose land is shaped when none is good as it is: there is hardly ever a second one. */
+    private static final int SHAPED = 3;
+
+    /** @param at the biome of the village is the one there @param earth how the land is shaped, if it has to be */
+    public record Site(BlockPos at, VillagePlan plan, Optional<Earthwork> earth) {
+    }
+
+    private record Place(BlockPos at, int climb) {
+    }
 
     private final ResourceKey<VillageStyle> style;
     private final ResourceKey<VillageSize> size;
@@ -75,10 +87,12 @@ public class MurimVillageStructure extends Structure {
         if (!terrain.isHome()) {
             return Optional.empty();
         }
-        return plan(context, relief(context, terrain), places(context, terrain)).flatMap(plan -> {
-            BlockPos at = plan.square();
-            return sect(context, at).map(sect -> new GenerationStub(at, pieces -> pieces(context, plan, sect).forEach(pieces::addPiece)));
-        });
+        Relief relief = relief(context, terrain);
+        List<Place> places = places(context, terrain);
+        int highest = size(context).street() / CLIMB;
+        List<BlockPos> even = places.stream().filter(place -> place.climb() <= highest).limit(TRIED).map(Place::at).toList();
+        return settle(context, relief, even).or(() -> shape(context, relief, places.stream().limit(SHAPED).map(Place::at).toList()))
+                .flatMap(site -> sect(context, site.at()).map(sect -> new GenerationStub(site.at(), pieces -> pieces(context, site, sect).forEach(pieces::addPiece))));
     }
 
     private static Relief relief(GenerationContext context, Terrain terrain) {
@@ -89,22 +103,23 @@ public class MurimVillageStructure extends Structure {
         return new Relief((x, z) -> terrain.surface(x, z).getY());
     }
 
-    private List<BlockPos> places(GenerationContext context, Terrain terrain) {
+    /** Where the village may be, the most even first. */
+    private List<Place> places(GenerationContext context, Terrain terrain) {
         VillageSize wanted = size(context);
         int half = wanted.street() / 2;
         int around = Math.min(AROUND, (FURTHEST - wanted.reach()) / STEP * STEP);
         BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
-        Map<BlockPos, Integer> climbs = new LinkedHashMap<>();
+        List<Place> places = new ArrayList<>();
         for (int x = -around; x <= around; x += STEP) {
             for (int z = -around; z <= around; z += STEP) {
                 BlockPos at = middle.offset(x, terrain.rough(middle.getX() + x, middle.getZ() + z), z);
-                int climb = climb(terrain, at, half, context.chunkGenerator().getSeaLevel());
-                if (climb <= wanted.street() / CLIMB && context.validBiome().test(biome(context, at))) {
-                    climbs.put(at, climb);
+                if (context.validBiome().test(biome(context, at))) {
+                    places.add(new Place(at, climb(terrain, at, half, context.chunkGenerator().getSeaLevel())));
                 }
             }
         }
-        return climbs.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(TRIED).map(Map.Entry::getKey).toList();
+        places.sort(Comparator.comparingInt(Place::climb));
+        return places;
     }
 
     /** How uneven it is there, water being worse than any hill. */
@@ -124,9 +139,23 @@ public class MurimVillageStructure extends Structure {
     }
 
     /** Where all would go, around the first of these places that is good enough. A hill anywhere is better than a terrace. */
-    public Optional<VillagePlan> plan(GenerationContext context, Relief relief, List<BlockPos> centres) {
+    public Optional<Site> settle(GenerationContext context, Relief relief, List<BlockPos> centres) {
         VillagePlanner planner = planner(context, relief);
-        return Stream.of(true, false).flatMap(onHill -> centres.stream().map(centre -> planner.plan(centre, onHill))).flatMap(Optional::stream).findFirst();
+        return Stream.of(true, false).flatMap(onHill -> centres.stream().map(centre -> planner.plan(centre, onHill))).flatMap(Optional::stream).findFirst().map(plan -> new Site(plan.square(), plan, Optional.empty()));
+    }
+
+    /** Where all would go around the first of these places, once its land is shaped for that. */
+    public Optional<Site> shape(GenerationContext context, Relief relief, List<BlockPos> centres) {
+        int driest = context.chunkGenerator().getSeaLevel();
+        BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
+        BoundingBox limit = new BoundingBox(middle).inflatedBy(LAST);
+        return centres.stream().flatMap(centre -> {
+            Relief shaped = relief.soften(centre, size(context).reach(), driest);
+            return planner(context, shaped).plan(centre, false).map(plan -> {
+                Earthwork earth = new Earthwork(plan, style(context).earth(), relief, shaped, driest, limit);
+                return new Site(centre, earth.settle(plan), Optional.of(earth));
+            }).stream();
+        }).findFirst();
     }
 
     private VillagePlanner planner(GenerationContext context, Relief relief) {
@@ -143,9 +172,11 @@ public class MurimVillageStructure extends Structure {
     }
 
     /** The ground first, then what stands on it. */
-    public List<StructurePiece> pieces(GenerationContext context, VillagePlan plan, ResourceLocation sect) {
-        List<StructurePiece> pieces = new ArrayList<>(StreetPiece.of(style.location(), style(context), plan));
-        plan.buildings().forEach(placed -> pieces.add(new BuildingPiece(context.structureTemplateManager(), style.location(), style(context), placed, sect, context.random().nextInt())));
+    public List<StructurePiece> pieces(GenerationContext context, Site site, ResourceLocation sect) {
+        List<StructurePiece> pieces = new ArrayList<>();
+        site.earth().ifPresent(earth -> pieces.addAll(EarthPiece.of(style.location(), style(context), earth)));
+        pieces.addAll(StreetPiece.of(style.location(), style(context), site.plan()));
+        site.plan().buildings().forEach(placed -> pieces.add(new BuildingPiece(context.structureTemplateManager(), style.location(), style(context), placed, sect, context.random().nextInt())));
         return pieces;
     }
 
@@ -161,14 +192,23 @@ public class MurimVillageStructure extends Structure {
     }
 
     /** Whether a village has, or will have, a street or a building within this distance. */
+    public static boolean isBuilt(WorldGenLevel level, BlockPos at, int distance) {
+        return isNear(level, at, distance, piece -> !(piece instanceof EarthPiece));
+    }
+
+    /** The same, or land shaped for it. */
     public static boolean isTaken(WorldGenLevel level, BlockPos at, int distance) {
+        return isNear(level, at, distance, piece -> true);
+    }
+
+    private static boolean isNear(WorldGenLevel level, BlockPos at, int distance, Predicate<StructurePiece> which) {
         if (!(level instanceof WorldGenRegion region)) {
             return false;
         }
         for (StructureStart start : region.getLevel().structureManager().forWorldGenRegion(region).startsForStructure(new ChunkPos(at), structure -> structure instanceof MurimVillageStructure)) {
             for (StructurePiece piece : start.getPieces()) {
                 BoundingBox box = piece.getBoundingBox();
-                if (at.getX() >= box.minX() - distance && at.getX() <= box.maxX() + distance && at.getZ() >= box.minZ() - distance && at.getZ() <= box.maxZ() + distance && !(piece instanceof BuildingPiece building && building.isWild())) {
+                if (at.getX() >= box.minX() - distance && at.getX() <= box.maxX() + distance && at.getZ() >= box.minZ() - distance && at.getZ() <= box.maxZ() + distance && !(piece instanceof BuildingPiece building && building.isWild()) && which.test(piece)) {
                     return true;
                 }
             }

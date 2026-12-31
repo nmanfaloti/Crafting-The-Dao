@@ -17,7 +17,7 @@ abstract class TreeFeatureMixin {
 
     @Inject(method = "place", at = @At("HEAD"), cancellable = true)
     private void ctdmod$leaveVillages(FeaturePlaceContext<TreeConfiguration> context, CallbackInfoReturnable<Boolean> result) {
-        if (MurimVillageStructure.isTaken(context.level(), context.origin(), CLEARING)) {
+        if (MurimVillageStructure.isBuilt(context.level(), context.origin(), CLEARING)) {
             result.setReturnValue(false);
         }
     }

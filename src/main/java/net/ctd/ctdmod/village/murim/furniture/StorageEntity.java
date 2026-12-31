@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.village.murim.furniture;
 
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +28,12 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     private static final int SLOTS = 27;
     private static final float VOLUME = 0.5f;
 
+    private static final String LOOT_ID = "LootId";
+
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    /** What each player finds there is known by this. */
+    @Nullable
+    private UUID lootId;
     /** Heard when the first one opens it, and when the last one closes it. */
     private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
         @Override
@@ -48,7 +56,7 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 
         @Override
         protected boolean isOwnContainer(Player player) {
-            return player.containerMenu instanceof ChestMenu menu && menu.getContainer() == StorageEntity.this;
+            return player.containerMenu instanceof ChestMenu menu && menu.getContainer() == StorageEntity.this || OwnLoot.INSTANCE.isOpen(StorageEntity.this, player);
         }
     };
 
@@ -85,6 +93,31 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
         }
     }
 
+    /** Whether each player finds their own things there. */
+    public boolean isForEach() {
+        return getLootTable() != null && OwnLoot.INSTANCE.isOn();
+    }
+
+    public UUID lootId() {
+        if (lootId == null) {
+            lootId = UUID.randomUUID();
+            setChanged();
+        }
+        return lootId;
+    }
+
+    @Override
+    public void unpackLootTable(@Nullable Player player) {
+        if (!isForEach()) {
+            super.unpackLootTable(player);
+        }
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return !isForEach() && super.canPlaceItem(slot, stack);
+    }
+
     @Override
     public int getContainerSize() {
         return SLOTS;
@@ -113,6 +146,9 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        if (lootId != null) {
+            tag.putUUID(LOOT_ID, lootId);
+        }
         if (!trySaveLootTable(tag)) {
             ContainerHelper.saveAllItems(tag, items, registries);
         }
@@ -121,6 +157,7 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        lootId = tag.hasUUID(LOOT_ID) ? tag.getUUID(LOOT_ID) : null;
         items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) {
             ContainerHelper.loadAllItems(tag, items, registries);

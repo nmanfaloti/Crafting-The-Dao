@@ -2,6 +2,7 @@ package net.ctd.ctdmod.gametest;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.BlockDefinition;
@@ -26,10 +27,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,9 +45,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -313,5 +318,51 @@ public class MurimFurnitureGameTests {
         h.setBlock(POS.north().above(), Blocks.STONE);
         check(h, !place(h, CTDFurniture.MURIM.canopyBed.block(), POS) && place(h, CTDFurniture.FLOOR_MATTRESS.block(), POS), "the canopy goes through the ceiling");
         h.succeed();
+    }
+
+    /** Two players open what a village has filled: the first one there takes it all, or each has their own with a mod for that. */
+    @GameTest(template = "empty")
+    public static void lootIsForEachWithLootr(GameTestHelper h) {
+        Block block = CTDFurniture.all().stream().map(BlockDefinition::block).filter(one -> one instanceof FurnitureBlock furniture && furniture.role() instanceof Storing).findFirst().orElseThrow();
+        h.setBlock(POS, block);
+        StorageEntity storage = h.getBlockEntity(POS);
+        storage.setLootTable(BuiltInLootTables.VILLAGE_WEAPONSMITH, 7);
+        boolean isForEach = ModList.get().isLoaded("lootr");
+        CTDMod.LOGGER.info("VILLAGE loot for each: {}", isForEach);
+        check(h, storage.isForEach() == isForEach, "who finds what: " + storage.isForEach());
+        ServerPlayer first = h.makeMockServerPlayerInLevel();
+        ServerPlayer second = h.makeMockServerPlayerInLevel();
+        // Two of them can not have the same name
+        second.setUUID(UUID.randomUUID());
+        try {
+            check(h, take(h, first) > 0, "nothing for the first");
+            check(h, take(h, second) > 0 == isForEach, "the second finds the wrong things");
+            check(h, take(h, first) == 0, "the first finds more");
+            if (isForEach) {
+                check(h, storage.getLootTable() != null && storage.isEmpty(), "the furniture was filled");
+                var kept = storage.saveWithFullMetadata(h.getLevel().registryAccess());
+                StorageEntity again = (StorageEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(storage.getBlockPos(), storage.getBlockState(), kept, h.getLevel().registryAccess());
+                check(h, again.lootId().equals(storage.lootId()), "the furniture is not known again");
+            }
+        } finally {
+            first.discard();
+            second.discard();
+        }
+        h.succeed();
+    }
+
+    /** Opens it, takes everything and leaves: how many things there were. */
+    private static int take(GameTestHelper h, ServerPlayer player) {
+        player.setGameMode(GameType.SURVIVAL);
+        player.moveTo(Vec3.atCenterOf(h.absolutePos(POS.above())));
+        use(h, POS, player);
+        check(h, player.containerMenu instanceof ChestMenu, "it does not open");
+        Container things = ((ChestMenu) player.containerMenu).getContainer();
+        int found = 0;
+        for (int slot = 0; slot < things.getContainerSize(); slot++) {
+            found += things.removeItemNoUpdate(slot).getCount();
+        }
+        player.closeContainer();
+        return found;
     }
 }

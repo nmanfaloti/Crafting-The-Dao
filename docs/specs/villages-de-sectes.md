@@ -4,7 +4,7 @@ Statut : **validée le 30/12/2026. Lots 1a et 1b commités. Lot 2 : images valid
 
 ## 1. Objectif
 
-Remplacer les villages de Minecraft par des bourgs vivants, comme dans les manhwa murim et les manhua xianxia. **Le village est l'élément principal.** Une secte y est présente par un simple dojo, qui le protège.
+Ajouter des bourgs vivants, à côté des villages de Minecraft, comme dans les manhwa murim et les manhua xianxia. **Le village est l'élément principal.** Une secte y est présente par un simple dojo, qui le protège.
 
 ![Village moyen](villages-de-sectes/1-village-moyen.jpg)
 
@@ -104,10 +104,50 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 | Portes de ville | Une grande avec un pavillon à tuiles, au bout de la grand-rue, et une petite plus simple |
 | Champs du grand | Dehors, près des portes ; seulement de petits potagers à l'intérieur |
 | Eau | Ni ruisseau ni canal avant le lot 4 |
-| Pas de place pour un grand | On essaie un moyen, puis un petit ; les grands seront un peu sous les 10 % |
+| Pas de place pour un grand | On essaie un moyen, puis un petit *(remplacé par le terrassement, lot 3c)* |
 | Maisons | 6 de plus : maisons de ville étroites à étage, et deux grandes demeures à plusieurs cours |
 | Versions | 2 par nouveau bâtiment ; une seule pour l'auberge à 3 étages, le pavillon aux trésors et la maison des plaisirs |
 | Bâtiments d'`evel` | On s'en inspire sans toucher à ses fichiers ; une écurie va avec le bureau d'escorte |
+
+### Lootr, villages normaux et terrassement (lot 3c), choix du 31/12/2026 — validé
+
+**Lootr**
+- Chaque joueur trouve son propre butin dans les meubles de rangement des villages, si le mod Lootr est installé.
+- Les meubles gardent leur apparence, leurs sons et leur nom.
+- Lootr reste facultatif : sans lui, le butin est commun, comme aujourd'hui.
+- Seuls les meubles remplis par le village sont concernés, pas ceux que pose un joueur.
+- Avec Lootr, casser un meuble pas encore vidé ne donne pas son butin, et les entonnoirs ne le prennent pas.
+- Le code du lien tient dans un paquet à part (`compat/lootr`). Pour jouer avec, en développement : `./gradlew runClient -Plootr`. Gradle télécharge Lootr pour compiler et tester ; il n'est pas livré avec notre mod.
+
+**Villages normaux**
+- Plaine et savane retrouvent les leurs, à la fréquence de Minecraft.
+- Jamais à moins de 14 chunks (environ 220 blocs) d'un emplacement de village murim. Environ un tiers des villages normaux disparaît à cause de cette distance.
+
+**`/locate structure`**
+- Petit : `ctdmod:small_temperate_village`. Moyen : `ctdmod:medium_temperate_village`. Grand : `ctdmod:large_temperate_village`.
+- N'importe quelle taille : `#ctdmod:murim_village`. Une étiquette par taille servira aux autres ambiances (lot 4) : `#ctdmod:murim_village/small`, `medium`, `large`.
+- La commande annonce toujours la taille vraiment posée.
+
+**Terrassement**
+
+| Sujet | Règle |
+|---|---|
+| Quand | On cherche d'abord une place naturelle. S'il n'y en a pas, on prend la moins mauvaise et on y façonne le sol |
+| Où | Partout où un village peut apparaître, même en bord de montagne ou de mer. Le biome du centre doit rester un biome de village |
+| Taille | La taille tirée est toujours posée ; plus de repli vers une plus petite. Les poids 60 / 30 / 10 deviennent donc les vraies proportions |
+| Sol du village | Il garde un peu de relief : le terrain est adouci, pas rendu tout plat. Rues et maisons suivent leurs règles habituelles |
+| Petite différence au bord, jusqu'à 6 blocs *(par défaut)* | Pente douce, avec l'herbe, le sable ou la neige du lieu |
+| Grande différence | Murs de soutènement en pierre, en gradins de 6 blocs *(par défaut)*, avec des talus plantés entre eux |
+| Eau | Comblée sous le village ; le bord devient un quai de pierre. La mer ne rentre pas dans une zone creusée |
+| Grottes ouvertes sous le village | Bouchées près de la surface |
+| Réglages | Hauteur des talus et des gradins en données, dans le style |
+
+- **Limite de Minecraft :** le bord ne peut pas dépasser 128 blocs autour du départ. Pour un grand village, il reste environ 25 blocs : en montagne, les murs seront donc hauts et raides.
+- **Fréquence :** un village tous les 1000 blocs environ, sans changement. Les villages seront un peu plus nombreux, car il n'y a plus d'échec faute de place.
+- **Performances :** choix de la place toujours sous 50 ms, terrassement compris. Le terrassement se pose chunk par chunk.
+- **Tests :** chaque taille trouve une place à chaque essai dans un biome permis ; aucun bâtiment enterré ou suspendu ; aucune eau qui coule dans le village ; `/locate` et taille posée identiques ; villages normaux présents et à distance ; deux joueurs reçoivent deux butins avec Lootr, et le mod démarre sans lui.
+- **Images du terrassement, validées le 31/12/2026 :** [pente douce, murs, montagne, bord de l'eau](villages-de-sectes/lot3c-terrassement.jpg).
+- **Fait et essayé en jeu le 31/12/2026 :** [les trois tailles](villages-de-sectes/lot3c-en-jeu.jpg). Place trouvée 89 fois sur 90 ; choix de la place en 37 ms environ pour un grand, 25 pour un moyen, 8 pour un petit (quelques pointes au-dessus de 50).
 
 **Images du village moyen, validées le 31/12/2026 :** [le village](villages-de-sectes/lot3a-village.jpg), [le dojo sur colline et sur terrasse](villages-de-sectes/lot3a-dojo.jpg), [les bâtiments](villages-de-sectes/lot3a-batiments.jpg), [les intérieurs](villages-de-sectes/lot3a-interieurs.jpg). Les deux grandes demeures viennent avec le lot 3b.
 
@@ -206,9 +246,9 @@ Un événement tous les 5 à 10 jours de jeu, au hasard, seulement si un joueur 
 
 ## 11. Les villages d'avant
 
-- Ils n'apparaissent plus dans les nouveaux terrains ; ceux déjà générés restent.
+- Plaine et savane retrouvent leurs villages de Minecraft *(lot 3c ; ils avaient été retirés au lot 2)*.
 - Les nôtres comptent comme villages pour le jeu : cartes, chats, `/locate structure #minecraft:village`.
-- Les maisons que d'autres mods ajoutent aux villages de Minecraft ne se verront plus.
+- Les maisons que d'autres mods ajoutent à ces villages se voient donc.
 
 ## 12. Découpage du code
 
@@ -246,6 +286,7 @@ Un lot à la fois, avec images avant de coder, puis essai en jeu.
 | 2 | Petit village tempéré : maisons, dojo, plan, remplacement des villages |
 | 3a | Placement plus rapide, puis village moyen |
 | 3b | Grand village et muraille |
+| 3c | Lootr, villages normaux, `/locate`, terrassement |
 | 4 | Autres ambiances : désert, terres rouges, eau, neige |
 | 5 | Apparence, journée des habitants, disciples et défense |
 | 6 | Personnages spéciaux et dialogues |

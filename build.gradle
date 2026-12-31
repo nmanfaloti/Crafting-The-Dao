@@ -19,6 +19,12 @@ group = mod_group_id
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
+    maven {
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup 'noobanidus.mods.lootr'
+        }
+    }
 }
 
 base {
@@ -132,6 +138,12 @@ dependencies {
 
     // Photon + LDLib2 : dépendance requise pour les VFX en jeu (JARs dans ./libs)
     runtimeOnly fileTree(dir: 'libs', include: '*.jar')
+
+    // Lootr, facultatif : un butin par joueur dans les meubles des villages. Pour jouer ou tester avec : ./gradlew runClient -Plootr
+    compileOnly "noobanidus.mods.lootr:lootr-neoforge:${lootr_version}"
+    if (project.hasProperty('lootr')) {
+        localRuntime "noobanidus.mods.lootr:lootr-neoforge:${lootr_version}"
+    }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

@@ -2,6 +2,7 @@ package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.village.murim.BuildingPiece;
+import net.ctd.ctdmod.village.murim.EarthPiece;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.StreetPiece;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +20,8 @@ public final class CTDVillages {
     public static final DeferredHolder<StructureType<?>, StructureType<MurimVillageStructure>> STRUCTURE = STRUCTURES.register("murim_village", () -> () -> MurimVillageStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BUILDING = PIECES.register("village_building", () -> BuildingPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> STREET = PIECES.register("village_street", () -> StreetPiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> EARTH = PIECES.register("village_earth", () -> EarthPiece::new);
 
     private CTDVillages() {
     }

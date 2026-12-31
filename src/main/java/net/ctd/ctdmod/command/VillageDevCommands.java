@@ -15,7 +15,6 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.plan.Relief;
-import net.ctd.ctdmod.village.murim.plan.VillagePlan;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -85,20 +84,24 @@ public final class VillageDevCommands {
         // Another one each time
         var generation = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(),
                 level.getSeed() + level.getGameTime(), new ChunkPos(centre), level, biome -> true);
-        Optional<VillagePlan> plan = village.plan(generation, new Relief(ground), List.of(centre));
+        Relief relief = new Relief(ground);
+        Optional<MurimVillageStructure.Site> site = village.settle(generation, relief, List.of(centre)).or(() -> village.shape(generation, relief, List.of(centre)));
         Optional<ResourceLocation> guardian = Optional.ofNullable(sect).or(() -> village.sect(generation, centre));
-        if (plan.isEmpty() || guardian.isEmpty()) {
+        if (site.isEmpty() || guardian.isEmpty()) {
             return fail(context, "message.ctdmod.village.no_place");
         }
-        for (StructurePiece piece : village.pieces(generation, plan.get(), guardian.get())) {
+        List<StructurePiece> pieces = village.pieces(generation, site.get(), guardian.get());
+        // The land is shaped after what is next to it
+        BoundingBox all = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow().inflatedBy(1);
+        ChunkPos.rangeClosed(new ChunkPos(all.minX() >> 4, all.minZ() >> 4), new ChunkPos(all.maxX() >> 4, all.maxZ() >> 4)).forEach(chunk -> level.getChunk(chunk.x, chunk.z));
+        for (StructurePiece piece : pieces) {
             BoundingBox box = piece.getBoundingBox();
             ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4)).forEach(chunk -> {
-                level.getChunk(chunk.x, chunk.z);
                 piece.postProcess(level, level.structureManager(), chunks.getGenerator(), level.getRandom(),
                         new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight(), chunk.getMaxBlockZ()), chunk, centre);
             });
         }
-        BlockPos entrance = plan.get().entrance();
+        BlockPos entrance = site.get().plan().entrance();
         context.getSource().sendSuccess(() -> Component.translatable("message.ctdmod.village.built", Component.translatable(guardian.get().toLanguageKey("sect")), entrance.getX(), entrance.getY() + 1, entrance.getZ()), false);
         return 1;
     }

@@ -17,6 +17,7 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.block.SectBannerBlock;
 import net.ctd.ctdmod.village.murim.furniture.StorageEntity;
+import net.ctd.ctdmod.village.murim.plan.Earthwork;
 import net.ctd.ctdmod.village.murim.plan.Relief;
 import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan;
@@ -37,6 +38,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
@@ -73,7 +75,7 @@ public class MurimVillageGameTests {
     /** Each size, and how many buildings and people it has at least. */
     private static final Map<ResourceLocation, int[]> SIZES = Map.of(SMALL, new int[] {10, 7}, id("medium"), new int[] {22, 16}, LARGE, new int[] {45, 30});
     private static final int DARK = 13;
-    private static final int FURTHEST = 8 * 16 + 7;
+    private static final int FURTHEST = 8 * 16 + 8;
     private static final long SEED = 7;
 
     private static ResourceLocation id(String name) {
@@ -81,11 +83,15 @@ public class MurimVillageGameTests {
     }
 
     private static Optional<VillagePlan> plan(GameTestHelper h, ResourceLocation size, IntBinaryOperator ground, long seed) {
-        RegistryAccess registries = h.getLevel().registryAccess();
-        VillagePlanner planner = new VillagePlanner(registries.registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(TEMPERATE), registries.registryOrThrow(CTDRegistries.VILLAGE_SIZE).get(size),
-                registries.registryOrThrow(CTDRegistries.VILLAGE_BUILDING)::get, template -> h.getLevel().getStructureManager().getOrCreate(template).getSize(), new Relief(ground), 63, new LegacyRandomSource(seed));
+        VillagePlanner planner = planner(h, size, new Relief(ground), seed);
         BlockPos centre = new BlockPos(100, 0, -300);
         return planner.plan(centre, true).or(() -> planner.plan(centre, false));
+    }
+
+    private static VillagePlanner planner(GameTestHelper h, ResourceLocation size, Relief relief, long seed) {
+        RegistryAccess registries = h.getLevel().registryAccess();
+        return new VillagePlanner(registries.registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(TEMPERATE), registries.registryOrThrow(CTDRegistries.VILLAGE_SIZE).get(size),
+                registries.registryOrThrow(CTDRegistries.VILLAGE_BUILDING)::get, template -> h.getLevel().getStructureManager().getOrCreate(template).getSize(), relief, 63, new LegacyRandomSource(seed));
     }
 
     private static int hills(int x, int z) {
@@ -284,15 +290,35 @@ public class MurimVillageGameTests {
 
     /** The old ones are gone where ours are, and the game takes ours for villages. */
     @GameTest(template = "empty")
-    public static void villagesAreReplaced(GameTestHelper h) {
+    public static void villagesAreFound(GameTestHelper h) {
         RegistryAccess registries = h.getLevel().registryAccess();
         var old = registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(BuiltinStructureSets.VILLAGES).structures();
-        if (old.size() != 3 || old.stream().anyMatch(entry -> entry.structure().is(BuiltinStructures.VILLAGE_PLAINS) || entry.structure().is(BuiltinStructures.VILLAGE_SAVANNA))) {
+        if (old.size() != 5) {
             h.fail("Old villages: " + old);
         }
         var structures = registries.registryOrThrow(Registries.STRUCTURE);
-        if (SIZES.keySet().stream().anyMatch(size -> !structures.getHolderOrThrow(structure(size)).is(StructureTags.VILLAGE)) || !structures.getHolderOrThrow(BuiltinStructures.VILLAGE_DESERT).is(StructureTags.VILLAGE)) {
+        if (SIZES.keySet().stream().anyMatch(size -> !structures.getHolderOrThrow(structure(size)).is(StructureTags.VILLAGE)
+                || !structures.getHolderOrThrow(structure(size)).is(TagKey.create(Registries.STRUCTURE, id("murim_village/" + size.getPath())))) || !structures.getHolderOrThrow(BuiltinStructures.VILLAGE_DESERT).is(StructureTags.VILLAGE)) {
             h.fail("Not a village");
+        }
+        // The game leaves its own when ours may be close
+        var murim = registries.registryOrThrow(Registries.STRUCTURE_SET).getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, id("murim_villages")));
+        var others = registries.registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(BuiltinStructureSets.VILLAGES).placement();
+        var world = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions().get(LevelStem.OVERWORLD).orElseThrow().generator();
+        var state = world.createState(registries.lookupOrThrow(Registries.STRUCTURE_SET), RandomState.create(registries.asGetterLookup(), NoiseGeneratorSettings.OVERWORLD, SEED), SEED);
+        int kept = 0;
+        for (int x = -200; x <= 200; x++) {
+            for (int z = -200; z <= 200; z++) {
+                if (others.isStructureChunk(state, x, z)) {
+                    kept++;
+                    if (state.hasStructureChunkInRange(murim, x, z, 14)) {
+                        h.fail("Two villages at " + x + " " + z);
+                    }
+                }
+            }
+        }
+        if (kept < 60) {
+            h.fail("Only " + kept + " villages of the game");
         }
         h.succeed();
     }
@@ -303,21 +329,20 @@ public class MurimVillageGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void smallVillagesFindTheirPlace(GameTestHelper h) {
-        findTheirPlace(h, SMALL, 3);
+        findTheirPlace(h, SMALL);
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void mediumVillagesFindTheirPlace(GameTestHelper h) {
-        findTheirPlace(h, id("medium"), 3);
+        findTheirPlace(h, id("medium"));
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void largeVillagesFindTheirPlace(GameTestHelper h) {
-        // So much even land is rare: a smaller one is built where it finds no place
-        findTheirPlace(h, LARGE, 10);
+        findTheirPlace(h, LARGE);
     }
 
-    private static void findTheirPlace(GameTestHelper h, ResourceLocation size, int rarest) {
+    private static void findTheirPlace(GameTestHelper h, ResourceLocation size) {
         ServerLevel level = h.getLevel();
         RegistryAccess registries = level.registryAccess();
         ChunkGenerator world = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions().get(LevelStem.OVERWORLD).orElseThrow().generator();
@@ -342,7 +367,7 @@ public class MurimVillageGameTests {
             if (placed.isValid()) {
                 found++;
                 one = placed.getBoundingBox().getCenter();
-                BoundingBox box = placed.getBoundingBox();
+                BoundingBox box = BoundingBox.encapsulatingBoxes(placed.getPieces().stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
                 BlockPos middle = chunk.getMiddleBlockPosition(0);
                 // The game does not build further than eight chunks from the one it starts in
                 if (Math.max(Math.max(middle.getX() - box.minX(), box.maxX() - middle.getX()), Math.max(middle.getZ() - box.minZ(), box.maxZ() - middle.getZ())) > FURTHEST) {
@@ -352,8 +377,45 @@ public class MurimVillageGameTests {
             }
         }
         CTDMod.LOGGER.info("VILLAGE {} {}/{} {} in {} ms", size, found, home.size(), one, times);
-        if (found * rarest < home.size()) {
+        // One is not always at home there: its middle may be out of its biomes
+        if (found * 10 < home.size() * 8) {
             h.fail("A place " + found + " times in " + home.size());
+        }
+        h.succeed();
+    }
+
+    /** On a cliff over the sea: the land is made for it, all of it is dry, and it comes back to what is around. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void landIsShaped(GameTestHelper h) {
+        IntBinaryOperator cliff = (x, z) -> x < 90 ? 40 : Math.min(150, 70 + (x - 90) * 2);
+        for (ResourceLocation size : SIZES.keySet()) {
+            for (int seed = 0; seed < 8; seed++) {
+                Relief land = new Relief(cliff);
+                BlockPos centre = new BlockPos(100, 0, -300);
+                Relief shaped = land.soften(centre, 100, 63);
+                VillagePlan plan = planner(h, size, shaped, seed).plan(centre, false).orElse(null);
+                if (plan == null) {
+                    h.fail(size + " finds no place on shaped land");
+                    return;
+                }
+                Earthwork earth = new Earthwork(plan, h.getLevel().registryAccess().registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(TEMPERATE).earth(), land, shaped, 63, new BoundingBox(centre).inflatedBy(134));
+                for (Placed placed : earth.settle(plan).buildings()) {
+                    BlockPos middle = placed.box().getCenter();
+                    int ground = earth.cell(middle.getX(), middle.getZ()).filter(Earthwork.Cell::isVillage).orElseThrow().level();
+                    if (ground < 63 || placed.footing() == VillagePlan.Footing.FLAT && Math.abs(ground - placed.ground()) > 6) {
+                        h.fail(size + ": " + placed.id() + " at " + placed.ground() + " over " + ground);
+                    }
+                }
+                for (int x = earth.bounds().minX(); x < earth.bounds().maxX(); x++) {
+                    for (int z = earth.bounds().minZ(); z < earth.bounds().maxZ(); z++) {
+                        var here = earth.cell(x, z);
+                        var next = earth.cell(x + 1, z);
+                        if (here.isPresent() && next.isPresent() && here.get().isVillage() && next.get().isVillage() && Math.abs(here.get().level() - next.get().level()) > 1) {
+                            h.fail(size + ": a step at " + x + " " + z);
+                        }
+                    }
+                }
+            }
         }
         h.succeed();
     }
@@ -380,7 +442,7 @@ public class MurimVillageGameTests {
         var chunks = level.getChunkSource();
         var context = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(), SEED, new ChunkPos(at), level, biome -> true);
         var village = new MurimVillageStructure(new Structure.StructureSettings(HolderSet.<Biome>direct(List.<Holder<Biome>>of())), ResourceKey.create(CTDRegistries.VILLAGE_STYLE, TEMPERATE), ResourceKey.create(CTDRegistries.VILLAGE_SIZE, SMALL));
-        List<StructurePiece> pieces = village.pieces(context, new VillagePlan(List.of(dojo, house), java.util.Map.of(), List.of(), at, at), id("tang"));
+        List<StructurePiece> pieces = village.pieces(context, new MurimVillageStructure.Site(at, new VillagePlan(List.of(dojo, house), java.util.Map.of(), List.of(), at, at), Optional.empty()), id("tang"));
         BoundingBox all = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
         pieces.forEach(piece -> piece.postProcess(level, level.structureManager(), chunks.getGenerator(), level.getRandom(), all, new ChunkPos(at), at));
         int banners = 0;
