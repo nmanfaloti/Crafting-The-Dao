@@ -12,26 +12,31 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Dozens of daggers open as the petals of a giant lotus, turn an instant on their threads, then shut on its heart. */
+/** A swarm of small throwing knives leaves the sleeves and draws the petals of a giant lotus in the air, each on its thread; then all turn round and fly to its heart. */
 final class BladeLotusShock implements WorldEffect {
     private static final int VENOM = 0x35D67A;
     private static final int NIGHT = 0x8A4BE0;
     /** Each row of petals: how many, how far they rise when it is open, in radians, and how long they are, as a share of the flower. */
-    private static final float[][] ROWS = {{14, 0.14f, 1}, {11, 0.52f, 0.86f}, {8, 0.95f, 0.70f}};
-    /** Shut, they all stand up. */
-    private static final float BUD = 1.35f;
-    /** Ticks to open, to shut, and to be gone after that. */
-    private static final float OPENS = 3.5f;
-    private static final float SHUTS = 3;
+    private static final float[][] ROWS = {{9, 0.10f, 1}, {8, 0.46f, 0.84f}, {6, 0.90f, 0.66f}};
+    /** Knives that draw the edge of a petal, and its half width as a share of its length. */
+    private static final int EDGE = 9;
+    private static final float WIDE = 0.27f;
+    /** Where the edge of a petal starts, as a share of its length. */
+    private static final float ROOT = 0.34f;
+    /** Ticks to open, how much later the last knives leave, then to turn round, to come back, and to be gone after that. */
+    private static final float OPENS = 3;
+    private static final float LATE = 1.5f;
+    private static final float TURN = 2.5f;
+    private static final float SHUTS = 2.5f;
     private static final float FADES = 6;
-    private static final float TURNS = 0.05f;
-    /** From the heart to the butt of a dagger, as a share of its petal. */
-    private static final float ROOT = 0.42f;
-    private static final float THICK = 0.055f;
-    private static final float HEART = 0.55f;
-    private static final int KNOTS = 6;
-    private static final float CLEAR = 1.6f;
-    private static final float SHAKE = 0.4f;
+    private static final float TURNS = 0.035f;
+    /** Of a knife, in blocks: from its butt to its point, and half of its blade. */
+    private static final float KNIFE = 0.62f;
+    private static final float THICK = 0.042f;
+    private static final float HEART = 1.0f;
+    private static final float THREAD = 0.012f;
+    private static final float CLEAR = 1.2f;
+    private static final float SHAKE = 0.3f;
 
     private final Vec3 feet;
     private final float size;
@@ -65,21 +70,17 @@ final class BladeLotusShock implements WorldEffect {
     @Override
     public void render(FxBrush fx, float partialTick) {
         float time = age + partialTick;
-        float open = 1 - (float) Math.pow(1 - Math.min(1, time / OPENS), 3);
-        float shut = Mth.clamp((time - hangs + SHUTS) / SHUTS, 0, 1);
         float gone = Mth.clamp((time - hangs) / FADES, 0, 1);
         Vector3f heart = fx.local(feet).add(0, HEART, 0);
         LightBrush light = new LightBrush(new Matrix4f());
         IronBrush iron = new IronBrush();
-        light.ground(LightBrush.Light.LOTUS, heart.x, heart.y - HEART + 0.06f, heart.z, size * open * (1 - 0.6f * shut), TURNS * time, VENOM, 0.8f * (1 - gone), 1);
+        float open = Math.min(1, time / OPENS) * (1 - shut(time));
+        light.ground(LightBrush.Light.LOTUS, heart.x, heart.y - HEART + 0.06f, heart.z, size * open, TURNS * time, VENOM, 0.55f * open, 1);
         for (int row = 0; row < ROWS.length; row++) {
-            float rise = Mth.lerp(shut * shut, Mth.lerp(open, BUD, ROWS[row][1]), BUD);
-            float far = size * ROWS[row][2] * open * (1 - 0.35f * shut);
             int many = (int) ROWS[row][0];
             for (int i = 0; i < many; i++) {
-                float angle = Mth.TWO_PI * (i + 0.5f * (row % 2)) / many + (row % 2 == 0 ? 1 : -1) * TURNS * time + 1.2f * shut;
-                Vector3f flat = new Vector3f(Mth.cos(angle), 0, Mth.sin(angle));
-                petal(iron, light, heart, flat, rise, far, (1 - gone) * light.away(new Vector3f(heart).fma(far * 0.5f, flat), CLEAR), row * 16 + i);
+                float angle = Mth.TWO_PI * (i + 0.5f * (row % 2)) / many + (row % 2 == 0 ? 1 : -1) * TURNS * time;
+                petal(iron, light, heart, angle, ROWS[row][1], size * ROWS[row][2], time, 1 - gone, row * 16 + i);
             }
         }
         flashes(light, heart, time, gone);
@@ -87,31 +88,52 @@ final class BladeLotusShock implements WorldEffect {
         light.paint();
     }
 
-    /** A dagger on the spine of a petal of night, that a thread holds from the heart. */
-    private void petal(IronBrush iron, LightBrush light, Vector3f heart, Vector3f flat, float rise, float far, float shown, int seed) {
-        Vector3f way = new Vector3f(flat).mul(Mth.cos(rise)).add(0, Mth.sin(rise), 0);
-        Vector3f across = new Vector3f(-flat.z, 0, flat.x);
-        Vector3f tip = new Vector3f(heart).fma(far, way);
-        Vector3f butt = new Vector3f(heart).fma(far * ROOT, way);
-        Vector3f guard = new Vector3f(butt).lerp(tip, 0.28f);
-        Vector3f belly = new Vector3f(butt).lerp(tip, 0.45f);
-        float half = THICK * size * 0.2f + THICK;
-        iron.bar(Matter.WOOD, butt, guard, half * 0.55f, half * 0.45f, 5, NIGHT, shown);
-        iron.bar(Matter.IRON, new Vector3f(guard).fma(-half * 2.4f, across), new Vector3f(guard).fma(half * 2.4f, across), half * 0.5f, half * 0.5f, 4, VENOM, shown);
-        iron.bar(Matter.NEEDLE, guard, belly, half * 0.8f, half * 1.2f, 4, VENOM, shown);
-        iron.bar(Matter.NEEDLE, belly, tip, half * 1.2f, 0.004f, 4, VENOM, shown);
-        Vector3f[] left = new Vector3f[KNOTS];
-        Vector3f[] right = new Vector3f[KNOTS];
-        for (int k = 0; k < KNOTS; k++) {
-            float on = (float) k / (KNOTS - 1);
-            Vector3f at = new Vector3f(heart).fma(far * (0.12f + 0.92f * on), way).add(0, -half * 1.5f, 0);
-            float wide = 0.17f * far * Mth.sin(Mth.PI * (0.10f + 0.89f * on));
-            left[k] = new Vector3f(at).fma(-wide, across);
-            right[k] = new Vector3f(at).fma(wide, across);
+    /** 0 while they hang, 1 once they are back. */
+    private float shut(float time) {
+        float back = Mth.clamp((time - hangs + SHUTS) / SHUTS, 0, 1);
+        return back * back;
+    }
+
+    /** The knives along its edge, each on its way out, hanging, or on its way back. */
+    private void petal(IronBrush iron, LightBrush light, Vector3f heart, float angle, float rise, float far, float time, float left, int seed) {
+        Vector3f way = new Vector3f(Mth.cos(angle) * Mth.cos(rise), Mth.sin(rise), Mth.sin(angle) * Mth.cos(rise));
+        Vector3f across = new Vector3f(-Mth.sin(angle), 0, Mth.cos(angle));
+        float back = shut(time);
+        float turned = Mth.clamp((time - hangs + SHUTS + TURN) / TURN, 0, 1);
+        int glow = seed % 2 == 0 ? NIGHT : VENOM;
+        for (int j = 0; j < EDGE; j++) {
+            float aside = 2f * j / (EDGE - 1) - 1;
+            float on = ROOT + (1 - ROOT) * (1 - Math.abs(aside));
+            Vector3f place = new Vector3f(way).mul(far * on).fma(Math.signum(aside) * WIDE * far * Mth.sin(Mth.PI * (float) Math.pow(on, 1.6)), across);
+            float out = Mth.clamp((time - LATE * Math.abs(aside)) / OPENS, 0, 1);
+            out = 1 - (1 - out) * (1 - out) * (1 - out);
+            Vector3f ray = new Vector3f(place).normalize();
+            Vector3f at = new Vector3f(heart).fma(out * (1 - back), place);
+            // it goes over its own head to look back at the heart
+            Vector3f points = new Vector3f(ray).mul(Mth.cos(Mth.PI * turned)).add(0, Mth.sin(Mth.PI * turned), 0).normalize();
+            float shown = left * Math.min(1, 4 * out) * light.away(at, CLEAR);
+            knife(iron, at, points, glow, shown);
+            light.line(LightBrush.Light.CUT, heart, at, THREAD, PikeShock.PALE, 0.45f * shown, seed + j);
+            float speed = out < 1 ? 1 - out : back > 0 && back < 1 ? 1 : 0;
+            if (speed > 0) {
+                Vector3f tail = new Vector3f(at).fma(back > 0 ? 1.8f : -1.8f, ray);
+                light.line(LightBrush.Light.SPARK, tail, at, 0.07f, glow, speed * shown, seed + j);
+            }
+            if (j % 2 == 0) {
+                light.facing(LightBrush.Light.STAR, new Vector3f(at).fma(KNIFE * 0.5f, points), 0.10f, seed, glow, 0.8f * shown, seed + j);
+            }
         }
-        light.trail(LightBrush.Light.VEIL, left, right, seed % 2 == 0 ? NIGHT : VENOM, 0.75f * shown, seed);
-        light.line(LightBrush.Light.CUT, heart, butt, 0.03f, PikeShock.PALE, 0.7f * shown, seed);
-        light.facing(LightBrush.Light.STAR, tip, 0.22f, seed, VENOM, 0.8f * shown, seed);
+    }
+
+    /** A leaf of steel without a guard, a wrapped grip and nothing else: it hides in a sleeve. */
+    private static void knife(IronBrush iron, Vector3f at, Vector3f way, int glow, float shown) {
+        Vector3f butt = new Vector3f(at).fma(-KNIFE * 0.5f, way);
+        Vector3f neck = new Vector3f(at).fma(-KNIFE * 0.18f, way);
+        Vector3f belly = new Vector3f(at).fma(KNIFE * 0.10f, way);
+        Vector3f tip = new Vector3f(at).fma(KNIFE * 0.5f, way);
+        iron.bar(Matter.IRON, butt, neck, THICK * 0.45f, THICK * 0.40f, 4, glow, shown);
+        iron.bar(Matter.NEEDLE, neck, belly, THICK * 0.45f, THICK, 4, glow, shown);
+        iron.bar(Matter.NEEDLE, belly, tip, THICK, 0.002f, 4, glow, shown);
     }
 
     private void flashes(LightBrush light, Vector3f heart, float time, float gone) {
@@ -119,7 +141,7 @@ final class BladeLotusShock implements WorldEffect {
         light.ground(LightBrush.Light.SHOCK, heart.x, heart.y - HEART + 0.08f, heart.z, size * 1.15f * first, NIGHT, 1 - first, 2);
         if (gone > 0) {
             light.ground(LightBrush.Light.SHOCK, heart.x, heart.y - HEART + 0.08f, heart.z, size * (0.3f + 0.9f * gone), VENOM, 1 - gone, 3);
-            light.facing(LightBrush.Light.STAR, new Vector3f(heart).add(0, 0.8f, 0), size * 0.6f, 0, VENOM, 1 - gone, 4);
+            light.facing(LightBrush.Light.STAR, new Vector3f(heart).add(0, 0.8f, 0), size * 0.35f, 0, VENOM, 1 - gone, 4);
         }
     }
 

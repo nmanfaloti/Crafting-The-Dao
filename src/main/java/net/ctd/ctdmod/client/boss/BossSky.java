@@ -5,6 +5,8 @@ import java.io.IOException;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL32;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -48,7 +50,8 @@ abstract class BossSky extends DimensionSpecialEffects {
     /** The phase from which the sky is another, and how much of that comes in a tick. */
     private static final int LAST = 2;
     private static final float TURNS = 0.02f;
-    private static final float SKY = 10;
+    /** Half of the box it is painted on, in blocks: as good as endless, or it would sway with the steps of whoever walks. */
+    private static final float SKY = 4096;
 
     private final ResourceKey<Level> world;
     private final String painted;
@@ -159,7 +162,10 @@ abstract class BossSky extends DimensionSpecialEffects {
                 }
             }
         }
+        // it is farther than what the game draws
+        GL11.glEnable(GL32.GL_DEPTH_CLAMP);
         draw(box);
+        GL11.glDisable(GL32.GL_DEPTH_CLAMP);
         view.popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);

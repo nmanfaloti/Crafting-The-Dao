@@ -64,7 +64,7 @@ ANIMS = {
         move(0.13, "smooth", lean=6, move=(0, -0.4, -4.6)),
         move(0.08, "in", seen=1, lean=-4, move=(0, -1.6, -4.4), **PULLED),
         move(0.20, "smooth", lean=0), rest(0.40)]),
-    # folded low like a bud; the body turns once on itself, the sleeves open wide and dozens of blades with them; then both fists shut the flower
+    # folded low like a bud; the body turns once on itself, the sleeves open wide and a swarm of small knives with them; then both fists shut the flower
     STYLE + "/heavy": (STANCE, False, [
         move(0.30, "smooth", seen=1, turn=26, lean=30, nod=8, move=(0, -3.4, -6.4), foot_l=(-3.0, 4.6, 0, 0), foot_r=(3.8, -6.4, 0, -45), **FOLDED),
         move(0.10, "smooth", lean=33, turn=32, move=(0, -3.8, -7.0)),

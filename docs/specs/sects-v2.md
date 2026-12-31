@@ -141,7 +141,7 @@ Reproche : le style des Yang n'est que des estocs courts, le combat manque de gr
 - *Le Dragon vivant* (phase 3) : le dragon sort de la lance, vole autour de l'arène, plonge plusieurs fois et laisse des traînées de feu.
 
 **Tang**
-- Style, coup lourd, *Lotus de lames* : des dizaines de dagues s'ouvrent en fleur géante autour de soi, puis se referment sur les ennemis.
+- Style, coup lourd, *Lotus de lames* : une nuée de petits couteaux de jet sort des manches et dessine une fleur géante autour de soi, puis tous se retournent et reviennent vers le centre. Des armes discrètes, jamais des épées (retour de jeu).
 - Cheffe, *Marée de poison* (phase 2) : une vague violette et verte traverse l'arène ; des fleurs géantes s'ouvrent, on monte dessus pour y échapper. Les lanternes qui s'éteignent passent en phase 1.
 - Cheffe, *Araignée géante* (phase 3) : une araignée d'acier et de jade, grande comme une maison, descend de la toile et écrase des zones avec ses pattes.
 
