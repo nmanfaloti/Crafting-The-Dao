@@ -9,6 +9,6 @@ final class ToxicityPart implements HudPart {
     @Override
     public void draw(Frame frame) {
         int right = frame.narrow() ? -Frame.SIDE_NEAR : Frame.SIDE_FAR;
-        ToxicityGauge.drawBefore(frame.graphics(), frame.middle() + right, frame.bottom() - UP, frame.alpha());
+        ToxicityGauge.drawBefore(frame.graphics(), frame.middle() + right, frame.bottom() - UP, !NeedsPart.isCrowded(frame.player()), frame.alpha());
     }
 }

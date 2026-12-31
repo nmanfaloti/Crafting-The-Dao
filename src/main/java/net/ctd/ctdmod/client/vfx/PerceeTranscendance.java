@@ -11,17 +11,16 @@ import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.ctd.ctdmod.tribulation.Transition;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
@@ -32,7 +31,7 @@ import org.joml.Vector3f;
 
 /**
  * Transition vers le royaume 10 : Tribulation Transcendence. Un orage noir, lourd et bas, écrase le joueur ; un sceau
- * céleste s'y trace, un juge s'y devine, puis une colonne de foudre dorée le frappe. Il plie, se relève et la fait
+ * céleste s'y trace, un juge sort des nuages, bat ses tambours et abat son marteau : une colonne de foudre dorée le frappe. Il plie, se relève et la fait
  * sienne : ses yeux s'ouvrent, dorés, et le ciel s'ouvre à son tour.
  */
 final class PerceeTranscendance extends Percee {
@@ -44,8 +43,6 @@ final class PerceeTranscendance extends Percee {
     private static final int VIOLET = 0x9A4BFF;
     private static final int VIOLET_PALE = 0xD8B8FF;
     private static final int VIOLET_SOMBRE = 0x2A0F55;
-    /** Lueur blafarde derrière le juge, presque sans couleur. */
-    private static final int CONTRE_JOUR = 0xB9B4C8;
     private static final int NUEE = 0x4B2C86;
     private static final int NOIR = 0x07040E;
     private static final int HORIZON = 0x1C1030;
@@ -57,12 +54,17 @@ final class PerceeTranscendance extends Percee {
     private static final float SCEAU = 2.3F;
     private static final float[] INSTANTS_VIOLETS = {2.7F, 3.2F, 3.65F, 4.2F, 4.7F, 5.45F};
     private static final float[][] LIEUX_VIOLETS = {{-3.6F, 1.6F}, {3.9F, 2.2F}, {-2.3F, 4.6F}, {4.3F, -.6F}, {-4.6F, -.4F}, {2.2F, 4.4F}};
-    private static final float JUGE = 4.7F;
-    private static final float FIN_JUGE = 5.6F;
-    /** L'orage se tait, un point d'or grandit dans le sceau. */
+    /** Les yeux du juge s'allument dans la nuée ; son corps suit. */
+    private static final float JUGE = 4.4F;
+    /** Premier coup de tambour, puis temps entre deux. */
+    private static final float TAMBOURS = 4.85F;
+    private static final float BATTUE = .16F;
+    /** L'orage se tait, la foudre s'amasse dans le marteau levé. */
     private static final float SILENCE = 5.9F;
     private static final float FOUDRE = 6.8F;
     private static final float FIN_FOUDRE = 7.6F;
+    /** Il se défait dans les nuages, son coup porté. */
+    private static final float FIN_JUGE = 7.35F;
     private static final float RELEVE = 7.75F;
     private static final float DEBOUT = 8.8F;
     private static final float YEUX = 9.4F;
@@ -93,26 +95,9 @@ final class PerceeTranscendance extends Percee {
     private static final int RANG_JUGE = 6;
     private static final int NB_ECLAIRS_NUEE = 13;
 
-    /** Images du juge, tirées de PierresEsprit/scripts/transcendance_juge.py. */
-    private static final ResourceLocation JUGE_CORPS = image("juge");
-    private static final ResourceLocation PENDELOQUE = image("pendeloque");
-    private static final Vector3f LIEU_JUGE = new Vector3f(0, 34, 25.5F);
-    /** Blocs par unité du modèle, puis cadre de ses images dans ces unités. */
-    private static final float ECHELLE_JUGE = 1.7F;
-    private static final float DEMI_JUGE = 13;
-    private static final float BAS_JUGE = -9;
-    private static final float HAUT_JUGE = 12.5F;
-    /** Part de l'image, depuis le haut, où l'ombre commence à s'effacer. */
-    private static final float DEBUT_FONDU_JUGE = .45F;
-    private static final int BANDES_JUGE = 24;
-    /** Hauteur des deux rangs de pendeloques, au bord avant et au bord arrière de la couronne. */
-    private static final float DEVANT = 11.15F;
-    private static final float DERRIERE = 10;
-    private static final float DEMI_COURONNE = 4.5F;
-    private static final int NB_PENDELOQUES = 12;
-    private static final int SEGMENTS_PENDELOQUE = 5;
-    private static final float LONGUEUR_PENDELOQUE = 4.9F;
-    private static final float DEMI_PERLE = .25F;
+    /** Pied du juge, dans la nuée, et sa taille. */
+    private static final Vector3f LIEU_JUGE = new Vector3f(0, 38, 13);
+    private static final float TAILLE_JUGE = 3;
 
     private static final int NB_SEGMENTS = 26;
     private static final int NB_GERBES = 13;
@@ -129,6 +114,14 @@ final class PerceeTranscendance extends Percee {
         son(INSTANTS_VIOLETS[0], SoundEvents.LIGHTNING_BOLT_IMPACT, .7F, 1.2F),
         son(INSTANTS_VIOLETS[2], SoundEvents.LIGHTNING_BOLT_IMPACT, .6F, .85F),
         son(JUGE, SoundEvents.BELL_RESONATE, 1, .5F),
+        son(TAMBOURS + 0 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .50F),
+        son(TAMBOURS + 1 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .54F),
+        son(TAMBOURS + 2 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .58F),
+        son(TAMBOURS + 3 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .62F),
+        son(TAMBOURS + 4 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .66F),
+        son(TAMBOURS + 5 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .70F),
+        son(TAMBOURS + 6 * BATTUE, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1, .74F),
+        son(FOUDRE - .05F, SoundEvents.ANVIL_LAND, .5F, .5F),
         son(INSTANTS_VIOLETS[5], SoundEvents.LIGHTNING_BOLT_IMPACT, .7F, 1.05F),
         son(SILENCE + .1F, SoundEvents.CONDUIT_ACTIVATE, .7F, .6F),
         son(FOUDRE, SoundEvents.LIGHTNING_BOLT_IMPACT, 1, .6F),
@@ -183,12 +176,6 @@ final class PerceeTranscendance extends Percee {
 
     PerceeTranscendance(Player joueur, long graine) {
         super(joueur, graine);
-        if (joueur != null) {
-            // chargement anticipé : ces images bloqueraient celle où le juge apparaît
-            for (ResourceLocation image : new ResourceLocation[] {JUGE_CORPS, PENDELOQUE}) {
-                Minecraft.getInstance().getTextureManager().preload(image, Util.backgroundExecutor());
-            }
-        }
         for (int i = 0; i < NB_ALEAS; i++) {
             aleas[i] = new Vector3f(entre(-1, 1), entre(-1, 1), entre(-1, 1));
         }
@@ -266,10 +253,6 @@ final class PerceeTranscendance extends Percee {
         return sortie;
     }
 
-    private static ResourceLocation image(String nom) {
-        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/transition/transcendance_" + nom + ".png");
-    }
-
     private static Map.Entry<Integer, Son> son(float instant, SoundEvent son, float volume, float hauteur) {
         return Map.entry(Math.round(instant * 20), new Son(son, volume, hauteur));
     }
@@ -297,12 +280,12 @@ final class PerceeTranscendance extends Percee {
     /** La caméra lève les yeux vers la nuée, encaisse la foudre, s'approche des yeux, puis recule pour l'éclaircie. */
     @Override
     Cadre cadre(float t) {
-        float lacet = doux(t, 0, 0, 2.3F, -14, 5.6F, 10, FOUDRE, 22, FOUDRE + .7F, 38, RELEVE + .2F, 38, YEUX, 9, YEUX_OUVERTS + .3F, 5, DERNIER, -12, FIN, 0);
-        float tangage = doux(t, 0, 8, 1.6F, -15, 2.5F, -26, FOUDRE - .1F, -26, FOUDRE + .4F, -17, RELEVE, -4, DEBOUT, 1, YEUX, 0,
+        float lacet = doux(t, 0, 0, 2.3F, -14, JUGE + .5F, -3, FOUDRE - .2F, 5, FOUDRE + .7F, 24, RELEVE + .2F, 34, YEUX, 9, YEUX_OUVERTS + .3F, 5, DERNIER, -12, FIN, 0);
+        float tangage = doux(t, 0, 8, 1.6F, -15, 2.5F, -26, JUGE, -26, JUGE + .8F, -27, FOUDRE - .1F, -27, FOUDRE + .4F, -17, RELEVE, -4, DEBOUT, 1, YEUX, 0,
             YEUX_OUVERTS + .3F, 0, DERNIER, -8, ECLAIRCIE + .6F, -19, ECLAIRCIE + .9F, -17, FIN, 6);
-        float distance = doux(t, 0, 4, 1.6F, 5.4F, 2.5F, 6.2F, SILENCE, 6, FOUDRE - .1F, 5.4F, FOUDRE + .4F, 6.4F, RELEVE, 4.8F, DEBOUT, 3.9F,
+        float distance = doux(t, 0, 4, 1.6F, 5.4F, 2.5F, 6.2F, JUGE, 6.2F, JUGE + .8F, 9, FOUDRE - .1F, 10.5F, FOUDRE + .4F, 11.5F, RELEVE + .1F, 5.4F, DEBOUT, 3.9F,
             YEUX, 1.45F, YEUX_OUVERTS + .3F, 1.35F, DERNIER, 4.8F, ECLAIRCIE + .5F, 5.4F, FIN, 3.8F);
-        float hauteur = doux(t, 0, 1.1F, 1.6F, 2.2F, 2.5F, 3.15F, FOUDRE - .1F, 2.9F, FOUDRE + .4F, 2.4F, RELEVE, 1.25F, DEBOUT, 1.2F,
+        float hauteur = doux(t, 0, 1.1F, 1.6F, 2.2F, 2.5F, 3.15F, JUGE, 3.15F, JUGE + .8F, 5.4F, FOUDRE - .1F, 6.2F, FOUDRE + .4F, 4.2F, RELEVE + .1F, 1.3F, DEBOUT, 1.2F,
             YEUX, HAUTEUR_YEUX, YEUX_OUVERTS + .3F, HAUTEUR_YEUX, DERNIER, 1.55F, ECLAIRCIE + .6F, 2.2F, ECLAIRCIE + .9F, 2.1F, FIN, 1.15F);
         return new Cadre(lacet, tangage, distance, hauteur);
     }
@@ -369,9 +352,13 @@ final class PerceeTranscendance extends Percee {
 
     @Override
     float secousse(float t) {
-        float s = lin(t, FOUDRE - .02F, 0, FOUDRE + .05F, .5F, FIN_FOUDRE, .3F, FIN_FOUDRE + .5F, 0, DERNIER, 0, DERNIER + .06F, .25F, DERNIER + .5F, 0);
+        float s = lin(t, FOUDRE - .02F, 0, FOUDRE + .05F, .75F, FIN_FOUDRE, .3F, FIN_FOUDRE + .5F, 0, DERNIER, 0, DERNIER + .06F, .25F, DERNIER + .5F, 0);
         for (Eclair e : eclairsViolets) {
             s += .12F * e.force(t);
+        }
+        float n = tambours(t);
+        if (n > 1 && n < JudgePainter.DRUMS + 1) {
+            s += .1F * (1 - fract(n));
         }
         return s;
     }
@@ -712,7 +699,7 @@ final class PerceeTranscendance extends Percee {
             brulure(LIEUX_VIOLETS[i][0], LIEUX_VIOLETS[i][1], .95F, t - INSTANTS_VIOLETS[i]);
         }
         brulure(lieuDernier.x, lieuDernier.y, 1.3F, t - DERNIER);
-        brulure(0, 0, 3.2F, t - FOUDRE);
+        brulure(0, 0, 5.5F, t - FOUDRE);
     }
 
     private void brulure(float x, float y, float rayon, float age) {
@@ -749,7 +736,7 @@ final class PerceeTranscendance extends Percee {
             fissure(LIEUX_VIOLETS[i][0], LIEUX_VIOLETS[i][1], 1.1F, 5, i, VIOLET, t - INSTANTS_VIOLETS[i]);
         }
         fissure(lieuDernier.x, lieuDernier.y, 1.7F, 6, 7, OR, t - DERNIER);
-        fissure(0, 0, 3.6F, 9, 8, OR, t - FOUDRE);
+        fissure(0, 0, 9, 14, 8, OR, t - FOUDRE);
     }
 
     private void fissure(float x, float y, float rayon, int branches, int graine, int rgb, float age) {
@@ -762,8 +749,9 @@ final class PerceeTranscendance extends Percee {
                 Vector3f ecart = aleas[graine * 17 + i * 5 + k];
                 court[k].set(x + r * s * cos(a) + .16F * r * s * ecart.x, y + r * s * sin(a) + .16F * r * s * ecart.y, SOL + .015F);
             }
-            d.ruban(court, s -> .13F * (1 - .8F * s), s -> argb(rgb, .7F * force * (1 - s)));
-            d.ruban(court, s -> .04F * (1 - .8F * s), s -> argb(rgb == VIOLET ? VIOLET_PALE : OR_CLAIR, .9F * force * (1 - s)));
+            float large = .1F + .03F * rayon;
+            d.ruban(court, s -> large * (1 - .8F * s), s -> argb(rgb, .7F * force * (1 - s)));
+            d.ruban(court, s -> .32F * large * (1 - .8F * s), s -> argb(rgb == VIOLET ? VIOLET_PALE : OR_CLAIR, .9F * force * (1 - s)));
         }
     }
 
@@ -780,7 +768,7 @@ final class PerceeTranscendance extends Percee {
             return;
         }
         // il pâlit derrière le juge, puis s'embrase
-        float eclat = doux(t, JUGE, .9F, JUGE + .25F, 0, FIN_JUGE - .4F, 0, FOUDRE - .1F, 1);
+        float eclat = doux(t, JUGE, .9F, JUGE + .35F, 0, FOUDRE - .05F, 0, FOUDRE + .02F, 1);
         Dessin.additif();
         d.debut("lueur");
         incliner(RAYON_SCEAU * 1.5F, 0, PENTE_SCEAU);
@@ -795,7 +783,7 @@ final class PerceeTranscendance extends Percee {
             // chaque cercle s'élargit au passage de la foudre
             float passage = lisse((t - FOUDRE) / .35F);
             disque(RUNES[k], centre, c[1] * (1 + .35F * passage), c[2] * t, .12F, lin(t, debut, 0, debut + .9F, 1),
-                force * (.85F - .85F * lisse((t - JUGE) / .3F) * (1 - lisse((t - FIN_JUGE) / .3F))));
+                force * (.85F * Math.max(1 - lisse((t - JUGE) / .35F), lisse((t - FOUDRE + .05F) / .07F))));
         }
     }
 
@@ -819,87 +807,84 @@ final class PerceeTranscendance extends Percee {
         d.fin();
     }
 
+    /** Combien de ses tambours il a frappés. */
+    private static float tambours(float t) {
+        return (t - TAMBOURS) / BATTUE + 1;
+    }
+
     /**
-     * Juge céleste, coiffé de la couronne impériale, sa tablette à la main : une ombre pure, sans détail ni couleur, dressée
-     * devant une lueur blafarde que chaque éclair ravive. Sa robe se fond peu à peu dans la nuée.
+     * Juge céleste : ses yeux et les fissures de sa robe luisent d'abord seuls dans la nuée, chaque éclair dévoile le reste. Il éveille ses
+     * tambours, lève son marteau et l'abat sur le sceau, puis se défait dans les nuages.
      */
     private void juge(float t) {
-        float force = lin(t, JUGE, 0, JUGE + .2F, 1, FIN_JUGE - .4F, 1, FIN_JUGE, 0);
-        if (force <= 0) {
+        if (t <= JUGE || t >= FIN_JUGE) {
             return;
         }
-        float eclat = 0;
+        float part = lisse((t - FOUDRE - .1F) / (FIN_JUGE - FOUDRE - .1F));
+        float eclat = .9F * lin(t, FOUDRE - .05F, 0, FOUDRE, 1, FIN_JUGE, 0);
         for (Eclair e : eclairsViolets) {
-            eclat += e.force(t);
+            eclat += .8F * e.force(t);
         }
-        float lueur = (.55F + .45F * Math.min(1, eclat)) * force;
+        float n = tambours(t);
+        if (n > 0 && n < JudgePainter.DRUMS + 1) {
+            eclat += .35F * (1 - fract(n));
+        }
+        eclat = Math.min(1, eclat);
+        float luit = lisse((t - JUGE) / .3F) * (1 - part);
+        float corps = lisse((t - JUGE - .25F) / .45F) * (1 - part);
         Dessin.additif();
         d.debut("lueur");
-        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 1, LIEU_JUGE.z + 10, 44, argb(CONTRE_JOUR, .8F * lueur));
-        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 6, LIEU_JUGE.z + 11, 26, argb(CONTRE_JOUR, .6F * lueur));
+        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 8, LIEU_JUGE.z + 14, 40, argb(VIOLET, (.3F + .5F * eclat) * corps));
+        d.lueur(LIEU_JUGE.x, LIEU_JUGE.y + 8, LIEU_JUGE.z + 17, 24, argb(VIOLET_PALE, (.12F + .5F * eclat) * corps));
         d.fin();
-        Dessin.translucide();
-        pendeloques(t, DERRIERE, force);
-        corpsJuge(force);
-        pendeloques(t, DEVANT, force);
+        float leve = doux(t, TAMBOURS, .35F, SILENCE - .3F, .45F, FOUDRE - .4F, 1.08F, FOUDRE, 1);
+        float abat = puis(borne((t - FOUDRE + .24F) / .22F), 2.2F) * 1.05F - .05F * lisse((t - FOUDRE) / .2F);
+        float tete = doux(t, JUGE, 20, JUGE + .8F, 6, SILENCE, 4, FOUDRE - .3F, -6, FOUDRE, 20);
+        PoseStack repere = d.repere(p.set(LIEU_JUGE.x, LIEU_JUGE.y, LIEU_JUGE.z - 6 * part));
+        float pied = repere.last().pose().m31();
+        repere.scale(TAILLE_JUGE, TAILLE_JUGE, TAILLE_JUGE);
+        // il sort de la nuée : rien ne coupe net le bas de sa robe
+        Veiled.Veil bas = y -> lisse((y - pied - 1 - 16 * part) / 13);
+        MultiBufferSource.BufferSource tampons = Minecraft.getInstance().renderBuffers().bufferSource();
+        JudgePainter juge = new JudgePainter(repere, tampons, t, new JudgePainter.Stance(leve, abat, tete, n), .42F + .55F * eclat, y -> corps * bas.at(y), y -> luit * bas.at(y));
+        juge.draw();
+        tampons.endBatch();
+        Dessin.ouvrir();
         Dessin.additif();
-    }
-
-    /** L'ombre, dense jusqu'à la poitrine, s'efface en dégradé vers le bas. */
-    private void corpsJuge(float force) {
-        d.debut(JUGE_CORPS);
-        for (int i = 0; i < BANDES_JUGE; i++) {
-            float v0 = (float) i / BANDES_JUGE;
-            float v1 = (i + 1F) / BANDES_JUGE;
-            int haut = argb(0, force * densiteJuge(v0));
-            int bas = argb(0, force * densiteJuge(v1));
-            float z0 = Mth.lerp(v0, HAUT_JUGE, BAS_JUGE);
-            float z1 = Mth.lerp(v1, HAUT_JUGE, BAS_JUGE);
-            pointJuge(-DEMI_JUGE, z1, 0, v1, bas);
-            pointJuge(DEMI_JUGE, z1, 1, v1, bas);
-            pointJuge(DEMI_JUGE, z0, 1, v0, haut);
-            pointJuge(-DEMI_JUGE, z0, 0, v0, haut);
-        }
-        d.fin();
-    }
-
-    /** @param v 0 en haut de l'image, 1 en bas */
-    private static float densiteJuge(float v) {
-        return 1 - lisse((v - DEBUT_FONDU_JUGE) / (.97F - DEBUT_FONDU_JUGE));
-    }
-
-    /** Point du plan du juge, tourné vers la caméra : écart et hauteur dans ses propres unités. */
-    private void pointJuge(float x, float z, float u, float v, int couleur) {
-        p.set(LIEU_JUGE).fma(ECHELLE_JUGE * x, d.ecranX).add(0, 0, ECHELLE_JUGE * z);
-        d.point(p.x, p.y, p.z, u, v, couleur);
-    }
-
-    /** Rang de fils de perles sous le bord de la couronne : ils se balancent. */
-    private void pendeloques(float t, float haut, float force) {
-        int couleur = argb(0, force);
-        d.debut(PENDELOQUE);
-        for (int i = 0; i < NB_PENDELOQUES; i++) {
-            float x = DEMI_COURONNE * (2F * i / (NB_PENDELOQUES - 1) - 1);
-            float balance = .32F * sin(2.1F * t + .35F * i + haut) + .16F * sin(5.3F * t + 1.9F * i);
-            for (int k = 0; k < SEGMENTS_PENDELOQUE; k++) {
-                float a = (float) k / SEGMENTS_PENDELOQUE;
-                float b = (k + 1F) / SEGMENTS_PENDELOQUE;
-                float xa = x + balance * puis(a, 1.4F);
-                float xb = x + balance * puis(b, 1.4F);
-                pointJuge(xa - DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * a, 0, a, couleur);
-                pointJuge(xa + DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * a, 1, a, couleur);
-                pointJuge(xb + DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * b, 1, b, couleur);
-                pointJuge(xb - DEMI_PERLE, haut - LONGUEUR_PENDELOQUE * b, 0, b, couleur);
+        // la foudre s'amasse dans le marteau levé
+        float charge = doux(t, SILENCE - .4F, 0, FOUDRE - .25F, 1, FOUDRE - .04F, 1, FOUDRE + .08F, 0);
+        if (charge > 0) {
+            q.set(d.deCamera(juge.hammer));
+            d.debut("lueur");
+            d.lueur(q.x, q.y, q.z, 5 + 9 * charge, argb(OR, .75F * charge));
+            d.lueur(q.x, q.y, q.z, 1 + 5 * charge, argb(BLANC, .8F * charge));
+            d.fin();
+            d.debut("halo");
+            for (int i = 0; i < 7; i++) {
+                Vector3f loin = aleas[(i * 13 + (int) (t / .12F) * 5) % NB_ALEAS];
+                for (int k = 0; k < arc.length; k++) {
+                    arc[k].set(q).fma((6 + 7 * charge) * k / (arc.length - 1F), loin);
+                }
+                briser(arc, 1.3F, 60 + i, t);
+                arc(arc, .16F, i % 3 == 0 ? VIOLET : OR, charge);
             }
+            d.fin();
         }
-        d.fin();
+        // le marteau heurte le sceau
+        float choc = lin(t, FOUDRE - .04F, 0, FOUDRE + .02F, 1, FOUDRE + .6F, 0);
+        if (choc > 0) {
+            d.debut("lueur");
+            d.lueur(CENTRE_SCEAU.x, CENTRE_SCEAU.y + 2, CENTRE_SCEAU.z + 2, 15 * choc, argb(OR, .9F * choc));
+            d.lueur(CENTRE_SCEAU.x, CENTRE_SCEAU.y + 2, CENTRE_SCEAU.z + 2, 6 * choc, argb(BLANC, choc));
+            d.fin();
+        }
     }
 
     // ------------------------------------------------------------------ baptême de foudre
 
-    /** Le point d'or qui grandit au centre du sceau, dans le silence. */
+    /** Le point d'or qui naît au centre du sceau, sous le marteau. */
     private void prelude(float t) {
-        float force = doux(t, SILENCE, 0, FOUDRE, 1, FIN_FOUDRE, .8F, FIN_FOUDRE + .3F, 0);
+        float force = doux(t, FOUDRE - .1F, 0, FOUDRE, 1, FIN_FOUDRE, .8F, FIN_FOUDRE + .3F, 0);
         if (force > 0) {
             Vector3f c = CENTRE_SCEAU;
             d.lueur(c.x, c.y, c.z, 1 + 5.5F * force, argb(OR, .8F * force));
@@ -920,15 +905,15 @@ final class PerceeTranscendance extends Percee {
         float avance = lin(t, FOUDRE - .06F, 0, FOUDRE + .02F, 1.1F);
         float corps = .55F + .45F * force;
         tordre(t, 0, .42F);
-        colonne(2.8F * corps, OR_SOMBRE, .9F * force, avance);
-        colonne(1.4F * corps, OR, .7F * force, avance);
-        colonne(.62F * corps, OR, .8F * force, avance);
-        colonne(.24F * corps, BLANC, .8F * force, avance);
+        colonne(5.2F * corps, OR_SOMBRE, .9F * force, avance);
+        colonne(2.6F * corps, OR, .7F * force, avance);
+        colonne(1.15F * corps, OR, .8F * force, avance);
+        colonne(.5F * corps, BLANC, .8F * force, avance);
         for (int i = 1; i <= 4; i++) {
             boolean violet = i == 4;
             tordre(t, i, .5F);
-            colonne(.24F, violet ? VIOLET : OR, .75F * force, avance);
-            colonne(.06F, violet ? VIOLET_PALE : BLANC, .8F * force, avance);
+            colonne(.38F, violet ? VIOLET : OR, .75F * force, avance);
+            colonne(.1F, violet ? VIOLET_PALE : BLANC, .8F * force, avance);
         }
     }
 
@@ -936,7 +921,7 @@ final class PerceeTranscendance extends Percee {
     private void tordre(float t, int brin, float ampleur) {
         for (int i = 0; i <= NB_SEGMENTS; i++) {
             float x = (float) i / NB_SEGMENTS;
-            float r = brin == 0 ? 0 : (.8F + .25F * brin) * sin(Math.PI * Math.min(1, .12F + x));
+            float r = brin == 0 ? 0 : (1.3F + .35F * brin) * sin(Math.PI * Math.min(1, .12F + x));
             float a = brin * 1.7F + 9 * x + 5 * t;
             float onde = .55F * sin(Math.PI * x);
             colonne[i].set(CENTRE_SCEAU).mul(1.12F).lerp(p.set(0, 0, POITRINE + elevation(t)), x)
@@ -971,16 +956,16 @@ final class PerceeTranscendance extends Percee {
             if (x <= 0 || x >= 1) {
                 continue;
             }
-            float r = .6F + 13 * (1 - puis(1 - x, 2));
+            float r = .6F + 32 * (1 - puis(1 - x, 2));
             float force = (1 - x) * borne(x * 12);
             int rgb = k == 0 ? OR : VIOLET;
             d.debut("energie");
-            int n = 36;
+            int n = 72;
             for (int i = 0; i < n; i++) {
                 for (int c = 0; c < 4; c++) {
                     int j = c == 1 || c == 2 ? i + 1 : i;
                     float a = Mth.TWO_PI * j / n;
-                    float haut = c >= 2 ? 1.1F * (1 - .5F * x) : SOL;
+                    float haut = c >= 2 ? 3 * (1 - .5F * x) : SOL;
                     d.point(r * cos(a), r * sin(a), haut, 4F * j / n, c >= 2 ? .1F + t : .45F + t, argb(rgb, c >= 2 ? 0 : force));
                 }
             }

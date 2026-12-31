@@ -94,8 +94,13 @@ public final class PerceeClient {
         if (EN_COURS.isEmpty() && vueInitiale == null || mc.isPaused()) {
             return;
         }
-        EN_COURS.removeIf(e -> e.percee.joueur.isRemoved() || e.percee.joueur.level() != mc.level
-            || !e.percee.joueur.isAlive() || e.temps(0) >= e.percee.duree());
+        EN_COURS.removeIf(e -> {
+            boolean finie = e.percee.joueur.isRemoved() || e.percee.joueur.level() != mc.level || !e.percee.joueur.isAlive() || e.temps(0) >= e.percee.duree();
+            if (finie) {
+                e.percee.joueur.noCulling = false;
+            }
+            return finie;
+        });
         for (EnCours e : EN_COURS) {
             Player joueur = e.percee.joueur;
             if (e.tick < 0 && TribulationClient.estEnCours(joueur.getId())) {
@@ -104,6 +109,8 @@ public final class PerceeClient {
             if (++e.tick == 0) {
                 e.percee.d = new Dessin(joueur.yBodyRot);
                 e.lacet = joueur.yBodyRot;
+                // affiché loin au-dessus de sa position réelle, il serait cru hors champ
+                joueur.noCulling = true;
                 if (joueur == mc.player && vueInitiale == null) {
                     vueInitiale = mc.options.getCameraType();
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);

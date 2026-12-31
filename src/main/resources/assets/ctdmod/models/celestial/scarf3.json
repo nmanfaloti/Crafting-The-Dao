@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/celestial/scarf3.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/celestial/scarf3",
+    "particle": "ctdmod:block/celestial/scarf3"
+  }
+}

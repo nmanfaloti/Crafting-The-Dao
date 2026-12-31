@@ -41,7 +41,7 @@ public final class ClientConfig {
             .define("keepVanillaBars", false);
 
     public static final ModConfigSpec.BooleanValue BODY_BARS = BUILDER
-            .comment("Whether life and hunger are shown as bars instead of the icons of the game")
+            .comment("Whether life, Qi and hunger are shown as bars instead of the icons of the game")
             .translation("ctdmod.configuration.bodyBars")
             .define("bodyBars", true);
 

@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/mahayana/limb2.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/mahayana/limb2",
+    "particle": "ctdmod:block/mahayana/limb2"
+  }
+}

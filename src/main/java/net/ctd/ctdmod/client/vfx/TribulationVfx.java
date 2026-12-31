@@ -12,6 +12,7 @@ import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -47,13 +48,11 @@ final class TribulationVfx {
     private static final int[] ASCENSION = {OR, OR, OR_CLAIR, BLANC, 0xFF8290};
     private static final String[] TEXTURES = {
         "runes_etoile", "runes_trigrammes", "runes_branches", "runes_mille", "taiji", "dao_trigrammes", "dao_texte",
-        "dao_rayons", "immortel", "oeil", "petale", "bruit", "halo", "lueur", "energie"
+        "dao_rayons", "immortel", "petale", "bruit", "halo", "lueur", "energie"
     };
     private static final int NB_QI = 420;
     private static final int NB_ASCENSION = 1300;
     private static final int COUCHES_NUEE = 30;
-    /** Taille d'une image de la planche de l'œil : 6 x 6. */
-    private static final float IMAGE_OEIL = 1 / 6F;
 
     /** Un éclair et sa vie : couples (image relative, intensité). */
     private record Frappe(Foudre foudre, float debut, int rgb, boolean descente, float[] vie) {
@@ -90,7 +89,7 @@ final class TribulationVfx {
         preparerFoudre(r);
         preparerParticules(r);
         preparerBlocs(r);
-        // chargement anticipé : la planche de l'œil bloquerait l'image où elle apparaît
+        // chargement anticipé : ces images bloqueraient celle où elles apparaissent
         for (String nom : TEXTURES) {
             Minecraft.getInstance().getTextureManager().preload(Dessin.tex(nom), Util.backgroundExecutor());
         }
@@ -287,7 +286,7 @@ final class TribulationVfx {
         Dessin.additif();
         symboles(f, t);
         if (f > 177 && f < 250) {
-            oeil(f);
+            oeil(f, t);
         }
         Dessin.additif();
         anneaux(f, t);
@@ -461,29 +460,31 @@ final class TribulationVfx {
         }
     }
 
-    private void oeil(float f) {
+    /** L'œil s'ouvre dans l'orage, cherche, puis se fixe sur le joueur : son puits se creuse et s'embrase quand le châtiment tombe. */
+    private void oeil(float f, float t) {
         float alpha = lin(f, 177, 0, 183, 1, 243, 1, 249, 0);
-        float i = Mth.clamp((f - 178) / 2, 0, 35);
-        Vector3f c = new Vector3f(0, 1.4F, 12.8F);
-        float a = 112 * Mth.DEG_TO_RAD;
-        Vector3f u = new Vector3f(17.2F * 1.4F / 2, 0, 0);
-        Vector3f v = new Vector3f(0, cos(a), sin(a)).mul(17.2F * 1.4F / 2 * 352 / 640);
+        float ouvert = doux(f, 179, 0, 200, 1.05F, 206, 1, 241, 1, 249, .1F);
+        float cherche = lin(f, 200, 0, 205, -.8F, 210, -.8F, 215, .7F, 219, .7F, 223, 0);
+        float fixe = lisse((f - 221) / 8);
+        Vector3f lieu = new Vector3f(0, 1.4F, 12.8F);
+        float a = 22 * Mth.DEG_TO_RAD;
+        Vector3f v = new Vector3f(0, -sin(a), cos(a)).mul(17.2F * 1.4F / 2 * 352 / 640);
         d.debut("lueur");
         d.plaque(new Vector3f(0, 2.4F, 13), new Vector3f(17, 0, 0), new Vector3f(v).mul(1.5F), 0, 0, 1, 1, argb(0xB56BFF, .45F * alpha * lin(f, 177, 0, 195, 1, 236, 1.6F)));
         d.fin();
-        Dessin.translucide();
-        d.debut("oeil");
-        imageOeil((int) i, c, u, v, alpha);
-        if (i < 35) {
-            imageOeil((int) i + 1, c, u, v, alpha * (i - (int) i));
-        }
+        PoseStack repere = d.repere(lieu);
+        repere.mulPose(Axis.XP.rotation(a));
+        repere.mulPose(Axis.YP.rotation(.15F * cherche));
+        float taille = 17.2F * 1.4F / 2 / EyePainter.HALF;
+        repere.scale(taille, taille, taille);
+        MultiBufferSource.BufferSource tampons = Minecraft.getInstance().renderBuffers().bufferSource();
+        new EyePainter(EyePainter.VIOLET, repere, tampons, t, new EyePainter.Look(ouvert, cherche, 0, fixe, alpha)).draw();
+        tampons.endBatch();
+        Dessin.ouvrir();
+        Dessin.additif();
+        d.debut("lueur");
+        d.lueur(lieu.x, lieu.y - .5F, lieu.z, 5, argb(0xD8B0FF, alpha * (.15F * ouvert + .3F * fixe + .5F * lin(f, 222, 0, 228, 1, 242, .3F))));
         d.fin();
-    }
-
-    private void imageOeil(int n, Vector3f c, Vector3f u, Vector3f v, float alpha) {
-        float u0 = n % 6 * IMAGE_OEIL;
-        float v0 = n / 6 * IMAGE_OEIL;
-        d.plaque(c, u, v, u0 + .0005F, v0 + .0005F, u0 + IMAGE_OEIL - .0005F, v0 + IMAGE_OEIL - .0005F, argb(0xFFFFFF, alpha));
     }
 
     private void anneaux(float f, float t) {

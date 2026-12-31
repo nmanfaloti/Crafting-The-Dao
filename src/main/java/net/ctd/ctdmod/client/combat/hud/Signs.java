@@ -20,6 +20,8 @@ public final class Signs {
     public static final String TECHNIQUE = "_technique";
     public static final String SECRET = "_secret";
     private static final String NONE = "none";
+    /** Pixels of a picture. */
+    private static final int SIDE = 16;
     private static final Map<String, Optional<ResourceLocation>> KNOWN = new HashMap<>();
 
     private Signs() {
@@ -40,7 +42,15 @@ public final class Signs {
                 .filter(place -> Minecraft.getInstance().getResourceManager().getResource(place).isPresent()));
     }
 
+    /** Around this side: each pixel of the sign takes a whole number of those of the screen, or its strokes would be uneven. */
     public static void draw(GuiGraphics graphics, ResourceLocation sign, float x, float y, float side, int color) {
-        PixelArt.draw(graphics, sign, PixelArt.Kind.SIGN, x - side / 2, y - side / 2, side, side, color);
+        float screen = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float pixel = Math.max(1, Math.round(side * screen / SIDE)) / screen;
+        float half = pixel * SIDE / 2;
+        graphics.pose().pushPose();
+        graphics.pose().translate(Math.round((x - half) * screen) / screen, Math.round((y - half) * screen) / screen, 0);
+        graphics.pose().scale(pixel, pixel, 1);
+        PixelArt.draw(graphics, sign, PixelArt.Kind.SOFT, 0, 0, SIDE, SIDE, color);
+        graphics.pose().popPose();
     }
 }

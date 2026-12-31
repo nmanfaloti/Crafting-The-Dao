@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/sovereign/plate0.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/sovereign/plate0",
+    "particle": "ctdmod:block/sovereign/plate0"
+  }
+}

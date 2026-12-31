@@ -10,17 +10,16 @@ import static net.ctd.ctdmod.client.vfx.Courbe.puis;
 import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.ctd.ctdmod.tribulation.Transition;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -33,7 +32,7 @@ import org.joml.Vector3f;
 
 /**
  * Transition vers le royaume 11 : Dao Refinement. Une aura d'encre et d'or s'éveille et tout ploie : le sol s'enfonce en
- * cercles, les pierres retombent. Un souverain sans visage se dresse derrière le joueur et ouvre les bras autour d'un astre
+ * cercles, les pierres retombent. Un souverain masqué se dresse derrière le joueur et ouvre les bras devant un astre
  * noir ; une onde sombre enchaîne les créatures et relie les alliés. Le souverain entre enfin dans le corps du joueur, et
  * un immense taiji se referme sous ses pieds.
  * <p>
@@ -83,24 +82,17 @@ final class PerceeRaffinement extends Percee {
     private static final double PORTEE = 12;
     private static final int MAX_CIBLES = 12;
     private static final float RAYON_SYMBOLE = 7;
-    private static final float RAYON_ASTRE = 1.4F;
-    private static final Vector3f CENTRE_ASTRE = new Vector3f(0, 2.1F, 1.85F);
+    private static final float RAYON_ASTRE = 3.1F;
 
-    /** Souverain : distance derrière le joueur, cadre de l'image du corps, taille de la manche (blocs). */
+    /** Souverain : distance derrière le joueur, hauteur qu'il aurait à la taille 1 (blocs). */
     private static final float DISTANCE_SOUVERAIN = 5;
-    private static final float DEMI_LARGEUR_CORPS = 2.45F;
-    private static final float BAS_CORPS = -.3F;
-    private static final float HAUT_CORPS = 9.5F;
-    private static final float ECHELLE_MANCHE = .84F;
-    private static final float LONGUEUR_MANCHE = 6.9F * ECHELLE_MANCHE;
-    private static final float HAUT_MANCHE = .97F * ECHELLE_MANCHE;
-    private static final float HAUTEUR_MANCHE = 4.14F * ECHELLE_MANCHE;
+    private static final float HAUTEUR_SOUVERAIN = 7.6F;
     private static final float STATURE = 1.1F;
-    private static final int LIGNES_CORPS = 14;
-    private static final int PAS_MANCHE = 18;
-    private static final int LIGNES_MANCHE = 3;
-    private static final ResourceLocation IMAGE_CORPS = image("raffinement_corps");
-    private static final ResourceLocation IMAGE_MANCHE = image("raffinement_manche");
+    /** Ses yeux s'allument une fois debout. */
+    private static final float YEUX = 5;
+    /** Astre : hauteur et recul de son centre, d'après la taille du souverain. */
+    private static final float HAUTEUR_ASTRE = 8.1F;
+    private static final float RECUL_ASTRE = 1.9F;
 
     /** Cercles au sol, du plus petit au plus grand : rayon, demi-largeur du trait. */
     private static final float[][] RAYONS = {{.95F, .1F}, {1.6F, .08F}, {2.4F, .11F}, {3.35F, .08F}, {4.5F, .13F}};
@@ -176,7 +168,6 @@ final class PerceeRaffinement extends Percee {
     private final Vector3f[] ligne = vecteurs(12);
     private final Vector3f[] rayon = vecteurs(2);
     private final Vector3f[] cercle = vecteurs(COTES_ANNEAU + 1);
-    private final Vector3f[][] toile = {vecteurs(LIGNES_MANCHE + 1), vecteurs(LIGNES_MANCHE + 1)};
     /** Rangée précédente d'une flamme, et dernier sommet tracé. */
     private final Vector3f[] rangFlamme = vecteurs(FLAMME.length);
     private final int[] teintesFlamme = new int[FLAMME.length];
@@ -186,6 +177,8 @@ final class PerceeRaffinement extends Percee {
     private final Vector3f pieds = new Vector3f();
     private final Vector3f plan = new Vector3f();
     private float taille;
+    private final Vector3f centreAstre = new Vector3f();
+    private final Vector3f yeux = new Vector3f();
     private final Vector3f p = new Vector3f();
     private final Vector3f q = new Vector3f();
     private final Vector3f u = new Vector3f();
@@ -219,15 +212,6 @@ final class PerceeRaffinement extends Percee {
         for (int i = 0; i < alea.length; i++) {
             alea[i] = hasard.nextFloat();
         }
-        if (joueur != null) {
-            // déjà chargées quand le souverain apparaît
-            Minecraft.getInstance().getTextureManager().preload(IMAGE_CORPS, Util.backgroundExecutor());
-            Minecraft.getInstance().getTextureManager().preload(IMAGE_MANCHE, Util.backgroundExecutor());
-        }
-    }
-
-    private static ResourceLocation image(String nom) {
-        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/transition/" + nom + ".png");
     }
 
     private Vector3f autour(float r0, float r1, float z) {
@@ -261,8 +245,8 @@ final class PerceeRaffinement extends Percee {
     Cadre cadre(float t) {
         float lacet = doux(t, 0, 0, 2.2F, -20, 4.6F, -8, 6.9F, 11, 9, 5, 11, -9, FIN, 0);
         float tangage = doux(t, 0, 8, 1.7F, 17, 3, 9, 4.7F, -19, ONDE - .2F, -18, 8.4F, 10, FUSION, 6, CHOC, 14, 11, 40, CONTRACTION, 40, FIN, 4);
-        float distance = doux(t, 0, 4, 1.7F, 4.7F, 3, 4.2F, 4.7F, 4.9F, ONDE - .2F, 5, 8.4F, 8.2F, FUSION, 7.2F, CHOC, 5.4F, 11, 9, CONTRACTION, 8.6F, FIN, 3.7F);
-        float hauteur = doux(t, 0, 1.1F, 1.7F, .9F, 3, 1.2F, 4.7F, 3, ONDE - .2F, 3, 8.4F, 2.9F, FUSION, 2.9F, CHOC, 1.3F, 11, .8F, CONTRACTION, .8F, FIN, 1.2F);
+        float distance = doux(t, 0, 4, 1.7F, 4.7F, 3, 4.2F, 4.7F, 4.9F, ONDE - .2F, 5.2F, 8.4F, 9.4F, FUSION, 8.4F, CHOC, 5.4F, 11, 9, CONTRACTION, 8.6F, FIN, 3.7F);
+        float hauteur = doux(t, 0, 1.1F, 1.7F, .9F, 3, 1.2F, 4.7F, 3, ONDE - .2F, 3.2F, 8.4F, 4.4F, FUSION, 4, CHOC, 1.3F, 11, .8F, CONTRACTION, .8F, FIN, 1.2F);
         return new Cadre(lacet, tangage, distance, hauteur);
     }
 
@@ -363,8 +347,9 @@ final class PerceeRaffinement extends Percee {
         ondulationsSol(t);
 
         lueurSouverain(t);
-        souverain(t);
         astre(t);
+        souverain(t);
+        frontEncre(t);
         murSombre(t);
         symbole(t);
 
@@ -654,7 +639,7 @@ final class PerceeRaffinement extends Percee {
         }
         boolean versAstre = t > SOUVERAIN;
         if (versAstre) {
-            q.set(CENTRE_ASTRE);
+            q.set(centreAstre);
         } else {
             q.set(poitrine);
         }
@@ -814,6 +799,7 @@ final class PerceeRaffinement extends Percee {
         taille = Mth.lerp(k, STATURE, .13F);
         pieds.set(0, DISTANCE_SOUVERAIN * (1 - k), Mth.lerp(k, 0, 1.1F - 5 * taille));
         plan.set(-(d.camera.y - pieds.y), d.camera.x - pieds.x, 0).normalize();
+        surPlan(0, HAUTEUR_ASTRE, -RECUL_ASTRE, centreAstre);
     }
 
     /** Point du plan du souverain : abscisse, hauteur, et avancée vers la caméra. */
@@ -821,16 +807,9 @@ final class PerceeRaffinement extends Percee {
         return sortie.set(pieds).fma(taille * x, plan).add(taille * avance * plan.y, -taille * avance * plan.x, taille * z);
     }
 
-    /** L'encre monte des pieds à la coiffe ; le bas de la robe se perd en fumée. */
-    private static float encre(float t, float z) {
-        float front = -1 + 13 * lisse((t - SOUVERAIN) / 1.9F);
-        return lisse((front - z) / 2) * lisse((z + .2F) / .6F);
-    }
-
-    /** Éclat d'or qui accompagne le front de l'encre. */
-    private static float eclatEncre(float t, float z) {
-        float front = -1 + 13 * lisse((t - SOUVERAIN) / 1.9F);
-        return borne(1 - Math.abs(front - 1 - z) / 1.6F);
+    /** Hauteur à laquelle l'encre est montée, des pieds à la crête. */
+    private static float front(float t) {
+        return -1 + 13 * lisse((t - SOUVERAIN) / 1.9F);
     }
 
     /** Contre-jour : la silhouette noire se détache aussi d'un ciel de nuit. */
@@ -848,88 +827,85 @@ final class PerceeRaffinement extends Percee {
         d.fin();
     }
 
+    /**
+     * Ses gestes. Il se dresse tête basse, relève les yeux, ouvre les bras ; il lève les mains, les abat au départ de l'onde et
+     * tient le monde sous elles ; il se penche enfin et referme les bras sur le joueur.
+     */
+    private static SovereignPainter.Stance geste(float t) {
+        float ouvre = doux(t, BRAS, 0, BRAS + 1.7F, 1.06F, BRAS + 2.2F, 1);
+        float leve = doux(t, ONDE - .75F, 0, ONDE - .16F, 1, ONDE + .04F, 0);
+        float presse = doux(t, ONDE - .16F, 0, ONDE + .06F, 1.12F, ONDE + .4F, .95F, FUSION - .4F, .9F, FUSION, 0);
+        float ferme = doux(t, FUSION - .35F, 0, FUSION + .5F, 1);
+        float tete = doux(t, YEUX - .45F, 34, YEUX + .35F, 1, ONDE - .75F, 3, ONDE - .16F, -9, ONDE + .08F, 17, ONDE + .7F, 11, FUSION - .3F, 11, FUSION + .4F, 30);
+        float penche = doux(t, SOUVERAIN, 7, BRAS + 1.7F, 0, ONDE - .75F, 0, ONDE - .16F, -5, ONDE + .08F, 13, ONDE + .7F, 8, FUSION - .3F, 7, FUSION + .4F, 22);
+        float ploie = lin(t, ONDE - .75F, 0, ONDE - .2F, -2, ONDE + .06F, 5, ONDE + .3F, 3.4F, ONDE + 1.4F, 1, FUSION, 1);
+        float doigts = doux(t, BRAS + .7F, 0, BRAS + 1.9F, 1, ONDE - .75F, 1, ONDE - .2F, .45F, ONDE, 1, FUSION, 1, FUSION + .5F, .3F);
+        return new SovereignPainter.Stance(ouvre, leve, presse, ferme, tete, penche, ploie, doigts);
+    }
+
     private void souverain(float t) {
         float force = presenceSouverain(t);
         if (force <= 0) {
             return;
         }
-        Dessin.translucide();
-        imageSouverain(t, force, false);
-        if (t < SOUVERAIN + 2.2F) {
-            Dessin.additif();
-            imageSouverain(t, force, true);
-        }
+        float echelle = taille * HAUTEUR_SOUVERAIN / SovereignPainter.TALL;
+        PoseStack repere = d.repere(pieds);
+        repere.scale(echelle, echelle, echelle);
+        MultiBufferSource.BufferSource tampons = Minecraft.getInstance().renderBuffers().bufferSource();
+        yeux.set(new SovereignPainter(repere, tampons, PerceeRaffinement::geste, t, taille, front(t), force).draw(t >= YEUX));
+        tampons.endBatch();
+        d.deCamera(yeux);
+        Dessin.ouvrir();
+        regard(t, force);
     }
 
-    private void imageSouverain(float t, float force, boolean eclat) {
-        d.debut(IMAGE_CORPS);
-        for (int j = 0; j < LIGNES_CORPS; j++) {
-            for (int i = 0; i < 4; i++) {
-                float x = i == 0 || i == 3 ? -1 : 1;
-                float s = (j + (i < 2 ? 0F : 1F)) / LIGNES_CORPS;
-                float z = Mth.lerp(s, BAS_CORPS, HAUT_CORPS);
-                surPlan(x * DEMI_LARGEUR_CORPS, z, 0, p);
-                d.point(p.x, p.y, p.z, .5F + .5F * x, 1 - s, argb(0xFFFFFF, force * encre(t, z) * (eclat ? eclatEncre(t, z) : 1)));
+    /** Ses yeux s'allument d'un coup, puis brûlent plus fort quand il frappe. */
+    private void regard(float t, float force) {
+        float feu = force * lin(t, YEUX - .02F, 0, YEUX + .06F, 1.6F, YEUX + .7F, .55F, ONDE - .2F, .6F, ONDE, 1.4F, ONDE + .8F, .55F);
+        if (feu <= 0) {
+            return;
+        }
+        float eclair = lin(t, YEUX, 0, YEUX + .1F, 1, YEUX + .6F, 0);
+        d.debut("lueur");
+        d.lueur(yeux.x, yeux.y, yeux.z, (.35F + .5F * eclair) * taille, argb(OR, .5F * feu));
+        d.fin();
+        d.debut("halo");
+        if (eclair > 0) {
+            rayon[0].set(yeux).fma(-3.4F * eclair, d.ecranX);
+            rayon[1].set(yeux).fma(3.4F * eclair, d.ecranX);
+            for (int i = 0; i < ligne.length; i++) {
+                ligne[i].set(rayon[0]).lerp(rayon[1], (float) i / (ligne.length - 1));
             }
+            d.ruban(ligne, s -> .1F * sin(Mth.PI * s), s -> argb(OR_CLAIR, eclair * sin(Mth.PI * s)));
         }
         d.fin();
-        d.debut(IMAGE_MANCHE);
-        for (int cote = -1; cote <= 1; cote += 2) {
-            manche(t, cote, force, eclat);
+    }
+
+    /** Anneau d'or qui monte avec l'encre, et le révèle. */
+    private void frontEncre(float t) {
+        float z = front(t) - .6F;
+        float force = presenceSouverain(t) * lisse(z / .8F) * (1 - lisse((z - 8.5F) / 1.8F));
+        if (force <= 0) {
+            return;
+        }
+        float r = taille * (z < 4.2F ? Mth.lerp(z / 4.2F, 2.6F, 1.5F) : z < 6.5F ? Mth.lerp((z - 4.2F) / 2.3F, 1.5F, 2.7F) : Mth.lerp(borne((z - 6.5F) / 2), 2.7F, 1));
+        Dessin.additif();
+        d.debut("halo");
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j <= COTES_ANNEAU; j++) {
+                float a = Mth.TWO_PI * j / COTES_ANNEAU;
+                cercle[j].set(pieds).add((1 + .1F * i) * r * cos(a), (1 + .1F * i) * r * sin(a), taille * (z - .35F * i));
+            }
+            float vif = force * (1 - .45F * i);
+            d.ruban(cercle, s -> .07F, s -> argb(OR_CLAIR, vif));
         }
         d.fin();
-    }
-
-    /** Ouverture des bras, avec une pesée des deux mains au départ de l'onde et un repli à la fusion. */
-    private static float ouvertureBras(float t) {
-        return doux(t, BRAS, 0, BRAS + 2, 1) - .16F * doux(t, ONDE - .5F, 0, ONDE - .15F, -.5F, ONDE + .15F, 1, ONDE + 1.4F, 0) - lisse((t - FUSION) / .5F);
-    }
-
-    /** Manche et main : l'image suit la courbe du bras, l'étoffe retombe à la verticale quand il se lève. */
-    private void manche(float t, int cote, float force, boolean eclat) {
-        float ouvert = ouvertureBras(t);
-        float x = 1.02F;
-        float z = 6.42F;
-        float pas = LONGUEUR_MANCHE / PAS_MANCHE;
-        for (int i = 0; i <= PAS_MANCHE; i++) {
-            float s = (float) i / PAS_MANCHE;
-            float angle = Mth.lerp(ouvert, -1.42F + .12F * s, .16F - .98F * s) + .02F * sin(1.1F * t - 2 * s);
-            float pend = .85F * borne(cos(angle)) * lisse(s / .25F) * (1 - lisse((s - .72F) / .12F));
-            float chute = Mth.lerp(pend, angle, 0) + pend * .05F * sin(1.4F * t - 3 * s);
-            float avance = .1F + 1.7F * ouvert * s * s;
-            for (int j = 0; j <= LIGNES_MANCHE; j++) {
-                float h = HAUTEUR_MANCHE * j / LIGNES_MANCHE - HAUT_MANCHE;
-                surPlan(cote * (x + h * sin(chute)), z - h * cos(chute), avance, toile[1][j]);
-            }
-            if (i > 0) {
-                bandeManche(t, i, force, eclat);
-            }
-            for (int j = 0; j <= LIGNES_MANCHE; j++) {
-                toile[0][j].set(toile[1][j]);
-            }
-            x += pas * cos(angle);
-            z += pas * sin(angle);
-        }
-    }
-
-    private void bandeManche(float t, int i, float force, boolean eclat) {
-        for (int j = 0; j < LIGNES_MANCHE; j++) {
-            for (int k = 0; k < 4; k++) {
-                int a = k == 0 || k == 3 ? 0 : 1;
-                int b = k < 2 ? 0 : 1;
-                Vector3f place = toile[a][j + b];
-                float s = (i - 1F + a) / PAS_MANCHE;
-                float z = (place.z - pieds.z) / taille;
-                float alpha = force * encre(t, z) * lisse(s / .12F) * (eclat ? eclatEncre(t, z) : 1);
-                d.point(place.x, place.y, place.z, s, (float) (j + b) / LIGNES_MANCHE, argb(0xFFFFFF, alpha));
-            }
-        }
     }
 
     // ------------------------------------------------------------------ l'astre noir
 
     private static float tailleAstre(float t) {
-        return doux(t, ASTRE, 0, ANNEAUX - .1F, 1, ANNEAUX + .1F, 1.12F, ANNEAUX + .5F, 1, FUSION - .1F, 1, CHOC - .15F, 0);
+        return doux(t, ASTRE, 0, ANNEAUX - .1F, 1, ANNEAUX + .1F, 1.12F, ANNEAUX + .5F, 1, ONDE - .15F, .94F, ONDE + .08F, 1.18F, ONDE + .8F, 1, FUSION - .1F, 1, CHOC - .15F, 0);
     }
 
     /** Éclipse : couronne d'or irrégulière, puis disque noir cerclé de feu. */
@@ -938,10 +914,10 @@ final class PerceeRaffinement extends Percee {
         if (r <= .01F) {
             return;
         }
-        Vector3f c = CENTRE_ASTRE;
+        Vector3f c = centreAstre;
         Dessin.additif();
         d.debut("lueur");
-        d.lueur(c.x, c.y + .2F, c.z, 2.5F * r, argb(OR, .75F));
+        d.lueur(c.x, c.y + .2F, c.z, 2.1F * r, argb(OR, .75F));
         d.fin();
         d.debut("halo");
         for (int i = 0; i < NB_RAYONS; i++) {
@@ -978,14 +954,14 @@ final class PerceeRaffinement extends Percee {
         for (int i = 0; i < PLANS.length; i++) {
             float k = (t - ANNEAUX - PLANS[i][2]) / 1.3F;
             if (k > 0 && k < 1) {
-                float r = 1.5F + 8 * (1 - puis(1 - k, 1.7F));
+                float r = RAYON_ASTRE + 8 * (1 - puis(1 - k, 1.7F));
                 anneau(i, 0, r, (.12F + .16F * k), .95F * puis(1 - k, 1.2F) * lisse(k * 8), fond);
             }
         }
         float orbite = tailleAstre(t) * lisse((t - ASTRE - .5F) / .8F);
         if (orbite > 0) {
             for (int i = 1; i < 4; i += 2) {
-                anneau(i, .35F * t * (i - 2), RAYON_ASTRE * (1.3F + .1F * i) * orbite, .045F, .8F * orbite, fond);
+                anneau(i, .35F * t * (i - 2), RAYON_ASTRE * (1.3F + .1F * i) * orbite, .06F, .8F * orbite, fond);
             }
         }
         d.fin();
@@ -997,7 +973,7 @@ final class PerceeRaffinement extends Percee {
         v.set(-sin(azimut) * cos(PLANS[i][0]), cos(azimut) * cos(PLANS[i][0]), sin(PLANS[i][0]));
         for (int j = 0; j <= COTES_ANNEAU; j++) {
             float a = Mth.TWO_PI * j / COTES_ANNEAU;
-            cercle[j].set(CENTRE_ASTRE).fma(r * cos(a), u).fma(r * sin(a), v);
+            cercle[j].set(centreAstre).fma(r * cos(a), u).fma(r * sin(a), v);
         }
         d.ruban(cercle, s -> fond ? 1.8F * largeur : largeur, s -> {
             vue.set(cercle[Math.round(s * COTES_ANNEAU)]);
