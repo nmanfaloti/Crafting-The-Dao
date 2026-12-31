@@ -22,11 +22,12 @@ abstract class SectWeapon extends PlainWeapon {
     }
 
     /** A blade with two edges, to know where its faces are. */
-    private record Blade(float low, float high, Function<Float, Float> halfWidth, float ridge) {
+    private record Blade(float low, float high, Function<Float, Float> halfWidth, float ridge, Function<Float, Float> thinner) {
         float depth(float x, float y) {
-            float wide = halfWidth.apply(Mth.clamp((y - low) / (high - low), 0, 1));
+            float k = Mth.clamp((y - low) / (high - low), 0, 1);
+            float wide = halfWidth.apply(k);
             float out = Mth.clamp(Math.abs(x) / Math.max(wide, 1e-4f), 0, 1);
-            float thick = ridge * Math.min(1, wide / (0.6f * halfWidth.apply(0f)));
+            float thick = ridge * thinner.apply(k);
             for (int i = 0; i + 1 < BLADE.length; i++) {
                 if (out >= BLADE[i + 1][0]) {
                     return thick * Mth.map(out, BLADE[i][0], BLADE[i + 1][0], BLADE[i][1], BLADE[i + 1][1]);
@@ -37,10 +38,15 @@ abstract class SectWeapon extends PlainWeapon {
     }
 
     void blade(float low, float high, float ridge, Function<Float, Float> halfWidth) {
+        blade(low, high, ridge, halfWidth, thinned(halfWidth));
+    }
+
+    /** @param thinner what is left of the ridge at each height */
+    void blade(float low, float high, float ridge, Function<Float, Float> halfWidth, Function<Float, Float> thinner) {
         longueur = high;
         largeur = 2 * halfWidth.apply(0f);
-        skin = new Blade(low, high, halfWidth, ridge)::depth;
-        doubleEdged(low, high, 72, halfWidth, ridge);
+        skin = new Blade(low, high, halfWidth, ridge, thinner)::depth;
+        doubleEdged(low, high, 72, halfWidth, ridge, thinner);
     }
 
     /**

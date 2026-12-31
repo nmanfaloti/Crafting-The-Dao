@@ -12,6 +12,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import leaders
 from tailor import PIVOTS, sheet
 
 args = sys.argv[sys.argv.index("--") + 1:]
@@ -43,7 +44,7 @@ def person(name, boxes):
     image.pixels = flat
     image.pack()
     points, polygons, uvs = [], [], []
-    for part, corners, (x, y, w, h), _ in faces:
+    for part, corners, (x, y, w, h), *_ in faces:
         polygons.append(range(len(points), len(points) + 4))
         points += [posed(part, c) for c in corners]
         uvs += [((x + a * w) / size, 1 - (y + b * h) / size) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
@@ -87,7 +88,7 @@ def sun(turn, power, angle):
     scene.collection.objects.link(ob)
 
 
-outfits = importlib.import_module(sect).OUTFITS
+outfits = leaders.outfits(sect, importlib.import_module(sect))
 ranks = [r for r in outfits if not only or r in only]
 people = [person(f"{sect}_{r}", outfits[r]()) for r in ranks]
 sun((48, 0, 28), 2.6, 12)

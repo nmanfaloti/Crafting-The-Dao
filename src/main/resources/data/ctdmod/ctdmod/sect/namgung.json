@@ -57,6 +57,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:namgung_leader",
+      "weapon": {
+        "item": "ctdmod:namgung_leader_sword",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:azure_columns"
+        },
+        {
+          "skill": "ctdmod:azure_decree"
+        },
+        {
+          "skill": "ctdmod:sky_divided"
+        }
+      ]
     }
   }
 }

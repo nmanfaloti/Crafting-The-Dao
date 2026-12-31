@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.sect;
 
+import java.util.List;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -17,9 +19,12 @@ import net.minecraft.util.Mth;
  * so that they do not come through it.
  */
 final class OutfitPiece {
-    /** In the files: the part, whether it shines, four corners, and its place in the picture. */
+    /** In the files: the part, whether it shines, four corners, its place in the picture, and what it floats with, if it does. */
     private static final int CORNERS = 2;
     private static final int PLACE = CORNERS + 12;
+    private static final int FLOATS = PLACE + 4;
+    /** For what is sewn on the body. */
+    private static final int FIXED = -1;
     /** From the ground to the neck, in pixels. */
     private static final float NECK = 24;
     /** A shin or a forearm goes on this far in the other half of its limb, a little thinner, to leave no hole when it bends. In pixels. */
@@ -51,12 +56,16 @@ final class OutfitPiece {
     private final FloatArrayList normals = new FloatArrayList();
     /** For each face: whether it shines. */
     private final IntArrayList shines = new IntArrayList();
+    /** For each face: which of {@link #floats} moves it, or {@link #FIXED}. */
+    private final IntArrayList moved = new IntArrayList();
+    private final List<OutfitFloat> floats;
     /** For each point: the joint it follows, or {@link #HANGS}. */
     private final IntArrayList follows = new IntArrayList();
     private final Vector3f low = new Vector3f(Float.MAX_VALUE);
     private final Vector3f high = new Vector3f(-Float.MAX_VALUE);
 
-    OutfitPiece(JsonArray faces, float size) {
+    OutfitPiece(JsonArray faces, float size, List<OutfitFloat> floats) {
+        this.floats = floats;
         for (var each : faces) {
             JsonArray face = each.getAsJsonArray();
             Vector3f[] corners = new Vector3f[4];
@@ -69,16 +78,23 @@ final class OutfitPiece {
             float u = face.get(PLACE).getAsFloat() / size;
             float v = face.get(PLACE + 1).getAsFloat() / size;
             float[] picture = {u, v, u + face.get(PLACE + 2).getAsFloat() / size, v + face.get(PLACE + 3).getAsFloat() / size};
-            add(new Face(corners, picture, face.get(1).getAsInt()), Joint.PARTS[face.get(0).getAsInt()]);
+            Joint joint = Joint.PARTS[face.get(0).getAsInt()];
+            boolean isFloating = face.size() > FLOATS;
+            Face sewn = new Face(corners, picture, face.get(1).getAsInt(), isFloating ? face.get(FLOATS).getAsInt() : FIXED);
+            if (isFloating) {
+                keep(sewn, joint.ordinal(), 0);
+            } else {
+                add(sewn, joint);
+            }
         }
     }
 
     /** Four corners from the top left, clockwise, and the left, top, right and bottom of its picture. */
-    private record Face(Vector3f[] corners, float[] picture, int shine) {
+    private record Face(Vector3f[] corners, float[] picture, int shine, int floating) {
         /** What is between two shares of it, from its left and from its top. */
         Face part(float left, float top, float right, float bottom) {
             return new Face(new Vector3f[] {at(left, top), at(right, top), at(right, bottom), at(left, bottom)},
-                    new float[] {Mth.lerp(left, picture[0], picture[2]), Mth.lerp(top, picture[1], picture[3]), Mth.lerp(right, picture[0], picture[2]), Mth.lerp(bottom, picture[1], picture[3])}, shine);
+                    new float[] {Mth.lerp(left, picture[0], picture[2]), Mth.lerp(top, picture[1], picture[3]), Mth.lerp(right, picture[0], picture[2]), Mth.lerp(bottom, picture[1], picture[3])}, shine, floating);
         }
 
         private Vector3f at(float x, float y) {
@@ -174,6 +190,7 @@ final class OutfitPiece {
         normals.add(normal.y);
         normals.add(normal.z);
         shines.add(face.shine);
+        moved.add(face.floating);
     }
 
     int faces() {
@@ -196,14 +213,21 @@ final class OutfitPiece {
         Vector3f point = new Vector3f();
         Vector3f normal = new Vector3f();
         Matrix4f blend = new Matrix4f();
+        Matrix4f[] moves = floats.stream().map(body::of).toArray(Matrix4f[]::new);
         for (int face = 0; face < faces(); face++) {
             int shown = shines.getInt(face) == 0 ? light : LightTexture.FULL_BRIGHT;
+            Matrix4f floating = moved.getInt(face) == FIXED ? null : moves[moved.getInt(face)];
             for (int i = 4 * face; i < 4 * face + 4; i++) {
                 point.set(points.getFloat(3 * i), points.getFloat(3 * i + 1), points.getFloat(3 * i + 2));
                 int joint = follows.getInt(i);
                 Matrix4f move = joint == HANGS ? hanging(body, point, blend) : body.of(Joint.ALL[joint]);
+                normal.set(normals.getFloat(3 * face), normals.getFloat(3 * face + 1), normals.getFloat(3 * face + 2));
+                if (floating != null) {
+                    floating.transformPosition(point);
+                    floating.transformDirection(normal);
+                }
                 move.transformPosition(point);
-                move.transformDirection(normals.getFloat(3 * face), normals.getFloat(3 * face + 1), normals.getFloat(3 * face + 2), normal).normalize();
+                move.transformDirection(normal).normalize();
                 out.addVertex(place, point.x, point.y, point.z).setColor(color).setUv(pictures.getFloat(2 * i), pictures.getFloat(2 * i + 1)).setOverlay(overlay).setLight(shown)
                         .setNormal(place, normal.x, normal.y, normal.z);
             }

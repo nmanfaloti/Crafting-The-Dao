@@ -57,6 +57,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "daggers/claws",
+      "outfit": "ctdmod:tang_leader",
+      "weapon": {
+        "item": "ctdmod:tang_leader_daggers",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:needle_fan"
+        },
+        {
+          "skill": "ctdmod:nest_wakes"
+        },
+        {
+          "skill": "ctdmod:flower_rain"
+        }
+      ]
     }
   }
 }

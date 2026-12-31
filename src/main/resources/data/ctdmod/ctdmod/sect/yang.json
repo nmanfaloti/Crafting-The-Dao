@@ -57,6 +57,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "spear/dragon",
+      "outfit": "ctdmod:yang_leader",
+      "weapon": {
+        "item": "ctdmod:yang_leader_spear",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:breakthrough"
+        },
+        {
+          "skill": "ctdmod:pear_blossoms"
+        },
+        {
+          "skill": "ctdmod:seven_banners"
+        }
+      ]
     }
   }
 }

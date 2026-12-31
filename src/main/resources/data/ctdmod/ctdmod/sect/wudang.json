@@ -57,6 +57,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:wudang_leader",
+      "weapon": {
+        "item": "ctdmod:wudang_leader_sword",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:twin_crescents"
+        },
+        {
+          "skill": "ctdmod:endless_circle"
+        },
+        {
+          "skill": "ctdmod:two_into_one"
+        }
+      ]
     }
   }
 }

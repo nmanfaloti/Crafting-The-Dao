@@ -9,7 +9,7 @@ import org.joml.Vector3f;
 /** The katanas of Dongying: the slender curved blade of the island in the East, a round guard, the moon and the waves of the sea. */
 final class DongyingKatana extends SectWeapon {
     private static final int IRON_BLACK = dyed(METAL, 0x4A4C54), SILVER = dyed(METAL, 0xD4DAE6), NIGHT = dyed(PAINT, 0x18203C), INDIGO = dyed(PAINT, 0x2C4684), FOAM = dyed(METAL, 0xEEF2F8), MOON = dyed(GEM, 0x8FB8F0),
-            LIVING_MOON = dyed(SPIRIT_GEM, 0x5C9CF0);
+            LIVING_MOON = dyed(SPIRIT_GEM, 0x5C9CF0), GOLD = dyed(METAL, 0xDDB04A);
     private static final float LOW = PlainKatana.LOW, TIP = PlainKatana.TIP;
     /** The guard lies across the blade between these heights. */
     private static final float ABOVE = 0.002f, BELOW = -0.016f;
@@ -71,6 +71,29 @@ final class DongyingKatana extends SectWeapon {
         katana.cap(SILVER);
         katana.jewel(LIVING_MOON, SILVER, 0, -0.432f, 0.0300f, 0.0120f, 0.0135f);
         katana.tassel(v(0, -0.462, 0), v(0.012, -0.516, 0.004), 0.150f, 38);
+        return katana;
+    }
+
+    /** The great wave: steel as deep water, high foam along the edge, and a guard whose crests break all around it. */
+    static DongyingKatana leader() {
+        DongyingKatana katana = new DongyingKatana(dyed(TRESS, 0xE6EAF2), dyed(METAL, 0x2C4A8C), k -> 0.52f + 0.170f * (float) Math.pow(Mth.abs(Mth.sin(k * 21)), 0.6) + 0.02f * Mth.sin(k * 97));
+        katana.habaki(GOLD);
+        katana.moon(GOLD, 0.085f);
+        katana.tide(FOAM);
+        katana.guard(NIGHT, FOAM, angle -> {
+            float turn = 5 * angle / Mth.TWO_PI;
+            float crest = turn - Mth.floor(turn);
+            return 0.080f + 0.034f * crest * crest;
+        }, 0.0068f);
+        katana.sea(GOLD, 5);
+        for (int side = -1; side <= 1; side += 2) {
+            katana.stone(LIVING_MOON, GOLD, v(0, -0.034, side * 0.034f), side, 0.0140f, 0.0150f);
+        }
+        katana.ferrules(GOLD);
+        katana.laces(dyed(PAINT, 0xE6EAF2), dyed(SILK, 0x1E3470), HANDLE_LOW, HANDLE_HIGH);
+        katana.cap(GOLD);
+        katana.jewel(LIVING_MOON, GOLD, 0, -0.432f, 0.0300f, 0.0140f, 0.0160f);
+        katana.tassel(v(0, -0.462, 0), v(0.012, -0.516, 0.004), 0.190f, 46);
         return katana;
     }
 

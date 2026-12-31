@@ -64,6 +64,13 @@ public final class SectWeapons {
         weapon("mont_hua", LEADERS, WeaponKind.SWORD, LEADER);
         weapon("peng", LEADERS, WeaponKind.SABRE, LEADER);
         weapon("shaolin", LEADERS, WeaponKind.GAUNTLETS, LEADER);
+        weapon("yang", LEADERS, WeaponKind.SPEAR, LEADER);
+        weapon("wudang", LEADERS, WeaponKind.SWORD, LEADER);
+        weapon("tang", LEADERS, WeaponKind.DAGGERS, LEADER);
+        weapon("taoistes", LEADERS, WeaponKind.SWORD, LEADER);
+        weapon("namgung", LEADERS, WeaponKind.SWORD, LEADER);
+        weapon("dongying", LEADERS, WeaponKind.KATANA, LEADER);
+        weapon("demon_celeste", LEADERS, WeaponKind.SWORD, LEADER);
     }
 
     private SectWeapons() {

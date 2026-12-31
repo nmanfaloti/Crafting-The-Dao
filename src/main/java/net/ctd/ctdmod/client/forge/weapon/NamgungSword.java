@@ -75,6 +75,35 @@ final class NamgungSword extends SectWeapon {
         return sword;
     }
 
+    /** The sword of the emperor: broad and straight, a vein of azure up to its point, a crown for a guard. */
+    static NamgungSword leader() {
+        NamgungSword sword = new NamgungSword();
+        sword.blade(LOW, TIP + 0.08f, 0.0165f, straight(0.060f, 0.88f, 0.89f));
+        sword.drawn(NIGHT, k -> 0.0125f * (1 - 0.35f * k), 0.0002f, v(0, 0.06, 0), v(0, 0.50, 0), v(0, 0.98, 0));
+        sword.drawn(LIVING_AZURE, k -> 0.0056f * (1 - 0.45f * k), 0.0012f, v(0, 0.14, 0), v(0, 0.52, 0), v(0, 0.95, 0));
+        for (int side = -1; side <= 1; side += 2) {
+            sword.drawn(GOLD, k -> 0.0014f, 0.0008f, v(side * 0.0140, 0.10, 0), v(side * 0.0120, 0.52, 0), v(side * 0.0085, 0.98, 0));
+        }
+        for (int i = 0; i < 6; i++) {
+            sword.chased(ETCHED, 0.0012f, 0.0003f, fret(0.0310f, 0.250f + 0.095f * i, 0.0076f, i % 2 * 2 - 1));
+        }
+        sword.collar(GOLD, 0.060f, 0.052f);
+        Plate crown = Plate.angular(GUARD, 0.0300f, 0, 0.060f, 0.030f, 0.040f, 0.058f, 0.040f, 0.072f, 0.104f, 0.090f, 0.050f, 0.112f, 0.092f, 0.120f, 0.044f, 0.152f, 0.064f, 0.142f, 0.010f, 0.108f, -0.016f, 0.056f, -0.024f, 0.036f, -0.050f, 0, -0.058f);
+        sword.plate(crown, NIGHT, GOLD, 0.0050f);
+        sword.raised(crown, GOLD, 0.0032f, broken(v(0.034, GUARD - 0.012, 0), v(0.070, GUARD + 0.002, 0), v(0.074, GUARD + 0.070, 0)));
+        sword.raised(crown, GOLD, 0.0030f, broken(v(0.086, GUARD + 0.002, 0), v(0.108, GUARD + 0.012, 0), v(0.110, GUARD + 0.062, 0)));
+        sword.jewel(LIVING_AZURE, GOLD, 0, GUARD + 0.002f, 0.0300f, 0.0190f, 0.0275f);
+        sword.ferrule(DULL, GOLD, -0.090f, -0.062f, 0.0330f);
+        sword.grip(NIGHT, -0.206f, -0.088f, 0.0276f);
+        sword.ferrule(DULL, GOLD, -0.228f, -0.204f, 0.0315f);
+        sword.grip(NIGHT, -0.342f, -0.226f, 0.0276f);
+        sword.ferrule(DULL, GOLD, -0.368f, -0.340f, 0.0330f);
+        sword.pommel(0.0540f, NIGHT, GOLD);
+        sword.jewel(LIVING_AZURE, GOLD, 0, POMMEL, 0.0245f, 0.0130f, 0.0165f);
+        sword.tassel(v(0, -0.426, 0), v(0.010, -0.488, 0.004), 0.200f, 46);
+        return sword;
+    }
+
     /** Two straight grooves up to a height. */
     private void fullers(float high) {
         for (int side = -1; side <= 1; side += 2) {

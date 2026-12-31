@@ -4,7 +4,7 @@ Puts the outfits in the game: for each one the volumes of its pieces, their pict
     python tools/outfits/sects/export.py [sect...]
 
 Volumes are outfits/<sect>_<rank>.json: for each piece a list of faces, each one as
-[part, glows, x, y, z of the four corners from the top left clockwise, u, v, width, height in the picture].
+[part, glows, x, y, z of the four corners from the top left clockwise, u, v, width, height in the picture, and which one of "floats" it is if it floats].
 """
 import importlib
 import json
@@ -12,8 +12,10 @@ import os
 import struct
 import sys
 import zlib
+from dataclasses import asdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import leaders
 from pieces import BARE, CHEST, LEGS, PERSON, PIECES, is_bare, piece
 from tailor import PIVOTS, Box, sheet
 
@@ -74,12 +76,13 @@ def export(name, boxes):
     size, picture, faces = sheet([box for p in PIECES for box in pieces[p]])
     # the sheet gives the faces in the order of the boxes, without the empty ones
     model, left = {"size": size}, iter(faces)
+    floats = list(dict.fromkeys(face[4] for face in faces if face[4]))
     for p in PIECES:
         count = len(sheet(pieces[p])[2]) if pieces[p] else 0
-        model[p] = [[PARTS.index(part), int(glow), *(round(c, 3) for corner in corners for c in corner), *place] for part, corners, place, glow in (next(left) for _ in range(count))]
+        model[p] = [[PARTS.index(part), int(glow), *(round(c, 3) for corner in corners for c in corner), *place, *([floats.index(how)] if how else [])] for part, corners, place, glow, how in (next(left) for _ in range(count))]
     assert next(left, None) is None
     with open(f"{ASSETS}/outfits/{name}.json", "w", newline="\n") as out:
-        rows = [f'  "size": {size}'] + [f'  "{p}": [\n' + ",\n".join("    " + json.dumps(f, separators=(",", ":")) for f in model[p]) + "\n  ]" for p in PIECES if model[p]]
+        rows = [f'  "size": {size}'] + ([f'  "floats": {json.dumps([asdict(how) for how in floats])}'] if floats else []) + [f'  "{p}": [\n' + ",\n".join("    " + json.dumps(f, separators=(",", ":")) for f in model[p]) + "\n  ]" for p in PIECES if model[p]]
         out.write("{\n" + ",\n".join(rows) + "\n}\n")
     png(f"{ASSETS}/textures/entity/outfit/{name}.png", picture)
     png(f"{ASSETS}/textures/entity/outfit/{name}_skin.png", skin(bare))
@@ -90,5 +93,5 @@ if __name__ == "__main__":
     for folder in ("outfits", "textures/entity/outfit"):
         os.makedirs(f"{ASSETS}/{folder}", exist_ok=True)
     for sect in sys.argv[1:] or SECTS:
-        for rank, make in importlib.import_module(sect).OUTFITS.items():
+        for rank, make in leaders.outfits(sect, importlib.import_module(sect)).items():
             export(f"{sect}_{rank}", make())

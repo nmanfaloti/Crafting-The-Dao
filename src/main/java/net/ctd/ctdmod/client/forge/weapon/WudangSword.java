@@ -2,6 +2,8 @@ package net.ctd.ctdmod.client.forge.weapon;
 
 import java.util.Map;
 
+import net.minecraft.util.Mth;
+
 /** The swords of Wudang: narrow and supple, in pearl grey silver and deep blue, with the two halves of the world in their guard. */
 final class WudangSword extends SectWeapon {
     private static final int GREY = dyed(METAL, 0x7E8896), PEARL = dyed(METAL, 0xD6DDE6), BLUE = dyed(PAINT, 0x26416B), INK = dyed(PAINT, 0x1D2430), MIST = dyed(JADE, 0xE6ECE8), JADE_GREEN = dyed(GEM, 0x8FC4A8), LIVING_JADE_GREEN = dyed(SPIRIT_GEM, 0x8FC4A8), ETCHED = dyed(METAL, 0x8E98A6);
@@ -73,6 +75,41 @@ final class WudangSword extends SectWeapon {
         sword.hangingRing(dyed(JADE, 0x8FC4A8), -0.456f, 0.0170f, 0.0066f);
         sword.tassel(v(0, -0.470, 0), v(0.010, -0.525, 0.004), 0.175f, 40);
         return sword;
+    }
+
+    /** The great ultimate: a blade half of night and half of day, that a ring of clouds holds. */
+    static WudangSword leader() {
+        WudangSword sword = new WudangSword();
+        float half = 0.045f;
+        sword.blade(LOW, TIP + 0.06f, 0.0140f, straight(half, 0.76f, 0.86f));
+        sword.yin(half);
+        sword.collar(PEARL, half, 0.046f);
+        Plate ring = Plate.mirrored(GUARD, 0.0290f, 0, 0.062f, 0.030f, 0.054f, 0.056f, 0.036f, 0.092f, 0.050f, 0.128f, 0.036f, 0.140f, 0.006f, 0.116f, -0.012f, 0.084f, -0.006f, 0.062f, -0.022f, 0.036f, -0.050f, 0, -0.060f);
+        sword.plate(ring, BLUE, PEARL, 0.0048f);
+        sword.raised(ring, PEARL, 0.0036f, volute(0.108f, GUARD + 0.018f, 0.0150f, 1.4f, -1.5f, 0.064f, GUARD + 0.004f, 0.084f, GUARD + 0.030f));
+        sword.raised(ring, PEARL, 0.0028f, volute(0.076f, GUARD + 0.010f, 0.0080f, 1.0f, 1.2f, 0.096f, GUARD - 0.004f));
+        sword.taiji(MIST, INK, PEARL, GUARD, 0.0300f, 0.0400f);
+        sword.ferrule(GREY, PEARL, -0.092f, -0.064f, 0.0320f);
+        sword.laces(dyed(PAINT, 0xDDE4EA), dyed(SILK, 0x26416B), -0.342f, -0.090f);
+        sword.ferrule(GREY, PEARL, -0.368f, -0.340f, 0.0320f);
+        sword.pommel(0.0520f, PEARL);
+        sword.jewel(LIVING_JADE_GREEN, PEARL, 0, POMMEL, 0.0245f, 0.0130f, 0.0130f);
+        sword.hangingRing(dyed(JADE, 0x8FC4A8), -0.462f, 0.0220f, 0.0078f);
+        sword.tassel(v(0, -0.482, 0), v(0.010, -0.540, 0.004), 0.200f, 46);
+        return sword;
+    }
+
+    /** One half of the blade is dark up to the middle, where it turns as water does. */
+    private void yin(float half) {
+        for (int face = -1; face <= 1; face += 2) {
+            int front = face;
+            surface(INK, grid(90, 6, (k, across) -> {
+                float y = Mth.lerp(k, 0.030f, 1.13f);
+                float narrow = Mth.lerp(k, 1, 0.76f) * (k > 0.86f ? 1 - (float) Math.pow((k - 0.86f) / 0.14f, 1.7) : 1);
+                float middle = 0.010f * Mth.sin(k * 15.7f) * narrow;
+                return laid(Mth.lerp(across, middle, 0.70f * half * narrow), y, 0.0002f, front);
+            }), false);
+        }
     }
 
     /** A guard that falls to the hand as a wave. */

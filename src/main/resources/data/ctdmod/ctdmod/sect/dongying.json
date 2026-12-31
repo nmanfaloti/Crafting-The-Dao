@@ -57,6 +57,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "katana/lightning",
+      "outfit": "ctdmod:dongying_leader",
+      "weapon": {
+        "item": "ctdmod:dongying_leader_katana",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:silent_lightning"
+        },
+        {
+          "skill": "ctdmod:hundred_cuts"
+        },
+        {
+          "skill": "ctdmod:parted_sea"
+        }
+      ]
     }
   }
 }

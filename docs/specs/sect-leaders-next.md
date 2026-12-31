@@ -1,6 +1,6 @@
 # Spec : les sept chefs à venir
 
-Statut : **proposition du 2026-12-31, à valider.** Suit `sects-v2.md` (une forme d'attaque par secte, trois phases, monde propre) et `sect-leaders.md` (règles communes). Aucun code avant l'accord sur chaque chef.
+Statut : **attaques, tenues et armes validées le 2026-12-31**, combats en cours. Suit `sects-v2.md` (une forme d'attaque par secte, trois phases, monde propre) et `sect-leaders.md` (règles communes).
 
 ## Règles communes
 - Phase 1 (100 à 65 %) là où on le trouve ; phase 2 (65 à 30 %) et phase 3 (sous 30 %) dans son monde.
@@ -46,6 +46,7 @@ Monde : jardin de nuit, fleurs empoisonnées. Seul à faire : pièges, fils, aig
 | Ultime | ★ *Mille mains cachées* : des aiguilles partent de tous les bords, en trois vagues | Se mettre derrière les pieux de bois |
 
 ## Taoïstes : le Maître des sept étoiles
+Tenue : la rivière d'étoiles, une écharpe de ciel qui passe au-dessus de lui et retombe de ses bras.
 Monde : plateau au milieu des étoiles. Seul à faire : talismans posés que la foudre relie.
 | Moment | Attaque | Comment l'éviter |
 |---|---|---|
@@ -58,6 +59,7 @@ Monde : plateau au milieu des étoiles. Seul à faire : talismans posés que la 
 | Ultime | ★ *L'Étoile du Nord* : sept talismans la nourrissent, elle tombe | Détruire des talismans pour réduire la chute |
 
 ## Namgung : l'Empereur d'azur
+Tenue : cinq épées volent derrière lui, repliées la pointe en bas ; dès qu'il se bat, elles se retournent et s'ouvrent en trône.
 Monde : palais dans un ciel d'azur. Seul à faire : épées géantes plantées, le ciel qui pèse.
 | Moment | Attaque | Comment l'éviter |
 |---|---|---|
