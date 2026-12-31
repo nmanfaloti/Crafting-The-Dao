@@ -127,6 +127,14 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - Elle laisse un manuel parmi *Pattes de l'araignée*, *La Toile*, *Mille mains cachées*.
 - La lumière chaude est réservée à ce qui protège : les lanternes du décor sont froides.
 
+### Chef des Taoïstes (détail)
+
+- **Phase 1** (100 %) : Talisman de foudre, Cinq Tonnerres (cinq talismans, la foudre passe de l'un à l'autre en étoile, puis tous frappent le milieu ; un coup déchire un talisman, à moins de la moitié le milieu est épargné). Épreuve : la même chose en grand, sept talismans.
+- **Phase 2** (65 %, dans son monde) : Grande Ourse (chaque trait de la constellation devient un mur de foudre pendant 2,5 s, un trait passe toujours sous la cible), Sceau du ciel (3 s, cercle de 4,2 blocs ; si le chef est dedans, sa posture prend 45). Épreuve « Le ciel tourne » : Dragon, Tigre, Oiseau ; la suivante se dessine avant que les murs tombent.
+- **Phase 3** (30 %) : Pas de Yu (sept pas, un éclair à chacun, le dernier sur la cible, puis le chemin s'embrase), Sceau du ciel, triangles de talismans au sol. Épreuve : quatre constellations, plus vite.
+- **Ultime**, l'Étoile du Nord : 22,8 blocs avec les sept talismans, 2,4 de moins par talisman déchiré, 6 au moins. Des morceaux tombent sur les joueurs pendant qu'elle descend.
+- **Monde** `star_terrace` : terrasse ronde, Grande Ourse et huit trigrammes au sol, sphère armillaire, îlots ; ciel en rivière d'étoiles.
+
 ## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
 Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
 

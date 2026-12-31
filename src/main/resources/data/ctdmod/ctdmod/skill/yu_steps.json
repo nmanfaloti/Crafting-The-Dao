@@ -1,0 +1,51 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:taoistes",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 9,
+    "posture": 20,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FFA62B",
+      "bright": "#FFF3CC"
+    },
+    "look": "yu_steps",
+    "shape": {
+      "kind": "yu_steps",
+      "range": 26,
+      "steps": 7,
+      "stride": 4.2,
+      "radius": 2.2,
+      "finale": 4,
+      "high": 5,
+      "half": 0.7,
+      "lights": 24,
+      "takes": 5,
+      "delay": 18,
+      "gap": 9,
+      "warn": 16,
+      "push": 0.3,
+      "lift": 0.35,
+      "scar": 1.2
+    }
+  }
+}

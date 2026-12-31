@@ -21,9 +21,11 @@ import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
 import net.ctd.ctdmod.skill.art.shape.LanternsShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
+import net.ctd.ctdmod.skill.art.shape.RelayShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.BoardShape;
@@ -148,6 +150,15 @@ public class LeaderFightGameTests {
                 case SpiderShape beast -> {
                     check(h, Math.max(beast.radius(), beast.falls()) + 0.3 <= RUN * beast.timing().warn() && beast.last() >= beast.timing().warn(), "no time to leave: " + beast);
                     check(h, beast.reach() * Math.sqrt(2) > 2 * beast.radius() + 1.2, "no room between its legs: " + beast);
+                }
+                case RelayShape relay -> {
+                    check(h, relay.finale() + 0.3 <= RUN * relay.timing().warn(), "no time to leave the middle: " + relay);
+                    check(h, relay.half() + 0.3 <= RUN * Math.min(relay.timing().warn(), relay.last()), "no time to leave a way: " + relay);
+                }
+                case ConstellationShape sky -> {
+                    check(h, sky.half() + 0.3 <= RUN * sky.timing().warn(), "no time to leave a wall: " + sky);
+                    // the next figure is told while the walls still stand, and never strikes before they fall
+                    check(h, sky.figures().size() == 1 || sky.timing().gap() > sky.lasts() && sky.timing().gap() - sky.timing().warn() <= sky.lasts(), "two skies at once: " + sky);
                 }
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }

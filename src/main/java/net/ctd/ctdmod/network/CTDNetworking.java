@@ -219,6 +219,8 @@ public final class CTDNetworking {
         registrar.playToClient(VolleyPayload.TYPE, VolleyPayload.STREAM_CODEC, VolleyPayload.Handler::handle);
         registrar.playToClient(ArtLostPayload.TYPE, ArtLostPayload.STREAM_CODEC, ArtLostPayload.Handler::handle);
         registrar.playToClient(SnarePayload.TYPE, SnarePayload.STREAM_CODEC, SnarePayload.Handler::handle);
+        registrar.playToClient(ThunderPayload.TYPE, ThunderPayload.STREAM_CODEC, ThunderPayload.Handler::handle);
+        registrar.playToClient(TalismanPayload.TYPE, TalismanPayload.STREAM_CODEC, TalismanPayload.Handler::handle);
     }
 
     /** Envoie un effet aux joueurs proches qui peuvent le recevoir (un client sans le mod n'a pas le canal). */

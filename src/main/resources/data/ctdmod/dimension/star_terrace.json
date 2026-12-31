@@ -1,0 +1,18 @@
+{
+  "type": "ctdmod:star_terrace",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ctdmod:star_terrace",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

@@ -77,7 +77,9 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A red and gold dragon leaves the point, and goes {@code far} blocks straight ahead. */
         DRAGON_THRUST("dragon_thrust"),
         /** A swarm of throwing knives opens around the body as a lotus, and shut after {@code delay}. */
-        BLADE_LOTUS("blade_lotus");
+        BLADE_LOTUS("blade_lotus"),
+        /** The cut of a crescent, that leaves stars behind it, tied by lightning. */
+        STAR_ARC("star_arc");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

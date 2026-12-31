@@ -8,6 +8,11 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 
 import net.ctd.ctdmod.skill.SkillEffect;
+import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
+import net.ctd.ctdmod.skill.art.shape.NorthStarShape;
+import net.ctd.ctdmod.skill.art.shape.RelayShape;
+import net.ctd.ctdmod.skill.art.shape.SealShape;
+import net.ctd.ctdmod.skill.art.shape.YuStepsShape;
 import net.ctd.ctdmod.skill.art.shape.BandsShape;
 import net.ctd.ctdmod.skill.art.shape.BellShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
@@ -85,7 +90,12 @@ public interface ArtShape {
             Map.entry(SkySpearShape.KIND, SkySpearShape.CODEC),
             Map.entry(SwoopShape.KIND, SwoopShape.CODEC),
             Map.entry(TideShape.KIND, TideShape.CODEC),
-            Map.entry(SpiderShape.KIND, SpiderShape.CODEC));
+            Map.entry(SpiderShape.KIND, SpiderShape.CODEC),
+            Map.entry(RelayShape.KIND, RelayShape.CODEC),
+            Map.entry(ConstellationShape.KIND, ConstellationShape.CODEC),
+            Map.entry(SealShape.KIND, SealShape.CODEC),
+            Map.entry(YuStepsShape.KIND, YuStepsShape.CODEC),
+            Map.entry(NorthStarShape.KIND, NorthStarShape.CODEC));
 
     /** Lazy: one of them is made of others. */
     Codec<ArtShape> CODEC = Codec.lazyInitialized(() -> Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown shape: " + kind), kind -> kind)

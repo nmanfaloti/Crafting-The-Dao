@@ -1,0 +1,45 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_throw",
+    "strike": 7,
+    "length": 12,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:taoistes",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 13,
+    "posture": 34,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FFA62B",
+      "bright": "#FFF3CC"
+    },
+    "look": "seal",
+    "shape": {
+      "kind": "seal",
+      "range": 24,
+      "radius": 4.2,
+      "high": 6,
+      "backlash": 45,
+      "delay": 62,
+      "warn": 18,
+      "push": 0.5,
+      "lift": 0.6,
+      "scar": 1.5
+    }
+  }
+}

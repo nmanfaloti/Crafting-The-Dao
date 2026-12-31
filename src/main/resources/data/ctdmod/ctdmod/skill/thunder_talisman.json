@@ -25,8 +25,8 @@
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
-      "deep": "#FFC229",
-      "bright": "#FFF6C8"
+      "deep": "#FFA62B",
+      "bright": "#FFF3CC"
     },
     "look": "thunder_talisman",
     "shape": {
