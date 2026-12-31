@@ -11,12 +11,13 @@ import static net.ctd.ctdmod.client.vfx.Courbe.sin;
 import static net.ctd.ctdmod.client.vfx.Dessin.argb;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
-import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.Corps.Membre;
 import net.ctd.ctdmod.tribulation.Transition;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -57,8 +58,9 @@ final class PerceeMahayana extends Percee {
     private static final float BRULURE = 7.9F;
     /** Plus aucune impureté ne sort du corps ensuite. */
     private static final float DERNIERE_IMPURETE = 6.9F;
-    private static final float ENVOL_PLUMES = 8.65F;
     private static final float ONDE = 9.4F;
+    /** Le battement d'ailes lance l'onde ; les plumes s'envolent aussitôt après. */
+    private static final float ENVOL_PLUMES = ONDE + .1F;
     private static final float PETIT_LOTUS = 9.75F;
     private static final float YEUX = 10.25F;
     private static final float DISSOLUTION = 10.95F;
@@ -71,13 +73,11 @@ final class PerceeMahayana extends Percee {
     private static final float HAUT_COLONNE = 45;
     private static final float DUREE_ANNEAU = 1.15F;
     private static final float ECART_ANNEAUX = .32F;
-    /** Couches de la silhouette, modelée dans Blender. */
-    private static final ResourceLocation ECHARPE = figure("echarpe");
-    private static final ResourceLocation ROBE = figure("corps");
-    private static final ResourceLocation MANCHES = figure("manches");
-    /** Hauteur de la tête de la silhouette, et sa distance derrière le joueur. */
-    private static final float TETE_GEANT = 4.96F;
-    private static final float GEANT_Y = 2.5F;
+    /** Silhouette : distance derrière le joueur, hauteur de ses pieds et de son visage (blocs), début du déploiement des bras. */
+    private static final float GEANT_Y = 3.8F;
+    private static final float GEANT_Z = .1F;
+    private static final float TETE_GEANT = 8.7F;
+    private static final float BRAS = SILHOUETTE + .45F;
 
     private static final int NB_VOLUTES_NOIRES = 23;
     private static final int NB_ECLATS_NOIRS = 20;
@@ -108,12 +108,6 @@ final class PerceeMahayana extends Percee {
     private static final float[][] COLONNES = {{-1, 1.2F}, {-.86F, .74F}, {-.42F, 1.04F}, {0, .7F}, {.42F, 1.04F}, {.86F, .74F}, {1, 1.2F}};
     private static final int LIGNES = 12;
 
-    /** Rangs de plumes d'une aile, des plus longues aux plus courtes : nombre, longueur, demi-largeur. */
-    private static final float[][] PLUMES = {{14, 1.95F, .23F}, {10, 1.15F, .21F}, {8, .6F, .18F}};
-    /** Os de l'aile : angle replié, angle déployé (degrés), longueur. */
-    private static final float[][] OS = {{105, 76, 1.15F}, {-78, 36, 1.25F}, {-88, 2, 1.1F}};
-    private static final int SEGMENTS_PLUME = 10;
-
     private static final Map<Integer, Son> SONS = Map.of(
         4, new Son(SoundEvents.AMETHYST_BLOCK_RESONATE, .8F, .6F),
         26, new Son(SoundEvents.SOUL_ESCAPE.value(), .8F, .55F),
@@ -121,6 +115,7 @@ final class PerceeMahayana extends Percee {
         Math.round(ANNEAUX * 20), new Son(SoundEvents.BELL_RESONATE, .8F, .8F),
         Math.round(SILHOUETTE * 20), new Son(SoundEvents.ILLUSIONER_PREPARE_MIRROR, .6F, .7F),
         Math.round(AILES * 20) + 3, new Son(SoundEvents.ENDER_DRAGON_FLAP, .45F, .6F),
+        Math.round(ONDE * 20) - 3, new Son(SoundEvents.ENDER_DRAGON_FLAP, .8F, .45F),
         Math.round(ONDE * 20), new Son(SoundEvents.TOTEM_USE, .6F, 1.15F),
         Math.round(DISSOLUTION * 20), new Son(SoundEvents.AMETHYST_BLOCK_CHIME, 1, .8F));
 
@@ -137,18 +132,14 @@ final class PerceeMahayana extends Percee {
     private final Grain[] poussieres = new Grain[NB_POUSSIERES];
     private final Grain[] eclats = new Grain[NB_ECLATS];
     private final Grain[] grainsLotus = new Grain[NB_GRAINS_LOTUS];
-    private final float[] hasardPlumes = new float[64];
     private final Vector3f[] filet = vecteurs(7);
     private final Vector3f[] trait = vecteurs(3);
     private final Vector3f[] faisceau = vecteurs(4);
     private final Vector3f[] cercle = vecteurs(COTES_ANNEAU + 1);
-    private final Vector3f[] os = vecteurs(4);
     private final Vector3f[][] petale = new Vector3f[LIGNES + 1][];
     private final int[][] teintes = new int[LIGNES + 1][COLONNES.length];
-    /** Pieds de la silhouette, ses axes horizontaux, et centre du petit lotus. */
+    /** Pieds de la silhouette, et centre du petit lotus. */
     private final Vector3f geant = new Vector3f();
-    private final Vector3f avant = new Vector3f();
-    private final Vector3f travers = new Vector3f();
     private final Vector3f couronne = new Vector3f();
     private final Vector3f p = new Vector3f();
     private final Vector3f q = new Vector3f();
@@ -184,9 +175,6 @@ final class PerceeMahayana extends Percee {
             grainsLotus[i] = new Grain(new Vector3f(r * cos(a), r * sin(a), entre(-.02F, .3F)), entre(0, .27F), entre(.5F, .75F),
                 entre(.025F, .05F), i % 4 == 0 ? OR_PALE : i % 4 == 1 ? VIOLET_PALE : BLANC);
         }
-        for (int i = 0; i < hasardPlumes.length; i++) {
-            hasardPlumes[i] = entre(-1, 1);
-        }
         for (int i = 0; i <= LIGNES; i++) {
             petale[i] = vecteurs(COLONNES.length);
         }
@@ -198,10 +186,6 @@ final class PerceeMahayana extends Percee {
             : membre == Membre.TORSE ? new Vector3f(entre(-3.5F, 3.5F), entre(1, 11), entre(-2, 1))
             : new Vector3f(entre(-1.5F, 1.5F), entre(1, 10), entre(-2, 1));
         return new Impurete(membre, source, entre(0, 1.7F), entre(2, 2.7F), entre(0, Mth.TWO_PI), entre(.35F, .95F), taille);
-    }
-
-    private static ResourceLocation figure(String couche) {
-        return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "textures/vfx/transition/figure_" + couche + ".png");
     }
 
     private static Vector3f[] vecteurs(int n) {
@@ -237,8 +221,8 @@ final class PerceeMahayana extends Percee {
     Cadre cadre(float t) {
         float lacet = doux(t, 0, 0, 2.2F, 22, 4.8F, 10, 6.6F, -12, 8.6F, -8, 10.5F, 12, FIN, 0);
         float tangage = doux(t, 0, 8, 2.2F, 6, 4.4F, 22, 5.4F, 19, 7.4F, 5, 8.8F, 3, ONDE + .4F, 9, 10.4F, 1, 11, 2, FIN, 6);
-        float distance = doux(t, 0, 4, 1.7F, 3.1F, 2.6F, 3.4F, 4.4F, 8.3F, 6, 5.9F, 7.7F, 6.7F, 8.9F, 7, 10.4F, 2.5F, 10.9F, 2.4F, FIN, 3.7F);
-        float hauteur = doux(t, 0, 1.1F, 2.2F, 1.15F, 4.4F, .9F, 6, 1.1F, 7.6F, 2.5F, 8.9F, 2.4F, 10.4F, 1.95F, 10.9F, 1.9F, FIN, 1.2F);
+        float distance = doux(t, 0, 4, 1.7F, 3.1F, 2.6F, 3.4F, 4.4F, 8.3F, 6, 6.2F, 7.6F, 9.8F, 8.7F, 10.8F, ONDE + .25F, 10.4F, 10.4F, 2.5F, 10.9F, 2.4F, FIN, 3.7F);
+        float hauteur = doux(t, 0, 1.1F, 2.2F, 1.15F, 4.4F, .9F, 6, 1.1F, 7.6F, 4.9F, 8.7F, 4.9F, ONDE + .25F, 3.9F, 10.4F, 1.95F, 10.9F, 1.9F, FIN, 1.2F);
         return new Cadre(lacet, tangage, distance, hauteur + elevation(t));
     }
 
@@ -315,9 +299,7 @@ final class PerceeMahayana extends Percee {
         d.fin();
         RenderSystem.depthMask(false);
         silhouette(t);
-        d.debutCouleur();
         ailes(t);
-        d.fin();
 
         devant(t, true);
         devant(t, false);
@@ -838,79 +820,54 @@ final class PerceeMahayana extends Percee {
     // ------------------------------------------------------------------ silhouette du Dao
 
     private static float presenceGeant(float t) {
-        return doux(t, SILHOUETTE, 0, SILHOUETTE + .9F, 1, ENVOL_PLUMES + .3F, .95F, ONDE + .2F, 0);
+        return doux(t, SILHOUETTE, 0, SILHOUETTE + .9F, 1, ONDE - .3F, .95F, ONDE + .2F, 0);
     }
 
-    /** La silhouette fait toujours face à la caméra, en pivotant autour de la verticale : axes {@link #travers} et {@link #avant}. */
     private void placerGeant(float t) {
-        geant.set(0, GEANT_Y, .4F + .7F * lisse((t - SILHOUETTE) / 1.5F));
-        avant.set(d.camera).sub(geant);
-        avant.z = 0;
-        avant.normalize();
-        travers.set(-avant.y, avant.x, 0);
-    }
-
-    /** Statue de lumière sans visage, en trois couches étagées en profondeur ; les étoffes ondulent lentement. */
-    private void silhouette(float t) {
-        float force = .97F * presenceGeant(t);
-        if (force <= 0) {
-            return;
-        }
-        couche(ECHARPE, 2.75F, 0, 6, -.3F, 5, 11, .13F, t, force);
-        couche(ROBE, 1.9F, 0, 6, 0, 3, 9, .05F, t, force);
-        couche(MANCHES, 1.4F, 1.5F, 4.6F, .15F, 3, 4, .02F, t, force);
+        geant.set(0, GEANT_Y, GEANT_Z + .06F * sin(1.3F * t) + .5F * puis(borne((t - ONDE + .3F) / .5F), 2));
     }
 
     /**
-     * Une couche de la silhouette, découpée en grille pour onduler : l'effet grandit vers le bas et vers les bords.
-     *
-     * @param demi    demi-largeur, puis hauteurs du bas et du haut (cadres du script {@code figure_dao.py})
-     * @param avance  distance vers la caméra, pour la parallaxe
-     * @param ampleur ampleur de l'ondulation, en blocs
+     * Figure céleste sans visage. Elle descend de la couronne aux pieds, mains jointes, puis ouvre ses bras paire après paire ;
+     * quand l'onde part, elle se défait en lumière, des pieds vers le haut.
      */
-    private void couche(ResourceLocation image, float demi, float bas, float haut, float avance, int colonnes, int lignes, float ampleur,
-        float t, float force) {
-        d.debut(image);
-        int c = argb(BLANC, force);
-        for (int i = 0; i < lignes; i++) {
-            for (int j = 0; j < colonnes; j++) {
-                for (int k = 0; k < 4; k++) {
-                    float a = (j + (k == 1 || k == 2 ? 1F : 0)) / colonnes;
-                    float b = (i + k / 2) / (float) lignes;
-                    float x = demi * (2 * a - 1);
-                    float z = Mth.lerp(b, bas, haut);
-                    float libre = ampleur * borne(1.1F - z / 5 + .25F * Math.abs(x));
-                    p.set(geant).fma(avance, avant).fma(x + libre * sin(1.9F * z + 1.3F * t), travers);
-                    p.z += z + .5F * libre * Math.abs(x) * sin(1.4F * x - 1.1F * t);
-                    d.point(p.x, p.y, p.z, a, 1 - b, c);
-                }
-            }
+    private void silhouette(float t) {
+        if (t <= SILHOUETTE || t >= ONDE + .4F) {
+            return;
         }
+        float taille = TETE_GEANT / CelestialPainter.FACE;
+        PoseStack repere = d.repere(geant);
+        float pieds = repere.last().pose().m31();
+        repere.scale(taille, taille, taille);
+        float voile = 13.5F - 15 * lisse((t - SILHOUETTE) / 1.1F);
+        float efface = -1.5F + 15.5F * lisse((t - ONDE + .3F) / .7F);
+        MultiBufferSource.BufferSource tampons = Minecraft.getInstance().renderBuffers().bufferSource();
+        new CelestialPainter(repere, tampons, t, lisse((t - BRAS) / 1.5F),
+            y -> .97F * lisse((y - pieds - voile) / 1.5F) * lisse((y - pieds - efface) / 1.5F)).draw();
+        tampons.endBatch();
+        Dessin.ouvrir();
+        Dessin.additif();
+        d.debut("lueur");
+        d.lueur(geant.x, geant.y - .8F, geant.z + TETE_GEANT, 1.9F, argb(OR_PALE, .6F * presenceGeant(t)));
         d.fin();
+        Dessin.translucide();
     }
 
-    /** Auréole de la silhouette : disque pâle, cercles et couronne de caractères derrière sa tête. */
+    /** Lumière derrière la silhouette, et couronne de caractères qui tourne à l'intérieur de son auréole. */
     private void aureole(float t, boolean fond) {
         float force = presenceGeant(t);
         if (force <= 0) {
             return;
         }
-        float r = 2.05F * (.7F + .3F * lisse((t - SILHOUETTE) / 1.2F));
-        vue.set(geant).fma(-.6F, avant).add(0, 0, TETE_GEANT);
+        vue.set(geant).add(0, .9F, TETE_GEANT);
         d.debut("lueur");
-        halo(vue.x, vue.y, vue.z - 1.6F, -.4F, 4.6F, teinte(fond, VIOLET_PALE, .55F * force));
-        halo(vue.x, vue.y, vue.z, -.1F, 1.5F * r, teinte(fond, OR_PALE, .75F * force));
+        halo(vue.x, vue.y, vue.z - 3, -.4F, 6.5F, teinte(fond, VIOLET_PALE, .5F * force));
+        halo(vue.x, vue.y, vue.z, -.1F, 4.2F, teinte(fond, OR_PALE, .6F * force));
         d.fin();
-        d.debut("halo");
-        cercleVertical(vue, travers, .72F * r, .07F, teinte(fond, BLANC, force));
-        cercleVertical(vue, travers, r, .045F, teinte(fond, BLANC, .9F * force));
-        d.fin();
-        float a = .15F * t;
+        float r = 1.85F * lisse((t - BRAS) / .9F);
+        float a = -.2F * t;
         d.debut("runes_mille");
-        sceau(vue, u.set(travers).mul(r * cos(a)).add(0, 0, r * sin(a)), v.set(travers).mul(-r * sin(a)).add(0, 0, r * cos(a)), fond, force);
-        d.fin();
-        d.debut("dao_rayons");
-        sceau(vue, u.mul(1.3F), v.mul(1.3F), fond, force);
+        sceau(vue, u.set(r * cos(a), 0, r * sin(a)), v.set(-r * sin(a), 0, r * cos(a)), fond, force);
         d.fin();
     }
 
@@ -924,79 +881,30 @@ final class PerceeMahayana extends Percee {
 
     // ------------------------------------------------------------------ ailes
 
-    /** Deux ailes de lumière au dos du joueur : trois rangs de plumes, ouverts en éventail puis dispersés. */
+    /** Elles s'ouvrent, planent, se lèvent, puis s'abattent au moment où l'onde part. */
+    private static WingsPainter.Stance geste(float t) {
+        float ouvre = doux(t, AILES, 0, AILES + 1, 1.07F, AILES + 1.35F, 1);
+        float leve = doux(t, ONDE - .62F, 0, ONDE - .2F, 1);
+        float abat = doux(t, ONDE - .2F, 0, ONDE + .06F, 1.06F, ONDE + .3F, .9F);
+        return new WingsPainter.Stance(ouvre, leve, abat, t - ENVOL_PLUMES);
+    }
+
+    /** Deux grandes ailes de lumière au dos du joueur, qui battent une fois puis se dispersent en plumes. */
     private void ailes(float t) {
-        if (premierePersonne || t <= AILES || t >= ENVOL_PLUMES + 1.5F) {
+        if (premierePersonne || t <= AILES || t >= ENVOL_PLUMES + 1) {
             return;
         }
-        float s = (t - AILES) / 1.15F;
-        float ouvert = lisse(s) + .07F * sin(Mth.PI * borne(s - .75F)) - .05F * sin(2.3F * (t - AILES - 1)) * lisse(s - 1);
-        float force = lisse((t - AILES) / .4F);
-        for (int cote = -1; cote <= 1; cote += 2) {
-            placerOs(t, cote, ouvert);
-            for (int rang = 0; rang < PLUMES.length; rang++) {
-                for (int k = 0; k < PLUMES[rang][0]; k++) {
-                    plume(t, cote, rang, k, ouvert, force);
-                }
-            }
-        }
-    }
-
-    private void placerOs(float t, int cote, float ouvert) {
-        corps.point(d, Membre.TORSE, cote * 1.8F, 2, 2.6F, os[0]);
-        for (int i = 0; i < OS.length; i++) {
-            float a = Mth.lerp(ouvert, OS[i][0], OS[i][1]) * Mth.DEG_TO_RAD;
-            float l = OS[i][2] * Mth.lerp(ouvert, .55F, 1);
-            os[i + 1].set(os[i]).add(cote * l * cos(a), .14F * l, l * sin(a));
-        }
-    }
-
-    /** Plume attachée à la place {@code b} de l'os (0 : épaule, 1 : bout de l'aile), orientée en éventail. */
-    private void plume(float t, int cote, int rang, int k, float ouvert, float force) {
-        float[] g = PLUMES[rang];
-        float b = (k + .5F) / g[0];
-        float alea = hasardPlumes[(17 * rang + 5 * k) % hasardPlumes.length];
-        int i = Math.min(2, (int) (3 * b));
-        p.set(os[i]).lerp(os[i + 1], 3 * b - i);
-        p.y += .05F - .03F * rang;
-        float angle = Mth.lerp(ouvert, -92 + 8 * b, Mth.lerp(puis(b, 1.7F), -104, 2 + 10 * rang)) + 2.5F * alea;
-        float depart = borne((t - ENVOL_PLUMES - .2F * (1 - b) - .1F * (1 + alea)) / .7F);
-        if (depart >= 1) {
-            return;
-        }
-        p.add(cote * depart * (.5F + .5F * b), .3F * depart, .35F * depart - .8F * depart * depart + .25F * alea * depart);
-        angle += 70 * alea * depart;
-        float longueur = g[1] * (rang == 0 ? .72F + .38F * sin(Mth.PI * puis(b, 1.2F) * .8F) : 1) * Mth.lerp(ouvert, .8F, 1);
-        tracerPlume(cote, angle, longueur, g[2], force * (1 - lisse(depart)) * (.68F + .1F * rang));
-    }
-
-    /** Une plume : rachis gris violet, barbes blanches, bout arrondi et légère courbure. */
-    private void tracerPlume(int cote, float angle, float longueur, float largeur, float force) {
-        float avant = 0;
-        for (int i = 0; i <= SEGMENTS_PLUME; i++) {
-            // points resserrés aux deux bouts, là où le contour s'arrondit
-            float s = .5F - .5F * cos(Mth.PI * i / SEGMENTS_PLUME);
-            float a = (angle - 14 * s) * Mth.DEG_TO_RAD;
-            float pas = longueur * (s - avant);
-            avant = s;
-            p.add(cote * pas * cos(a), 0, pas * sin(a));
-            float demi = largeur * (.45F + .55F * lisse(2.5F * s)) * Mth.sqrt(borne(s / .1F)) * Mth.sqrt(Math.max(0, 1 - puis(s, 5)));
-            petale[i][0].set(p).add(-cote * demi * sin(a), 0, demi * cos(a));
-            petale[i][1].set(p);
-            petale[i][2].set(p).add(cote * demi * sin(a), 0, -demi * cos(a));
-            float base = lisse(1.6F * s);
-            teintes[i][0] = argb(BLANC, force);
-            teintes[i][1] = argb(melange(base, GRIS_VIOLET, ARGENT), force);
-            teintes[i][2] = argb(melange(.6F * base, GRIS_VIOLET, VIOLET_PALE), force * .8F);
-        }
-        for (int i = 0; i < SEGMENTS_PLUME; i++) {
-            for (int j = 0; j < 2; j++) {
-                d.point(petale[i][j], teintes[i][j]);
-                d.point(petale[i][j + 1], teintes[i][j + 1]);
-                d.point(petale[i + 1][j + 1], teintes[i + 1][j + 1]);
-                d.point(petale[i + 1][j], teintes[i + 1][j]);
-            }
-        }
+        float force = .96F * lisse((t - AILES) / .35F);
+        corps.point(d, Membre.TORSE, 0, 2.5F, 3.2F, p);
+        Dessin.additif();
+        d.debut("lueur");
+        d.lueur(p.x, p.y + .4F, p.z + 1, 5.5F, argb(OR_PALE, .4F * force * geste(t).open() * (1 - lisse((t - ONDE) / .5F))));
+        d.fin();
+        MultiBufferSource.BufferSource tampons = Minecraft.getInstance().renderBuffers().bufferSource();
+        new WingsPainter(d.repere(p), tampons, PerceeMahayana::geste, t, force).draw();
+        tampons.endBatch();
+        Dessin.ouvrir();
+        Dessin.translucide();
     }
 
     // ------------------------------------------------------------------ ascension

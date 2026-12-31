@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/sovereign/drape_low.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/sovereign/drape_low",
+    "particle": "ctdmod:block/sovereign/drape_low"
+  }
+}
