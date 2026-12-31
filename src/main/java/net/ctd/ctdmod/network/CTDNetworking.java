@@ -216,6 +216,9 @@ public final class CTDNetworking {
             MeditatePayload.STREAM_CODEC,
             MeditatePayload.Handler::handle
         );
+        registrar.playToClient(VolleyPayload.TYPE, VolleyPayload.STREAM_CODEC, VolleyPayload.Handler::handle);
+        registrar.playToClient(ArtLostPayload.TYPE, ArtLostPayload.STREAM_CODEC, ArtLostPayload.Handler::handle);
+        registrar.playToClient(SnarePayload.TYPE, SnarePayload.STREAM_CODEC, SnarePayload.Handler::handle);
     }
 
     /** Envoie un effet aux joueurs proches qui peuvent le recevoir (un client sans le mod n'a pas le canal). */

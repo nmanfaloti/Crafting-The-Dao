@@ -11,6 +11,10 @@ public interface ArtPainter {
     default void tick(ArtScene scene, int time) {
     }
 
+    /** Someone has just broken a part of it. */
+    default void lost(ArtScene scene, int part) {
+    }
+
     /** How much it darkens the sky, 0 to 1. */
     default float gloom(ArtScene scene, float time) {
         return 0;

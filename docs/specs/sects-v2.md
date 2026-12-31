@@ -100,6 +100,16 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Ultime**, *La Main qui couvre le ciel* : une main grande comme la cour tombe trois fois, chaque fois tournée. On survit entre les doigts, dont l'ombre se voit au sol.
 - Il laisse un manuel parmi *Les Mains se rejoignent*, *Le Lotus aux mille mains*, *La Main qui couvre le ciel*.
 
+### Chef des Tang (détail)
+- **Tenue** (validée sur images le 2026-12-31), *la Mère des mille aiguilles* : l’Araignée du clan.
+- **Phase 1** (100 à 65 %) : là où on la trouve. Dagues très vives, *Éventail d'aiguilles*, *Le Nid s'éveille* : six pieux sortent du sol et sept fils se tendent de l'un à l'autre, le premier à travers la proie. Un fil ralentit et empoisonne. On le saute, ou n'importe quel coup le tranche.
+- **Phase 2** (65 à 30 %) : un jardin clos, la nuit, sous des fleurs empoisonnées hautes comme des tours. Elle ajoute *Pluie de Fleurs* (une fleur s'ouvre dans le ciel, ses aiguilles se referment en anneau, un seul passage) et *Pattes de l'araignée* (six pattes d'acier transpercent le sol l'une après l'autre).
+- **Les lanternes s'éteignent** (épreuve, phases 2 et 3) : on ne peut plus la toucher. Huit lanternes ambrées s'allument en cercle, puis l'ombre empoisonnée tombe. La lanterne la plus proche de la proie rougit, clignote, puis s'éteint : on court à la suivante. Quatre s'éteignent en phase 2, six et plus vite en phase 3. Elle revient essoufflée.
+- **Phase 3** (sous 30 %) : le ciel devient vert et une toile se tisse entre les étoiles. Des fleurs s'ouvrent sous les pieds pendant le combat. *La Toile* s'ajoute : elle tire vers son centre qui touche un fil ; on reste dans les mailles ou on tranche.
+- **Ultime**, *Mille mains cachées* : six pieux de bois sortent du sol, puis des aiguilles traversent tout le jardin en trois vagues, chacune d'un autre côté. On ne survit que derrière un pieu ; l'abri est dessiné en or pâle au sol.
+- Elle laisse un manuel parmi *Pattes de l'araignée*, *La Toile*, *Mille mains cachées*.
+- La lumière chaude est réservée à ce qui protège : les lanternes du décor sont froides.
+
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.
 

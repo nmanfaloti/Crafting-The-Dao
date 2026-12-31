@@ -21,6 +21,7 @@ import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.LanternsShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
@@ -119,6 +120,11 @@ public class LeaderFightGameTests {
                     double run = 1.5 * hands.width() + 0.3;                     // to the farthest place that one may be missing
                     check(h, run <= RUN * (hands.timing().warn() + hands.from() / hands.speed()), "no time to reach the way out: " + hands);
                     check(h, hands.rows() == 1 || run <= RUN * hands.timing().gap(), "no time between two rows: " + hands);
+                }
+                case LanternsShape lanterns -> {
+                    double apart = 2 * lanterns.radius() * Math.sin(Math.PI / lanterns.count());
+                    check(h, apart - lanterns.lit() <= RUN * lanterns.timing().warn(), "no time to reach the next one: " + lanterns);
+                    check(h, apart <= 2 * lanterns.lit() && lanterns.out() < lanterns.count() - 1, "no way from one to the next: " + lanterns);
                 }
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }

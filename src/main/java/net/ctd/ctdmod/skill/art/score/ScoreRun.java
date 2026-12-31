@@ -13,6 +13,7 @@ import net.ctd.ctdmod.combat.Defence.Outcome;
 import net.ctd.ctdmod.combat.feat.Loose;
 import net.ctd.ctdmod.network.ArtAimPayload;
 import net.ctd.ctdmod.network.ArtHitPayload;
+import net.ctd.ctdmod.network.ArtLostPayload;
 import net.ctd.ctdmod.network.CTDNetworking;
 import net.ctd.ctdmod.network.PushPayload;
 import net.ctd.ctdmod.skill.art.ArtCast;
@@ -83,6 +84,18 @@ final class ScoreRun implements Loose.Thing {
         read(score.again(shape));
     }
 
+    /** Someone cuts a part of it. */
+    private void lose() {
+        List<Integer> parts = shape.broken(cast, score, age);
+        if (!parts.isEmpty()) {
+            for (int part : parts) {
+                score.lose(part, age);
+                CTDNetworking.sendNear(level(), score.origin(), ScoreShape.SEEN, new ArtLostPayload(id, part, age));
+            }
+            read(score.again(shape));
+        }
+    }
+
     @Override
     public ServerLevel level() {
         return cast.level();
@@ -95,6 +108,7 @@ final class ScoreRun implements Loose.Thing {
         }
         age++;
         call();
+        lose();
         shape.carry(cast, score, age);
         beats.getOrDefault(age, List.of()).forEach(this::play);
         return age < length;
@@ -126,6 +140,7 @@ final class ScoreRun implements Loose.Thing {
                 escaped.add(touch);
                 return;
             }
+            shape.reached(cast, target);
             held = outcome == Outcome.GUARDED ? HELD : 1;
             CTDNetworking.sendNear(level(), target.position(), SEEN, new ArtHitPayload(target.getBoundingBox().getCenter(), cast.color()));
         }
