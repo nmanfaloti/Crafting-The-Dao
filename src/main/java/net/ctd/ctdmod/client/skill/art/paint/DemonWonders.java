@@ -42,16 +42,25 @@ public final class DemonWonders {
     /** Share of its time that the last light takes to close: that of the data. */
     private static final float CLOSES = 0.75f;
     private static final int GOLD = 0xFFC878;
+    /** In blocks from the eye: where a flame is hardly seen, and how much farther it is seen whole. */
+    private static final float TOO_NEAR = 2;
+    private static final float FAR_ENOUGH = 6;
+    private static final float LEAST = 0.12f;
 
     private DemonWonders() {
     }
 
     // ------------------------------------------------------------------ what they share
 
+    /** How much of a flame is seen from here: right before the eye, it would hide the one they fight. */
+    private static float seen(ArtLight light, Vec3 foot) {
+        return Mth.clamp((float) (light.eye().distanceTo(foot) - TOO_NEAR) / FAR_ENOUGH, LEAST, 1);
+    }
+
     /** A tongue of night with a red edge. */
     private static void tongue(ArtScene scene, ArtLight light, Vec3 foot, float half, float high, float shown, int seed) {
         if (shown > 0.02f && high > 0.05f) {
-            light.upright(Light.NIGHTFIRE, foot, half * 1.8f, high * 1.3f, scene.deep(), shown, seed);
+            light.upright(Light.NIGHTFIRE, foot, half * 1.8f, high * 1.3f, scene.deep(), shown * seen(light, foot), seed);
         }
     }
 
@@ -60,12 +69,8 @@ public final class DemonWonders {
         light.ground(Light.SCORCH, up(at, 0.05), radius * 1.3f, seed, scene.deep(), 0.9f * shown, seed);
         light.ground(Light.GROUND, up(at, 0.07), radius * 1.15f, 0.4f * seed, scene.deep(), shown, seed);
         light.ring(up(at, 0.08), radius, 0.07f, scene.bright(), 0.7f * shown);
-        int many = Math.max(5, Math.round(radius * 4));
-        for (int i = 0; i < many; i++) {
-            float angle = i * 2.4f + seed;
-            float off = radius * 0.85f * Mth.sqrt((i + 0.4f) / many);
-            tongue(scene, light, at.add(off * Mth.cos(angle), 0, off * Mth.sin(angle)), 0.55f, high * (0.6f + 0.4f * Mth.sin(time * 0.3f + i * 1.9f)) * shown, shown, seed + i);
-        }
+        // one fire, that breathes: several would hide each other
+        light.upright(Light.PYRE, at, radius * 1.35f, 1.6f * high * shown * (0.9f + 0.1f * Mth.sin(time * 0.3f + seed)), scene.deep(), shown * seen(light, at), seed);
     }
 
     /** A pillar of black stone. @param out how much of it is out of the ground, 0 to 1 */

@@ -20,11 +20,15 @@ import net.minecraft.world.phys.Vec3;
 public final class BlackFireGlow implements WorldEffect {
     private static final int RED = 0xFF1E32;
     private static final int HOT = 0xFF9A7A;
-    private static final int TONGUES = 6;
     private static final float DIES = 8;
     /** Ticks it takes to come back. */
     private static final float RUNS = 7;
-    private static final float HIGH = 1.7f;
+    private static final float HIGH = 2.2f;
+    private static final float WIDE = 1.35f;
+    /** In blocks from the eye: where it is hardly seen, not to hide who is behind, and how much farther it is seen whole. */
+    private static final float TOO_NEAR = 1.5f;
+    private static final float FAR_ENOUGH = 4;
+    private static final float LEAST = 0.2f;
 
     private static final Map<Integer, BlackFireGlow> BURNING = new HashMap<>();
 
@@ -97,20 +101,16 @@ public final class BlackFireGlow implements WorldEffect {
         }
         light.ground(LightBrush.Light.SCORCH, foot.x, foot.y + 0.04f, foot.z, radius * 1.15f, number, RED, 0.9f * shown, number);
         light.ground(LightBrush.Light.GROUND, foot.x, foot.y + 0.06f, foot.z, radius * 1.2f, 0.4f * number, RED, shown, number);
-        for (int i = 0; i < TONGUES; i++) {
-            float angle = i * 2.4f + number;
-            float off = radius * 0.75f * Mth.sqrt((i + 0.4f) / TONGUES);
-            float high = HIGH * shown * (0.65f + 0.35f * Mth.sin(time * 0.31f + i * 1.9f));
-            Vector3f at = new Vector3f(foot).add(off * Mth.cos(angle), 0, off * Mth.sin(angle));
-            tongue(light, at, 0.70f * radius, high * 1.3f, shown, number + i);
-        }
+        // one fire, that breathes: several would hide each other
+        float high = HIGH * shown * (0.9f + 0.1f * Mth.sin(time * 0.31f + number));
+        stand(light, foot, WIDE * radius, high, shown * Mth.clamp((foot.length() - TOO_NEAR) / FAR_ENOUGH, LEAST, 1), number);
     }
 
     /** It stands, and turns to the eye. */
-    private static void tongue(LightBrush light, Vector3f foot, float half, float high, float shown, int seed) {
+    private static void stand(LightBrush light, Vector3f foot, float half, float high, float shown, int seed) {
         Vector3f side = new Vector3f(-foot.z, 0, foot.x);
         side = side.lengthSquared() < 1e-4f ? new Vector3f(half, 0, 0) : side.normalize(half);
-        light.quad(LightBrush.Light.NIGHTFIRE, new Vector3f(foot).add(0, high / 2, 0), side, new Vector3f(0, high / 2, 0), RED, shown, seed);
+        light.quad(LightBrush.Light.PYRE, new Vector3f(foot).add(0, high / 2, 0), side, new Vector3f(0, high / 2, 0), RED, shown, seed);
     }
 
     private void run(LightBrush light, FxBrush fx, float since, float partialTick) {

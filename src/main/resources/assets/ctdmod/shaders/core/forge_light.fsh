@@ -439,8 +439,8 @@ void main() {
         float lick = grain(vec2(x * 0.30, y * 0.16 - Temps * 0.42)).b * 0.6 + grain(vec2(x * 0.75, y * 0.36 - Temps * 0.70)).g * 0.4 - 0.5;
         float wide = 0.60 * pow(max(1.0 - k, 0.0), 0.75) * smoothstep(-0.10, 0.22, k);
         float d = abs(x + sway) - wide - lick * (0.30 + 0.75 * k);
-        float core = smoothstep(-0.04, -0.16, d);
-        float burns = exp(-abs(d + 0.07) * 13.0) + exp(-max(d, 0.0) * 9.0) * 0.30;
+        float core = smoothstep(-0.01, -0.12, d);
+        float burns = exp(-abs(d + 0.05) * 20.0) + exp(-max(d, 0.0) * 9.0) * 0.15 * step(0.0, d);
         float ends = smoothstep(1.0, 0.72, ax) * smoothstep(1.0, 0.70, y) * smoothstep(-1.0, -0.86, y);
         vec3 fire = mix(tint.rgb, vec3(1.0, 0.62, 0.36), 0.55 * exp(-abs(d + 0.09) * 24.0));
         fragColor = vec4((fire * burns * 1.15 + vec3(0.03, 0.01, 0.02) * core) * ends * a, core * 0.94 * ends * a);
@@ -451,5 +451,23 @@ void main() {
         float veins = smoothstep(0.045, 0.0, abs(grain(p * 0.50 + vec2(0.0, Temps * 0.02)).r - 0.5)) * smoothstep(0.0, -0.25, d);
         float ends = smoothstep(1.0, 0.86, r);
         fragColor = vec4(tint.rgb * (exp(-abs(d) * 16.0) * 0.85 + veins * 0.65) * ends * a, dark * 0.82 * ends * a);
+    } else if (effect == 43) {                                              // NIGHTARC: a stroke of black fire, y along, its head at 1; x across: its outer side burns away
+        float k = y * 0.5 + 0.5;
+        float lick = grain(vec2(y * 0.60 + Temps * 0.10, x * 0.13 - Temps * 0.22)).b * 0.6 + grain(vec2(y * 1.50 + Temps * 0.16, x * 0.28 - Temps * 0.40)).g * 0.4 - 0.5;
+        float d = x - 0.08 - lick * 2.1;
+        float hairs = grain(vec2(x * 0.60, y * 0.035)).b * 0.6 + grain(vec2(x * 1.7, y * 0.06)).g * 0.4;
+        float body = smoothstep(0.05, -0.16, d) * smoothstep(-1.0, -0.62, x) * smoothstep(0.24, 0.50, hairs + 0.45 * k);
+        float ends = smoothstep(0.0, 0.30, k) * smoothstep(1.0, 0.95, k) * smoothstep(1.0, 0.80, x) * smoothstep(-1.0, -0.90, x);
+        float rim = exp(-abs(d + 0.05) * 15.0) * (0.35 + 0.65 * k) + exp(-max(d, 0.0) * 7.0) * 0.12 * step(0.0, d);
+        vec3 fire = mix(tint.rgb, vec3(1.0, 0.70, 0.50), 0.45 * exp(-abs(d + 0.06) * 34.0));
+        fragColor = vec4((vec3(0.02, 0.01, 0.02) * body + fire * rim) * ends * a, body * 0.96 * ends * a);
+    } else if (effect == 44) {                                              // PYRE: one fire, black, with a thin red hem; its foot at y = -1
+        float k = y * 0.5 + 0.5;
+        float lick = grain(vec2(x * 0.40, y * 0.13 - Temps * 0.30)).b * 0.6 + grain(vec2(x * 1.00, y * 0.30 - Temps * 0.52)).g * 0.4 - 0.5;
+        float d = k - 0.52 * (1.0 - ax * ax) - lick * (0.45 + 1.1 * k);
+        float body = smoothstep(0.03, -0.09, d);
+        float ends = smoothstep(1.0, 0.78, ax) * smoothstep(1.0, 0.72, y) * smoothstep(-1.0, -0.50, y - 0.25 * ax * ax);
+        float rim = exp(-abs(d + 0.03) * 24.0) * 0.85 + exp(-max(d, 0.0) * 9.0) * 0.12 * step(0.0, d);
+        fragColor = vec4((vec3(0.03, 0.01, 0.02) * body + mix(tint.rgb, vec3(1.0, 0.70, 0.50), 0.35 * exp(-abs(d + 0.04) * 46.0)) * rim) * ends * a, body * 0.94 * ends * a);
     }
 }
