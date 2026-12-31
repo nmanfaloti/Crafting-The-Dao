@@ -9,6 +9,9 @@ import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.client.fx.WorldEffects;
 import net.ctd.ctdmod.combat.boon.Blossoms;
+import net.ctd.ctdmod.combat.boon.Circle;
+import net.ctd.ctdmod.combat.boon.Cling;
+import net.ctd.ctdmod.combat.boon.Hoard;
 import net.ctd.ctdmod.combat.boon.Mountain;
 import net.ctd.ctdmod.combat.boon.Reply;
 import net.ctd.ctdmod.combat.boon.Shadows;
@@ -21,8 +24,18 @@ import net.minecraft.world.entity.LivingEntity;
 
 /** Finds how each kind of boon looks. A new one only has to be added to {@link #LOOKS}. */
 public final class BoonLights {
-    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.of(Swallows.KEY, SwallowFlock::new, Mountain.KEY, MountainAura::new, Shadows.KEY, ShadowGloom::new, Blossoms.KEY, BlossomVeil::new,
-            Vanished.KEY, BlossomVeil::new, Lurking.KEY, LeafVeil::new, Reply.KEY, ReplySeal::new, Tolling.KEY, BellAura::new);
+    private static final Map<String, Function<LivingEntity, BoonLight>> LOOKS = Map.ofEntries(
+            Map.entry(Swallows.KEY, SwallowFlock::new),
+            Map.entry(Mountain.KEY, MountainAura::new),
+            Map.entry(Shadows.KEY, ShadowGloom::new),
+            Map.entry(Blossoms.KEY, BlossomVeil::new),
+            Map.entry(Vanished.KEY, BlossomVeil::new),
+            Map.entry(Lurking.KEY, LeafVeil::new),
+            Map.entry(Reply.KEY, ReplySeal::new),
+            Map.entry(Tolling.KEY, BellAura::new),
+            Map.entry(Cling.KEY, ClingLight::new),
+            Map.entry(Circle.KEY, CircleLight::new),
+            Map.entry(Hoard.KEY, HoardLight::new));
     private static final List<BoonLight> LIT = new ArrayList<>();
 
     private BoonLights() {

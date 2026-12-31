@@ -100,6 +100,14 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Ultime**, *La Main qui couvre le ciel* : une main grande comme la cour tombe trois fois, chaque fois tournée. On survit entre les doigts, dont l'ombre se voit au sol.
 - Il laisse un manuel parmi *Les Mains se rejoignent*, *Le Lotus aux mille mains*, *La Main qui couvre le ciel*.
 
+### Chef de Wudang (détail)
+- **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements ronds, *Fil d'encre* (un trait étroit s'enroule et ramène : courir en travers), *Cercle sans fin* (l'eau emporte en rond : sortir dans le sens du courant).
+- **Phase 2** (65 à 30 %) : le lac d'encre, moitié noir, moitié blanc, sous des montagnes peintes. Les deux moitiés échangent leur place dans une vague qui part du milieu. Il ajoute *Les Deux Principes* (seule la moitié qui bouillonne frappe, d'abord celle où l'on est, puis elles s'inversent) et *La Force rendue* (il garde pendant 2 s tous les coups reçus, puis une onde à sauter les rend ; sans coup reçu, il n'y a pas d'onde).
+- **Le lac se retourne** (épreuve, phases 2 et 3) : il s'élève, on ne peut plus le toucher. Le sol devient un damier ; une couleur frappe, puis l'autre, de plus en plus vite (de 1,5 s à 0,65 s). Un cadre se referme sur chaque case qui va frapper. Il redescend essoufflé 3 s.
+- **Phase 3** (sous 30 %) : le papier du ciel devient noir et l'encre blanche, l'eau se retourne plus souvent. Des jets d'encre sortent du sol. *Le Tourbillon* s'ajoute : le centre aspire, trois rouleaux d'encre tournent avec l'eau ; marcher contre le courant et les sauter.
+- **Ultime**, *Retour au Faîte* : annoncé 3 s, l'encre se referme sur tout le lac sauf un rond blanc, ouvert sous la cible, qui se déplace plus lentement qu'un joueur ne court. Il est ensuite brisé 4 s.
+- Il laisse un manuel parmi *La Force rendue*, *Le Tourbillon*, *Retour au Faîte*.
+
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.
 

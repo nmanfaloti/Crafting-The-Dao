@@ -8,6 +8,8 @@ import net.minecraft.world.phys.Vec3;
 abstract class BoonLight implements WorldEffect {
     /** Ticks to appear and to fade. */
     private static final float FADES = 8;
+    /** The server and the clients do not count the same ticks: this near its end, it was not cut. */
+    private static final int SOON = 3;
 
     protected final LivingEntity body;
     protected int age;
@@ -25,6 +27,9 @@ abstract class BoonLight implements WorldEffect {
 
     /** @param ticks 0 when it ends */
     final void tell(int ticks, int charge) {
+        if (ticks == 0 && left > 0 && left <= SOON) {
+            ends();
+        }
         left = ticks;
         if (ticks > 0) {
             int before = this.charge;
@@ -38,6 +43,10 @@ abstract class BoonLight implements WorldEffect {
     protected void grows() {
     }
 
+    /** Its time is over: nobody cut it. */
+    protected void ends() {
+    }
+
     /** Whether the body itself is not to be seen. */
     boolean hides() {
         return false;
@@ -47,7 +56,9 @@ abstract class BoonLight implements WorldEffect {
     public void tick() {
         age++;
         if (left > 0) {
-            left--;
+            if (--left == 0) {
+                ends();
+            }
         } else {
             gone++;
         }

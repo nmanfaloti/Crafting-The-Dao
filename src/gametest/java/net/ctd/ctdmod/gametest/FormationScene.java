@@ -38,6 +38,9 @@ final class FormationScene implements AutoCloseable {
     private static final long START = 20_000;
     /** Any place, in the air and in the middle of a chunk. */
     private static final BlockPos ORIGIN = new BlockPos(1604, 100, 1604);
+    /** What is emptied before a test: how far around the floor, and how high, in blocks. */
+    private static final int ROOM = 6;
+    private static final int HEADROOM = 24;
     /** Enough for the largest zone of the tests. */
     private static final int CHUNKS_AROUND = 2;
 
@@ -78,6 +81,9 @@ final class FormationScene implements AutoCloseable {
         realPvp = level.getServer().isPvpAllowed();
         level.getServer().setPvpAllowed(true);
         setTime(START);
+        // another test may have left something at this very place
+        BlockPos.betweenClosedStream(ORIGIN.offset(-ROOM, 1, -ROOM), ORIGIN.offset(8 + ROOM, HEADROOM, 8 + ROOM)).filter(place -> !level.isEmptyBlock(place)).map(BlockPos::immutable).toList()
+                .forEach(place -> level.setBlockAndUpdate(place, Blocks.AIR.defaultBlockState()));
         BlockPos.betweenClosed(ORIGIN.offset(0, 1, 0), ORIGIN.offset(8, 1, 8))
                 .forEach(floor -> level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState()));
     }

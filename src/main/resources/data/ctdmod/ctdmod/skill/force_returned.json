@@ -1,11 +1,11 @@
 {
-  "realm": 3,
-  "qi": 0.06,
+  "realm": 12,
+  "qi": 0.28,
   "gesture": {
     "movement": "art_open",
     "strike": 10,
     "length": 17,
-    "pace": 0.3
+    "pace": 0.1
   },
   "mastery": {
     "uses": [
@@ -19,24 +19,29 @@
   "sect": "ctdmod:wudang",
   "effect": {
     "type": "ctdmod:qi_art",
-    "ward": "weapon",
-    "damage": 7,
-    "posture": 18,
+    "ward": "dodge",
+    "damage": 12,
+    "posture": 36,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
       "deep": "#7F92B8",
       "bright": "#F2F6FF"
     },
-    "look": "yin_yang",
+    "look": "force_returned",
     "shape": {
-      "kind": "crescent",
-      "width": 3,
-      "range": 14,
-      "speed": 0.8,
-      "count": 2,
-      "spread": 14,
-      "gap": 3
+      "kind": "given_back",
+      "opens": 4,
+      "lasts": 40,
+      "most": 12,
+      "size": 9,
+      "more": 1.2,
+      "speed": 0.9,
+      "high": 1.0,
+      "power": 0.12,
+      "push": 1.0,
+      "lift": 0.45,
+      "scar": 2
     }
   }
 }
