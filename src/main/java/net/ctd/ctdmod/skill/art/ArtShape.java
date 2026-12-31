@@ -23,6 +23,12 @@ import net.ctd.ctdmod.skill.art.shape.PalmsShape;
 import net.ctd.ctdmod.skill.art.shape.PrintShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.WaveShape;
+import net.ctd.ctdmod.skill.art.shape.PlantedShape;
+import net.ctd.ctdmod.skill.art.shape.StationsShape;
+import net.ctd.ctdmod.skill.art.shape.RankShape;
+import net.ctd.ctdmod.skill.art.shape.CoilShape;
+import net.ctd.ctdmod.skill.art.shape.BandsShape;
+import net.ctd.ctdmod.skill.art.shape.ChargeShape;
 
 /** The form that the Qi of a {@link QiArt} takes in the world. It is told in the data of the art, and a new one only has to be added to {@link #KINDS}. */
 public interface ArtShape {
@@ -41,7 +47,13 @@ public interface ArtShape {
             Map.entry(CrossingShape.KIND, CrossingShape.CODEC),
             Map.entry(WheelShape.KIND, WheelShape.CODEC),
             Map.entry(GrateShape.KIND, GrateShape.CODEC),
-            Map.entry(ClosingShape.KIND, ClosingShape.CODEC));
+            Map.entry(ClosingShape.KIND, ClosingShape.CODEC),
+            Map.entry(PlantedShape.KIND, PlantedShape.CODEC),
+            Map.entry(StationsShape.KIND, StationsShape.CODEC),
+            Map.entry(RankShape.KIND, RankShape.CODEC),
+            Map.entry(CoilShape.KIND, CoilShape.CODEC),
+            Map.entry(BandsShape.KIND, BandsShape.CODEC),
+            Map.entry(ChargeShape.KIND, ChargeShape.CODEC));
 
     /** Lazy: one of them is made of others. */
     Codec<ArtShape> CODEC = Codec.lazyInitialized(() -> Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown shape: " + kind), kind -> kind)

@@ -21,7 +21,7 @@ public final class Places {
         void tidy(ServerLevel level, BlockPos middle);
     }
 
-    private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak(), BambooGrove.KEY, new BambooGrove(), GoldenTemple.KEY, new GoldenTemple());
+    private static final Map<String, Place> ALL = Map.of(PlumPeak.KEY, new PlumPeak(), BambooGrove.KEY, new BambooGrove(), GoldenTemple.KEY, new GoldenTemple(), SunsetField.KEY, new SunsetField());
     /** From one to the next, in blocks: nobody sees the others. */
     private static final int APART = 1024;
     private static final int HIGH = 100;
@@ -68,7 +68,7 @@ public final class Places {
     }
 
     /** The middle of the place that someone is in. */
-    static Vec3 near(Vec3 at) {
+    public static Vec3 near(Vec3 at) {
         return middle((int) Math.round((at.x - 0.5) / APART));
     }
 }

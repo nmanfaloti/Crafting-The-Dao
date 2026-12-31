@@ -85,6 +85,13 @@ public final class Shocks {
             }
             case PALM -> WorldEffects.add(new PalmShock(at, heading.toVector3f(), shock.size(), shock.far(), shock.roll() * Mth.DEG_TO_RAD));
             case RIPPLE -> WorldEffects.add(new RippleShock(body.level(), new Vec3(at.x, under(body).y, at.z), shock.size(), rgb));
+            case LASH -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new CrescentShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD, PikeShock.CRIMSON));
+                WorldEffects.add(new CrescentShock(at, heading.toVector3f(), aside, shock.size() * PikeShock.WITHIN, shock.arc() * Mth.DEG_TO_RAD, PikeShock.PALE));
+            }
+            case PIKE -> WorldEffects.add(new PikeShock(body, heading.toVector3f(), shock));
             case HANDS -> WorldEffects.add(new HandsShock(body, shock));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;

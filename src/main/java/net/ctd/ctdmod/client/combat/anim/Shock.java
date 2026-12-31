@@ -59,7 +59,11 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** Hands of light open behind the body, and leave one after the other. */
         HANDS("hands"),
         /** A wave runs in the ground, whose blocks jump one circle after the other. */
-        RIPPLE("ripple");
+        RIPPLE("ripple"),
+        /** A spear of light goes on where the point stops; {@code roll} is how far aside it leaves from, in blocks, and {@code delay} how long it waits there. */
+        PIKE("pike"),
+        /** The cut of a crescent, in the red of those spears whatever the weapon is. */
+        LASH("lash");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

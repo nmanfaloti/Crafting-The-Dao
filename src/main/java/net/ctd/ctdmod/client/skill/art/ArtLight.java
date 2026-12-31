@@ -2,14 +2,18 @@ package net.ctd.ctdmod.client.skill.art;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.ctd.ctdmod.client.vfx.Spirit;
 import net.ctd.ctdmod.skill.art.ArtColor;
+import it.unimi.dsi.fastutil.floats.FloatUnaryOperator;
+import net.ctd.ctdmod.client.vfx.DragonBody;
 import net.ctd.ctdmod.client.vfx.GoldenHand;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.client.vfx.TigerBody;
+import net.ctd.ctdmod.client.vfx.WarPikes;
 import net.ctd.ctdmod.client.combat.anim.BodyPose;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimation;
 import net.ctd.ctdmod.client.combat.anim.CombatAnimations;
@@ -182,6 +186,39 @@ public final class ArtLight {
     public void spreadHand(Vec3 at, Vec3 way, Vec3 fingers, float half, boolean right, int rgb, float shown) {
         if (shown > 0.01f) {
             GoldenHand.spread(fx, local(at), way.toVector3f(), fingers.toVector3f(), half, right, rgb, shown);
+        }
+    }
+
+    /**
+     * Spears of the Yang, painted at once, under all the light.
+     *
+     * @param foot  the origin of the model: see {@link WarPikes.Model}
+     * @param along where the points look, of length 1
+     * @param ahead what is before the model, as far as it is square to them
+     * @param heat  how much the blades burn, 0 to 1
+     */
+    public void pikes(WarPikes.Model model, Vec3 foot, Vec3 along, Vec3 ahead, float size, int rgb, float heat, float shown) {
+        if (shown > 0.01f) {
+            Vector3f up = along.toVector3f();
+            Vector3f front = ahead.toVector3f();
+            front.fma(-front.dot(up), up).normalize();
+            WarPikes.paint(fx, model, local(foot), up, front, size, rgb, heat, shown);
+        }
+    }
+
+    /**
+     * A dragon of red lacquer and gold whose body follows a path, painted at once, under all the light.
+     *
+     * @param path  from the distance behind its snout, in blocks
+     * @param thick share of its thickness that is left, from the same distance
+     */
+    public void dragon(Function<Float, Vec3> path, FloatUnaryOperator thick, float size, int rgb, int glow, float shown, int seed) {
+        if (shown > 0.01f) {
+            boolean far = local(path.apply(0f)).lengthSquared() > FAR * FAR;
+            DragonBody.render(fx.pose(), fx.buffers(), behind -> local(path.apply(behind)), null, size, thick, far, Spirit.Matter.LACQUER, rgb, glow, Math.min(1, shown), seed);
+            if (fx.buffers() instanceof MultiBufferSource.BufferSource now) {
+                now.endBatch();
+            }
         }
     }
 

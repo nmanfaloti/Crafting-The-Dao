@@ -30,20 +30,17 @@
     },
     "look": "pear_blossoms",
     "shape": {
-      "kind": "lines",
-      "pattern": "fan",
-      "range": 9,
-      "count": 7,
-      "length": 10,
-      "width": 1.6,
-      "high": 3,
-      "spread": 72,
-      "delay": 4,
-      "gap": 3,
-      "warn": 8,
-      "once": true,
-      "push": 0.4,
-      "lift": 0.15
+      "kind": "planted",
+      "range": 16,
+      "point": 1.2,
+      "radius": 4.4,
+      "high": 4,
+      "lands": 12,
+      "leaves": 5,
+      "takes": 7,
+      "share": 0.4,
+      "push": 0.6,
+      "lift": 0.35
     }
   }
 }

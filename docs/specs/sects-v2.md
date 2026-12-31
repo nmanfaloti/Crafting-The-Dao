@@ -100,6 +100,15 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Ultime**, *La Main qui couvre le ciel* : une main grande comme la cour tombe trois fois, chaque fois tournée. On survit entre les doigts, dont l'ombre se voit au sol.
 - Il laisse un manuel parmi *Les Mains se rejoignent*, *Le Lotus aux mille mains*, *La Main qui couvre le ciel*.
 
+### Chef des Yang (détail)
+- **Tenue** (validée sur images le 2026-12-31), *le Général aux sept lances* : armure de général, sept lances à fanions dans le dos.
+- **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements de longues piques, *La Percée* (il traverse tout avec sa lance, sur une ligne montrée 0,6 s avant), *Fleurs de poirier* (la lance jetée se plante, il la rejoint d'un bond : s'éloigner d'elle).
+- **Phase 2** (65 à 30 %) : le champ de bataille au couchant, plaine piquée de lances, sept étendards autour. Il ajoute *Sept Bannières* (il file entre sept lances plantées, chaque ligne est montrée avant) et *Le Rang de fer* (douze rangs de lances sortent du sol en ligne, puis frappent en sens inverse : quitter la ligne et ne pas y revenir).
+- **La charge** (épreuve, phases 2 et 3) : on ne peut plus le toucher. Des rangs de lances baissées, que personne ne tient, traversent le champ. Un trou manque dans chacun, jamais là où l'on est, toujours assez près pour y courir. Il redescend essoufflé.
+- **Phase 3** (sous 30 %) : le soleil et le ciel saignent. Des lances tombent où l'on était pendant le combat. *Le Dragon sort de sa lance* s'ajoute : balayage tout autour (rien ne se passe tout contre lui), puis le dragon jaillit droit devant, très loin.
+- **Ultime**, *Mille lances au couchant* : le ciel se couvre de lances pendant 3 s, puis elles tombent quatre fois par bandes, chaque fois tournées. On survit dans les bandes d'ombre, aussi larges que les autres.
+- Il laisse un manuel parmi *Le Rang de fer*, *Le Dragon sort de sa lance*, *Mille lances au couchant*.
+
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.
 
