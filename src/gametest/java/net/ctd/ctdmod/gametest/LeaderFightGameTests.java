@@ -22,15 +22,18 @@ import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.BlackSunShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.BoardShape;
 import net.ctd.ctdmod.skill.art.shape.ClosingShape;
 import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
+import net.ctd.ctdmod.skill.art.shape.DemonStepsShape;
 import net.ctd.ctdmod.skill.art.shape.EdictShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
 import net.ctd.ctdmod.skill.art.shape.HighTideShape;
 import net.ctd.ctdmod.skill.art.shape.LanternsShape;
+import net.ctd.ctdmod.skill.art.shape.LastLightShape;
 import net.ctd.ctdmod.skill.art.shape.LineShape;
 import net.ctd.ctdmod.skill.art.shape.MoonCutShape;
 import net.ctd.ctdmod.skill.art.shape.PalmsShape;
@@ -39,9 +42,11 @@ import net.ctd.ctdmod.skill.art.shape.RelayShape;
 import net.ctd.ctdmod.skill.art.shape.RollerShape;
 import net.ctd.ctdmod.skill.art.shape.SheatheShape;
 import net.ctd.ctdmod.skill.art.shape.SkySpearShape;
+import net.ctd.ctdmod.skill.art.shape.SootShape;
 import net.ctd.ctdmod.skill.art.shape.SpiderShape;
 import net.ctd.ctdmod.skill.art.shape.SwoopShape;
 import net.ctd.ctdmod.skill.art.shape.SwordsShape;
+import net.ctd.ctdmod.skill.art.shape.ThroneShape;
 import net.ctd.ctdmod.skill.art.shape.TideShape;
 import net.ctd.ctdmod.skill.art.shape.WheelShape;
 import net.ctd.ctdmod.skill.art.shape.WhirlShape;
@@ -97,7 +102,7 @@ public class LeaderFightGameTests {
         eachPhase(h, (rules, phase) -> ownArts(phase).forEach(art -> {
             ScoreShape shape = (ScoreShape) art.shape();
             // one stands far from the middle for what closes on it, on this side of the wall of the test for what runs over the ground, and off the rocks
-            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape || shape instanceof WhirlShape || shape instanceof HighTideShape || shape instanceof SheatheShape ? 3 : 7);
+            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape || shape instanceof WhirlShape || shape instanceof HighTideShape || shape instanceof SheatheShape || shape instanceof ThroneShape || shape instanceof DemonStepsShape ? 3 : 7);
             Score score = written(h, shape, middle, prey);
             if (score.beats().stream().noneMatch(beat -> touches(beat, body(new Vec3(prey.x, ground(score, prey), prey.z))))) {
                 misses.add(shape.kind());
@@ -185,6 +190,9 @@ public class LeaderFightGameTests {
                 // one jumps over it: rocks only help
                 case HighTideShape tide -> check(h, tide.low() < 1 && tide.timing().warn() >= 20 && tide.timing().gap() >= 20, "no time to jump again: " + tide);
                 case MoonCutShape moon -> check(h, moon.low() < 1 && moon.over() > 1.5 && moon.over() < 1.8 && moon.timing().warn() >= 16 && moon.timing().gap() >= moon.timing().warn(), "nobody can tell which it is: " + moon);
+                case SootShape soot -> check(h, soot.half() + 0.3 <= RUN * soot.timing().warn() && soot.trails() < 9, "no room beside the trails: " + soot);
+                case BlackSunShape sun -> check(h, sun.apart() + sun.lee() <= RUN * sun.timing().warn() && Math.toRadians(sun.turns()) * sun.lee() < RUN, "nobody can stay in a shadow: " + sun);
+                case LastLightShape light -> check(h, light.radius() + 0.3 <= RUN * light.timing().warn() && light.to() > 3 * light.radius(), "no clean corner: " + light);
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }
         }));

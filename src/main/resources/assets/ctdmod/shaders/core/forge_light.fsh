@@ -433,5 +433,23 @@ void main() {
         float fire = smoothstep(0.10, 0.0, abs(veins - 0.5)) * near;
         float l = inside * (0.10 + 0.30 * near + 0.35 * fire + 0.35 * exp(shape * 16.0)) + exp(-abs(shape) * 110.0) * 1.1 + exp(-max(shape, 0.0) * 26.0) * 0.22 * (1.0 - inside);
         fragColor = vec4(hot(l) * a, inside * (0.42 + 0.20 * near) * a);
+    } else if (effect == 41) {                                              // NIGHTFIRE: one tongue of black fire, its foot at y = -1, that burns red all around
+        float k = y * 0.5 + 0.5;
+        float sway = (grain(vec2(0.31, k * 0.20 - Temps * 0.30)).r - 0.5) * 1.5 * k * k;
+        float lick = grain(vec2(x * 0.30, y * 0.16 - Temps * 0.42)).b * 0.6 + grain(vec2(x * 0.75, y * 0.36 - Temps * 0.70)).g * 0.4 - 0.5;
+        float wide = 0.60 * pow(max(1.0 - k, 0.0), 0.75) * smoothstep(-0.10, 0.22, k);
+        float d = abs(x + sway) - wide - lick * (0.30 + 0.75 * k);
+        float core = smoothstep(-0.04, -0.16, d);
+        float burns = exp(-abs(d + 0.07) * 13.0) + exp(-max(d, 0.0) * 9.0) * 0.30;
+        float ends = smoothstep(1.0, 0.72, ax) * smoothstep(1.0, 0.70, y) * smoothstep(-1.0, -0.86, y);
+        vec3 fire = mix(tint.rgb, vec3(1.0, 0.62, 0.36), 0.55 * exp(-abs(d + 0.09) * 24.0));
+        fragColor = vec4((fire * burns * 1.15 + vec3(0.03, 0.01, 0.02) * core) * ends * a, core * 0.94 * ends * a);
+    } else if (effect == 42) {                                              // SCORCH: a round burn, dark, its ragged rim still red
+        float rag = grain(p * 0.32).b * 0.6 + grain(p * 0.85).g * 0.4 - 0.5;
+        float d = r - 0.72 - rag * 0.55;
+        float dark = smoothstep(0.04, -0.22, d);
+        float veins = smoothstep(0.045, 0.0, abs(grain(p * 0.50 + vec2(0.0, Temps * 0.02)).r - 0.5)) * smoothstep(0.0, -0.25, d);
+        float ends = smoothstep(1.0, 0.86, r);
+        fragColor = vec4(tint.rgb * (exp(-abs(d) * 16.0) * 0.85 + veins * 0.65) * ends * a, dark * 0.82 * ends * a);
     }
 }

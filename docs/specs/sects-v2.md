@@ -154,6 +154,16 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - **Style** `katana/silent` : quatre coups dégainés très rapides, chacun laisse une coupe fermée 2,2 s sur l'ennemi (huit au plus). V : traverse, la coupe s'ouvre derrière lui. Secret : il rengaine, toutes les coupes s'ouvrent ensemble.
 - **Monde** `moon_tide` : haut-fond noir sous un doigt d'eau, trois portes rouges vers une lune géante, rochers, pluie fine.
 
+### Chef du Démon Céleste (détail)
+
+- **Règle de la secte** : le feu noir reste au sol, la lumière est dévorée. Dernier chef, le plus dur (20 % de vie en plus).
+- **Phase 1** (100 %) : Suie (une traînée court jusqu'à la cible, prend feu et brûle 3 s), Mâchoires du Fléau. Épreuve : sept traînées partent de lui en étoile, on se tient entre deux.
+- **Phase 2** (65 %, dans son monde) : Soleil noir (le sol brûle 3 s, l'ombre des piliers protège mais tourne avec le soleil), Le Trône réclame (six feux, l'un derrière la cible, reviennent tous vers lui en ligne droite). Épreuve « La lumière rétrécit » : le rond de lumière passe de 20 à 7,5 blocs pendant que cinq feux s'y posent sous les joueurs.
+- **Phase 3** (30 %) : Pas du Démon Céleste (cinq pas vers la cible, de 3,2 à 6,4 blocs de rayon), Le Trône réclame, traînées au sol. Épreuve : Soleil noir sur toute l'arène, quatre piliers.
+- **Ultime**, Éclipse totale : six piliers s'écroulent un à un, tout brûle sauf l'ombre du dernier.
+- **Style** `sword/demon` : cinq coups, les trois derniers laissent du feu noir (14 feux au plus). Coup chargé : quatre feux en éventail. V : traverse et laisse une ligne de feu. Secret : tout le feu revient à la lame à travers les ennemis, puis explose autour.
+- **Monde** `black_throne` : cour noire suspendue sous une éclipse rouge, trône entre deux cornes.
+
 ## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
 Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
 

@@ -44,6 +44,7 @@ import combat_taiji as taiji  # noqa: E402
 import combat_family as family  # noqa: E402
 import combat_hidden_hands as hidden_hands  # noqa: E402
 import combat_emperor as emperor  # noqa: E402
+import combat_demon as demon  # noqa: E402
 import combat_seven_stars as seven_stars  # noqa: E402
 from combat_inherit import inherit  # noqa: E402
 from combat_moments import move, rest  # noqa: E402
@@ -100,7 +101,7 @@ IMPACTS = {**spear.IMPACTS}
 SLASHES = {**swallow.SLASHES}
 
 # the weapons that tell all of theirs in one place
-WEAPONS = (katana, scythe, daggers, bow, plum, tiger, arhat, taiji, family, hidden_hands, emperor, seven_stars, silent)
+WEAPONS = (katana, scythe, daggers, bow, plum, tiger, arhat, taiji, family, hidden_hands, emperor, demon, seven_stars, silent)
 # the moment from which a movement goes back to rest, when that takes more than the last one; and the weapons that only cut with one edge
 RESTS, ONE_EDGE = {}, set()
 # where only the head turns

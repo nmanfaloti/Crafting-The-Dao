@@ -21,6 +21,12 @@ import net.ctd.ctdmod.skill.art.shape.RelayShape;
 import net.ctd.ctdmod.skill.art.shape.SealShape;
 import net.ctd.ctdmod.skill.art.shape.YuStepsShape;
 import net.ctd.ctdmod.skill.art.shape.BandsShape;
+import net.ctd.ctdmod.skill.art.shape.SootShape;
+import net.ctd.ctdmod.skill.art.shape.BlackSunShape;
+import net.ctd.ctdmod.skill.art.shape.ThroneShape;
+import net.ctd.ctdmod.skill.art.shape.LastLightShape;
+import net.ctd.ctdmod.skill.art.shape.DemonStepsShape;
+import net.ctd.ctdmod.skill.art.shape.EclipseShape;
 import net.ctd.ctdmod.skill.art.shape.BellShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.BoardShape;
@@ -65,6 +71,12 @@ import net.ctd.ctdmod.skill.art.shape.WhirlShape;
 public interface ArtShape {
     Map<String, MapCodec<? extends ArtShape>> KINDS = Map.ofEntries(
             Map.entry(CrescentShape.KIND, CrescentShape.CODEC),
+            Map.entry(SootShape.KIND, SootShape.CODEC),
+            Map.entry(BlackSunShape.KIND, BlackSunShape.CODEC),
+            Map.entry(ThroneShape.KIND, ThroneShape.CODEC),
+            Map.entry(LastLightShape.KIND, LastLightShape.CODEC),
+            Map.entry(DemonStepsShape.KIND, DemonStepsShape.CODEC),
+            Map.entry(EclipseShape.KIND, EclipseShape.CODEC),
             Map.entry(BellShape.KIND, BellShape.CODEC),
             Map.entry(BlastShape.KIND, BlastShape.CODEC),
             Map.entry(LineShape.KIND, LineShape.CODEC),

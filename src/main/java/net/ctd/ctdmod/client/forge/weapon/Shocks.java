@@ -103,6 +103,11 @@ public final class Shocks {
                 Vec3 aside = heading.cross(new Vec3(0, 1, 0)).scale(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
                 WorldEffects.add(new InkShock(at, heading, aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
             }
+            case BLACK_ARC -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new BlackArcShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
             case STAR_ARC -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);

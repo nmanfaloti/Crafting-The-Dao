@@ -85,7 +85,9 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** A sword of the sky falls {@code roll} degrees to the right of what is ahead, and stays planted for a moment. */
         PLANTED_SWORD("planted_sword"),
         /** The sky comes down all around, sheet after sheet. */
-        PRESSURE("pressure");
+        PRESSURE("pressure"),
+        /** The cut of a crescent, black, that black fire is torn off. */
+        BLACK_ARC("black_arc");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;
