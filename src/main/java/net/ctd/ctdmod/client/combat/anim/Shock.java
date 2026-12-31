@@ -65,7 +65,11 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** Rings run on the ground as on a lake, and jets of ink stand up. */
         WATER("water"),
         /** The two halves of the great ultimate turn before the body, for as long as {@code delay}. */
-        TWO_INKS("two_inks");
+        TWO_INKS("two_inks"),
+        /** A spear of light goes on where the point stops; {@code roll} is how far aside it leaves from, in blocks, and {@code delay} how long it waits there. */
+        PIKE("pike"),
+        /** The cut of a crescent, in the red of those spears whatever the weapon is. */
+        LASH("lash");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

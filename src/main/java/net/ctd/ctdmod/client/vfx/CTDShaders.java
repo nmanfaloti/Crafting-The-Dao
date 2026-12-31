@@ -26,6 +26,7 @@ public final class CTDShaders {
     private static ShaderInstance goldenHand;
     private static ShaderInstance hole;
     private static ShaderInstance voidCrystal;
+    private static ShaderInstance warPike;
 
     private CTDShaders() {
     }
@@ -54,6 +55,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "hole"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> hole = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_crystal"), DefaultVertexFormat.NEW_ENTITY), s -> voidCrystal = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "war_pike"), MeshBuffer.FORMAT), s -> warPike = s);
     }
 
     /** Le monde intérieur (voir {@link net.ctd.ctdmod.client.flame.InnerWorld}). */
@@ -94,6 +97,11 @@ public final class CTDShaders {
     /** Le vide vu à travers les facettes d'un cristal (voir {@link VoidCrystal}). */
     static ShaderInstance voidCrystal() {
         return voidCrystal;
+    }
+
+    /** The spears of the Yang (see {@link WarPikes}). */
+    static ShaderInstance warPike() {
+        return warPike;
     }
 
     static ShaderInstance nuee() {

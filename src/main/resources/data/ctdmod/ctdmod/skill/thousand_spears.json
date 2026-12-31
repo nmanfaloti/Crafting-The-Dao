@@ -1,0 +1,48 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:yang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 24,
+    "posture": 60,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#F0322E",
+      "bright": "#FFE6DE"
+    },
+    "look": "thousand_spears",
+    "shape": {
+      "kind": "bands",
+      "range": 30,
+      "salvos": 4,
+      "turn": 60,
+      "bands": 7,
+      "width": 4,
+      "length": 48,
+      "high": 6,
+      "delay": 60,
+      "gap": 28,
+      "warn": 28,
+      "lift": 0.35,
+      "scar": 1.5
+    }
+  }
+}

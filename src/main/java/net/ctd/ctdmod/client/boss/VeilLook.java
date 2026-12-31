@@ -21,7 +21,8 @@ record VeilLook(float leaf, Vector3f low, Vector3f high, Vector3f deep, Vector3f
     private static final VeilLook LEAVES = new VeilLook(1, new Vector3f(0.02f, 0.05f, 0.06f), new Vector3f(0.06f, 0.13f, 0.16f), new Vector3f(0.07f, 0.20f, 0.12f), new Vector3f(0.40f, 0.58f, 0.32f), SoundEvents.BAMBOO_BREAK);
     private static final VeilLook GOLD = new VeilLook(0, new Vector3f(0.62f, 0.16f, 0.04f), new Vector3f(1, 0.78f, 0.34f), new Vector3f(0.95f, 0.55f, 0.10f), new Vector3f(1, 0.93f, 0.66f), SoundEvents.BELL_RESONATE);
     private static final VeilLook INK = new VeilLook(2, new Vector3f(0.86f, 0.87f, 0.89f), new Vector3f(0.96f, 0.96f, 0.97f), new Vector3f(0.01f, 0.012f, 0.02f), new Vector3f(0.10f, 0.11f, 0.13f), SoundEvents.PLAYER_SPLASH_HIGH_SPEED);
-    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES, TempleSky.WORLD, GOLD, InkSky.WORLD, INK);
+    private static final VeilLook SUNSET = new VeilLook(1, new Vector3f(0.20f, 0.02f, 0.03f), new Vector3f(0.98f, 0.42f, 0.14f), new Vector3f(0.55f, 0.04f, 0.04f), new Vector3f(1, 0.55f, 0.28f), SoundEvents.TRIDENT_RIPTIDE_1.value());
+    static final Map<ResourceKey<Level>, VeilLook> ALL = Map.of(PlumSky.WORLD, PETALS, BambooSky.WORLD, LEAVES, TempleSky.WORLD, GOLD, InkSky.WORLD, INK, SunsetSky.WORLD, SUNSET);
 
     static VeilLook of(ResourceKey<Level> world) {
         return ALL.getOrDefault(world, PETALS);

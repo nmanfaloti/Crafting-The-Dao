@@ -19,6 +19,7 @@ import net.ctd.ctdmod.combat.boon.Swallows;
 import net.ctd.ctdmod.combat.boon.Lurking;
 import net.ctd.ctdmod.combat.boon.Tolling;
 import net.ctd.ctdmod.combat.boon.Vanished;
+import net.ctd.ctdmod.combat.boon.Rushing;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -35,7 +36,8 @@ public final class BoonLights {
             Map.entry(Tolling.KEY, BellAura::new),
             Map.entry(Cling.KEY, ClingLight::new),
             Map.entry(Circle.KEY, CircleLight::new),
-            Map.entry(Hoard.KEY, HoardLight::new));
+            Map.entry(Hoard.KEY, HoardLight::new),
+            Map.entry(Rushing.KEY, RushVeil::new));
     private static final List<BoonLight> LIT = new ArrayList<>();
 
     private BoonLights() {

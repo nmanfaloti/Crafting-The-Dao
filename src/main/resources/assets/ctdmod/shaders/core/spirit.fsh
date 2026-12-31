@@ -129,6 +129,20 @@ void main() {
         light += tint.rgb * (0.10 + 0.20 * vein);
         light += vec3(1.0, 0.86, 0.55) * smoothstep(0.16, 0.04, skin.y) * 0.5;                  // its heart
         cover = 0.96;
+    } else if (kind == 9) {                              // LACQUER: dark red scales, each edged with gold, and fire that runs under them
+        vec2 cell = vec2(skin.x * 10.0, skin.y * 110.0);
+        cell.x += mod(floor(cell.y), 2.0) * 0.5;
+        vec2 in_ = fract(cell) - vec2(0.5, 0.30);
+        float off = length(in_ * vec2(1.0, 0.85));
+        float edge = smoothstep(0.36, 0.46, off) * (1.0 - smoothstep(0.50, 0.62, off));
+        float gleam = pow(day, 3.0);
+        vec3 gold = mix(vec3(0.62, 0.30, 0.06), vec3(1.0, 0.82, 0.40), gleam);
+        light = mix(tint.rgb * 0.16, tint.rgb * 0.85, day * (1.0 - smoothstep(0.10, 0.62, off)));
+        light = mix(light, gold, edge * 0.85);
+        light = mix(light, gold * 1.15, smoothstep(0.42, 0.49, abs(skin.x - 0.5)));             // its mane and its spine
+        light += vec3(1.0, 0.42, 0.10) * pow(0.5 + 0.5 * sin(skin.y * 20.0 - t * 9.0), 8.0) * 0.35;
+        light += vec3(1.0, 0.66, 0.26) * pow(rim, 2.6) * 0.75;
+        cover = 0.97;
     } else {                                             // POD: gold in the light of the lotus
         light = mix(vec3(0.75, 0.42, 0.20), vec3(1.0, 0.90, 0.55), day * 0.6 + skin.y * 0.4);
         light += mix(tint.rgb, vec3(1.0), 0.5) * (pow(rim, 2.0) * 0.6 + 0.20 + 0.15 * sin(t * 2.0));
