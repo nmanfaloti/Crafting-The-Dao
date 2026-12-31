@@ -54,7 +54,7 @@ final class SkillSets {
         PacketDistributor.sendToServer(new UseSkillSetPayload(wanted));
         wanted = NOTHING;
         // The interface of the fight and the page show it already
-        if (!CombatHud.isShown() && Minecraft.getInstance().screen == null) {
+        if (!CombatHud.showsFight() && Minecraft.getInstance().screen == null) {
             PlayerSkills skills = SkillKnowledge.of(player);
             player.displayClientMessage(Component.translatable("message.ctdmod.skill_set", skills.set() + 1,
                     skills.slots().stream().flatMap(Optional::stream).map(skill -> Skills.title(skill).getString()).collect(Collectors.joining(" · "))), true);

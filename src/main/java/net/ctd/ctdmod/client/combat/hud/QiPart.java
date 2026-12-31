@@ -8,7 +8,7 @@ import net.ctd.ctdmod.client.ui.UiTheme;
 import net.ctd.ctdmod.client.ui.widget.UiBlade;
 import net.ctd.ctdmod.data.ReserveQi;
 
-/** The reserve of Qi of the player, facing their life. Nothing before Qi Gathering opens it. */
+/** The reserve of Qi of the player, facing their life. An empty bar before Qi Gathering opens it. */
 final class QiPart implements HudPart {
     private static final SlantPainter.Look QI = new SlantPainter.Look(0xFF4A96E8, 0xFFC4E8FF);
 
@@ -16,12 +16,16 @@ final class QiPart implements HudPart {
     /** The least that can be seen, however little it takes. */
     private static final float SEEN = 0.12f;
 
+    private static final float SEALED = 0.5f;
+
     private final UiBlade blade = new UiBlade();
 
     @Override
     public void draw(Frame frame) {
         float max = ReserveQi.max(frame.player());
         if (max == 0) {
+            // Not opened yet: the empty bar tells there is something to open
+            blade.beam(frame.graphics(), frame.beam(true), 0, QI, 0, QI, SEALED * frame.alpha());
             return;
         }
         float left = ReserveQi.valeur(frame.player());
