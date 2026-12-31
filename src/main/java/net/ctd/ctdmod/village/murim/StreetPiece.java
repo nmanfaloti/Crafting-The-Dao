@@ -49,7 +49,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
     /** The longest one. */
     private static final int LADDER = 24;
     /** The land would hide the walls, and must not come up to a deck. */
-    private static final Set<Surface> BARE = EnumSet.of(Surface.TERRACE, Surface.WALL, Surface.RAIL, Surface.DECK, Surface.PILE, Surface.QUAY);
+    private static final Set<Surface> BARE = EnumSet.of(Surface.TERRACE, Surface.WALL, Surface.RAIL, Surface.DECK, Surface.PILE, Surface.QUAY, Surface.CANAL, Surface.BANK);
 
     /** @param step the way up, none if it is flat */
     private record Cell(BlockPos ground, Surface surface, int step) {
@@ -114,7 +114,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
     }
 
     private static boolean isWalked(Surface surface) {
-        return surface != Surface.VERGE && surface != Surface.STAKE && surface != Surface.RAIL;
+        return surface != Surface.VERGE && surface != Surface.STAKE && surface != Surface.RAIL && surface != Surface.CANAL;
     }
 
     @Override
@@ -135,6 +135,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
             boolean isStep = cell.step != NO_STEP;
             if (cell.surface == Surface.DECK) {
                 level.setBlock(cell.ground, materials.paving().getState(random, cell.ground), Block.UPDATE_CLIENTS);
+            } else if (cell.surface == Surface.CANAL) {
+                dig(level, cell.ground);
             } else {
                 lay(level, random, cell);
             }
@@ -148,6 +150,8 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
                     drive(level, fixture);
                 } else if (fixture.fitting() == Fitting.LADDER) {
                     hang(level, fixture);
+                } else if (fixture.fitting() == Fitting.STEP) {
+                    level.setBlock(fixture.pos(), wet(level, fixture.pos(), materials.step().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(fixture.variant()))), Block.UPDATE_CLIENTS);
                 } else {
                     level.setBlock(fixture.pos(), state(fixture), Block.UPDATE_CLIENTS);
                     Groundwork.settle(level, fixture.pos());
@@ -156,21 +160,42 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         }
     }
 
+    /** Full of water, over a bottom of stone if there is none. */
+    private void dig(WorldGenLevel level, BlockPos ground) {
+        level.setBlock(ground, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (int i = 1; i <= VillagePlan.DEPTH; i++) {
+            level.setBlock(ground.below(i), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        BlockPos bottom = ground.below(VillagePlan.DEPTH + 1);
+        if (!level.getBlockState(bottom).isSolid() && !level.getFluidState(bottom).is(FluidTags.WATER)) {
+            level.setBlock(bottom, style.materials().foundation(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static BlockState wet(WorldGenLevel level, BlockPos at, BlockState state) {
+        return state.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(at).is(FluidTags.WATER));
+    }
+
     private void lay(WorldGenLevel level, RandomSource random, Cell cell) {
         VillageStyle.Materials materials = style.materials();
+        if (cell.surface == Surface.BANK) {
+            for (int i = 1; i <= VillagePlan.DEPTH + 1; i++) {
+                level.setBlock(cell.ground.below(i), materials.wall().getState(random, cell.ground.below(i)), Block.UPDATE_CLIENTS);
+            }
+        }
         Groundwork.lay(level, cell.ground, switch (cell.surface) {
-            case PAVED, PILE -> materials.paving().getState(random, cell.ground);
+            case PAVED, PILE, BANK -> materials.paving().getState(random, cell.ground);
             // A path would turn to dirt under a step
             case PATH -> (cell.step != NO_STEP ? materials.paving() : materials.path()).getState(random, cell.ground);
             case VERGE, STAKE -> materials.verge();
             case STAIRS, TERRACE -> materials.foundation();
             case WALL, RAIL, QUAY -> materials.wall().getState(random, cell.ground);
-            case DECK -> throw new IllegalStateException("Nothing is under a deck");
+            case DECK, CANAL -> throw new IllegalStateException("There is no ground");
         }, below -> switch (cell.surface) {
             case PAVED, PATH, VERGE, STAKE, PILE -> materials.soil();
-            case STAIRS, TERRACE, QUAY -> materials.foundation();
+            case STAIRS, TERRACE, QUAY, BANK -> materials.foundation();
             case WALL, RAIL -> materials.wall().getState(random, below);
-            case DECK -> throw new IllegalStateException("Nothing is under a deck");
+            case DECK, CANAL -> throw new IllegalStateException("There is no ground");
         });
     }
 
@@ -189,7 +214,7 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
         BlockState rungs = Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(ladder.variant()));
         BlockPos.MutableBlockPos at = ladder.pos().mutable();
         for (int i = 0; i < LADDER && !level.getBlockState(at).isSolid(); i++) {
-            level.setBlock(at, rungs.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(at).is(FluidTags.WATER)), Block.UPDATE_CLIENTS);
+            level.setBlock(at, wet(level, at, rungs), Block.UPDATE_CLIENTS);
             at.move(Direction.DOWN);
         }
     }
@@ -209,6 +234,9 @@ public class StreetPiece extends StructurePiece implements PieceBeardifierModifi
             case CLOTH -> shade().cloths().get(fixture.variant() % shade().cloths().size());
             case STAKE -> style.palisade().orElseThrow().stake();
             case LADDER -> Blocks.LADDER.defaultBlockState();
+            case STEP -> materials.step();
+            case PLANT -> style.waterside().orElseThrow().plant();
+            case SEAT -> style.waterside().orElseThrow().seat().trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(fixture.variant()));
             case LINE_X -> line(materials, Direction.Axis.X, fixture.pos());
             case LINE_Z -> line(materials, Direction.Axis.Z, fixture.pos());
         };

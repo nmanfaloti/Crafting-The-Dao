@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    "PPP"
+  ],
+  "key": {
+    "T": {
+      "item": "ctdmod:black_roof_tiles"
+    },
+    "P": {
+      "item": "ctdmod:white_plaster"
+    }
+  },
+  "result": {
+    "id": "ctdmod:black_roof_ridge",
+    "count": 6
+  }
+}

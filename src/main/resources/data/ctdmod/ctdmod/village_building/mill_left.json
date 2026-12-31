@@ -1,0 +1,7 @@
+{
+  "template": "ctdmod:village/murim/mill_left",
+  "sunk": 4,
+  "door": 6,
+  "homes": 1,
+  "wall": 9
+}

@@ -90,7 +90,8 @@ public class MurimVillageGameTests {
             new Kind(id("snowy"), id("small_snowy"), 11, 7), new Kind(id("snowy"), id("medium_snowy"), 24, 16), new Kind(id("snowy"), id("large_snowy"), 40, 30),
             new Kind(id("mountain"), id("small_mountain"), 12, 7), new Kind(id("mountain"), id("medium_mountain"), 22, 16),
             new Kind(id("swamp"), id("small_swamp"), 11, 7), new Kind(id("swamp"), id("medium_swamp"), 22, 16),
-            new Kind(id("harbor"), id("small_harbor"), 11, 7), new Kind(id("harbor"), id("medium_harbor"), 24, 16), new Kind(id("harbor"), id("large_harbor"), 36, 30));
+            new Kind(id("harbor"), id("small_harbor"), 11, 7), new Kind(id("harbor"), id("medium_harbor"), 24, 16), new Kind(id("harbor"), id("large_harbor"), 36, 30),
+            new Kind(id("river"), id("small_river"), 13, 7), new Kind(id("river"), id("medium_river"), 24, 16), new Kind(id("river"), id("large_river"), 40, 30));
 
     /** A village of this style and size, and how many buildings and people it has at least. */
     private record Kind(ResourceLocation style, ResourceLocation size, int buildings, int people) {
@@ -111,16 +112,21 @@ public class MurimVillageGameTests {
     private static Kind kind(String bulk, String style) {
         return KINDS.stream().filter(kind -> kind.toString().equals(bulk + " " + style)).findFirst().orElseThrow();
     }
-    /** Of ten places, those that suit a village at least: a beach is often only that of a pond, or of an island, and jungles have steep hills. */
-    private static final Map<String, Integer> SHARES = Map.of("small swamp", 6, "medium swamp", 5, "small harbor", 6, "medium harbor", 3, "large harbor", 1);
+    /** Of thirty places, those that suit a village at least: a beach is often only that of a pond, or of an island, jungles have steep hills, and rivers turn. */
+    private static final Map<String, Integer> SHARES = Map.of("small swamp", 18, "medium swamp", 15, "small harbor", 18, "medium harbor", 9, "large harbor", 3, "small river", 10, "medium river", 7, "large river", 1);
+
+    /** Over the canal of each size, and at least on its water. */
+    private static final Map<String, Integer> BRIDGES = Map.of("small", 1, "medium", 3, "large", 4);
+    private static final Map<String, Integer> BOATS = Map.of("small", 1, "medium", 3, "large", 5);
 
     /** One walks around these. */
-    private static final Set<Fitting> NARROW = Set.of(Fitting.LAMP, Fitting.POST, Fitting.PILLAR, Fitting.STAKE, Fitting.PARAPET);
+    private static final Set<Fitting> NARROW = Set.of(Fitting.LAMP, Fitting.POST, Fitting.PILLAR, Fitting.STAKE, Fitting.PARAPET, Fitting.SEAT);
     private static final int DARK = 13;
     private static final int FURTHEST = 8 * 16 + 8;
     private static final long SEED = 7;
     /** Chunks looked at for places: some lands are rare. */
     private static final int WIDE = 1200;
+    private static final int INLAND = 5;
 
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, name);
@@ -158,6 +164,9 @@ public class MurimVillageGameTests {
         if (size.stilts().isPresent()) {
             return List.of((x, z) -> 58, MurimVillageGameTests::marsh, (x, z) -> hills(x, z) - 4);
         }
+        if (size.canal().isPresent()) {
+            return List.of(MurimVillageGameTests::river, (x, z) -> Math.min(river(x, z), 64));
+        }
         return size.quay().isPresent() ? List.of(MurimVillageGameTests::coast, (x, z) -> Math.min(coast(x, z), 64)) : List.of((x, z) -> 70, MurimVillageGameTests::hills, MurimVillageGameTests::mountain);
     }
 
@@ -169,6 +178,16 @@ public class MurimVillageGameTests {
     private static int coast(int x, int z) {
         double far = z + 292 + 5 * Math.sin(x / 40.0);
         return (int) Math.round(far > 0 ? Math.max(48, 63 - far * 0.6) : Math.min(76, 63 - far * 0.12));
+    }
+
+    /** It goes from west to east, twenty blocks wide, between two banks. */
+    private static int river(int x, int z) {
+        double far = Math.abs(z + 280 + 3 * Math.sin(x / 40.0)) - 11;
+        return (int) Math.round(far < 0 ? Math.max(56, 62 + far * 2) : Math.min(74, 63 + far * 0.12));
+    }
+
+    private static IntBinaryOperator water(GameTestHelper h, Kind kind) {
+        return size(h, kind).canal().isPresent() ? MurimVillageGameTests::river : MurimVillageGameTests::coast;
     }
 
     /** The way down that suits this land best. */
@@ -249,7 +268,7 @@ public class MurimVillageGameTests {
             for (int seed = 0; seed < PLANS; seed++) {
                 for (Kind kind : KINDS) {
                     if (kind.bulk().equals("large")) {
-                        IntBinaryOperator land = size(h, kind).quay().isPresent() ? MurimVillageGameTests::coast : ground;
+                        IntBinaryOperator land = size(h, kind).quay().isPresent() ? water(h, kind) : ground;
                         plan(h, kind, land, seed).ifPresent(town -> checkWall(h, town, land));
                     }
                 }
@@ -310,9 +329,10 @@ public class MurimVillageGameTests {
     }
 
     private static void checkWall(GameTestHelper h, VillagePlan town, IntBinaryOperator ground) {
-        List<Placed> gates = town.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.THROUGH).toList();
+        List<Placed> gates = town.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.THROUGH || placed.footing() == VillagePlan.Footing.ASTRIDE).toList();
         List<Placed> towers = town.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.TOWER).toList();
-        if (gates.size() != (town.ways().values().stream().anyMatch(way -> way.surface() == VillagePlan.Surface.QUAY) ? 1 : 2) || towers.size() < 4) {
+        boolean isOpen = town.ways().values().stream().anyMatch(way -> way.surface() == VillagePlan.Surface.QUAY) && town.ways().values().stream().noneMatch(way -> way.surface() == VillagePlan.Surface.CANAL);
+        if (gates.size() != (isOpen ? 1 : 2) || towers.size() < 4) {
             h.fail(gates.size() + " gates and " + towers.size() + " towers");
         }
         Set<Long> parapets = new HashSet<>();
@@ -368,12 +388,13 @@ public class MurimVillageGameTests {
                 continue;
             }
             if (placed.footing() == VillagePlan.Footing.AFLOAT) {
-                if (buildings.stream().noneMatch(pier -> pier.footing() == VillagePlan.Footing.PIER && pier.box().isInside(placed.door()))) {
+                if (buildings.stream().noneMatch(pier -> pier.footing() == VillagePlan.Footing.PIER && pier.box().isInside(placed.door())) && !reached.contains(placed.door())) {
                     h.fail(which + "no pier to " + placed.id());
                 }
                 continue;
             }
-            if (!reached.contains(placed.door())) {
+            // One goes through a gate over the water on its sides
+            if (placed.footing() == VillagePlan.Footing.ASTRIDE ? reached.stream().noneMatch(at -> at.distManhattan(placed.door()) < 8) : !reached.contains(placed.door())) {
                 h.fail(which + "no way to " + placed.id() + " at " + placed.door());
             }
             if (Math.abs(placed.door().getY() - placed.ground()) > 1) {
@@ -391,13 +412,21 @@ public class MurimVillageGameTests {
     /** All the ground that can be reached from the entrance, one step at a time, around what stands there. */
     private static Set<BlockPos> walk(VillagePlan plan) {
         Set<Long> blocked = new HashSet<>();
+        List<BoundingBox> bridges = new ArrayList<>();
         plan.fixtures().stream().filter(fixture -> NARROW.contains(fixture.fitting())).forEach(fixture -> blocked.add(fixture.pos().atY(0).asLong()));
         for (Placed placed : plan.buildings()) {
-            if (placed.footing() == VillagePlan.Footing.OVER || placed.footing() == VillagePlan.Footing.THROUGH) {
+            if (placed.footing() == VillagePlan.Footing.OVER || placed.footing() == VillagePlan.Footing.THROUGH || placed.footing() == VillagePlan.Footing.ASTRIDE) {
+                bridges.add(placed.box());
                 continue;
             }
             BlockPos.betweenClosed(placed.box().minX(), 0, placed.box().minZ(), placed.box().maxX(), 0, placed.box().maxZ()).forEach(at -> blocked.add(at.asLong()));
         }
+        // One does not swim, nor go through a gate on the water
+        plan.ways().forEach((column, way) -> {
+            if (way.surface() == VillagePlan.Surface.CANAL && bridges.stream().noneMatch(bridge -> bridge.minY() >= way.y() && bridge.isInside(BlockPos.of(column).atY(bridge.minY())))) {
+                blocked.add(column);
+            }
+        });
         Set<BlockPos> reached = new HashSet<>();
         Deque<BlockPos> next = new ArrayDeque<>(List.of(plan.entrance()));
         while (!next.isEmpty()) {
@@ -569,6 +598,21 @@ public class MurimVillageGameTests {
         findTheirPlace(h, kind("large", "harbor"));
     }
 
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void smallRiverVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("small", "river"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void mediumRiverVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("medium", "river"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void largeRiverVillagesFindTheirPlace(GameTestHelper h) {
+        findTheirPlace(h, kind("large", "river"));
+    }
+
     private static void findTheirPlace(GameTestHelper h, Kind kind) {
         ServerLevel level = h.getLevel();
         RegistryAccess registries = level.registryAccess();
@@ -580,7 +624,8 @@ public class MurimVillageGameTests {
         for (int x = -WIDE; x <= WIDE && home.size() < 30; x += 20) {
             for (int z = -WIDE; z <= WIDE && home.size() < 30; z += 20) {
                 if (village.biomes().contains(biomes.getNoiseBiome(x * 4, 18, z * 4, noise.sampler()))) {
-                    home.add(new ChunkPos(x, z));
+                    // A river is too narrow for a village to start in it: its middle is this far behind the bank
+                    home.add(new ChunkPos(size(h, kind).canal().isPresent() ? x + INLAND : x, z));
                 }
             }
         }
@@ -605,8 +650,71 @@ public class MurimVillageGameTests {
         }
         CTDMod.LOGGER.info("VILLAGE {} {}/{} {} in {} ms", kind, found, home.size(), one, times);
         // One is not always at home there: its middle may be out of its biomes
-        if (found * 10 < home.size() * SHARES.getOrDefault(kind.toString(), 8)) {
+        if (found * 30 < home.size() * SHARES.getOrDefault(kind.toString(), 24)) {
             h.fail("A place " + found + " times in " + home.size());
+        }
+        h.succeed();
+    }
+
+    /** Full of water from the basin to the river, with stairs to come out of it, and bridges over it. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void canalsComeToTheRiver(GameTestHelper h) {
+        for (Kind kind : List.of(kind("small", "river"), kind("medium", "river"), kind("large", "river"))) {
+            for (int seed = 0; seed < PLANS; seed++) {
+                Optional<VillagePlan> found = plan(h, kind, MurimVillageGameTests::river, seed);
+                if (found.isEmpty()) {
+                    continue;
+                }
+                VillagePlan plan = found.get();
+                String which = kind + " seed " + seed + ": ";
+                Set<Long> water = new HashSet<>();
+                plan.ways().forEach((column, way) -> {
+                    if (way.surface() == VillagePlan.Surface.CANAL) {
+                        water.add(column);
+                    }
+                });
+                Set<Long> seen = new HashSet<>(List.of(water.iterator().next()));
+                Deque<Long> next = new ArrayDeque<>(seen);
+                boolean isRiver = false;
+                while (!next.isEmpty()) {
+                    BlockPos at = BlockPos.of(next.poll());
+                    for (Direction side : Direction.Plane.HORIZONTAL) {
+                        long other = at.relative(side).asLong();
+                        if (water.contains(other)) {
+                            if (seen.add(other)) {
+                                next.add(other);
+                            }
+                        } else {
+                            VillagePlan.Way way = plan.ways().get(other);
+                            isRiver |= way == null && river(BlockPos.getX(other), BlockPos.getZ(other)) < 62;
+                            if (way != null && way.surface() != VillagePlan.Surface.BANK) {
+                                h.fail(which + way + " by the water");
+                            }
+                        }
+                    }
+                }
+                if (seen.size() != water.size() || !isRiver) {
+                    h.fail(which + "the canal is cut");
+                }
+                if (plan.fixtures().stream().filter(fixture -> fixture.fitting() == Fitting.PLANT).anyMatch(plant -> !water.contains(plant.pos().atY(0).asLong()))) {
+                    h.fail(which + "a plant on the ground");
+                }
+                List<BlockPos> steps = plan.fixtures().stream().filter(fixture -> fixture.fitting() == Fitting.STEP).map(VillagePlan.Fixture::pos).toList();
+                if (steps.size() < 12) {
+                    h.fail(which + "no way out of the water");
+                }
+                for (Placed placed : plan.buildings()) {
+                    boolean isAbove = placed.footing() != VillagePlan.Footing.FLAT && placed.footing() != VillagePlan.Footing.RAISED && !placed.isWild();
+                    if (!isAbove && BlockPos.betweenClosedStream(placed.box().minX(), 0, placed.box().minZ(), placed.box().maxX(), 0, placed.box().maxZ()).anyMatch(at -> water.contains(at.asLong()))) {
+                        h.fail(which + placed.id() + " is in the water");
+                    }
+                }
+                long bridges = plan.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.OVER).count();
+                long boats = plan.buildings().stream().filter(placed -> placed.footing() == VillagePlan.Footing.AFLOAT).count();
+                if (bridges != BRIDGES.get(kind.bulk()) || boats < BOATS.get(kind.bulk())) {
+                    h.fail(which + bridges + " bridges, " + boats + " boats");
+                }
+            }
         }
         h.succeed();
     }
@@ -619,7 +727,7 @@ public class MurimVillageGameTests {
             // Nothing is shaped under stilts
             for (int seed = 0; seed < 8 && size(h, kind).stilts().isEmpty(); seed++) {
                 boolean isQuay = size(h, kind).quay().isPresent();
-                Relief land = new Relief(isQuay ? MurimVillageGameTests::coast : cliff);
+                Relief land = new Relief(isQuay ? water(h, kind) : cliff);
                 BlockPos centre = new BlockPos(100, 0, -300);
                 boolean isTiered = size(h, kind).tiers().isPresent();
                 Tiers tiers = isTiered ? tiers(h, kind, land, seed) : null;
@@ -630,11 +738,12 @@ public class MurimVillageGameTests {
                     h.fail(kind + " finds no place on shaped land");
                     return;
                 }
-                Earthwork earth = new Earthwork(plan, h.getLevel().registryAccess().registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(kind.style()).earth(), land, shaped, 63, new BoundingBox(centre).inflatedBy(134));
+                Earthwork earth = new Earthwork(plan, h.getLevel().registryAccess().registryOrThrow(CTDRegistries.VILLAGE_STYLE).get(kind.style()).earth(), land, shaped, 63, new BoundingBox(centre).inflatedBy(200));
                 for (Placed placed : earth.settle(plan).buildings()) {
                     BlockPos middle = placed.box().getCenter();
                     if (placed.footing() == VillagePlan.Footing.PIER || placed.footing() == VillagePlan.Footing.AFLOAT) {
-                        if (earth.cell(middle.getX(), middle.getZ()).isPresent()) {
+                        // The land of a canal is dug once it is shaped
+                        if (size(h, kind).canal().isEmpty() && earth.cell(middle.getX(), middle.getZ()).isPresent()) {
                             h.fail(kind + ": the sea is filled under " + placed.id());
                         }
                         continue;
@@ -919,7 +1028,7 @@ public class MurimVillageGameTests {
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(BlockPos.ZERO).above(180);
         VillagePlan whole = plan(h, PLAIN, (x, z) -> at.getY(), 3).orElseThrow();
-        List<Placed> houses = List.of(move(whole, "relay", at), move(whole, "caravan", at.south(60)), move(whole, "pier", at.south(100)));
+        List<Placed> houses = List.of(move(whole, "relay", at), move(whole, "caravan", at.south(60)), move(whole, "pier", at.east(40)));
         var chunks = level.getChunkSource();
         var context = new Structure.GenerationContext(level.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), level.getStructureManager(), SEED, new ChunkPos(at), level, biome -> true);
         var village = new MurimVillageStructure(new Structure.StructureSettings(HolderSet.<Biome>direct(List.<Holder<Biome>>of())), ResourceKey.create(CTDRegistries.VILLAGE_STYLE, id("desert")), ResourceKey.create(CTDRegistries.VILLAGE_SIZE, SMALL));

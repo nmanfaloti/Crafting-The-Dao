@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param sunk  how many of its first layers go into the ground
  * @param door  where one comes in, along its front
  * @param homes how many can live there
- * @param wall  when it is part of the wall of a town: rows from its front to the middle of that wall
+ * @param wall  when it is part of the wall of a town: rows from its front to the middle of that wall; when it is on a bank, to the edge of the water
  */
 public record VillageBuilding(ResourceLocation template, int sunk, int door, int homes, int wall) {
     public static final Codec<VillageBuilding> CODEC = RecordCodecBuilder.create(in -> in.group(

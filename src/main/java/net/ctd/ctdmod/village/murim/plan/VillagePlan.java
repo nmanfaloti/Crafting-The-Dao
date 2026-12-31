@@ -29,6 +29,8 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
 
     /** Between two posts under a floor. */
     public static final int BAY = 4;
+    /** Of water in a canal. */
+    public static final int DEPTH = 3;
 
     /** How something stands on the ground. */
     public enum Footing {
@@ -51,7 +53,9 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         /** Over the sea, on its own posts: they go down to the bottom. */
         PIER,
         /** On the sea. */
-        AFLOAT
+        AFLOAT,
+        /** On the wall of the town, where a canal goes through. */
+        ASTRIDE
     }
 
     /** @param y of the ground */
@@ -73,7 +77,11 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         /** The same, on a post that goes down to the ground. */
         PILE,
         /** The stone between the houses and the sea. */
-        QUAY
+        QUAY,
+        /** Dug: its water is just under the ground. */
+        CANAL,
+        /** The street at the edge of it, over a wall as deep as the water. */
+        BANK
     }
 
     public enum Fitting {
@@ -85,7 +93,12 @@ public record VillagePlan(List<Placed> buildings, Map<Long, Way> ways, List<Fixt
         /** A whole stake: its variant is its height. */
         STAKE,
         /** Down to the ground: its variant is the way it looks. */
-        LADDER;
+        LADDER,
+        /** Into the water, or out of it: its variant is the way up. */
+        STEP,
+        PLANT,
+        /** Its variant is the way it looks. */
+        SEAT;
 
         public boolean isLight() {
             return this == LAMP || this == LINE_X || this == LINE_Z || this == HANGING;

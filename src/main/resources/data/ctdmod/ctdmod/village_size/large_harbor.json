@@ -43,7 +43,8 @@
   },
   "quay": {
     "depth": 12,
-    "half": 56
+    "half": 56,
+    "beyond": 7
   },
   "wanted": [
     {

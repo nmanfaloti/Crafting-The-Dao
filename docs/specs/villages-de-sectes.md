@@ -296,7 +296,49 @@ Constaté en codant : une plage n'est retenue que si la mer est assez profonde d
 
 ![Lot 4c en jeu](villages-de-sectes/lot4c-en-jeu.jpg)
 
-**Lot 4d : rivières et lacs** — un canal creusé longe la grand-rue, avec quais, ponts en arc et barques. Le reste du QCM se fera après le lot 4c.
+**Lot 4d : bord de rivière, village à canal** — choix du 31/12/2026, spec et images validées, codé et essayé en jeu
+
+| Sujet | Village à canal |
+|---|---|
+| Lieu | Sur la berge d'une vraie rivière : le canal du village la rejoint. Pas de village au bord des lacs |
+| Tailles | Petit, moyen, grand, à 60 / 30 / 10 % |
+| Forme | Un canal de 7 blocs de large au milieu de la grand-rue, une rue de chaque côté, des ponts en arc entre les deux, le dojo au bout |
+| Murs et toits | Enduit blanc, bois sombre, tuiles noires |
+| Sol des rues *(par défaut)* | Dalles et pavés de pierre ; bords du canal en pierre, un peu moussus |
+| Bâtiments à lui | Maison de thé sur l'eau, moulin à eau, teinturerie de soie, pont couvert |
+| Vie sur l'eau | Barques-étals en blocs, marches vers l'eau, saules et lotus. Pas de vrais bateaux |
+| Enceinte *(par défaut)* | Muraille au grand seulement, avec une porte d'eau où passe le canal |
+| Sectes | Namgung, taoïstes |
+| Butin *(par défaut)* | Même valeur qu'en plaine, avec soie (ficelle et laine), teintures, papier et poissons de rivière |
+
+- **Canal** *(par défaut)* : l'eau est au niveau de la rivière, 3 blocs de profondeur, les quais 1 ou 2 blocs au-dessus. Il part d'un bassin devant le dojo et finit dans la rivière. Il est à un seul niveau, sans écluse : une berge trop haute ou trop en pente n'est pas choisie.
+- **Rivière :** elle n'est ni comblée ni déplacée. Seule l'arrivée du canal est creusée dans la berge.
+- **Ponts** *(par défaut)* : en arc, avec des marches que l'on monte à pied ; un bateau passe dessous. Un pont au moins tous les 30 blocs environ.
+- **Marches vers l'eau :** des escaliers de pierre dans le quai, des deux côtés, tous les 20 blocs environ : on peut toujours sortir du canal.
+- **Bord de l'eau** *(par défaut)* : pas de garde-corps continu ; des lanternes, des saules, des bancs et quelques balustrades.
+- **Moulin** *(par défaut)* : la roue est en blocs et ne tourne pas ; la meule est à l'intérieur.
+- **Porte d'eau** *(par défaut)* : une arche dans la muraille, au-dessus du canal, avec un passage à pied de chaque côté.
+- **Par taille** *(par défaut)* :
+
+| Élément | Petit | Moyen | Grand |
+|---|---|---|---|
+| Ponts en arc | 1 | 2 | 3 |
+| Pont couvert | Non | Oui | Oui |
+| Maison de thé sur l'eau | Une fois sur deux | Oui | Oui |
+| Moulin à eau | Oui | Oui | Oui |
+| Teinturerie de soie | Une fois sur deux | Oui | Oui |
+| Barques-étals (sur le canal, puis le long du quai quand il est plein) | 1 ou 2 | 3 ou 4 | 5 ou 6 |
+
+- **Versions :** 5 maisons, 2 versions de chaque autre bâtiment neuf, comme aux lots précédents.
+- **Nouveaux blocs** *(par défaut)* : une seule famille, les **tuiles noires** : les mêmes 9 pièces de toit que les tuiles grises (tuiles, pentes, bords, faîtes, dalle, escalier), avec une texture plus foncée. Le mod n'a que des tuiles brunes, grises et enneigées. Sans elles, les toits seraient gris, comme ceux du port. Saules, lotus, roue et tissus sont faits avec les blocs du jeu et du mod.
+- **`/locate structure` :** `ctdmod:small_river_village`, `ctdmod:medium_river_village`, `ctdmod:large_river_village`, et les étiquettes par taille.
+- **Code :** le canal est une partie facultative d'un `village_size`, comme les pilotis et le quai. Les villages actuels ne changent pas.
+- **Fréquence :** ces villages seront plus rares que ceux des plaines, car il faut une berge basse et assez de terre derrière. Mesuré sur 30 rivières : une place trouvée 13 fois pour le petit, 10 pour le moyen, 2 pour le grand.
+- **Performances :** objectif de 50 ms pour choisir la place. Mesuré : environ 20 à 45 ms selon la charge du PC, avec des pointes au-dessus de l’objectif (79 à 135 ms).
+- **Tests :** ceux des autres ambiances, plus : le canal est plein d'eau d'un bout à l'autre et touche la rivière ; les deux rives se rejoignent à pied par les ponts ; on peut sortir de l'eau par les marches ; aucune maison dans l'eau, sauf la maison de thé sur ses pilotis ; la muraille du grand laisse passer le canal.
+- **Ordre :** bâtiments, puis deux planches d'images à valider (le village moyen, les bâtiments), puis le code.
+
+**Images du lot 4d, validées :** [le village moyen](villages-de-sectes/lot4d-village.jpg), [les bâtiments](villages-de-sectes/lot4d-batiments.jpg). **En jeu :** [de vrais villages](villages-de-sectes/lot4d-en-jeu.jpg).
 
 ## 7. Les nouveaux blocs (lot 1)
 

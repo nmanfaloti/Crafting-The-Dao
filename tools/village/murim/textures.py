@@ -12,7 +12,7 @@ from PIL import Image
 TEXTURES = pathlib.Path(__file__).parents[3] / "src/main/resources/assets/ctdmod/textures"
 h=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4))+(255,)
 P=lambda s:[h(c) for c in s.split()]  # from dark to light
-GRAY=P('22262d 2f353e 414953 555f6b 6c7884 8895a0');BROWN=P('3a2219 532f21 70412c 8c553a a66c4b be8965')
+GRAY=P('22262d 2f353e 414953 555f6b 6c7884 8895a0');BROWN=P('3a2219 532f21 70412c 8c553a a66c4b be8965');COAL=P('0f1114 171a1e 20242a 2b3037 383e47 4a515b')
 WOOD=P('3f2618 54331f 6b4228 805232 96643f ab7a50');LACQUER=P('4a1412 681b17 86241d a53026 bd4433 d2604a')
 LIME=P('b3a893 c7bda8 d8cfbb e4dcca ece6d6 f4efe3');OCHRE=P('a3764a b88a59 c99c69 d6ac79 e0ba8a eac99c');EARTH=P('8a6440 9c744c ad845a bc9368 c9a277 d5b188')
 STONE=P('58564f 6c6a62 807e75 939187 a5a398 b7b5aa');PAPER=P('b89f70 cdb688 dcc99e e8d9b4 f0e4c6 f7efd8');GOLD=P('7a4f16 a8731f cf9a2e e9bd4c f6d874 fdeeb0')
@@ -617,7 +617,7 @@ def save(path, a):
 
 if __name__ == "__main__":
     blocks = {}
-    for name, p in (("gray", GRAY), ("brown", BROWN)):
+    for name, p in (("gray", GRAY), ("brown", BROWN), ("black", COAL)):
         blocks |= {f"{name}_hollow": hollow(p), f"{name}_round": rounded(p), f"{name}_lip": lip(p), f"{name}_edge": edge(p), f"{name}_ridge": ridge_side(p), f"{name}_ridge_top": ridge_top(p)}
     blocks |= {f"snowy_{part}": a for part, a in snowy(GRAY).items()}
     for name, p, seed in (("murim", WOOD, 5), ("lacquer", LACQUER, 9)):

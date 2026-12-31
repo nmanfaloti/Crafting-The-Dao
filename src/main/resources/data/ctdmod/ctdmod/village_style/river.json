@@ -1,0 +1,287 @@
+{
+  "sects": [
+    {
+      "among": [
+        "ctdmod:namgung",
+        "ctdmod:taoistes"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo": [
+      "ctdmod:river_dojo",
+      "ctdmod:river_dojo_pine"
+    ],
+    "well": [
+      "ctdmod:river_well",
+      "ctdmod:river_well_tree"
+    ],
+    "stall": [
+      "ctdmod:river_stall_food",
+      "ctdmod:river_stall_cloth",
+      "ctdmod:river_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:river_temple",
+      "ctdmod:river_pagoda"
+    ],
+    "inn": [
+      "ctdmod:river_inn",
+      "ctdmod:river_inn_timber"
+    ],
+    "apothecary": [
+      "ctdmod:river_apothecary",
+      "ctdmod:river_apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:river_herbalist_wide",
+      "ctdmod:river_herbalist_left"
+    ],
+    "smithy": [
+      "ctdmod:river_smithy",
+      "ctdmod:river_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:water_small",
+      "ctdmod:water_shop",
+      "ctdmod:water_twins",
+      "ctdmod:water_loft",
+      "ctdmod:water_long"
+    ],
+    "kitchen_garden": [
+      "ctdmod:river_vegetables"
+    ],
+    "tree": [
+      "ctdmod:tree_willow",
+      "ctdmod:tree_willow_small",
+      "ctdmod:tree_cherry_small"
+    ],
+    "large_inn": [
+      "ctdmod:river_inn_tall",
+      "ctdmod:river_inn_tall_timber"
+    ],
+    "noodles": [
+      "ctdmod:river_noodles",
+      "ctdmod:river_noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:river_tea_house",
+      "ctdmod:river_tea_garden"
+    ],
+    "escort": [
+      "ctdmod:river_escort",
+      "ctdmod:river_escort_ochre"
+    ],
+    "town_house": [
+      "ctdmod:river_town_weaver",
+      "ctdmod:river_town_balcony",
+      "ctdmod:river_town_jut"
+    ],
+    "great_inn": [
+      "ctdmod:river_inn_great"
+    ],
+    "treasure": [
+      "ctdmod:river_treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:river_music_house"
+    ],
+    "manor": [
+      "ctdmod:river_manor",
+      "ctdmod:river_manor_garden"
+    ],
+    "city_gate": [
+      "ctdmod:river_water_gate"
+    ],
+    "postern": [
+      "ctdmod:river_postern"
+    ],
+    "tower": [
+      "ctdmod:river_watchtower"
+    ],
+    "market": [
+      "ctdmod:river_market_hall",
+      "ctdmod:river_market_row"
+    ],
+    "bridge": [
+      "ctdmod:bridge",
+      "ctdmod:bridge_wide"
+    ],
+    "covered_bridge": [
+      "ctdmod:covered_bridge",
+      "ctdmod:covered_bridge_dark"
+    ],
+    "tea_pavilion": [
+      "ctdmod:tea_pavilion",
+      "ctdmod:tea_pavilion_dark"
+    ],
+    "mill": [
+      "ctdmod:mill",
+      "ctdmod:mill_left"
+    ],
+    "dyer": [
+      "ctdmod:dyer",
+      "ctdmod:dyer_green"
+    ],
+    "sampan": [
+      "ctdmod:sampan_fruit",
+      "ctdmod:sampan_cloth",
+      "ctdmod:sampan_jars"
+    ],
+    "paddy": [
+      "ctdmod:river_paddy"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:polished_andesite"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:gravel"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:grass_block",
+      "Properties": {
+        "snowy": "false"
+      }
+    },
+    "soil": {
+      "Name": "minecraft:dirt"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:stone_brick_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 12,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 5,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:cobblestone"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:cracked_stone_bricks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ],
+  "waterside": {
+    "plant": {
+      "Name": "minecraft:lily_pad"
+    },
+    "seat": {
+      "Name": "ctdmod:murim_bench"
+    }
+  }
+}

@@ -10,6 +10,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import canal
 import desert
 import fort
 import frost
@@ -28,7 +29,7 @@ DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/villag
 FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda", "market_hall", "market_row", "noodles", "noodles_bar", "tea_garden", "escort", "escort_ochre",
         "city_gate", "postern", "watchtower", "music_house", "manor", "manor_garden"}
 PLAINS = {**HOUSES, **SHOPS, **TOWN, **CITY}
-LANDS = (desert, fort, frost, peaks, marsh, harbor)
+LANDS = (desert, fort, frost, peaks, marsh, harbor, canal)
 FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
 # One walks through these, or over them
 OPEN = ("_door", "_lantern", "_lantern_string", "_gate", "_cushion", "tatami", "petals", "_sign", "lantern", "_awning", "_eave", "bracket", "wheat", "carrots", "potatoes", "beetroots",
@@ -51,8 +52,9 @@ def is_flat(name):
 
 
 # A new land comes last: the draws of the others stay what they are
-ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS), **frost.frost(PLAINS, is_flat), **peaks.peaks(PLAINS), **marsh.marsh(PLAINS), **harbor.harbor(PLAINS)}
+ALL = {**PLAINS, **desert.desert(PLAINS), **fort.fort(PLAINS), **frost.frost(PLAINS, is_flat), **peaks.peaks(PLAINS), **marsh.marsh(PLAINS), **harbor.harbor(PLAINS), **canal.canal(PLAINS)}
 ON_WALL = {name: height for part in (ON_WALL, *(land.ON_WALL for land in LANDS)) for name, height in part.items()}
+EDGES = {**ON_WALL, **canal.ON_BANK}
 
 
 def is_open(b, p):
@@ -138,7 +140,7 @@ def build():
         if name in ON_WALL:
             door = (hi[0] - lo[0]) // 2
         homes = sum(len(v) > 2 and v[2].get("metadata") == "villager" for v in b.values())
-        (DATA / (name + ".json")).write_text(json.dumps({"template": f"ctdmod:village/murim/{name}", "sunk": max((1 if flat else 0) - lo[1], 0), "door": max(door, 0), "homes": homes} | ({"wall": ON_WALL[name]} if name in ON_WALL else {}), indent=2) + "\n", encoding="utf-8", newline="\n")
+        (DATA / (name + ".json")).write_text(json.dumps({"template": f"ctdmod:village/murim/{name}", "sunk": max((1 if flat else 0) - lo[1], 0), "door": max(door, 0), "homes": homes} | ({"wall": EDGES[name]} if name in EDGES else {}), indent=2) + "\n", encoding="utf-8", newline="\n")
     return total
 
 

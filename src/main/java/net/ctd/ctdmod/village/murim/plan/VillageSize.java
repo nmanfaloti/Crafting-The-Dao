@@ -26,11 +26,12 @@ import net.minecraft.util.valueproviders.IntProvider;
  * @param fence   when it has only a palisade
  * @param tiers   when it goes down a slope
  * @param stilts  when it stands over the water
- * @param quay    when it goes down to the sea
+ * @param quay    when it goes down to the sea, or to a river
+ * @param canal   when water comes from there into its main street
  * @param people  how many live there
  * @param wanted  what is built, the first ones choosing their place first
  */
-public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, Optional<Stilts> stilts, Optional<Quay> quay, IntProvider people, List<Wanted> wanted) {
+public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, Optional<Stilts> stilts, Optional<Quay> quay, Optional<Canal> canal, IntProvider people, List<Wanted> wanted) {
     /** Room for what stands at the end of the street. */
     private static final int END = 26;
 
@@ -154,11 +155,66 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
                 Codec.intRange(4, 24).fieldOf("deepest").forGetter(Stilts::deepest)).apply(in, Stilts::new));
     }
 
-    /** At the end of the main street. @param depth its rows @param half how far it goes on both sides */
-    public record Quay(int depth, int half) {
+    /**
+     * At the end of the main street.
+     *
+     * @param depth    its rows
+     * @param half     how far it goes on both sides
+     * @param offshore how far from its edge the water is looked at: that of a river is not wide
+     * @param aside    and how far on both sides of the street
+     * @param beyond   rows of it that are over the water
+     */
+    public record Quay(int depth, int half, List<Integer> offshore, int aside, int beyond) {
+        private static final List<Integer> SEA = List.of(10, 22, 36);
         private static final Codec<Quay> CODEC = RecordCodecBuilder.create(in -> in.group(
                 Codec.intRange(6, 24).fieldOf("depth").forGetter(Quay::depth),
-                Codec.intRange(16, 80).fieldOf("half").forGetter(Quay::half)).apply(in, Quay::new));
+                Codec.intRange(16, 80).fieldOf("half").forGetter(Quay::half),
+                ExtraCodecs.nonEmptyList(Codec.intRange(1, 48).listOf()).optionalFieldOf("offshore", SEA).forGetter(Quay::offshore),
+                Codec.intRange(2, 48).optionalFieldOf("aside", 28).forGetter(Quay::aside),
+                Codec.intRange(0, 12).optionalFieldOf("beyond", 5).forGetter(Quay::beyond)).apply(in, Quay::new));
+    }
+
+    /**
+     * In the middle of the main street, from a basin to the edge of the quay.
+     *
+     * @param half   its width, its middle row aside
+     * @param street what is left to walk on each side
+     */
+    public record Canal(int half, int street, Basin basin) {
+        private static final Codec<Canal> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.intRange(2, 6).fieldOf("half").forGetter(Canal::half),
+                Codec.intRange(4, 10).fieldOf("street").forGetter(Canal::street),
+                Basin.CODEC.fieldOf("basin").forGetter(Canal::basin)).apply(in, Canal::new));
+
+        /** The width of the main street, its middle row aside. */
+        int wide() {
+            return half + street;
+        }
+
+        /** The same around the basin. */
+        int widest() {
+            return Math.max(half, basin.half) + street;
+        }
+
+        boolean isWater(int row, int aside) {
+            return row >= basin.from && Math.abs(aside) <= (row <= basin.last() ? basin.half : half);
+        }
+
+        boolean isStreet(int row, int aside) {
+            return Math.abs(aside) <= (row <= basin.last() + street ? widest() : wide());
+        }
+    }
+
+    /** @param from its first row of the main street @param depth its rows @param half how far it goes on both sides */
+    public record Basin(int from, int depth, int half) {
+        private static final Codec<Basin> CODEC = RecordCodecBuilder.create(in -> in.group(
+                Codec.intRange(4, 32).fieldOf("from").forGetter(Basin::from),
+                Codec.intRange(4, 32).fieldOf("depth").forGetter(Basin::depth),
+                Codec.intRange(2, 20).fieldOf("half").forGetter(Basin::half)).apply(in, Basin::new));
+
+        int last() {
+            return from + depth - 1;
+        }
     }
 
     /** The row of the main street where one comes in, when something is around the village. */
@@ -216,6 +272,14 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
         PIER("pier"),
         /** Afloat, at the end of a pier. */
         MOORED("moored"),
+        /** Over the canal, where a lane comes to it first. */
+        BRIDGE("bridge"),
+        /** On the canal, along one of its sides. */
+        CANAL("canal"),
+        /** In the basin. */
+        BASIN("basin"),
+        /** At the edge of the quay, partly over the water. */
+        BANK("bank"),
         /** Anywhere between the houses, on the ground as it is. */
         GARDEN("garden");
 
@@ -256,8 +320,10 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
             Tiers.CODEC.optionalFieldOf("tiers").forGetter(VillageSize::tiers),
             Stilts.CODEC.optionalFieldOf("stilts").forGetter(VillageSize::stilts),
             Quay.CODEC.optionalFieldOf("quay").forGetter(VillageSize::quay),
+            Canal.CODEC.optionalFieldOf("canal").forGetter(VillageSize::canal),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("people").forGetter(VillageSize::people),
             ExtraCodecs.nonEmptyList(Wanted.CODEC.listOf()).fieldOf("wanted").forGetter(VillageSize::wanted)).apply(in, VillageSize::new))
             .validate(size -> size.lanes.isEmpty() == size.tiers.isPresent() ? DataResult.success(size) : DataResult.error(() -> "A village has either lanes or tiers"))
-            .validate(size -> Stream.of(size.tiers, size.stilts, size.quay).filter(Optional::isPresent).count() <= 1 ? DataResult.success(size) : DataResult.error(() -> "A village has only one of tiers, stilts and a quay"));
+            .validate(size -> Stream.of(size.tiers, size.stilts, size.quay).filter(Optional::isPresent).count() <= 1 ? DataResult.success(size) : DataResult.error(() -> "A village has only one of tiers, stilts and a quay"))
+            .validate(size -> size.canal.isEmpty() || size.quay.isPresent() && size.canal.get().basin().last() < size.street - size.quay.get().depth() ? DataResult.success(size) : DataResult.error(() -> "A canal goes from its basin to a quay"));
 }

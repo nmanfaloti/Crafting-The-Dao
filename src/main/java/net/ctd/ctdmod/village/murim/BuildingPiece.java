@@ -113,7 +113,7 @@ public class BuildingPiece extends TemplateStructurePiece implements PieceBeardi
             case WILD -> settle(level);
             case FLAT, LONE, RAISED, THROUGH -> flatten(level, box);
             case STILTS -> raise(level, box);
-            case OVER, TOWER, PIER, AFLOAT -> {
+            case OVER, TOWER, PIER, AFLOAT, ASTRIDE -> {
             }
         }
         super.postProcess(level, structures, generator, random, box, chunk, pivot);

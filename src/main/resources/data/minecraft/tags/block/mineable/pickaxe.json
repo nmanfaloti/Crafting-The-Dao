@@ -82,6 +82,15 @@
     "ctdmod:snowy_roof_eave",
     "ctdmod:snowy_great_roof_eave",
     "ctdmod:snowy_roof_ridge",
-    "ctdmod:snowy_roof_ridge_end"
+    "ctdmod:snowy_roof_ridge_end",
+    "ctdmod:black_roof_tiles",
+    "ctdmod:black_roof_slab",
+    "ctdmod:black_roof_stairs",
+    "ctdmod:black_roof_slope",
+    "ctdmod:black_gentle_roof_slope",
+    "ctdmod:black_roof_eave",
+    "ctdmod:black_great_roof_eave",
+    "ctdmod:black_roof_ridge",
+    "ctdmod:black_roof_ridge_end"
   ]
 }

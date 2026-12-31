@@ -16,7 +16,7 @@ CLOTHS = {"red": "red", "blue": "blue", "green": "green", "ochre": "yellow"}  # 
 SIGNS = {"inn": "glass_bottle", "tea": "bowl", "apothecary": "brown_mushroom", "forge": "iron_ingot", "escort": "leather", "treasure": "gold_ingot", "dojo": "stick"}
 SECTS = ("mont_hua", "wudang", "shaolin", "peng", "yang", "tang", "taoistes", "namgung", "dongying")
 # What eight tiles are made from, around what gives them their colour
-ROOFS = {"gray": ("minecraft:brick", "gray_dye"), "brown": ("minecraft:brick", "brown_dye"), "snowy": ("gray_roof_tiles", "snow_block", "gray")}
+ROOFS = {"gray": ("minecraft:brick", "gray_dye"), "brown": ("minecraft:brick", "brown_dye"), "snowy": ("gray_roof_tiles", "snow_block", "gray"), "black": ("minecraft:brick", "black_dye")}
 WOODS = {"murim": "brown_dye", "lacquer": "red_dye"}
 # Turn of a model that looks to the east
 TURN = {"east": 0, "south": 90, "west": 180, "north": 270}

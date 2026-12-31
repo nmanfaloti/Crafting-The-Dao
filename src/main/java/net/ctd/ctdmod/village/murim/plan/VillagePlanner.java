@@ -2,6 +2,7 @@ package net.ctd.ctdmod.village.murim.plan;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Iterables;
@@ -122,10 +124,28 @@ public final class VillagePlanner {
     /** Between two ladders. */
     private static final int LADDERS = 26;
 
+    /** What is dug past the edge of the quay for a canal to come to the river, at most. */
+    private static final int MOUTH = 10;
+    /** Between two bridges at least, and around what floats. */
+    private static final int SPAN = 8;
+    private static final int OARS = 2;
+    /** Water under what floats, at least. */
+    private static final int AFLOAT = 2;
+    /** Between two ways down to a canal, how wide they are, and between two lights at its edge. */
+    private static final int LANDINGS = 16;
+    private static final int FLIGHTS = 3;
+    private static final int BANKS = 7;
+    /** Between two seats, and between a seat and a light. */
+    private static final int SEATS = 16;
+    private static final int NEAR = 2;
+    private static final float PLANTS = 0.12F;
+
     /** One has nothing to do there: these have their own lights, or none. */
-    private static final Set<Surface> UNWALKED = Set.of(Surface.WALL, Surface.STAKE, Surface.RAIL);
+    private static final Set<Surface> UNWALKED = Set.of(Surface.WALL, Surface.STAKE, Surface.RAIL, Surface.CANAL);
     /** What is built before the lanes are drawn. */
-    private static final Set<VillageSize.Spot> EARLY = Set.of(VillageSize.Spot.END, VillageSize.Spot.WATCH);
+    private static final Set<VillageSize.Spot> EARLY = Set.of(VillageSize.Spot.END, VillageSize.Spot.WATCH, VillageSize.Spot.BRIDGE, VillageSize.Spot.BANK, VillageSize.Spot.CANAL);
+    /** One after the other: what floats goes where there is water left. */
+    private static final List<VillageSize.Spot> WATERSIDE = List.of(VillageSize.Spot.BRIDGE, VillageSize.Spot.BANK, VillageSize.Spot.CANAL);
 
     private final VillageStyle style;
     private final VillageSize size;
@@ -181,6 +201,10 @@ public final class VillagePlanner {
         private final Optional<Shore> shore;
         /** On both sides of the main street, where it comes to the quay. */
         private final List<Road> quays = new ArrayList<>();
+        /** On both sides of the basin of a canal. */
+        private final List<Road> banks = new ArrayList<>();
+        /** Where one goes down to a canal. */
+        private final Set<Long> landings = new HashSet<>();
         /** Where a deck ends on the land, without a rail. */
         private final Set<Long> landing = new HashSet<>();
         private final List<Placed> placed = new ArrayList<>();
@@ -224,7 +248,8 @@ public final class VillagePlanner {
             int[] drift = drift(size.street());
             int straight = shore.first() - APPROACH;
             Arrays.fill(drift, straight, drift.length, drift[straight]);
-            this.street = shore.street(STREET, drift);
+            // Water goes straight
+            this.street = size.canal().map(canal -> shore.street(canal.wide(), new int[size.street()])).orElseGet(() -> shore.street(STREET, drift));
             this.centre = street.origin;
             this.along = street.along;
             this.onHill = false;
@@ -236,7 +261,7 @@ public final class VillagePlanner {
             people = size.people().sample(random);
             // What stands at the end of the street is the hardest to place: the rest waits for it
             if (!tiers.map(this::descend).or(() -> shore.map(this::dock)).orElseGet(this::trace) || !build(wanted -> wanted.spot() == VillageSize.Spot.END) || !size.town().map(this::enclose).orElse(true) || !size.fence().map(this::open).orElse(true)
-                    || !build(wanted -> wanted.spot() == VillageSize.Spot.WATCH) || !tiers.map(this::cross).orElseGet(this::branch) || !build(wanted -> !EARLY.contains(wanted.spot()) && wanted.spot() != VillageSize.Spot.GARDEN)
+                    || !build(wanted -> wanted.spot() == VillageSize.Spot.WATCH) || !tiers.map(this::cross).orElseGet(this::branch) || !WATERSIDE.stream().allMatch(spot -> build(wanted -> wanted.spot() == spot)) || !size.canal().map(this::reach).orElse(true) || !build(wanted -> !EARLY.contains(wanted.spot()) && wanted.spot() != VillageSize.Spot.GARDEN)
                     || !size.fence().map(this::close).orElse(true) || !build(wanted -> wanted.spot() == VillageSize.Spot.GARDEN)) {
                 return Optional.empty();
             }
@@ -244,7 +269,9 @@ public final class VillagePlanner {
             if (size.stilts().isPresent()) {
                 entrance = land(entrance);
             }
+            entrance = entrance.relative(street.right, size.canal().map(VillageSize.Canal::wide).orElse(0));
             light();
+            size.canal().ifPresent(this::adorn);
             if (size.stilts().isPresent()) {
                 rail();
             }
@@ -435,23 +462,192 @@ public final class VillagePlanner {
         /** The main street, down to the quay. */
         private boolean dock(Shore sea) {
             middle = row(size.lanes().getFirst());
-            if (!street.settle(relief, sea.level(), sea.first(), sea.last(), driest, street.length())) {
+            if (!street.settle(relief, sea.level(), size.canal().map(canal -> canal.basin().from()).orElse(sea.first()), sea.last(), driest, street.length())) {
                 return false;
             }
+            size.canal().ifPresent(canal -> dig(canal, sea));
             for (int t = 0; t < street.length(); t++) {
                 boolean isQuay = t >= sea.first();
-                int half = isQuay ? sea.half() : STREET;
+                int half = isQuay ? sea.half() : street.half;
                 for (int s = -half; s <= half; s++) {
                     way(street.at(t, street.drift[t] + s), isQuay ? Surface.QUAY : Surface.PAVED, true);
                 }
             }
             int row = sea.first() + LANE;
             for (Direction out : List.of(street.right, street.right.getOpposite())) {
-                Road quay = new Road(street.at(row, street.drift[row]).relative(out, STREET + 1), out, LANE, new int[sea.half() - STREET - Math.abs(street.drift[row])]);
+                Road quay = new Road(street.at(row, street.drift[row]).relative(out, street.half + 1), out, LANE, new int[sea.half() - street.half - Math.abs(street.drift[row])]);
                 Arrays.fill(quay.y, sea.level());
                 quays.add(quay);
             }
             return true;
+        }
+
+        // THE CANAL
+
+        /** From the basin to the river, with a street all around. */
+        private void dig(VillageSize.Canal canal, Shore river) {
+            for (int t = canal.basin().from(); t < street.length() + MOUTH; t++) {
+                for (int s = -canal.widest(); s <= canal.widest(); s++) {
+                    BlockPos at = street.at(t, s);
+                    if (canal.isWater(t, s) && (t < street.length() || relief.floor(at.getX(), at.getZ()) >= river.level() - VillagePlan.DEPTH)) {
+                        way(at, Surface.CANAL, true);
+                    }
+                }
+            }
+            for (int t = 0; t < street.length(); t++) {
+                for (int s = -canal.widest(); s <= canal.widest(); s++) {
+                    if (canal.isStreet(t, s)) {
+                        int row = t;
+                        int aside = s;
+                        boolean isBank = BlockPos.betweenClosedStream(-1, 0, -1, 1, 0, 1).anyMatch(by -> canal.isWater(row + by.getX(), aside + by.getZ()));
+                        way(street.at(t, s), isBank ? Surface.BANK : Surface.PAVED, true);
+                    }
+                }
+            }
+            for (int side : new int[] {-1, 1}) {
+                Road bank = new Road(street.at(canal.basin().from(), side * (canal.widest() - LANE)), along, LANE, new int[canal.basin().depth()]);
+                Arrays.fill(bank.y, river.level());
+                banks.add(bank);
+            }
+        }
+
+        /** Stairs from the street to the water, on both sides, all along. */
+        private boolean reach(VillageSize.Canal canal) {
+            for (int side : new int[] {-1, 1}) {
+                int up = (side > 0 ? street.right : street.right.getOpposite()).get2DDataValue();
+                int next = canal.basin().last() + 2;
+                for (int t = next; t + FLIGHTS < street.length(); t++) {
+                    if (t < next || !isFlight(canal, t, side)) {
+                        continue;
+                    }
+                    for (int row = t; row < t + FLIGHTS; row++) {
+                        BlockPos top = street.at(row, side * (canal.half() + 1));
+                        BlockPos low = street.at(row, side * canal.half()).below();
+                        fixtures.add(new Fixture(top, Fitting.STEP, up));
+                        fixtures.add(new Fixture(low, Fitting.STEP, up));
+                        landings.addAll(List.of(column(top), column(low)));
+                    }
+                    next = t + LANDINGS;
+                }
+            }
+            return !landings.isEmpty();
+        }
+
+        private boolean isFlight(VillageSize.Canal canal, int from, int side) {
+            for (int t = from; t < from + FLIGHTS; t++) {
+                if (isBuilt(street.at(t, side * (canal.half() + 1))) || isBuilt(street.at(t, side * canal.half()))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** From one side of the canal to the other: at the end of a lane, or as far as can be from the other bridges. */
+        private boolean span(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            int first = size.canal().orElseThrow().basin().last() + 1;
+            int last = shore.orElseThrow().last() - 1;
+            List<Integer> bridges = placed.stream().filter(other -> other.footing() == Footing.OVER).map(other -> row(other.box().getCenter().getX(), other.box().getCenter().getZ())).toList();
+            Stream<Integer> ends = lanes.stream().map(lane -> row(lane.origin.getX(), lane.origin.getZ())).distinct();
+            Stream<Integer> others = Stream.iterate(first, row -> row <= last, row -> row + 1).sorted(Comparator.comparingInt(row -> -bridges.stream().mapToInt(bridge -> Math.abs(bridge - row)).min().orElse(0)));
+            return Stream.concat(ends, others).anyMatch(row -> size.front().stream().allMatch(front -> Math.abs(front - row) >= SPAN + volume.getX() / 2) && row - volume.getX() / 2 >= first && row + volume.getX() / 2 <= last && bridges.stream().allMatch(bridge -> Math.abs(bridge - row) >= SPAN + volume.getX())
+                    && put(id, building, volume, street.at(row, 0), street.right, Footing.OVER, 0));
+        }
+
+        /** Along one side, where a boat can still go by; or along the quay, once there is no room. */
+        private boolean afloat(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            VillageSize.Canal canal = size.canal().orElseThrow();
+            int half = volume.getX() / 2;
+            for (int row : Util.toShuffledList(IntStream.rangeClosed(canal.basin().last() + half + 1, street.length() - half - 1), random)) {
+                Direction front = random.nextBoolean() ? street.right : street.right.getOpposite();
+                if (put(id, building, volume, street.at(row, 0).relative(front, canal.half() - volume.getZ() / 2), front, Footing.AFLOAT, OARS)) {
+                    return true;
+                }
+            }
+            Shore river = shore.orElseThrow();
+            for (int aside : IntStream.rangeClosed(half - river.half(), river.half() - half).boxed().sorted(Comparator.comparingInt(Math::abs)).toList()) {
+                BlockPos middle = street.at(river.last(), aside).relative(along, 1 + volume.getZ() / 2);
+                boolean isClear = Math.abs(aside) - half > canal.half() + OARS;
+                if (isClear && BlockPos.betweenClosedStream(-half, 0, 0, half, 0, volume.getZ() - 1).allMatch(by -> isDeep(street.at(river.last(), aside + by.getX()).relative(along, 1 + by.getZ()), AFLOAT))
+                        && put(id, building, volume, middle, along.getOpposite(), Footing.AFLOAT, OARS)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** In the middle of the basin, seen from the street; one comes from its side. */
+        private boolean basin(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            VillageSize.Basin basin = size.canal().orElseThrow().basin();
+            Direction front = random.nextBoolean() ? street.right : street.right.getOpposite();
+            return put(id, building, volume, street.at(basin.from() + basin.depth() / 2, 0).relative(front, basin.half() - volume.getZ() + 1 + volume.getZ() / 2), front, Footing.PIER, 0);
+        }
+
+        /** @param middle of what it covers @param around what is left free */
+        private boolean put(ResourceLocation id, VillageBuilding building, Vec3i volume, BlockPos middle, Direction front, Footing footing, int around) {
+            BlockPos door = middle.relative(front, volume.getZ() - 1 - volume.getZ() / 2).relative(front.getCounterClockWise(), building.door() - volume.getX() / 2);
+            BoundingBox box = box(corner(building, volume, door, front), front, volume, 0);
+            if (!isOpen(box.inflatedBy(around)) || BlockPos.betweenClosedStream(box.minX(), 0, box.minZ(), box.maxX(), 0, box.maxZ()).anyMatch(at -> landings.contains(at.asLong()))) {
+                return false;
+            }
+            put(id, building, volume, door, front, middle.getY(), middle.getY(), footing);
+            return true;
+        }
+
+        /** At the edge of the quay, its back over the river. */
+        private boolean bank(ResourceLocation id, VillageBuilding building, Vec3i volume) {
+            Shore river = shore.orElseThrow();
+            for (int far = street.half + 1; far <= river.half(); far++) {
+                for (int side : new int[] {1, -1}) {
+                    BlockPos door = street.at(river.last(), side * far).relative(along, -building.wall());
+                    BoundingBox box = box(corner(building, volume, door, along.getOpposite()), along.getOpposite(), volume, 0);
+                    int near = Math.min(Math.abs(aside(box.minX(), box.minZ())), Math.abs(aside(box.maxX(), box.maxZ())));
+                    int most = Math.max(Math.abs(aside(box.minX(), box.minZ())), Math.abs(aside(box.maxX(), box.maxZ())));
+                    int out = river.last() + volume.getZ() - building.wall() - 1;
+                    if (near > street.half && most <= river.half() && isOpen(box) && isDeep(spot(out, side * near), DEEP) && isDeep(spot(out, side * (near + most) / 2), DEEP) && isDeep(spot(out, side * most), DEEP)) {
+                        put(id, building, volume, door, along.getOpposite(), river.level(), river.level(), Footing.PIER);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /** Lights at the edge of the water, not in the way of anyone. */
+        private void kindle() {
+            List<BlockPos> lit = new ArrayList<>();
+            for (Map.Entry<Long, Way> way : List.copyOf(ways.entrySet())) {
+                BlockPos at = BlockPos.of(way.getKey()).atY(way.getValue().y());
+                if (way.getValue().surface() == Surface.BANK && !landings.contains(way.getKey()) && !isBuilt(at) && lit.stream().allMatch(other -> other.distManhattan(at) >= BANKS)
+                        && placed.stream().noneMatch(other -> other.door().distManhattan(at) <= OARS)) {
+                    lantern(at);
+                    lit.add(at);
+                }
+            }
+        }
+
+        /** Plants on the basin, and seats at the edge of the water. */
+        private void adorn(VillageSize.Canal canal) {
+            VillageSize.Basin basin = canal.basin();
+            for (int t = basin.from(); t <= basin.last(); t++) {
+                for (int s = -basin.half(); s <= basin.half(); s++) {
+                    BlockPos at = street.at(t, s);
+                    if (random.nextFloat() < PLANTS && !isBuilt(at)) {
+                        fixtures.add(new Fixture(at, Fitting.PLANT));
+                    }
+                }
+            }
+            List<BlockPos> lit = fixtures.stream().filter(fixture -> fixture.fitting() == Fitting.LAMP).map(fixture -> fixture.pos().below()).toList();
+            List<BlockPos> seats = new ArrayList<>();
+            for (int t = basin.last() + 1; t < street.length(); t++) {
+                for (int side : new int[] {-1, 1}) {
+                    BlockPos at = street.at(t, side * (canal.half() + 1));
+                    if (!landings.contains(column(at)) && !isBuilt(at) && lit.stream().allMatch(light -> light.distManhattan(at) > NEAR) && seats.stream().allMatch(seat -> seat.distManhattan(at) >= SEATS)
+                            && placed.stream().noneMatch(other -> other.door().distManhattan(at) <= OARS)) {
+                        fixtures.add(new Fixture(at.above(), Fitting.SEAT, (side > 0 ? street.right.getOpposite() : street.right).get2DDataValue()));
+                        seats.add(at);
+                    }
+                }
+            }
         }
 
         /** From the edge of the quay, the closest to the main street first. */
@@ -583,16 +779,17 @@ public final class VillagePlanner {
             }
             Road way = alleys.getFirst();
             List<Rampart.Gate> gates = new ArrayList<>();
-            // The sea is the other way in
-            if (shore.isEmpty()) {
+            // The sea is the other way in, but no one opens a town for a river
+            boolean isOpen = shore.isPresent() && size.canal().isEmpty();
+            if (!isOpen) {
                 gate(town.gate(), street, town.front(), town.height()).ifPresent(gates::add);
             }
             gate(town.postern(), way, town.back() - 1, town.height()).ifPresent(gates::add);
-            if (gates.size() < (shore.isPresent() ? 1 : 2)) {
+            if (gates.size() < (isOpen ? 1 : 2)) {
                 return false;
             }
             alleys.forEach(alley -> alley.cut(town.back() - APPROACH));
-            Rampart wall = new Rampart(relief, corners(town), town.height(), driest, gates, shore.isPresent());
+            Rampart wall = new Rampart(relief, corners(town), town.height(), driest, gates, isOpen);
             if (!wall.settle()) {
                 return false;
             }
@@ -626,7 +823,7 @@ public final class VillagePlanner {
             if (!isWithin(box, road.y[row] - DUG, road.y[row] + DUG)) {
                 return Optional.empty();
             }
-            put(id, building, volume, door, road.along, road.y[row], road.y[row], Footing.THROUGH);
+            put(id, building, volume, door, road.along, road.y[row], road.y[row], road == street && size.canal().isPresent() ? Footing.ASTRIDE : Footing.THROUGH);
             return Optional.of(new Rampart.Gate(box, road.y[row] + height));
         }
 
@@ -959,6 +1156,10 @@ public final class VillagePlanner {
                     case QUAY -> shuffled(quays).stream().anyMatch(quay -> front(id, building, volume, quay, 0, quay.length() - 1, false));
                     case PIER -> pier(id, building, volume);
                     case MOORED -> moor(id, building, volume);
+                    case BRIDGE -> span(id, building, volume);
+                    case CANAL -> afloat(id, building, volume);
+                    case BASIN -> basin(id, building, volume);
+                    case BANK -> bank(id, building, volume);
                     case GARDEN -> garden(id, building, volume);
                 };
                 if (done) {
@@ -987,7 +1188,7 @@ public final class VillagePlanner {
         }
 
         private boolean along(ResourceLocation id, VillageBuilding building, Vec3i volume) {
-            return shuffled(Stream.concat(lanes.stream(), quays.stream()).toList()).stream().anyMatch(lane -> front(id, building, volume, lane, 0, lane.length() - 1, false));
+            return shuffled(Stream.of(lanes, quays, banks).flatMap(List::stream).toList()).stream().anyMatch(lane -> front(id, building, volume, lane, 0, lane.length() - 1, false));
         }
 
         /** The first free place on either side of a road, between these rows. */
@@ -1251,7 +1452,10 @@ public final class VillagePlanner {
         // THE LIGHTS
 
         private void light() {
-            for (int t = LIT / 2; t < street.length(); t += LIT) {
+            if (size.canal().isPresent()) {
+                kindle();
+            }
+            for (int t = LIT / 2; t < street.length() && size.canal().isEmpty(); t += LIT) {
                 BlockPos left = street.at(t, street.drift[t] - STREET - 1);
                 BlockPos right = street.at(t, street.drift[t] + STREET + 1);
                 if (!shade(t) && isBare(left) && isBare(right)) {
@@ -1266,7 +1470,7 @@ public final class VillagePlanner {
             shore.ifPresent(sea -> {
                 for (int s = -sea.half(); s <= sea.half(); s += MOORING) {
                     BlockPos at = street.at(sea.last(), street.drift[sea.last()] + s);
-                    if (!isHouse(at.relative(along)) && !isHouse(at.relative(along).relative(street.right)) && !isHouse(at.relative(along).relative(street.right, -1))) {
+                    if (ways.get(column(at)).surface() == Surface.QUAY && !isBuilt(at) && !isHouse(at.relative(along)) && !isHouse(at.relative(along).relative(street.right)) && !isHouse(at.relative(along).relative(street.right, -1))) {
                         lantern(at);
                     }
                 }
@@ -1362,7 +1566,7 @@ public final class VillagePlanner {
 
         /** Between two houses, against one of them: there is still room to walk. */
         private Optional<BlockPos> narrow(BlockPos dark) {
-            return BlockPos.findClosestMatch(dark, DARK / 2 + 1, 0, at -> ways.containsKey(column(at)) && !isBuilt(at) && Direction.Plane.HORIZONTAL.stream().filter(side -> isBuilt(at.relative(side))).count() == 1
+            return BlockPos.findClosestMatch(dark, DARK / 2 + 1, 0, at -> ways.containsKey(column(at)) && ways.get(column(at)).surface() != Surface.CANAL && !landings.contains(column(at)) && !isBuilt(at) && Direction.Plane.HORIZONTAL.stream().filter(side -> isBuilt(at.relative(side))).count() == 1
                     && placed.stream().noneMatch(house -> house.door().atY(at.getY()).distManhattan(at) <= 1)).map(at -> at.atY(ways.get(column(at)).y()));
         }
 
