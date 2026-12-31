@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "ctdmod:small_temperate_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 50,
+    "separation": 24,
+    "salt": 48210377
+  }
+}

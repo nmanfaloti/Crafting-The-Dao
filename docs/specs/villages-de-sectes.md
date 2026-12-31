@@ -1,6 +1,6 @@
 # Spec : villages du murim
 
-Statut : **validée le 30/12/2026. Lot 1a codé, ajouts compris (images validées), à essayer en jeu.** Remplace la première version, rejetée le 30/12/2026. Décisions prises par QCM le 30/12/2026.
+Statut : **validée le 30/12/2026. Lots 1a et 1b commités. Lot 2 : images validées le 31/12/2026, codé et essayé [en jeu](villages-de-sectes/lot2-en-jeu.jpg).** Remplace la première version, rejetée le 30/12/2026. Décisions prises par QCM.
 
 ## 1. Objectif
 
@@ -78,6 +78,21 @@ Les noms de bois et les arbres suivent le biome. La [rue](villages-de-sectes/2-r
 - Aucun endroit noir dans les rues et les pièces.
 - Deux villages ne se ressemblent pas : l'ordre, les variantes et les bâtiments facultatifs changent.
 - Le grand village ne dépasse pas 240 blocs, car Minecraft coupe une construction trop loin de son centre.
+
+### Le petit village (lot 2), choix du 31/12/2026
+
+| Sujet | Choix |
+|---|---|
+| Maisons | Un mélange : petites maisons simples d'une ou deux pièces, et deux ou trois maisons en L ou en U avec une cour fermée |
+| Variantes | 10 maisons différentes, 3 versions de chaque autre bâtiment, et des meubles qui changent |
+| Rues | Pavées au centre, puis chemins de terre vers les maisons et les champs |
+| Dojo | Parmi les maisons, au bout de la rue : on voit de loin sa grande bannière |
+| Autres biomes | Désert, neige et taïga gardent les villages de Minecraft jusqu'au lot 4 |
+| Habitants jusqu'au lot 5 | Villageois à l'apparence de Minecraft ; au dojo, des cultivateurs de la secte, sans poste précis |
+| Coffres et armoires | Nourriture, tissu, outils simples, quelques émeraudes ; parfois une herbe ou une pilule faible chez l'apothicaire et au dojo |
+| Branche `evel` | Seuls ses 51 blocs de décor sont repris dans `iba` (commit de llogeve2) ; sa fusion complète touche trop la forge |
+| Biomes *(choix par défaut)* | Plaines, prairie, plaines de tournesols, savanes, forêts claires et cerisiers ; les forêts et les cerisiers n'avaient pas de village dans Minecraft |
+| Arbres et lave | À la création du monde, aucun arbre ne pousse contre une maison ou une rue, et les lacs de lave du village sont comblés |
 
 ## 7. Les nouveaux blocs (lot 1)
 
@@ -180,9 +195,10 @@ Un événement tous les 5 à 10 jours de jeu, au hasard, seulement si un joueur 
 
 | Élément | Rôle |
 |---|---|
-| `data/ctdmod/ctdmod/village_style/*.json` | Une ambiance : biomes, blocs, arbres, bâtiments permis |
+| `data/ctdmod/ctdmod/village_style/*.json` | Une ambiance : sectes, blocs, meubles qui changent, bâtiments permis |
 | `data/ctdmod/ctdmod/village_size/*.json` | Une taille : bâtiments, nombres, place du dojo, limites, postes |
-| `village/murim/VillagePlanner` | Choisit les places sur le terrain ; ne pose rien |
+| `data/ctdmod/ctdmod/village_building/*.json` | Un bâtiment : son dessin, sa porte, ses habitants ; écrit par `make.py` |
+| `village/murim/plan/VillagePlanner` | Choisit les places sur le terrain ; ne pose rien |
 | `village/murim/MurimVillageStructure` et ses pièces | Pose bâtiments, rues, eau et champs |
 | `village/murim/Residents` | Crée et remplace habitants et disciples |
 | `village/murim/post/*` | Un poste par classe |

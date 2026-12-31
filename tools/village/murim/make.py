@@ -1,0 +1,116 @@
+"""Builds the murim villages: every building, and what the planner has to know about it.
+
+    python tools/village/murim/make.py
+
+A building that has a room that cannot be reached on foot, or a dark one, is refused.
+"""
+import json
+import sys
+from collections import deque
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+from houses import HOUSES
+from kit import Site
+from shops import SHOPS
+from structure import OUT, save
+
+DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/village_building"
+# Their first layer takes the place of the ground instead of standing on it
+FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda"}
+FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
+# One walks through these, or over them
+OPEN = ("_door", "_lantern", "_lantern_string", "_gate", "_cushion", "tatami", "petals", "_sign", "lantern", "_awning", "_eave", "bracket", "wheat", "carrots", "potatoes", "beetroots",
+        "structure_block", "ink_scroll", "hanging_food", "_banner", "floor_mattress", "ladder", "key_rack", "smith_rack", "ginseng", "grass", "ginger", "_beam_end")
+BARRIERS = ("fence", "_wall", "balustrade")
+# Light goes through all but these
+OPAQUE = ("_planks", "_plaster", "_bricks", "bricks", "_tiles", "rammed_earth", "_log", "_wood", "andesite", "_paving", "_block", "zen_sand", "zen_gravel", "dirt", "farmland", "_beam", "_slope", "ridge", "_stairs")
+LIGHTS = {"red_paper_lantern": 15, "lantern": 15, "stone_lantern": 15, "lantern_string": 14, "floor_lamp": 14}
+
+
+def is_open(b, p):
+    name = b[p][0] if p in b else "air"
+    return name == "air" or name.endswith(OPEN)
+
+
+def stands(b, p, ground):
+    x, y, z = p
+    low = (x, y - 1, z)
+    if not (is_open(b, p) and is_open(b, (x, y + 1, z))):
+        return False
+    if low in b:
+        return not b[low][0].endswith(BARRIERS + ("water",)) and (not is_open(b, low) or b[low][0].endswith("tatami"))
+    return y == ground
+
+
+def inspect(name, b, ground):
+    """What is wrong with it, and where one comes in from."""
+    lo, hi = [min(p[k] for p in b) for k in range(3)], [max(p[k] for p in b) for k in range(3)]
+    front = hi[2] + 1
+    seen = {(x, ground, front) for x in range(lo[0] - 1, hi[0] + 2)}
+    todo = deque(sorted(seen, key=lambda p: abs(2 * p[0] - lo[0] - hi[0])))
+    way = {p: p[0] for p in seen}
+    while todo:
+        x, y, z = todo.popleft()
+        near = [(x + a, y + h, z + c) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)) for h in (0, 1, -1)]
+        if b.get((x, y, z), ("",))[0].endswith("ladder") or b.get((x, y + 1, z), ("",))[0].endswith("ladder"):
+            near += [(x, y + 1, z)]
+        near += [(x + a, y + 1, z + c) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        for q in near:
+            if q in seen or not all(lo[k] - 1 <= q[k] <= hi[k] + 1 for k in (0, 1, 2)):
+                continue
+            if stands(b, q, ground) or q in b and b[q][0].endswith("ladder"):
+                if q[1] == y + 1 and not is_open(b, (x, y + 2, z)):
+                    continue
+                seen.add(q)
+                way[q] = way[x, y, z]
+                todo.append(q)
+    light, todo = {}, deque()
+    for p, (block, *_) in b.items():
+        power = LIGHTS.get(block.split(":")[1], 0)
+        if power:
+            light[p] = power
+            todo.append(p)
+    while todo:
+        x, y, z = todo.popleft()
+        for a, h, c in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            q = x + a, y + h, z + c
+            if light[x, y, z] - 1 > light.get(q, 0) and all(lo[k] - 1 <= q[k] <= hi[k] + 1 for k in range(3)) and not (q in b and b[q][0].endswith(OPAQUE) and not b[q][0].endswith("structure_block")):
+                light[q] = light[x, y, z] - 1
+                todo.append(q)
+    wrong = []
+    for x, y, z in seen:
+        if (x, y - 1, z) in b and any((x, h, z) in b for h in range(y + 2, hi[1] + 1)) and light.get((x, y, z), 0) == 0:
+            wrong.append(f"dark {x} {y} {z}")
+    for (x, y, z), (block, props, *more) in b.items():
+        if block.endswith("lattice_door") and props["half"] == "lower" and (x, y, z) not in seen:
+            wrong.append(f"door {x} {y} {z}")
+        if block.endswith("structure_block") and (x, y, z) not in seen:
+            wrong.append(f"{more[0]['metadata']} {x} {y} {z}")
+        if block.endswith(("floor_mattress", "_canopy_bed")) and props["part"] == "foot" and not any((x + a, y, z + c) in seen for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 0))):
+            wrong.append(f"bed {x} {y} {z}")
+    goals = [p for p, (block, *_) in b.items() if block.endswith(("structure_block", "lattice_door")) and p in way] or [p for p in way if p[2] < front - 2] or list(way)
+    return wrong, way[max(goals, key=lambda p: (p[2], -abs(2 * p[0] - lo[0] - hi[0])))] - lo[0]
+
+
+def build():
+    DATA.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for i, (name, draw) in enumerate({**HOUSES, **SHOPS}.items()):
+        s = Site(i)
+        draw(s)
+        b = s.done()
+        flat = name in FLAT or name.startswith(FLAT_KINDS)
+        wrong, door = inspect(name, b, 1 if flat else 0) if not name.startswith("tree") else ([], 0)
+        total += len(wrong)
+        if wrong:
+            print(name, len(wrong), "; ".join(sorted(wrong)[:12]))
+        lo, hi = [min(p[k] for p in b) for k in range(3)], [max(p[k] for p in b) for k in range(3)]
+        save(OUT / "murim" / (name + ".nbt"), [hi[k] - lo[k] + 1 for k in range(3)], {tuple(p[k] - lo[k] for k in range(3)): (v[0], v[1], v[2] if len(v) > 2 else None) for p, v in b.items()})
+        homes = sum(len(v) > 2 and v[2].get("metadata") == "villager" for v in b.values())
+        (DATA / (name + ".json")).write_text(json.dumps({"template": f"ctdmod:village/murim/{name}", "sunk": max((1 if flat else 0) - lo[1], 0), "door": max(door, 0), "homes": homes}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return total
+
+
+if __name__ == "__main__":
+    sys.exit(1 if build() else 0)

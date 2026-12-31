@@ -737,6 +737,10 @@ def lantern_boxes(top, wide, cord, tassel):
     return parts
 
 
+# From where to where the string goes, for each of its models
+STRING_ENDS = {"": (0, 16), "_start": (-8, 16), "_end": (0, 24), "_both": (-8, 24)}
+
+
 def lanterns():
     look = {"all": "lantern", "cord": "gray_edge", "particle": "lantern"}
     name, string = "red_paper_lantern", "lantern_string"
@@ -744,11 +748,16 @@ def lanterns():
     model(name + "_hanging", look, lantern_boxes(16, 10, 1, 2), ambientocclusion=False)
     variants(name, {f"hanging={h}": at(name + ("_hanging" if h == "true" else "")) for h in ("true", "false")})
     item(name, flat=TEX + "lantern"), loot(name)
-    model(string, look, [box([0, 15, 7.5], [16, 15.75, 8.5], "#cord", uv={s: [0, 0, 16, 1] for s in SIDES}, cull=False)], ambientocclusion=False)
+    # At its ends it goes on to the middle of the post, and is tied around it
+    for end, (x0, x1) in STRING_ENDS.items():
+        knots = [box([x - 2.1, 13.75, 5.9], [x + 2.1, 15.25, 10.1], "#cord", uv={s: [0, 0, 4, 1.5] for s in SIDES}, cull=False) for x in (x0, x1) if x not in (0, 16)]
+        spans = [box([a, 15, 7.5], [b, 15.75, 8.5], "#cord", uv={s: [0, 0, b - a, 1] for s in SIDES}, cull=False) for a, b in ((x0, 0), (0, 16), (16, x1)) if a < b]
+        model(string + end, look, spans + knots, ambientocclusion=False)
     model(string + "_lantern", look, lantern_boxes(15, 6, 2, 2), ambientocclusion=False)
     parts = []
     for axis, turn in (("x", 0), ("z", 90)):
-        parts += [{"when": {"axis": axis}, "apply": at(string, turn)}, {"when": {"axis": axis, "lantern": "true"}, "apply": at(string + "_lantern", turn)}]
+        parts += [{"when": {"axis": axis, "start": str(x0 < 0).lower(), "end": str(x1 > 16).lower()}, "apply": at(string + end, turn)} for end, (x0, x1) in STRING_ENDS.items()]
+        parts.append({"when": {"axis": axis, "lantern": "true"}, "apply": at(string + "_lantern", turn)})
     states(string, {"multipart": parts})
     model(string + "_item", look, [box([0, 15, 7.5], [16, 15.75, 8.5], "#cord", uv={s: [0, 0, 16, 1] for s in SIDES}, cull=False)] + lantern_boxes(15, 6, 2, 2))
     item(string, string + "_item"), loot(string)

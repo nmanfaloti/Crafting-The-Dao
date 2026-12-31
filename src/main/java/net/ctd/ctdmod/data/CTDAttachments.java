@@ -50,6 +50,10 @@ public final class CTDAttachments {
         DR.register("fighter", () -> AttachmentType.builder(holder ->
                 new net.ctd.ctdmod.combat.Fighter((net.minecraft.world.entity.LivingEntity) holder)).build());
 
+    /** Where a member of a sect stays, in a village. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<BlockPos>> VILLAGE_POST =
+        DR.register("village_post", () -> AttachmentType.builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC).build());
+
     /**
      * Données de cultivation d'un joueur (Qi, Qi max, niveau).
      * <p>

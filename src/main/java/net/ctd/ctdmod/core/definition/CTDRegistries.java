@@ -32,6 +32,9 @@ import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.recipe.CompletionEffect;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.outfit.Outfit;
+import net.ctd.ctdmod.village.murim.plan.VillageBuilding;
+import net.ctd.ctdmod.village.murim.plan.VillageSize;
+import net.ctd.ctdmod.village.murim.plan.VillageStyle;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -79,7 +82,9 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
  * <li>{@link #SKILL_EFFECT_TYPES}: kinds of effects of skills (code);</li>
  * <li>{@link #SKILL}: the skills (datapack JSON in {@code data/<namespace>/ctdmod/skill/}, synced);</li>
  * <li>{@link #FLYING_WEAPON}: how each kind of weapon flies (datapack JSON in {@code data/<namespace>/ctdmod/flying_weapon/},
- * synced).</li>
+ * synced);</li>
+ * <li>{@link #VILLAGE_STYLE}, {@link #VILLAGE_SIZE}, {@link #VILLAGE_BUILDING}: what the villages of the murim are made of (datapack JSON in
+ * {@code data/<namespace>/ctdmod/village_style/}, {@code village_size/} and {@code village_building/}).</li>
  * </ul>
  */
 public final class CTDRegistries {
@@ -117,6 +122,10 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<Sect>> SECT = key("sect");
     /** What their members wear. */
     public static final ResourceKey<Registry<Outfit>> OUTFIT = key("outfit");
+    /** The villages of the murim: what they are like, how big, and what they are made of. */
+    public static final ResourceKey<Registry<VillageStyle>> VILLAGE_STYLE = key("village_style");
+    public static final ResourceKey<Registry<VillageSize>> VILLAGE_SIZE = key("village_size");
+    public static final ResourceKey<Registry<VillageBuilding>> VILLAGE_BUILDING = key("village_building");
     public static final ResourceKey<Registry<Skill>> SKILL = key("skill");
     public static final ResourceKey<Registry<FlyingWeapon>> FLYING_WEAPON = key("flying_weapon");
     public static final ResourceKey<Registry<MapCodec<? extends SkillEffect>>> SKILL_EFFECT_TYPE_KEY = key("skill_effect_type");
@@ -194,6 +203,9 @@ public final class CTDRegistries {
         event.dataPackRegistry(OUTFIT, Outfit.CODEC, Outfit.CODEC);
         // only the server brings them
         event.dataPackRegistry(CULTIVATOR_ARRIVALS, ArrivalRules.CODEC);
+        event.dataPackRegistry(VILLAGE_STYLE, VillageStyle.CODEC);
+        event.dataPackRegistry(VILLAGE_SIZE, VillageSize.CODEC);
+        event.dataPackRegistry(VILLAGE_BUILDING, VillageBuilding.CODEC);
         event.dataPackRegistry(SKILL, Skill.CODEC, Skill.CODEC);
         event.dataPackRegistry(FLYING_WEAPON, FlyingWeapon.CODEC, FlyingWeapon.CODEC);
     }

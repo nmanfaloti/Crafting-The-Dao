@@ -2,10 +2,42 @@
   "multipart": [
     {
       "when": {
-        "axis": "x"
+        "axis": "x",
+        "start": "false",
+        "end": "false"
       },
       "apply": {
         "model": "ctdmod:block/murim/lantern_string"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "start": "true",
+        "end": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_start"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "start": "false",
+        "end": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_end"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "start": "true",
+        "end": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_both"
       }
     },
     {
@@ -19,10 +51,45 @@
     },
     {
       "when": {
-        "axis": "z"
+        "axis": "z",
+        "start": "false",
+        "end": "false"
       },
       "apply": {
         "model": "ctdmod:block/murim/lantern_string",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "start": "true",
+        "end": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_start",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "start": "false",
+        "end": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "start": "true",
+        "end": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/lantern_string_both",
         "y": 90
       }
     },

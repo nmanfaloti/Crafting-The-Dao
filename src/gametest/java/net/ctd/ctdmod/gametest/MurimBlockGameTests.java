@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -236,6 +237,32 @@ public class MurimBlockGameTests {
         h.setBlock(POS.west(), Blocks.AIR);
         h.assertBlockPresent(Blocks.AIR, POS);
         h.succeed();
+    }
+
+    /** No gap between the string and its posts, whichever comes first. */
+    @GameTest(template = "empty")
+    public static void theStringIsTiedToItsPosts(GameTestHelper h) {
+        Block string = CTDMurim.LANTERN_STRING.block();
+        Block post = CTDMurim.MURIM_WOOD.fence.block();
+        h.setBlock(POS.west(), post);
+        h.setBlock(POS, placed(h, string, POS, Direction.EAST, Direction.WEST, false, 0.5));
+        tied(h, h.getBlockState(POS), Direction.Axis.X, true, false);
+        h.setBlock(POS.east(), post);
+        tied(h, h.getBlockState(POS), Direction.Axis.X, true, true);
+        h.setBlock(POS.east(), string);
+        tied(h, h.getBlockState(POS), Direction.Axis.X, true, false);
+        BlockState state = h.getBlockState(POS);
+        // The west turns to the north, then to the east
+        tied(h, state.rotate(Rotation.CLOCKWISE_90), Direction.Axis.Z, true, false);
+        tied(h, state.rotate(Rotation.CLOCKWISE_180), Direction.Axis.X, false, true);
+        tied(h, state.rotate(Rotation.COUNTERCLOCKWISE_90), Direction.Axis.Z, false, true);
+        tied(h, state.mirror(Mirror.FRONT_BACK), Direction.Axis.X, false, true);
+        h.succeed();
+    }
+
+    private static void tied(GameTestHelper h, BlockState state, Direction.Axis axis, boolean start, boolean end) {
+        check(h, state.getValue(LanternStringBlock.AXIS) == axis && state.getValue(LanternStringBlock.START) == start && state.getValue(LanternStringBlock.END) == end,
+                "the string should be along " + axis + ", tied " + start + " and " + end + ": " + state);
     }
 
     @GameTest(template = "empty")

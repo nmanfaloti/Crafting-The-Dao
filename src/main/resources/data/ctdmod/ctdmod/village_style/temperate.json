@@ -1,0 +1,206 @@
+{
+  "sects": [
+    {
+      "biomes": "#minecraft:is_savanna",
+      "among": [
+        "ctdmod:peng",
+        "ctdmod:yang",
+        "ctdmod:shaolin"
+      ]
+    },
+    {
+      "biomes": [
+        "minecraft:cherry_grove"
+      ],
+      "among": [
+        "ctdmod:mont_hua",
+        "ctdmod:dongying",
+        "ctdmod:wudang"
+      ]
+    },
+    {
+      "biomes": "#minecraft:is_forest",
+      "among": [
+        "ctdmod:tang",
+        "ctdmod:taoistes",
+        "ctdmod:wudang",
+        "ctdmod:mont_hua"
+      ]
+    },
+    {
+      "among": [
+        "ctdmod:namgung",
+        "ctdmod:shaolin",
+        "ctdmod:dongying",
+        "ctdmod:taoistes",
+        "ctdmod:yang",
+        "ctdmod:peng"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo": [
+      "ctdmod:dojo",
+      "ctdmod:dojo_pine",
+      "ctdmod:dojo_stage"
+    ],
+    "well": [
+      "ctdmod:well",
+      "ctdmod:well_wood",
+      "ctdmod:well_tree"
+    ],
+    "stall": [
+      "ctdmod:stall_food",
+      "ctdmod:stall_cloth",
+      "ctdmod:stall_tea"
+    ],
+    "temple": [
+      "ctdmod:temple",
+      "ctdmod:temple_gold",
+      "ctdmod:pagoda"
+    ],
+    "inn": [
+      "ctdmod:inn",
+      "ctdmod:inn_timber",
+      "ctdmod:inn_court"
+    ],
+    "apothecary": [
+      "ctdmod:apothecary",
+      "ctdmod:apothecary_timber",
+      "ctdmod:apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:herbalist",
+      "ctdmod:herbalist_left",
+      "ctdmod:herbalist_wide"
+    ],
+    "smithy": [
+      "ctdmod:smithy",
+      "ctdmod:smithy_white",
+      "ctdmod:smithy_yard"
+    ],
+    "house": [
+      "ctdmod:small",
+      "ctdmod:timber",
+      "ctdmod:porch",
+      "ctdmod:two_rooms",
+      "ctdmod:hipped",
+      "ctdmod:tall"
+    ],
+    "court_house": [
+      "ctdmod:bent",
+      "ctdmod:bent_garden",
+      "ctdmod:horseshoe",
+      "ctdmod:rich"
+    ],
+    "field": [
+      "ctdmod:paddy",
+      "ctdmod:paddy_long",
+      "ctdmod:vegetables",
+      "ctdmod:tea",
+      "ctdmod:tea_long",
+      "ctdmod:tea_square"
+    ],
+    "tree": [
+      "ctdmod:tree_cherry",
+      "ctdmod:tree_cherry_small",
+      "ctdmod:tree_oak",
+      "ctdmod:tree_pine"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:polished_andesite"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 6,
+          "data": {
+            "Name": "minecraft:dirt_path"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:gravel"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:grass_block",
+      "Properties": {
+        "snowy": "false"
+      }
+    },
+    "soil": {
+      "Name": "minecraft:dirt"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    }
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

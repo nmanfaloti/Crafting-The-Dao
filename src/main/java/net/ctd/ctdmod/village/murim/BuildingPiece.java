@@ -1,0 +1,170 @@
+package net.ctd.ctdmod.village.murim;
+
+import net.ctd.ctdmod.core.definition.CTDRegistries;
+import net.ctd.ctdmod.core.definition.CTDVillages;
+import net.ctd.ctdmod.village.murim.plan.VillagePlan.Placed;
+import net.ctd.ctdmod.village.murim.plan.VillageStyle;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
+
+/** A building of a village, on its own flat ground, with who lives there. */
+public class BuildingPiece extends TemplateStructurePiece implements PieceBeardifierModifier {
+    /** The land is cut this high over the ground, at least. */
+    private static final int HEADROOM = 12;
+    private static final String STYLE = "Style";
+    private static final String SECT = "Sect";
+    private static final String SEED = "Seed";
+    private static final String FRONT = "Front";
+    private static final String GROUND = "Ground";
+    private static final String HOME = "Home";
+    private static final String WILD = "Wild";
+    private static final String SETTLED = "Settled";
+
+    private final ResourceLocation styleId;
+    private final VillageStyle style;
+    private final ResourceLocation sect;
+    private final int seed;
+    private final Direction front;
+    private final int ground;
+    private final boolean isHome;
+    private final boolean isWild;
+    /** Whether something wild has found the height of the ground. */
+    private boolean isSettled;
+
+    BuildingPiece(StructureTemplateManager templates, ResourceLocation styleId, VillageStyle style, Placed placed, ResourceLocation sect, int seed) {
+        super(CTDVillages.BUILDING.get(), 0, templates, placed.building().template(), placed.building().template().toString(), settings(placed.front(), style, sect, seed), placed.corner());
+        this.styleId = styleId;
+        this.style = style;
+        this.sect = sect;
+        this.seed = seed;
+        this.front = placed.front();
+        this.ground = placed.ground();
+        this.isHome = placed.isHome();
+        this.isWild = placed.isWild();
+    }
+
+    public BuildingPiece(StructurePieceSerializationContext context, CompoundTag tag) {
+        super(CTDVillages.BUILDING.get(), tag, context.structureTemplateManager(), template -> settings(Direction.from2DDataValue(tag.getInt(FRONT)), style(context, tag), ResourceLocation.parse(tag.getString(SECT)), tag.getInt(SEED)));
+        styleId = ResourceLocation.parse(tag.getString(STYLE));
+        style = style(context, tag);
+        sect = ResourceLocation.parse(tag.getString(SECT));
+        seed = tag.getInt(SEED);
+        front = Direction.from2DDataValue(tag.getInt(FRONT));
+        ground = tag.getInt(GROUND);
+        isHome = tag.getBoolean(HOME);
+        isWild = tag.getBoolean(WILD);
+        isSettled = tag.getBoolean(SETTLED);
+    }
+
+    private static VillageStyle style(StructurePieceSerializationContext context, CompoundTag tag) {
+        return context.registryAccess().registryOrThrow(CTDRegistries.VILLAGE_STYLE).getOptional(ResourceLocation.parse(tag.getString(STYLE))).orElseThrow();
+    }
+
+    private static StructurePlaceSettings settings(Direction front, VillageStyle style, ResourceLocation sect, int seed) {
+        Rotation turn = switch (front) {
+            case WEST -> Rotation.CLOCKWISE_90;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+        return new StructurePlaceSettings().setRotation(turn).setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING)
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK).addProcessor(new Refurnish(sect.getPath(), style.swaps(), seed));
+    }
+
+    @Override
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        super.addAdditionalSaveData(context, tag);
+        tag.putString(STYLE, styleId.toString());
+        tag.putString(SECT, sect.toString());
+        tag.putInt(SEED, seed);
+        tag.putInt(FRONT, front.get2DDataValue());
+        tag.putInt(GROUND, ground);
+        tag.putBoolean(HOME, isHome);
+        tag.putBoolean(WILD, isWild);
+        tag.putBoolean(SETTLED, isSettled);
+    }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
+        if (isWild) {
+            settle(level);
+        } else {
+            flatten(level, box);
+        }
+        super.postProcess(level, structures, generator, random, box, chunk, pivot);
+    }
+
+    /** Where the ground is only known once it is there. */
+    private void settle(WorldGenLevel level) {
+        if (!isSettled) {
+            BlockPos middle = boundingBox.getCenter();
+            // Only a world being made keeps the height of its first ground
+            Heightmap.Types floor = level instanceof WorldGenRegion ? Heightmap.Types.OCEAN_FLOOR_WG : Heightmap.Types.OCEAN_FLOOR;
+            move(0, level.getHeight(floor, middle.getX(), middle.getZ()) - templatePosition.getY(), 0);
+            isSettled = true;
+        }
+    }
+
+    private void flatten(WorldGenLevel level, BoundingBox box) {
+        int height = Math.max(HEADROOM, boundingBox.maxY() - ground);
+        for (int x = Math.max(box.minX(), boundingBox.minX()); x <= Math.min(box.maxX(), boundingBox.maxX()); x++) {
+            for (int z = Math.max(box.minZ(), boundingBox.minZ()); z <= Math.min(box.maxZ(), boundingBox.maxZ()); z++) {
+                BlockPos at = new BlockPos(x, ground, z);
+                Groundwork.clear(level, at, height);
+                Groundwork.lay(level, at, style.materials().verge(), style.materials().foundation());
+            }
+        }
+    }
+
+    /** The marks of tools/village/murim/kit.py: a villager, or the rank of a member of the sect. */
+    @Override
+    protected void handleDataMarker(String name, BlockPos at, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
+        if (!box.isInside(at)) {
+            return;
+        }
+        if (!name.equals(Residents.VILLAGER)) {
+            Residents.member(level, at, sect, name);
+        } else if (isHome) {
+            Residents.villager(level, at);
+        }
+    }
+
+    boolean isWild() {
+        return isWild;
+    }
+
+    @Override
+    public BoundingBox getBeardifierBox() {
+        return boundingBox;
+    }
+
+    @Override
+    public TerrainAdjustment getTerrainAdjustment() {
+        return isWild ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
+    }
+
+    @Override
+    public int getGroundLevelDelta() {
+        return ground + 1 - boundingBox.minY();
+    }
+}

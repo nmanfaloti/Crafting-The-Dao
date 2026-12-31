@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /** Lanterns and signs that swing, near the player. */
 final class SwayingRenderer implements BlockEntityRenderer<SwayingEntity> {
@@ -59,6 +60,12 @@ final class SwayingRenderer implements BlockEntityRenderer<SwayingEntity> {
 
     private static void draw(String name, SwayingEntity entity, float turn, PoseStack pose, MultiBufferSource buffers, int light) {
         MovingModel.draw(Minecraft.getInstance().getModelManager().getModel(model(name)), entity.getBlockState(), turn, entity.getLevel(), pose.last(), buffers, light);
+    }
+
+    /** Ropes and lanterns go beyond their block. */
+    @Override
+    public AABB getRenderBoundingBox(SwayingEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(1);
     }
 
     @Override
