@@ -1,6 +1,10 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
+
+import net.minecraft.util.Mth;
 
 /** The swords of the cult of the Heavenly Demon: long, slim and black, in metal carved with flames, then set with rubies. */
 final class HeavenlyDemonSword extends SectWeapon {
@@ -8,7 +12,18 @@ final class HeavenlyDemonSword extends SectWeapon {
     private static final float LOW = 0.02f, TIP = 1.19f, GUARD = -0.012f, POMMEL = -0.392f;
 
     private HeavenlyDemonSword(int steel) {
-        super(Map.of(STEEL, dyed(METAL, steel), HAIR, dyed(TRESS, 0x7C1220)));
+        this(steel, Map.of());
+    }
+
+    private HeavenlyDemonSword(int steel, Map<Integer, Integer> others) {
+        super(dyes(steel, others));
+    }
+
+    private static Map<Integer, Integer> dyes(int steel, Map<Integer, Integer> others) {
+        Map<Integer, Integer> all = new HashMap<>(others);
+        all.put(STEEL, dyed(METAL, steel));
+        all.put(HAIR, dyed(TRESS, 0x7C1220));
+        return all;
     }
 
     /** Bare black iron. */
@@ -70,6 +85,28 @@ final class HeavenlyDemonSword extends SectWeapon {
         sword.pommel(0.0500f, NIGHT, GOLD);
         sword.jewel(LIVING_RUBY, GOLD, 0, POMMEL - 0.004f, 0.0245f, 0.0110f, 0.0145f);
         sword.tassel(v(0, -0.440, 0), v(0.010, -0.500, 0.004), 0.165f, 40);
+        return sword;
+    }
+
+    /** The sword of the Heavenly Demon: its black blade burns up to the point, and its guard opens as two wings of fire. */
+    static HeavenlyDemonSword leader() {
+        HeavenlyDemonSword sword = new HeavenlyDemonSword(0x2B2932, Map.of(EDGE, dyed(METAL, 0xB4303C)));
+        Function<Float, Float> straight = straight(0.052f, 0.80f, 0.86f);
+        sword.blade(LOW, TIP + 0.09f, 0.0160f, k -> straight.apply(k) * (1 + 0.15f * Mth.sin(34 * k) * Mth.clamp(6 * (k - 0.08f), 0, 1) * Mth.clamp(5 * (0.98f - k), 0, 1)));
+        sword.etched();
+        sword.drawn(LIVING_RUBY, k -> 0.0062f * (1 - 0.8f * k) * (1 + 0.35f * Mth.sin(40 * k)), 0.0010f, v(0, 0.20, 0), v(0.002, 0.42, 0), v(-0.002, 0.66, 0), v(0, 0.98, 0));
+        sword.collar(NIGHT, 0.052f, 0.050f);
+        Plate wings = Plate.mirrored(GUARD, 0.0310f, 0, 0.052f, 0.030f, 0.038f, 0.062f, 0.056f, 0.098f, 0.108f, 0.166f, 0.158f, 0.148f, 0.092f, 0.164f, 0.070f, 0.134f, 0.032f, 0.138f, 0.010f, 0.092f, -0.012f, 0.050f, -0.024f, 0.036f, -0.054f, 0, -0.084f);
+        sword.plate(wings, NIGHT, GOLD, 0.0052f);
+        sword.flames(wings, 1.35f);
+        sword.raised(wings, GOLD, 0.0036f, line(24, v(0.034, GUARD + 0.012, 0), v(0.070, GUARD + 0.034, 0), v(0.104, GUARD + 0.084, 0), v(0.142, GUARD + 0.120, 0)));
+        sword.jewel(LIVING_RUBY, GOLD, 0, GUARD - 0.004f, 0.0305f, 0.0200f, 0.0290f);
+        sword.ferrule(NIGHT, GOLD, -0.106f, -0.074f, 0.0325f);
+        sword.laces(dyed(PAINT, 0x1C1A20), dyed(SILK, 0x8E1420), -0.342f, -0.104f);
+        sword.ferrule(NIGHT, GOLD, -0.368f, -0.340f, 0.0325f);
+        sword.pommel(0.0560f, NIGHT, GOLD);
+        sword.jewel(LIVING_RUBY, GOLD, 0, POMMEL - 0.004f, 0.0245f, 0.0135f, 0.0180f);
+        sword.tassel(v(0, -0.444, 0), v(0.010, -0.505, 0.004), 0.200f, 48);
         return sword;
     }
 

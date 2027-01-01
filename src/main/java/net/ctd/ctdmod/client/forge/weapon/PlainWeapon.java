@@ -269,6 +269,16 @@ abstract class PlainWeapon extends Relique {
 
     /** A blade with two edges and a sharp ridge in the middle of each side, along {@code y}. */
     void doubleEdged(float low, float high, int rows, Function<Float, Float> halfWidth, float ridge) {
+        doubleEdged(low, high, rows, halfWidth, ridge, thinned(halfWidth));
+    }
+
+    /** As thick as at its base, until it is narrower than most of it. */
+    static Function<Float, Float> thinned(Function<Float, Float> halfWidth) {
+        return k -> Math.min(1, halfWidth.apply(k) / (0.6f * halfWidth.apply(0f)));
+    }
+
+    /** @param thinner what is left of the ridge at each height */
+    void doubleEdged(float low, float high, int rows, Function<Float, Float> halfWidth, float ridge, Function<Float, Float> thinner) {
         for (int part = 0; part + 1 < BLADE.length; part++) {
             for (int side = 0; side < 4; side++) {
                 int right = side % 2 * 2 - 1;
@@ -277,7 +287,7 @@ abstract class PlainWeapon extends Relique {
                 surface(part == 0 ? EDGE : STEEL, grid(rows, 1, (k, across) -> {
                     float[] point = BLADE[at + Math.round(across)];
                     float wide = halfWidth.apply(k);
-                    float thick = ridge * Math.min(1, wide / (0.6f * halfWidth.apply(0f)));
+                    float thick = ridge * thinner.apply(k);
                     return v(right * point[0] * wide, Mth.lerp(k, low, high), front * point[1] * thick);
                 }), false);
             }

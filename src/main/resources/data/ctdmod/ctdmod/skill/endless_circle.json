@@ -30,17 +30,19 @@
     },
     "look": "endless_circle",
     "shape": {
-      "kind": "field",
+      "kind": "eddy",
       "range": 14,
-      "radius": 5,
+      "radius": 5.5,
+      "heart": 4.2,
       "lasts": 60,
-      "again": 12,
-      "draw": 0.09,
+      "again": 14,
+      "turn": 0.13,
+      "draw": 0.045,
       "burst": 2.5,
-      "delay": 10,
-      "warn": 10,
+      "delay": 12,
+      "warn": 12,
       "push": 0.8,
-      "lift": 0.35
+      "lift": 0.4
     }
   }
 }

@@ -7,13 +7,13 @@ import org.joml.Vector3f;
 
 /** The gauntlets of Shaolin: linen, then bronze, then gilded bronze where a lotus opens. */
 final class ShaolinGauntlet extends PlainGauntlet {
-    private static final int OCHRE = dyed(CLOTH, 0x8E6426), SAFFRON = dyed(CLOTH, 0xA2541A), ASH = dyed(CLOTH, 0xA8A294), GILT = dyed(METAL, 0xDDB058), BEAD = dyed(PAINT, 0x5E2A1A), AMBER = dyed(GEM, 0xE88A20), LIVING_AMBER = dyed(SPIRIT_GEM, 0xF0961E);
+    private static final int OCHRE = dyed(CLOTH, 0x8E6426), SAFFRON = dyed(CLOTH, 0xA2541A), ASH = dyed(CLOTH, 0xA8A294), GILT = dyed(METAL, 0xDDB058), BEAD = dyed(PAINT, 0x5E2A1A), AMBER = dyed(GEM, 0xE88A20), LIVING_AMBER = dyed(SPIRIT_GEM, 0xF0961E), CRIMSON = dyed(METAL, 0xC02A38);
     private static final float WAIST = -0.150f;
     /** Middle of the plate of the forearm, and how high its keel is. */
     private static final float LOTUS_AT = -0.236f, KEEL = 0.1750f;
 
     /** What a rank wears on its forearm. */
-    private enum Forearm { LINEN, RINGS, LOTUS }
+    private enum Forearm { LINEN, RINGS, LOTUS, WHEEL }
 
     private ShaolinGauntlet(Map<Integer, Integer> matters, Forearm forearm) {
         super(matters, forearm != Forearm.LINEN);
@@ -21,6 +21,7 @@ final class ShaolinGauntlet extends PlainGauntlet {
             case LINEN -> linen();
             case RINGS -> rings();
             case LOTUS -> lotus();
+            case WHEEL -> wheel();
         }
     }
 
@@ -34,6 +35,48 @@ final class ShaolinGauntlet extends PlainGauntlet {
 
     static ShaolinGauntlet master() {
         return new ShaolinGauntlet(Map.of(LEATHER, dyed(CLOTH, 0x742018), STEEL, dyed(METAL, 0xC8963E), BRASS, dyed(METAL, 0xF0D088)), Forearm.LOTUS);
+    }
+
+    /** Those of the golden arhat. */
+    static ShaolinGauntlet leader() {
+        return new ShaolinGauntlet(Map.of(LEATHER, dyed(CLOTH, 0x8E1424), STEEL, dyed(METAL, 0xEDB540), BRASS, dyed(METAL, 0xF8D070)), Forearm.WHEEL);
+    }
+
+    /** The hand comes out of an open lotus, with the wheel of the law on its back and a point of thunder on each knuckle. */
+    private void wheel() {
+        flower(v(0, LOTUS_AT - 0.012f, KEEL), 0.074f, 0.0180f);
+        openLotus(CRIMSON, 0.082f, 0.052f, 0);
+        openLotus(STEEL, 0.062f, 0.034f, 0.5f);
+        beads(dyed(PAINT, 0x5A2A16));
+        Vector3f hub = v(0, -0.006, 0.1700);
+        float radius = 0.066f;
+        round(BRASS, ligne(48, k -> new Vector3f(hub).add(radius * Mth.cos(Mth.TWO_PI * k), radius * Mth.sin(Mth.TWO_PI * k), 0)), at -> v(0, 0, 1), k -> 0.0075f, k -> 0.0090f, 10);
+        for (int i = 0; i < 8; i++) {
+            float angle = Mth.TWO_PI * i / 8;
+            Vector3f way = v(Mth.cos(angle), Mth.sin(angle), 0);
+            round(STEEL, ligne(8, k -> new Vector3f(hub).add(new Vector3f(way).mul(radius * k))), at -> v(0, 0, 1), k -> 0.0052f, k -> 0.0070f, 8);
+            bead(BRASS, new Vector3f(hub).add(new Vector3f(way).mul(1.16f * radius)), 0.0085f, 0.0085f, 0.0085f);
+        }
+        stone(LIVING_AMBER, BRASS, new Vector3f(hub).add(0, 0, 0.0060f), 1, 0.0230f, 0.0230f);
+        for (int i = 0; i < FINGERS; i++) {
+            Vector3f root = v((i - (FINGERS - 1) / 2f) * FINGER_GAP, 0.138, 0.128);
+            Vector3f out = v(0, 0.72, 0.70).normalize();
+            round(BRASS, ligne(12, k -> new Vector3f(root).add(new Vector3f(out).mul(0.052f * k))), at -> v(1, 0, 0), k -> 0.0185f * (1 - k) * (1 + 0.9f * k), k -> 0.0185f * (1 - k) * (1 + 0.9f * k), 8);
+        }
+    }
+
+    /** Petals all around the wrist, that open towards the fist. */
+    private void openLotus(int matter, float tall, float open, float shift) {
+        int count = 16;
+        float half = 0.42f / count;
+        for (int i = 0; i < count; i++) {
+            float middle = (i + shift) / count;
+            sheet(matter, grid(8, 6, (k, across) -> {
+                float wide = half * Mth.sin(Mth.PI * (0.24f + 0.74f * k)) * 1.25f;
+                float aside = 2 * across - 1;
+                return box(WAIST - 0.004f + tall * k, middle + wide * aside, 0.014f + open * k * k + 0.006f * (1 - aside * aside));
+            }), 0.0035f);
+        }
     }
 
     /** Long bands of ash linen around the forearm, one turn on the other. */

@@ -59,7 +59,25 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** Hands of light open behind the body, and leave one after the other. */
         HANDS("hands"),
         /** A wave runs in the ground, whose blocks jump one circle after the other. */
-        RIPPLE("ripple");
+        RIPPLE("ripple"),
+        /** The cut of a crescent in black ink, that a white one follows. */
+        INK("ink"),
+        /** Rings run on the ground as on a lake, and jets of ink stand up. */
+        WATER("water"),
+        /** The two halves of the great ultimate turn before the body, for as long as {@code delay}. */
+        TWO_INKS("two_inks"),
+        /** A spear of light goes on where the point stops; {@code roll} is how far aside it leaves from, in blocks, and {@code delay} how long it waits there. */
+        PIKE("pike"),
+        /** The cut of a crescent, in the red of those spears whatever the weapon is. */
+        LASH("lash"),
+        /** A ring of flames runs away on the ground from a spear that went once round. */
+        FLAME_WHEEL("flame_wheel"),
+        /** The spears of a whole line burst out of the ground around the place where one is planted. */
+        SPEAR_CROWN("spear_crown"),
+        /** A red and gold dragon leaves the point, and goes {@code far} blocks straight ahead. */
+        DRAGON_THRUST("dragon_thrust"),
+        /** A swarm of throwing knives opens around the body as a lotus, and shut after {@code delay}. */
+        BLADE_LOTUS("blade_lotus");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

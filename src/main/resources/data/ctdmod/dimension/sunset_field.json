@@ -1,0 +1,18 @@
+{
+  "type": "ctdmod:sunset_field",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ctdmod:sunset_field",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

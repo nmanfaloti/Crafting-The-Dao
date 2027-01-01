@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/judge/roof2.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/judge/roof2",
+    "particle": "ctdmod:block/judge/roof2"
+  }
+}

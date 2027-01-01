@@ -60,6 +60,47 @@ final class TangDagger extends SectWeapon {
         return dagger;
     }
 
+    /** Eight legs of black steel spread around an amethyst: the spider that holds the blade. */
+    static TangDagger leader() {
+        TangDagger dagger = new TangDagger(Map.of(STEEL, dyed(METAL, 0x3E3D48), EDGE, dyed(METAL, 0xC9C2DC), HAIR, dyed(TRESS, 0x5A2A7C)));
+        dagger.leaf(0.66f, 0.050f, 0);
+        dagger.groove(dyed(SPIRIT_GEM, 0x2FC46C), 0.50f);
+        dagger.web();
+        dagger.legs();
+        dagger.plate(Plate.mirrored(GUARD, 0.0270f, 0, 0.046f, 0.024f, 0.036f, 0.036f, 0.010f, 0.030f, -0.016f, 0.014f, -0.030f, 0, -0.034f), BLACK, BRONZE, 0.0042f);
+        dagger.jewel(LIVING_VIOLET, BRONZE, 0, GUARD + 0.004f, 0.0270f, 0.0165f, 0.0240f);
+        dagger.handle(DARK_BRONZE, BRONZE);
+        dagger.laces(BLACK, dyed(SILK, 0x54307A), HANDLE_LOW, -0.052f);
+        dagger.hangingRing(BRONZE, RING_AT, 0.0370f, 0.0098f);
+        dagger.bead(LIVING_VIOLET, v(0, RING_AT, 0), 0.0295f, 0.0295f, 0.0090f);
+        dagger.tassel(v(0, RING_AT - 0.042, 0), v(0.010, RING_AT - 0.092, 0.004), 0.125f, 34);
+        return dagger;
+    }
+
+    /** Threads etched on the blade, from the groove to the edges. */
+    private void web() {
+        for (int i = 0; i < 5; i++) {
+            float y = 0.120f + 0.075f * i;
+            float size = 1 - 0.11f * i;
+            chased(VIOLET, 0.0011f, 0.0003f, line(12, v(0.004, y + 0.030, 0), v(0.014 * size, y + 0.014, 0), v(0.028 * size, y + 0.012, 0)));
+            chased(VIOLET, 0.0009f, 0.0003f, line(8, v(0.003, y, 0), v(0.026 * size, y + 0.040, 0)));
+        }
+    }
+
+    /** Four on each side: they rise, bend, and end in points, two to the blade and two to the hand. */
+    private void legs() {
+        float[][] knees = {{0.066f, 0.076f, 0.082f, 0.168f}, {0.094f, 0.046f, 0.130f, 0.108f}, {0.092f, 0.000f, 0.134f, -0.052f}, {0.062f, -0.030f, 0.088f, -0.110f}};
+        for (int side = -1; side <= 1; side += 2) {
+            for (float[] knee : knees) {
+                Vector3f from = v(side * 0.022, GUARD + 0.25 * knee[1], 0);
+                Vector3f bend = v(side * knee[0], GUARD + knee[1], 0);
+                Vector3f[] leg = broken(from, bend, v(side * knee[2], GUARD + knee[3], 0));
+                round(COAL, leg, at -> v(0, 0, 1), k -> 0.0088f * (1 - 0.88f * k), k -> 0.0105f * (1 - 0.85f * k), 6);
+                bead(BRONZE, bend, 0.0085f, 0.0085f, 0.0105f);
+            }
+        }
+    }
+
     /** Narrow at its waist; {@code wave} makes its edges turn from side to side. */
     private void leaf(float tip, float wide, float wave) {
         Function<Float, Float> plain = k -> {

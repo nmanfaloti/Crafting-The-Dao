@@ -24,8 +24,8 @@ class PlainGauntlet extends PlainWeapon {
     private static final float[] STRAPS = {-0.292f, -0.196f};
     private static final float STRAP_TALL = 0.017f, STRAP_LIFT = 0.005f;
 
-    private static final int FINGERS = 4;
-    private static final float FINGER_GAP = 0.0655f, FINGER_WIDE = 0.0345f, FINGER_DEEP = 0.031f;
+    static final int FINGERS = 4;
+    static final float FINGER_GAP = 0.0655f, FINGER_WIDE = 0.0345f, FINGER_DEEP = 0.031f;
     private static final int FINGER_SIDES = 14;
     /** How far each finger reaches, from the index. */
     private static final float[] REACH = {0.000f, 0.007f, 0.003f, -0.007f};

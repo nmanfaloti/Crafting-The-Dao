@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/sovereign/apron.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/sovereign/apron",
+    "particle": "ctdmod:block/sovereign/apron"
+  }
+}

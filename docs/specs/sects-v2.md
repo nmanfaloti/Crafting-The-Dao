@@ -78,7 +78,12 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 | Dongying | Mer calme, lune géante, pluie | Il marche sur l'eau, la marée monte |
 | Démon Céleste | Trône sous une éclipse rouge | La lumière rétrécit autour des joueurs |
 
+### Chef du Mont Hua
+- **Tenue** (validée sur images le 2026-12-31), *le vieil immortel* : robe blanche qui finit en encre, cheveux et barbe blancs, une branche de prunier en fleurs qui forme un cercle dans son dos.
+- Son combat : `sect-leaders.md`. Armes des chefs : `sect-weapons.md`.
+
 ### Chef des Peng (détail)
+- **Tenue** (validée sur images le 2026-12-31), *le Tigre blanc* : la tête du tigre en casque, sa peau jusqu’au sol sur une cape rouge, plaques noires et or, griffes.
 - **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements lourds, *Griffe du tigre*, *Le Tigre bondit*.
 - **Phase 2** (65 à 30 %) : clairière sous la lune, bambous tout autour. Il ajoute *Cinq Tigres* et *La montagne se déchire* (cinq fentes de feu à sauter).
 - **La chasse** (épreuve, phases 2 et 3) : il disparaît, on ne peut plus le toucher. Des yeux s'allument au bord de la clairière, chaque paire est un tigre qui va charger. Entre deux charges, le sol se fend en étoile. Il revient essoufflé.
@@ -87,12 +92,60 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - Il laisse un manuel parmi *La montagne se déchire*, *Chasse au clair de lune*, *Le Tigre blanc*.
 
 ### Chef de Shaolin (détail)
+- **Tenue** (validée sur images le 2026-12-31), *l’Arhat d’or* : la moitié droite du corps changée en statue d’or, huit bras dorés en éventail dans le dos, auréole, couronne de lotus, manteau pourpre.
 - **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements de paumes, *Paume aux cent pas*, *Cloche d'Or*.
 - **Phase 2** (65 à 30 %) : la cour du temple d'or, au-dessus des nuages. Il ajoute *Paume du Bouddha* et *Les Mains se rejoignent* (deux mains géantes claquent sur la cible : sortir de l'axe).
 - **La cour se ferme** (épreuve, phases 2 et 3) : il s'élève, on ne peut plus le toucher. Des rangées de mains hautes comme un mur traversent la cour. Une place manque dans chacune, jamais là où l'on est, toujours assez près pour y courir. Il redescend essoufflé.
 - **Phase 3** (sous 30 %) : le ciel devient rouge et or, une roue s'y allume. Des mains jaillissent du sol pendant le combat. *Le Lotus aux mille mains* s'ajoute : des mains sortent en cercle, puis au milieu.
 - **Ultime**, *La Main qui couvre le ciel* : une main grande comme la cour tombe trois fois, chaque fois tournée. On survit entre les doigts, dont l'ombre se voit au sol.
 - Il laisse un manuel parmi *Les Mains se rejoignent*, *Le Lotus aux mille mains*, *La Main qui couvre le ciel*.
+
+### Chef de Wudang (détail)
+- **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements ronds, *Fil d'encre* (un trait étroit s'enroule et ramène : courir en travers), *Cercle sans fin* (l'eau emporte en rond : sortir dans le sens du courant).
+- **Phase 2** (65 à 30 %) : le lac d'encre, moitié noir, moitié blanc, sous des montagnes peintes. Les deux moitiés échangent leur place dans une vague qui part du milieu. Il ajoute *Les Deux Principes* (seule la moitié qui bouillonne frappe, d'abord celle où l'on est, puis elles s'inversent) et *La Force rendue* (il garde pendant 2 s tous les coups reçus, puis une onde à sauter les rend ; sans coup reçu, il n'y a pas d'onde).
+- **Le lac se retourne** (épreuve, phases 2 et 3) : il s'élève, on ne peut plus le toucher. Le sol devient un damier ; une couleur frappe, puis l'autre, de plus en plus vite (de 1,5 s à 0,65 s). Un cadre se referme sur chaque case qui va frapper. Il redescend essoufflé 3 s.
+- **Phase 3** (sous 30 %) : le papier du ciel devient noir et l'encre blanche, l'eau se retourne plus souvent. Des jets d'encre sortent du sol. *Le Tourbillon* s'ajoute : le centre aspire, trois rouleaux d'encre tournent avec l'eau ; marcher contre le courant et les sauter.
+- **Ultime**, *Retour au Faîte* : annoncé 3 s, l'encre se referme sur tout le lac sauf un rond blanc, ouvert sous la cible, qui se déplace plus lentement qu'un joueur ne court. Il est ensuite brisé 4 s.
+- Il laisse un manuel parmi *La Force rendue*, *Le Tourbillon*, *Retour au Faîte*.
+
+### Chef des Yang (détail)
+- **Tenue** (validée sur images le 2026-12-31), *le Général aux sept lances* : armure de général, sept lances à fanions dans le dos.
+- **Phase 1** (100 à 65 %) : là où on le trouve. Enchaînements de longues piques, *La Percée* (il traverse tout avec sa lance, sur une ligne montrée 0,6 s avant), *Fleurs de poirier* (la lance jetée se plante, il la rejoint d'un bond : s'éloigner d'elle).
+- **Phase 2** (65 à 30 %) : le champ de bataille au couchant, plaine piquée de lances, sept étendards autour. Il ajoute *Sept Bannières* (il file entre sept lances plantées, chaque ligne est montrée avant) et *Le Rang de fer* (douze rangs de lances sortent du sol en ligne, puis frappent en sens inverse : quitter la ligne et ne pas y revenir).
+- **La charge** (épreuve, phases 2 et 3) : on ne peut plus le toucher. Des rangs de lances baissées, que personne ne tient, traversent le champ. Un trou manque dans chacun, jamais là où l'on est, toujours assez près pour y courir. Il redescend essoufflé.
+- **Phase 3** (sous 30 %) : le soleil et le ciel saignent. Des lances tombent où l'on était pendant le combat. *Le Dragon sort de sa lance* s'ajoute : balayage tout autour (rien ne se passe tout contre lui), puis le dragon jaillit droit devant, très loin.
+- **Ultime**, *Mille lances au couchant* : le ciel se couvre de lances pendant 3 s, puis elles tombent quatre fois par bandes, chaque fois tournées. On survit dans les bandes d'ombre, aussi larges que les autres.
+- Il laisse un manuel parmi *Le Rang de fer*, *Le Dragon sort de sa lance*, *Mille lances au couchant*.
+
+### Chef des Tang (détail)
+- **Tenue** (validée sur images le 2026-12-31), *la Mère des mille aiguilles* : l’Araignée du clan.
+- **Phase 1** (100 à 65 %) : là où on la trouve. Dagues très vives, *Éventail d'aiguilles*, *Le Nid s'éveille* : six pieux sortent du sol et sept fils se tendent de l'un à l'autre, le premier à travers la proie. Un fil ralentit et empoisonne. On le saute, ou n'importe quel coup le tranche.
+- **Phase 2** (65 à 30 %) : un jardin clos, la nuit, sous des fleurs empoisonnées hautes comme des tours. Elle ajoute *Pluie de Fleurs* (une fleur s'ouvre dans le ciel, ses aiguilles se referment en anneau, un seul passage) et *Pattes de l'araignée* (six pattes d'acier transpercent le sol l'une après l'autre).
+- **Les lanternes s'éteignent** (épreuve, phases 2 et 3) : on ne peut plus la toucher. Huit lanternes ambrées s'allument en cercle, puis l'ombre empoisonnée tombe. La lanterne la plus proche de la proie rougit, clignote, puis s'éteint : on court à la suivante. Quatre s'éteignent en phase 2, six et plus vite en phase 3. Elle revient essoufflée.
+- **Phase 3** (sous 30 %) : le ciel devient vert et une toile se tisse entre les étoiles. Des fleurs s'ouvrent sous les pieds pendant le combat. *La Toile* s'ajoute : elle tire vers son centre qui touche un fil ; on reste dans les mailles ou on tranche.
+- **Ultime**, *Mille mains cachées* : six pieux de bois sortent du sol, puis des aiguilles traversent tout le jardin en trois vagues, chacune d'un autre côté. On ne survit que derrière un pieu ; l'abri est dessiné en or pâle au sol.
+- Elle laisse un manuel parmi *Pattes de l'araignée*, *La Toile*, *Mille mains cachées*.
+- La lumière chaude est réservée à ce qui protège : les lanternes du décor sont froides.
+
+## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
+Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
+
+**Style des Yang**
+- Coup 3, *Le grand moulinet* : la lance tourne en hélice au-dessus de la tête, puis fauche à 360° ; un anneau de feu rouge et or court au sol tout autour.
+- Coup 5, *Le saut du général* : il saute haut, tourne avec la lance et la plante ; le sol éclate, des lances de lumière sortent en cercle.
+- Coup lourd, *Le Dragon* : une tête de dragon rouge et or sort de la pointe et traverse tout en ligne droite.
+
+**Chef des Yang**
+- *Moulinet de feu* (phase 1) : il avance en faisant tourner sa lance, un tourbillon de feu de plus en plus large l'entoure. Fuir, puis le punir quand il s'arrête.
+- *Lance géante du ciel* (phase 2) : il saute hors de vue et retombe avec une lance haute comme une tour ; une onde traverse l'arène, on saute par-dessus.
+- *Le Dragon vivant* (phase 3) : le dragon sort de la lance, vole autour de l'arène, plonge plusieurs fois et laisse des traînées de feu.
+
+**Tang**
+- Style, coup lourd, *Lotus de lames* : une nuée de petits couteaux de jet sort des manches et dessine une fleur géante autour de soi, puis tous se retournent et reviennent vers le centre. Des armes discrètes, jamais des épées (retour de jeu).
+- Cheffe, *Marée de poison* (phase 2) : une vague violette et verte traverse l'arène ; des fleurs géantes s'ouvrent, on monte dessus pour y échapper. Les lanternes qui s'éteignent passent en phase 1.
+- Cheffe, *Araignée géante* (phase 3) : une araignée d'acier et de jade, grande comme une maison, descend de la toile et écrase des zones avec ses pattes.
+
+**Règle pour tous les chefs** : rien ne les fait passer derrière les murs invisibles de leur arène (`SealedWay`).
 
 ## Ordre et lots
 Une secte à la fois, essayée avant la suivante : Peng, Shaolin, Yang, Wudang, Tang, Taoïstes, Namgung, Dongying, Démon Céleste. Pour chacune : style, puis arts, puis chef et monde.

@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/eye_violet/step1.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/eye_violet/step1",
+    "particle": "ctdmod:block/eye_violet/step1"
+  }
+}

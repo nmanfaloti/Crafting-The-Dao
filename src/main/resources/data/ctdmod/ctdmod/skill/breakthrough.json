@@ -30,16 +30,15 @@
     },
     "look": "breakthrough",
     "shape": {
-      "kind": "lines",
-      "pattern": "ahead",
-      "range": 11,
-      "length": 12,
-      "width": 1.6,
+      "kind": "charge",
+      "range": 14,
+      "beyond": 5,
+      "width": 1.8,
       "high": 3,
-      "delay": 2,
+      "leaves": 10,
+      "takes": 4,
       "push": 0.7,
-      "lift": 0.1,
-      "warn": 2
+      "lift": 0.1
     }
   }
 }

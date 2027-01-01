@@ -10,6 +10,11 @@ import net.ctd.ctdmod.client.season.beast.BirdPainter;
 import net.ctd.ctdmod.client.season.beast.DragonPainter;
 import net.ctd.ctdmod.client.season.beast.TigerPainter;
 import net.ctd.ctdmod.client.season.beast.TortoisePainter;
+import net.ctd.ctdmod.client.vfx.CelestialPainter;
+import net.ctd.ctdmod.client.vfx.EyePainter;
+import net.ctd.ctdmod.client.vfx.JudgePainter;
+import net.ctd.ctdmod.client.vfx.SovereignPainter;
+import net.ctd.ctdmod.client.vfx.WingsPainter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -44,6 +49,12 @@ public abstract class PartPainter {
     }
 
     public static void registerModels(ModelEvent.RegisterAdditional event) {
+        register(event, SovereignPainter.FOLDER, SovereignPainter.PARTS);
+        register(event, CelestialPainter.FOLDER, CelestialPainter.PARTS);
+        register(event, EyePainter.GOLD, EyePainter.PARTS);
+        register(event, EyePainter.VIOLET, EyePainter.PARTS);
+        register(event, JudgePainter.FOLDER, JudgePainter.PARTS);
+        register(event, WingsPainter.FOLDER, WingsPainter.PARTS);
         register(event, InsectPainter.FOLDER, InsectPainter.PARTS);
         register(event, BeastPainter.FOLDER, BeastPainter.PARTS);
         register(event, DragonPainter.FOLDER, DragonPainter.PARTS);
@@ -63,6 +74,15 @@ public abstract class PartPainter {
     /** How little it is shaded, from 0 to 1. */
     protected float ownLight() {
         return 0;
+    }
+
+    protected RenderType look() {
+        return RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS);
+    }
+
+    /** To change what is drawn, point by point. */
+    protected VertexConsumer through(VertexConsumer out) {
+        return out;
     }
 
     /** The game darkens the faces that look down: these all look up, more or less. */
@@ -154,7 +174,7 @@ public abstract class PartPainter {
         pose.translate(x, y, z);
         pose.scale(16, 16, 16);
         Minecraft game = Minecraft.getInstance();
-        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+        VertexConsumer out = through(buffers.getBuffer(look()));
         game.getBlockRenderer().getModelRenderer().renderModel(pose.last(), ownLight() > 0 ? new Lit(out, ownLight()) : out, null,
                 game.getModelManager().getModel(model(folder, part)), 1, 1, 1, light, overlay, ModelData.EMPTY, null);
         pose.popPose();

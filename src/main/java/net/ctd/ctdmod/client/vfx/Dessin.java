@@ -7,8 +7,10 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
 import net.ctd.ctdmod.CTDMod;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -58,6 +60,19 @@ final class Dessin {
     /** Convertit sur place une position du monde (relative aux pieds du joueur) en position relative à la caméra. */
     Vector3f versCamera(Vector3f v) {
         return v.add(origine);
+    }
+
+    /** Convertit sur place une position relative à la caméra vers la scène. */
+    Vector3f deCamera(Vector3f v) {
+        return scene(v.sub(origine));
+    }
+
+    /** Repère du jeu à cette place de la scène, tourné comme le joueur : z devant lui, y vers le haut. */
+    PoseStack repere(Vector3f place) {
+        PoseStack pose = new PoseStack();
+        pose.translate(origine.x + droite.x * place.x + arriere.x * place.y, origine.y + place.z, origine.z + droite.z * place.x + arriere.z * place.y);
+        pose.mulPose(Axis.YP.rotation((float) Mth.atan2(-arriere.x, -arriere.z)));
+        return pose;
     }
 
     /** Position dans le monde d'un point de la scène. */

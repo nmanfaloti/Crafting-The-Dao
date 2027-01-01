@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
-/** The life of the player, and in gold what the game adds to it for a while. The same bar wherever it is drawn: what was lost drains on. */
+/** The life of the player, and in gold what the game adds to it for a while. What was lost drains on. */
 public final class LifeBar {
     public static final SlantPainter.Look LIFE = new SlantPainter.Look(0xFFD63A30, 0xFFFF8C70);
     private static final SlantPainter.Look POISONED = new SlantPainter.Look(0xFF7E8F2C, 0xFFC4D25A);
@@ -26,31 +26,17 @@ public final class LifeBar {
     private LifeBar() {
     }
 
-    /** Draws parts of a bar. */
-    @FunctionalInterface
-    private interface Drawing {
-        void draw(float health, SlantPainter.Look look, float added);
-    }
-
-    public static void draw(GuiGraphics graphics, LocalPlayer player, UiBlade.Place place, float alpha) {
-        draw(player, (health, look, added) -> BLADE.draw(graphics, place, health, look, added, ADDED, alpha));
-    }
-
-    private static void draw(LocalPlayer player, Drawing drawing) {
+    /** As a beam of light. */
+    public static void beam(GuiGraphics graphics, LocalPlayer player, UiBlade.Place place, float alpha) {
         float health = Math.max(0, player.getHealth());
         float added = player.getAbsorptionAmount();
         float whole = Math.max(player.getMaxHealth(), health + added);
-        drawing.draw(health / whole, beating(look(player), health / player.getMaxHealth()), added / whole);
+        BLADE.beam(graphics, place, health / whole, beating(look(player), health / player.getMaxHealth()), added / whole, ADDED, alpha);
     }
 
-    /** The same life as a beam. */
-    public static void beam(GuiGraphics graphics, LocalPlayer player, UiBlade.Place place, float alpha) {
-        draw(player, (health, look, added) -> BLADE.beam(graphics, place, health, look, added, ADDED, alpha));
-    }
-
+    /** Without what the game adds for a while: the gold of the bar tells it. */
     public static BladeText.Numbers numbers(LocalPlayer player) {
-        float added = player.getAbsorptionAmount();
-        return new BladeText.Numbers(Integer.toString(Mth.ceil(Math.max(0, player.getHealth()))), added > 0 ? "+" + Mth.ceil(added) : "", ADDED.light(), Integer.toString(Mth.ceil(player.getMaxHealth())));
+        return new BladeText.Numbers(Integer.toString(Mth.ceil(Math.max(0, player.getHealth()))), Integer.toString(Mth.ceil(player.getMaxHealth())));
     }
 
     /** The same troubles as those that change the hearts of the game. */

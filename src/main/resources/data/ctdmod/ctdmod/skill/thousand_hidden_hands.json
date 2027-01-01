@@ -1,0 +1,55 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:tang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 22,
+    "posture": 55,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#35D67A",
+      "bright": "#C58BFF"
+    },
+    "look": "thousand_hidden_hands",
+    "ail": {
+      "id": "minecraft:poison",
+      "amplifier": 0,
+      "duration": 100
+    },
+    "shape": {
+      "kind": "hail",
+      "range": 30,
+      "radius": 16,
+      "stakes": 6,
+      "apart": 6,
+      "lee": 4.6,
+      "wide": 1.1,
+      "waves": 3,
+      "passes": 14,
+      "delay": 60,
+      "gap": 46,
+      "warn": 40,
+      "push": 0.35,
+      "lift": 0.2,
+      "scar": 1
+    }
+  }
+}

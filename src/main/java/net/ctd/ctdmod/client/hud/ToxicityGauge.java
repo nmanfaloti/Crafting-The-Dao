@@ -72,33 +72,34 @@ public final class ToxicityGauge {
         return CTDClientState.toxicity() > 0;
     }
 
-    /** With its right end there. */
-    public static void drawBefore(GuiGraphics graphics, float right, float middle, float alpha) {
-        draw(graphics, right - follow(), middle, alpha);
+    /**
+     * With its right end there.
+     *
+     * @param roomy whether there is room to write what it does
+     */
+    public static void drawBefore(GuiGraphics graphics, float right, float middle, boolean roomy, float alpha) {
+        follow();
+        boolean told = roomy && isTold();
+        float width = ICON + APART + (told ? font().width(effect()) : LENGTH);
+        draw(graphics, right - width, middle, told, alpha);
     }
 
-    /** In the middle of the room there is from one place to the other. */
-    static void drawBetween(GuiGraphics graphics, float left, float right, float middle) {
-        draw(graphics, Math.max(left, (left + right - follow()) / 2), middle, 1);
-    }
-
-    /** Notes the threshold just passed, if any, and tells the width all of it takes now. */
-    private static float follow() {
+    /** Notes the threshold just passed, if any. */
+    private static void follow() {
         Level level = Level.now();
         if (level.compareTo(last) > 0) {
             passedAt = Util.getMillis();
         }
         last = level;
-        return ICON + APART + (isTold() ? font().width(effect()) : LENGTH);
     }
 
-    private static void draw(GuiGraphics graphics, float x, float middle, float alpha) {
+    private static void draw(GuiGraphics graphics, float x, float middle, boolean told, float alpha) {
         if (!isNeeded()) {
             return;
         }
         int color = UiSkin.fade(last.look.color(), alpha);
         float after = x + ICON + APART;
-        if (!isTold()) {
+        if (!told) {
             gauge(graphics, after, middle - HEIGHT / 2, alpha);
         } else if (alpha > READABLE) {
             graphics.drawString(font(), effect().getVisualOrderText(), after, middle - TEXT_MIDDLE, UiSkin.fade(last.look.light(), alpha), true);

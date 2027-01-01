@@ -1,0 +1,43 @@
+{
+  "realm": 3,
+  "qi": 0.06,
+  "gesture": {
+    "movement": "art_open",
+    "strike": 10,
+    "length": 17,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:wudang",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "weapon",
+    "damage": 7,
+    "posture": 18,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#7F92B8",
+      "bright": "#F2F6FF"
+    },
+    "look": "ink_thread",
+    "shape": {
+      "kind": "thread",
+      "range": 15,
+      "width": 1.6,
+      "speed": 1.5,
+      "hook": 0.17,
+      "delay": 10,
+      "warn": 9,
+      "lift": 0.34
+    }
+  }
+}

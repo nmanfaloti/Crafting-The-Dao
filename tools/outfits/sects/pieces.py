@@ -21,7 +21,8 @@ DRAWN = 0.25
 # those who wear nothing on their head: what is on it is their own
 BARE_HEADED = ("shaolin_disciple", "shaolin_expert", "shaolin_master", "peng_expert", "peng_master")
 # what is sewn on a cape goes with it, however low it hangs: from how far behind, and from how high
-ON_CAPES = {"taoistes_master": (4.7, 0), "namgung_master": (5, 0), "peng_master": (6, 0), "demon_celeste_reaper": (2.9, 11)}
+ON_CAPES = {"taoistes_master": (4.7, 0), "namgung_master": (5, 0), "peng_master": (6, 0), "demon_celeste_reaper": (2.9, 11),
+            "peng_leader": (4.6, 0), "shaolin_leader": (4.2, 0), "mont_hua_leader": (4.4, 0), "wudang_leader": (5.5, 0), "dongying_leader": (6, 0), "demon_celeste_leader": (7, 0)}
 
 
 def is_hair(paint, seen=None):
@@ -50,6 +51,10 @@ def extent(box, axis):
 
 def piece(box, outfit):
     """@param outfit: its name, sect and rank, for what is special to one of them"""
+    if box.own:
+        return PERSON
+    if box.piece:
+        return box.piece
     low, high = extent(box, 1)
     front, back = extent(box, 2)
     if is_hair(box.paint):

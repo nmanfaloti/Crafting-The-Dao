@@ -7,20 +7,26 @@
     "ctdmod:mont_hua_disciple_sword",
     "ctdmod:mont_hua_expert_sword",
     "ctdmod:mont_hua_master_sword",
+    "ctdmod:mont_hua_leader_sword",
     "ctdmod:wudang_disciple_sword",
     "ctdmod:wudang_expert_sword",
     "ctdmod:wudang_master_sword",
+    "ctdmod:wudang_leader_sword",
     "ctdmod:taoistes_disciple_sword",
     "ctdmod:taoistes_expert_sword",
     "ctdmod:taoistes_master_sword",
+    "ctdmod:taoistes_leader_sword",
     "ctdmod:namgung_disciple_sword",
     "ctdmod:namgung_expert_sword",
     "ctdmod:namgung_master_sword",
+    "ctdmod:namgung_leader_sword",
     "ctdmod:demon_celeste_disciple_sword",
     "ctdmod:demon_celeste_expert_sword",
     "ctdmod:demon_celeste_master_sword",
+    "ctdmod:demon_celeste_leader_sword",
     "ctdmod:peng_disciple_sabre",
     "ctdmod:peng_expert_sabre",
-    "ctdmod:peng_master_sabre"
+    "ctdmod:peng_master_sabre",
+    "ctdmod:peng_leader_sabre"
   ]
 }

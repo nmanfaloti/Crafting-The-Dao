@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/celestial/veil_left.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "texture": "ctdmod:block/celestial/veil_left",
+    "particle": "ctdmod:block/celestial/veil_left"
+  }
+}

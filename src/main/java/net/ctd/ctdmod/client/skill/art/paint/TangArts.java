@@ -7,6 +7,8 @@ import net.ctd.ctdmod.client.skill.art.ArtLight;
 import net.ctd.ctdmod.client.skill.art.ArtPainter;
 import net.ctd.ctdmod.client.skill.art.ArtScene;
 import net.ctd.ctdmod.skill.art.score.Mark;
+import net.ctd.ctdmod.skill.art.shape.NeedleRingShape;
+import net.ctd.ctdmod.skill.art.shape.NestShape;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -14,24 +16,25 @@ import net.minecraft.world.phys.Vec3;
 import static net.ctd.ctdmod.client.skill.art.ArtLight.*;
 import static net.ctd.ctdmod.client.skill.art.paint.Touches.*;
 
-/** The Tang: needles, poison and hidden things, green and violet. */
+/** The Tang: needles, threads, poison and hidden things, green and violet. */
 public final class TangArts {
     public static final Map<String, ArtPainter> LOOKS = Map.of(
             "needle_fan", new NeedleFan(),
             "nest_wakes", new Nest(),
-            "flower_rain", new FlowerRain());
+            "flower_rain", new ClosingRing());
+    /** Those that only the head of the clan has. */
+    public static final Map<String, ArtPainter> TRIALS = TangTrials.LOOKS;
+    /** The greatest of them, that only the head of the clan knows. */
+    public static final Map<String, ArtPainter> WONDERS = TangWonders.LOOKS;
 
     private TangArts() {
     }
 
-    private static void needle(ArtLight light, Vec3 tail, Vec3 head, int glow, int edge, float strength, int seed) {
-        light.line(Light.SPARK, tail, head, 0.16f, glow, strength, seed);
-        light.line(Light.CUT, tail.lerp(head, 0.45), head, 0.05f, edge, strength, seed);
-    }
-
-    /** Five sprays of needles that can hardly be seen; the poison hangs behind them. */
+    /** Five sprays of needles; the poison hangs behind them. */
     private static final class NeedleFan implements ArtPainter {
         private static final int EACH = 5;
+        private static final float FAST = 3.2f;
+        private static final float LONG = 0.9f;
 
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
@@ -43,15 +46,16 @@ public final class TangArts {
                 }
                 Vec3 side = aside(mark.way());
                 for (int i = 0; i < EACH; i++) {
-                    float reach = Math.min(mark.length(), 3.2f * since - 0.7f * i);
+                    float reach = Math.min(mark.length(), FAST * since - 0.7f * i);
                     if (reach > 0) {
                         Vec3 from = up(mark.place(), 1.1 + 0.16 * Mth.sin(i * 2.7f)).add(side.scale(0.28 * (i - 2)));
                         Vec3 head = from.add(mark.way().scale(reach));
-                        needle(light, from.add(mark.way().scale(Math.max(0, reach - 3))), head, scene.deep(), scene.bright(), shown, i);
+                        TangIron.needle(light, head, mark.way(), LONG, scene.deep(), shown);
+                        TangIron.wake(light, head, mark.way(), Math.min(reach, 3), i % 2 == 0 ? scene.deep() : scene.bright(), reach < mark.length() ? shown : 0.3f * shown, i);
                     }
                 }
-                float reach = Math.min(mark.length(), 3.2f * since);
-                light.lying(Light.VEIL, mark.place(), mark.way(), reach, 0.7f, 1.0f, scene.deep(), 0.5f * shown, 2);
+                float reach = Math.min(mark.length(), FAST * since);
+                light.lying(Light.VEIL, mark.place(), mark.way(), reach, 0.7f, 1.0f, scene.deep(), 0.4f * shown, 2);
                 for (int i = 1; i < reach / 2; i++) {
                     light.facing(Light.SMOKE, up(mark.place().add(mark.way().scale(2 * i)), 1), 0.8f + 0.05f * since, i, scene.deep(), 0.5f * shown, i + mark.index());
                 }
@@ -65,60 +69,113 @@ public final class TangArts {
         }
     }
 
-    /** Iron thorns come out of the ground, threads tie them, and the web closes. */
+    /** Stakes shoot out of the ground, and threads whip from one to the next. */
     private static final class Nest implements ArtPainter {
-        private static final int RAYS = 12;
-        private static final int RINGS = 4;
+        private static final float SNAPS = 9;
+        /** Ticks a thread takes to go from one stake to the other. */
+        private static final float SHOOTS = 3;
+        private static final float STAKE = 1.9f;
+        private static final float THICK = 0.11f;
+        private static final float LEANS = 0.28f;
+
+        @Override
+        public Light motes() {
+            return Light.PETAL;
+        }
+
+        private static boolean isThread(Mark mark) {
+            return mark.index() >= NestShape.THREADS;
+        }
+
+        /** Where a thread is tied. */
+        private static float high(ArtScene scene) {
+            return scene.marks().getFirst().length();
+        }
 
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
+            if (scene.isVague(scene.marks().getFirst())) {
+                return;
+            }
+            float high = high(scene);
+            Mark first = scene.marks().getFirst();
             for (Mark mark : scene.marks()) {
-                float ends = mark.at() + mark.length();
-                float shown = ramp(time, mark.from(), 9) * (1 - ramp(time, ends, 10));
-                float size = mark.size() * (0.4f + 0.6f * shown);
-                scene.announce(light, mark, time);
-                light.ground(Light.GROUND, mark.place(), size * 1.1f, 0.3f, scene.deep(), 0.9f * shown, 1);
-                float pulse = 0.6f + 0.4f * Mth.sin(time * 0.45f);
-                for (int i = 0; i < RAYS; i++) {
-                    Vec3 rim = around(mark.place(), size, i);
-                    light.line(Light.CUT, up(mark.place(), 0.12), up(rim, 0.12), 0.07f, scene.bright(), shown, i);
-                    for (int ring = 1; ring <= RINGS; ring++) {
-                        float far = size * ring / RINGS;
-                        light.line(Light.CUT, up(around(mark.place(), far, i), 0.12), up(around(mark.place(), far, i + 1), 0.12), 0.055f, ring % 2 == 0 ? scene.bright() : scene.deep(), shown * pulse, ring);
-                    }
-                    double thorn = 1.3 * shown * (0.7 + 0.3 * Mth.sin(i * 2.2f));
-                    Vec3 foot = around(mark.place(), size * (i % 2 == 0 ? 0.95f : 0.55f), i + 0.5f);
-                    light.upright(Light.SHARD, foot, 0.28f, (float) thorn, scene.deep(), shown, i);
-                }
-                for (int i = 0; i < 9; i++) {
-                    float way = Mth.frac(time * 0.02f + i * 0.31f);
-                    light.facing(Light.SMOKE, up(around(mark.place(), size * (0.2f + 0.08f * i), i * 1.7f), 0.3 + 2.2 * way), 1.3f, i, scene.deep(), 0.75f * shown * Mth.sin(way * Mth.PI), i);
+                if (isThread(mark)) {
+                    thread(scene, light, mark, high, time);
+                } else {
+                    float out = ramp(time, mark.from() + mark.index() % 3, 5);
+                    float shown = out * (1 - ramp(time, mark.until() - 8, 8));
+                    TangIron.stake(light, mark.place(), mark.way().scale(LEANS), STAKE, THICK, out, scene.deep(), shown);
+                    light.ground(Light.GROUND, mark.place(), 0.9f, mark.index(), scene.deep(), 0.7f * shown, mark.index());
                 }
             }
+            Vec3 middle = first.place().subtract(first.way().scale(first.place().distanceTo(scene.marks().get(3).place()) / 2));
+            TangIron.mist(light, middle, 5, 9, scene.deep(), time, 0.45f * during(time, first.at(), first.until(), 12));
         }
 
-        private static Vec3 around(Vec3 at, float far, float which) {
-            float angle = Mth.TWO_PI * which / RAYS;
-            return at.add(far * Mth.cos(angle), 0, far * Mth.sin(angle));
+        private static void thread(ArtScene scene, ArtLight light, Mark mark, float high, float time) {
+            Vec3 to = mark.place().add(mark.way().scale(mark.length()));
+            float told = ramp(time, mark.from(), 5) * (1 - ramp(time, mark.at(), 2));
+            light.line(Light.CUT, up(mark.place(), 0.07), up(to, 0.07), 0.10f, scene.bright(), 0.85f * told, mark.index());
+            Vec3 from = up(mark.place(), high);
+            Vec3 end = up(to, high);
+            if (time >= mark.at() && time < mark.until()) {
+                float gone = Math.min(1, (time - mark.at()) / SHOOTS);
+                TangIron.thread(light, from, from.lerp(end, gone), scene.deep(), 0.05f * (1 - ramp(time, mark.at(), 14)) + 0.012f, time, 1, mark.index());
+                // its shadow of poison: from above too, one sees where it is
+                light.line(Light.CUT, up(mark.place(), 0.07), up(mark.place().lerp(to, gone), 0.07), 0.16f, scene.deep(), 0.55f, mark.index());
+                for (int i = 0; i < 4; i++) {
+                    Vec3 drop = from.lerp(end, Mth.frac(0.13f + i * 0.26f + 0.004f * time));
+                    float falls = Mth.frac(time * 0.05f + i * 0.37f + mark.index() * 0.21f);
+                    light.facing(Light.STAR, up(drop, -falls * falls * high), 0.16f, 0, scene.deep(), 0.9f * (1 - falls), i);
+                }
+            }
+            TangIron.snapped(light, from, end, scene.deep(), time - mark.until(), SNAPS, mark.index());
         }
 
         @Override
         public void tick(ArtScene scene, int time) {
             for (Mark mark : scene.marks()) {
-                if (time == mark.at()) {
-                    scene.sound(mark.place(), SoundEvents.TRIPWIRE_CLICK_ON, 2, 0.7f);
-                    scene.sound(mark.place(), SoundEvents.EVOKER_FANGS_ATTACK, 1.6f, 1.2f);
-                } else if (time > mark.at() && time < mark.at() + mark.length() && time % 14 == 0) {
-                    scene.sound(mark.place(), SoundEvents.SPIDER_AMBIENT, 1.2f, 0.6f);
+                if (scene.isVague(mark)) {
+                    continue;
+                }
+                if (isThread(mark) && time == mark.at()) {
+                    scene.sound(mark.place(), SoundEvents.TRIPWIRE_CLICK_ON, 2, 1.1f + 0.08f * (mark.index() - NestShape.THREADS));
+                    scene.sound(mark.place(), SoundEvents.CROSSBOW_LOADING_END.value(), 1.4f, 1.6f);
+                } else if (!isThread(mark) && time == mark.from() + mark.index() % 3) {
+                    scene.sound(mark.place(), SoundEvents.TRIDENT_HIT_GROUND, 1.6f, 0.7f);
+                    scene.quake(mark.place(), 0.7f);
                 }
             }
         }
+
+        @Override
+        public void lost(ArtScene scene, int part) {
+            snap(scene, scene.marks().stream().filter(mark -> mark.index() == NestShape.THREADS + part).findFirst().orElseThrow(), high(scene));
+        }
     }
 
-    /** The whole sky lets go of its flowers, and each hides its needles. */
-    private static final class FlowerRain implements ArtPainter {
-        private static final float FROM = 15;
+    /** What flies from a thread that a blade has just cut. */
+    static void snap(ArtScene scene, Mark thread, float high) {
+        for (float far = 0; far < thread.length(); far += 0.6f) {
+            scene.petals().fling(up(thread.place().add(thread.way().scale(far)), high), Vec3.ZERO, 0.12);
+        }
+        Vec3 middle = thread.place().add(thread.way().scale(thread.length() / 2));
+        scene.sound(middle, SoundEvents.SHEEP_SHEAR, 1.6f, 1.5f);
+        scene.sound(middle, SoundEvents.TRIPWIRE_DETACH, 1.6f, 1.4f);
+    }
+
+    /** A flower as large as a house opens in the night; all it hides comes down in a ring around someone, and closes. */
+    private static final class ClosingRing implements ArtPainter {
+        private static final float SKY = 9.5f;
+        private static final float FLOWER = 5;
+        /** Between two needles of a row, in blocks, when the ring is still wide. */
+        private static final float APART = 0.85f;
+        private static final float[] ROWS = {0.55f, 1.35f, 2.2f};
+        private static final float LONG = 1.25f;
+        /** Ticks they take to come down from the flower. */
         private static final float FALLS = 9;
+        private static final int PARTS = 48;
 
         @Override
         public Light motes() {
@@ -132,34 +189,83 @@ public final class TangArts {
 
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
-            for (Mark mark : scene.marks()) {
-                scene.announce(light, mark, time);
-                float since = time - mark.at();
-                float come = Mth.clamp(1 + since / FALLS, 0, 1);
-                float shown = ramp(time, mark.at() - FALLS - 8, 6) * (1 - ramp(since, 1, 7));
-                if (shown > 0.01f) {
-                    // the flower opens in the sky, then lets go
-                    float open = ramp(time, mark.at() - FALLS - 8, 8);
-                    light.ground(Light.FLOWER, up(mark.place(), FROM), 1.5f * open, mark.index() + 0.05f * time, mark.index() % 2 == 0 ? scene.deep() : scene.bright(), shown, mark.index());
-                    for (int i = 0; i < 6; i++) {
-                        float angle = i * 1.05f + mark.index();
-                        float far = i == 0 ? 0 : 0.7f * mark.size();
-                        Vec3 head = mark.place().add(far * Mth.cos(angle), FROM * (1 - come * come) + 0.2, far * Mth.sin(angle));
-                        needle(light, up(head, 2.6), head, i % 2 == 0 ? scene.deep() : scene.bright(), 0xFFFFFF, come <= 0 ? 0 : shown, i);
+            Mark ring = scene.marks().get(0);
+            Mark end = scene.marks().get(1);
+            if (scene.isVague(ring)) {
+                return;
+            }
+            float open = ramp(time, ring.from(), 9);
+            float shown = open * (1 - ramp(time, end.at() + 2, 10));
+            Vec3 heart = up(ring.place(), SKY);
+            TangIron.flower(light, heart, new Vec3(0, -1, 0), FLOWER * (0.4f + 0.6f * open), open, 0.012f * time, scene.bright(), scene.deep(), shown);
+            float radius = time < ring.at() ? ring.size() : NeedleRingShape.radius(ring.size(), (int) ring.length(), time - ring.at());
+            contour(scene, light, ring, end.length() / 2, radius, ramp(time, ring.from(), 4) * (1 - ramp(time, end.at(), 3)));
+            int count = Math.round(Mth.TWO_PI * ring.size() / APART);
+            float down = ramp(time, ring.at() - FALLS, FALLS);
+            float there = ramp(time, ring.at() - FALLS, 3) * (1 - ramp(time, end.at() + 1, 5));
+            for (int i = 0; i < count && there > 0.01f; i++) {
+                double angle = Mth.TWO_PI * i / count;
+                Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+                if (out.dot(ring.way()) > 0 && Math.abs(out.x * ring.way().z - out.z * ring.way().x) * radius < end.length() / 2) {
+                    continue;                                       // the way out
+                }
+                for (int row = 0; row < ROWS.length; row++) {
+                    if ((i + row) % 2 == 0) {
+                        Vec3 on = up(ring.place().add(out.scale(Math.max(0.15, radius))), ROWS[row] + 0.06 * Mth.sin(time * 0.6f + i));
+                        Vec3 from = heart.add(out.scale(0.5 * FLOWER));
+                        Vec3 way = out.reverse().lerp(new Vec3(0, -1, 0), 1 - down).normalize();
+                        Vec3 head = from.lerp(on, down);
+                        int glow = i % 3 == 0 ? scene.bright() : scene.deep();
+                        TangIron.needle(light, head, way, LONG, glow, there);
+                        float fast = down < 1 ? 1 : ramp(time, ring.at(), 4);
+                        TangIron.wake(light, head, way, down < 1 ? 2.4f : 1.9f, glow, 0.75f * fast * there * (time < end.at() ? 1 : 0), i);
                     }
                 }
-                burst(scene, light, mark.place(), mark.size() * 0.8f, since, mark.index());
             }
+            burst(scene, light, ring.place(), end.size() * 1.6f, time - end.at(), 5);
+            if (time > end.at()) {                                  // all of them met: they leave upwards as one sheaf
+                float since = time - end.at();
+                for (int i = 0; i < 14; i++) {
+                    Vec3 out = new Vec3(Mth.cos(i * 2.4f) * 0.35, 1, Mth.sin(i * 2.4f) * 0.35).normalize();
+                    TangIron.wake(light, ring.place().add(out.scale(1.4 * since)), out, 2.5f, i % 2 == 0 ? scene.deep() : scene.bright(), fade(since, 0, 8), i);
+                }
+            }
+        }
+
+        /** One line: the ring, and where it opens. */
+        private static void contour(ArtScene scene, ArtLight light, Mark ring, float half, float radius, float shown) {
+            if (radius <= half) {
+                return;
+            }
+            float opens = (float) Math.toDegrees(Math.asin(half / radius));
+            Vec3[] line = TangIron.arc(up(ring.place(), 0.08), ring.way().reverse(), radius, 180 - opens, PARTS);
+            light.path(Light.CUT, line, 0.24f, scene.deep(), 0.8f * shown, false, 1);
+            light.path(Light.CUT, line, 0.08f, scene.bright(), shown, false, 2);
         }
 
         @Override
         public void tick(ArtScene scene, int time) {
-            for (Mark mark : scene.marks()) {
-                if (time == mark.at()) {
-                    scatter(scene, mark.place(), mark.size(), 7, 0.16);
-                    scene.sound(mark.place(), SoundEvents.ARROW_HIT, 1.3f, 1.3f);
-                    scene.sound(mark.place(), SoundEvents.AMETHYST_CLUSTER_BREAK, 1, 1.3f);
-                }
+            Mark ring = scene.marks().get(0);
+            Mark end = scene.marks().get(1);
+            if (time == ring.from() + 1) {
+                scene.sound(ring.place(), SoundEvents.CHORUS_FLOWER_GROW, 4, 0.5f);
+                scene.sound(ring.place(), SoundEvents.AMETHYST_BLOCK_RESONATE, 4, 0.6f);
+            }
+            if (time > ring.from() && time < end.at() && time % 2 == 0) {
+                scene.petals().fling(up(ring.place(), SKY).add((scene.petals().draw() - 0.5) * 2 * FLOWER, -1, (scene.petals().draw() - 0.5) * 2 * FLOWER), new Vec3(0, -0.10, 0), 0.05);
+            }
+            if (time == ring.at()) {
+                scene.sound(ring.place(), SoundEvents.TRIDENT_RETURN, 4, 0.8f);
+            }
+            if (time > ring.at() && time < end.at() && time % 4 == 0) {
+                scene.sound(ring.place(), SoundEvents.AMETHYST_CLUSTER_STEP, 3, 0.7f + 0.9f * (time - ring.at()) / ring.length());
+            }
+            if (time == end.at()) {
+                scene.quake(ring.place(), end.size());
+                scene.tremble(0.6f);
+                scatter(scene, ring.place(), end.size(), 30, 0.35);
+                scene.sound(ring.place(), SoundEvents.TRIDENT_THUNDER.value(), 1.5f, 1.6f);
+                scene.sound(ring.place(), SoundEvents.AMETHYST_CLUSTER_BREAK, 3, 0.8f);
             }
         }
     }

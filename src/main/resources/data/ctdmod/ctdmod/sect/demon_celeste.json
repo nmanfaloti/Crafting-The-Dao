@@ -79,6 +79,26 @@
           "drops": 0.03
         }
       ]
+    },
+    "leader": {
+      "skill": "master",
+      "style": "sword/swallow",
+      "outfit": "ctdmod:demon_celeste_leader",
+      "weapon": {
+        "item": "ctdmod:demon_celeste_leader_sword",
+        "drops": 0.05
+      },
+      "arts": [
+        {
+          "skill": "ctdmod:soot_arc"
+        },
+        {
+          "skill": "ctdmod:scourge_jaws"
+        },
+        {
+          "skill": "ctdmod:black_sunrise"
+        }
+      ]
     }
   }
 }

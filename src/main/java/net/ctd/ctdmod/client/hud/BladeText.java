@@ -8,17 +8,18 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** The numbers of a bar: what there is, large, on its full side; the most there can be, small, at its other end. */
+/** The numbers under a bar: what there is on its full side; the most there can be, dimmer, at its other end. */
 public final class BladeText {
     /** The game puts the foot of the letters there under the place it is given, whatever their size. */
     private static final int FOOT = 7;
     /** Height of the large numbers. */
     private static final float TALL = 6;
-    private static final float INSIDE = 8;
     private static final float APART = 2;
     private static final float UNDER = 2.5f;
+    /** Dimmer than what there is, and still readable over grass. */
+    private static final int MOST = 0xFFCFC3A2;
     /** Under this opacity the game draws a text opaque. */
-    private static final float READABLE = 0.05f;
+    static final float READABLE = 0.05f;
 
     /** @param beside what is said next to it for a while, or nothing */
     public record Numbers(String now, String beside, int besideColor, String most) {
@@ -30,16 +31,13 @@ public final class BladeText {
     private BladeText() {
     }
 
-    public static void inside(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
-        write(graphics, place, numbers, INSIDE, place.y() + (place.height() + TALL) / 2, UiTheme.TEXT, alpha);
-    }
-
-    public static void above(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
-        write(graphics, place, numbers, 0, place.y() - 1, UiTheme.TEXT_HINT, alpha);
-    }
-
     public static void under(GuiGraphics graphics, UiBlade.Place place, Numbers numbers, float alpha) {
-        write(graphics, place, numbers, 0, place.y() + place.height() + UNDER + TALL, UiTheme.TEXT_HINT, alpha);
+        write(graphics, place, numbers, 0, topUnder(place) + FOOT, MOST, alpha);
+    }
+
+    /** Where the numbers under a bar begin. */
+    static float topUnder(UiBlade.Place place) {
+        return place.y() + place.height() + UNDER + TALL - FOOT;
     }
 
     /** What the large number and what is beside it take. */

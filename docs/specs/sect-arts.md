@@ -21,7 +21,7 @@ Trois arts par secte, un nouveau par rang, plus deux pour l'ancien à la faux. C
 | Taoïstes | Talisman de foudre | Les Cinq Tonnerres obéissent : en croix, le plus fort au milieu | Autel de la Grande Ourse : 7 éclairs, puis l'épée du général céleste |
 | Namgung | Colonnes d'azur : cinq piliers en ligne | Décret du Ciel azur : épée géante, ralentit | L'Empereur partage le ciel : mur de lumière de 30 blocs |
 | Peng | Griffe du tigre : trois entailles | Le Tigre bondit | Cinq Tigres, une seule proie : ils convergent l'un après l'autre |
-| Yang | La Percée : trait de 12 blocs | Fleurs de poirier : sept estocades en éventail | Sept Bannières, une seule famille : sept coups qui passent par le centre |
+| Yang | La Percée : une charge en ligne, jusqu'à 19 blocs | Fleurs de poirier : lance jetée, rejointe d'un bond | Sept Bannières, une seule famille : il file entre sept lances plantées |
 | Tang | Éventail d'aiguilles : poison | Le Nid s'éveille : toile qui retient et empoisonne | Pluie de Fleurs qui emplit le Ciel : 30 impacts |
 | Démon Céleste | Arc de suie : la suie, puis le feu | Les Mâchoires du Fléau : crocs en cercle qui se referment | Lever du Soleil noir : aspire, puis onde de 14 blocs ; un mur protège |
 | Ancien à la faux | Arc de suie | Le Glas sonne : trois ondes, puis une lune pâle | La Porte des Morts : aspire, puis fauche |

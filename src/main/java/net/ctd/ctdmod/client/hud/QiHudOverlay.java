@@ -133,7 +133,7 @@ public class QiHudOverlay
     panel.render(guiGraphics, screenWidth, player);
 
     boolean showBar = lastChangeTimeMs != 0L && elapsedSinceChange <= CultivationSettings.HUD_DISPLAY_DURATION_MS
-        && !CultivationPanel.estActif(player) && !CombatHud.isShown();
+        && !CultivationPanel.estActif(player) && !CombatHud.showsFight();
     if (showBar) {
       // Fade-in / fade-out alpha
       float alpha = 1.0F;
