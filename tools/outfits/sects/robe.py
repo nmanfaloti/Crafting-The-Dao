@@ -90,10 +90,14 @@ def cheek(low, wide=0.7):
 
 def long_hair(lift=0.0):
     """Gathered at the nape in a ring of gold, one narrow tail down the back. @param lift how far its end stands out, to lie over a train"""
-    out = cap() + brow() + cheek(22.5) + [Box("body", (-1.5, 20.6, 3.7), (3, 1.3, 2), plain(GOLD, 0.06))]
+    ring = Box("body", (-1.5, 20.6, 3.7), (3, 1.3, 2), plain(GOLD, 0.06))
+    out = cap() + brow() + cheek(22.5) + [ring]
     out += strand("body", [(0, 25, 3.7), (0, 21.6, 4.5)], (5.6,), 1, 60)
     for i, (x, low, w) in enumerate(((-0.8, 10.5, 1.5), (0.8, 11.6, 1.5), (0, 9, 1.7))):
         out += strand("body", [(x * 0.6, 21, 4.6 + 0.2 * (i == 2)), (x * 1.3, 16, 5.1 + 0.2 * (i == 2)), (x, 13, 5.3 + lift * 0.35), (x * 0.3, low, 5.4 + lift)], (w, w * 1.1, w * 0.6), 1, 62 + i)
+    for box in out:
+        if box is not ring:
+            box.hair = HAIR
     return worn("head", out)
 
 

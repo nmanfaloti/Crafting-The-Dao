@@ -24,8 +24,7 @@ out vec2 place;                                          // on a body at rest, i
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     far = fog_distance(Position, FogShape);
-    // the normals of the outfits look inwards (see OutfitPiece.java)
-    light = (minecraft_mix_light(Light0_Direction, Light1_Direction, -Normal, vec4(1.0)) * texelFetch(Sampler2, UV2 / 16, 0)).rgb;
+    light = (minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0)) * texelFetch(Sampler2, UV2 / 16, 0)).rgb;
     uv = UV0;
     place = vec2(Color.r * 40.0 - 20.0, Color.g * 26.0 - 1.0);      // see MovingInk.java
 }

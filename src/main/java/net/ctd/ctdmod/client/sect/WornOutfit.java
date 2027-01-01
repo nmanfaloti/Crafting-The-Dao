@@ -1,12 +1,16 @@
 package net.ctd.ctdmod.client.sect;
 
+import java.util.OptionalInt;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.ctd.ctdmod.client.vfx.SkinHair;
 import net.ctd.ctdmod.sect.outfit.OutfitItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -23,7 +27,7 @@ final class WornOutfit implements IClientItemExtensions {
     public Model getGenericArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
         ResourceLocation outfit = OutfitItem.outfit(stack);
         OutfitPiece piece = outfit == null ? null : OutfitModel.of(outfit).map(model -> model.piece(slot)).orElse(null);
-        return new Worn(piece, outfit, OutfitPose.of(wearer, original));
+        return new Worn(piece, outfit, OutfitPose.of(wearer, original), wearer instanceof AbstractClientPlayer player ? SkinHair.of(player.getSkin().texture()) : OptionalInt.empty());
     }
 
     @Override
@@ -39,18 +43,20 @@ final class WornOutfit implements IClientItemExtensions {
         private final OutfitPiece piece;
         private final ResourceLocation outfit;
         private final OutfitPose pose;
+        private final OptionalInt hair;
 
-        private Worn(OutfitPiece piece, ResourceLocation outfit, OutfitPose pose) {
+        private Worn(OutfitPiece piece, ResourceLocation outfit, OutfitPose pose, OptionalInt hair) {
             super(RenderType::armorCutoutNoCull);
             this.piece = piece;
             this.outfit = outfit;
             this.pose = pose;
+            this.hair = hair;
         }
 
         @Override
         public void renderToBuffer(PoseStack stack, VertexConsumer out, int light, int overlay, int color) {
             if (piece != null) {
-                piece.draw(stack, out, pose, light, overlay, color);
+                piece.draw(stack, out, pose, light, overlay, color, hair);
                 piece.drawInked(stack, Minecraft.getInstance().renderBuffers().bufferSource(), OutfitItem.texture(outfit), pose, light, overlay);
             }
         }

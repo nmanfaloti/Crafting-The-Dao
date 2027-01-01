@@ -5,7 +5,7 @@ Puts the outfits in the game: for each one the volumes of its pieces, their pict
 
 Volumes are outfits/<sect>_<rank>.json: for each piece a list of faces, each one as
 [part, shine, x, y, z of the four corners from the top left clockwise, u, v, width, height in the picture, and which one of "floats" it is if it floats].
-Shine is 0 for what the light of the world shows, 1 for what glows, 2 for what has ink that moves over it.
+Shine is 0 for what the light of the world shows, 1 for what glows, 2 for what has ink that moves over it, 3 for hair, painted in grey: the game gives it the colour of the hair of who wears it.
 """
 import importlib
 import json
@@ -29,6 +29,10 @@ SKIN = {"head": (0, 0), "body": (16, 16), "right_arm": (40, 16), "left_arm": (32
 OFF = 0.1
 # the shine of what has ink over it
 INKED = 2
+# the shine of hair, and the grey it is painted around in the picture (see OutfitPiece.java)
+HAIR, HAIR_GREY = 3, 185
+# on hair of any colour, locks differ less than they do on black: a power of how much lighter they are
+SOFTER = 0.6
 
 
 def png(path, picture):
@@ -58,6 +62,14 @@ def lining(box):
     return Box(box.part, tuple(c - OFF for c in box.low), tuple(s + 2 * OFF for s in box.size), box.paint)
 
 
+def grey(paint, colour):
+    """Only how much lighter or darker than this colour it is painted."""
+    def painted(*at):
+        c = paint(*at)
+        return c and (min(255, round(HAIR_GREY * (sum(c[:3]) / sum(colour[:3])) ** SOFTER)),) * 3
+    return painted
+
+
 def sorted_boxes(boxes, name):
     """Every box by piece, and those of the bare body."""
     pieces, bare = {p: [] for p in PIECES}, []
@@ -78,6 +90,8 @@ def export(name, boxes):
     for box in boxes:
         if box.under_ink:
             box.paint, box.glow = box.under_ink, INKED
+        if box.hair:
+            box.paint, box.glow = grey(box.paint, box.hair), HAIR
     pieces, bare = sorted_boxes(boxes, name)
     size, picture, faces = sheet([box for p in PIECES for box in pieces[p]])
     # the sheet gives the faces in the order of the boxes, without the empty ones

@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.client.sect;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -15,6 +16,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 /**
@@ -26,9 +28,14 @@ final class OutfitPiece {
     private static final int CORNERS = 2;
     private static final int PLACE = CORNERS + 12;
     private static final int FLOATS = PLACE + 4;
-    /** The shines: as the light of the world shows it, glowing, or under ink that moves. */
+    /** The shines: as the light of the world shows it, glowing, under ink that moves, or hair, that takes its colour from who wears it. */
     private static final int GLOWS = 1;
     private static final int INKED = 2;
+    private static final int HAIR = 3;
+    /** The hair of whoever has none of their own to show. */
+    private static final int DARK_HAIR = 0xFF2E2833;
+    /** Hair is painted in this grey in the files, lighter and darker locks around it. The same number is in {@code export.py}. */
+    private static final float HAIR_GREY = 185;
     /** For what is sewn on the body. */
     private static final int FIXED = -1;
     /** From the ground to the neck, in pixels. */
@@ -113,8 +120,9 @@ final class OutfitPiece {
             return new Vector3f(corners[0]).lerp(corners[1], x).lerp(new Vector3f(corners[3]).lerp(corners[2], x), y);
         }
 
+        /** Towards the outside. Heights go down here, so that corners seen clockwise turn the other way: the second diagonal comes first. */
         Vector3f normal() {
-            Vector3f normal = new Vector3f(corners[2]).sub(corners[0]).cross(new Vector3f(corners[3]).sub(corners[1]));
+            Vector3f normal = new Vector3f(corners[3]).sub(corners[1]).cross(new Vector3f(corners[2]).sub(corners[0]));
             return normal.lengthSquared() > 0 ? normal.normalize() : normal.set(0, -1, 0);
         }
 
@@ -222,17 +230,31 @@ final class OutfitPiece {
 
     /** All of it but what has ink over it. */
     void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color) {
-        draw(stack, out, body, light, overlay, color, false);
+        draw(stack, out, body, light, overlay, color, OptionalInt.empty());
+    }
+
+    /** @param hair its colour, if who wears this has some */
+    void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color, OptionalInt hair) {
+        draw(stack, out, body, light, overlay, color, overGrey(hair.orElse(DARK_HAIR)), false);
     }
 
     /** What has ink over it, if anything. To call last: another buffer is opened, and that of the rest may close. */
     void drawInked(PoseStack stack, MultiBufferSource buffers, ResourceLocation texture, OutfitPose body, int light, int overlay) {
         if (shines.contains(INKED)) {
-            draw(stack, buffers.getBuffer(MovingInk.over(texture)), body, light, overlay, -1, true);
+            draw(stack, buffers.getBuffer(MovingInk.over(texture)), body, light, overlay, -1, -1, true);
         }
     }
 
-    private void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color, boolean inked) {
+    /** What gives this colour once it has gone over the grey of the files. Light hair comes out a little darker, but of the same hue. */
+    private static int overGrey(int colour) {
+        int red = FastColor.ARGB32.red(colour);
+        int green = FastColor.ARGB32.green(colour);
+        int blue = FastColor.ARGB32.blue(colour);
+        float more = 255 / Math.max(HAIR_GREY, Math.max(red, Math.max(green, blue)));
+        return FastColor.ARGB32.color(Math.round(red * more), Math.round(green * more), Math.round(blue * more));
+    }
+
+    private void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color, int hair, boolean inked) {
         PoseStack.Pose place = stack.last();
         Vector3f point = new Vector3f();
         Vector3f normal = new Vector3f();
@@ -247,7 +269,7 @@ final class OutfitPiece {
             Matrix4f floating = moved.getInt(face) == FIXED ? null : moves[moved.getInt(face)];
             for (int i = 4 * face; i < 4 * face + 4; i++) {
                 point.set(points.getFloat(3 * i), points.getFloat(3 * i + 1), points.getFloat(3 * i + 2));
-                int tint = inked ? MovingInk.place(point) : color;
+                int tint = inked ? MovingInk.place(point) : shines.getInt(face) == HAIR ? hair : color;
                 int joint = follows.getInt(i);
                 Matrix4f move = joint == CAPE ? lifted : joint == HANGS ? hanging(body, point, blend) : body.of(Joint.ALL[joint]);
                 normal.set(normals.getFloat(3 * face), normals.getFloat(3 * face + 1), normals.getFloat(3 * face + 2));
