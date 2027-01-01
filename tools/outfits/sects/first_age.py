@@ -103,7 +103,7 @@ def blade(part, centre, angle, near, long, wide, paint, rim, light, deep=0.7):
 
 
 def emperor():
-    """1. The emperor of night: black and violet, a great moon behind him, horns like its crescent, hair of starlight."""
+    """1. The emperor of night: black and violet, a great moon behind him, horns like its crescent."""
     trim, star, moon = SILVER, plain(STAR, 0.02), plain(rgb("#F4F2FF"), 0.06)
     plate = falling(tone(VOID, 1), INDIGO, 1)
     out = body(plain(VOID, 0.2)) + legs(VOID, plate, trim, STAR) + cuirass(falling(VOID, INDIGO, 2), VOID, trim, STAR) + sleeves(VOID, falling(VOID, rgb("#3A2C86"), 3), trim, STAR)
@@ -134,9 +134,14 @@ def emperor():
         out += [Box("head", (s * 2.3 - 1.4, 26.9, -5), (2.8, 0.9, 0.5), star, (0, 0, s * 14), glow=True), Box("head", (s * 4.7 - 0.5, 23, -5.2), (1, 6.6, 5), edged(plain(VOID, 0.2), trim, 0.7, ("bottom", "end" if s < 0 else "start")), (0, 0, s * 4))]
         for a, b, t in (((3.6, 31), (6.6, 32.4), 1.9), ((6.3, 32.1), (8.2, 35), 1.6), ((8, 34.6), (8.1, 38.4), 1.2), ((8.15, 38), (6.9, 41.2), 0.8)):
             out.append(bar("head", (s * a[0], a[1], -3), (s * b[0], b[1], -3.2), t, plain(tone(trim, 1), 0.2)))
-    hair = falling(STAR, VIOLET, 5, 0, 0.2)
-    for x, w, long, turn in ((-3, 2.7, 13, -7), (0, 3.6, 16, 0), (3, 2.7, 13, 7)):
-        out.append(Box("head", (x - w / 2, 31 - long, 4.4), (w, long, 1.2), hair, (-17, 0, turn), (x, 31, 4.4)))
+    # the nape: plates that lie on each other and open downwards, a ridge down the middle
+    for i in range(4):
+        g, y = 0.35 * i, 28 - 1.8 * i
+        plate = edged(falling(INDIGO, VOID, 20 + i), trim, 0.6, ("bottom",))
+        out.append(Box("head", (-4.9 - g, y, 3.9 + g), (9.8 + 2 * g, 2.3, 1), plate, (-10, 0, 0), (0, y + 2.3, 4.4 + g)))
+        out += [Box("head", (s * (4.9 + g) - 0.5, y, 0.2), (1, 2.3, 4.6 + g), plate, (0, 0, s * 8), (s * (4.9 + g), y + 2.3, 2)) for s in (-1, 1)]
+        out.append(Box("head", (-0.6, y + 0.2, 4.5 + g), (1.2, 2, 1), plain(trim, 0.2), (-10, 0, 0), (0, y + 2.3, 4.4 + g)))
+    out += [Box("head", (-0.5, 30.2, -3.8), (1, 4.1, 8.8), edged(plain(INDIGO, 0.2), trim, 0.7, ("top",))), Box("head", (-1, 30.3, 4.4), (2, 2, 0.9), plain(trim, 0.2), (0, 0, 45)), Box("head", (-0.6, 30.7, 4.9), (1.2, 1.2, 0.7), star, (0, 0, 45), glow=True)]
     return out
 
 
