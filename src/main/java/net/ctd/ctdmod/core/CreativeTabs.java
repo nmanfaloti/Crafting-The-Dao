@@ -79,7 +79,7 @@ public final class CreativeTabs {
 
     public static final ResourceKey<CreativeModeTab> GARDEN = tab("garden", ALCHEMY, CTDHerbs.GINSENG.item()::stack,
             items(CTDItems.HERBALIST_MANUAL, CTDHerbs.JADE_SHEARS, CTDHerbs.SANDALWOOD_BOX, CTDBlocks.DRYING_RACK, CTDBlocks.MORTAR, CTDBlocks.HERB_STALL, CTDBlocks.SPIRIT_SOIL, CTDBlocks.SPIRIT_HIVE),
-            eggs(() -> Stream.of(CTDGarden.SPIRIT_BEE.get())), items(CTDGarden.SPIRIT_HONEY),
+            items(CTDGarden.SPIRIT_HONEY),
             items(CTDHerbs.all().stream().map(CTDHerbs.Herb::seeds).toList()), items(CTDOrchard.TEA_SEEDS, CTDOrchard.PEACH_PIT, CTDLands.MAPLE_SAPLING),
             items(CTDHerbs.all().stream().map(CTDHerbs.Herb::item).toList()),
             items(CTDOrchard.TEA_LEAVES, CTDOrchard.SPIRIT_PEACH, CTDOrchard.IMMORTAL_PEACH, CTDHerbs.JADE_WHEAT_EAR, CTDHerbs.TOXIC_SLUDGE,
@@ -90,10 +90,7 @@ public final class CreativeTabs {
     public static final ResourceKey<CreativeModeTab> COOKING = tab("cooking", GARDEN, CTDBlocks.COOKING_POT::stack,
             items(CTDBlocks.COOKING_POT, CTDBlocks.FEAST, CTDCuisine.FAN, CTDCuisine.LADLE),
             registries -> Arrays.stream(GuardianKind.values()).map(CTDCuisine::meat).flatMap(CreativeTabs::forms), items(CTDHerbs.JADE_BREAD),
-            registries -> Arrays.stream(Dish.values()).map(CTDCuisine::dish).flatMap(CreativeTabs::forms),
-            eggs(() -> Arrays.stream(GuardianKind.values()).map(CTDGuardians::type)),
-            eggs(() -> Arrays.stream(InsectKind.values()).map(CTDInsects::type)), items(CTDBlocks.INSECT_JAR, CTDInsects.VENOM),
-            items(CTDSeasons.STAR_SHARD, CTDDivineBeasts.AZURE_ESSENCE, CTDDivineBeasts.VERMILION_ESSENCE, CTDDivineBeasts.WHITE_ESSENCE, CTDDivineBeasts.BLACK_ESSENCE, CTDDivineBeasts.SEASONS_SEAL));
+            registries -> Arrays.stream(Dish.values()).map(CTDCuisine::dish).flatMap(CreativeTabs::forms));
 
     public static final ResourceKey<CreativeModeTab> FORMATIONS = tab("formations", COOKING, CTDBlocks.FORMATION_CORE::stack,
             items(CTDItems.FORMATION_TREATISE, CTDBlocks.FORMATION_CORE, CTDBlocks.FORMATION_FLAG, CTDItems.RUNE_BRUSH, CTDItems.VOID_STONE, CTDItems.DISCERNING_LORGNETTE),
@@ -101,12 +98,18 @@ public final class CreativeTabs {
             registries -> registries.lookupOrThrow(CTDRegistries.FORMATION).listElementIds().map(FormationManuscriptItem::of));
 
     public static final ResourceKey<CreativeModeTab> WEAPONS = tab("weapons", FORMATIONS, ForgeWeapons.PRIMORDIAL_SWORD::toStack,
-            items(ForgeWeapons.ALL), items(CTDBlocks.TRAINING_DUMMY));
+            items(ForgeWeapons.ALL), SectOutfits::weapons);
 
-    public static final ResourceKey<CreativeModeTab> SECTS = tab("sects", WEAPONS, SectOutfits::icon,
-            items(CTDItems.WANDERING_CULTIVATOR_EGG), SectOutfits::contents);
+    public static final ResourceKey<CreativeModeTab> ARMOR = tab("armor", WEAPONS, SectOutfits::icon, SectOutfits::outfits);
 
-    public static final ResourceKey<CreativeModeTab> DECOR = tab("decor", SECTS, CTDMurim.RED_PAPER_LANTERN::stack,
+    public static final ResourceKey<CreativeModeTab> EGGS = tab("eggs", ARMOR, CTDItems.WANDERING_CULTIVATOR_EGG::stack,
+            items(CTDItems.WANDERING_CULTIVATOR_EGG), SectOutfits::eggs,
+            eggs(() -> Arrays.stream(GuardianKind.values()).map(CTDGuardians::type)), eggs(() -> Arrays.stream(InsectKind.values()).map(CTDInsects::type)),
+            eggs(() -> Stream.of(CTDGarden.SPIRIT_BEE.get())),
+            items(CTDBlocks.TRAINING_DUMMY, CTDBlocks.INSECT_JAR, CTDInsects.VENOM, CTDSeasons.STAR_SHARD,
+                    CTDDivineBeasts.AZURE_ESSENCE, CTDDivineBeasts.VERMILION_ESSENCE, CTDDivineBeasts.WHITE_ESSENCE, CTDDivineBeasts.BLACK_ESSENCE, CTDDivineBeasts.SEASONS_SEAL));
+
+    public static final ResourceKey<CreativeModeTab> DECOR = tab("decor", EGGS, CTDMurim.RED_PAPER_LANTERN::stack,
             items(CTDMurim.all()), items(CTDFurniture.all()), registries -> CTDBlocks.decor().flatMap(CreativeTabs::forms));
 
     private CreativeTabs() {

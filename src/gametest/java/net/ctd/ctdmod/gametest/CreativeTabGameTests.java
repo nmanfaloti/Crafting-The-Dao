@@ -22,7 +22,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class CreativeTabGameTests {
     private static final List<ResourceKey<CreativeModeTab>> TABS = List.of(CreativeTabs.CULTIVATION, CreativeTabs.ALCHEMY, CreativeTabs.GARDEN, CreativeTabs.COOKING,
-            CreativeTabs.FORMATIONS, CreativeTabs.WEAPONS, CreativeTabs.SECTS, CreativeTabs.DECOR);
+            CreativeTabs.FORMATIONS, CreativeTabs.WEAPONS, CreativeTabs.ARMOR, CreativeTabs.EGGS, CreativeTabs.DECOR);
 
     private CreativeTabGameTests() {
     }

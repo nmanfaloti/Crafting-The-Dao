@@ -3,7 +3,6 @@ package net.ctd.ctdmod.sect.outfit;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import net.ctd.ctdmod.CTDMod;
@@ -61,13 +60,19 @@ public final class SectOutfits {
         return icon;
     }
 
-    /** The eggs of all the members, then all their weapons, then all they wear; always sect by sect. */
-    public static Stream<ItemStack> contents(HolderLookup.Provider registries) {
-        return Stream.of(
-                each(registries, (sect, rank, member) -> Stream.of(SectMember.egg(sect, rank))),
-                each(registries, (sect, rank, member) -> member.weapon().stream().map(weapon -> weapon.item().getDefaultInstance())),
-                each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()))
-        ).flatMap(Function.identity());
+    /** The eggs of all the members, sect by sect. */
+    public static Stream<ItemStack> eggs(HolderLookup.Provider registries) {
+        return each(registries, (sect, rank, member) -> Stream.of(SectMember.egg(sect, rank)));
+    }
+
+    /** All their weapons, sect by sect. */
+    public static Stream<ItemStack> weapons(HolderLookup.Provider registries) {
+        return each(registries, (sect, rank, member) -> member.weapon().stream().map(weapon -> weapon.item().getDefaultInstance()));
+    }
+
+    /** All they wear, sect by sect. */
+    public static Stream<ItemStack> outfits(HolderLookup.Provider registries) {
+        return each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()));
     }
 
     @FunctionalInterface

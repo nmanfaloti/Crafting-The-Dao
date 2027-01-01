@@ -1,6 +1,6 @@
 # Menus créatifs
 
-Validé en QCM le 01/01/2027.
+Validé en QCM le 01/01/2027, puis corrigé à sa demande après essai en jeu : pas d'onglet « Sectes », tout est rangé par type d'objet.
 
 ## Objectif
 Trouver un objet du premier coup : un onglet par thème, rangé toujours dans le même ordre (avant, l'onglet Alchimie mélangeait plus de 100 objets au hasard).
@@ -10,11 +10,12 @@ Trouver un objet du premier coup : un onglet par thème, rangé toujours dans le
 |---|---|
 | Cultivation | livre, cristaux et pierres, épées volantes, bannière, puis les manuels de style et de compétence (ceux de tous, puis secte par secte) |
 | Alchimie | chaudrons avec leurs pièces, brasero, flammes, fiole, coffret, pilules, recettes |
-| Herbes et jardin | outils, ruche, graines, herbes, pêches et thé, remèdes, arbres et feuillages |
-| Cuisine et bêtes | marmite, viandes, plats, œufs des gardiens et insectes, venin, essences des bêtes divines |
+| Herbes et jardin | outils, ruche, miel, graines, herbes, pêches et thé, remèdes, arbres et feuillages |
+| Cuisine | marmite, ustensiles, viandes, plats |
 | Formations | traité, cœur, drapeau, pinceau, pierre, lorgnon, plans, manuscrits |
-| Armes | armes de la forge, mannequin |
-| Sectes | tous les œufs, puis toutes les armes, puis toutes les tenues, secte par secte |
+| Armes | armes de la forge, puis celles des sectes, secte par secte |
+| Armures | toutes les tenues, secte par secte |
+| Œufs et divers | tous les œufs (cultivateurs, sectes, gardiens, insectes, abeille), puis mannequin, bocal, venin, éclat d'étoile, essences et sceau des bêtes divines |
 | Villages et décor | blocs des villages murim, leurs meubles, puis le mobilier des sectes (ajouté en réunissant `dev`) |
 
 - Chaque objet du mod est dans un onglet, et un seul.
@@ -33,4 +34,4 @@ Un nouvel objet = un mot dans son onglet. Le test `everyItemIsInOneTab` nomme le
 L'aspect de la fenêtre créative de Minecraft.
 
 ## Critères de validation
-Le test passe ; images des huit onglets en jeu.
+Le test passe ; images des neuf onglets en jeu.

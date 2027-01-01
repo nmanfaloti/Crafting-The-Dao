@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
@@ -127,7 +128,8 @@ public class SectGameTests {
 
     @GameTest(template = "empty")
     public static void theCreativeTabHasEverything(GameTestHelper h) {
-        List<ItemStack> shown = SectOutfits.contents(h.getLevel().registryAccess()).toList();
+        var registries = h.getLevel().registryAccess();
+        List<ItemStack> shown = Stream.concat(SectOutfits.weapons(registries), SectOutfits.outfits(registries)).toList();
         SectWeapons.ALL.forEach(weapon -> check(h, shown.stream().filter(stack -> stack.is(weapon)).count() == 1, "once in the tab: " + weapon.getId()));
         Sect.all(h.getLevel().registryAccess()).forEach(sect -> sect.value().members().forEach((rank, member) -> {
             long pieces = shown.stream().filter(stack -> stack.getItem() instanceof OutfitItem && member.outfit().equals(OutfitItem.outfit(stack))).count();
