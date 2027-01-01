@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -28,6 +29,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -36,12 +40,20 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * {@code /ctd dev stands}: the outfits of no sect on stands before the player, a row for each style, from the lowest rank to the highest.
  * {@code /ctd dev stands <style>}: one style or sect; {@code all}: every outfit; {@code clear}: takes the stands away. New ones replace the last ones.
+ * To compare what they cost: {@code vanilla} and {@code bare} place as many stands as {@code all}, in armour of the game or in nothing, and {@code names} shows or hides the names of those that are there.
  */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class OutfitStandCommands {
     private static final String STYLE = "style";
     private static final String ALL = "all";
     private static final String CLEAR = "clear";
+    private static final String VANILLA = "vanilla";
+    private static final String BARE = "bare";
+    private static final String NAMES = "names";
+    /** What stands wear in turn when they are in armour of the game. */
+    private static final List<List<Item>> SETS = List.of(List.of(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS),
+            List.of(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS),
+            List.of(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS));
     /** Marks the stands that these commands have placed: no other is ever taken away. */
     private static final String TAG = "ctdmod.outfit_stand";
     /** What the names of outfits end with, in the order they are shown. Others come after. */
@@ -59,6 +71,9 @@ public final class OutfitStandCommands {
         event.getDispatcher().register(Commands.literal("ctd").requires(source -> source.hasPermission(2)).then(Commands.literal("dev").then(Commands.literal("stands")
                 .executes(context -> show(context, SectOutfits.withoutSect(context.getSource().registryAccess())))
                 .then(Commands.literal(ALL).executes(context -> show(context, Outfit.all(context.getSource().registryAccess()))))
+                .then(Commands.literal(VANILLA).executes(context -> show(context, Outfit.all(context.getSource().registryAccess()), (outfit, place) -> SETS.get(place % SETS.size()).stream().map(ItemStack::new))))
+                .then(Commands.literal(BARE).executes(context -> show(context, Outfit.all(context.getSource().registryAccess()), (outfit, place) -> Stream.empty())))
+                .then(Commands.literal(NAMES).executes(OutfitStandCommands::toggleNames))
                 .then(Commands.literal(CLEAR).executes(OutfitStandCommands::clear))
                 .then(Commands.argument(STYLE, StringArgumentType.word()).suggests(OutfitStandCommands::styles).executes(OutfitStandCommands::showStyle)))));
     }
@@ -73,6 +88,12 @@ public final class OutfitStandCommands {
     }
 
     private static int show(CommandContext<CommandSourceStack> context, Stream<Holder.Reference<Outfit>> outfits) throws CommandSyntaxException {
+        return show(context, outfits, (outfit, place) -> OutfitItem.all(outfit).stream());
+    }
+
+    /** @param clothes what the stand of each outfit wears, from the outfit and how many stands there are before it */
+    private static int show(CommandContext<CommandSourceStack> context, Stream<Holder.Reference<Outfit>> outfits, BiFunction<Holder.Reference<Outfit>, Integer, Stream<ItemStack>> clothes)
+            throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         Map<String, List<Holder.Reference<Outfit>>> rows = outfits.sorted(Comparator.comparingInt(OutfitStandCommands::rank)).collect(Collectors.groupingBy(OutfitStandCommands::style, TreeMap::new, Collectors.toList()));
         if (rows.isEmpty()) {
@@ -88,7 +109,7 @@ public final class OutfitStandCommands {
         for (List<Holder.Reference<Outfit>> style : rows.values()) {
             Vec3 middle = start.add(Vec3.atLowerCornerOf(ahead.getNormal()).scale(row++ * ROWS));
             for (int i = 0; i < style.size(); i++) {
-                place(player.serverLevel(), middle.add(right.scale((i - (style.size() - 1) / 2.0) * APART)), ahead.getOpposite(), style.get(i));
+                place(player.serverLevel(), middle.add(right.scale((i - (style.size() - 1) / 2.0) * APART)), ahead.getOpposite(), style.get(i), clothes.apply(style.get(i), shown));
                 shown++;
             }
         }
@@ -97,15 +118,15 @@ public final class OutfitStandCommands {
         return shown;
     }
 
-    private static void place(ServerLevel level, Vec3 where, Direction facing, Holder.Reference<Outfit> outfit) {
+    private static void place(ServerLevel level, Vec3 where, Direction facing, Holder.Reference<Outfit> outfit, Stream<ItemStack> clothes) {
         ArmorStand stand = new ArmorStand(level, where.x, where.y, where.z);
         stand.setYRot(facing.toYRot());
         stand.setNoGravity(true);
         stand.addTag(TAG);
         stand.setCustomName(Component.translatable("message.ctdmod.outfit.whole", Outfit.title(outfit.key().location())));
-        // its name shows when it is looked at: sixty of them at once cost more than what they wear
+        // sixty names at once cost more than what the stands wear: they show when asked for
         stand.setCustomNameVisible(false);
-        OutfitItem.all(outfit).forEach(piece -> stand.setItemSlot(stand.getEquipmentSlotForItem(piece), piece));
+        clothes.forEach(piece -> stand.setItemSlot(stand.getEquipmentSlotForItem(piece), piece));
         level.addFreshEntity(stand);
     }
 
@@ -115,8 +136,20 @@ public final class OutfitStandCommands {
         return gone;
     }
 
+    private static int toggleNames(CommandContext<CommandSourceStack> context) {
+        List<? extends ArmorStand> stands = placed(context.getSource().getLevel());
+        boolean areShown = stands.stream().noneMatch(ArmorStand::isCustomNameVisible);
+        stands.forEach(stand -> stand.setCustomNameVisible(areShown));
+        context.getSource().sendSuccess(() -> Component.translatable(areShown ? "message.ctdmod.outfit.names_shown" : "message.ctdmod.outfit.names_hidden"), false);
+        return stands.size();
+    }
+
+    private static List<? extends ArmorStand> placed(ServerLevel level) {
+        return level.getEntities(EntityType.ARMOR_STAND, stand -> stand.getTags().contains(TAG));
+    }
+
     private static int clear(ServerLevel level) {
-        List<? extends ArmorStand> stands = level.getEntities(EntityType.ARMOR_STAND, stand -> stand.getTags().contains(TAG));
+        List<? extends ArmorStand> stands = placed(level);
         stands.forEach(ArmorStand::discard);
         return stands.size();
     }

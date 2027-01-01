@@ -24,13 +24,32 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 /** How pieces of outfits are shown: in volume on whoever wears them, as any armour, and in volume in the inventory. */
 public final class WornOutfit implements IClientItemExtensions {
     private OutfitIcon icon;
+    /** That of who is being drawn, for all their pieces, once one of them has asked for it. */
+    private static OutfitPose current;
+    private static boolean isDrawing;
 
     @Override
     public Model getGenericArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
         ResourceLocation outfit = OutfitItem.outfit(stack);
         OutfitPiece piece = outfit == null ? null : OutfitModel.of(outfit).map(model -> model.piece(slot)).orElse(null);
-        return new Worn(piece, outfit, OutfitPose.of(wearer, original), wearer instanceof AbstractClientPlayer player ? SkinHair.of(player.getSkin().texture()) : OptionalInt.empty(),
+        return new Worn(piece, outfit, pose(wearer, original), wearer instanceof AbstractClientPlayer player ? SkinHair.of(player.getSkin().texture()) : OptionalInt.empty(),
                 !stack.hasFoil() && !stack.has(DataComponents.TRIM));
+    }
+
+    private static OutfitPose pose(LivingEntity wearer, HumanoidModel<?> original) {
+        if (!isDrawing) {
+            return OutfitPose.of(wearer, original);
+        }
+        if (current == null) {
+            current = OutfitPose.of(wearer, original);
+        }
+        return current;
+    }
+
+    /** All the pieces of someone are about to be drawn, or have been. */
+    public static void startOrEnd(boolean starts) {
+        isDrawing = starts;
+        current = null;
     }
 
     @Override

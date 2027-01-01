@@ -1877,6 +1877,8 @@
   "message.ctdmod.outfit.none": "Aucune tenue de ce nom",
   "message.ctdmod.outfit.shown": "%s tenues sur présentoir",
   "message.ctdmod.outfit.cleared": "%s présentoirs retirés",
+  "message.ctdmod.outfit.names_shown": "Noms des présentoirs affichés",
+  "message.ctdmod.outfit.names_hidden": "Noms des présentoirs cachés",
   "message.ctdmod.sect.none": "Cette secte n'a pas ce rang",
   "message.ctdmod.village.warning": "Un disciple vous regarde : ne touchez plus aux gens du village",
   "message.ctdmod.village.unknown": "Ce village n'existe pas",
