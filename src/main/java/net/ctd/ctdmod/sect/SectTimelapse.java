@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -17,7 +18,15 @@ import net.ctd.ctdmod.CTDMod;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +55,7 @@ final class SectTimelapse {
     private enum Phase { WAITING, READING, GROWING, ERASING }
 
     /** Une étape du calcul, prête à être posée. */
-    private record Step(String text, SectPainter.Change change, double day, int rank, int people, float x, float z, float radius, int[] ring, String report, boolean last) {}
+    private record Step(String text, SectPainter.Change change, double day, int rank, int people, float x, float z, float radius, int[] ring, String report, long digest, boolean last) {}
 
     private final ServerLevel level;
     private final BlockPos origin;
@@ -71,6 +80,12 @@ final class SectTimelapse {
     private SectPayload mark;
     private SectGrowth growth;
     private SectPainter painter;
+    /** Étapes entièrement posées, leur empreinte, et nombre de déclins demandés : de quoi rejouer le calcul et reprendre au même point. */
+    private int done, declines;
+    private long digest;
+    /** Avancement du fil de calcul. */
+    private int index;
+    private long trace;
 
     SectTimelapse(ServerLevel level, BlockPos origin, String type) {
         this.level = level; this.origin = origin; this.type = type;
@@ -89,6 +104,7 @@ final class SectTimelapse {
         interval = (int) Math.max(1, Math.round(seconds * 20));
         paused = false;
         if (phase == Phase.WAITING) {
+            finished = false;
             phase = Phase.READING;
             height = new int[SIZE]; waterTop = new int[SIZE]; canopy = new int[SIZE]; under = new int[SIZE]; below = new int[SIZE]; water = new boolean[SIZE]; trunk = new boolean[SIZE]; surface = new String[SIZE];
             for (ServerPlayer p : level.players()) bar.addPlayer(p);
@@ -100,9 +116,12 @@ final class SectTimelapse {
     Component pause() { paused = !paused; return Component.literal(paused ? "Time-lapse en pause." : "Time-lapse repris."); }
 
     Component decline() {
-        if (!finished || growth == null) return Component.literal("Attends d'abord la fin du time-lapse.");
+        if (!finished || phase != Phase.GROWING) return Component.literal("Attends d'abord la fin du time-lapse.");
         finished = false;
-        think(true);
+        closed = false;
+        declines++;
+        for (ServerPlayer p : level.players()) bar.addPlayer(p);
+        think();
         return Component.literal("La veine d'énergie s'épuise.");
     }
 
@@ -121,6 +140,15 @@ final class SectTimelapse {
         return Component.literal("La secte s'efface.");
     }
 
+    /** Laisse la secte construite et l'oublie, pour pouvoir en placer une autre. */
+    Component keep() {
+        close();
+        return Component.literal("La secte reste telle qu'elle est, et ne pourra plus être effacée. Tu peux en placer une autre avec /ctd secte centre");
+    }
+
+    /** Vrai quand la secte change à chaque tick. */
+    boolean busy() { return phase == Phase.READING || phase == Phase.ERASING || phase == Phase.GROWING && !finished; }
+
     void close() {
         closed = true;
         queue.clear();
@@ -131,7 +159,7 @@ final class SectTimelapse {
 
     void show(ServerPlayer player) {
         if (marks) PacketDistributor.sendToPlayer(player, mark);
-        if (phase != Phase.WAITING && player.level() == level) bar.addPlayer(player);
+        if (busy() && player.level() == level) bar.addPlayer(player);
     }
 
     private void send() { PacketDistributor.sendToPlayersInDimension(level, marks ? mark : new SectPayload(origin, 0, 0, 0, 0, new int[0])); }
@@ -144,8 +172,8 @@ final class SectTimelapse {
         long end = System.nanoTime() + BUDGET;
         switch (phase) {
             case READING -> read(end);
-            case GROWING -> { if (!paused) grow(end); }
-            case ERASING -> { if (restore(end)) { announce("Le terrain d'origine est revenu."); close(); return true; } }
+            case GROWING -> { if (!paused && !finished && loaded()) grow(end); }
+            case ERASING -> { if (loaded() && restore(end)) { announce("Le terrain d'origine est revenu."); close(); return true; } }
             default -> {}
         }
         return false;
@@ -161,6 +189,13 @@ final class SectTimelapse {
             if (add) level.getChunkSource().addRegionTicket(TICKET, p, 0, p); else level.getChunkSource().removeRegionTicket(TICKET, p, 0, p);
         }
         chunk = 0;
+    }
+
+    /** Vrai quand tous les morceaux de monde de la secte sont chargés. */
+    private boolean loaded() {
+        if (!ticketed) tickets(true);
+        while (chunk < CHUNKS * CHUNKS && level.getChunkSource().getChunkNow((minX >> 4) + chunk / CHUNKS, (minZ >> 4) + chunk % CHUNKS) != null) chunk++;
+        return chunk >= CHUNKS * CHUNKS;
     }
 
     /** Lit le sol, l'eau et les arbres, morceau par morceau. */
@@ -197,7 +232,8 @@ final class SectTimelapse {
         wood = type.equals("lotus_eau") ? "birch" : heat < .4f ? "spruce" : "oak";
         phase = Phase.GROWING;
         bar.setName(Component.literal("La secte choisit sa place"));
-        think(false);
+        growth = null; done = 0; digest = 0; declines = 0;
+        think();
     }
 
     /** Cherche un vide sous la roche du dessus : un surplomb, une arche ou un rocher en l'air. */
@@ -217,23 +253,24 @@ final class SectTimelapse {
                 && !s.is(Blocks.BROWN_MUSHROOM_BLOCK) && !s.is(Blocks.RED_MUSHROOM_BLOCK) && !s.is(Blocks.MUSHROOM_STEM) && !s.is(Blocks.BAMBOO) && !s.is(Blocks.CACTUS);
     }
 
-    /** Lance le calcul. Il attend tout seul quand la pose a quatre étapes de retard. */
-    private void think(boolean decline) {
+    /** Lance le calcul, ou le rejoue depuis le début après un retour dans le monde. Il attend tout seul quand la pose a quatre étapes de retard. */
+    private void think() {
         Thread thread = new Thread(() -> {
             try {
-                if (!decline) {
-                    growth = new SectGrowth(SectData.get(), type, origin.asLong(), origin.getX() - minX, origin.getZ() - minZ, height, water, waterTop);
-                    painter = new SectPainter(growth, canopy, surface, wood, trunk, under, below);
+                if (growth != null) decline(growth);
+                else {
+                    index = 0; trace = 0;
+                    // le moteur modifie ce qu'il reçoit : le terrain lu reste intact pour pouvoir rejouer
+                    growth = new SectGrowth(SectData.get(), type, origin.asLong(), origin.getX() - minX, origin.getZ() - minZ, height.clone(), water.clone(), waterTop.clone());
+                    painter = new SectPainter(growth, canopy.clone(), surface.clone(), wood, trunk.clone(), under.clone(), below.clone());
                     if (!growth.found()) { error = "Pas assez de place plate ici pour une secte. Essaie un autre endroit, avec /ctd secte centre"; return; }
                     if (!offer("Le grand hall et le portail sont fondés", false)) return;
                     growth.live(growth.day + 420, 24, this::advance);
-                } else {
-                    growth.flux = .3;
-                    growth.live(growth.day + 60, 99, this::advance);
-                    growth.flux = 1;
+                    for (String isle; !closed && (isle = painter.raise()) != null; ) if (!offer("Dernier palier : " + isle, false)) return;
+                    if (!closed) offer("La secte a fini de grandir", true);
+                    for (int i = declines; i > 0 && !closed; i--) decline(growth);
                 }
-                for (String isle; !decline && !closed && (isle = painter.raise()) != null; ) if (!offer("Dernier palier : " + isle, false)) return;
-                if (!closed) offer(decline ? "La secte a décliné" : "La secte a fini de grandir", true);
+                if (!closed && index < done) changed();
             } catch (Throwable t) {
                 CTDMod.LOGGER.error("Croissance de la secte", t);
                 error = "La croissance s'est arrêtée à cause d'une erreur : " + t;
@@ -242,6 +279,21 @@ final class SectTimelapse {
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY);
         thread.start();
+    }
+
+    private void decline(SectGrowth growth) {
+        growth.flux = .3;
+        growth.live(growth.day + 60, 99, this::advance);
+        growth.flux = 1;
+        if (!closed) offer("La secte a décliné", true);
+    }
+
+    /** Le calcul rejoué ne donne plus la même secte : continuer abîmerait celle qui est posée. */
+    private boolean changed() {
+        closed = true;
+        growth = null;
+        error = "Le moteur des sectes a changé depuis : cette secte reste telle quelle. Tu peux l'effacer avec /ctd secte effacer, ou la garder avec /ctd secte garder";
+        return false;
     }
 
     private boolean advance(String action, String title, int rank) {
@@ -260,13 +312,16 @@ final class SectTimelapse {
     }
 
     private boolean offer(String text, boolean last) {
+        SectPainter.Change change = painter.update();
+        trace = ((trace * 31 + java.util.Arrays.hashCode(change.keys())) * 31 + java.util.Arrays.hashCode(change.blocks())) * 31 + change.palette().hashCode();
+        if (++index <= done) return index < done || trace == digest ? !closed : changed();      // déjà posée avant de quitter le monde
         int[] ring = new int[SectPayload.POINTS];
         for (int i = 0; i < ring.length; i++) {
             double a = i * Math.PI * 2 / ring.length;
             ring[i] = floor(growth.centerX + Math.cos(a) * growth.radius, growth.centerZ + Math.sin(a) * growth.radius);
         }
         int people = (int) Math.round(growth.stats.get("disciples") + growth.stats.get("habitants"));
-        Step s = new Step(text, painter.update(), growth.day, growth.rank(), people, (float) growth.centerX, (float) growth.centerZ, (float) growth.radius, ring, report(), last);
+        Step s = new Step(text, change, growth.day, growth.rank(), people, (float) growth.centerX, (float) growth.centerZ, (float) growth.radius, ring, report(), trace, last);
         try {
             while (!closed) if (queue.offer(s, 200, TimeUnit.MILLISECONDS)) return true;
         } catch (InterruptedException e) {
@@ -327,6 +382,7 @@ final class SectTimelapse {
             if ((shapeCursor & 63) == 0 && System.nanoTime() > end) return;
         }
         if (step.last) { finished = true; announce(step.text + "."); bar.setProgress(1); }
+        done++; digest = step.digest;
         step = null;
     }
 
@@ -373,4 +429,87 @@ final class SectTimelapse {
         bar.setProgress(1 - eraseCursor / (float) Math.max(1, eraseKeys.length));
         return eraseCursor >= eraseKeys.length;
     }
+
+    // ------------------------------------------------------------------ sauvegarde
+
+    // shortcut: après un plantage du jeu, les blocs posés depuis la dernière sauvegarde peuvent passer pour le terrain d'origine ; à revoir si « effacer » en laisse
+    void save(CompoundTag tag) {
+        tag.putString("dimension", level.dimension().location().toString());
+        tag.putLong("origin", origin.asLong());
+        tag.putString("type", type);
+        tag.putString("phase", phase.name());
+        tag.putBoolean("paused", paused); tag.putBoolean("marks", marks); tag.putBoolean("built", built); tag.putBoolean("finished", finished);
+        tag.putInt("interval", interval); tag.putInt("done", done); tag.putInt("declines", declines);
+        tag.putLong("digest", digest);
+        tag.putString("status", status);
+        tag.putFloat("x", mark.x()); tag.putFloat("y", mark.y()); tag.putFloat("z", mark.z()); tag.putFloat("radius", mark.radius());
+        tag.putIntArray("ring", mark.ring());
+        int[] keys = originals.keySet().toIntArray();
+        tag.putIntArray("keys", keys);
+        Map<BlockState, String> known = new java.util.IdentityHashMap<>();
+        putTexts(tag, "originals", originals.values().stream().map(b -> known.computeIfAbsent(b, BlockStateParser::serialize)).toArray(String[]::new));
+        if (phase != Phase.GROWING) return;
+        tag.putString("wood", wood);
+        tag.putIntArray("height", height); tag.putIntArray("waterTop", waterTop); tag.putIntArray("canopy", canopy); tag.putIntArray("under", under); tag.putIntArray("below", below);
+        tag.putByteArray("water", bytes(water)); tag.putByteArray("trunk", bytes(trunk));
+        putTexts(tag, "surface", surface);
+    }
+
+    /** La secte sauvée dans ce monde, ou null. */
+    static SectTimelapse load(MinecraftServer server, CompoundTag tag) {
+        if (!tag.contains("origin")) return null;
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("dimension"))));
+        if (level == null) return null;
+        SectTimelapse t = new SectTimelapse(level, BlockPos.of(tag.getLong("origin")), tag.getString("type"));
+        t.marks = tag.getBoolean("marks"); t.built = tag.getBoolean("built"); t.finished = tag.getBoolean("finished");
+        t.interval = tag.getInt("interval"); t.done = tag.getInt("done"); t.declines = tag.getInt("declines");
+        t.digest = tag.getLong("digest");
+        t.status = tag.getString("status");
+        t.mark = new SectPayload(t.origin, tag.getFloat("x"), tag.getFloat("y"), tag.getFloat("z"), tag.getFloat("radius"), tag.getIntArray("ring"));
+        int[] keys = tag.getIntArray("keys");
+        String[] blocks = getTexts(tag, "originals");
+        Map<String, BlockState> known = new java.util.HashMap<>();
+        for (int i = 0; i < keys.length; i++) t.originals.put(keys[i], known.computeIfAbsent(blocks[i], SectTimelapse::parse));
+        switch (Phase.valueOf(tag.getString("phase"))) {
+            case WAITING -> {}
+            case READING -> t.start(t.interval / 20.);                      // rien n'est encore posé : on relit le terrain
+            case ERASING -> t.erase();
+            case GROWING -> {
+                t.phase = Phase.GROWING;
+                t.wood = tag.getString("wood");
+                t.height = tag.getIntArray("height"); t.waterTop = tag.getIntArray("waterTop"); t.canopy = tag.getIntArray("canopy"); t.under = tag.getIntArray("under"); t.below = tag.getIntArray("below");
+                t.water = booleans(tag.getByteArray("water")); t.trunk = booleans(tag.getByteArray("trunk"));
+                t.surface = getTexts(tag, "surface");
+                t.bar.setName(Component.literal("La secte reprend sa croissance"));
+                if (!t.finished) t.think();
+            }
+        }
+        t.paused = tag.getBoolean("paused");
+        return t;
+    }
+
+    /** Beaucoup de textes, mais peu de différents : on les numérote. */
+    private static void putTexts(CompoundTag tag, String name, String[] texts) {
+        Map<String, Integer> ids = new LinkedHashMap<>();
+        int[] out = new int[texts.length];
+        for (int i = 0; i < out.length; i++) out[i] = ids.computeIfAbsent(texts[i], k -> ids.size());
+        ListTag names = new ListTag();
+        for (String text : ids.keySet()) names.add(StringTag.valueOf(text));
+        tag.put(name + "Names", names);
+        tag.putIntArray(name, out);
+    }
+
+    private static String[] getTexts(CompoundTag tag, String name) {
+        ListTag names = tag.getList(name + "Names", Tag.TAG_STRING);
+        String[] known = new String[names.size()];
+        for (int i = 0; i < known.length; i++) known[i] = names.getString(i);
+        int[] ids = tag.getIntArray(name);
+        String[] out = new String[ids.length];
+        for (int i = 0; i < out.length; i++) out[i] = known[ids[i]];
+        return out;
+    }
+
+    private static byte[] bytes(boolean[] in) { byte[] out = new byte[in.length]; for (int i = 0; i < in.length; i++) out[i] = (byte) (in[i] ? 1 : 0); return out; }
+
+    private static boolean[] booleans(byte[] in) { boolean[] out = new boolean[in.length]; for (int i = 0; i < in.length; i++) out[i] = in[i] != 0; return out; }
 }
