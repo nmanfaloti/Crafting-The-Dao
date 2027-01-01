@@ -91,7 +91,7 @@ public final class ConcealedMessages {
 
     private boolean isHidden(BlockPos pos) {
         for (Concealment concealment : hiding) {
-            if (concealment.zone().contains(pos)) {
+            if (concealment.hides(pos)) {
                 return true;
             }
         }

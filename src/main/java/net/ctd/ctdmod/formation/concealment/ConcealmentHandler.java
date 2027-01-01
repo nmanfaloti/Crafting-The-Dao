@@ -18,8 +18,8 @@ public final class ConcealmentHandler {
     @SubscribeEvent
     public static void onTarget(LivingChangeTargetEvent event) {
         if (!Concealments.isEmpty() && event.getNewAboutToBeSetTarget() instanceof ServerPlayer player
-                && Concealments.in(player.level()).stream().anyMatch(one -> one.zone().contains(player.position())
-                        && !one.zone().contains(event.getEntity().position()))) {
+                && Concealments.in(player.level()).stream().anyMatch(one -> one.hides(player.blockPosition())
+                        && !one.hides(event.getEntity().blockPosition()))) {
             event.setCanceled(true);
         }
     }

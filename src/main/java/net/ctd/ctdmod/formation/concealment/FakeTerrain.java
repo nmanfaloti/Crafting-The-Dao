@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -47,6 +48,31 @@ final class FakeTerrain {
                     if (zone.containsColumn(x, z)) {
                         light(level, x, z, relief.chunkAt(x, z));
                     }
+                }
+            }
+        }
+    }
+
+    /** The real blocks, except those a disguise replaces. */
+    FakeTerrain(ServerLevel level, HiddenZone zone, Disguise disguise) {
+        this.zone = zone;
+        this.blocks = new short[zone.side() * zone.side() * zone.height()];
+        this.sky = new byte[blocks.length];
+        kinds.add(Blocks.AIR.defaultBlockState());
+        numbers.put(Blocks.AIR.defaultBlockState(), 0);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = zone.minX(); x <= zone.maxX(); x++) {
+            for (int z = zone.minZ(); z <= zone.maxZ(); z++) {
+                if (!zone.containsColumn(x, z)) {
+                    continue;
+                }
+                for (int y = zone.bottom(); y <= zone.top(); y++) {
+                    BlockState shown = disguise.at(pos.set(x, y, z));
+                    BlockState state = shown == null ? level.getBlockState(pos) : shown;
+                    set(x, y, z, state);
+                    // The light that enters by the hidden opening must not show in the closed one
+                    sky[index(x, y, z)] = (byte) (shown != null && shown.canOcclude() ? 0
+                            : level.getBrightness(LightLayer.SKY, pos));
                 }
             }
         }
