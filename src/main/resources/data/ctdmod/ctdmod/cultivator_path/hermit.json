@@ -4,5 +4,10 @@
   "day": 10,
   "night": 10,
   "better": 1,
-  "hat": "ctdmod:textures/entity/combat/cultivator/straw_hat.png"
+  "hat": "ctdmod:textures/entity/combat/cultivator/straw_hat.png",
+  "armour": {
+    "disciple": { "chance": 0.25, "outfits": { "ctdmod:beast_earthly": 4, "ctdmod:beast_heavenly": 1 } },
+    "expert": { "chance": 0.5, "outfits": { "ctdmod:beast_heavenly": 4, "ctdmod:beast_divine": 1 } },
+    "master": { "chance": 1.0, "outfits": { "ctdmod:beast_divine": 20, "ctdmod:beast_immortal": 18, "ctdmod:beast_primordial": 2 } }
+  }
 }

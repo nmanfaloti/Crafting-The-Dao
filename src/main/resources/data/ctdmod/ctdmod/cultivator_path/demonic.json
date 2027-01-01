@@ -5,5 +5,10 @@
   "day": 10,
   "night": 45,
   "weapons": { "scythe": 3, "daggers": 1 },
-  "mist": "#7A0E1A"
+  "mist": "#7A0E1A",
+  "armour": {
+    "disciple": { "chance": 0.25, "outfits": { "ctdmod:war_earthly": 4, "ctdmod:war_heavenly": 1 } },
+    "expert": { "chance": 0.5, "outfits": { "ctdmod:war_heavenly": 4, "ctdmod:war_divine": 1 } },
+    "master": { "chance": 1.0, "outfits": { "ctdmod:war_divine": 20, "ctdmod:war_immortal": 18, "ctdmod:war_night": 1, "ctdmod:war_dawn": 1 } }
+  }
 }

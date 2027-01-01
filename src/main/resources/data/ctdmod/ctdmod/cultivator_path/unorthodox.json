@@ -3,5 +3,10 @@
   "attacks": 0.5,
   "day": 30,
   "night": 30,
-  "weapons": { "gauntlets": 5, "sword": 1, "spear": 1, "katana": 1, "scythe": 1, "daggers": 1 }
+  "weapons": { "gauntlets": 5, "sword": 1, "spear": 1, "katana": 1, "scythe": 1, "daggers": 1 },
+  "armour": {
+    "disciple": { "chance": 0.25, "outfits": { "ctdmod:assassin_earthly": 4, "ctdmod:assassin_heavenly": 1 } },
+    "expert": { "chance": 0.5, "outfits": { "ctdmod:assassin_heavenly": 4, "ctdmod:assassin_divine": 1 } },
+    "master": { "chance": 1.0, "outfits": { "ctdmod:assassin_divine": 20, "ctdmod:assassin_immortal": 18, "ctdmod:assassin_primordial": 2 } }
+  }
 }
