@@ -3,7 +3,7 @@ import math
 
 from first_age import coat, cuirass, falling, legs, sleeves
 from people import body
-from tailor import Box, bar, edged, mix, plain, product, rgb, rotation, tone, turned
+from tailor import Box, bar, edged, mix, plain, product, rgb, rotation, tone, turned, worn
 
 STRAW = rgb("#B8934E")
 REED, SLATE, DUSK, TIN, LAMP = (rgb(c) for c in ("#5C5346", "#3F4E66", "#222A3A", "#AEB9C9", "#FFC766"))
@@ -25,8 +25,8 @@ def disc(part, far, low, tall, paint):
     return [Box(part, (-far, low, -far * 0.414), (2 * far, tall + 0.03 * i, 2 * far * 0.414), paint, (0, 45 * i, 0), (0, low, 0)) for i in range(4)]
 
 
-def hat(wide, steps, colour, rim, top=None, low=31.4, rise=1.15):
-    """A cone in steps, that rests on the head and leaves the face free."""
+def hat(wide, steps, colour, rim, top=None, low=31.1, rise=0.72):
+    """A flat cone in steps, that rests low on the head and leaves the face free: no wider than 23 pixels, more looks huge in the game."""
     # the head under it must not come through
     out = disc("head", 5.6, low - 0.4, 1.6, plain(colour, 0.25))
     for i in range(steps):
@@ -38,15 +38,15 @@ def hat(wide, steps, colour, rim, top=None, low=31.4, rise=1.15):
 def charm(angle, far, top, long, paper, ink, lean=0, glow=False):
     """A strip of paper with a seal: one mark, no more."""
     out = [around("head", angle, far, top - long, (2.2, long, 0.35), edged(plain(paper, 0.06), ink, 0.9, ("top",)), lean, glow)]
-    return out + [around("head", angle, far + 0.25, top - long * 0.62, (1, 1.6, 0.3), plain(ink, 0.1), lean)]
+    return worn("head", out + [around("head", angle, far + 0.25, top - long * 0.62, (1, 1.6, 0.3), plain(ink, 0.1), lean)])
 
 
 def cloak(top, low, trim, long, collar, arms=9.5, start=0.2):
     """Over the shoulders, over each arm, and three panels in the back that open towards the ground."""
-    out = [Box("body", (-6.6, 21.8, -3.8), (13.2, 3, 7.6), edged(plain(collar, 0.12), trim, 0.7, ("bottom",)))]
+    out = [Box("body", (-6.2, 22.1, -3.6), (12.4, 2.6, 7.2), edged(plain(collar, 0.12), trim, 0.7, ("bottom",)))]
     for s, arm in ((-1, "right_arm"), (1, "left_arm")):
-        out.append(Box(arm, (s * 6 - 3.2, 24.6 - arms, -3.3), (6.4, arms, 6.6), edged(falling(top, low, s, 0, start), trim, 0.7, ("bottom",)), (0, 0, s * 12), (s * 6, 24, 0)))
-    for x, w, z, side, less in ((-4.9, 5.8, 3.2, -9, 1.6), (4.9, 5.8, 3.2, 9, 1.6), (0, 7, 3.7, 0, 0)):
+        out.append(Box(arm, (s * 6.1 - 2.65, 24.5 - arms, -2.65), (5.3, arms, 5.3), edged(falling(top, low, s, 0, start), trim, 0.7, ("bottom",)), (0, 0, s * 3), (s * 4.6, 24, 0)))
+    for x, w, z, side, less in ((-4.9, 5.6, 4, -8, 1.6), (4.9, 5.6, 4, 8, 1.6), (0, 7, 4.5, 0, 0)):
         out.append(Box("body", (x - w / 2, 24.4 - long + less, z), (w, long - less, 0.7), edged(falling(top, low, x, 0, start), trim, 0.7, ("bottom",)), (-12, 0, side), (x * 0.8, 24.4, z)))
     return out
 
@@ -70,18 +70,18 @@ def jacket(under, cloth, band, guard):
 
 def earthly():
     """1. The one who walks at dusk: a dark reed hat, a long slate cloak, a lantern at the belt."""
-    out = jacket(DUSK, SLATE, TIN, tone(SLATE, 1)) + coat(falling(SLATE, DUSK, 4), TIN, 8.4, 9) + hat(10.4, 5, REED, TIN) + cloak(SLATE, DUSK, TIN, 19, DUSK, 8.4) + lantern("body", (6.2, 8.4, -3.6), TIN, LAMP)
+    out = jacket(DUSK, SLATE, TIN, tone(SLATE, 1)) + coat(falling(SLATE, DUSK, 4), TIN, 8.4, 9) + hat(9.8, 5, REED, TIN) + cloak(SLATE, DUSK, TIN, 19, DUSK, 8.4) + lantern("body", (6.2, 8.4, -3.6), TIN, LAMP)
     for angle in (-76, 76, 180):
-        out += charm(angle, 9.6, 31.5, 7, PAPER, SEAL)
+        out += charm(angle, 9, 31.2, 6, PAPER, SEAL)
     return out
 
 
 def heavenly():
     """2. The reaper of the roads: pine and gold, charms all around the hat."""
     out = body(plain(MOSS, 0.15)) + legs(MOSS, falling(PINE, MOSS, 2), GOLD, JADE) + cuirass(falling(PINE, MOSS, 2), MOSS, GOLD, JADE) + sleeves(MOSS, falling(PINE, MOSS, 3), GOLD, JADE) + coat(falling(MOSS, PINE, 4), GOLD, 10.6, 12)
-    out += hat(11.5, 5, STRAW, GOLD) + cloak(PINE, MOSS, GOLD, 22.4, MOSS)
+    out += hat(10.4, 5, STRAW, GOLD) + cloak(PINE, MOSS, GOLD, 22.4, MOSS)
     for angle, long in ((-62, 7), (62, 7), (-100, 9), (100, 9), (-140, 8), (140, 8), (180, 10)):
-        out += charm(angle, 10.6, 31.5, long, PAPER, SEAL)
+        out += charm(angle, 9.5, 31.2, long - 1, PAPER, SEAL)
     return out
 
 
@@ -89,9 +89,9 @@ def divine(main=IMPERIAL, low=SCARLET, under=WINE):
     """3. The sentence of heaven: a golden hat, charms made of light."""
     light = plain(DAWN, 0.02)
     out = body(plain(under, 0.1)) + legs(under, falling(SUN, AMBER, 2), DAWN, DAWN) + cuirass(falling(SUN, AMBER, 2), under, DAWN, DAWN) + sleeves(under, falling(SUN, AMBER, 3), DAWN, DAWN) + coat(falling(main, low, 4, 0, 0.3), SUN, 11.2, 12)
-    out += hat(12, 5, SUN, DAWN, rise=1.2) + cloak(main, low, SUN, 23, main, 10, 0.3)
+    out += hat(10.7, 6, SUN, DAWN) + cloak(main, low, SUN, 23, main, 10, 0.3)
     for angle, long in ((-95, 8), (95, 8), (-130, 9), (130, 9), (-165, 10), (165, 10)):
-        out += charm(angle, 11.2, 31.5, long, DAWN, AMBER, 0, True)
+        out += charm(angle, 9.8, 31.2, long - 1, DAWN, AMBER, 0, True)
     return out
 
 
@@ -110,23 +110,23 @@ def immortal():
     """4. The white envoy, who comes for the dead: snow and blood, petals of lotus on the shoulders, at the waist and on the hat."""
     red, gold = SEAL, rgb("#E3BE6A")
     out = body(plain(ASH, 0.1)) + legs(ASH, falling(SNOW, ASH, 2), gold, red) + cuirass(falling(SNOW, ASH, 2), ASH, gold, red) + sleeves(ASH, falling(SNOW, ASH, 3), gold, red) + coat(falling(SNOW, red, 4, 0, 0.55), gold, 11.2, 12)
-    out += hat(12, 6, SNOW, gold, red)
+    out += hat(10.8, 6, SNOW, gold, red)
     out += cloak(SNOW, red, gold, 23.4, SNOW, 11.4, 0.5)
     # the lotus: two rows that fall over each shoulder, one around the waist, an open flower on the hat
     for s, arm in ((-1, "right_arm"), (1, "left_arm")):
         for turn in (-58, 0, 58):
-            out += petal(arm, (s * 6, 25, 0), s * 90 + turn, 3.3, 146, 8.8, 5.8, SNOW, red, gold)
+            out += petal(arm, (s * 6, 25, 0), s * 90 + turn, 2.3, 158, 6.2, 4.4, SNOW, red, gold)
     # the same flower, open on the back of the cloak
     for i, (roll, long) in enumerate(((-76, 7.4), (76, 7.4), (-40, 9), (40, 9), (0, 10.4))):
-        out += petal("body", (0, 10.5, 0), 180, 7.5 + 0.35 * i, -12, long, 4.8, SNOW, red, gold, roll)
+        out += petal("body", (0, 10.5, 0), 180, 7.9 + 0.35 * i, -12, long, 4.8, SNOW, red, gold, roll)
     for angle in (-90, -48, 48, 90, 132, 180, -132):
         out += petal("body", (0, 12.6, 0), angle, 3.9, 152, 7.4, 4, SNOW, red, gold)
     for i in range(6):
-        out += petal("head", (0, 37.7, 0), 60 * i, 1.4, 38, 6, 3.4, SNOW, red, gold)
+        out += petal("head", (0, 35.6, 0), 60 * i, 1.2, 42, 4.4, 2.9, SNOW, red, gold)
     for angle, long in ((-112, 11), (112, 11), (-136, 12), (136, 12)):
-        out.append(around("head", angle, 11, 31.7 - long, (4.2, long, 0.3), edged(falling(SNOW, tone(ASH, 2), 1), gold, 0.6, ("bottom",)), -4))
+        out.append(around("head", angle, 9.6, 31.4 - long, (3.6, long, 0.3), edged(falling(SNOW, tone(ASH, 2), 1), gold, 0.6, ("bottom",)), -4))
     for s in (-1, 1):
-        out.append(around("head", s * 62, 11.2, 14.6, (1.6, 17.1, 0.4), falling(red, tone(red, -4)), -4))
+        out.append(around("head", s * 66, 9.9, 17.4, (1.5, 14, 0.4), falling(red, tone(red, -4)), -4))
     return out
 
 

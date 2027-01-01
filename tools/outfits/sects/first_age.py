@@ -186,7 +186,7 @@ def seraph():
         halo.append(Box("head", (h[0] - 0.55, h[1] + 7.9, h[2] - 0.4), (1.1, 2.8 if i % 2 == 0 else 1.7, 0.8), plain(GOLD, 0.2), (0, 0, 45 * i), h))
     for box in halo:
         box.part = "head"
-    out += halo
+    out += worn("head", halo)
     # the mask
     out += [Box("head", (-4.5, 23.7, -4.7), (9, 8.6, 9.2), ivory(9)), Box("head", (-3.4, 32.2, -3.6), (6.8, 1.3, 7.2), ivory(10)), Box("head", (-4.8, 29.4, -5), (9.6, 1.1, 9.8), plain(GOLD, 0.2)),
             Box("head", (-3.5, 23.3, -5.2), (7, 6.2, 0.8), edged(plain(UMBER, 0.15), GOLD, 0.7, ("start", "end", "bottom"))), Box("head", (-0.35, 24.2, -5.5), (0.7, 5, 0.5), light, glow=True)]

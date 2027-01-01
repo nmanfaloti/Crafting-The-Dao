@@ -129,7 +129,7 @@ def nape(paint, trim, rows=3):
         g, y = 0.3 * i, 27.5 - i * 1.7
         hem = edged(paint, trim if i == rows - 1 else tone(trim, -3), 0.8)
         out += [Box("head", (-5 - g, y, 3.5 + g), (10 + 2 * g, 2.1, 1), hem)] + [Box("head", (s * (5 + g) - 0.45, y, -0.6), (0.9, 2.1, 4.8 + g), hem) for s in (-1, 1)]
-    return out
+    return worn("head", out)
 
 
 def cheeks(metal, trim, long=5):
@@ -186,7 +186,7 @@ def heavenly():
     for s in (-1, 1):
         for i, (tall, lean) in enumerate(((6.6, 16), (5.4, 34), (4, 54))):
             out.append(Box("head", (s * 5 - 0.4, 30, -2.2 + 1.5 * i), (0.8, tall, 1.9), edged(steel, ICE, 0.8, ("top", "start")), (-24 - 8 * i, 0, -s * lean), (s * 5, 30, -1 + i)))
-    return out + tail("head", [(0, 34.6, 3), (0, 35, 6), (0, 32, 7.8), (0, 27, 8.2), (0, 22, 7.4)], 2.2, ICE)
+    return out + worn("head", tail("head", [(0, 34.6, 3), (0, 35, 6), (0, 32, 7.8), (0, 27, 8.2), (0, 22, 7.4)], 2.2, ICE))
 
 
 def divine():
