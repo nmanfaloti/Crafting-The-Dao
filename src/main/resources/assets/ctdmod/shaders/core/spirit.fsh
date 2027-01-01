@@ -143,6 +143,19 @@ void main() {
         light += vec3(1.0, 0.42, 0.10) * pow(0.5 + 0.5 * sin(skin.y * 20.0 - t * 9.0), 8.0) * 0.35;
         light += vec3(1.0, 0.66, 0.26) * pow(rim, 2.6) * 0.75;
         cover = 0.97;
+    } else if (kind == 10) {                             // AZURE: deep blue scales, each edged with gold, and a light that runs under them
+        vec2 cell = vec2(skin.x * 10.0, skin.y * 110.0);
+        cell.x += mod(floor(cell.y), 2.0) * 0.5;
+        vec2 in_ = fract(cell) - vec2(0.5, 0.30);
+        float off = length(in_ * vec2(1.0, 0.85));
+        float edge = smoothstep(0.36, 0.46, off) * (1.0 - smoothstep(0.50, 0.62, off));
+        vec3 gold = mix(vec3(0.50, 0.32, 0.10), vec3(1.0, 0.88, 0.56), pow(day, 3.0));
+        light = mix(tint.rgb * 0.22, tint.rgb, day * (1.0 - 0.7 * smoothstep(0.10, 0.62, off)));
+        light = mix(light, gold, edge * 0.55);
+        light = mix(light, gold * 1.15, smoothstep(0.42, 0.49, abs(skin.x - 0.5)));             // its mane and its spine
+        light += vec3(0.25, 0.65, 1.0) * pow(0.5 + 0.5 * sin(skin.y * 20.0 - t * 9.0), 8.0) * 0.45;
+        light += vec3(0.55, 0.82, 1.0) * pow(rim, 2.6) * 0.80;
+        cover = 1.0;
     } else {                                             // POD: gold in the light of the lotus
         light = mix(vec3(0.75, 0.42, 0.20), vec3(1.0, 0.90, 0.55), day * 0.6 + skin.y * 0.4);
         light += mix(tint.rgb, vec3(1.0), 0.5) * (pow(rim, 2.0) * 0.6 + 0.20 + 0.15 * sin(t * 2.0));

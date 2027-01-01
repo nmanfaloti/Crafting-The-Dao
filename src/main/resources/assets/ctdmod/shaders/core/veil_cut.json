@@ -1,6 +1,6 @@
 {
     "vertex": "ctdmod:petal_veil",
-    "fragment": "ctdmod:veil_sword",
+    "fragment": "ctdmod:veil_cut",
     "samplers": [
         {
             "name": "Sampler0"

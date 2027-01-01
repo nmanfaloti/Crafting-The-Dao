@@ -16,7 +16,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.vfx.SceneCopy;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -26,12 +25,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 /** Petals, a wave, a torn screen: see {@link VeilLook}, hide everything from the eyes of the player; they are somewhere else once these are gone. */
 @EventBusSubscriber(modid = CTDMod.MODID, value = Dist.CLIENT)
@@ -98,10 +98,12 @@ public final class PetalVeil {
         return falls == 0 ? 0 : cleared > 0 ? 1 - Mth.clamp((cleared + partialTick) / CLEARS, 0, 1) : Mth.clamp((age + partialTick) / falls, 0, 1);
     }
 
-    private static void render(GuiGraphics graphics, DeltaTracker delta) {
-        float cover = cover(delta.getGameTimeDeltaPartialTick(false));
+    /** After all the others: no bar is seen before it. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onGui(RenderGuiEvent.Post event) {
+        float cover = cover(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (cover > 0) {
-            paint(graphics, look, cover, cleared > 0);
+            paint(event.getGuiGraphics(), look, cover, cleared > 0);
         }
     }
 
@@ -162,11 +164,6 @@ public final class PetalVeil {
             for (String name : VeilLook.ALL.values().stream().map(VeilLook::shader).distinct().toList()) {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(), id(name), DefaultVertexFormat.POSITION_TEX), loaded -> SHADERS.put(name, loaded));
             }
-        }
-
-        @SubscribeEvent
-        static void onLayers(RegisterGuiLayersEvent event) {
-            event.registerAboveAll(id("petal_veil"), PetalVeil::render);
         }
 
         @SubscribeEvent

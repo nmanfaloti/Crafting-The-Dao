@@ -45,6 +45,6 @@ public final class WarPikes {
      * @param shown 0 (gone) to 1
      */
     public static void paint(FxBrush fx, Model model, Vector3f at, Vector3f along, Vector3f ahead, float size, int rgb, float heat, float shown) {
-        SolidMeshes.paint(fx.pose(), PIKES, model.id, at, along, ahead, size, rgb, heat, shown);
+        SolidMeshes.paint(fx, PIKES, model.id, at, along, ahead, size, rgb, heat, shown);
     }
 }

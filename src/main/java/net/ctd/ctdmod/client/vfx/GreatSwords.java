@@ -1,6 +1,5 @@
 package net.ctd.ctdmod.client.vfx;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.fx.FxBrush;
 import net.minecraft.client.renderer.RenderType;
@@ -27,11 +26,6 @@ public final class GreatSwords {
      * @param shown 0 (gone) to 1
      */
     public static void paint(FxBrush fx, Vector3f point, Vector3f grip, Vector3f wide, float size, int rgb, float heat, float shown) {
-        paint(fx.pose(), point, grip, wide, size, rgb, heat, shown);
-    }
-
-    /** The same, outside of the world: for a pose whose origin is the eye. */
-    public static void paint(PoseStack pose, Vector3f point, Vector3f grip, Vector3f wide, float size, int rgb, float heat, float shown) {
-        SolidMeshes.paint(pose, SWORDS, MODEL, point, grip, wide, size, rgb, heat, shown);
+        SolidMeshes.paint(fx, SWORDS, MODEL, point, grip, wide, size, rgb, heat, shown);
     }
 }

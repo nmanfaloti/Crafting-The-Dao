@@ -10,20 +10,21 @@ Chaque secte a sa propre transition : une idée à elle, un dessin à elle. Chan
 |---|---|---|---|
 | Mont Hua, Wudang, Démon Céleste | inchangés (pétales, encre, éclipse) | | |
 | Peng | trois griffes déchirent l'écran une par une, il tombe en lambeaux | le soleil couchant | trois griffes déchirent le couchant |
-| Shaolin | une cloche de bronze tombe, la nuit se fait | elle sonne, des ondes dorées | elle se fissure et se brise en lumière |
+| Shaolin | des bandes de sutras dorés tournent autour de toi, de plus en plus serrées | le caractère 佛 dans un anneau de lumière | poussière d'or (la cloche a été refusée) |
 | Yang | un étendard rouge déchiré balaie l'écran | le tissu ondule, lance d'or brodée | il s'envole |
 | Tang | une brume violette et verte monte, la vue se tord | la brume tourne | elle se dissipe par trous |
 | Taoïstes | un talisman géant se colle à l'écran | ses signes rouges brillent | il brûle depuis les bords |
-| Namgung | les nuages se ferment, une épée géante tombe | l'épée dans les nuages | l'écran s'ouvre en deux le long de la lame |
-| Dongying | une vague d'estampe se dresse et s'abat | sous l'eau, la lune au-dessus | l'eau descend |
+| Namgung | une tempête d'azur se referme, un dragon en 3D en sort en ondulant | sa tête face au joueur, éclairs | il vire devant le joueur et s'envole, l'œil de la tempête s'ouvre (refusés : l'épée, les anneaux d'écailles) |
+| Dongying | silence, les couleurs partent, un trait de lame, les deux moitiés glissent | nuit de pleine lune, herbes au vent | un second trait tranche la lune (la vague d'estampe a été refusée) |
 
 - Écran entièrement couvert quand `Cover` vaut 1, sans saut entre l'arrivée, l'attente et le départ.
+- Aucune barre ni aucun texte par-dessus la transition (demandé le 01/01/2027).
 - Durées inchangées. Tous les formats d'écran, du carré à l'ultra-large.
 
 ## Découpage
 - `client/boss/PetalVeil.java` : le déroulement et l'affichage.
 - `client/boss/VeilLook.java` : quel dessin et quels sons pour quel monde.
-- `client/boss/SkySwordVeil.java` : l'épée géante des Namgung, le vrai modèle 3D de leurs attaques (l'épée peinte par le shader a été refusée).
+- `client/boss/DragonVeil.java` : le dragon des Namgung (modèle `Spirit`, matière `AZURE`). L'épée qui fend les nuages a été refusée deux fois.
 - `shaders/core/veil_<idée>.fsh` : un dessin par fichier ; `shaders/include/veil.glsl` : ce qu'ils partagent.
 - `client/vfx/SceneCopy.java` : l'image du jeu, que le dessin peut déformer.
 

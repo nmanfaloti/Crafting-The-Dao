@@ -1,9 +1,12 @@
 {
     "vertex": "ctdmod:petal_veil",
-    "fragment": "ctdmod:veil_bell",
+    "fragment": "ctdmod:veil_sutra",
     "samplers": [
         {
             "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
         }
     ],
     "uniforms": [
