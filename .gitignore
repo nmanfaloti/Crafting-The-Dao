@@ -35,3 +35,8 @@ copilot-instructions.md
 
 launch.json
 __pycache__/
+
+# Claude: notes, skills and tools, only on this computer
+/CLAUDE.md
+/.claude/
+/specs/
