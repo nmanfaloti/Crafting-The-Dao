@@ -48,8 +48,8 @@
 - Un gros rocher détaché vers x -176, z -288, sur la carte de test.
 - Quelques filets d'eau, et environ 1 300 cases dehors dans le noir.
 - `v3/catalogue.py` écrit encore l'ancienne fonction `attendre`, qui plante : utiliser `catalogue_batiments_corrige.zip`.
-- Un avis en jeu sur le lac et l'île de l'épreuve céleste.
-- Jamais essayé : le multijoueur, et une secte qui survit quand on quitte le monde.
+- Le lac et l'île de l'épreuve céleste sont validés par logan (31 décembre 2026) : ne plus les refaire.
+- Jamais essayé : le multijoueur.
 
 ## Méthode de travail
 

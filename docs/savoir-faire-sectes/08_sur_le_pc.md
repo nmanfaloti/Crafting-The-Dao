@@ -24,9 +24,12 @@ Pour un nouveau monde, active « Autoriser les commandes » à la création.
 | `/ctd secte etat` | Jour, rang, densités, alertes |
 | `/ctd secte reperes` | Montre ou cache les repères |
 | `/ctd secte declin` | Lance le déclin, une fois la croissance finie |
-| `/ctd secte effacer` | Rend le terrain d'origine |
+| `/ctd secte effacer` | Rend le terrain d'origine, même après avoir quitté le monde |
+| `/ctd secte garder` | Laisse la secte telle quelle et libère la place pour une autre ; elle ne pourra plus être effacée |
 
-- `effacer` ne marche que tant qu'on n'a pas quitté le monde.
+- La secte est gardée dans `data/ctdmod_sect.dat`, dans le dossier du monde. Au retour, le moteur refait son calcul depuis le début (environ une minute), puis la croissance reprend à l'étape où elle s'était arrêtée.
+- Si le moteur a changé entre-temps, la croissance s'arrête avec un message, sans abîmer la secte posée. `effacer` marche encore.
+- Les sectes posées avant cette version ne sont pas retrouvées.
 - La secte utilise un carré de 736 blocs : se placer loin de ce qu'on veut garder.
 - Les îles volantes arrivent à la toute fin. Une croissance prend 2 à 5 minutes.
 
@@ -47,6 +50,7 @@ Tout est dans `src/main/java/net/ctd/ctdmod/sect/`.
 | `SectCheck` | Les contrôles avant la pose |
 | `SectPainter` | Transforme le plan en blocs |
 | `SectTimelapse`, `SectSetup` | La pose en jeu, les commandes |
+| `SectSave` | La mémoire de la secte dans le monde |
 | `SectData`, `Grid` | Les données et les calculs de grille |
 
 - Règles : `src/main/resources/data/ctdmod/sect/rules.json`. Bâtiments : `pieces.bin`, dans le même dossier.
@@ -63,7 +67,7 @@ Tout est dans `src/main/java/net/ctd/ctdmod/sect/`.
 
 ## Revenir en arrière
 
-Chaque dossier de `run/backups/` contient la version d'avant une installation : `secte_avant_opportuniste`, `secte_avant_cours`, `secte_avant_relief`, `secte_avant_finitions`, `secte_avant_iles`, `secte_avant_iles_v2`. Pour revenir, fermer le jeu et recopier son contenu dans le projet. Un fichier ajouté depuis (`SectSky`, `SectLight`, `SectRelief`…) est à retirer à la main s'il n'existe pas dans la sauvegarde.
+Chaque dossier de `run/backups/` contient la version d'avant une installation : `secte_avant_opportuniste`, `secte_avant_cours`, `secte_avant_relief`, `secte_avant_finitions`, `secte_avant_iles`, `secte_avant_iles_v2`, `secte_avant_memoire`. Pour revenir, fermer le jeu et recopier son contenu dans le projet. Un fichier ajouté depuis (`SectSky`, `SectLight`, `SectRelief`…) est à retirer à la main s'il n'existe pas dans la sauvegarde.
 
 ## Installer une nouvelle version du moteur
 

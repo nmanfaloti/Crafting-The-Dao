@@ -11,13 +11,25 @@
 | Dragon Azur | Lance | Métal | Briques de pierre, or, ardoise, prismarine sombre | Vallée de pins |
 | Nuages | Arc | Bois et eau | Chêne pâle, pierre moussue, bambou, laine blanche | Falaises et cascades |
 | Démon Céleste | Sabre | Métal | Pierre noire polie et dorée, améthyste, bannières violettes | Montagnes noires |
-| Sang | Faux | Eau (sang) | Bois carmin, nylium, briques du Nether rouges | Vallée rouge |
+| Sang | Faux | Eau (sang) | Bois carmin, nylium, briques du Nether rouges | Vallée rouge. Construite en v1 le 2026-12-31, refaite en v2 le 2027-01-01, voir `tools/sectes/sang/LISEZMOI.md` |
 | Ombres | Dague | Terre | Ardoise des abîmes, chêne noir, lanternes d'âme | Ravin brumeux |
 | Mille Poisons | Alchimie | Bois | Palétuvier, mousse, champilampes, verre vert | Jungle ou marais profond |
 | Forge Infernale | Hache | Feu | Basalte, magma, briques du Nether, cuivre, chaînes | Volcan |
 | Âmes | Musique | Métal | Sable des âmes, os, cloches, lanternes d'âme | Vallée morte |
 
-Il y a deux types de sectes : les établies, grandes et déjà construites (Shaolin, culte démoniaque), et celles en développement, que le moteur fait grandir (Mont Hua, Lotus d'Eau).
+Il y a deux types de sectes : les établies, grandes et déjà construites (Shaolin, culte démoniaque, Wudang), et celles en développement, que le moteur fait grandir (Mont Hua, Lotus d'Eau).
+
+## La liste de l'équipe
+
+La branche `dev` (`docs/specs/sects-v2.md` et `biomes.md`) compte dix sectes, avec leur terre. C'est elle qui sert pour le combat et la génération : accorder les grands builds avec elle.
+
+| Terre | Sectes | Grand build |
+|---|---|---|
+| Monts des Pruniers | Mont Hua, Wudang, Taoïstes | Wudang v2 (`tools/sectes/wudang`), avis de logan attendu ; Mont Hua par le moteur |
+| Mer de Bambous | Peng, Tang | Tang v4 (`tools/sectes/tang`), avis de logan attendu ; Peng à faire |
+| Pics Célestes | Namgung, Shaolin | Shaolin v3.4 |
+| Vallée de Braise | Yang, Dongying | À faire |
+| Landes Démoniaques | Démon Céleste | Culte démoniaque v2 |
 
 ## Ce que chaque version a appris
 
@@ -40,7 +52,6 @@ Il y a deux types de sectes : les établies, grandes et déjà construites (Shao
 - Muraille accrochée aux falaises plus hautes.
 - Croissance arrêtée à 43 et 45 éléments dans deux vrais endroits du jeu.
 - Cascades sur les pentes extrêmes, derniers petits filets d'eau, sols sombres dehors.
-- Garder la secte en mémoire quand on quitte le monde.
 - Faire les autres sectes en développement, et protéger ce que le joueur construit.
 - Essayer le culte démoniaque v2 en jeu, et la formation du Shaolin avec un second joueur.
 - Valider les six familles de blocs proposées pour les temples.
