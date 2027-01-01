@@ -132,7 +132,6 @@ public final class PetalVeil {
         BufferUploader.drawWithShader(all.buildOrThrow());
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
-        look.solid().paint((float) graphics.guiWidth() / graphics.guiHeight(), cover, leaving);
     }
 
     /** While the other world is loaded: petals, rather than the dirt of the game. */

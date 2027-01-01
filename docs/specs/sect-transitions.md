@@ -14,7 +14,7 @@ Chaque secte a sa propre transition : une idée à elle, un dessin à elle. Chan
 | Yang | un étendard rouge déchiré balaie l'écran | le tissu ondule, lance d'or brodée | il s'envole |
 | Tang | une brume violette et verte monte, la vue se tord | la brume tourne | elle se dissipe par trous |
 | Taoïstes | un talisman géant se colle à l'écran | ses signes rouges brillent | il brûle depuis les bords |
-| Namgung | une tempête d'azur se referme, un dragon en 3D en sort en ondulant | sa tête face au joueur, éclairs | il vire devant le joueur et s'envole, l'œil de la tempête s'ouvre (refusés : l'épée, les anneaux d'écailles) |
+| Namgung | tu tombes : le ciel s'ouvre, les nuages filent vers toi | chute sans fin dans un ciel bleu clair, soleil doré | tu perces un dernier nuage et tu arrives (refusés : l'épée, le dragon ; « plus simple ») |
 | Dongying | silence, les couleurs partent, un trait de lame, les deux moitiés glissent | nuit de pleine lune, herbes au vent | un second trait tranche la lune (la vague d'estampe a été refusée) |
 
 - Écran entièrement couvert quand `Cover` vaut 1, sans saut entre l'arrivée, l'attente et le départ.
@@ -24,7 +24,6 @@ Chaque secte a sa propre transition : une idée à elle, un dessin à elle. Chan
 ## Découpage
 - `client/boss/PetalVeil.java` : le déroulement et l'affichage.
 - `client/boss/VeilLook.java` : quel dessin et quels sons pour quel monde.
-- `client/boss/DragonVeil.java` : le dragon des Namgung (modèle `Spirit`, matière `AZURE`). L'épée qui fend les nuages a été refusée deux fois.
 - `shaders/core/veil_<idée>.fsh` : un dessin par fichier ; `shaders/include/veil.glsl` : ce qu'ils partagent.
 - `client/vfx/SceneCopy.java` : l'image du jeu, que le dessin peut déformer.
 

@@ -31,7 +31,7 @@ import net.minecraft.util.Mth;
 public final class Spirit {
     /** What a model is made of; the order is the number the shader knows them by. */
     public enum Matter {
-        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM, LACQUER, AZURE
+        ICE, LIGHTNING, WOOD, LEAF, PETAL, POD, FUR, BARK, BLOOM, LACQUER
     }
 
     /** The models, in {@code models/mesh/spirit}. */
