@@ -15,6 +15,7 @@ Donner au joueur quatre styles d'armures qui n'appartiennent à aucune secte, et
 | Assassin | Le Faucheur des routes : grand chapeau et robe aux cinq rangs, visage du skin toujours visible, aucun masque. Terre bleu ardoise à lanterne, Ciel vert et or à talismans, Divin rouge impérial et or, Immortel blanc au lotus (QCM du 01/01/2027) |
 | Primordial d'assassin | Le maître de l'encre : chapeau noir à nervures d'or, robe noire et papier, jade, grande cape peinte d'un paysage (validé en jeu le 01/01/2027). Chapeau et épaules à peine plus larges que le corps. L'encre et la brume de la cape bougent par un shader, seul endroit ; la cape suit le mouvement de celle de Minecraft |
 | Refusé pour l'assassin | Ninja, masques, os et faux, animaux, pièces qui flottent, roue dans le dos, cornes, shader sur toute l'armure |
+| Bête | Le seigneur des bêtes, noble : belle fourrure, cuir, soie, peu d'os. Un animal par rang : Terre loup, Ciel ours, Divin tigre, Immortel cerf blanc, Primordial dragon. La tête de la bête en capuche, le visage du skin toujours visible, sa peau en cape (QCM du 01/01/2027). Pas de griffes sur les mains |
 | Différence entre styles | Un petit bonus chacun : guerre plus solide, assassin plus rapide, bête plus de vie, robe Qi qui revient plus vite |
 | Obtention | Terre et Ciel se fabriquent ; Divin, Immortel et Primordial se trouvent (butin, coffres, boss) |
 | Portées par | Des cultivateurs errants, tous rangs selon leur force, qui peuvent en laisser tomber une pièce |
