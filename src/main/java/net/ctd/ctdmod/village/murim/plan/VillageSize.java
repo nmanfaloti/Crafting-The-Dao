@@ -20,6 +20,7 @@ import net.minecraft.util.valueproviders.IntProvider;
  * @param street  length of the main street; with tiers, it is as long as they are
  * @param lanes   where they leave it; the first one crosses the square. With tiers, each one has its own
  * @param lane    their length
+ * @param end     room for what stands at the end of the main street
  * @param square  its size
  * @param mount   when what is at the end of the street stands over the village
  * @param town    when it has a wall
@@ -31,8 +32,8 @@ import net.minecraft.util.valueproviders.IntProvider;
  * @param people  how many live there
  * @param wanted  what is built, the first ones choosing their place first
  */
-public record VillageSize(int street, List<Lane> lanes, int lane, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, Optional<Stilts> stilts, Optional<Quay> quay, Optional<Canal> canal, IntProvider people, List<Wanted> wanted) {
-    /** Room for what stands at the end of the street. */
+public record VillageSize(int street, List<Lane> lanes, int lane, int end, Square square, Optional<Mount> mount, Optional<Town> town, Optional<Fence> fence, Optional<Tiers> tiers, Optional<Stilts> stilts, Optional<Quay> quay, Optional<Canal> canal, IntProvider people, List<Wanted> wanted) {
+    /** Room for what stands at the end of the street, or of a lane. */
     private static final int END = 26;
 
     /** @param from in parts of the main street, the end being 0; anywhere from there @param to there @param isBoth on both sides of the street */
@@ -225,14 +226,14 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
     /** The middle of the main street is this far from the middle of the village. */
     int shift() {
         if (tiers.isPresent()) {
-            return END / 2;
+            return end / 2;
         }
-        return town.isPresent() ? (town.get().back + Town.OUT) / 2 : mount.map(high -> (high.run(high.highest) + END) / 2).orElse(0);
+        return town.isPresent() ? (town.get().back + Town.OUT) / 2 : mount.map(high -> (high.run(high.highest) + end) / 2).orElse(0);
     }
 
     /** How far it goes behind the end of the main street, and on both sides of it. */
     int behind() {
-        return town.map(wall -> wall.back + Town.OUT).orElse(END + mount.map(high -> high.run(high.terrace)).orElse(0));
+        return town.map(wall -> wall.back + Town.OUT).orElse(end + mount.map(high -> high.run(high.terrace)).orElse(0));
     }
 
     int aside() {
@@ -242,12 +243,12 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
     /** How far the village goes from its middle. */
     public int reach() {
         if (tiers.isPresent()) {
-            return Math.max((tiers.get().length() + END) / 2, lane + END);
+            return Math.max((tiers.get().length() + end) / 2, lane + END);
         }
         if (town.isPresent()) {
             return Math.max((street + town.get().back + Town.OUT) / 2, town.get().half());
         }
-        return Math.max(street / 2 + (mount.isPresent() ? shift() : END), lane + END) + (fence.isPresent() ? Fence.ROOM : 0);
+        return Math.max(street / 2 + (mount.isPresent() ? shift() : end), lane + END) + (fence.isPresent() ? Fence.ROOM : 0);
     }
 
     /** Where something is built. */
@@ -313,6 +314,7 @@ public record VillageSize(int street, List<Lane> lanes, int lane, Square square,
             Codec.intRange(32, 160).fieldOf("street").forGetter(VillageSize::street),
             Lane.CODEC.listOf().optionalFieldOf("lanes", List.of()).forGetter(VillageSize::lanes),
             Codec.intRange(20, 80).fieldOf("lane").forGetter(VillageSize::lane),
+            Codec.intRange(16, 80).optionalFieldOf("end", END).forGetter(VillageSize::end),
             Square.CODEC.fieldOf("square").forGetter(VillageSize::square),
             Mount.CODEC.optionalFieldOf("mount").forGetter(VillageSize::mount),
             Town.CODEC.optionalFieldOf("town").forGetter(VillageSize::town),

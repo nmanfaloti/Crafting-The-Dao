@@ -37,10 +37,10 @@
   },
   "rota": {
     "shifts": [
-      {"at": 0, "posts": ["guard", "training", "training", "training", "patrol", "training", "guard"]},
-      {"at": 6000, "posts": ["patrol", "training", "rest", "guard", "training", "training"]},
-      {"at": 12000, "posts": ["patrol", "guard", "rest", "patrol", "rest", "guard"]},
-      {"at": 18000, "posts": ["guard", "patrol", "rest", "rest", "patrol"]}
+      {"at": 0, "posts": ["guard", "patrol", "training", "patrol", "training", "guard", "training", "patrol", "training", "guard"]},
+      {"at": 6000, "posts": ["patrol", "training", "guard", "patrol", "training", "rest", "guard", "patrol", "training", "guard"]},
+      {"at": 12000, "posts": ["patrol", "guard", "rest", "patrol", "guard", "patrol", "rest", "guard"]},
+      {"at": 18000, "posts": ["guard", "patrol", "rest", "patrol", "guard", "rest", "patrol"]}
     ],
     "fixed": {"master": "rest"}
   },
@@ -94,5 +94,20 @@
   "hearing": 6,
   "news": 3000,
   "night": {"strength": 10, "lasts": 6000},
-  "duel": {"talk": "ctdmod:sect_member", "from": 0, "until": 12000, "meets": 1200, "counts": 100, "left": 2.0, "leaves": 10, "rests": 12000}
+  "duel": {"talk": "ctdmod:sect_member", "from": 0, "until": 12000, "meets": 1200, "counts": 100, "left": 2.0, "leaves": 10, "rests": 12000},
+  "calendar": {
+    "least": 5,
+    "most": 10,
+    "kinds": {"attack": 1, "feast": 2},
+    "sizes": [{"name": "large", "has": ["great_inn"]}, {"name": "medium", "has": ["large_inn"]}, {"name": "small", "has": ["dojo"]}],
+    "traces": 3,
+    "thanks": 3,
+    "discount": 0.25,
+    "away": 600
+  },
+  "garrison": {
+    "small": {"disciple": 2, "expert": 1},
+    "medium": {"disciple": 7, "expert": 1, "master": 1},
+    "large": {"disciple": 14, "expert": 4, "master": 1}
+  }
 }

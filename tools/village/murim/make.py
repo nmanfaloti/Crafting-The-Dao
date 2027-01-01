@@ -20,6 +20,7 @@ import peaks
 from city import CITY, ON_WALL
 from houses import HOUSES
 from flights import ease
+from halls import HALLS
 from kit import Site
 from shops import SHOPS
 from structure import OUT, save
@@ -29,7 +30,7 @@ DATA = Path(__file__).parents[3] / "src/main/resources/data/ctdmod/ctdmod/villag
 # Their first layer takes the place of the ground instead of standing on it
 FLAT = {"bent", "bent_garden", "horseshoe", "rich", "inn_court", "smithy_yard", "pagoda", "market_hall", "market_row", "noodles", "noodles_bar", "tea_garden", "escort", "escort_ochre",
         "city_gate", "postern", "watchtower", "music_house", "manor", "manor_garden"}
-PLAINS = {**HOUSES, **SHOPS, **TOWN, **CITY}
+PLAINS = {**HOUSES, **SHOPS, **TOWN, **CITY, **HALLS}
 LANDS = (desert, fort, frost, peaks, marsh, harbor, canal)
 FLAT_KINDS = ("temple", "dojo", "paddy", "vegetables", "tea", "herbalist", "well")
 # One walks through these, or over them
@@ -134,7 +135,7 @@ def build():
         flat = is_flat(name)
         # One only comes to a tower from the wall
         wrong, door = inspect(name, {**b, **WALK} if name.endswith("watchtower") else b, 1 if flat else 0, desert.ROOFS.get(name)) if not name.startswith("tree") else ([], 0)
-        wrong += climbs
+        wrong += climbs + s.clashes
         total += len(wrong)
         if wrong:
             print(name, len(wrong), "; ".join(sorted(wrong)[:12]))

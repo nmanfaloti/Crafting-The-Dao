@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.village.murim.folk.Village;
 import net.ctd.ctdmod.village.murim.folk.VillageLife;
 import net.ctd.ctdmod.village.murim.folk.Villages;
@@ -32,7 +33,7 @@ public final class DefendGoal extends Goal {
             return false;
         }
         double hears = rules().hears();
-        foe = village.get().watch().foes().stream().filter(other -> other.isAlive() && other.distanceToSqr(one) < hears * hears && one.canAttack(other) && isIn(village.get(), other))
+        foe = village.get().watch().foes().stream().filter(other -> other.isAlive() && other.distanceToSqr(one) < hears * hears && one.canAttack(other) && isIn(village.get(), other) && !isBehindWalls(village.get(), other))
                 .min(Comparator.comparingDouble(other -> other.distanceToSqr(one))).orElse(null);
         return foe != null;
     }
@@ -44,13 +45,18 @@ public final class DefendGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return foe != null && foe.isAlive() && one.getTarget() == foe && Villages.of(one).filter(village -> isIn(village, foe) && village.watch().foes().contains(foe)).isPresent();
+        return foe != null && foe.isAlive() && one.getTarget() == foe && Villages.of(one).filter(village -> isIn(village, foe) && village.watch().foes().contains(foe) && !isBehindWalls(village, foe)).isPresent();
     }
 
     private boolean isIn(Village village, LivingEntity other) {
         int far = rules().chases();
         BlockPos at = other.blockPosition();
         return village.bounds().filter(box -> at.getX() >= box.minX() - far && at.getX() <= box.maxX() + far && at.getZ() >= box.minZ() - far && at.getZ() <= box.maxZ() + far).isPresent();
+    }
+
+    /** Those one rallies against: one goes to the gate first. */
+    private boolean isBehindWalls(Village village, LivingEntity other) {
+        return other.hasData(CTDAttachments.RAIDER) && Posts.gate(village, one.blockPosition(), other.blockPosition()).isPresent();
     }
 
     private VillageLife.Defense rules() {

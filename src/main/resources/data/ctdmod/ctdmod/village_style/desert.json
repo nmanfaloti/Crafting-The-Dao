@@ -10,6 +10,14 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:desert_dojo_town",
+      "ctdmod:desert_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:desert_dojo_city",
+      "ctdmod:desert_dojo_city_pine"
+    ],
     "dojo": [
       "ctdmod:desert_dojo",
       "ctdmod:desert_dojo_stage"

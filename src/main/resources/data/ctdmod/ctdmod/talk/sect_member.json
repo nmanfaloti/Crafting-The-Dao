@@ -7,10 +7,15 @@
       {"text": "talk.ctdmod.member.evening", "versions": 3, "when": {"from": 11000, "until": 23000}},
       {"text": "talk.ctdmod.member.rain", "versions": 3, "when": {"rain": true}},
       {"text": "talk.ctdmod.member.kin", "versions": 3, "when": {"kin": true}},
+      {"text": "talk.ctdmod.member.saved", "versions": 2, "when": {"news": ["saved"]}},
+      {"text": "talk.ctdmod.member.plundered", "versions": 2, "when": {"news": ["plundered"]}},
+      {"text": "talk.ctdmod.member.helped", "versions": 3, "when": {"helped": true}},
       {"text": "talk.ctdmod.master.hello", "versions": 4, "when": {"ranks": ["master"]}, "only": true},
+      {"text": "talk.ctdmod.master.helped", "versions": 2, "when": {"ranks": ["master"], "helped": true}, "only": true},
       {"text": "talk.ctdmod.member.beaten", "versions": 4, "when": {"beaten": true}, "only": true}
     ],
     "replies": [
+      {"type": "ctdmod:reward", "text": "talk.ctdmod.member.reward", "rank": "master", "given": "talk.ctdmod.member.rewarded", "then": "start"},
       {"type": "ctdmod:challenge", "text": "talk.ctdmod.member.challenge"},
       {"type": "ctdmod:go", "text": "talk.ctdmod.member.sect", "to": "sect"},
       {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}

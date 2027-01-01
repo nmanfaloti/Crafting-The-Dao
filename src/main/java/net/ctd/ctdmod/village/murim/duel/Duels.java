@@ -10,6 +10,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.village.murim.folk.Village;
 import net.ctd.ctdmod.village.murim.folk.VillageLife;
+import net.ctd.ctdmod.village.murim.folk.Villages;
 import net.ctd.ctdmod.village.murim.notable.Notable;
 import net.ctd.ctdmod.village.murim.post.Posts;
 import net.ctd.ctdmod.village.murim.talk.Acquaintances;
@@ -74,6 +75,11 @@ public final class Duels {
         return one instanceof LivingEntity body ? NOW.stream().filter(duel -> duel.has(body)).findFirst() : Optional.empty();
     }
 
+    /** Nobody of the village stays between them. @return where to look on, if this place is in a court where two fight */
+    public static Optional<BlockPos> aside(Village village, BlockPos place) {
+        return NOW.stream().filter(duel -> duel.village() == village && duel.isIn(place)).findFirst().map(duel -> duel.aside(place));
+    }
+
     /** They have no other duty then, and what they do is no danger for the village. */
     public static boolean isBusy(LivingEntity one) {
         return of(one).isPresent();
@@ -97,6 +103,11 @@ public final class Duels {
     @SubscribeEvent(priority = EventPriority.HIGH)
     static void onAttack(LivingIncomingDamageEvent event) {
         LivingEntity striker = whose(event.getSource().getEntity());
+        // A blow that goes astray hurts none of those who look on
+        if (of(striker).filter(duel -> duel.isFight() && !duel.has(event.getEntity())).isPresent() && Villages.enrolled(event.getEntity()).isPresent()) {
+            event.setCanceled(true);
+            return;
+        }
         of(event.getEntity()).ifPresent(duel -> {
             if (duel.isBetween(event.getEntity(), striker)) {
                 if (!duel.isFight()) {

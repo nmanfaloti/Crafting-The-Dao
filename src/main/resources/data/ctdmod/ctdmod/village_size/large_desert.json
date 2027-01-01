@@ -16,13 +16,14 @@
     }
   ],
   "lane": 78,
+  "end": 60,
   "square": {
     "half": 20,
     "depth": 30
   },
   "town": {
     "front": 80,
-    "back": 76,
+    "back": 104,
     "sides": [
       84,
       70
@@ -30,13 +31,17 @@
     "height": 6,
     "lanes": [
       {
-        "from": 0.4,
-        "to": 0.42,
+        "from": 0.28,
+        "to": 0.3
+      },
+      {
+        "from": 0.62,
+        "to": 0.64,
         "both": true
       },
       {
-        "from": 0.66,
-        "to": 0.68
+        "from": 0.8,
+        "to": 0.82
       }
     ],
     "gate": "city_gate",
@@ -45,13 +50,13 @@
   },
   "people": {
     "type": "minecraft:uniform",
-    "min_inclusive": 35,
-    "max_inclusive": 45
+    "min_inclusive": 70,
+    "max_inclusive": 85
   },
   "wanted": [
     {
       "kinds": [
-        "dojo"
+        "dojo/city"
       ],
       "spot": "end",
       "needed": true

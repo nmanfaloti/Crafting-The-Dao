@@ -1,4 +1,5 @@
 """The town on its canal: white walls under black tiles, stepped gables, arched bridges, shops that come by water."""
+from halls import CITIES, TOWNS
 from city import R, WALL, crenels, stone
 from dress import dressed, stocked
 from frost import feet
@@ -308,7 +309,7 @@ def water_gate(s):
         s.lamp(x, 11, 4)
 
 
-SAME = ("dojo", "dojo_pine", "temple", "pagoda", "well", "well_tree", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "inn_great", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
+SAME = ("dojo", "dojo_pine", *TOWNS, *CITIES, "temple", "pagoda", "well", "well_tree", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "inn_great", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
         "noodles", "noodles_bar", "tea_house", "tea_garden", "market_hall", "market_row", "escort", "escort_ochre", "town_weaver", "town_balcony", "town_jut", "paddy", "vegetables", "paifang", "treasure_pavilion", "music_house", "manor", "manor_garden", "postern", "watchtower")
 # Rows from the front to the edge of the water
 ON_BANK = {"mill": 9, "mill_left": 9}

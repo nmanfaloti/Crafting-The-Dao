@@ -1,0 +1,35 @@
+{
+  "type": "ctdmod:raid",
+  "kind": "attack",
+  "omen": "prowlers",
+  "from": 17000,
+  "until": 19000,
+  "path": "ctdmod:demonic",
+  "aim": "people",
+  "far": 50,
+  "band": {
+    "men": {"medium": 6, "large": 14},
+    "more": 2,
+    "most": 28
+  },
+  "chief": {
+    "skill": "expert",
+    "better": {"from": "master", "skill": "master"}
+  },
+  "end": {"loots": {"small": 3, "medium": 6, "large": 12}, "takes": 300, "toll": 0.25, "routs": 0.5, "dawn": 23000, "holds": 0.67, "leave": 1800, "gone": 100},
+  "spoils": {
+    "man": "ctdmod:raiders/demonic",
+    "chief": "ctdmod:raiders/demonic_chief",
+    "plunder": "ctdmod:raiders/plunder",
+    "gifts": {
+      "medium": [
+        {"id": "minecraft:emerald", "count": 8},
+        {"id": "ctdmod:spirit_crystal", "count": 3}
+      ],
+      "large": [
+        {"id": "minecraft:emerald", "count": 12},
+        {"id": "ctdmod:spirit_crystal", "count": 5}
+      ]
+    }
+  }
+}

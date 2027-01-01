@@ -40,7 +40,7 @@ final class StruckRenderer implements BlockEntityRenderer<StruckEntity> {
         return model(block, "_still");
     }
 
-    private static ModelResourceLocation model(Block block, String part) {
+    static ModelResourceLocation model(Block block, String part) {
         return SwayingRenderer.model("furniture/" + BuiltInRegistries.BLOCK.getKey(block).getPath() + part);
     }
 

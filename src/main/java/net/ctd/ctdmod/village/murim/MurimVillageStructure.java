@@ -242,9 +242,9 @@ public class MurimVillageStructure extends Structure {
         return style(context).sect(biome(context, at), context.random());
     }
 
-    /** The first one this building is of, in the style of the village. */
+    /** The first one this building is of, in the style of the village. What follows a slash only tells how big it is. */
     private String kind(GenerationContext context, ResourceLocation building) {
-        return style(context).buildings().entrySet().stream().filter(kind -> kind.getValue().contains(building)).map(Map.Entry::getKey).sorted().findFirst().orElse("");
+        return style(context).buildings().entrySet().stream().filter(kind -> kind.getValue().contains(building)).map(Map.Entry::getKey).sorted().findFirst().map(kind -> kind.split("/")[0]).orElse("");
     }
 
     /** The ground first, then what stands on it. */

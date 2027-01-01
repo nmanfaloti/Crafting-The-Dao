@@ -8,6 +8,14 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:snowy_dojo_town",
+      "ctdmod:snowy_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:snowy_dojo_city",
+      "ctdmod:snowy_dojo_city_pine"
+    ],
     "dojo": [
       "ctdmod:snowy_dojo",
       "ctdmod:snowy_dojo_pine"

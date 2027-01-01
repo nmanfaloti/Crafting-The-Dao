@@ -1,4 +1,5 @@
 """The silk road: houses of earth with a roof to live on, the caravanserai, the bazaar, the oasis."""
+from halls import CITIES, TOWNS
 from dress import dressed, stocked
 from houses import stairs
 from kit import mirrored
@@ -124,7 +125,7 @@ def earth_tower(s):
     vigas(s, (1, 3, 5, 7), 7, 4), vigas(s, (1, 3, 5, 7), 6, 9), slits(s, "N", 0, 3, 5), slits(s, "S", 6, 2, 3, 5, 6, y=7), slits(s, "N", 0, 3, 5, y=7), slits(s, "W", 0, 3, y=7), slits(s, "E", 8, 3, y=7), slits(s, "S", 5, 6, y=12), slits(s, "E", 8, 3, y=12)
     ladder(s, 1, 1, "east", 1, 5), ladder(s, 1, 1, "east", 6, 10), way_in(s, 4, 2, "W", y=11)
     s.items("murim_counter 3 1 7;murim_counter 4 1 7;murim_counter 6 1 7;murim_counter 7 1 7;fabric_rolls 3 2 7;merchant_scale 4 2 7;fabric_rolls 6 2 7;jewel_stand 7 2 7;fabric_rolls 7 1 1;fabric_rolls 6 1 1;fabric_rolls 7 2 1;murim_display_case 4 1 1;rice_sacks 7 1 3 W;murim_stool 5 1 4"
-            ";floor_mattress 7 6 2 S;floor_mattress 6 6 2 S;murim_wardrobe 7 6 4 W;brick_stove 1 6 5 E;murim_counter 2 6 5 N;bowls 2 7 5;murim_low_table 4 6 3;teapot 4 7 3;red_cushion 3 6 3 E;red_cushion 5 6 3 W;murim_scholar_desk 7 11 1 W;books 5 11 1;murim_stool 6 11 1 E;floor_mattress 7 11 4 W")
+            ";floor_mattress 7 6 2 S;floor_mattress 6 6 2 S;murim_wardrobe 7 6 4 W;brick_stove 1 6 5 E;murim_counter 2 6 5 N;bowls 2 7 5;murim_low_table 4 6 3;teapot 4 7 3;red_cushion 3 6 3 E;red_cushion 5 6 3 W;murim_scholar_desk 7 11 1 W;books 5 11 1;murim_stool 6 11 1 E;floor_mattress 6 11 4 W")
     s.lamp(4, 4, 4), s.lamp(4, 9, 4), s.lamp(6, 13, 3), s.mark(5, 1, 5, "villager"), s.mark(4, 6, 4, "villager"), s.items("wine_jar 1 11 5;wine_jar 2 11 5;lantern 3 11 4")
 
 
@@ -206,7 +207,7 @@ def caravan(s, storey=False):
         s.fill(23, 1, z + 1, 27, 4, z + 1, E) if z < 19 else s.fill(23, 1, 20, 27, 4, 20, E)
     for i, z in enumerate((8, 13, 17, 23)):
         way_in(s, 22, z + (1 if i < 1 else 0), "W") if i < 3 else None
-        s.items(f"floor_mattress 27 1 {z + 1} W;murim_trunk 27 1 {z} W;murim_low_table 24 1 {z + 1};teapot 24 2 {z + 1}"), s.lamp(25, 4, z + 1), slits(s, "E", 28, z + 1)
+        s.items(f"floor_mattress 26 1 {z + 1} W;murim_trunk 27 1 {z} W;murim_low_table 24 1 {z + 1};teapot 24 2 {z + 1}"), s.lamp(25, 4, z + 1), slits(s, "E", 28, z + 1)
     way_in(s, 17, 22, "W"), s.fill(22, 1, 22, 22, 2, 22, None), s.items("murim_scholar_desk 20 1 24 N;murim_stool 20 1 23 S;scroll_rack 18 1 25 N;scroll_rack 19 1 25 N;sword_rack 21 1 25 N"), s.lamp(20, 4, 23), slits(s, "S", 26, 20, 25)
     # the gate, tiles over it
     s.fill(11, 1, 20, 11, 9, 26, E), s.fill(17, 1, 20, 17, 9, 26, E), s.fill(12, 5, 20, 16, 5, 26, "red_lacquer_planks"), way_in(s, 11, 22, "E"), way_in(s, 17, 22, "W"), s.fill(11, 6, 21, 11, 7, 21, None), s.fill(17, 6, 21, 17, 7, 21, None)
@@ -352,7 +353,7 @@ def plastered(draw):
 
 
 def desert(old):
-    tiled = {n: dressed(old[n], SAND, tiles="brown") for n in ("dojo", "dojo_stage", "temple", "pagoda", "well", "well_wood", "paifang", "treasure_pavilion", "music_house")}
+    tiled = {n: dressed(old[n], SAND, tiles="brown") for n in ("dojo", "dojo_stage", *TOWNS, *CITIES, "temple", "pagoda", "well", "well_wood", "paifang", "treasure_pavilion", "music_house")}
     flat = {n: dressed(old[n], {**SAND, "framed_white_plaster": E, "framed_ochre_plaster": E}, True, "brown") for n in ("apothecary", "smithy", "smithy_yard", "herbalist_wide", "noodles", "tea_house", "escort", "stall_food", "stall_cloth", "stall_tea", "town_weaver", "town_balcony", "manor", "manor_garden", "vegetables")}
     wall = {n: dressed(old[n], RAMPART, tiles="brown") for n in ("city_gate", "postern", "watchtower")}
     lands = {**{"desert_" + n: d for n, d in {**tiled, **flat, **wall}.items()},

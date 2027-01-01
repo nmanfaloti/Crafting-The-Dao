@@ -85,7 +85,7 @@ public final class Talks {
         Talk talk = new Talk(scene.get(), script.get());
         NOW.put(player.getUUID(), talk);
         turn(talk, Optional.empty(), TalkScript.START);
-        if (Acquaintances.of(other).respects().contains(player.getUUID())) {
+        if (Acquaintances.of(other).respects().contains(player.getUUID()) || other instanceof WanderingCultivator && scene.get().village().chronicle().isFriend(player)) {
             salute(other);
         }
         other.setData(CTDAttachments.ACQUAINTANCES, Acquaintances.of(other).meet(player.getUUID()));
@@ -107,7 +107,7 @@ public final class Talks {
             return;
         }
         List<Choice> choices = new ArrayList<>();
-        page.replies().forEach(reply -> choices.addAll(reply.offer(talk.scene)));
+        page.replies().forEach(reply -> reply.offer(talk.scene).forEach(choice -> choices.add(choice.cheaper(talk.scene))));
         talk.choices = choices;
         talk.page = ++pages;
         Component said = line.orElseGet(() -> page.say(talk.scene));

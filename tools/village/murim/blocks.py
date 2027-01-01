@@ -541,6 +541,7 @@ def fence(name, gate, wood):
 
 def woods(wood, dye):
     prefix = "murim" if wood == "murim" else "red_lacquer"
+    wooden_stairs(prefix, wood, f"{wood}_pillar" if wood == "murim" else f"{wood}_planks")
     names = {k: f"{prefix}_{k}" for k in ("planks", "pillar", "beam", "bracket", "balustrade", "fence", "fence_gate")}
     cube(names["planks"], f"{wood}_planks")
     side = {s: [2, 0, 14, 16] for s in ("north", "south", "west", "east")} | {s: [2, 2, 14, 14] for s in ("up", "down")}
@@ -581,6 +582,38 @@ def woods(wood, dye):
     tag("block/mineable/axe", names.values())
     for kind in ("block", "item"):
         tag(f"{kind}/planks", [planks]), tag(f"{kind}/wooden_fences", [rail, names["fence"]]), tag(f"{kind}/fence_gates", [names["fence_gate"]])
+
+
+def wooden_stairs(prefix, wood, foot):
+    """Thin boards on two sloping strings, open under them. foot: what is under those of a corner."""
+    name = prefix + "_stairs"
+    look = {"board": "murim_planks", "foot": foot, "string": f"{wood}_end", "particle": f"{wood}_planks"}
+    # Where the second step is, on the flat, and whether it stops short of each side for the nose of its board
+    steps = {"": [(8, 0, 16, 16)], "_outer": [(8, 8, 16, 16)], "_inner": [(8, 0, 16, 16), (0, 8, 8, 16)]}
+    for corner, high in steps.items():
+        if not corner:
+            # a little lower than the boards, so that the last one does not come out of the floor it reaches
+            slope = {"origin": [8, 8, 8], "axis": "z", "angle": 45}
+            uv = {side: [0, 2, 16, 8] for side in SIDES}
+            parts = [box([-3.3, 2.8, z], [19.3, 8.8, z + 1.5], "#string", uv=uv, cull=False) | {"rotation": slope} for z in (1, 13.5)]
+            parts += [box([x, y, 0], [x + 9, y + 2, 16], "#board", uv={"up": [x and 7, 0, x and 16 or 9, 16], "west": [0, 0, 16, 2]}, cull=False) for x, y in ((0, 6), (7, 14))]
+            model(name, look, parts, parent="minecraft:block/stairs")
+            continue
+        parts = [box([.75, 0, 0], [16, 6, 16], "#foot"), box([0, 6, 0], [16, 8, 16], "#board")]
+        for x0, z0, x1, z1 in high:
+            parts += [box([x0 + .75 * (x0 == 8), 8, z0 + .75 * (z0 == 8)], [x1, 14, z1], "#foot"), box([x0, 14, z0], [x1, 16, z1], "#board")]
+        model(name + corner, look, parts, parent="minecraft:block/stairs")
+    table = {}
+    for f, t in TURN.items():
+        for corner, (suffix, more) in CORNERS.items():
+            table[f"facing={f},half=bottom,shape={corner}"] = at(name + suffix, t + more)
+            flipped = {"straight": 0, "outer_right": 90, "outer_left": 0, "inner_right": 90, "inner_left": 0}[corner]
+            table[f"facing={f},half=top,shape={corner}"] = at(name + suffix, t + flipped, 180)
+    variants(name, table)
+    craft(name, 4, ["P  ", "PP ", "PPP"], P=f"{prefix}_planks"), cut(name, 1, f"{prefix}_planks")
+    item(name), loot(name), tag("block/mineable/axe", [name])
+    for kind in ("block", "item"):
+        tag(f"{kind}/wooden_stairs", [name])
 
 
 def framed():
@@ -681,7 +714,7 @@ def door():
             west, east = ([0, 0, 16, 16], [16, 0, 0, 16]) if hinge == "left" else ([16, 0, 0, 16], [0, 0, 16, 16])
             for suffix, z in (("", 0), ("_open", -13 if hinge == "left" else 13)):
                 thin = {"north": [0, 0, 2, 16], "south": [0, 0, 2, 16], "up": [0, 0, 2, 16], "down": [0, 0, 2, 16]}
-                model(f"{name}_{half}_{hinge}{suffix}", {"all": f"door_{half}", "particle": "murim_planks"}, [box([7, 0, z], [9, 16, 16 + z], "#all",
+                model(f"{name}_{half}_{hinge}{suffix}", {"all": f"door_{half}", "particle": "murim_planks"}, [box([7.05, 0, z], [8.95, 16, 16 + z], "#all",
                       tuple(s for s in SIDES if s != ("up" if half == "bottom" else "down")), uv=thin | {"west": west, "east": east}, cull=False)], ambientocclusion=False)
     model("nothing", {"particle": "murim_planks"}, parent="minecraft:block/block")
     table = {}

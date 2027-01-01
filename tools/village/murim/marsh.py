@@ -1,4 +1,5 @@
 """The village over the marsh: decks and stilts, walls of bamboo, brown tiles, lotus between the footbridges."""
+from halls import TOWNS
 from dress import dressed, stocked
 from kit import mirrored
 
@@ -97,8 +98,7 @@ def reed_shop(s):
     """A maker of baskets and hats: the front opens on the footbridge."""
     house(s, 0, 0, 8, 7, 4), s.fill(1, 1, 7, 7, 3, 7, None), s.fill(4, 1, 7, 4, 3, 7, "murim_pillar", axis="y"), s.fill(1, 1, 3, 7, 3, 3, WALL), s.door(6, 3, double=False), s.window(2, 4, 3, kind="court"), s.window(3, 5, 0, "N", "court"), s.window(5, 6, 0, "W", "court"), s.window(5, 6, 8, "E", "court")
     deck(s, -1, 8, 9, 9), roof(s, 0, 0, 8, 7, 5, over=(2, 1), side=2, hip=2), s.fill(1, 3, 8, 7, 3, 8, "ochre_awning", facing="south")
-    s.items("murim_counter 1 1 6 S;murim_counter 2 1 6 S;steamer_baskets 1 2 6;merchant_scale 2 2 6;murim_counter 7 1 6 S;steamer_baskets 7 2 6;drying_rack 1 1 4;fabric_rolls 7 1 4;floor_mattress 1 1 1 S;floor_mattress 2 1 1 S;brick_stove 4 1 1;murim_trunk 7 1 1;barrel 9 1 9;red_parasol 0 1 9")
-    s.b.pop((1, 1, 0), None), s.b.pop((2, 1, 0), None), s.put(1, 1, 0, WALL), s.put(2, 1, 0, WALL), s.items("floor_mattress 1 1 2 S;floor_mattress 2 1 2 S")
+    s.items("murim_counter 1 1 6 S;murim_counter 2 1 6 S;steamer_baskets 1 2 6;merchant_scale 2 2 6;murim_counter 7 1 6 S;steamer_baskets 7 2 6;drying_rack 1 1 4;fabric_rolls 7 1 4;floor_mattress 1 1 2 S;floor_mattress 2 1 2 S;brick_stove 4 1 1;murim_trunk 7 1 1;barrel 9 1 9;red_parasol 0 1 9")
     s.lamp(4, 4, 5), s.lamp(5, 4, 2), s.mark(4, 1, 5, "villager")
 
 
@@ -179,7 +179,7 @@ def shrine(s, h=9):
     s.items("ancestor_tablet 7 1 8;fruit_offering 6 1 8;fruit_offering 8 1 8;incense_burner 7 1 10;prayer_cushion 5 1 11 N;prayer_cushion 7 1 12 N;prayer_cushion 9 1 11 N;stone_lantern 4 1 13;stone_lantern 10 1 13;stone_lantern 2 1 2;stone_lantern 12 1 2;stone_lantern 1 1 8;stone_lantern 13 1 8;lotus_vase 4 1 9;lotus_vase 10 1 9")
 
 
-SAME = ("dojo", "dojo_pine", "temple", "pagoda", "well", "well_wood", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "apothecary", "apothecary_house", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
+SAME = ("dojo", "dojo_pine", *TOWNS, "temple", "pagoda", "well", "well_wood", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "apothecary", "apothecary_house", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
         "market_hall", "market_row", "noodles", "noodles_bar", "tea_house", "tea_garden", "town_weaver", "town_balcony", "paifang")
 FORGES = ("smithy", "smithy_yard")
 

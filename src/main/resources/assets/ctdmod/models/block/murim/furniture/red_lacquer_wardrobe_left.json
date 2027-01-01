@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "ctdmod:block/murim/furniture/red_lacquer_wardrobe",
+    "particle": "ctdmod:block/murim/lacquer_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        14
+      ],
+      "to": [
+        8,
+        29,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            7.5,
+            0.0,
+            8.5,
+            3.25
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            5.5,
+            0.0,
+            6.5,
+            3.25
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            8.5,
+            0.0,
+            8.625,
+            3.25
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            8.5,
+            0.0,
+            8.625,
+            3.25
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            14.875,
+            3.25,
+            15.875,
+            3.375
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            4.75,
+            1.0,
+            4.875
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false,
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -2.81,
+        0
+      ],
+      "scale": [
+        0.404,
+        0.404,
+        0.404
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

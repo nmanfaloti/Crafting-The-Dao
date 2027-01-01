@@ -13,6 +13,7 @@ import net.ctd.ctdmod.village.murim.block.CanvasBlock;
 import net.ctd.ctdmod.village.murim.block.EaveBlock;
 import net.ctd.ctdmod.village.murim.block.FramedPlasterBlock;
 import net.ctd.ctdmod.village.murim.block.LanternStringBlock;
+import net.ctd.ctdmod.village.murim.block.LatticeBlock;
 import net.ctd.ctdmod.village.murim.block.PaperLanternBlock;
 import net.ctd.ctdmod.village.murim.block.PillarBlock;
 import net.ctd.ctdmod.village.murim.block.RakedBlock;
@@ -30,7 +31,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -63,9 +63,9 @@ public final class CTDMurim {
     public static final BlockDefinition<FramedPlasterBlock> FRAMED_OCHRE_PLASTER = add("Timbered Ochre Plaster", "framed_ochre_plaster", p -> new FramedPlasterBlock(plaster(p, MapColor.SAND)));
     public static final BlockDefinition<Block> RAMMED_EARTH = add("Rammed Earth", "rammed_earth", p -> new Block(p.mapColor(MapColor.DIRT).strength(1.2f, 3).sound(SoundType.PACKED_MUD)));
 
-    public static final BlockDefinition<IronBarsBlock> SQUARE_LATTICE = lattice("Square Lattice", "square_lattice");
-    public static final BlockDefinition<IronBarsBlock> DIAMOND_LATTICE = lattice("Diamond Lattice", "diamond_lattice");
-    public static final BlockDefinition<IronBarsBlock> COURT_LATTICE = lattice("Court Lattice", "court_lattice");
+    public static final BlockDefinition<LatticeBlock> SQUARE_LATTICE = lattice("Square Lattice", "square_lattice");
+    public static final BlockDefinition<LatticeBlock> DIAMOND_LATTICE = lattice("Diamond Lattice", "diamond_lattice");
+    public static final BlockDefinition<LatticeBlock> COURT_LATTICE = lattice("Court Lattice", "court_lattice");
     public static final BlockDefinition<SlidingDoorBlock> LATTICE_DOOR = add("Lattice Door", "lattice_door",
             p -> new SlidingDoorBlock(BlockSetType.BAMBOO, wood(p, MapColor.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY)));
 
@@ -127,6 +127,7 @@ public final class CTDMurim {
     /** The timber of one kind. */
     public static final class Wood {
         public final BlockDefinition<Block> planks;
+        public final BlockDefinition<StairBlock> stairs;
         public final BlockDefinition<PillarBlock> pillar;
         public final BlockDefinition<RotatedPillarBlock> beam;
         public final BlockDefinition<BracketBlock> bracket;
@@ -136,6 +137,7 @@ public final class CTDMurim {
 
         private Wood(String name, String id, MapColor color) {
             planks = add(name + " Planks", id + "_planks", p -> new Block(wood(p, color)));
+            stairs = add(name + " Stairs", id + "_stairs", p -> new StairBlock(planks.block().defaultBlockState(), wood(p, color).noOcclusion()));
             pillar = add(name + " Pillar", id + "_pillar", p -> new PillarBlock(wood(p, color).noOcclusion()));
             beam = add(name + " Beam", id + "_beam", p -> new RotatedPillarBlock(wood(p, color)));
             bracket = add(name + " Bracket", id + "_bracket", p -> new BracketBlock(wood(p, color).noOcclusion()));
@@ -157,8 +159,8 @@ public final class CTDMurim {
         return properties.mapColor(color).strength(1.2f, 4).sound(SoundType.CALCITE);
     }
 
-    private static BlockDefinition<IronBarsBlock> lattice(String name, String id) {
-        return add(name, id, p -> new IronBarsBlock(p.mapColor(MapColor.WOOD).strength(0.6f).sound(SoundType.BAMBOO_WOOD).noOcclusion().ignitedByLava()));
+    private static BlockDefinition<LatticeBlock> lattice(String name, String id) {
+        return add(name, id, p -> new LatticeBlock(p.mapColor(MapColor.WOOD).strength(0.6f).sound(SoundType.BAMBOO_WOOD).noOcclusion().ignitedByLava()));
     }
 
     private static <T extends Block> List<BlockDefinition<T>> cloths(String name, String id, Function<Properties, T> block) {

@@ -147,7 +147,7 @@ def inn_great(s):
             s.lamp(x, f + 3, 14)
     s.fill(11, 1, 12, 13, 4, 12, None), s.put(11, 4, 12, "painted_beam", axis="x"), s.put(12, 4, 12, "painted_beam", axis="x"), s.put(13, 4, 12, "painted_beam", axis="x")
     s.put(13, 1, 12, "white_plaster"), s.put(13, 2, 12, "diamond_lattice"), s.put(13, 3, 12, "diamond_lattice")
-    s.door(11, 12)
+    s.door(11, 12), s.window(11, 12, 12, kind="diamond", y0=3, y1=3)
     for f in (5, 10):
         s.door(9, 12, "S", True, f + 1), s.door(14, 12, "S", True, f + 1), eaves(s, -1, 25, 15, f)
     loft(s, 0, 0, 24, 12, 15, (2, 4))
@@ -175,7 +175,7 @@ def inn_great(s):
         for x, z in ((3, 3), (3, 9), (21, 3), (21, 9), (7, 6), (17, 6), (12, 11)):
             s.lamp(x, f + 4, z)
         s.mark(4, u, 3, "villager")
-    climb(s, 9, 1, 1, 0, 5), climb(s, 13, 2, -1, 5, 10), climb(s, 9, 3, 1, 10, 15)
+    climb(s, 9, 1, 1, 0, 5, R), climb(s, 13, 2, -1, 5, 10, R), climb(s, 9, 3, 1, 10, 15, R)
     for x in range(10, 14):
         s.put(x, 16, 4, R + "_balustrade"), s.put(x, 16, 2, R + "_balustrade")
     # the light in the middle of the hall
@@ -222,7 +222,7 @@ def treasure_pavilion(s):
         s.window(a, a + 4, 10, kind="court", y0=12, y1=13), s.window(a, a + 4, 2, "N", "court", 12, 13)
     s.window(3, 9, 2, "W", "court", 12, 13), s.window(3, 9, 14, "E", "court", 12, 13)
     s.roof(2, 2, 14, 10, 15, side=2, hip=4, wood=R, great=True)
-    climb(s, 6, 2, 1, 0, 5), climb(s, 9, 3, -1, 5, 10)
+    climb(s, 6, 2, 1, 0, 5, R), climb(s, 9, 3, -1, 5, 10, R)
     s.steps(6, 9, 14), s.arm(4, 4, 13, wood=R), s.arm(12, 4, 13, wood=R), s.put(8, 4, 13, "treasure_sign", facing="south", hanging=False)
     # the sale
     s.fill(1, 1, 4, 3, 1, 9, R + "_planks")
@@ -258,7 +258,7 @@ def music_house(s):
         s.put(x, 6, 4, R + "_balustrade"), s.put(x, 6, 9, R + "_balustrade")
     for z in range(5, 9):
         s.put(7, 6, z, R + "_balustrade"), s.put(15, 6, z, R + "_balustrade")
-    climb(s, 16, 2, 1, 0, 5)
+    climb(s, 16, 2, 1, 0, 5, R)
     s.fill(8, 1, 2, 14, 1, 5, "murim_planks")
     s.items(f"""dance_drum 11 2 4 S;guqin_table 9 2 3 S;pipa 13 2 3 S;red_cushion 9 2 2 S;folding_screen 10 2 2 S;folding_screen 11 2 2 S;folding_screen 12 2 2 S;floor_lamp 8 1 6;floor_lamp 14 1 6
         {R}_low_table 9 1 8;wine_cups 9 2 8;red_cushion 8 1 8 E;red_cushion 10 1 8 W;{R}_low_table 13 1 8;teapot 13 2 8;red_cushion 12 1 8 E;red_cushion 14 1 8 W;{R}_low_table 3 1 9;bowls 3 2 9;red_cushion 2 1 9 E;red_cushion 4 1 9 W;{R}_low_table 19 1 9;wine_cups 19 2 9;red_cushion 18 1 9 E;red_cushion 20 1 9 W
@@ -368,7 +368,7 @@ def manor_garden(s):
         s.window(a, b, 7, kind="court", y0=7, y1=8), s.window(a, b, 1, "N", "court", 7, 8)
     s.window(3, 5, 1, "W", "court", 7, 8), s.window(3, 5, 13, "E", "court", 7, 8)
     s.roof(1, 1, 13, 7, 10, side=2, hip=3, great=True)
-    s.fill(10, 1, 1, 10, 4, 7, "framed_white_plaster"), s.fill(10, 1, 5, 10, 2, 5, None), climb(s, 4, 2, 1, 0, 5), s.steps(6, 9, 10)
+    s.fill(10, 1, 1, 10, 4, 7, "framed_white_plaster"), s.fill(10, 1, 5, 10, 2, 5, None), climb(s, 4, 2, 1, 0, 5, R), s.steps(6, 9, 10)
     s.fill(9, 6, 2, 9, 9, 6, "white_plaster"), s.door(9, 4, "W", False, 6)
     s.arm(5, 4, 9), s.arm(10, 4, 9)
     # a covered way to the study

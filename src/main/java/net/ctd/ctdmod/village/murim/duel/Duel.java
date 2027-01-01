@@ -1,5 +1,12 @@
 package net.ctd.ctdmod.village.murim.duel;
 
+import java.util.Comparator;
+import net.ctd.ctdmod.village.murim.folk.Rooms;
+import net.ctd.ctdmod.village.murim.folk.Villages;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +52,9 @@ final class Duel {
     /** Around the places where people stand in the court. */
     private static final int EDGE = 3;
     private static final double WATCHED = 24;
+    /** How far from its edge people look on, and how long the two wait for them to go there, in ticks. */
+    private static final int ASIDE = 3;
+    private static final int CLEARING = 100;
 
     private final ServerLevel level;
     private final Village village;
@@ -53,6 +63,7 @@ final class Duel {
     private final DuelRules rules;
     private final BlockPos middle;
     private final AABB court;
+    private final List<BlockPos> around;
     private Stage stage = Stage.MEETING;
     private int time;
     @Nullable
@@ -68,8 +79,36 @@ final class Duel {
         this.rules = rules;
         middle = places.get(places.size() / 2);
         court = places.stream().map(AABB::new).reduce(AABB::minmax).orElseThrow().inflate(EDGE);
+        around = around();
         rival.stopRiding();
         say("duel.ctdmod.meet");
+    }
+
+    /** Where one can stand to look on. */
+    private List<BlockPos> around() {
+        AABB wide = court.inflate(ASIDE, 0, ASIDE);
+        return BlockPos.betweenClosedStream(BlockPos.containing(wide.minX, middle.getY(), wide.minZ), BlockPos.containing(wide.maxX - 1, middle.getY(), wide.maxZ - 1))
+                .filter(at -> !isIn(at) && Rooms.isRoom(level, at)).map(BlockPos::immutable).toList();
+    }
+
+    /** Whether it is where they fight. */
+    boolean isIn(BlockPos at) {
+        return court.contains(at.getCenter());
+    }
+
+    /** Where someone whose place is in the court goes until the end. */
+    BlockPos aside(BlockPos place) {
+        return around.stream().min(Comparator.comparingDouble(at -> at.distSqr(place))).orElse(place);
+    }
+
+    /** People of the village who are still in the way. */
+    private List<PathfinderMob> crowd() {
+        return level.getEntitiesOfClass(PathfinderMob.class, court, one -> one != rival && Villages.enrolled(one).isPresent());
+    }
+
+    /** Disciples go by themselves: see OnDutyGoal. */
+    private void clear() {
+        crowd().stream().filter(Villager.class::isInstance).forEach(one -> one.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(aside(one.blockPosition()), (float) SPEED, 0)));
     }
 
     Village village() {
@@ -129,6 +168,9 @@ final class Duel {
             return over();
         }
         level.getEntitiesOfClass(WanderingCultivator.class, court.inflate(WATCHED / 2), one -> one != rival && one.getTarget() == null && !one.isSleeping()).forEach(one -> one.getLookControl().setLookAt(player));
+        if (time % SECOND == 0) {
+            clear();
+        }
         switch (stage) {
             case MEETING -> meet();
             case COUNTING -> count();
@@ -139,7 +181,7 @@ final class Duel {
 
     private void meet() {
         boolean isThere = middle.closerToCenterThan(rival.position(), THERE);
-        if (isThere && court.contains(player.position())) {
+        if (isThere && court.contains(player.position()) && (time >= CLEARING || around.isEmpty() || crowd().isEmpty())) {
             stage = Stage.COUNTING;
             time = 0;
             count();

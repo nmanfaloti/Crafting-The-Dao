@@ -16,11 +16,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
+import net.ctd.ctdmod.village.murim.event.Chronicle;
 import net.ctd.ctdmod.village.murim.notable.Tenant;
 import net.ctd.ctdmod.village.murim.talk.Dealings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** What a village remembers: its buildings, who lives there and who is missing. */
@@ -33,7 +35,8 @@ public final class Village {
             Slot.CODEC.listOf().fieldOf("slots").forGetter(village -> List.copyOf(village.slots.values())),
             Codec.LONG.fieldOf("evening").forGetter(village -> village.evening),
             Codec.unboundedMap(ResourceLocation.CODEC, Tenant.CODEC).optionalFieldOf("notables", Map.of()).forGetter(village -> village.notables),
-            Dealings.CODEC.optionalFieldOf("dealings").forGetter(village -> Optional.of(village.dealings))).apply(in, Village::new));
+            Dealings.CODEC.optionalFieldOf("dealings").forGetter(village -> Optional.of(village.dealings)),
+            Chronicle.CODEC.optionalFieldOf("chronicle").forGetter(village -> Optional.of(village.chronicle))).apply(in, Village::new));
     private static final long NEVER = -1;
 
     private final long id;
@@ -43,6 +46,7 @@ public final class Village {
     private final Map<BlockPos, Slot> slots = new LinkedHashMap<>();
     private final Map<ResourceLocation, Tenant> notables;
     private final Dealings dealings;
+    private final Chronicle chronicle;
     /** The last day a guest could come. */
     private long evening;
     /** Not kept: how it is now. */
@@ -51,10 +55,11 @@ public final class Village {
     private BoundingBox bounds;
 
     Village(long id, ResourceLocation sect, String cut) {
-        this(id, sect, cut, List.of(), List.of(), NEVER, Map.of(), Optional.empty());
+        this(id, sect, cut, List.of(), List.of(), NEVER, Map.of(), Optional.empty(), Optional.empty());
     }
 
-    private Village(long id, ResourceLocation sect, String cut, List<House> houses, List<Slot> slots, long evening, Map<ResourceLocation, Tenant> notables, Optional<Dealings> dealings) {
+    private Village(long id, ResourceLocation sect, String cut, List<House> houses, List<Slot> slots, long evening, Map<ResourceLocation, Tenant> notables, Optional<Dealings> dealings,
+            Optional<Chronicle> chronicle) {
         this.id = id;
         this.sect = sect;
         this.cut = cut;
@@ -62,6 +67,7 @@ public final class Village {
         this.evening = evening;
         this.notables = new HashMap<>(notables);
         this.dealings = dealings.orElseGet(Dealings::new);
+        this.chronicle = chronicle.orElseGet(Chronicle::new);
         slots.forEach(slot -> this.slots.put(slot.at(), slot));
     }
 
@@ -79,6 +85,10 @@ public final class Village {
 
     public Dealings dealings() {
         return dealings;
+    }
+
+    public Chronicle chronicle() {
+        return chronicle;
     }
 
     public Watch watch() {
@@ -156,6 +166,17 @@ public final class Village {
         List<WanderingCultivator> there = new ArrayList<>();
         for (Slot slot : slots.values()) {
             if (slot.rank().isPresent() && slot.lost().isEmpty() && level.getEntity(slot.who()) instanceof WanderingCultivator one && one.isAlive()) {
+                there.add(one);
+            }
+        }
+        return there;
+    }
+
+    /** Those who live there, without those everybody knows. */
+    public List<Villager> residents(ServerLevel level) {
+        List<Villager> there = new ArrayList<>();
+        for (Slot slot : slots.values()) {
+            if (slot.rank().isEmpty() && slot.lost().isEmpty() && level.getEntity(slot.who()) instanceof Villager one && one.isAlive()) {
                 there.add(one);
             }
         }

@@ -19,6 +19,7 @@ public final class Replies {
         DR.register("rumor", () -> Rumor.CODEC);
         DR.register("secret", () -> Secret.CODEC);
         DR.register("treasures", () -> Wares.CODEC);
+        DR.register("reward", () -> Reward.CODEC);
         DR.register("challenge", () -> Challenge.CODEC);
     }
 

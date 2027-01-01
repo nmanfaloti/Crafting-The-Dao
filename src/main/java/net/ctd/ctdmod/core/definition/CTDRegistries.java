@@ -32,6 +32,8 @@ import net.ctd.ctdmod.multiblock.MultiblockPattern;
 import net.ctd.ctdmod.recipe.CompletionEffect;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.outfit.Outfit;
+import net.ctd.ctdmod.village.murim.event.EventType;
+import net.ctd.ctdmod.village.murim.event.VillageEvent;
 import net.ctd.ctdmod.village.murim.folk.VillageLife;
 import net.ctd.ctdmod.village.murim.notable.Notable;
 import net.ctd.ctdmod.village.murim.talk.TalkScript;
@@ -135,6 +137,9 @@ public final class CTDRegistries {
     public static final ResourceKey<Registry<VillageLife>> VILLAGE_LIFE = key("village_life");
     /** Those everybody knows there, what they say and what they sell. */
     public static final ResourceKey<Registry<Notable>> VILLAGE_NOTABLE = key("village_notable");
+    /** What happens there from time to time. */
+    public static final ResourceKey<Registry<VillageEvent>> VILLAGE_EVENT = key("village_event");
+    public static final ResourceKey<Registry<EventType>> VILLAGE_EVENT_TYPE_KEY = key("village_event_type");
     public static final ResourceKey<Registry<TalkScript>> TALK = key("talk");
     public static final ResourceKey<Registry<Treasures>> TREASURE = key("treasure");
     public static final ResourceKey<Registry<MapCodec<? extends Reply>>> REPLY_TYPE_KEY = key("reply_type");
@@ -165,6 +170,7 @@ public final class CTDRegistries {
     public static final Registry<MapCodec<? extends SkillEffect>> SKILL_EFFECT_TYPES =
             new RegistryBuilder<>(SKILL_EFFECT_TYPE_KEY).create();
     public static final Registry<MapCodec<? extends Reply>> REPLY_TYPES = new RegistryBuilder<>(REPLY_TYPE_KEY).create();
+    public static final Registry<EventType> VILLAGE_EVENT_TYPES = new RegistryBuilder<>(VILLAGE_EVENT_TYPE_KEY).create();
 
     private CTDRegistries() {
     }
@@ -190,6 +196,7 @@ public final class CTDRegistries {
         event.register(FUSION_POWER_TYPES);
         event.register(SKILL_EFFECT_TYPES);
         event.register(REPLY_TYPES);
+        event.register(VILLAGE_EVENT_TYPES);
     }
 
     /**
@@ -222,6 +229,7 @@ public final class CTDRegistries {
         event.dataPackRegistry(VILLAGE_BUILDING, VillageBuilding.CODEC);
         event.dataPackRegistry(VILLAGE_LIFE, VillageLife.CODEC);
         event.dataPackRegistry(VILLAGE_NOTABLE, Notable.CODEC);
+        event.dataPackRegistry(VILLAGE_EVENT, VillageEvent.CODEC);
         event.dataPackRegistry(TALK, TalkScript.CODEC);
         event.dataPackRegistry(TREASURE, Treasures.CODEC);
         event.dataPackRegistry(SKILL, Skill.CODEC, Skill.CODEC);

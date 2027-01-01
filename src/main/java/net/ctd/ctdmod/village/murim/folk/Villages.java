@@ -157,6 +157,7 @@ public final class Villages extends SavedData {
         }
         Notables.come(level, village, life);
         village.dealings().look(level, village, life);
+        village.chronicle().look(level, village, life);
     }
 
     private static boolean isAwake(ServerLevel level, Village village, int distance) {

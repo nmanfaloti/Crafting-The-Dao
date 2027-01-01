@@ -29,10 +29,10 @@ Les images sont des maquettes calculées hors du jeu. Elles fixent le style, pas
 |---|---|---|---|
 | Part des villages | 60 % | 30 % | 10 % |
 | Bâtiments | 12 environ | 30 environ | 60 environ |
-| Habitants *(choix par défaut)* | 8 à 10 | 18 à 24 | 35 à 45 |
+| Habitants *(augmentés le 01/01/2027)* | 10 à 13 | 28 à 36 | 70 à 85 visés, selon les lits du plan |
 | Dojo | Parmi les maisons | Sur une hauteur, au bout d'un escalier | Au cœur du bourg, au bout de la grand-rue |
 | Limites | Rien | Un portique | Muraille et portes de ville |
-| Disciples *(choix par défaut)* | 2 et 1 Expert | 4, 1 Expert et le Maître | 8, 3 Experts et le Maître |
+| Disciples *(augmentés le 01/01/2027)* | 2 et 1 Expert | 7, 1 Expert et le Maître | 14, 4 Experts et le Maître |
 
 **Le dojo** doit se voir un peu plus que sur l'image : une grande bannière de la secte, un arbre ancien dans la cour et un tambour sur sa tour. Il garde sa taille : une cour d'entraînement et une salle.
 
@@ -590,15 +590,102 @@ Ils s'ajoutent aux habitants prévus. Ils suivent la journée du village, sauf l
 
 ## 10. Fêtes et événements
 
-Un événement tous les 5 à 10 jours de jeu, au hasard, seulement si un joueur est proche.
+### Lot 7, choix du 31/12/2026 — spec validée le 01/01/2027
 
-| Événement | Taille minimum *(choix par défaut)* |
+**7a** : le calendrier et les deux attaques. **7b**, les trois fêtes : **annulé le 01/01/2027** ; ce qui parle de fêtes dans cette partie n'est plus à faire.
+
+| Sujet | Choix |
 |---|---|
-| Marché de nuit | Petit |
-| Festival des lanternes | Moyen |
-| Tournoi au dojo | Moyen |
-| Attaque de bandits | Petit |
-| Raid de cultivateurs démoniaques | Moyen |
+| Rythme | Un événement tous les 5 à 10 jours de jeu, au hasard ; 1 attaque pour 2 fêtes |
+| Annonce | Gong, décors la veille, on en parle au village ; un court message au début |
+| Dégâts d'une attaque | Des habitants peuvent mourir (remplacés après 7 jours) ; aucun bloc cassé |
+| Force des attaquants | Selon la taille du village et le royaume du joueur |
+| Défaite | Ils pillent et s'enfuient ; on peut les poursuivre |
+| Récompenses | Émeraudes et cristaux, remise chez les marchands, respect, butin |
+| Bandits | Tenues à eux, un chef reconnaissable |
+| Démoniaques | De nuit, moins nombreux mais plus forts, avec un meneur |
+| Marché de nuit | Étals et marchands en plus, plats de fête, enchère |
+| Lanternes | Dans le ciel et sur l'eau, petit bonus de Qi |
+| Tournoi | Le joueur s'inscrit, 3 duels, prix de la secte, pas de paris |
+| Joueur absent | L'événement compte quand même : on en voit les traces au retour |
+
+| Événement | Taille minimum | Quand *(par défaut)* |
+|---|---|---|
+| Attaque de bandits | Petit | Au crépuscule |
+| Raid de cultivateurs démoniaques | Moyen | En pleine nuit |
+| Marché de nuit | Petit | Du soir à minuit |
+| Festival des lanternes | Moyen | Du soir à minuit |
+| Tournoi au dojo | Moyen | Le jour |
+
+### Commun aux événements (7a)
+
+- Chaque village garde la date et le nom du prochain événement. Jamais deux fois le même de suite *(par défaut)*.
+- **Une fête** se voit la veille et l'aubergiste, le conteur et les disciples l'annoncent. **Une attaque** n'est pas annoncée la veille ; le conteur ou le mendiant peut parler de « rôdeurs » *(par défaut)*. Le gong sonne quand l'ennemi est vu.
+- **Joueur absent :** rien n'est simulé au loin. Au retour, on applique les traces du **dernier** événement seulement, s'il date de moins de 3 jours *(par défaut)* : décors pas encore rangés, ou, si le village a perdu, quelques habitants morts et coffres pillés. Au plus un habitant sur quatre meurt ainsi *(par défaut)* ; jamais les personnages spéciaux ni le Maître.
+- Si le joueur part au milieu, l'événement se termine de la même façon.
+- En difficulté Paisible, il n'y a pas d'attaque.
+- Un joueur qui n'a pas encore visité le village ne tombe pas sur une attaque : la première arrive au plus tôt 3 jours après sa première visite *(par défaut)*.
+
+### Les attaques (7a)
+
+**Nombre d'attaquants** *(par défaut)*
+
+| | Petit | Moyen | Grand |
+|---|---|---|---|
+| Bandits *(mesuré, voir plus bas)* | 2 et un chef | 12 et un chef | 14 et un chef |
+| Démoniaques | Non | 6 et un meneur | 14 et un meneur |
+
+- 2 attaquants de plus par joueur présent après le premier, 21 bandits ou 27 démoniaques au plus *(par défaut)*. Le royaume du joueur le plus avancé règle leur niveau : Disciple, Expert, Maître, comme pour les errants du mod.
+- **Bandits :** ils arrivent ensemble par un chemin, à environ 50 blocs, et visent les coffres. Le chef est un Expert.
+- **Démoniaques :** brume rouge, ils visent les disciples et les habitants. Le meneur est un Expert, ou un Maître si le joueur a un haut royaume.
+- Les habitants se cachent, les disciples défendent, comme au lot 5. Les portes de la muraille restent ouvertes *(par défaut)*.
+
+**Fin de l'attaque**
+
+- **Le village peut gagner seul**, sans le joueur, si sa secte l'a assez bien défendu : les disciples se battent pour de vrai et rien n'est décidé d'avance. Le nombre d'attaquants est réglé pour qu'une secte au complet gagne à peu près 2 fois sur 3 *(par défaut)* ; des disciples morts et pas encore remplacés rendent la défaite plus probable.
+- **Joueur absent :** le vainqueur est tiré au sort selon les disciples encore en vie et la force des attaquants. Si le village a gagné : pas de pillage, un habitant mort au plus, et on en parle au village.
+- **Gagné :** tous les attaquants sont morts ou en fuite. Les bandits fuient si leur chef meurt et qu'il en reste moins de la moitié *(par défaut)*.
+- **Perdu :** ils ont pillé 3 coffres au petit, 6 au moyen, 24 au grand, à 15 secondes chacun *(réglé au 7a)*, ou l'aube se lève. Ils s'enfuient, et disparaissent à 100 blocs du village.
+- **Pillage :** seuls les coffres du village que personne n'a ouverts sont vidés, **jamais ceux posés ou déjà ouverts par un joueur**. Le pillard porte le butin : le tuer le rend. Avec Lootr, chacun garde son butin, donc rien n'est vidé ; le pillard porte seulement un butin à lui.
+
+**Récompenses pour ceux qui ont aidé** (avoir blessé au moins un attaquant)
+
+- Le Maître du dojo donne des émeraudes et des cristaux quand on lui parle, dans les 3 jours. Exemple pour un village moyen : 8 émeraudes et 3 cristaux *(par défaut)*. Moitié moins si le village a été pillé.
+- **Remise :** 25 % pendant 3 jours chez l'aubergiste, le conteur, le mendiant, le marchand de trésors et les villageois marchands *(par défaut)*.
+- **Respect :** les disciples saluent, et les gens du village ont des phrases à eux pour ce joueur, pour toujours.
+- **Butin :** armes et objets simples ; le chef laisse mieux que les autres.
+
+### Les fêtes (7b) : annulées le 01/01/2027
+
+Pas de marché de nuit, de festival des lanternes ni de tournoi. Seules les attaques (7a) restent.
+
+### Code
+
+- `village/murim/event` : une classe par événement, dans un registre ; dates, nombres, prix et décors dans `data/ctdmod/ctdmod/village_event/*.json`. Un événement de plus ne change pas le reste.
+- L'état est gardé avec le village et survit à un redémarrage. Les duels du lot 6 servent au tournoi, les discussions du lot 6 aux annonces, à l'inscription et aux récompenses.
+- `/ctd dev village event <nom>` lance un événement tout de suite.
+- `WanderingCultivator` (nmanfaloti) : si une attaque oblige à y toucher, ce sera le minimum, et signalé.
+- Objectif : 27 attaquants et un grand village sans pointe de plus de 50 ms *(par défaut)*.
+
+**Tests 7a :** une secte au complet gagne plus souvent que vidée de ses disciples ; rythme de 5 à 10 jours et 1 attaque pour 2 fêtes ; taille minimum respectée ; rien en Paisible ; une attaque reprend après un redémarrage ; un coffre de joueur n'est jamais touché ; le butin volé est rendu une seule fois ; la récompense n'est donnée qu'une fois, et seulement à qui a aidé ; aucun attaquant ne reste après la fin ; les traces d'absence ne s'appliquent qu'une fois.
+
+**Précisions du code (7a) :**
+
+- **Mesure :** combats réels, sans joueur, secte au complet. Bandits : petit 6 victoires sur 10 ; moyen 6 sur 12 ; grand 6 sur 9. Démoniaques : moyen 9 sur 10 ; grand 3 sur 3. Une partie de ces combats date d'avant les dernières retouches des disciples ; avec le code final : bandits 1 sur 3 au moyen et 1 sur 3 au grand, démoniaques 4 sur 5 et 2 sur 2.
+- Les disciples quittent leur poste et se partagent les attaquants les plus proches et courent vers eux, même à l'autre bout du bourg, jusqu'à la fin. Ils passent d'abord par la porte du dojo, car ses murs l'entourent.
+- Un disciple resté 10 secondes dans l'eau ou sous terre revient par une rue, si aucun joueur ne le voit.
+- Une bande ne part jamais d'un endroit séparé du village par l'eau.
+- Démoniaques : ils ont aussi gagné quand un habitant sur quatre est mort.
+- Sans Maître au dojo (petit village), n'importe quel disciple donne la récompense.
+- Une nuit passée au lit pendant l'heure d'une attaque compte comme une absence.
+- Une fête tirée au sort ne donne rien, et c'est voulu : les attaques restent rares, une tous les 15 à 30 jours de jeu en moyenne. Pour changer : `kinds` du calendrier, dans `village_life/default.json`.
+- `CultivatorRenderer` (nmanfaloti) : 2 lignes pour la tenue des bandits. `WanderingCultivator` n'a pas été touché.
+
+**Code du 7a fait**, [photos en jeu](villages-de-sectes/lot7a-en-jeu.jpg).
+
+**Images du 7a, validées :** [les bandits](villages-de-sectes/lot7a-tenues.jpg). Dessins : `tools/outfits/village/raiders.py`.
+
+**Ordre :** planche des bandits et du chef à valider, code du 7a, essai en jeu.
 
 ## 11. Les villages d'avant
 
@@ -629,7 +716,35 @@ Un événement tous les 5 à 10 jours de jeu, au hasard, seulement si un joueur 
 ## 13. Performances
 
 - Choisir la place d'un grand village : **moins de 50 ms**. La pose suit les chunks, comme dans Minecraft.
-- Loin de tout joueur, habitants et disciples ne réfléchissent pas, et aucun événement ne se lance.
+- Loin de tout joueur, habitants et disciples ne réfléchissent pas, et aucun événement ne se joue : on en voit seulement les traces au retour (partie 10).
+
+## 13 bis. Retouches demandées le 01/01/2027 — code fait
+
+| Remarque | Ce qui change |
+|---|---|
+| Trou entre une fenêtre et une porte | Les fenêtres se collent aux portes coulissantes |
+| Portes doubles | Les deux battants s'ouvrent et se ferment ensemble |
+| Coffres et armoires sans animation | Couvercle, portes et tiroirs bougent : coffre, armoire, commode, comptoir, jarre |
+| Lits dans les murs, trous | Lits remis dans la pièce ; l'outil refuse maintenant un meuble posé dans un mur ou sur un lit |
+| Poteau coupé par une fenêtre ou une porte | Le mur continue sous la fenêtre et au-dessus de la porte |
+| Tonneaux et foin qui flottent | Charrettes refaites, le chargement est posé dessus |
+| Trou au-dessus de la porte de la grande auberge | Fermé par une fenêtre |
+| Guqin | Clic droit : la note dépend de l'endroit touché, grave à gauche, aigu à droite |
+| Escaliers | Deux nouveaux blocs, murim et laque rouge, ajourés : marches fines posées sur deux limons en pente |
+| Pas assez de gardes | Plus de disciples, et plus de gardes et de patrouilles à chaque heure |
+| Autres PNJ dans la zone de duel | Ils vont regarder du bord ; un coup perdu ne les blesse pas |
+| Trop peu d'habitants en ville | Voir le tableau des tailles |
+| Poteau au-dessus d'un seul battant de porte | Le mur continue au-dessus de toute la porte |
+| Dojo trop petit dans les moyens et les grands | Deux nouveaux dojos, images validées |
+
+- Photos : [meubles ouverts, escaliers, auberge, dojo](villages-de-sectes/retouches-en-jeu.jpg).
+- **Dojo moyen** (33 × 37) : une cour, une salle à deux toits, un dortoir, une salle d'étude, la tour du tambour.
+- **Grand dojo** (45 × 57) : une cour avec scène de combat, deux tours, deux dortoirs, l'armurerie, la bibliothèque, la salle du Maître à trois toits, puis un jardin et sa maison. La ville recule sa muraille pour lui faire la place.
+- Au bord de l'eau, les grands bourgs prennent le dojo moyen : la place manque pour le grand.
+- [Images des dojos](villages-de-sectes/dojos-agrandis.jpg), [escaliers](villages-de-sectes/escaliers.jpg), [le grand dojo en jeu](villages-de-sectes/dojo-en-jeu.jpg).
+- Dans les données, `dojo/town` et `dojo/city` sont des tailles du même genre de bâtiment, `dojo`.
+- Les villages déjà créés gardent leurs bâtiments ; les nouveaux disciples y viennent quand même.
+- Fichier d'un coéquipier touché : le guqin (llogeve2) a sa propre classe, `GuqinBlock`, au lieu de `DecorBlock`.
 
 ## 14. Lots
 

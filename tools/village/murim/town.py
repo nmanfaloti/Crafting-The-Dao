@@ -3,12 +3,9 @@ from kit import mirrored
 from shops import TIMBER
 
 
-def climb(s, x, z, dx, low, high):
+def climb(s, x, z, dx, low, high, wood="murim"):
     """Stairs along x between two floors."""
-    for k in range(1, high-low+1):
-        a = x+dx*(k-1);s.put(a, low+k, z, "spruce_stairs", facing="east" if dx>0 else "west")
-        if 1<k<high-low: s.put(a, high, z, None)
-        if 1<k: s.put(a, low+k-1, z, "spruce_planks")
+    s.flight(x, z, dx, low, high, wood)
 
 
 def eaves(s, x0, x1, z, y):
@@ -50,7 +47,7 @@ def inn_tall(s):
     s.fill(1, 6, 4, 17, 9, 4, "white_plaster")
     for x in (6, 12): s.fill(x, 6, 5, x, 9, 7, "white_plaster")
     for a in (3, 8, 15): s.door(a, 4, double=False, y=6)
-    climb(s, 11, 1, 1, 0, 5), climb(s, 9, 2, -1, 5, 10)
+    climb(s, 11, 1, 1, 0, 5, "red_lacquer"), climb(s, 9, 2, -1, 5, 10, "red_lacquer")
     for x in range(11, 15): s.put(x, 6, 2, R+"_balustrade")
     for x in range(6, 9): s.put(x, 11, 3, R+"_balustrade")
     s.items("""red_lacquer_counter 2 1 3 S;red_lacquer_counter 3 1 3 S;red_lacquer_counter 4 1 3 S;red_lacquer_counter 5 1 3 S;red_lacquer_counter 6 1 3 S;abacus 3 2 3 S;wine_cups 5 2 3 S;books 2 2 3 S
@@ -60,7 +57,7 @@ def inn_tall(s):
         red_lacquer_low_table 5 1 6;teapot 5 2 6;red_cushion 4 1 6 E;red_cushion 6 1 6 W
         red_lacquer_low_table 13 1 5;steamer_baskets 13 2 5;red_lacquer_low_table 14 1 5;wine_cups 14 2 5;red_cushion 12 1 5 E;red_cushion 15 1 5 W;red_cushion 13 1 6 N;red_cushion 14 1 6 N;red_cushion 13 1 4 S;red_cushion 14 1 4 S
         pipa 17 1 7 W;red_lacquer_stool 17 1 6 W;folding_screen 17 1 4 W;red_lacquer_bench 2 1 10 S;red_lacquer_bench 4 1 10 S;red_lacquer_bench 14 1 10 S;red_lacquer_bench 16 1 10 S;wine_jar 1 1 10;wine_jar 17 1 10
-        floor_mattress 1 6 6 E;red_lacquer_low_table 4 6 7;teapot 4 7 7;red_lacquer_trunk 1 6 5 E;red_lacquer_wardrobe 5 6 5 S;floor_mattress 11 6 6 S;red_lacquer_low_table 10 6 7 N;books 10 7 7;red_lacquer_trunk 7 6 5 E;red_lacquer_wash_stand 7 6 7 E
+        floor_mattress 2 6 6 E;red_lacquer_low_table 4 6 7;teapot 4 7 7;red_lacquer_trunk 1 6 5 E;red_lacquer_wardrobe 5 6 5 S;floor_mattress 11 6 6 S;red_lacquer_low_table 10 6 7 N;books 10 7 7;red_lacquer_trunk 7 6 5 E;red_lacquer_wash_stand 7 6 7 E
         red_lacquer_canopy_bed 17 6 6 S;red_lacquer_wardrobe 13 6 5 S;red_lacquer_dresser 13 6 7 E;red_lacquer_mirror 13 7 7 E
         red_lacquer_low_table 11 11 4;red_lacquer_low_table 12 11 4;red_lacquer_low_table 13 11 4;steamer_baskets 11 12 4;bowls 12 12 4;wine_cups 13 12 4
         red_cushion 10 11 4 E;red_cushion 14 11 4 W;red_cushion 11 11 5 N;red_cushion 12 11 5 N;red_cushion 13 11 5 N;red_cushion 11 11 3 S;red_cushion 12 11 3 S;red_cushion 13 11 3 S
@@ -186,7 +183,7 @@ def tea_house(s):
     s.items("""murim_counter 1 1 3 S;murim_counter 2 1 3 S;murim_counter 3 1 3 S;teapot 1 2 3;teapot 3 2 3;merchant_scale 2 2 3;murim_display_case 1 1 1;murim_display_case 2 1 1;brick_stove 3 1 1;rice_sacks 11 1 1 W
         tea_table 2 1 6;blue_cushion 1 1 6 E;blue_cushion 3 1 6 W;blue_cushion 2 1 5 S;tea_table 10 1 6;blue_cushion 9 1 6 E;blue_cushion 11 1 6 W;blue_cushion 10 1 5 S;tea_table 10 1 3;blue_cushion 9 1 3 E;blue_cushion 11 1 3 W
         guqin_table 10 6 2 S;red_cushion 10 6 1 S;folding_screen 11 6 4 W;tea_table 2 6 4;blue_cushion 1 6 4 E;blue_cushion 3 6 4 W;blue_cushion 2 6 3 S;tea_table 2 6 7;blue_cushion 1 6 7 E;blue_cushion 3 6 7 W;tea_table 10 6 7;blue_cushion 9 6 7 E;blue_cushion 11 6 7 W
-        floor_mattress 1 6 1 E;go_board 6 6 5;blue_cushion 5 6 5 E;blue_cushion 7 6 5 W;penjing 1 6 9 S;penjing 11 6 9 S;ink_scroll 3 7 1 S;murim_bench 2 1 10 S;murim_bench 10 1 10 S;penjing 1 1 10;penjing 11 1 10""")
+        floor_mattress 2 6 1 E;go_board 6 6 5;blue_cushion 5 6 5 E;blue_cushion 7 6 5 W;penjing 1 6 9 S;penjing 11 6 9 S;ink_scroll 3 7 1 S;murim_bench 2 1 10 S;murim_bench 10 1 10 S;penjing 1 1 10;penjing 11 1 10""")
     for x, y, z in ((2, 4, 5), (6, 4, 5), (10, 4, 5), (10, 4, 2), (2, 4, 2), (2, 9, 5), (6, 9, 5), (10, 9, 5), (2, 9, 2), (10, 9, 2)): s.lamp(x, y, z)
     for x in (2, 6, 10): s.lamp(x, 8, 10)
     s.lamp(2, 3, 10), s.lamp(10, 3, 10), s.put(6, 4, 11, "tea_sign", facing="south", hanging=False), s.put(4, 3, 11, "tea_sign", facing="south", hanging=True)
@@ -240,10 +237,7 @@ def escort(s):
         floor_mattress 11 1 2 S;floor_mattress 12 1 2 S;floor_mattress 13 1 2 S;murim_wardrobe 13 1 7 W;murim_trunk 13 1 4 W""")
     s.lamp(3, 4, 4), s.lamp(8, 4, 4), s.lamp(12, 4, 4), s.mark(7, 1, 5, "villager"), s.mark(12, 1, 5, "villager")
     # the cart
-    for z in (12, 15):
-        for x in (11, 14): s.put(x, 1, z, "murim_fence")
-    s.fill(11, 2, 12, 14, 2, 15, "spruce_slab", type="bottom"), s.items("barrel 12 3 13;rice_sacks 13 3 13;barrel 12 3 14;murim_trunk 13 3 14 S")
-    s.put(13, 1, 12, None), s.put(13, 2, 12, "spruce_slab", type="bottom")
+    s.cart(11, 12, "barrel 12 2 13;rice_sacks 13 2 13;barrel 12 2 14;murim_trunk 13 2 14 S")
 
 
 def paifang(s):
@@ -289,11 +283,11 @@ def town(s, w, goods, wall="white_plaster", up="framed_white_plaster", wood="mur
 
 
 def town_weaver(s):
-    town(s, 7, "murim_counter 3 1 8;murim_counter 4 1 8;murim_counter 5 1 8;murim_counter 6 1 8;fabric_rolls 3 2 8;fabric_rolls 5 2 8;abacus 6 2 8;loom 6 1 4 W;murim_stool 5 1 4 E;fabric_rolls 6 1 2 W;floor_mattress 1 6 5 E;brick_stove 6 6 4 W;murim_low_table 4 6 4;teapot 4 7 4;blue_cushion 3 6 4 E;blue_cushion 5 6 4 W;murim_wardrobe 1 6 7 E;murim_trunk 6 6 7 W", awn="blue"), s.mark(4, 1, 6, "villager"), s.mark(4, 6, 6, "villager")
+    town(s, 7, "murim_counter 3 1 8;murim_counter 4 1 8;murim_counter 5 1 8;murim_counter 6 1 8;fabric_rolls 3 2 8;fabric_rolls 5 2 8;abacus 6 2 8;loom 6 1 4 W;murim_stool 5 1 4 E;fabric_rolls 6 1 2 W;floor_mattress 2 6 5 E;brick_stove 6 6 4 W;murim_low_table 4 6 4;teapot 4 7 4;blue_cushion 3 6 4 E;blue_cushion 5 6 4 W;murim_wardrobe 1 6 7 E;murim_trunk 6 6 7 W", awn="blue"), s.mark(4, 1, 6, "villager"), s.mark(4, 6, 6, "villager")
 
 
 def town_jut(s):
-    town(s, 8, "murim_counter 3 1 8;murim_counter 4 1 8;murim_counter 5 1 8;murim_counter 6 1 8;murim_counter 7 1 8;wine_cups 3 2 8;wine_cups 6 2 8;wine_jar 7 1 2;wine_jar 6 1 2;wine_jar 7 2 2;wine_jar 7 1 3;wine_jar 7 1 5;floor_mattress 1 6 5 E;floor_mattress 1 6 6 E;brick_stove 7 6 4 W;murim_counter 7 6 5 W;bowls 7 7 5 W;murim_low_table 5 6 5;teapot 5 7 5;blue_cushion 4 6 5 E;blue_cushion 6 6 5 W;murim_wardrobe 1 6 9 E;murim_trunk 7 6 9 W;murim_scholar_desk 4 6 9 N", wall="ochre_plaster", up="framed_ochre_plaster", jut=2, kind="diamond"), s.mark(4, 1, 6, "villager"), s.mark(4, 6, 7, "villager")
+    town(s, 8, "murim_counter 3 1 8;murim_counter 4 1 8;murim_counter 5 1 8;murim_counter 6 1 8;murim_counter 7 1 8;wine_cups 3 2 8;wine_cups 6 2 8;wine_jar 7 1 2;wine_jar 6 1 2;wine_jar 7 2 2;wine_jar 7 1 3;wine_jar 7 1 5;floor_mattress 2 6 5 E;floor_mattress 2 6 6 E;brick_stove 7 6 4 W;murim_counter 7 6 5 W;bowls 7 7 5 W;murim_low_table 5 6 5;teapot 5 7 5;blue_cushion 4 6 5 E;blue_cushion 6 6 5 W;murim_wardrobe 1 6 9 E;murim_trunk 7 6 9 W;murim_scholar_desk 4 6 9 N", wall="ochre_plaster", up="framed_ochre_plaster", jut=2, kind="diamond"), s.mark(4, 1, 6, "villager"), s.mark(4, 6, 7, "villager")
     for x in (0, 4, 8): s.put(x, 4, 9, "murim_bracket", facing="south")
     s.arm(2, 4, 9), s.arm(6, 4, 9), s.steps(3, 7, 10), s.lamp(4, 9, 8)
 

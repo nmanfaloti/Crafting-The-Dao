@@ -1,4 +1,5 @@
 """The town and its harbor: white walls on feet of stone, a quay, piers, a junk that one can board."""
+from halls import CITIES, TOWNS
 from dress import dressed, stocked
 from frost import feet
 from kit import mirrored
@@ -220,7 +221,7 @@ def pier(s, Z=18, right=True):
     barge(s, side, 5), s.mark(-2 if right else 5, 0, 8, "minecraft:boat"), s.mark(-2 if right else 5, 0, 13, "minecraft:boat"), s.items(f"barrel {1 if right else 2} 1 0;barrel {2 if right else 1} 1 0;wine_jar 3 1 {Z - 4}")
 
 
-SAME = ("dojo", "dojo_pine", "temple", "pagoda", "well", "well_tree", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "inn_great", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
+SAME = ("dojo", "dojo_pine", *TOWNS, *CITIES, "temple", "pagoda", "well", "well_tree", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "inn_great", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
         "noodles", "noodles_bar", "tea_house", "tea_garden", "escort", "escort_ochre", "town_weaver", "town_balcony", "town_jut", "vegetables", "paifang", "treasure_pavilion", "music_house", "manor", "manor_garden", "city_gate", "postern", "watchtower")
 
 

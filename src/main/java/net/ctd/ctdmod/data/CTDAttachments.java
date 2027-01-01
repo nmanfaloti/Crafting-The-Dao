@@ -23,6 +23,7 @@ import net.ctd.ctdmod.formation.rune.RuneCombination;
 import net.ctd.ctdmod.formation.trap.Confinement;
 import net.ctd.ctdmod.formation.trap.LabyrinthStay;
 import net.ctd.ctdmod.village.murim.folk.Duty;
+import net.ctd.ctdmod.village.murim.event.raid.Raider;
 import net.ctd.ctdmod.village.murim.folk.Resident;
 import net.ctd.ctdmod.village.murim.talk.Acquaintances;
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,12 @@ public final class CTDAttachments {
     /** Whom someone of a village talked and fought with. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Acquaintances>> ACQUAINTANCES =
         DR.register("acquaintances", () -> AttachmentType.builder(() -> Acquaintances.NONE).serialize(Acquaintances.CODEC).build());
+
+    /** Of a cultivator who attacks a village. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Raider>> RAIDER =
+        DR.register("raider", () -> AttachmentType.<Raider>builder(() -> {
+                throw new IllegalStateException("Only for who attacks a village");
+            }).serialize(Raider.CODEC).sync(Raider.STREAM_CODEC).build());
 
     /** Of a cultivator in a village. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Duty>> DUTY =

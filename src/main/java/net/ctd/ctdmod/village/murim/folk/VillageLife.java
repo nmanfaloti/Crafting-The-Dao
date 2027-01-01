@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.village.murim.duel.DuelRules;
+import net.ctd.ctdmod.village.murim.event.Calendar;
 import net.ctd.ctdmod.village.murim.notable.Names;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,8 +26,9 @@ import net.minecraft.world.entity.schedule.Activity;
  * @param names   what they are called
  * @param hearing how far from each other two people can talk
  * @param news    how far people know what there is
+ * @param garrison how many of each rank its dojo has at least, by size of the village: see {@link Calendar#sizes}
  */
-public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense defense, Newcomers newcomers, Guests guests, Names names, int hearing, int news, Night night, DuelRules duel) {
+public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense defense, Newcomers newcomers, Guests guests, Names names, int hearing, int news, Night night, DuelRules duel, Calendar calendar, Map<String, Map<String, Integer>> garrison) {
     /** @param at time of the day */
     public record Moment(int at, Activity activity) {
         private static final Codec<Moment> CODEC = RecordCodecBuilder.create(in -> in.group(
@@ -158,7 +160,9 @@ public record VillageLife(int awake, Day day, Looks looks, Rota rota, Defense de
             ExtraCodecs.POSITIVE_INT.fieldOf("hearing").forGetter(VillageLife::hearing),
             ExtraCodecs.POSITIVE_INT.fieldOf("news").forGetter(VillageLife::news),
             Night.CODEC.fieldOf("night").forGetter(VillageLife::night),
-            DuelRules.CODEC.fieldOf("duel").forGetter(VillageLife::duel)).apply(in, VillageLife::new));
+            DuelRules.CODEC.fieldOf("duel").forGetter(VillageLife::duel),
+            Calendar.CODEC.fieldOf("calendar").forGetter(VillageLife::calendar),
+            Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, ExtraCodecs.POSITIVE_INT)).fieldOf("garrison").forGetter(VillageLife::garrison)).apply(in, VillageLife::new));
 
     private static final ResourceKey<VillageLife> DEFAULT = ResourceKey.create(CTDRegistries.VILLAGE_LIFE, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "default"));
 

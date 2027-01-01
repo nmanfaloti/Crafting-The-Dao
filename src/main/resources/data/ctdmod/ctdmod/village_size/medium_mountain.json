@@ -1,6 +1,7 @@
 {
   "street": 137,
   "lane": 52,
+  "end": 40,
   "square": {
     "half": 12,
     "depth": 22
@@ -35,13 +36,13 @@
   },
   "people": {
     "type": "minecraft:uniform",
-    "min_inclusive": 18,
-    "max_inclusive": 24
+    "min_inclusive": 28,
+    "max_inclusive": 36
   },
   "wanted": [
     {
       "kinds": [
-        "dojo"
+        "dojo/town"
       ],
       "spot": "end",
       "needed": true

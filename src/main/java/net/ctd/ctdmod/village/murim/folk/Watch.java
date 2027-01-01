@@ -113,7 +113,8 @@ public final class Watch {
         for (Mob one : level.getEntitiesOfClass(Mob.class, AABB.of(bounds.get()).inflate(rules.reach()), one -> isThreat(one, rules) && isNear(one.blockPosition(), rules.reach()))) {
             long first = before.getOrDefault(one.getUUID(), now);
             since.put(one.getUUID(), first);
-            if (now - first < rules.forgets() || one.getTarget() != null) {
+            // an attacker who only plunders is no less of one
+            if (now - first < rules.forgets() || one.getTarget() != null || one.hasData(CTDAttachments.RAIDER)) {
                 found.add(one);
             }
         }
@@ -129,6 +130,9 @@ public final class Watch {
     private static boolean isThreat(Mob one, VillageLife.Defense rules) {
         if (!one.isAlive() || one.hasData(CTDAttachments.DUTY) || one.getType().is(SPARES)) {
             return false;
+        }
+        if (one.hasData(CTDAttachments.RAIDER)) {
+            return true;
         }
         if (one instanceof WanderingCultivator other) {
             return !other.isIdle() && (rules.paths().contains(other.pathId()) || attacksUs(one));

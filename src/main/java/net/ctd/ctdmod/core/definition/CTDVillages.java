@@ -5,6 +5,7 @@ import net.ctd.ctdmod.village.murim.BuildingPiece;
 import net.ctd.ctdmod.village.murim.EarthPiece;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.ctd.ctdmod.village.murim.StreetPiece;
+import net.ctd.ctdmod.village.murim.event.EventTypes;
 import net.ctd.ctdmod.village.murim.talk.reply.Replies;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.schedule.Activity;
@@ -45,6 +46,7 @@ public final class CTDVillages {
     public static void register(IEventBus modEventBus) {
         ACTIVITIES.register(modEventBus);
         Replies.register(modEventBus);
+        EventTypes.register(modEventBus);
         STRUCTURES.register(modEventBus);
         PIECES.register(modEventBus);
     }

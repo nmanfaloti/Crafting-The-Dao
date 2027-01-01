@@ -29,6 +29,8 @@ public final class OnDutyGoal extends Goal {
     @Nullable
     private BlockPos place;
     private int next;
+    /** Two people fight where their place is. */
+    private boolean isAside;
 
     public OnDutyGoal(WanderingCultivator one) {
         this.one = one;
@@ -56,14 +58,19 @@ public final class OnDutyGoal extends Goal {
         }
         if (turn != null && place != null && isThere()) {
             one.getNavigation().stop();
-            turn.post().hold(turn.station());
+            if (!isAside) {
+                turn.post().hold(turn.station());
+            }
         }
     }
 
     private void look() {
         Posts.Turn before = turn;
         turn = Villages.of(one).flatMap(village -> Posts.of((ServerLevel) one.level(), village, one)).orElse(null);
-        Optional<BlockPos> now = turn == null ? Optional.empty() : turn.post().place(turn.station());
+        Optional<BlockPos> own = turn == null ? Optional.empty() : turn.post().place(turn.station());
+        Optional<BlockPos> aside = own.flatMap(at -> Duels.aside(turn.station().village(), at));
+        isAside = aside.isPresent();
+        Optional<BlockPos> now = aside.or(() -> own);
         if (before != null && (turn == null || turn.post() != before.post() || !now.equals(Optional.ofNullable(place)))) {
             before.post().leave(one);
         }

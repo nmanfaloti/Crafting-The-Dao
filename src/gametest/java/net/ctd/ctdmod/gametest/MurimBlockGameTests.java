@@ -17,6 +17,7 @@ import net.ctd.ctdmod.village.murim.block.SectBannerBlock;
 import net.ctd.ctdmod.village.murim.block.SignboardBlock;
 import net.ctd.ctdmod.village.murim.block.SlidingDoorBlock;
 import net.ctd.ctdmod.village.murim.block.StoneLanternBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -412,6 +413,24 @@ public class MurimBlockGameTests {
             .filter(block -> block.getStateDefinition().getPossibleStates().stream().anyMatch(state -> state.isPathfindable(PathComputationType.LAND) && state.getCollisionShape(h.getLevel(), at).max(Direction.Axis.Y) > STEP))
             .map(block -> BuiltInRegistries.BLOCK.getKey(block).getPath()).toList();
         check(h, wrong.isEmpty(), "One would walk into " + wrong);
+        h.succeed();
+    }
+
+    /** Both leaves of a double door go together, and the windows beside it leave no gap. */
+    @GameTest(template = "empty")
+    public static void aDoubleDoorOpensWhole(GameTestHelper h) {
+        BlockState left = CTDMurim.LATTICE_DOOR.block().defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH).setValue(DoorBlock.HINGE, DoorHingeSide.LEFT);
+        BlockPos one = POS;
+        BlockPos two = POS.relative(SlidingDoorBlock.way(left).getOpposite());
+        h.setBlock(one, left);
+        h.setBlock(two, left.setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT));
+        BlockPos beside = POS.relative(SlidingDoorBlock.way(left));
+        h.setBlock(beside, Block.updateFromNeighbourShapes(CTDMurim.SQUARE_LATTICE.block().defaultBlockState(), h.getLevel(), h.absolutePos(beside)));
+        check(h, h.getBlockState(beside).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(SlidingDoorBlock.way(left).getOpposite())), "a gap beside the door");
+        for (boolean open : new boolean[] {true, false}) {
+            ((SlidingDoorBlock) CTDMurim.LATTICE_DOOR.block()).setOpen(null, h.getLevel(), h.getBlockState(two), h.absolutePos(two), open);
+            check(h, h.getBlockState(one).getValue(DoorBlock.OPEN) == open && h.getBlockState(two).getValue(DoorBlock.OPEN) == open, "one leaf stays behind");
+        }
         h.succeed();
     }
 }

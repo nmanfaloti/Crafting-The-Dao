@@ -10,6 +10,7 @@ import net.ctd.ctdmod.sect.SectMember;
 import net.ctd.ctdmod.village.murim.folk.House;
 import net.ctd.ctdmod.village.murim.folk.Village;
 import net.ctd.ctdmod.village.murim.folk.VillageLife;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -19,6 +20,10 @@ public final class Posts {
     public static final String DOJO = "dojo";
     public static final List<String> GATES = List.of("gate", "city_gate", "fort_gate", "postern", "fort_postern");
     public static final String VISIT = "visit";
+
+    /** One is out of a gate this far from it, in blocks, and at it from this near. */
+    private static final int OUT = 2;
+    private static final int THERE = 4;
 
     private static final Map<String, Post> ALL = Map.of("training", new Training(), "guard", new Guard(), "patrol", new Patrol(), "rest", new Rest(), VISIT, new Visit());
 
@@ -58,6 +63,15 @@ public final class Posts {
 
     public static Optional<House> dojo(Village village) {
         return village.houses(List.of(DOJO)).findFirst();
+    }
+
+    /** Its walls are all around it: the way from one side of them to the other is by its gate. @return that, when it still has to be gone through */
+    static Optional<BlockPos> gate(Village village, BlockPos from, BlockPos to) {
+        return dojo(village).filter(house -> isIn(house, from) != isIn(house, to)).map(house -> house.before(0).relative(house.front(), OUT)).filter(gate -> !isIn(dojo(village).orElseThrow(), to) || !gate.closerThan(from, THERE));
+    }
+
+    private static boolean isIn(House house, BlockPos at) {
+        return house.box().isInside(at.atY(house.box().getCenter().getY()));
     }
 
     static void face(WanderingCultivator one, Direction way) {

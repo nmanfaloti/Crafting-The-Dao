@@ -39,6 +39,14 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:dojo_town",
+      "ctdmod:dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:dojo_city",
+      "ctdmod:dojo_city_pine"
+    ],
     "dojo": [
       "ctdmod:dojo",
       "ctdmod:dojo_pine",

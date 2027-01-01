@@ -66,7 +66,7 @@ public final class CTDFurniture {
             p -> new FurnitureBlock(Outline.box(0, 0, 1, 9, 7, 8).and(7.5, 0, 6.5, 15.5, 8.5, 14.5), Role.DECOR, cloth(p, MapColor.SAND)));
     public static final BlockDefinition<TabletopBlock> ABACUS = add("Abacus", "abacus", p -> new TabletopBlock(Outline.box(1, 0, 1, 15, 1.5, 13), small(p, MapColor.PODZOL)));
     public static final BlockDefinition<FurnitureBlock> WINE_JAR = add("Wine Jar", "wine_jar",
-            p -> new FurnitureBlock(Outline.box(1, 0, 1, 15, 13, 15).and(4, 13, 4, 12, 16, 12), new Storing(SoundEvents.DECORATED_POT_INSERT, SoundEvents.DECORATED_POT_PLACE),
+            p -> new FurnitureBlock(Outline.box(1, 0, 1, 15, 13, 15).and(4, 13, 4, 12, 16, 12), Storing.jar(),
                     p.mapColor(MapColor.TERRACOTTA_BROWN).strength(1.5f).sound(SoundType.DECORATED_POT).noOcclusion()));
 
     // TRADES AND LEISURE
@@ -127,16 +127,16 @@ public final class CTDFurniture {
             armchair = add(name + " Armchair", id + "_armchair",
                     p -> new TallFurnitureBlock(Outline.box(1, 0, 2, 15, 11, 15).and(1, 11, 3, 3.5, 16, 15).and(12.5, 11, 3, 15, 16, 15).and(1, 11, 2, 15, 26, 5), new Sitting(11), wood(p, color)));
             wardrobe = add(name + " Wardrobe", id + "_wardrobe",
-                    p -> new TallFurnitureBlock(Outline.box(0, 0, 1.5, 16, 31.5, 15.5), new Storing(SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE), wood(p, color)));
+                    p -> new TallFurnitureBlock(Outline.box(0, 0, 1.5, 16, 31.5, 15.5), Storing.wardrobe(), wood(p, color)));
             trunk = add(name + " Trunk", id + "_trunk",
-                    p -> new FurnitureBlock(Outline.box(0, 0, 1.5, 16, 13, 15), new Storing(SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE), wood(p, color)));
+                    p -> new FurnitureBlock(Outline.box(0, 0, 1.5, 16, 13, 15), Storing.trunk(), wood(p, color)));
             dresser = add(name + " Dresser", id + "_dresser",
-                    p -> new FurnitureBlock(Outline.box(0, 0, 1.5, 16, 16, 15.5), new Storing(SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE), wood(p, color)));
+                    p -> new FurnitureBlock(Outline.box(0, 0, 1.5, 16, 16, 15.5), Storing.drawer(6), wood(p, color)));
             mirror = add(name + " Mirror", id + "_mirror", p -> new TabletopBlock(Outline.box(2.5, 0, 4.5, 13.5, 15, 12.5), small(p, color)));
             washStand = add(name + " Wash Stand", id + "_wash_stand", p -> new FurnitureBlock(Outline.box(1.5, 0, 2.5, 14.5, 13, 15.5).and(0.5, 13, 2.75, 15.5, 23.5, 4.75), Role.DECOR, wood(p, color)));
             clothesRack = add(name + " Clothes Rack", id + "_clothes_rack", p -> new TallFurnitureBlock(Outline.box(0, 0, 6, 16, 25.5, 10), Role.DECOR, wood(p, color)));
             counter = add(name + " Counter", id + "_counter",
-                    p -> new FurnitureBlock(Outline.box(0, 0, 2, 16, 13, 14).and(0, 13, 1, 16, 16, 15), new Storing(SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE), wood(p, color)));
+                    p -> new FurnitureBlock(Outline.box(0, 0, 2, 16, 13, 14).and(0, 13, 1, 16, 16, 15), Storing.drawer(5), wood(p, color)));
             keyRack = add(name + " Key Rack", id + "_key_rack", p -> new FurnitureBlock(Outline.box(0, 0, 0, 16, 16, 2.5), Support.WALL, Role.DECOR, small(p, color)));
             scholarDesk = add(name + " Scholar's Desk", id + "_scholar_desk", p -> new FurnitureBlock(Outline.box(0, 0, 1, 16, 14, 15), Role.DECOR, wood(p, color)));
             displayCase = add(name + " Display Case", id + "_display_case", p -> new TallFurnitureBlock(Outline.box(0, 0, 2.5, 16, 25.5, 12.5), Role.DECOR, wood(p, color)));

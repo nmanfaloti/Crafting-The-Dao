@@ -1,4 +1,5 @@
 """The fort of the frontier: a palisade, watchtowers, the barracks, the mine, the horses of the road."""
+from halls import CITIES, TOWNS
 from dress import dressed, stocked
 from kit import mirrored
 W = "framed_ochre_plaster"
@@ -210,11 +211,8 @@ def relay(s):
         s.items(f"hay_block {x} 1 1;hay_block {x + 3} 1 1"), s.put(x + 1, 1, 1, "water_cauldron", level=3), s.lamp(x + 1, 4, 3)
     s.fill(8, 1, 1, 8, 4, 4, "murim_planks"), s.fill(23, 1, 1, 23, 4, 4, "murim_planks")
     s.roof(8, 0, 23, 5, 6, over=(2, 1), wall="murim_planks")
-    for x0, z0, load in ((2, 11, "barrel {0} 3 {1};rice_sacks {2} 3 {1};barrel {0} 3 {3}"), (9, 11, "hay_block {0} 3 {1};hay_block {2} 3 {1};hay_block {0} 3 {3};hay_block {2} 3 {3};hay_block {0} 4 {1}")):
-        for x in (x0, x0 + 3):
-            for z in (z0, z0 + 3):
-                s.put(x, 1, z, "murim_fence")
-        s.fill(x0, 2, z0, x0 + 3, 2, z0 + 3, "spruce_slab", type="bottom"), s.items(load.format(x0 + 1, z0 + 1, x0 + 2, z0 + 2)), s.fill(x0 + 1, 2, z0 + 4, x0 + 1, 2, z0 + 5, "murim_fence")
+    for x0, z0, load in ((2, 11, "barrel {0} 2 {1};rice_sacks {2} 2 {1};barrel {0} 2 {3}"), (9, 11, "hay_block {0} 2 {1};hay_block {2} 2 {1};hay_block {0} 2 {3};hay_block {2} 2 {3};hay_block {0} 3 {1}")):
+        s.cart(x0, z0, load.format(x0 + 1, z0 + 1, x0 + 2, z0 + 2))
     for z in range(10, 15):  # to tie them up
         s.put(19, 1, z, "murim_fence") if z in (10, 14) else None
     s.fill(19, 2, 10, 19, 2, 14, "murim_beam", axis="z"), s.put(21, 1, 11, "water_cauldron", level=3), s.put(21, 1, 12, "water_cauldron", level=3), s.put(21, 1, 13, "hay_block", axis="y")
@@ -291,7 +289,7 @@ TIMBER = {**DRY, "stone_bricks": LOG, "cracked_stone_bricks": BARK, "mossy_stone
 
 
 def fort(old):
-    same = {"fort_" + n: dressed(old[n], DRY) for n in ("dojo", "dojo_pine", "temple", "pagoda", "well", "well_wood", "inn", "inn_tall", "apothecary", "smithy", "smithy_yard", "herbalist_wide", "noodles", "market_hall", "market_row", "escort", "tea_house", "stall_food", "stall_tea", "vegetables", "town_weaver", "town_balcony", "town_jut", "inn_great", "treasure_pavilion", "music_house", "manor", "manor_garden")}
+    same = {"fort_" + n: dressed(old[n], DRY) for n in ("dojo", "dojo_pine", *TOWNS, *CITIES, "temple", "pagoda", "well", "well_wood", "inn", "inn_tall", "apothecary", "smithy", "smithy_yard", "herbalist_wide", "noodles", "market_hall", "market_row", "escort", "tea_house", "stall_food", "stall_tea", "vegetables", "town_weaver", "town_balcony", "town_jut", "inn_great", "treasure_pavilion", "music_house", "manor", "manor_garden")}
     wall = {"fort_" + n: dressed(old[n], TIMBER) for n in ("city_gate", "watchtower")} | {"fort_city_postern": dressed(old["postern"], TIMBER)}
     lands = {**same, **wall, "guard_house": guard_house, "long_house": long_house, "tanner": tanner, "high_house": high_house, "captain": captain,
             "lookout": lookout, "lookout_closed": lookout_twin, "barracks": barracks, "barracks_left": mirrored(barracks), "mine": mine, "mine_left": mirrored(lambda s: mine(s, 2)), "relay": relay, "relay_left": mirrored(relay),

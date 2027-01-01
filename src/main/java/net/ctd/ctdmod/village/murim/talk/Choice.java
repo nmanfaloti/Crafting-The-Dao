@@ -3,6 +3,7 @@ package net.ctd.ctdmod.village.murim.talk;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import net.ctd.ctdmod.village.murim.event.Gratitude;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -36,6 +37,11 @@ public record Choice(Component text, ItemStack icon, Optional<Price> price, Opti
         public static Outcome fail(Component line, String page) {
             return new Outcome(false, Optional.of(line), Optional.of(page));
         }
+    }
+
+    /** Those who helped the village pay less. */
+    Choice cheaper(Scene scene) {
+        return new Choice(text, icon, price.map(had -> new Price(had.item(), Gratitude.price(scene.village(), scene.player(), had.count()))), refusal, does);
     }
 
     public static Choice free(Component text, Supplier<Outcome> does) {

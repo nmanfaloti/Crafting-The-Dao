@@ -8,6 +8,14 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:river_dojo_town",
+      "ctdmod:river_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:river_dojo_city",
+      "ctdmod:river_dojo_city_pine"
+    ],
     "dojo": [
       "ctdmod:river_dojo",
       "ctdmod:river_dojo_pine"

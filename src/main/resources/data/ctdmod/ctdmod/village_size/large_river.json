@@ -13,6 +13,7 @@
     }
   ],
   "lane": 78,
+  "end": 40,
   "square": {
     "half": 18,
     "depth": 30
@@ -38,8 +39,8 @@
   },
   "people": {
     "type": "minecraft:uniform",
-    "min_inclusive": 35,
-    "max_inclusive": 45
+    "min_inclusive": 70,
+    "max_inclusive": 85
   },
   "quay": {
     "depth": 13,
@@ -63,7 +64,7 @@
   "wanted": [
     {
       "kinds": [
-        "dojo"
+        "dojo/town"
       ],
       "spot": "end",
       "needed": true

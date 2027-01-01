@@ -280,6 +280,26 @@ public class MurimFolkGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "murim_folk_danger", timeoutTicks = 900)
+    public static void discipleClimbsOutOfPit(GameTestHelper h) {
+        Hamlet.build(h, hamlet -> {
+            ServerLevel level = h.getLevel();
+            level.setDayTime(3000);
+            WanderingCultivator one = hamlet.village().members(level).getFirst();
+            int ground = hamlet.village().houses().getFirst().ground();
+            BlockPos pit = new BlockPos(hamlet.box().minX() - 3, ground - 14, hamlet.box().getCenter().getZ());
+            BlockPos.betweenClosed(pit.offset(-1, -1, -1), pit.offset(1, 3, 1)).forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2));
+            BlockPos.betweenClosed(pit, pit.above(2)).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
+            one.teleportTo(pit.getX() + 0.5, pit.getY(), pit.getZ() + 0.5);
+            after(h, 60, () -> check(h, one.getY() < ground - 5, "They are out too soon"));
+            after(h, 300, () -> {
+                check(h, one.isAlive() && one.getY() > ground - 5, "They stay in the pit: " + one.blockPosition());
+                hamlet.clear();
+                h.succeed();
+            });
+        });
+    }
+
     /** A monster near: people hide, disciples fight it, and all is as before once it is gone. */
     @GameTest(template = "empty", batch = "murim_folk_danger", timeoutTicks = 900)
     public static void peopleHideFromMonsters(GameTestHelper h) {

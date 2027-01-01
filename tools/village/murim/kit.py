@@ -16,6 +16,9 @@ MOD = {"white_plaster", "ochre_plaster", "framed_white_plaster", "framed_ochre_p
 TALL = ("_armchair", "_wardrobe", "_clothes_rack", "_display_case", "_gong", "_parasol", "wooden_dummy", "pipa")
 STORES = {"_trunk": "house", "_wardrobe": "house", "_dresser": "house", "_counter": "kitchen", "wine_jar": "cellar"}
 BEDS = ("_canopy_bed", "floor_mattress")
+WALLS = ("_plaster", "rammed_earth", "bricks", "andesite", "cobblestone", "_mud", "sandstone", "bamboo_planks", "bamboo_mosaic")
+# Furniture never takes their place
+SOLID = (*WALLS, *BEDS, "_pillar", "_lattice", "lattice_door")
 
 
 def full(name):
@@ -29,6 +32,7 @@ class Site:
     def __init__(self, seed=0):
         # loot: what the furniture is filled with, when it is not that of a house
         self.b, self.roofs, self.r, self.loot = {}, [], random.Random(seed), None
+        self.clashes = []
 
     def put(self, x, y, z, name, **props):
         if name is None:
@@ -88,6 +92,39 @@ class Site:
         for a in range(a0, a1 + 1):
             for y in range(y0, y1 + 1):
                 self.put(*((a, y, at) if side in "NS" else (at, y, a)), kind + "_lattice")
+
+    def flight(self, x, z, dx, low, high, wood="murim"):
+        """Stairs along x from one floor to the next, open under them."""
+        up = "east" if dx > 0 else "west"
+        for k in range(1, high - low + 1):
+            a = x + dx * (k - 1)
+            self.put(a, low + k, z, wood + "_stairs", facing=up)
+            if 1 < k < high - low:
+                self.put(a, high, z, None)
+
+    def sills(self):
+        """A window cuts the post it is put on: the wall goes on under it."""
+        name = lambda p: self.b.get(p, ("",))[0]
+        for x, y, z in [p for p in self.b if name(p).endswith("_pillar") and name((p[0], p[1] + 1, p[2])).endswith("_lattice")]:
+            while name((x, y, z)).endswith("_pillar"):
+                beside = [(x + a, y, z + c) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                walls = sorted((p for p in beside if name(p).endswith(WALLS)), key=lambda p: not name((p[0], p[1] + 1, p[2])).endswith("_lattice"))
+                if not walls:
+                    break
+                self.b[x, y, z] = self.b[walls[0]]
+                y -= 1
+
+    def lintels(self):
+        """No post stands on a door: the wall goes on over it."""
+        name = lambda p: self.b.get(p, ("",))[0]
+        for x, y, z in [p for p in self.b if name(p).endswith("lattice_door")]:
+            y += 1
+            while name((x, y, z)).endswith("_pillar"):
+                walls = [p for p in ((x + a, y, z + c) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))) if name(p).endswith(WALLS)]
+                if not walls:
+                    break
+                self.b[x, y, z] = self.b[walls[0]]
+                y += 1
 
     # roofs
 
@@ -182,10 +219,12 @@ class Site:
         name, x, y, z, *side = spec.split()
         x, y, z, side = int(x), int(y), int(z), side[0] if side else "S"
         f = NAMES[side]
+        self.clash(name, (x, y, z))
         if name.endswith(BEDS):
             # side: where the feet are
             dx, dz = DIRS[BACK[side]]
             self.put(x, y, z, name, facing=NAMES[BACK[side]], part="foot")
+            self.clash(name, (x + dx, y, z + dz))
             self.put(x + dx, y, z + dz, name, facing=NAMES[BACK[side]], part="head")
         elif name.endswith(TALL):
             self.put(x, y, z, name, facing=f, half="lower")
@@ -198,6 +237,19 @@ class Site:
             if name.endswith(kind):
                 block, props, *_ = self.b[x, y, z]
                 self.b[x, y, z] = (block, props, {"id": "ctdmod:storage", "LootTable": "ctdmod:chests/village/" + (self.loot if self.loot and table != "cellar" else table)})
+
+    def clash(self, name, p):
+        """Notes the furniture that is put in a wall, or on a bed."""
+        if self.b.get(p, ("",))[0].endswith(SOLID) and not name.endswith("_rack"):
+            self.clashes.append(f"{name} in {self.b[p][0]} {p}")
+
+    def cart(self, x, z, load):
+        """Four by four, on its wheels, with its shafts towards the street."""
+        self.fill(x, 1, z, x + 3, 1, z + 3, "spruce_slab", type="top")
+        for a in (x, x + 3):
+            for c in (z, z + 3):
+                self.put(a, 1, c, "murim_beam", axis="x")
+        self.items(load)
 
     def items(self, specs):
         for s in specs.replace("\n", ";").split(";"):
@@ -246,6 +298,8 @@ class Site:
 
     def done(self):
         self.tile()
+        self.sills()
+        self.lintels()
         return self.b
 
 

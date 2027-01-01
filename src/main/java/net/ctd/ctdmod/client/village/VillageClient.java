@@ -8,6 +8,8 @@ import net.ctd.ctdmod.core.definition.CTDFurniture;
 import net.ctd.ctdmod.core.definition.CTDMurim;
 import net.ctd.ctdmod.village.murim.block.Swaying;
 import net.ctd.ctdmod.village.murim.furniture.FurnitureBlock;
+import net.ctd.ctdmod.village.murim.furniture.Role;
+import net.ctd.ctdmod.village.murim.furniture.Storing;
 import net.ctd.ctdmod.village.murim.furniture.Struck;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -29,6 +31,7 @@ public final class VillageClient {
             event.registerBlockEntityRenderer(CTDBlockEntities.SLIDING_DOOR.get(), SlidingDoorRenderer::new);
             event.registerBlockEntityRenderer(CTDBlockEntities.SECT_BANNER.get(), SectBannerRenderer::new);
             event.registerBlockEntityRenderer(CTDBlockEntities.STRUCK.get(), StruckRenderer::new);
+            event.registerBlockEntityRenderer(CTDBlockEntities.STORAGE.get(), StorageRenderer::new);
             event.registerEntityRenderer(CTDEntities.SEAT.get(), NoopRenderer::new);
         });
         modEventBus.addListener(VillageClient::addModels);
@@ -49,7 +52,11 @@ public final class VillageClient {
                 });
             }
         });
-        struck().forEach(furniture -> {
+        having(Storing.class).forEach(furniture -> {
+            event.register(StorageRenderer.body(furniture));
+            ((Storing) furniture.role()).leaves().forEach(leaf -> event.register(StorageRenderer.leaf(furniture, leaf)));
+        });
+        having(Struck.class).forEach(furniture -> {
             event.register(StruckRenderer.moving(furniture));
             if (furniture.role() instanceof Struck struck && struck.framed()) {
                 event.register(StruckRenderer.still(furniture));
@@ -59,9 +66,9 @@ public final class VillageClient {
         event.register(SectBannerRenderer.GREAT_MAST);
     }
 
-    private static Stream<FurnitureBlock> struck() {
+    private static Stream<FurnitureBlock> having(Class<? extends Role> role) {
         return CTDFurniture.all().stream().map(BlockDefinition::block).filter(FurnitureBlock.class::isInstance).map(FurnitureBlock.class::cast)
-                .filter(furniture -> furniture.role() instanceof Struck);
+                .filter(furniture -> role.isInstance(furniture.role()));
     }
 
     private static void hide(ModelEvent.ModifyBakingResult event, BlockState state) {
@@ -69,7 +76,7 @@ public final class VillageClient {
     }
 
     private static void hideWhatSwings(ModelEvent.ModifyBakingResult event) {
-        struck().forEach(furniture -> furniture.getStateDefinition().getPossibleStates().forEach(state -> hide(event, state)));
+        Stream.of(Struck.class, Storing.class).flatMap(VillageClient::having).forEach(furniture -> furniture.getStateDefinition().getPossibleStates().forEach(state -> hide(event, state)));
         CTDMurim.all().forEach(definition -> {
             if (definition.block() instanceof Swaying swaying) {
                 for (BlockState state : definition.block().getStateDefinition().getPossibleStates()) {

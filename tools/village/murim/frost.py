@@ -1,6 +1,7 @@
 """The village of the great cold: low houses close to one another, stone at their feet, chimneys that smoke, snow on all the roofs."""
 import math
 
+from halls import CITIES, TOWNS
 from dress import PLANTS, dressed, stocked
 from kit import mirrored
 
@@ -283,7 +284,7 @@ def snowy_pine(s, h):
 
 
 ICE = {"ochre_plaster": "white_plaster", "framed_ochre_plaster": "framed_white_plaster", "dirt_path": "gravel", "zen_sand": "snow_block", "cherry_leaves": "spruce_leaves", "cherry_wood": "spruce_wood", "oak_leaves": "spruce_leaves", "oak_wood": "spruce_wood"}
-SAME = ("dojo", "dojo_pine", "temple", "pagoda", "well", "well_wood", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "inn_great", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
+SAME = ("dojo", "dojo_pine", *TOWNS, *CITIES, "temple", "pagoda", "well", "well_wood", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "inn_great", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
         "market_hall", "market_row", "noodles", "noodles_bar", "tea_house", "tea_garden", "escort", "escort_ochre", "town_weaver", "town_balcony", "town_jut", "paifang", "treasure_pavilion", "music_house", "manor", "manor_garden", "city_gate", "postern", "watchtower")
 
 

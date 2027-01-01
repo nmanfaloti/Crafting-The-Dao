@@ -733,7 +733,7 @@ public class MurimVillageGameTests {
                 boolean isTiered = size(h, kind).tiers().isPresent();
                 Tiers tiers = isTiered ? tiers(h, kind, land, seed) : null;
                 Shore shore = isQuay ? shore(h, kind, land) : null;
-                Ground shaped = isTiered ? tiers : isQuay ? shore : land.soften(centre, 100, 63);
+                Ground shaped = isTiered ? tiers : isQuay ? shore : land.soften(centre, size(h, kind).reach(), 63);
                 VillagePlan plan = (isTiered ? planner(h, kind, shaped, seed).plan(tiers) : isQuay ? planner(h, kind, shaped, seed).plan(shore) : planner(h, kind, shaped, seed).plan(centre, false)).orElse(null);
                 if (plan == null) {
                     h.fail(kind + " finds no place on shaped land");

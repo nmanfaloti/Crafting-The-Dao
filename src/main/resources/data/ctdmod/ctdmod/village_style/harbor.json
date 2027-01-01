@@ -8,6 +8,14 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:harbor_dojo_town",
+      "ctdmod:harbor_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:harbor_dojo_city",
+      "ctdmod:harbor_dojo_city_pine"
+    ],
     "dojo": [
       "ctdmod:harbor_dojo",
       "ctdmod:harbor_dojo_pine"

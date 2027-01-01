@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.command;
 
 import java.util.List;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.IntBinaryOperator;
 import java.util.stream.Stream;
@@ -14,6 +15,8 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
+import net.ctd.ctdmod.village.murim.folk.Village;
+import net.ctd.ctdmod.village.murim.folk.Villages;
 import net.ctd.ctdmod.village.murim.plan.Relief;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -36,12 +39,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev village <style> <size> [sect]}: a village in front of the player. */
+/** {@code /ctd dev village <style> <size> [sect]}: a village in front of the player. {@code /ctd dev village event <name>}: something happens in the nearest one. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class VillageDevCommands {
     private static final String STYLE = "style";
     private static final String SIZE = "size";
     private static final String SECT = "sect";
+    private static final String EVENT = "event";
     private static final int DISTANCE = 40;
 
     private VillageDevCommands() {
@@ -50,6 +54,8 @@ public final class VillageDevCommands {
     @SubscribeEvent
     static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ctd").requires(source -> source.hasPermission(2)).then(Commands.literal("dev").then(Commands.literal("village")
+                .then(Commands.literal(EVENT).then(Commands.argument(EVENT, ResourceLocationArgument.id()).suggests((context, builder) -> SharedSuggestionProvider.suggest(names(context, CTDRegistries.VILLAGE_EVENT), builder))
+                        .executes(VillageDevCommands::happen)))
                 .then(Commands.argument(STYLE, ResourceLocationArgument.id()).suggests((context, builder) -> SharedSuggestionProvider.suggest(names(context, CTDRegistries.VILLAGE_STYLE), builder))
                         .then(Commands.argument(SIZE, ResourceLocationArgument.id()).suggests((context, builder) -> SharedSuggestionProvider.suggest(names(context, CTDRegistries.VILLAGE_SIZE), builder))
                                 .executes(context -> build(context, null))
@@ -66,6 +72,21 @@ public final class VillageDevCommands {
     private static Optional<ResourceLocation> id(CommandContext<CommandSourceStack> context, ResourceKey<? extends Registry<?>> registry, String argument) {
         String name = ResourceLocationArgument.getId(context, argument).getPath();
         return context.getSource().registryAccess().registryOrThrow(registry).keySet().stream().filter(id -> id.getPath().equals(name)).findFirst();
+    }
+
+    private static int happen(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        Optional<ResourceLocation> event = id(context, CTDRegistries.VILLAGE_EVENT, EVENT);
+        Optional<Village> village = Villages.of(player.serverLevel()).all().stream().filter(one -> one.bounds().isPresent())
+                .min(Comparator.comparingDouble(one -> one.bounds().get().getCenter().distSqr(player.blockPosition())));
+        if (event.isEmpty() || village.isEmpty()) {
+            return fail(context, "message.ctdmod.village.unknown_event");
+        }
+        if (!village.get().chronicle().begin(player.serverLevel(), village.get(), event.get())) {
+            return fail(context, "message.ctdmod.village.no_event");
+        }
+        context.getSource().sendSuccess(() -> Component.translatable(event.get().toLanguageKey("village_event")), false);
+        return 1;
     }
 
     private static int build(CommandContext<CommandSourceStack> context, @Nullable ResourceLocation sect) throws CommandSyntaxException {

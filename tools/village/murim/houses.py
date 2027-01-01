@@ -96,15 +96,9 @@ def hipped(s):
     s.mark(3, 1, 6, "villager"), s.mark(8, 1, 7, "villager")
 
 
-def stairs(s, x, z, dx, floor, wood="murim_planks"):
+def stairs(s, x, z, dx, floor, wood="murim"):
     """Up to a floor at y = floor, along x."""
-    for k in range(1, floor + 1):
-        a = x + dx * (k - 1)
-        s.put(a, k, z, "spruce_stairs", facing="east" if dx > 0 else "west")
-        if 1 < k < floor:
-            s.put(a, floor, z, None)
-        if 1 < k:
-            s.put(a, k - 1, z, "spruce_planks")
+    s.flight(x, z, dx, 0, floor, wood)
 
 
 def tall(s):
@@ -146,7 +140,7 @@ def bent(s, garden=False):
     s.gate(9, 12, 14), s.fill(10, 0, 9, 11, 0, 14, "murim_paving"), s.fill(-1, 0, 13, 7, 0, 13, "grass_block")
     s.items("floor_mattress 12 1 2 S;floor_mattress 11 1 2 S;murim_wardrobe 9 1 1;murim_dresser 8 1 1;murim_mirror 8 2 1;murim_clothes_rack 12 1 5 W;murim_low_table 9 1 3;teapot 9 2 3;blue_cushion 8 1 3 E;blue_cushion 10 1 3 W;"
             "brick_stove 1 1 1;brick_stove 2 1 1;murim_counter 3 1 1;steamer_baskets 3 2 1;murim_counter 4 1 1;bowls 4 2 1;hanging_food 2 4 2;hanging_food 3 4 2;rice_sacks 1 1 4 E;wine_jar 1 1 5 E;wine_jar 6 1 5 W;murim_low_table 4 1 4;bowls 4 2 4;blue_cushion 3 1 4 E;blue_cushion 5 1 4 W;"
-            "floor_mattress 1 1 10 E;loom 1 1 8 E;murim_stool 2 1 8 W;murim_trunk 5 1 11 W;books 4 1 11 N;murim_scholar_desk 1 1 11 E;murim_stool 2 1 11 W")
+            "floor_mattress 2 1 10 E;loom 1 1 8 E;murim_stool 2 1 8 W;murim_trunk 5 1 11 W;books 4 1 11 N;murim_scholar_desk 1 1 11 E;murim_stool 2 1 11 W")
     s.lamp(10, 4, 3), s.lamp(4, 4, 3), s.lamp(3, 4, 9), s.mark(10, 1, 4, "villager"), s.mark(4, 1, 3, "villager")
     if garden:
         s.tree(12, 1, 10, "cherry", 4, 2), s.items("stone_lantern 8 1 12;penjing 7 1 8 E;flowering_azalea 13 1 12"), s.put(12, 0, 10, "grass_block")

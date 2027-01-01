@@ -72,7 +72,17 @@ public class SlidingDoorBlock extends DoorBlock implements EntityBlock {
     public void setOpen(@Nullable Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {
         if (state.is(this) && isOpen(state) != open) {
             slide(entity, level, state.setValue(OPEN, open), pos);
+            BlockPos beside = pos.relative(way(state).getOpposite());
+            BlockState other = level.getBlockState(beside);
+            if (isTwin(state, other) && isOpen(other) != open) {
+                slide(entity, level, other.setValue(OPEN, open), beside);
+            }
         }
+    }
+
+    /** The two leaves of a double door go together. */
+    private boolean isTwin(BlockState state, BlockState other) {
+        return other.is(this) && other.getValue(FACING) == state.getValue(FACING) && other.getValue(HALF) == state.getValue(HALF) && other.getValue(HINGE) != state.getValue(HINGE);
     }
 
     @Override

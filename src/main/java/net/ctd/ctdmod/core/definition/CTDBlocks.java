@@ -23,6 +23,7 @@ import net.ctd.ctdmod.block.decor.ChainAnchorBlock;
 import net.ctd.ctdmod.block.decor.CultBannerBlock;
 import net.ctd.ctdmod.block.decor.CushionBlock;
 import net.ctd.ctdmod.block.decor.DecorBlock;
+import net.ctd.ctdmod.block.decor.GuqinBlock;
 import net.ctd.ctdmod.block.decor.GiantChainBlock;
 import net.ctd.ctdmod.block.decor.LitDecorBlock;
 import net.ctd.ctdmod.block.decor.StackedDecorBlock;
@@ -272,8 +273,8 @@ public class CTDBlocks {
             DecorBlock.Ambience.NONE, new double[] {1, 0, 0, 15, 16, 2});
     public static final BlockDefinition<DecorBlock> TEA_TABLE = decor("Tea Table", "tea_table", wood(0),
             Ambiences.STEAM, new double[] {0, 0, 1, 16, 7, 15});
-    public static final BlockDefinition<DecorBlock> GUQIN_TABLE = decor("Guqin Table", "guqin_table", wood(0),
-            DecorBlock.Ambience.NONE, new double[] {0, 0, 4, 16, 11, 12});
+    public static final BlockDefinition<GuqinBlock> GUQIN_TABLE = block("Guqin Table", ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "guqin_table"),
+            ignored -> new GuqinBlock(wood(0).noOcclusion(), DecorBlock.Ambience.NONE, new double[] {0, 0, 4, 16, 11, 12}));
     public static final BlockDefinition<DecorBlock> PENJING = decor("Penjing Pine", "penjing", bronze(0),
             DecorBlock.Ambience.NONE, new double[] {2, 0, 4, 14, 14, 12});
     public static final BlockDefinition<DecorBlock> FLOOR_LAMP = decor("Paper Floor Lamp", "floor_lamp", wood(15),

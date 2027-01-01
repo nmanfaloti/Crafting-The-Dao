@@ -3,13 +3,11 @@ package net.ctd.ctdmod.client.sect;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.ctd.ctdmod.data.CTDAttachments;
-import net.ctd.ctdmod.sect.outfit.OutfitItem;
 import net.ctd.ctdmod.village.murim.folk.Resident;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -17,7 +15,6 @@ import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.npc.Villager;
 
 /** Villagers as the game draws them, but for those of the murim: they have the body of a player, and the clothes of their trade. */
@@ -103,23 +100,7 @@ public final class ResidentRenderer extends VillagerRenderer {
             Resident who = one.getData(CTDAttachments.RESIDENT);
             ResourceLocation clothes = Wardrobe.clothes(one, who);
             ResourceLocation head = Wardrobe.head(who);
-            OutfitPose pose = OutfitPose.of(one, getParentModel());
-            int overlay = getOverlayCoords(one, 0);
-            boolean hasHat = OutfitModel.of(clothes).filter(model -> model.piece(EquipmentSlot.HEAD) != null).isPresent();
-            OutfitModel.of(clothes).ifPresent(model -> model.pieces().forEach(piece -> piece.draw(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(OutfitItem.texture(clothes))), pose, light, overlay, -1)));
-            OutfitModel.of(head).ifPresent(model -> {
-                var out = buffers.getBuffer(RenderType.entityCutoutNoCull(OutfitItem.texture(head)));
-                if (model.person() != null) {
-                    model.person().draw(stack, out, pose, light, overlay, -1);
-                }
-                if (!hasHat && model.piece(EquipmentSlot.HEAD) != null) {
-                    model.piece(EquipmentSlot.HEAD).draw(stack, out, pose, light, overlay, -1);
-                }
-            });
-        }
-
-        private static int getOverlayCoords(Villager one, float white) {
-            return LivingEntityRenderer.getOverlayCoords(one, white);
+            Wardrobe.draw(stack, buffers, light, LivingEntityRenderer.getOverlayCoords(one, 0), OutfitPose.of(one, getParentModel()), clothes, head);
         }
     }
 }

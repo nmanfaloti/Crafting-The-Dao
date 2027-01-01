@@ -35,12 +35,12 @@ def inn(s):
     s.fill(1, 6, 4, 13, 9, 4, "white_plaster"), s.fill(5, 6, 5, 5, 9, 7, "white_plaster"), s.fill(9, 6, 5, 9, 9, 7, "white_plaster")
     for a in (3, 7, 11):
         s.door(a, 4, double=False, y=6)
-    stairs(s, 9, 1, 1, 5)
+    stairs(s, 9, 1, 1, 5, "red_lacquer")
     for x in range(9, 13):
         s.put(x, 6, 2, "red_lacquer_balustrade")
     s.items("red_lacquer_counter 2 1 3 S;red_lacquer_counter 3 1 3 S;red_lacquer_counter 4 1 3 S;red_lacquer_counter 5 1 3 S;red_lacquer_counter 5 1 2 E;abacus 3 2 3 S;wine_cups 5 2 3 S;books 2 2 3 S;wine_jar 1 1 1;wine_jar 2 1 1;wine_jar 1 2 1;wine_jar 3 1 1;red_lacquer_key_rack 4 2 1;red_lacquer_key_rack 5 2 1;red_lacquer_display_case 4 1 1 S;"
             "brick_stove 7 1 1;brick_stove 8 1 1;hanging_food 7 4 1;hanging_food 8 4 1;red_lacquer_low_table 2 1 6;bowls 2 2 6;red_cushion 1 1 6 E;red_cushion 3 1 6 W;red_cushion 2 1 5 S;red_cushion 2 1 7 N;red_lacquer_low_table 10 1 5;steamer_baskets 10 2 5;red_lacquer_low_table 11 1 5;wine_cups 11 2 5;red_cushion 9 1 5 E;red_cushion 12 1 5 W;red_cushion 10 1 6 N;red_cushion 11 1 6 N;red_cushion 11 1 4 S;"
-            "pipa 13 1 7 W;red_lacquer_stool 13 1 6 W;folding_screen 13 1 3 W;floor_mattress 1 6 6 E;red_lacquer_low_table 4 6 7;teapot 4 7 7;red_lacquer_trunk 1 6 5 E;floor_mattress 8 6 6 S;red_lacquer_low_table 8 6 7 S;books 8 7 7;red_lacquer_trunk 6 6 5 E;"
+            "pipa 13 1 7 W;red_lacquer_stool 13 1 6 W;folding_screen 13 1 3 W;floor_mattress 2 6 6 E;red_lacquer_low_table 4 6 7;teapot 4 7 7;red_lacquer_trunk 1 6 5 E;floor_mattress 8 6 6 S;red_lacquer_low_table 8 6 7 S;books 8 7 7;red_lacquer_trunk 6 6 5 E;"
             "red_lacquer_canopy_bed 13 6 6 S;red_lacquer_wardrobe 10 6 5 S;red_lacquer_dresser 13 6 7 W;red_lacquer_mirror 13 7 7 W;red_lacquer_bench 2 1 10 S;red_lacquer_bench 12 1 10 S;wine_jar 1 1 10;wine_jar 13 1 10;ink_scroll 5 7 1 S")
     s.lamp(3, 4, 5), s.lamp(11, 4, 5), s.lamp(7, 4, 5), s.lamp(3, 9, 6), s.lamp(7, 9, 6), s.lamp(11, 9, 6), s.lamp(3, 9, 2), s.lamp(11, 9, 2), s.lamp(7, 9, 2)
     for x in (2, 12):
@@ -226,7 +226,7 @@ def inn_court(s):
     s.items("red_lacquer_counter 1 1 3 S;red_lacquer_counter 2 1 3 S;red_lacquer_counter 3 1 3 S;red_lacquer_counter 4 1 3 S;abacus 2 2 3 S;wine_cups 4 2 3 S;wine_jar 1 1 1;wine_jar 2 1 1;wine_jar 1 2 1;red_lacquer_key_rack 3 2 1;red_lacquer_display_case 5 1 1;"
             "brick_stove 7 1 1;brick_stove 8 1 1;hanging_food 7 4 2;hanging_food 8 4 2;rice_sacks 9 1 1 S;red_lacquer_low_table 10 1 4;steamer_baskets 10 2 4;red_cushion 9 1 4 E;red_cushion 11 1 4 W;red_cushion 10 1 3 S;"
             "red_lacquer_low_table 14 1 3;bowls 14 2 3;red_cushion 13 1 3 E;red_cushion 15 1 3 W;red_cushion 14 1 2 S;dance_drum 15 1 1 S;pipa 13 1 1 S;"
-            "floor_mattress 1 1 9 S;floor_mattress 2 1 9 S;red_lacquer_trunk 3 1 7;floor_mattress 1 1 11 E;red_lacquer_wardrobe 5 1 8 W;folding_screen 4 1 11 N;"
+            "floor_mattress 1 1 9 S;floor_mattress 2 1 9 S;red_lacquer_trunk 3 1 7;floor_mattress 2 1 11 E;red_lacquer_wardrobe 5 1 8 W;folding_screen 4 1 11 N;"
             "red_lacquer_low_table 10 1 11;teapot 10 2 11;red_cushion 9 1 11 E;red_cushion 11 1 11 W;red_lacquer_low_table 14 1 11;wine_cups 14 2 11;red_cushion 13 1 11 E;red_cushion 15 1 11 W;red_parasol 12 1 9;wine_jar 16 1 9;wine_jar 17 1 9;stone_lantern 8 1 13;stone_lantern 16 1 13")
     s.lamp(3, 4, 3), s.lamp(10, 4, 3), s.lamp(14, 4, 4), s.lamp(3, 4, 9), s.lamp(5, 4, 4)
     s.mark(3, 1, 4, "villager"), s.mark(4, 1, 9, "villager")

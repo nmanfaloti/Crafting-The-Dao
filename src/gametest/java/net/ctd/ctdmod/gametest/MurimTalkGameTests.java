@@ -464,8 +464,12 @@ public class MurimTalkGameTests {
             player.hurt(level.damageSources().mobAttack(rival), 5);
             check(h, player.getHealth() == player.getMaxHealth(), "They strike before it begins");
             MurimFolkGameTests.every(h, 5, 200, () -> Villages.live(level, village));
-            after(h, rules.counts() + 45, () -> {
+            // They may wait for the others to leave the court
+            after(h, rules.counts() + 145, () -> {
                 check(h, rival.getTarget() == player, "It does not begin");
+                float health = third.getHealth();
+                third.hurt(level.damageSources().playerAttack(player), 5);
+                check(h, third.getHealth() == health && Duels.isBusy(rival), "A blow that goes astray hurts someone who looks on");
                 check(h, members.stream().filter(one -> one != rival).allMatch(one -> one.getTarget() == null), "The others fight: " + members.stream().map(one -> one.getTarget() + " " + one.getLastHurtByMob()).toList() + " " + rival.getHealth() + " " + player.getHealth());
                 check(h, hamlet.residents().stream().noneMatch(one -> one.getBrain().isActive(Activity.HIDE)), "People hide from a duel");
                 rival.invulnerableTime = 0;
@@ -485,7 +489,7 @@ public class MurimTalkGameTests {
     }
 
     /** The player cannot die of it either, nor of a fall; someone else ends it without a loser. */
-    @GameTest(template = "empty", batch = "murim_talk_duel_lost", timeoutTicks = 600)
+    @GameTest(template = "empty", batch = "murim_talk_duel_lost", timeoutTicks = 900)
     public static void aDuelCanBeLostOrEnded(GameTestHelper h) {
         village(h, hamlet -> {
             ServerLevel level = h.getLevel();
@@ -497,7 +501,7 @@ public class MurimTalkGameTests {
             place(rival, hamlet);
             ServerPlayer player = player(h, rival);
             check(h, Duels.begin(level, village, rival, player), "No duel: " + Duels.refusal(level, village, rival, player));
-            after(h, rules.counts() + 45, () -> {
+            after(h, rules.counts() + 145, () -> {
                 player.invulnerableTime = 0;
                 player.hurt(level.damageSources().fall(), 10000);
                 check(h, player.isAlive() && player.getHealth() <= rules.left(), "Their health is " + player.getHealth() + " " + Duels.isBusy(player) + " " + rival.getTarget() + " " + members.stream().map(one -> one.getTarget() + " " + one.blockPosition()).toList() + " " + player.blockPosition());
@@ -507,7 +511,7 @@ public class MurimTalkGameTests {
                         place(second, hamlet);
                         place(player, hamlet);
                         check(h, Duels.begin(level, village, second, player), "No second duel: " + Duels.refusal(level, village, second, player));
-                        after(h, rules.counts() + 45, () -> {
+                        after(h, rules.counts() + 145, () -> {
                             player.hurt(level.damageSources().mobAttack(rival), 0.5f);
                             after(h, 3, () -> {
                                 check(h, second.getTarget() == null && !Acquaintances.of(second).respects().contains(player.getUUID()) && Acquaintances.of(second).rested() == 0, "It goes on");

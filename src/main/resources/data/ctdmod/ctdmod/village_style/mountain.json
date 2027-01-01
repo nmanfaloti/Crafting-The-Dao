@@ -9,6 +9,10 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:peak_dojo_town",
+      "ctdmod:peak_dojo_town_stage"
+    ],
     "dojo": [
       "ctdmod:peak_dojo",
       "ctdmod:peak_dojo_pine"

@@ -5,8 +5,10 @@ import java.util.Optional;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.data.CTDAttachments;
+import net.ctd.ctdmod.village.murim.post.ClimbOutGoal;
 import net.ctd.ctdmod.village.murim.post.DefendGoal;
 import net.ctd.ctdmod.village.murim.post.OnDutyGoal;
+import net.ctd.ctdmod.village.murim.post.RallyGoal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -52,8 +54,10 @@ final class Folk {
             }
             one.goalSelector.addGoal(DOORS, new OpenDoorGoal(one, true));
             one.goalSelector.addGoal(DUTY, new OnDutyGoal(one));
+            one.goalSelector.addGoal(DUTY, new ClimbOutGoal(one));
             if (!one.getData(CTDAttachments.DUTY).isGuest()) {
                 one.targetSelector.addGoal(DEFENDS, new DefendGoal(one));
+                one.goalSelector.addGoal(DEFENDS, new RallyGoal(one, FARTHER));
             }
         }
     }

@@ -20,6 +20,11 @@ public abstract class MovingEntity extends BlockEntity {
         super(type, pos, state);
     }
 
+    /** What the model of a block is told. */
+    public static ModelData look(boolean swinging) {
+        return swinging ? SWINGING : ModelData.EMPTY;
+    }
+
     public boolean swinging() {
         return swinging;
     }
@@ -33,6 +38,6 @@ public abstract class MovingEntity extends BlockEntity {
 
     @Override
     public ModelData getModelData() {
-        return swinging ? SWINGING : ModelData.EMPTY;
+        return look(swinging);
     }
 }

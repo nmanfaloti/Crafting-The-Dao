@@ -11,6 +11,14 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:fort_dojo_town",
+      "ctdmod:fort_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:fort_dojo_city",
+      "ctdmod:fort_dojo_city_pine"
+    ],
     "dojo": [
       "ctdmod:fort_dojo",
       "ctdmod:fort_dojo_pine"

@@ -1,5 +1,6 @@
 """Who wears what in the villages: one outfit for each trade, in three cuts, with trousers or a skirt."""
 from notables import ROLES
+from raiders import RAIDERS
 from wardrobe import *  # noqa: F403
 from wardrobe import Cut, rgb
 
@@ -46,7 +47,7 @@ TRADES = {
 
 def clothes(trade, cut="plain", woman=False):
     """Answers what is on the body, and what is on the head."""
-    worn, more, hat = {**TRADES, **ROLES}[trade]
+    worn, more, hat = {**TRADES, **ROLES, **RAIDERS}[trade]
     cut = Cut(cut)
     colour = {"none": "sea", "leatherworker": "wine", "cleric": "wine", "nitwit": "moss", "child": "red"}.get(trade, "ash")
     on = hat() if hat else []

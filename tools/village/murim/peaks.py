@@ -1,6 +1,7 @@
 """The village on the side of a mountain: high feet of stone, long stairs, white walls and dark wood, tea on every step."""
 import math
 
+from halls import TOWNS
 from dress import dressed, stocked
 from frost import feet, pool, rocks
 from kit import mirrored
@@ -250,7 +251,7 @@ def cloud_pine(s, h):
                             s.put(cx + a, y + k, cz + c, "spruce_leaves", persistent=True)
 
 
-SAME = ("dojo", "dojo_pine", "temple", "pagoda", "well", "well_tree", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
+SAME = ("dojo", "dojo_pine", *TOWNS, "temple", "pagoda", "well", "well_tree", "inn", "inn_timber", "inn_tall", "inn_tall_timber", "apothecary", "apothecary_house", "smithy", "smithy_yard", "herbalist_wide", "herbalist_left", "stall_food", "stall_cloth", "stall_tea",
         "market_hall", "market_row", "noodles", "noodles_bar", "tea_house", "tea_garden", "escort", "escort_ochre", "town_weaver", "town_balcony", "vegetables")
 WHITE = {"ochre_plaster": "white_plaster", "framed_ochre_plaster": "framed_white_plaster", "dirt_path": "gravel"}
 

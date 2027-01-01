@@ -2,8 +2,11 @@ package net.ctd.ctdmod.village.murim.folk;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
@@ -12,6 +15,7 @@ import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.village.murim.post.Posts;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -23,7 +27,9 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Those who come to a village by its streets, where no player sees them: they take the place of the dead, or only spend the evening. */
 public final class Newcomers {
@@ -35,7 +41,7 @@ public final class Newcomers {
 
     /** @return whether someone came, or what the village remembers changed */
     static boolean come(ServerLevel level, Village village, VillageLife life) {
-        boolean changed = false;
+        boolean changed = garrison(level, village, life);
         for (Slot slot : List.copyOf(village.slots())) {
             int after = slot.rank().isPresent() ? life.newcomers().member() : life.newcomers().resident();
             if (slot.lost().filter(lost -> level.getGameTime() - lost >= after).isPresent()) {
@@ -55,6 +61,45 @@ public final class Newcomers {
             }
         }
         return changed;
+    }
+
+    /** A dojo is built with a few disciples: those who are missing for a village of this size were always there. @return whether one came */
+    private static boolean garrison(ServerLevel level, Village village, VillageLife life) {
+        Map<String, Integer> wanted = life.calendar().size(village).map(life.garrison()::get).orElse(Map.of());
+        Optional<House> dojo = Posts.dojo(village).filter(house -> isLive(level, house.box()));
+        if (wanted.isEmpty() || dojo.isEmpty()) {
+            return false;
+        }
+        List<Slot> there = village.slots().stream().filter(slot -> slot.rank().isPresent() && dojo.get().box().isInside(slot.at())).toList();
+        // it has not told who lives there yet
+        if (there.isEmpty()) {
+            return false;
+        }
+        // Any place there is a name for theirs: those of the court first
+        Rooms rooms = village.watch().rooms(level, dojo.get());
+        List<BlockPos> between = rooms.court().stream().map(BlockPos::east).filter(at -> dojo.get().box().isInside(at) && Rooms.isRoom(level, at)).toList();
+        Iterator<BlockPos> free = Stream.of(rooms.court(), rooms.seats(), rooms.beds(), between).flatMap(List::stream).filter(at -> there.stream().noneMatch(slot -> slot.at().equals(at))).toList().iterator();
+        int unseen = life.newcomers().unseen();
+        boolean changed = false;
+        // The master comes before the many
+        for (Map.Entry<String, Integer> each : wanted.entrySet().stream().sorted(Map.Entry.comparingByValue()).toList()) {
+            Optional<String> rank = Optional.of(each.getKey());
+            long missing = each.getValue() - there.stream().filter(slot -> slot.rank().equals(rank)).count();
+            for (; missing > 0 && free.hasNext(); missing--) {
+                BlockPos own = free.next();
+                Optional<BlockPos> place = isUnseen(level, own, unseen) ? Optional.of(own) : unseen(level, village, unseen);
+                if (place.isEmpty()) {
+                    return changed;                                             // a player is in the way: later
+                }
+                replace(level, village, new Slot(own, rank, Util.NIL_UUID, Optional.empty(), Optional.empty()), place.get(), life);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private static boolean isLive(ServerLevel level, BoundingBox box) {
+        return ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4)).allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()));
     }
 
     /** Their place is taken when they come in the world: see {@link Villages#enroll}. */

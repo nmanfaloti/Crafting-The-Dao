@@ -9,6 +9,10 @@
     }
   ],
   "buildings": {
+    "dojo/town": [
+      "ctdmod:marsh_dojo_town",
+      "ctdmod:marsh_dojo_town_stage"
+    ],
     "dojo": [
       "ctdmod:marsh_dojo",
       "ctdmod:marsh_dojo_pine"

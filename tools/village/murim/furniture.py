@@ -109,10 +109,16 @@ class Piece:
     def __init__(self, name, particle="murim_planks"):
         self.name, self.particle, self.boxes = name, particle, []
         self.moving = None
+        self.leaves = []
 
     def moves(self):
         """The boxes from here on, or all of them, are what a blow sets in motion."""
         self.moving = len(self.boxes)
+        return self
+
+    def leaf(self, name):
+        """The boxes from here to the next one are a door, a lid or a drawer. How it opens: see CTDFurniture."""
+        self.leaves.append((name, len(self.boxes)))
         return self
 
     def box(self, x, y, z, w, h, d, paint, turn=None, pivot=None, skip=()):
@@ -126,16 +132,18 @@ class Piece:
                 self.box(x, 0, z, size, y, size, paint)
         return self
 
-    def hidden(self, box, side):
+    @staticmethod
+    def hidden(box, side, boxes):
         axis, far = SIDES[side]
         if box["turn"]:
             return False
         at, others = box["b" if far else "a"][axis], [i for i in range(3) if i != axis]
         return any(o is not box and not o["turn"] and "holes" not in o and (o["a"][axis] <= at < o["b"][axis] if far else o["a"][axis] < at <= o["b"][axis])
-                   and all(o["a"][i] <= box["a"][i] and box["b"][i] <= o["b"][i] for i in others) for o in self.boxes)
+                   and all(o["a"][i] <= box["a"][i] and box["b"][i] <= o["b"][i] for i in others) for o in boxes)
 
     def save(self):
         images, faces = {}, []
+
         for box in self.boxes:
             size = [q - p for p, q in zip(box["a"], box["b"])]
             shapes = {}
@@ -145,19 +153,27 @@ class Piece:
             if any(c[3] == 0 for image in shapes.values() for row in image for c in row):
                 box["holes"] = True
             box["shapes"] = shapes
-        for box in self.boxes:
+
+        def drawn(box, boxes):
             element = {"from": [round(c, 3) for c in box["a"]], "to": [round(c, 3) for c in box["b"]], "faces": {}}
             if box["turn"]:
                 axis, angle = box["turn"]
                 element["rotation"] = {"angle": angle, "axis": axis, "origin": list(box["pivot"] or [(p + q) / 2 for p, q in zip(box["a"], box["b"])])}
             for side, image in box["shapes"].items():
-                if side in box["skip"] or self.hidden(box, side) or all(c[3] == 0 for row in image for c in row):
+                if side in box["skip"] or self.hidden(box, side, boxes) or all(c[3] == 0 for row in image for c in row):
                     continue
                 images[image] = None
                 face = element["faces"][side] = {"texture": "#all"}
                 faces.append((face, image))
-            box["element"] = element if element["faces"] else None
+            return element if element["faces"] else None
+
+        for box in self.boxes:
+            box["element"] = drawn(box, self.boxes)
         elements, moving = ([box["element"] for box in part if box["element"]] for part in (self.boxes, self.boxes[self.moving or 0:]))
+        # Open, each part shows what the others hid
+        ends = [start for _, start in self.leaves] + [len(self.boxes)]
+        parts = {name: self.boxes[a:b] for name, a, b in zip(["still"] + [name for name, _ in self.leaves], [0] + ends, ends)} if self.leaves else {}
+        parts = {name: [element for element in (drawn(box, boxes) for box in boxes) if element] for name, boxes in parts.items()}
         size = self.pack(images)
         sheet = np.zeros((size, size, 4), np.uint8)
         for image, (x, y) in images.items():
@@ -171,6 +187,8 @@ class Piece:
             self.write(self.name + "_moving", moving)
             if self.moving:
                 self.write(self.name + "_still", [e for e in elements if e not in moving])
+        for name, part in parts.items():
+            self.write(f"{self.name}_{name}", part)
 
     def write(self, name, elements):
         low, high = [min(e["from"][i] for e in elements) for i in range(3)], [max(e["to"][i] for e in elements) for i in range(3)]
@@ -310,6 +328,16 @@ t...t
     m.box(3.5, 10, 5, 9, 1, 9, cloth(BLUE if s is PLAIN else SILK, 4, 3))
 
 
+def inside(s, *sides):
+    """What is seen once it is open: dark, between its boards."""
+    return on(lambda u, v, w, h, side: s.wood[1] if u in (0, w - 1) or v in (0, h - 1) else BLACK[(u + v) % 5 == 0], s.board(17), *sides)
+
+
+def shifted(paint, across, down=0):
+    """A part of a wider picture."""
+    return lambda u, v, w, h, side: paint(u + across, v + down, w, h, side)
+
+
 def doors(s, w, h):
     """Two doors, their round plate and their rings."""
     def f(u, v, _, __, side):
@@ -328,15 +356,23 @@ def doors(s, w, h):
 
 @piece(True)
 def wardrobe(m, s):
-    m.box(0, 3, 2, 16, 26, 13, on(doors(s, 16, 26), s.post(17))).box(-.5, 29, 1.5, 17, 1, 14, s.trim).box(0, 30, 2, 16, 1.5, 13, s.board(18, 4))
+    def shelves(u, v, w, h, side):
+        return s.wood[2 + (v % 9 == 8)] if v % 9 in (7, 8) or u in (0, w - 1) else CHINA[3 + u % 2] if v % 9 > 3 and u % 5 in (1, 2, 3) and v < 18 else BLACK[0]
+    m.box(0, 3, 2, 16, 26, 12, on(shelves, s.post(17))).box(-.5, 29, 1.5, 17, 1, 14, s.trim).box(0, 30, 2, 16, 1.5, 13, s.board(18, 4))
     m.box(0, 0, 3, 16, 3, 11, on(lambda u, v, w, h, d: V if 3 <= u < w - 3 and v > 0 and not (v == 1 and u in (3, w - 4)) else s.wood[2], s.board(18, 2), "south", "north", "east", "west"))
+    m.leaf("left").box(0, 3, 14, 8, 26, 1, on(doors(s, 16, 26), s.post(17)))
+    m.leaf("right").box(8, 3, 14, 8, 26, 1, on(shifted(doors(s, 16, 26), 8), s.post(17)))
 
 
 @piece(True)
 def trunk(m, s):
-    m.box(0, 1, 2, 16, 8, 12, framed(s.board(19), s.trim)).box(-.25, 9, 1.75, 16.5, 4, 12.5, framed(s.board(20, 4), s.trim, ("up",))).box(1, 0, 3, 14, 1, 10, s.board(21, 1))
-    for x in (2.5, 11.5):
-        m.box(x, 1, 1.5, 2, 12.25, 13, solid(BRONZE, 3))
+    straps = [(x, solid(BRONZE, 3)) for x in (2.5, 11.5)]
+    m.box(0, 1, 2, 16, 8, 12, on(inside(s, "up"), framed(s.board(19), s.trim), "up")).box(1, 0, 3, 14, 1, 10, s.board(21, 1))
+    for x, bronze in straps:
+        m.box(x, 1, 1.5, 2, 8, 13, on(inside(s, "up"), bronze, "up"), skip=("up",))
+    m.leaf("lid").box(-.25, 9, 1.75, 16.5, 4, 12.5, on(inside(s, "down"), framed(s.board(20, 4), s.trim, ("up",)), "down"))
+    for x, bronze in straps:
+        m.box(x, 9, 1.5, 2, 4.25, 13, bronze, skip=("down",))
     m.box(6, 7, 14.25, 4, 4, .75, on(picture("bbbb\nb..b\nbkkb\nbbbb", {"b": BRONZE[4], "k": BLACK[1]}, flat(BRONZE[5])), flat(BRONZE[3])))
 
 
@@ -349,7 +385,8 @@ def dresser(m, s):
         if b == 1 and a in (3, 4):
             return GOLD[3 + (a == 3)]
         return s.trim(1, 1, 3, 3, side) if s is RICH and b == 0 else s.wood[4 - (a == 6)]
-    m.box(0, 2, 2, 16, 12, 13, on(drawers, s.board(22))).box(-.5, 14, 1.5, 17, 2, 14, framed(s.board(23, 4), s.trim, ("up",))).legs(0, 2, 16, 15, 2, 2.5, s.trim)
+    m.box(0, 2, 2, 16, 8, 13, on(shifted(drawers, 0, 4), s.board(22))).box(0, 10, 2, 16, 4, 12, on(inside(s), s.board(22))).box(-.5, 14, 1.5, 17, 2, 14, framed(s.board(23, 4), s.trim, ("up",))).legs(0, 2, 16, 15, 2, 2.5, s.trim)
+    m.leaf("drawer").box(0, 10, 14, 16, 4, 1, on(drawers, s.board(22))).box(1, 10.5, 5, 14, 3, 9, inside(s, "up"))
 
 
 @piece(True)
@@ -534,6 +571,7 @@ def counter(m, s):
             return s.trim(1, 1, 3, 3, side)
         return s.wood[4 - (rnd(u, v // 4, 6) < .3)]
     m.box(0, 0, 2, 16, 13, 12, on(front, s.board(42), "south", "north")).box(0, 13, 1, 16, 3, 14, on(framed(s.board(43, 4), s.trim, ("up",)), lambda u, v, w, h, d: s.trim(1, 1, 3, 3, d) if v == 1 else s.board(43)(u, v, w, h, d), "up"))
+    m.leaf("drawer").box(2, 8, 5, 12, 4, 9.25, on(inside(s, "up"), on(lambda u, v, w, h, d: GOLD[4] if v in (1, 2) and u in (5, 6) else s.wood[1] if u in (0, w - 1) or v in (0, h - 1) else s.wood[4], s.board(42)), "up"))
 
 
 @piece()
@@ -577,8 +615,8 @@ def wine_jar(m):
 ......r.......
 ..............
 """, {"r": RED[3], "g": GOLD[4]}, solid(clay, 3))
-    m.box(1, 3, 1, 14, 8, 14, on(label, solid(clay, 3))).box(2.5, 0, 2.5, 11, 3, 11, solid(clay, 2)).box(2.5, 11, 2.5, 11, 2, 11, solid(clay, 4)).box(5, 13, 5, 6, 1, 6, solid(clay, 2))
-    m.box(4, 14, 4, 8, 2, 8, cloth(RED, 6, 2)).box(3.75, 13.5, 3.75, 8.5, .75, 8.5, solid(GOLD, 3))
+    m.box(1, 3, 1, 14, 8, 14, on(label, solid(clay, 3))).box(2.5, 0, 2.5, 11, 3, 11, solid(clay, 2)).box(2.5, 11, 2.5, 11, 2, 11, solid(clay, 4)).box(5, 13, 5, 6, .5, 6, on(lambda u, v, w, h, d: BLACK[0] if 0 < u < w - 1 and 0 < v < h - 1 else clay[2], solid(clay, 2), "up"))
+    m.leaf("lid").box(4, 14, 4, 8, 2, 8, cloth(RED, 6, 2)).box(3.75, 13.5, 3.75, 8.5, .75, 8.5, solid(GOLD, 3))
 
 
 # --- Trades and leisure

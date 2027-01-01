@@ -47,8 +47,9 @@ def write(name, pieces, bare=None):
 if __name__ == "__main__":
     for folder in ("outfits/village", "textures/entity/outfit/village"):
         os.makedirs(f"{sects.ASSETS}/{folder}", exist_ok=True)
-    for trade in [*folk.TRADES, *folk.ROLES]:
-        for cut in folk.CUTS:
+    for trade in [*folk.TRADES, *folk.ROLES, *folk.RAIDERS]:
+        # those who come to attack are of no region
+        for cut in folk.CUTS[:1] if trade in folk.RAIDERS else folk.CUTS:
             for woman in (False, True):
                 body, hat = folk.clothes(trade, cut, woman)
                 write(f"{trade}_{cut}_{'woman' if woman else 'man'}", {"head": hat, "chest": body})

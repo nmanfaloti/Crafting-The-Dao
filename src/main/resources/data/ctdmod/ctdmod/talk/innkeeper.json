@@ -6,7 +6,10 @@
       {"text": "talk.ctdmod.innkeeper.morning", "versions": 3, "when": {"from": 0, "until": 4000}},
       {"text": "talk.ctdmod.innkeeper.evening", "versions": 3, "when": {"from": 11000, "until": 23000}},
       {"text": "talk.ctdmod.innkeeper.rain", "versions": 3, "when": {"rain": true}},
-      {"text": "talk.ctdmod.innkeeper.kin", "versions": 3, "when": {"kin": true}}
+      {"text": "talk.ctdmod.innkeeper.kin", "versions": 3, "when": {"kin": true}},
+      {"text": "talk.ctdmod.innkeeper.saved", "versions": 2, "when": {"news": ["saved"]}},
+      {"text": "talk.ctdmod.innkeeper.plundered", "versions": 2, "when": {"news": ["plundered"]}},
+      {"text": "talk.ctdmod.innkeeper.helped", "versions": 3, "when": {"helped": true}}
     ],
     "replies": [
       {"type": "ctdmod:go", "text": "talk.ctdmod.innkeeper.eat", "to": "menu"},

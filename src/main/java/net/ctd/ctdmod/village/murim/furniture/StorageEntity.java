@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
+import net.ctd.ctdmod.village.murim.block.MovingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -11,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -18,9 +20,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** What is kept in a piece of furniture. A building can fill it with a loot table. */
 public class StorageEntity extends RandomizableContainerBlockEntity {
@@ -52,6 +56,7 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 
         @Override
         protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int before, int now) {
+            level.blockEvent(pos, state.getBlock(), Storing.LOOKED, now);
         }
 
         @Override
@@ -59,6 +64,16 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
             return player.containerMenu instanceof ChestMenu menu && menu.getContainer() == StorageEntity.this || OwnLoot.INSTANCE.isOpen(StorageEntity.this, player);
         }
     };
+
+    /** Ticks its doors take. */
+    private static final int OPENS = 8;
+    /** Ticks it is still drawn apart once closed, until the world around it is drawn again. */
+    private static final int REST = 4;
+
+    /** On the client. */
+    private boolean isOpen;
+    private long turned = -OPENS - REST;
+    private boolean moves;
 
     public StorageEntity(BlockPos pos, BlockState state) {
         super(CTDBlockEntities.STORAGE.get(), pos, state);
@@ -70,6 +85,48 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 
     private void sound(SoundEvent sound) {
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, VOLUME, level.random.nextFloat() * 0.1f + 0.9f);
+    }
+
+    @Override
+    public boolean triggerEvent(int event, int lookers) {
+        if (event != Storing.LOOKED) {
+            return super.triggerEvent(event, lookers);
+        }
+        if (level.isClientSide && isOpen != lookers > 0) {
+            isOpen = lookers > 0;
+            turned = level.getGameTime();
+            move(true);
+        }
+        return true;
+    }
+
+    private void move(boolean moves) {
+        if (this.moves != moves) {
+            this.moves = moves;
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** From 0, closed, to 1, open. */
+    public float opening(float partialTick) {
+        float way = Mth.clamp((level.getGameTime() - turned + partialTick) / OPENS, 0, 1);
+        float eased = way * way * (3 - 2 * way);
+        return isOpen ? eased : 1 - eased;
+    }
+
+    /** Whether its parts are to be drawn; the rest of the time it is drawn with the ground. */
+    public boolean isMoving() {
+        long age = level.getGameTime() - turned;
+        if (moves && !isOpen && age > OPENS) {
+            move(false);
+        }
+        return moves || isOpen || age <= OPENS + REST;
+    }
+
+    @Override
+    public ModelData getModelData() {
+        return MovingEntity.look(moves);
     }
 
     @Override
