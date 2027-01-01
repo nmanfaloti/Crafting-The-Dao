@@ -59,6 +59,8 @@ public final class FormationRunner implements ActiveFormation {
     private static final String TAG_ANCIENT = "Ancient";
     private static final String TAG_RADIUS = "Radius";
     private static final String TAG_HEIGHT = "Height";
+    /** Only saved when a structure made it deeper than normal. */
+    private static final String TAG_DEPTH = "Depth";
     private static final String TAG_ZONE = "Zone";
     private static final String TAG_CORNER_LOST = "CornerLost";
     private static final String TAG_BREACHED = "Breached";
@@ -645,7 +647,7 @@ public final class FormationRunner implements ActiveFormation {
     private boolean canGoOn() {
         return support.allows(ownerLevel) && powerLevel().compareTo(formation.minLevel()) >= 0
                 && !(formation.onePerOwner() && isOneTooMany())
-                && hasCorners() && shape.radius() <= maxRadius(formation);
+                && hasCorners() && (ancient || shape.radius() <= maxRadius(formation)); // A structure may be larger
     }
 
     /** Whether no corner is missing, or not for too long. */
@@ -945,6 +947,9 @@ public final class FormationRunner implements ActiveFormation {
         if (shape != null) {
             tag.putInt(TAG_RADIUS, shape.radius());
             tag.putInt(TAG_HEIGHT, shape.height());
+            if (shape.depth() != FormationShape.NORMAL_DEPTH) {
+                tag.putInt(TAG_DEPTH, shape.depth());
+            }
             tag.putString(TAG_ZONE, shape.form().getSerializedName());
             tag.putLong(TAG_CORNER_LOST, cornerLost);
             tag.putInt(TAG_BREACHED, breachedTicks);
@@ -983,6 +988,7 @@ public final class FormationRunner implements ActiveFormation {
     private FormationShape loadShape(CompoundTag tag) {
         int height = tag.contains(TAG_HEIGHT) ? tag.getInt(TAG_HEIGHT) : FormationShape.LOWEST_HEIGHT;
         ZoneForm form = ZoneForm.CODEC.byName(tag.getString(TAG_ZONE), ZoneForm.ROUND);
-        return new FormationShape(pos(), tag.getInt(TAG_RADIUS), height, form);
+        int depth = tag.contains(TAG_DEPTH) ? tag.getInt(TAG_DEPTH) : FormationShape.NORMAL_DEPTH;
+        return new FormationShape(pos(), tag.getInt(TAG_RADIUS), height, depth, form);
     }
 }

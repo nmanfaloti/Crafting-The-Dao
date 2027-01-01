@@ -16,15 +16,20 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param radius distance from the core to the corners along each axis, in blocks
  * @param height the zone goes up to this many blocks over the core
+ * @param depth  the zone goes down to this many blocks under the core
  */
-public record FormationShape(BlockPos core, int radius, int height, ZoneForm form) implements Zone {
-    /** The zone starts this many blocks under the core. */
-    private static final int BLOCKS_BELOW = 1;
+public record FormationShape(BlockPos core, int radius, int height, int depth, ZoneForm form) implements Zone {
+    /** The zone normally starts this many blocks under the core. */
+    public static final int NORMAL_DEPTH = 1;
     /** Height of the lowest zones, and of all those saved without their height. */
     public static final int LOWEST_HEIGHT = 4;
 
     /** How many runes can be added to a formation, see {@link #runeSlots()}. */
     public static final int RUNE_SLOTS = 4;
+
+    public FormationShape(BlockPos core, int radius, int height, ZoneForm form) {
+        this(core, radius, height, NORMAL_DEPTH, form);
+    }
 
     /** For when only the corners matter. */
     public FormationShape(BlockPos core, int radius) {
@@ -84,7 +89,7 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
 
     /** A block of the box around the zone, which may be out of the zone. */
     public BlockPos randomPosition(RandomSource random) {
-        return core.offset(random.nextInt(side()) - blockReach(), random.nextInt(layers()) - BLOCKS_BELOW,
+        return core.offset(random.nextInt(side()) - blockReach(), random.nextInt(layers()) - depth,
                 random.nextInt(side()) - blockReach());
     }
 
@@ -95,19 +100,19 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
 
     /** Blocks from its bottom to its top. */
     private int layers() {
-        return BLOCKS_BELOW + 1 + height;
+        return depth + 1 + height;
     }
 
     @Override
     public AABB bounds() {
         double sides = reach() - 0.5; // The block of the core already covers the rest
         return new AABB(core).inflate(sides, 0, sides).expandTowards(0, height, 0)
-                .expandTowards(0, -BLOCKS_BELOW, 0);
+                .expandTowards(0, -depth, 0);
     }
 
     /** The same with another form. */
     public FormationShape as(ZoneForm other) {
-        return new FormationShape(core, radius, height, other);
+        return new FormationShape(core, radius, height, depth, other);
     }
 
     /** Whether both zones share a place. For zones of different forms, whether their boxes do. */
@@ -123,9 +128,9 @@ public record FormationShape(BlockPos core, int radius, int height, ZoneForm for
     }
 
     /** Whether a position is in the zone, at least this many blocks away from its sides. */
-    public boolean containsDeeply(Vec3 position, double depth) {
-        return distanceFromCore(position.x, position.z) <= reach() - depth
-                && position.y >= core.getY() - BLOCKS_BELOW
+    public boolean containsDeeply(Vec3 position, double margin) {
+        return distanceFromCore(position.x, position.z) <= reach() - margin
+                && position.y >= core.getY() - depth
                 && position.y < core.getY() + height + 1;
     }
 
