@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/sculpted/spirit_anvil.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "transform": {
+    "translation": [
+      0.5,
+      0,
+      0.5
+    ],
+    "origin": "corner"
+  },
+  "textures": {
+    "particle": "ctdmod:block/sculpted/spirit_anvil"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        25,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    }
+  }
+}

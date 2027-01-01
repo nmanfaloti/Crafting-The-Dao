@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.client.forge.weapon;
 
+import javax.annotation.Nullable;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import java.util.HashMap;
@@ -32,6 +34,9 @@ final class WeaponMeshes {
     });
 
     static ShaderInstance shader;
+    static ShaderInstance spiritShader;
+    /** The widths of a piece that has its shape. */
+    private static final Matrix4f EVEN = new Matrix4f().set(new float[] {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1});
     /** By the code of the weapon. */
     private static final Map<Integer, Entry> MODELS = new HashMap<>();
 
@@ -120,6 +125,12 @@ final class WeaponMeshes {
      * @param grown how much of it exists yet, from the handle up, 0 to 1
      */
     static void drawForged(int code, Matrix4f pose, float light, float heat, float grown) {
+        drawForged(code, pose, light, heat, grown, null, 0);
+    }
+
+    /** @param widths of the piece against its final shape, at nine places from the handle to the tip in the first cells; null once it is right,
+     * @param bend how far its middle is from the line of its ends, for a length of 1 */
+    static void drawForged(int code, Matrix4f pose, float light, float heat, float grown, @Nullable Matrix4f widths, float bend) {
         VertexBuffer buffer = ready(code);
         if (buffer == null || grown <= 0) {
             return;
@@ -127,7 +138,55 @@ final class WeaponMeshes {
         Entry entry = MODELS.get(code);
         float size = 1 / (entry.high - entry.low);
         Matrix4f fitted = new Matrix4f(pose).scale(size).translate(0, -(entry.low + entry.high) / 2, 0);
+        if (shader != null && widths != null) {
+            shader.safeGetUniform("Forme").set(widths);
+            shader.safeGetUniform("Voile").set(bend);
+            shader.safeGetUniform("Bornes").set(entry.low, entry.high);
+        }
         draw(buffer, fitted, code, light, 0, heat, grown >= 1 ? WHOLE : Mth.lerp(grown, entry.low, entry.high));
+        if (shader != null && widths != null) {
+            shader.safeGetUniform("Forme").set(EVEN);
+            shader.safeGetUniform("Voile").set(0f);
+        }
+    }
+
+    /** The mould: the weapon to come, as a shape of light. */
+    static void drawMould(int code, Matrix4f pose, int rgb, float strength) {
+        if (ready(code) != null) {
+            Entry entry = MODELS.get(code);
+            spirit(code, new Matrix4f(pose).scale(1 / (entry.high - entry.low)).translate(0, -(entry.low + entry.high) / 2, 0), rgb, strength);
+        }
+    }
+
+    /** Draws a model as a shape of light. Ask for it before it has to be seen, with no strength: it takes a moment to sculpt. */
+    private static void spirit(int model, Matrix4f pose, int rgb, float strength) {
+        VertexBuffer buffer = ready(model);
+        if (buffer == null || spiritShader == null || strength < 0.004f) {
+            return;
+        }
+        ShaderInstance shader = spiritShader;
+        shader.safeGetUniform("Modele").set(pose);
+        shader.safeGetUniform("Temps").set((Util.getMillis() % 1_000_000) / 1000f);
+        shader.safeGetUniform("Force").set(Math.min(1, strength));
+        shader.safeGetUniform("Element").set((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
+        RenderSystem.setShaderTexture(0, NOISE);
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableCull();
+        buffer.bind();
+        // its nearest side first, without colour: only that one is lit
+        RenderSystem.depthMask(true);
+        RenderSystem.colorMask(false, false, false, false);
+        buffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shader);
+        RenderSystem.colorMask(true, true, true, true);
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        buffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shader);
+        VertexBuffer.unbind();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
     }
 
     /** Nothing is drawn nearer to the eye than {@code clear}, nor higher in the model than {@code born}. */

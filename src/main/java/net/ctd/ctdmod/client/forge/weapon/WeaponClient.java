@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.combat.anim.BowCarry;
 import net.ctd.ctdmod.client.fx.WorldEffects;
+import net.ctd.ctdmod.forge.Forge;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.forge.weapon.PowerPayload;
 import net.ctd.ctdmod.forge.weapon.SpiritWeaponItem;
@@ -68,6 +69,7 @@ public final class WeaponClient {
         modEventBus.addListener(WeaponClient::registerShader);
         modEventBus.addListener((RegisterClientExtensionsEvent event) ->
                 event.registerItem(new Held(), Stream.concat(ForgeWeapons.ALL.stream(), SectWeapons.ALL.stream()).map(item -> (Item) item.get()).toArray(Item[]::new)));
+        modEventBus.addListener((RegisterClientExtensionsEvent event) -> event.registerItem(new MoltenMetal(), Forge.MOLTEN_METAL.get()));
         NeoForge.EVENT_BUS.addListener(WeaponClient::onTick);
         NeoForge.EVENT_BUS.addListener(WeaponClient::onFov);
     }
@@ -76,6 +78,8 @@ public final class WeaponClient {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge_weapon"),
                     DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), shader -> WeaponMeshes.shader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "forge_spirit"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), shader -> WeaponMeshes.spiritShader = shader);
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
@@ -153,6 +157,10 @@ public final class WeaponClient {
     /** Called after the usual pose of a player. */
     public static void pose(LivingEntity entity, PlayerModel<?> model) {
         TemperFire.holder(entity);
+        if (MoltenMetal.pose(entity, model)) {
+            copyClothes(model);
+            return;
+        }
         PowerFx power = POWERS.isEmpty() ? null : POWERS.get(entity.getId());
         float[] pose = power == null ? null : power.pose();
         wrist = pose == null && entity.getMainHandItem().getItem() instanceof SpiritWeaponItem weapon && CARRIED.containsKey(weapon.kind()) ? carried(model, CARRIED.get(weapon.kind())) : WRIST;
