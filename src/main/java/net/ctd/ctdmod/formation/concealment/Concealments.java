@@ -76,7 +76,7 @@ public final class Concealments {
     }
 
     public static boolean hides(ServerPlayer player, BlockPos pos) {
-        return !isEmpty() && hidingFrom(player).stream().anyMatch(one -> one.zone().contains(pos));
+        return !isEmpty() && hidingFrom(player).stream().anyMatch(one -> one.hides(pos));
     }
 
     /** Whether some of a place is hidden from a player, who may be in another dimension. */
@@ -86,7 +86,7 @@ public final class Concealments {
 
     public static boolean hides(ServerPlayer player, Entity entity) {
         return !isEmpty() && player != entity
-                && hidingFrom(player).stream().anyMatch(one -> one.zone().contains(entity.position()));
+                && hidingFrom(player).stream().anyMatch(one -> one.hides(entity.blockPosition()));
     }
 
     /** A chunk as a player sees it. */

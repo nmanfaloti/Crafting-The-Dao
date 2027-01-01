@@ -20,6 +20,7 @@ import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.decor.Ambiences;
 import net.ctd.ctdmod.block.decor.ChainAnchorBlock;
+import net.ctd.ctdmod.block.living.LivingBuildBlock;
 import net.ctd.ctdmod.block.decor.CultBannerBlock;
 import net.ctd.ctdmod.block.decor.CushionBlock;
 import net.ctd.ctdmod.block.decor.DecorBlock;
@@ -224,6 +225,10 @@ public class CTDBlocks {
                     .sound(SoundType.WOOD))
     );
 
+    /** Moves the parts of a build; placed by the structures only, so it has no item. */
+    public static final DeferredBlock<LivingBuildBlock> LIVING_BUILD = DR.registerBlock("living_build", LivingBuildBlock::new,
+            Properties.of().noCollission().noOcclusion().noLootTable().strength(-1, 3600000));
+
     /** The runes have no item: they can only be drawn, see {@code RuneDrawing}. */
     public static final DeferredBlock<FormationRuneBlock> FORMATION_RUNE =
             DR.registerBlock("formation_rune", FormationRuneBlock::new, runeProperties());
@@ -279,6 +284,15 @@ public class CTDBlocks {
             DecorBlock.Ambience.NONE, new double[] {2, 0, 4, 14, 14, 12});
     public static final BlockDefinition<DecorBlock> FLOOR_LAMP = decor("Paper Floor Lamp", "floor_lamp", wood(15),
             DecorBlock.Ambience.NONE, new double[] {4, 0, 4, 12, 24, 12});
+
+    // Flowers of the sects; drawn by tools/decor/sect_flowers.py
+    public static final BlockDefinition<DecorBlock> SCARLET_PEONY = flower("Scarlet Peony", "scarlet_peony", MapColor.COLOR_RED, 0, 14);
+    public static final BlockDefinition<DecorBlock> AZURE_ORCHID = flower("Azure Orchid", "azure_orchid", MapColor.COLOR_LIGHT_BLUE, 0, 16);
+    public static final BlockDefinition<DecorBlock> GOLDEN_CHRYSANTHEMUM = flower("Golden Chrysanthemum", "golden_chrysanthemum", MapColor.COLOR_YELLOW, 0, 13);
+    public static final BlockDefinition<DecorBlock> INK_LOTUS = flower("Ink Lotus", "ink_lotus", MapColor.COLOR_BLACK, 6, 9);
+    public static final BlockDefinition<DecorBlock> VIPER_LILY = flower("Viper Lily", "viper_lily", MapColor.COLOR_LIGHT_GREEN, 5, 14);
+    public static final BlockDefinition<DecorBlock> WIDOW_BELL = flower("Widow Bell", "widow_bell", MapColor.COLOR_PURPLE, 4, 14);
+    public static final BlockDefinition<DecorBlock> GHOST_POPPY = flower("Ghost Poppy", "ghost_poppy", MapColor.SNOW, 4, 14);
 
     // Furniture of the demonic cult; drawn by tools/decor/demonic_cult_blocks.py
     public static final BlockDefinition<LitDecorBlock> BLOOD_BRAZIER = lit("Blood Brazier", "blood_brazier", iron(0), Ambiences.BLOOD_BRAZIER,
@@ -368,6 +382,11 @@ public class CTDBlocks {
             DecorBlock.Ambience ambience, double[]... boxes) {
         return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
                 ignored -> new DecorBlock(properties.noOcclusion(), ambience, boxes));
+    }
+
+    private static BlockDefinition<DecorBlock> flower(String englishName, String path, MapColor colour, int light, double height) {
+        return decor(englishName, path, Properties.of().mapColor(colour).instabreak().sound(SoundType.GRASS).noCollission().lightLevel(state -> light),
+                DecorBlock.Ambience.NONE, new double[] {2, 0, 2, 14, height, 14});
     }
 
     private static BlockDefinition<CushionBlock> cushion(String englishName, String path, int light, DecorBlock.Ambience ambience) {

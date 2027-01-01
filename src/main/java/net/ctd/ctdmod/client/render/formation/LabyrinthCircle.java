@@ -19,6 +19,8 @@ final class LabyrinthCircle implements FormationCircle {
     private static final int MAZE_TURN = 2400;
     private static final float TRIGRAM_DISTANCE = 0.8f;
     private static final float TRIGRAM_SIZE = 0.24f;
+    /** In blocks. The labyrinths of structures are so large that their trigrams would hide the ground. */
+    private static final float MAX_TRIGRAM_SIZE = 8;
     private static final float RING_WIDTH = 0.35f;
     // Rows of the picture of the lines
     private static final int COPPER = 0;
@@ -48,7 +50,7 @@ final class LabyrinthCircle implements FormationCircle {
         for (int i = 0; i < SIDES; i++) {
             float turn = (float) i / SIDES;
             painter.tile(TRIGRAMS, CirclePainter.x(runes * TRIGRAM_DISTANCE, turn),
-                    CirclePainter.z(runes * TRIGRAM_DISTANCE, turn), runes * TRIGRAM_SIZE, i, SIDES,
+                    CirclePainter.z(runes * TRIGRAM_DISTANCE, turn), Math.min(runes * TRIGRAM_SIZE, MAX_TRIGRAM_SIZE), i, SIDES,
                     Mth.clamp(trigrams - i, 0, 1));
             float shown = Mth.clamp(sides - i, 0, 1);
             drawSide(painter, runes, turn, CREAM, shown);
