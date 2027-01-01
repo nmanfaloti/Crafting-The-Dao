@@ -135,6 +135,8 @@ public class SectGameTests {
             long pieces = shown.stream().filter(stack -> stack.getItem() instanceof OutfitItem && member.outfit().equals(OutfitItem.outfit(stack))).count();
             check(h, pieces == outfit(h, member.outfit()).value().pieces().size(), "whole outfit of the " + rank + " of " + sect.key().location() + ", not " + pieces);
         }));
+        Outfit.all(registries).forEach(outfit -> check(h, shown.stream().filter(stack -> outfit.key().location().equals(OutfitItem.outfit(stack))).count() == outfit.value().pieces().size(),
+                "once in the tab: the whole outfit " + outfit.key().location()));
         h.succeed();
     }
 

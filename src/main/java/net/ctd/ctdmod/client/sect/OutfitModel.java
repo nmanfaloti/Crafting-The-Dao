@@ -38,12 +38,13 @@ final class OutfitModel {
     private OutfitModel(JsonObject json) {
         float size = GsonHelper.getAsFloat(json, "size");
         List<OutfitFloat> floats = StreamSupport.stream(GsonHelper.getAsJsonArray(json, "floats", new JsonArray()).spliterator(), false).map(each -> OutfitFloat.read(each.getAsJsonObject())).toList();
+        OutfitCape cape = json.has("cape") ? new OutfitCape(GsonHelper.getAsFloat(json, "cape")) : null;
         NAMES.forEach((slot, name) -> {
             if (json.has(name)) {
-                pieces.put(slot, new OutfitPiece(GsonHelper.getAsJsonArray(json, name), size, floats));
+                pieces.put(slot, new OutfitPiece(GsonHelper.getAsJsonArray(json, name), size, floats, slot == EquipmentSlot.CHEST ? cape : null));
             }
         });
-        person = json.has(PERSON) ? new OutfitPiece(GsonHelper.getAsJsonArray(json, PERSON), size, floats) : null;
+        person = json.has(PERSON) ? new OutfitPiece(GsonHelper.getAsJsonArray(json, PERSON), size, floats, null) : null;
     }
 
     static void register(RegisterClientReloadListenersEvent event) {

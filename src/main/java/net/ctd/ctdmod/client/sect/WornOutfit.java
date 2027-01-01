@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.sect.outfit.OutfitItem;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -22,7 +23,7 @@ final class WornOutfit implements IClientItemExtensions {
     public Model getGenericArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
         ResourceLocation outfit = OutfitItem.outfit(stack);
         OutfitPiece piece = outfit == null ? null : OutfitModel.of(outfit).map(model -> model.piece(slot)).orElse(null);
-        return new Worn(piece, OutfitPose.of(wearer, original));
+        return new Worn(piece, outfit, OutfitPose.of(wearer, original));
     }
 
     @Override
@@ -36,11 +37,13 @@ final class WornOutfit implements IClientItemExtensions {
     /** Lives as long as one piece is being drawn. */
     private static final class Worn extends Model {
         private final OutfitPiece piece;
+        private final ResourceLocation outfit;
         private final OutfitPose pose;
 
-        private Worn(OutfitPiece piece, OutfitPose pose) {
+        private Worn(OutfitPiece piece, ResourceLocation outfit, OutfitPose pose) {
             super(RenderType::armorCutoutNoCull);
             this.piece = piece;
+            this.outfit = outfit;
             this.pose = pose;
         }
 
@@ -48,6 +51,7 @@ final class WornOutfit implements IClientItemExtensions {
         public void renderToBuffer(PoseStack stack, VertexConsumer out, int light, int overlay, int color) {
             if (piece != null) {
                 piece.draw(stack, out, pose, light, overlay, color);
+                piece.drawInked(stack, Minecraft.getInstance().renderBuffers().bufferSource(), OutfitItem.texture(outfit), pose, light, overlay);
             }
         }
     }

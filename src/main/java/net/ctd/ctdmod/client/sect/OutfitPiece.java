@@ -2,6 +2,7 @@ package net.ctd.ctdmod.client.sect;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -12,6 +13,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
@@ -19,10 +22,13 @@ import net.minecraft.util.Mth;
  * so that they do not come through it.
  */
 final class OutfitPiece {
-    /** In the files: the part, whether it shines, four corners, its place in the picture, and what it floats with, if it does. */
+    /** In the files: the part, its shine, four corners, its place in the picture, and what it floats with, if it does. */
     private static final int CORNERS = 2;
     private static final int PLACE = CORNERS + 12;
     private static final int FLOATS = PLACE + 4;
+    /** The shines: as the light of the world shows it, glowing, or under ink that moves. */
+    private static final int GLOWS = 1;
+    private static final int INKED = 2;
     /** For what is sewn on the body. */
     private static final int FIXED = -1;
     /** From the ground to the neck, in pixels. */
@@ -48,24 +54,28 @@ final class OutfitPiece {
     private static final float BEHIND = 3.5f;
     private static final float FAR_BEHIND = 6;
     private static final float LOOSE = 0.35f;
-    /** Followed instead of a joint by what hangs. */
+    /** Followed instead of a joint by what hangs, and by a cape that is lifted in one piece. */
     private static final int HANGS = -1;
+    private static final int CAPE = -2;
 
     private final FloatArrayList points = new FloatArrayList();
     private final FloatArrayList pictures = new FloatArrayList();
     private final FloatArrayList normals = new FloatArrayList();
-    /** For each face: whether it shines. */
+    /** For each face: its shine. */
     private final IntArrayList shines = new IntArrayList();
     /** For each face: which of {@link #floats} moves it, or {@link #FIXED}. */
     private final IntArrayList moved = new IntArrayList();
     private final List<OutfitFloat> floats;
-    /** For each point: the joint it follows, or {@link #HANGS}. */
+    @Nullable
+    private final OutfitCape cape;
+    /** For each point: the joint it follows, {@link #HANGS} or {@link #CAPE}. */
     private final IntArrayList follows = new IntArrayList();
     private final Vector3f low = new Vector3f(Float.MAX_VALUE);
     private final Vector3f high = new Vector3f(-Float.MAX_VALUE);
 
-    OutfitPiece(JsonArray faces, float size, List<OutfitFloat> floats) {
+    OutfitPiece(JsonArray faces, float size, List<OutfitFloat> floats, @Nullable OutfitCape cape) {
         this.floats = floats;
+        this.cape = cape;
         for (var each : faces) {
             JsonArray face = each.getAsJsonArray();
             Vector3f[] corners = new Vector3f[4];
@@ -83,6 +93,8 @@ final class OutfitPiece {
             Face sewn = new Face(corners, picture, face.get(1).getAsInt(), isFloating ? face.get(FLOATS).getAsInt() : FIXED);
             if (isFloating) {
                 keep(sewn, joint.ordinal(), 0);
+            } else if (cape != null && joint == Joint.CHEST && cape.holds(corners)) {
+                keep(sewn, CAPE, 0);
             } else {
                 add(sewn, joint);
             }
@@ -208,19 +220,36 @@ final class OutfitPiece {
         return Math.max(size.x, Math.max(size.y, size.z)) / 16;
     }
 
+    /** All of it but what has ink over it. */
     void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color) {
+        draw(stack, out, body, light, overlay, color, false);
+    }
+
+    /** What has ink over it, if anything. To call last: another buffer is opened, and that of the rest may close. */
+    void drawInked(PoseStack stack, MultiBufferSource buffers, ResourceLocation texture, OutfitPose body, int light, int overlay) {
+        if (shines.contains(INKED)) {
+            draw(stack, buffers.getBuffer(MovingInk.over(texture)), body, light, overlay, -1, true);
+        }
+    }
+
+    private void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color, boolean inked) {
         PoseStack.Pose place = stack.last();
         Vector3f point = new Vector3f();
         Vector3f normal = new Vector3f();
         Matrix4f blend = new Matrix4f();
         Matrix4f[] moves = floats.stream().map(body::of).toArray(Matrix4f[]::new);
+        Matrix4f lifted = cape == null ? null : cape.move(body);
         for (int face = 0; face < faces(); face++) {
-            int shown = shines.getInt(face) == 0 ? light : LightTexture.FULL_BRIGHT;
+            if (shines.getInt(face) == INKED != inked) {
+                continue;
+            }
+            int shown = shines.getInt(face) == GLOWS ? LightTexture.FULL_BRIGHT : light;
             Matrix4f floating = moved.getInt(face) == FIXED ? null : moves[moved.getInt(face)];
             for (int i = 4 * face; i < 4 * face + 4; i++) {
                 point.set(points.getFloat(3 * i), points.getFloat(3 * i + 1), points.getFloat(3 * i + 2));
+                int tint = inked ? MovingInk.place(point) : color;
                 int joint = follows.getInt(i);
-                Matrix4f move = joint == HANGS ? hanging(body, point, blend) : body.of(Joint.ALL[joint]);
+                Matrix4f move = joint == CAPE ? lifted : joint == HANGS ? hanging(body, point, blend) : body.of(Joint.ALL[joint]);
                 normal.set(normals.getFloat(3 * face), normals.getFloat(3 * face + 1), normals.getFloat(3 * face + 2));
                 if (floating != null) {
                     floating.transformPosition(point);
@@ -228,7 +257,7 @@ final class OutfitPiece {
                 }
                 move.transformPosition(point);
                 move.transformDirection(normal).normalize();
-                out.addVertex(place, point.x, point.y, point.z).setColor(color).setUv(pictures.getFloat(2 * i), pictures.getFloat(2 * i + 1)).setOverlay(overlay).setLight(shown)
+                out.addVertex(place, point.x, point.y, point.z).setColor(tint).setUv(pictures.getFloat(2 * i), pictures.getFloat(2 * i + 1)).setOverlay(overlay).setLight(shown)
                         .setNormal(place, normal.x, normal.y, normal.z);
             }
         }

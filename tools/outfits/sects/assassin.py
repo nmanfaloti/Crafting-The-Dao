@@ -165,14 +165,14 @@ def crest(x, seed, rough):
     return 0.5 + sum(k * math.sin(x * f * rough + seed * n) for k, f, n in ((0.26, 0.21, 1.7), (0.15, 0.53, 2.9), (0.09, 1.13, 4.3)))
 
 
-def landscape(box):
-    """One painting over all the panels of the cape, by the place of each pixel: a golden sun, two ranges lost in the mist at their foot, fresh ink at the bottom."""
+def landscape(box, inked=True):
+    """One painting over all the panels of the cape, by the place of each pixel: a golden sun, two ranges lost in the mist at their foot, fresh ink at the bottom unless a shader lays it."""
     places = {side: corners for side, corners, _ in box.faces()}
 
     def paint(u, v, w, h, side):
         a, b, _, d = places[side]
         x, y = (a[i] + (b[i] - a[i]) * u / w + (d[i] - a[i]) * v / h for i in (0, 1))
-        if y < 0.5 + 8 * crest(x, 5, 1.1):
+        if inked and y < 0.5 + 8 * crest(x, 5, 1.1):
             return BLACK
         for colour, foot, tall, seed, rough in ((rgb("#77757F"), 5.5, 8, 2, 0.9), (rgb("#BDBBC2"), 10.5, 7, 1, 0.8)):
             top = foot + tall * crest(x, seed, rough)
@@ -200,7 +200,7 @@ def ink_robe():
     black, brass = plain(BLACK, 0.12), plain(BRASS, 0.1)
     out = []
     for leg, x in (("right_leg", -4.05), ("left_leg", 0.05)):
-        out += [Box(leg, (x - 0.1, 0, -2.2), (4.2, 12, 4.4), black), Box(leg, (x - 0.2, 0, -3.4), (4.4, 1.6, 5.9), edged(plain(SOOT, 0.1), SHEET, 1, ("bottom",)))]
+        out += [Box(leg, (x - 0.1, 7, -2.2), (4.2, 5, 4.4), black), Box(leg, (x - 0.1, 0, -2.2), (4.2, 7, 4.4), black), Box(leg, (x - 0.2, 0, -3.4), (4.4, 1.6, 5.9), edged(plain(SOOT, 0.1), SHEET, 1, ("bottom",)))]
     out += [Box("body", (-4.5, 12, -2.55), (9, 12.2, 5.1), plain(SHEET, 0.06)), bar("body", (-3.6, 24.2, -2.7), (0, 19, -2.7), 2, black), bar("body", (3.6, 24.2, -2.8), (-3, 15, -2.8), 2, black),
             Box("body", (-5, 12.1, -3.2), (10, 3.4, 6.4), edged(black, BRASS, 1, ("top", "bottom"))), Box("body", (-5.1, 13.5, -3.35), (10.2, 0.6, 6.7), plain(SHEET, 0.06))] + jewel("body", 0, 13.8, -4.3, 3, BLACK, BRASS)
     for long, flare, off, paint in ((11.9, 7, 0, edged(falling(SHEET, rgb("#B9B7BC"), 1, 0, 0.5), BLACK, 1)), (8.6, 15, 0.8, striped)):
@@ -210,41 +210,41 @@ def ink_robe():
     out += [Box("body", (-2, 2.4, -4.4), (4, 10, 0.6), striped, (6, 0, 0), (0, 12.4, -4))] + jewel("body", 0, 4.9, -5.6, 1.7, BLACK, BRASS)
     for i, (arm, s) in enumerate((("right_arm", -1), ("left_arm", 1))):
         x, tilt, root = s * 6, (0, 0, s * 4), (s * 6, 17, 0)
-        out += [Box(arm, (x - 2.25, 14, -2.25), (4.5, 10.1, 4.5), plain(SHEET, 0.06)), Box(arm, (x - 2.7, 16.6, -2.8), (5.4, 3.6, 5.6), plain(SHEET, 0.06)), Box(arm, (x - 3.1, 13, -3.3), (6.2, 4.4, 6.6), dipped(1.8, i), tilt, root),
-                Box(arm, (x - 2.4, 9.4, 0.6), (4.8, 4.2, 2.9), dipped(2.6, i + 2), tilt, root), Box(arm, (x - 3.25, 17, -3.45), (6.5, 0.7, 6.9), brass, tilt, root), Box(arm, (x - 2.5, 12.3, -2.5), (5, 1.2, 5), brass)]
-        # three light plates on the shoulder
-        for wide, low, lean in ((7.6, 18.2, 20), (7.2, 20.2, 15), (6.6, 22.3, 9)):
-            out.append(Box(arm, (s * 6.2 - wide / 2, low, -wide / 2), (wide, 2.6, wide), laced, (0, 0, s * lean), (s * 4.6, 24, 0)))
+        out += [Box(arm, (x - 2.25, 14, -2.25), (4.5, 10.1, 4.5), plain(SHEET, 0.06)), Box(arm, (x - 2.5, 16.6, -2.55), (5, 3.6, 5.1), plain(SHEET, 0.06)), Box(arm, (x - 2.8, 13, -3), (5.6, 4.4, 6), dipped(1.8, i), tilt, root),
+                Box(arm, (x - 2.4, 9.4, 0.6), (4.8, 4.2, 2.9), dipped(2.6, i + 2), tilt, root), Box(arm, (x - 2.95, 17, -3.15), (5.9, 0.7, 6.3), brass, tilt, root), Box(arm, (x - 2.5, 12.3, -2.5), (5, 1.2, 5), brass)]
+        # two light plates on the shoulder, no wider than the arm
+        for wide, low, tall, lean, paint in ((5.4, 19.4, 3, 5, laced), (5.2, 21.9, 2.5, 3, edged(plain(BLACK, 0.1), SHEET, 1))):
+            out.append(Box(arm, (s * 6.1 - wide / 2, low, -wide / 2), (wide, tall, wide), paint, (0, 0, s * lean), (s * 4.6, 24, 0)))
     return out
 
 
 def ink_hat():
-    """Wider than any other, black, eight ribs of gold, two tassels, strips of writing, a veil in the back."""
-    low, far, steps, brass = 32.1, 15.5, 6, plain(BRASS, 0.1)
+    """Black, eight ribs of gold, two tassels, strips of writing, a veil in the back."""
+    low, far, steps, rise, brass = 31.1, 11.6, 6, 0.72, plain(BRASS, 0.1)
     out = disc("head", 5.4, low - 0.6, 2.6, plain(BLACK, 0.1)) + disc("head", far + 0.25, low - 0.35, 0.45, brass)
     for i in range(steps):
-        out += disc("head", 14.8 * (1 - i / steps) + 0.7, low + 1.25 * i, 1.35, plain(tone(SOOT, 0.5 * i - 0.6), 0.18))
-    out += disc("head", 1.6, low + 1.25 * steps, 0.7, brass) + [Box("head", (-0.8, low + 1.25 * steps + 0.5, -0.8), (1.6, 1.6, 1.6), brass, (0, 45, 0))]
+        out += disc("head", (far - 0.7) * (1 - i / steps) + 0.7, low + rise * i, rise + 0.1, plain(tone(SOOT, 0.5 * i - 0.6), 0.18))
+    out += disc("head", 1.6, low + rise * steps, 0.6, brass) + [Box("head", (-0.7, low + rise * steps + 0.4, -0.7), (1.4, 1.2, 1.4), brass, (0, 45, 0))]
 
     def slope(angle, r):
         a = math.radians(angle)
-        return math.sin(a) * r, low + 1.35 + (far - r) * 0.505, -math.cos(a) * r
+        return math.sin(a) * r, low + rise + 0.35 + (far - r) * rise * steps / far, -math.cos(a) * r
     for i in range(8):
-        out += [bar("head", slope(45 * i + 22.5, 1.5), slope(45 * i + 22.5, far + 0.1), 0.5, brass), around("head", 45 * i + 22.5, 15.2, low - 0.3, (1.1, 1.5, 1), brass)]
+        out += [bar("head", slope(45 * i + 22.5, 1.5), slope(45 * i + 22.5, far + 0.1), 0.5, brass), around("head", 45 * i + 22.5, far - 0.3, low - 0.3, (1.1, 1.5, 1), brass)]
     for s in (-1, 1):
-        x, _, z = slope(s * 67.5, 15.7)
-        out += [bar("head", (x, low, z), (x, low - 3, z), 0.35, brass)] + tassel("head", x, low - 3, z, 4) + [around("head", s * 100, 12.6, low - 19, (3, 19, 0.35), letters, -3)]
+        x, _, z = slope(s * 67.5, far + 0.2)
+        out += [bar("head", (x, low, z), (x, low - 3, z), 0.35, brass)] + tassel("head", x, low - 3, z, 4) + [around("head", s * 100, 9.8, low - 15, (2.4, 15, 0.35), letters, -3)]
     for angle in (-128, -154, 180, 154, 128):
-        out.append(around("head", angle, 11.4, low - 7.4, (5.4, 7.4, 0.35), edged(plain(BLACK, 0.12), SHEET, 1, ("bottom",)), -4))
+        out.append(around("head", angle, 8.4, low - 7.4, (4.1, 7.4, 0.35), edged(plain(BLACK, 0.12), SHEET, 1, ("bottom",)), -4))
     return out
 
 
 def primordial():
-    """5. The master of ink: black and paper, a landscape painted on a great cape, gold and jade for the rest. The ink at the bottom of the cape is to move, by a shader."""
+    """5. The master of ink: black and paper, a landscape painted on a great cape, gold and jade for the rest. In the game the ink and the mist of the cape move, by a shader."""
     out = body(plain(BLACK, 0.12)) + ink_robe() + ink_hat()
-    for x, wide, long, turn, z in ((-8, 5.6, 22, -23, 4), (8, 5.6, 22, 23, 4), (-4.3, 6, 23.6, -11, 4.3), (4.3, 6, 23.6, 11, 4.3), (0, 7, 24.2, 0, 4.8)):
+    for x, wide, long, turn, z in ((-6.4, 4.8, 22.4, -11, 4), (6.4, 4.8, 22.4, 11, 4), (-3.6, 5.2, 23.6, -5, 4.3), (3.6, 5.2, 23.6, 5, 4.3), (0, 6, 24.2, 0, 4.8)):
         panel = Box("body", (x - wide / 2, 24.3 - long, z), (wide, long, 0.7), None, (-14, 0, turn), (x * 0.65, 24.3, z))
-        panel.paint = landscape(panel)
+        panel.paint, panel.under_ink = landscape(panel), landscape(panel, False)
         out.append(panel)
     # what holds it: a collar, two clasps and their chain, a knot in the back
     out += [Box("body", (-6.2, 22.3, -3.6), (12.4, 2.4, 7.4), edged(plain(BLACK, 0.12), BRASS, 1)), Box("body", (-4.9, 23.4, 1.6), (9.8, 2.6, 3.2), edged(plain(SHEET, 0.06), BRASS, 1, ("top",)), (-10, 0, 0))]
@@ -253,7 +253,7 @@ def primordial():
         out += jewel("body", s * 4.7, 22.3, -4.6, 1.9, BRASS, CELADON) + chain("body", [(s * 6.4, 23, 4.9), (s * 3.4, 21.4, 6.4), (0, 22, 6.8)], 0.5)
     out += [Box("body", (-1.5, 20.6, 6.4), (3, 3, 0.9), plain(BRASS, 0.1), (0, 0, 45)), Box("body", (-0.9, 21.2, 7), (1.8, 1.8, 0.7), plain(CELADON, 0.05), (0, 0, 45))]
     # the pendant at the sash
-    return out + chain("body", [(-3.4, 13.6, -3.9), (-3.9, 10.6, -4.9)], 0.45) + [Box("body", (-4.9, 8.6, -5.4), (2, 2, 0.8), plain(CELADON, 0.05), (0, 0, 45)), Box("body", (-4.3, 9.2, -5.6), (0.8, 0.8, 1.1), plain(BLACK, 0.1), (0, 0, 45))] + tassel("body", -3.9, 8, -5, 3.4)
+    return out + chain("body", [(-3.4, 13.6, -3.9), (-3.9, 10.6, -4.9)], 0.45) + [Box("body", (-4.9, 8.6, -5.4), (2, 2, 0.8), plain(CELADON, 0.05), (0, 0, 45)), Box("body", (-4.3, 9.2, -5.6), (0.8, 0.8, 1.1), plain(BLACK, 0.1), (0, 0, 45))]
 
 
 OUTFITS = {"earthly": earthly, "heavenly": heavenly, "divine": divine, "immortal": immortal, "primordial": primordial}

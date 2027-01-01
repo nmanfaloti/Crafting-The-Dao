@@ -1,10 +1,11 @@
 """
 Puts the outfits in the game: for each one the volumes of its pieces, their picture, and the skin of the one who is born in it.
 
-    python tools/outfits/sects/export.py [sect...]
+    python tools/outfits/sects/export.py [sect | sect/rank...]
 
 Volumes are outfits/<sect>_<rank>.json: for each piece a list of faces, each one as
-[part, glows, x, y, z of the four corners from the top left clockwise, u, v, width, height in the picture, and which one of "floats" it is if it floats].
+[part, shine, x, y, z of the four corners from the top left clockwise, u, v, width, height in the picture, and which one of "floats" it is if it floats].
+Shine is 0 for what the light of the world shows, 1 for what glows, 2 for what has ink that moves over it.
 """
 import importlib
 import json
@@ -16,7 +17,7 @@ from dataclasses import asdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import leaders
-from pieces import BARE, CHEST, LEGS, PERSON, PIECES, is_bare, piece
+from pieces import BARE, CAPES, CHEST, LEGS, PERSON, PIECES, is_bare, piece
 from tailor import PIVOTS, Box, sheet
 
 SECTS = ("mont_hua", "demon_celeste", "tang", "shaolin", "wudang", "peng", "yang", "taoistes", "namgung", "dongying")
@@ -26,6 +27,8 @@ PARTS = list(PIVOTS)
 SKIN = {"head": (0, 0), "body": (16, 16), "right_arm": (40, 16), "left_arm": (32, 48), "right_leg": (0, 16), "left_leg": (16, 48)}
 # what is worn right on the skin stands this far from it, in pixels
 OFF = 0.1
+# the shine of what has ink over it
+INKED = 2
 
 
 def png(path, picture):
@@ -72,6 +75,9 @@ def sorted_boxes(boxes, name):
 
 
 def export(name, boxes):
+    for box in boxes:
+        if box.under_ink:
+            box.paint, box.glow = box.under_ink, INKED
     pieces, bare = sorted_boxes(boxes, name)
     size, picture, faces = sheet([box for p in PIECES for box in pieces[p]])
     # the sheet gives the faces in the order of the boxes, without the empty ones
@@ -82,7 +88,7 @@ def export(name, boxes):
         model[p] = [[PARTS.index(part), int(glow), *(round(c, 3) for corner in corners for c in corner), *place, *([floats.index(how)] if how else [])] for part, corners, place, glow, how in (next(left) for _ in range(count))]
     assert next(left, None) is None
     with open(f"{ASSETS}/outfits/{name}.json", "w", newline="\n") as out:
-        rows = [f'  "size": {size}'] + ([f'  "floats": {json.dumps([asdict(how) for how in floats])}'] if floats else []) + [f'  "{p}": [\n' + ",\n".join("    " + json.dumps(f, separators=(",", ":")) for f in model[p]) + "\n  ]" for p in PIECES if model[p]]
+        rows = [f'  "size": {size}'] + ([f'  "floats": {json.dumps([asdict(how) for how in floats])}'] if floats else []) + ([f'  "cape": {CAPES[name]}'] if name in CAPES else []) + [f'  "{p}": [\n' + ",\n".join("    " + json.dumps(f, separators=(",", ":")) for f in model[p]) + "\n  ]" for p in PIECES if model[p]]
         out.write("{\n" + ",\n".join(rows) + "\n}\n")
     png(f"{ASSETS}/textures/entity/outfit/{name}.png", picture)
     png(f"{ASSETS}/textures/entity/outfit/{name}_skin.png", skin(bare))
@@ -92,6 +98,8 @@ def export(name, boxes):
 if __name__ == "__main__":
     for folder in ("outfits", "textures/entity/outfit"):
         os.makedirs(f"{ASSETS}/{folder}", exist_ok=True)
-    for sect in sys.argv[1:] or SECTS:
+    for asked in sys.argv[1:] or SECTS:
+        sect, _, only = asked.partition("/")
         for rank, make in leaders.outfits(sect, importlib.import_module(sect)).items():
-            export(f"{sect}_{rank}", make())
+            if only in ("", rank):
+                export(f"{sect}_{rank}", make())

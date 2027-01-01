@@ -3,6 +3,8 @@ package net.ctd.ctdmod.sect.outfit;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.ctd.ctdmod.CTDMod;
@@ -70,9 +72,11 @@ public final class SectOutfits {
         return each(registries, (sect, rank, member) -> member.weapon().stream().map(weapon -> weapon.item().getDefaultInstance()));
     }
 
-    /** All they wear, sect by sect. */
+    /** All they wear, sect by sect, then the outfits that belong to no sect. */
     public static Stream<ItemStack> outfits(HolderLookup.Provider registries) {
-        return each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()));
+        Set<ResourceLocation> ofSects = Sect.all(registries).flatMap(sect -> sect.value().members().values().stream()).map(Sect.Member::outfit).collect(Collectors.toSet());
+        return Stream.concat(each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream())),
+                Outfit.all(registries).filter(outfit -> !ofSects.contains(outfit.key().location())).flatMap(outfit -> OutfitItem.all(outfit).stream()));
     }
 
     @FunctionalInterface

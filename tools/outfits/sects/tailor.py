@@ -134,8 +134,9 @@ class Box:
     """
     A painted box: its low corner, its size, and a turn around a point. own: it is flesh, that nobody else can wear.
     piece: which one it belongs to, when its place does not tell it. floats: how it moves by itself.
+    under_ink: how it is painted in the game, where a shader lays ink that moves over it.
     """
-    piece = floats = None
+    piece = floats = under_ink = None
 
     def __init__(self, part, low, size, paint, turn=None, around=None, glow=False, own=False):
         self.glow, self.own = glow, own
