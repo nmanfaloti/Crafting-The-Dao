@@ -3,6 +3,8 @@ package net.ctd.ctdmod.sect.outfit;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.ctd.ctdmod.CTDMod;
@@ -10,6 +12,7 @@ import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.SectMember;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -70,9 +73,16 @@ public final class SectOutfits {
         return each(registries, (sect, rank, member) -> member.weapon().stream().map(weapon -> weapon.item().getDefaultInstance()));
     }
 
-    /** All they wear, sect by sect. */
+    /** All they wear, sect by sect, then the outfits that belong to no sect. */
     public static Stream<ItemStack> outfits(HolderLookup.Provider registries) {
-        return each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()));
+        return Stream.concat(each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream())),
+                withoutSect(registries).flatMap(outfit -> OutfitItem.all(outfit).stream()));
+    }
+
+    /** The outfits that belong to no sect. */
+    public static Stream<Holder.Reference<Outfit>> withoutSect(HolderLookup.Provider registries) {
+        Set<ResourceLocation> ofSects = Sect.all(registries).flatMap(sect -> sect.value().members().values().stream()).map(Sect.Member::outfit).collect(Collectors.toSet());
+        return Outfit.all(registries).filter(outfit -> !ofSects.contains(outfit.key().location()));
     }
 
     @FunctionalInterface

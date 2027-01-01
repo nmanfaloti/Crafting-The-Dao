@@ -89,10 +89,13 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     private static final EntityDataAccessor<String> PATH = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
     /** Their place in a sect, as {@link SectMember#told}: nothing for those who wander. */
     private static final EntityDataAccessor<String> SECT = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
+    /** The armour of no sect that they wear: nothing for most. */
+    private static final EntityDataAccessor<String> ARMOUR = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.STRING);
     /** Of the fight they lead. */
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(WanderingCultivator.class, EntityDataSerializers.INT);
     private static final String EXILE_TAG = "Exile";
     private static final String PATH_TAG = "Path";
+    private static final String ARMOUR_TAG = "Armour";
     private static final String HOSTILE_TAG = "Hostile";
     private static final String ELDER_TAG = "Elder";
     private static final String TEMPERAMENT_TAG = "Temperament";
@@ -155,6 +158,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         builder.define(PATH, CultivatorPath.UNORTHODOX.location().toString());
         builder.define(SECT, "");
         builder.define(PHASE, 0);
+        builder.define(ARMOUR, "");
     }
 
     // ------------------------------------------------------------------ who they are
@@ -239,6 +243,17 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         entityData.set(SECT, place.told());
     }
 
+    /** From now on they are seen in this armour, and may leave a piece of it. It does not protect them: their skill already tells how much they stand. */
+    public void wear(ResourceLocation outfit) {
+        entityData.set(ARMOUR, outfit.toString());
+    }
+
+    /** That of their sect, or the armour they found. Nothing for those in the plain clothes of their path. */
+    public Optional<ResourceLocation> outfit() {
+        return member().flatMap(place -> place.rules(registryAccess())).map(Sect.Member::outfit)
+                .or(() -> Optional.of(entityData.get(ARMOUR)).filter(told -> !told.isEmpty()).map(ResourceLocation::parse));
+    }
+
     public boolean isHostile() {
         return hostile;
     }
@@ -306,7 +321,9 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData group) {
         RandomSource random = level.getRandom();
         List<Holder.Reference<CultivatorPath>> paths = CultivatorPath.all(registryAccess());
-        beBorn(paths.get(random.nextInt(paths.size())), DuelSkill.values()[random.nextInt(DuelSkill.values().length)], random);
+        Holder.Reference<CultivatorPath> path = paths.get(random.nextInt(paths.size()));
+        beBorn(path, DuelSkill.values()[random.nextInt(DuelSkill.values().length)], random);
+        dress(path.value(), random);
         return super.finalizeSpawn(level, difficulty, reason, group);
     }
 
@@ -317,6 +334,11 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         List<String> learned = skill.learned ? CombatStyles.common(registryAccess()).filter(style -> CombatStyles.weapon(style).equals(weapon)).toList() : List.of();
         become(skill, learned.isEmpty() ? weapon : learned.get(random.nextInt(learned.size())));
         setTemperament(Temperament.MARKED.get(random.nextInt(Temperament.MARKED.size())));
+    }
+
+    /** Some of those who wander have found armour on their way: chance tells who, and which. */
+    public void dress(CultivatorPath path, RandomSource random) {
+        Optional.ofNullable(path.armour().get(skill())).flatMap(armour -> armour.pick(random.nextFloat(), random.nextFloat())).ifPresent(this::wear);
     }
 
     /** The movements are those of a right hand. */
@@ -346,6 +368,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         tag.putBoolean(IDLE_TAG, idle);
         tag.putString(PATH_TAG, entityData.get(PATH));
         tag.putBoolean(HOSTILE_TAG, hostile);
+        tag.putString(ARMOUR_TAG, entityData.get(ARMOUR));
         member().ifPresent(place -> place.save(tag));
         if (elder != null) {
             tag.putUUID(ELDER_TAG, elder);
@@ -376,6 +399,10 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
         ResourceLocation path = ResourceLocation.tryParse(tag.getString(PATH_TAG));
         if (tag.contains(PATH_TAG) && path != null) {
             take(path, tag.getBoolean(HOSTILE_TAG));
+        }
+        ResourceLocation armour = ResourceLocation.tryParse(tag.getString(ARMOUR_TAG));
+        if (armour != null && !armour.getPath().isEmpty()) {
+            wear(armour);
         }
         elder = tag.hasUUID(ELDER_TAG) ? tag.getUUID(ELDER_TAG) : null;
         visit = Visit.load(tag);
@@ -552,7 +579,7 @@ public final class WanderingCultivator extends PathfinderMob implements CombatFo
     }
 
     private void leaveClothes() {
-        member().flatMap(place -> place.rules(registryAccess())).flatMap(rules -> registryAccess().registryOrThrow(CTDRegistries.OUTFIT).getHolder(Outfit.key(rules.outfit())))
+        outfit().flatMap(outfit -> registryAccess().registryOrThrow(CTDRegistries.OUTFIT).getHolder(Outfit.key(outfit)))
                 .flatMap(outfit -> OutfitItem.left(outfit, random.nextFloat(), random.nextFloat())).ifPresent(this::spawnAtLocation);
     }
 

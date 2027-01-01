@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
-/** The wide pointed hat of those whose path has one. */
+/** The wide pointed hat of those whose path has one, unless they wear armour. */
 final class WideHatLayer extends RenderLayer<WanderingCultivator, PlayerModel<WanderingCultivator>> {
     private static final int SHEET = 64;
 
@@ -40,7 +40,7 @@ final class WideHatLayer extends RenderLayer<WanderingCultivator, PlayerModel<Wa
     @Override
     public void render(PoseStack stack, MultiBufferSource buffers, int light, WanderingCultivator one, float limbSwing, float limbSwingAmount, float partialTick, float age, float headYaw,
             float headPitch) {
-        if (one.isInvisible()) {
+        if (one.isInvisible() || one.outfit().isPresent()) {
             return;
         }
         one.path().flatMap(CultivatorPath::hat).ifPresent(texture -> {

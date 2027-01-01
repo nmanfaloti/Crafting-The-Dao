@@ -9,7 +9,7 @@
     "ShulkerBulletAccessor", "SwordOnBackMixin", "TrackedEntityAccessor", "TrackedEntityMixin", "VanillaRegistriesMixin", "VillagerDayMixin", "VillagerWorkMixin", "WorldDimensionsMixin",
     "TreeFeatureMixin"],
   "client": ["CampfireBlockEntityMixin", "CameraMixin", "ClientLevelMixin", "CombatPoseMixin", "CombatUseMixin", "EntityMixin", "EntityRenderDispatcherMixin", "ForgeWeaponPoseMixin", "HeldProjectileMixin", "HumanoidArmorLayerMixin", "ItemInHandLayerMixin",
-    "LivingEntityRendererMixin", "MinecraftMixin", "PhantomCollisionMixin",
+    "LivingEntityRendererMixin", "MinecraftMixin", "OutfitLayerMixin", "PhantomCollisionMixin",
     "PlayerModelMixin",
     "PlayerRendererMixin", "RestingHandMixin", "SalutePoseMixin", "SeatedPoseMixin", "WinterSkyMixin"],
   "injectors": { "defaultRequire": 1 }

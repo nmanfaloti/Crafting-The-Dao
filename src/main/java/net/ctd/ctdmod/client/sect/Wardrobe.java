@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.sect.outfit.OutfitItem;
@@ -40,16 +39,20 @@ final class Wardrobe {
     /** A hat hides the hair under it. */
     static void draw(PoseStack stack, MultiBufferSource buffers, int light, int overlay, OutfitPose pose, ResourceLocation clothes, ResourceLocation head) {
         boolean hasHat = OutfitModel.of(clothes).filter(model -> model.piece(EquipmentSlot.HEAD) != null).isPresent();
-        OutfitModel.of(clothes).ifPresent(model -> model.pieces().forEach(piece -> piece.draw(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(OutfitItem.texture(clothes))), pose, light, overlay, -1)));
+        OutfitModel.of(clothes).ifPresent(model -> model.pieces().forEach(piece -> draw(piece, stack, buffers, light, overlay, pose, clothes)));
         OutfitModel.of(head).ifPresent(model -> {
-            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(OutfitItem.texture(head)));
             if (model.person() != null) {
-                model.person().draw(stack, out, pose, light, overlay, -1);
+                draw(model.person(), stack, buffers, light, overlay, pose, head);
             }
             if (!hasHat && model.piece(EquipmentSlot.HEAD) != null) {
-                model.piece(EquipmentSlot.HEAD).draw(stack, out, pose, light, overlay, -1);
+                draw(model.piece(EquipmentSlot.HEAD), stack, buffers, light, overlay, pose, head);
             }
         });
+    }
+
+    private static void draw(OutfitPiece piece, PoseStack stack, MultiBufferSource buffers, int light, int overlay, OutfitPose pose, ResourceLocation from) {
+        ResourceLocation texture = OutfitItem.texture(from);
+        piece.draw(stack, buffers, RenderType.entityCutoutNoCull(texture), texture, pose, light, overlay);
     }
 
     private static ResourceLocation outfit(String name) {

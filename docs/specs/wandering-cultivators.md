@@ -58,6 +58,7 @@ Il s'en va s'il reste 5 minutes à plus de 128 blocs de tout joueur, ou après u
 
 ### Ce que voit le joueur
 - **Tenue** : clair et or pour l'orthodoxe, gris-vert pour le non orthodoxe, noir et rouge pour le démoniaque, toile brune et chapeau de paille pour l'ermite. Le niveau se lit aux ornements. **Des images seront montrées avant d'intégrer.**
+- **Armure** *(01/01/2027)* : certains portent une armure sans secte au lieu de la tenue de leur voie, et peuvent en laisser une pièce : voir `armures.md`. Les pillards et ceux qui habitent un village n’en portent pas.
 - **Nom** : la voie, le niveau et le caractère, dans la couleur de la voie, visible à moins de 16 blocs. Par exemple « Expert démoniaque, fourbe ».
 - Le caractère « agressif » devient « fougueux » : il décrit sa façon de se battre, pas s'il attaque le premier.
 
@@ -65,7 +66,7 @@ Il s'en va s'il reste 5 minutes à plus de 128 blocs de tout joueur, ou après u
 
 | Élément | Rôle |
 |---|---|
-| `data/ctdmod/ctdmod/cultivator_path/*.json` | Une voie : couleur, tenue, brume, chance d'attaquer à vue, voies ennemies, chances de jour et de nuit, niveaux en plus, armes préférées |
+| `data/ctdmod/ctdmod/cultivator_path/*.json` | Une voie : couleur, tenue, brume, chance d'attaquer à vue, voies ennemies, chances de jour et de nuit, niveaux en plus, armes préférées, armures portées (`armour`) |
 | `combat/foe/path/CultivatorPath` | Lit une voie, dans un registre |
 | `combat/foe/WanderingCultivator` | Retient sa voie, son agressivité et son compagnon ; ses cibles viennent de sa voie |
 | `combat/foe/StrikeBackGoal`, `FollowElderGoal` | Riposter puis abandonner, défendre son compagnon ; suivre son aîné |

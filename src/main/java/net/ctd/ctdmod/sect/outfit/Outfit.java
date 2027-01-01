@@ -18,7 +18,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ArmorItem;
 
 /**
- * What the members of a sect wear, from {@code data/<namespace>/ctdmod/outfit/}. How it looks comes from {@code tools/outfits/sects}:
+ * What the members of a sect wear, or armour that belongs to no sect, from {@code data/<namespace>/ctdmod/outfit/}. How it looks comes from {@code tools/outfits/sects}:
  * {@code outfits/<outfit>.json} and {@code textures/entity/outfit/<outfit>.png}.
  *
  * @param protection of each piece; the outfit has no other piece than these

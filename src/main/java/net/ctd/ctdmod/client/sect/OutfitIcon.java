@@ -41,6 +41,7 @@ final class OutfitIcon extends BlockEntityWithoutLevelRenderer {
         pose.translate(-middle.x, -middle.y, -middle.z);
         RenderType type = RenderType.entityCutoutNoCull(OutfitItem.texture(outfit));
         piece.draw(pose, ItemRenderer.getFoilBuffer(buffers, type, true, stack.hasFoil()), OutfitPose.STILL, light, overlay, -1);
+        piece.drawInked(pose, buffers, OutfitItem.texture(outfit), OutfitPose.STILL, light, overlay);
         pose.popPose();
     }
 }

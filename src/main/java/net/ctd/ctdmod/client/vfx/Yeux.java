@@ -1,14 +1,10 @@
 package net.ctd.ctdmod.client.vfx;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.NativeImage;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntBinaryOperator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
-import org.lwjgl.opengl.GL11;
 
 /**
  * Place des yeux sur le visage d'un skin, qui varie d'un skin personnalisé à l'autre.
@@ -28,27 +24,7 @@ record Yeux(int ligne, int colonne, int hauteur) {
 
     /** Yeux du skin, lus une seule fois. À appeler sur le fil de rendu. */
     static Yeux de(ResourceLocation skin) {
-        return CONNUS.computeIfAbsent(skin, Yeux::lire);
-    }
-
-    /** Relit le skin sur la carte graphique : Minecraft n'en garde pas de copie. */
-    private static Yeux lire(ResourceLocation skin) {
-        Minecraft.getInstance().getTextureManager().getTexture(skin).bind();
-        int largeur = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
-        int hauteur = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-        if (largeur < 64 || hauteur < 32) {
-            return DEFAUT;
-        }
-        try (NativeImage image = new NativeImage(largeur, hauteur, false)) {
-            image.downloadTexture(0, false);
-            int pas = largeur / 64;
-            return chercher((x, y) -> argb(image.getPixelRGBA(x * pas, y * pas)));
-        }
-    }
-
-    /** NativeImage range ses composantes dans l'ordre alpha, bleu, vert, rouge. */
-    private static int argb(int abgr) {
-        return abgr & 0xFF00FF00 | (abgr & 0xFF) << 16 | abgr >> 16 & 0xFF;
+        return CONNUS.computeIfAbsent(skin, id -> SkinPixels.read(id, Yeux::chercher, DEFAUT));
     }
 
     /**
@@ -57,13 +33,7 @@ record Yeux(int ligne, int colonne, int hauteur) {
      * @param pixel couleur ARGB d'un pixel d'un skin de 64 pixels de large
      */
     static Yeux chercher(IntBinaryOperator pixel) {
-        int[][] visage = new int[8][8];
-        for (int y = 0; y < 8; y++) {
-            for (int x = 0; x < 8; x++) {
-                int dessus = pixel.applyAsInt(40 + x, 8 + y);
-                visage[y][x] = dessus >>> 24 > 127 ? dessus : pixel.applyAsInt(8 + x, 8 + y);
-            }
-        }
+        int[][] visage = visage(pixel);
         int peau = peau(visage);
         Yeux meilleur = DEFAUT;
         float record = SCORE_MIN;
@@ -84,8 +54,20 @@ record Yeux(int ligne, int colonne, int hauteur) {
         return meilleur;
     }
 
+    /** The face as it is seen, row by row, with what is worn over it. */
+    static int[][] visage(IntBinaryOperator pixel) {
+        int[][] visage = new int[8][8];
+        for (int y = 0; y < 8; y++) {
+            for (int x = 0; x < 8; x++) {
+                int dessus = pixel.applyAsInt(40 + x, 8 + y);
+                visage[y][x] = dessus >>> 24 > 127 ? dessus : pixel.applyAsInt(8 + x, 8 + y);
+            }
+        }
+        return visage;
+    }
+
     /** Couleur médiane du bas du visage. */
-    private static int peau(int[][] visage) {
+    static int peau(int[][] visage) {
         int couleur = 0;
         for (int decalage = 0; decalage <= 16; decalage += 8) {
             int[] valeurs = new int[24];
@@ -125,7 +107,7 @@ record Yeux(int ligne, int colonne, int hauteur) {
     }
 
     /** Écart moyen des trois composantes, de 0 à 1. */
-    private static float ecart(int c, int d) {
+    static float ecart(int c, int d) {
         return (Math.abs((c >> 16 & 255) - (d >> 16 & 255)) + Math.abs((c >> 8 & 255) - (d >> 8 & 255)) + Math.abs((c & 255) - (d & 255))) / 765F;
     }
 }

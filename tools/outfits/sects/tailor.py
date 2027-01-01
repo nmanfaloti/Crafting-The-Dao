@@ -134,8 +134,12 @@ class Box:
     """
     A painted box: its low corner, its size, and a turn around a point. own: it is flesh, that nobody else can wear.
     piece: which one it belongs to, when its place does not tell it. floats: how it moves by itself.
+    under_ink: how it is painted in the game, where a shader lays ink that moves over it.
+    hair: the colour it is painted around, where the game puts that of the hair of who wears it.
+    hidden: the numbers of its faces that nobody can see (see hidden.py).
     """
-    piece = floats = None
+    piece = floats = under_ink = hair = None
+    hidden = frozenset()
 
     def __init__(self, part, low, size, paint, turn=None, around=None, glow=False, own=False):
         self.glow, self.own = glow, own
@@ -149,6 +153,13 @@ class Box:
         q = turned(self.turn, tuple(a - b for a, b in zip(p, self.around)))
         return tuple(a + b for a, b in zip(q, self.around))
 
+    def holds(self, p):
+        """Whether a point is inside."""
+        if self.turn is not None:
+            away = tuple(a - b for a, b in zip(p, self.around))
+            p = tuple(sum(self.turn[k][i] * away[k] for k in range(3)) + self.around[i] for i in range(3))
+        return all(low < c < low + size for c, low, size in zip(p, self.low, self.size))
+
     def faces(self):
         """For each side: four corners from the top left, clockwise seen from outside, and its size."""
         (x, y, z), (w, h, d) = self.low, self.size
@@ -161,6 +172,64 @@ class Box:
                 ("top", ((x, Y, Z), (X, Y, Z), (X, Y, z), (x, Y, z)), (w, d)),
                 ("bottom", ((x, y, z), (X, y, z), (X, y, Z), (x, y, Z)), (w, d))):
             yield side, [self.placed(c) for c in corners], size
+
+
+class Prism(Box):
+    """Something flat with eight even sides, that lies. @param far from its middle to the middle of a side"""
+    SIDES = 8
+
+    def __init__(self, part, middle, far, tall, paint, glow=False):
+        super().__init__(part, (middle[0] - far, middle[1], middle[2] - far), (2 * far, tall, 2 * far), paint, None, middle, glow)
+        self.far = far
+        angles = [2 * math.pi * (i + 0.5) / self.SIDES for i in range(self.SIDES)]
+        self.ring = [(middle[0] + math.sin(a) * far / math.cos(math.pi / self.SIDES), middle[2] - math.cos(a) * far / math.cos(math.pi / self.SIDES)) for a in angles]
+
+    def holds(self, p):
+        x, z = p[0] - self.around[0], p[2] - self.around[2]
+        return self.low[1] < p[1] < self.low[1] + self.size[1] and all(x * math.sin(a) - z * math.cos(a) < self.far for a in (2 * math.pi * i / self.SIDES for i in range(self.SIDES)))
+
+    def faces(self):
+        y, Y, ring = self.low[1], self.low[1] + self.size[1], self.ring
+        for (x, z), (X, Z) in zip(ring, ring[1:] + ring[:1]):
+            yield "front", [(x, Y, z), (X, Y, Z), (X, y, Z), (x, y, z)], (math.dist((x, z), (X, Z)), self.size[1])
+        # three strips, from a side to the one across
+        for a, b, c, d in ((1, 0, 7, 6), (2, 1, 6, 5), (3, 2, 5, 4)):
+            wide, deep = max(math.dist(ring[a], ring[d]), math.dist(ring[b], ring[c])), math.dist(ring[a], ring[b])
+            for side, height, order in (("top", Y, (a, b, c, d)), ("bottom", y, (d, c, b, a))):
+                yield side, [(ring[i][0], height, ring[i][1]) for i in order], (deep, wide)
+
+
+class Ribbon(Box):
+    """
+    An arc in one strip, upright and seen from the front: its pieces share their edges, so that there is nothing between them.
+    @param thick thick(k) along it, k from 0 to 1, towards its centre  @param start,end in degrees from the top, towards the left of the wearer
+    @param without the sides that something else covers: "top" is the outer one, "bottom" the inner one
+    """
+
+    def __init__(self, part, centre, r, count, start, end, thick, deep, paint, glow=False, without=()):
+        super().__init__(part, (centre[0] - r, centre[1] - r, centre[2] - deep / 2), (2 * r, 2 * r, deep), paint, None, centre, glow)
+        self.without, self.is_open = without, abs(end - start) < 360
+        self.edges = []
+        for i in range(count + 1):
+            a = math.radians(start + (end - start) * i / count)
+            self.edges.append([(centre[0] + math.sin(a) * far, centre[1] + math.cos(a) * far) for far in (r, r - thick(i / count))])
+
+    def holds(self, p):
+        return False
+
+    def faces(self):
+        z, Z, deep = self.low[2], self.low[2] + self.size[2], self.size[2]
+        at = lambda point, z: (*point, z)
+        for (a, d), (b, c) in zip(self.edges, self.edges[1:]):
+            long, high = math.dist(a, b), max(math.dist(a, d), math.dist(b, c))
+            for side, corners, size in (("front", (at(a, z), at(b, z), at(c, z), at(d, z)), (long, high)), ("back", (at(b, Z), at(a, Z), at(d, Z), at(c, Z)), (long, high)),
+                                        ("top", (at(a, Z), at(b, Z), at(b, z), at(a, z)), (long, deep)), ("bottom", (at(d, z), at(c, z), at(c, Z), at(d, Z)), (long, deep))):
+                if side not in self.without:
+                    yield side, list(corners), size
+        if self.is_open:
+            (a, d), (b, c) = self.edges[0], self.edges[-1]
+            yield "right", [at(a, Z), at(a, z), at(d, z), at(d, Z)], (deep, math.dist(a, d))
+            yield "left", [at(b, z), at(b, Z), at(c, Z), at(c, z)], (deep, math.dist(b, c))
 
 
 @dataclass(frozen=True)
@@ -228,7 +297,9 @@ def sheet(boxes, density=1):
     """Paints all the faces in one picture. Answers its size, its pixels, and the faces: part, corners, place in it, whether it glows, how it floats."""
     todo = []
     for box in boxes:
-        for side, corners, (w, h) in box.faces():
+        for number, (side, corners, (w, h)) in enumerate(box.faces()):
+            if number in box.hidden:
+                continue
             cols, rows = max(1, round(w * density)), max(1, round(h * density))
             pixels = [[box.paint((i + 0.5) * w / cols, (j + 0.5) * h / rows, w, h, side) for i in range(cols)] for j in range(rows)]
             if any(p is not None for row in pixels for p in row):

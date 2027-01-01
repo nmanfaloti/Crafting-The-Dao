@@ -15,10 +15,14 @@ import net.minecraft.world.entity.LivingEntity;
 /** Where each {@link Joint} of a body has gone from where it is at rest, in blocks. */
 final class OutfitPose {
     /** A body at rest, and what floats around it where it is sewn. */
-    static final OutfitPose STILL = new OutfitPose(1, 0);
+    static final OutfitPose STILL = new OutfitPose(1, 0, CapeSwing.NONE);
 
     /** From this angle on, in radians, a limb is bent all the way. */
     private static final float BENT = 0.6f;
+    /** With limbs bent less than this, from 0 to 1, nobody sees that they are. */
+    private static final float STRAIGHT = 0.01f;
+    /** Legs turned less than this from the chest, in radians, or away from it by less than this, in blocks, are those of someone who stands. */
+    private static final float STANDING = 0.05f;
 
     private final Matrix4f[] moves = new Matrix4f[Joint.ALL.length];
     private final float[] bends = new float[Joint.ALL.length];
@@ -26,10 +30,12 @@ final class OutfitPose {
     /** What floats around it: from folded, 0, to open, 1, and for how long it has been floating, in seconds. */
     private final float open;
     private final float seconds;
+    private final CapeSwing cape;
 
-    private OutfitPose(float open, float seconds) {
+    private OutfitPose(float open, float seconds, CapeSwing cape) {
         this.open = open;
         this.seconds = seconds;
+        this.cape = cape;
         for (int i = 0; i < moves.length; i++) {
             moves[i] = new Matrix4f();
         }
@@ -43,14 +49,32 @@ final class OutfitPose {
         return floating.move(open, seconds);
     }
 
+    CapeSwing cape() {
+        return cape;
+    }
+
     /** How bent this limb is, from 0 to 1. */
     float bent(Joint limb) {
         return bends[limb.ordinal()];
     }
 
+    boolean hasStraightLimbs() {
+        for (float bend : bends) {
+            if (bend > STRAIGHT) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether the legs go on right under the chest. */
+    boolean isStanding() {
+        return of(Joint.LEG_R).equals(of(Joint.CHEST), STANDING) && of(Joint.LEG_L).equals(of(Joint.CHEST), STANDING);
+    }
+
     /** The pose the body of this one has just taken: their model tells it, but for elbows and knees, that it does not have. */
     static OutfitPose of(LivingEntity entity, HumanoidModel<?> model) {
-        OutfitPose pose = new OutfitPose(OutfitReadiness.of(entity), OutfitReadiness.age(entity) / SharedConstants.TICKS_PER_SECOND);
+        OutfitPose pose = new OutfitPose(OutfitReadiness.of(entity), OutfitReadiness.age(entity) / SharedConstants.TICKS_PER_SECOND, CapeSwing.of(entity));
         pose.read(Joint.HEAD, model.head);
         pose.read(Joint.CHEST, model.body);
         pose.read(Joint.ARM_R, model.rightArm);

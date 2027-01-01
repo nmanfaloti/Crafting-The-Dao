@@ -96,6 +96,7 @@ public final class CultivatorArrivals {
         if (one != null) {
             one.moveTo(place, level.random.nextFloat() * 360, 0);
             one.beBorn(path, skill, level.random);
+            one.dress(path.value(), level.random);
             one.visit(new Visit(level.getGameTime()));
             if (elder != null) {
                 one.follow(elder);

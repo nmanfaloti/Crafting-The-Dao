@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.combat.foe.DuelSkill;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -31,9 +32,10 @@ import net.minecraft.util.ExtraCodecs;
  * @param weapons   how often they fight with each kind of weapon; when it tells nothing, all are the same to them
  * @param mist      color of the mist around them
  * @param hat       texture of the wide hat they wear
+ * @param armour    what those of each skill may wear instead of the clothes of their path
  */
 public record CultivatorPath(TextColor color, float attacks, List<ResourceLocation> enemies, int day, int night, int better, float companion, Map<String, Integer> weapons,
-        Optional<TextColor> mist, Optional<ResourceLocation> hat) {
+        Optional<TextColor> mist, Optional<ResourceLocation> hat, Map<DuelSkill, PathArmour> armour) {
     private static final Codec<Float> CHANCE = Codec.floatRange(0, 1);
 
     public static final Codec<CultivatorPath> CODEC = RecordCodecBuilder.create(in -> in.group(
@@ -46,7 +48,8 @@ public record CultivatorPath(TextColor color, float attacks, List<ResourceLocati
             CHANCE.optionalFieldOf("companion", 0f).forGetter(CultivatorPath::companion),
             Codec.unboundedMap(Codec.STRING, ExtraCodecs.POSITIVE_INT).optionalFieldOf("weapons", Map.of()).forGetter(CultivatorPath::weapons),
             TextColor.CODEC.optionalFieldOf("mist").forGetter(CultivatorPath::mist),
-            ResourceLocation.CODEC.optionalFieldOf("hat").forGetter(CultivatorPath::hat)).apply(in, CultivatorPath::new));
+            ResourceLocation.CODEC.optionalFieldOf("hat").forGetter(CultivatorPath::hat),
+            Codec.unboundedMap(DuelSkill.CODEC, PathArmour.CODEC).optionalFieldOf("armour", Map.of()).forGetter(CultivatorPath::armour)).apply(in, CultivatorPath::new));
 
     /** The path of those from before there were any. */
     public static final ResourceKey<CultivatorPath> UNORTHODOX = ResourceKey.create(CTDRegistries.CULTIVATOR_PATH, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "unorthodox"));

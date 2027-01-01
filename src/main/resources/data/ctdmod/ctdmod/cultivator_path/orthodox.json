@@ -4,5 +4,10 @@
   "enemies": ["ctdmod:demonic"],
   "day": 50,
   "night": 15,
-  "companion": 0.25
+  "companion": 0.25,
+  "armour": {
+    "disciple": { "chance": 0.25, "outfits": { "ctdmod:robe_earthly": 4, "ctdmod:robe_heavenly": 1 } },
+    "expert": { "chance": 0.5, "outfits": { "ctdmod:robe_heavenly": 4, "ctdmod:robe_divine": 1 } },
+    "master": { "chance": 1.0, "outfits": { "ctdmod:robe_divine": 20, "ctdmod:robe_immortal": 18, "ctdmod:robe_primordial": 2 } }
+  }
 }

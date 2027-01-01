@@ -1,0 +1,11 @@
+{
+  "protection": {
+    "helmet": 3,
+    "chestplate": 8,
+    "leggings": 6,
+    "boots": 3
+  },
+  "durability": 33,
+  "drops": 0.08,
+  "toughness": 1
+}

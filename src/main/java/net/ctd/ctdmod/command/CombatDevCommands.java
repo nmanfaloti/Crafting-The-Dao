@@ -12,6 +12,7 @@ import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.combat.foe.path.CultivatorPath;
 import net.ctd.ctdmod.combat.foe.world.CultivatorArrivals;
 import net.ctd.ctdmod.core.definition.CTDEntities;
+import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.minecraft.world.phys.Vec3;
 import java.util.stream.Stream;
 
@@ -51,7 +52,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style|all>}: learns a style. {@code /ctd dev forget <style|all>}: forgets it, and its mastery. {@code /ctd dev foe <skill> <style> [temperament] [path]}: a cultivator to fight. {@code /ctd dev arrival}: one comes near, as they do by themselves. {@code /ctd dev bag [health]}: one that only takes blows. {@code /ctd dev mastery <style|all> <level> [points]}: learns a style up to a level. */
+/** {@code /ctd dev combat}: the forged weapons, the manuals of the styles, and a training dummy in front of the player, with a lever beside it. {@code /ctd dev style <style|all>}: learns a style. {@code /ctd dev forget <style|all>}: forgets it, and its mastery. {@code /ctd dev foe <skill> <style> [temperament] [path] [outfit]}: a cultivator to fight. {@code /ctd dev arrival}: one comes near, as they do by themselves. {@code /ctd dev bag [health]}: one that only takes blows. {@code /ctd dev mastery <style|all> <level> [points]}: learns a style up to a level. */
 @EventBusSubscriber(modid = CTDMod.MODID)
 public final class CombatDevCommands {
     private static final int DISTANCE = 3;
@@ -180,6 +181,7 @@ public final class CombatDevCommands {
             }
             // one who may attack does
             paths(context).filter(path -> path.key().location().getPath().equals(word)).forEach(path -> foe.take(path.key().location(), path.value().attacks() > 0));
+            Outfit.all(player.registryAccess()).map(outfit -> outfit.key().location()).filter(outfit -> outfit.getPath().equals(word)).forEach(foe::wear);
         }
         player.serverLevel().addFreshEntity(foe);
         return 1;

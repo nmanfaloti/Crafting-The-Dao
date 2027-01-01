@@ -22,7 +22,11 @@ DRAWN = 0.25
 BARE_HEADED = ("shaolin_disciple", "shaolin_expert", "shaolin_master", "peng_expert", "peng_master")
 # what is sewn on a cape goes with it, however low it hangs: from how far behind, and from how high
 ON_CAPES = {"taoistes_master": (4.7, 0), "namgung_master": (5, 0), "peng_master": (6, 0), "demon_celeste_reaper": (2.9, 11),
-            "peng_leader": (4.6, 0), "shaolin_leader": (4.2, 0), "mont_hua_leader": (4.4, 0), "wudang_leader": (5.5, 0), "dongying_leader": (6, 0), "demon_celeste_leader": (7, 0)}
+            "peng_leader": (4.6, 0), "shaolin_leader": (4.2, 0), "mont_hua_leader": (4.4, 0), "wudang_leader": (5.5, 0), "dongying_leader": (6, 0), "demon_celeste_leader": (7, 0),
+            "assassin_primordial": (3.9, 0), "assassin_immortal": (7.2, 0), **{f"beast_{rank}": (3.5, 0) for rank in ("earthly", "heavenly", "divine", "immortal", "primordial")}}
+# a cape that hangs from the neck and moves as those of the game, instead of going with the legs: how far behind it starts, in pixels
+CAPES = {"assassin_primordial": 4, "war_heavenly": 4, "war_divine": 4.5, "war_immortal": 3.9, "war_night": 4.4, "war_dawn": 4.4,
+         **{f"assassin_{rank}": 3.9 for rank in ("earthly", "heavenly", "divine", "immortal")}, **{f"beast_{rank}": 3.6 for rank in ("earthly", "heavenly", "divine", "immortal", "primordial")}}
 
 
 def is_hair(paint, seen=None):

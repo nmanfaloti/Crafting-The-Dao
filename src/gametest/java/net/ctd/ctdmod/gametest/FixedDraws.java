@@ -3,6 +3,8 @@ package net.ctd.ctdmod.gametest;
 import java.util.Objects;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.season.beast.BeastVisits;
+import net.ctd.ctdmod.season.beast.DivineKind;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.world.entity.Entity;
@@ -55,6 +57,18 @@ final class FixedDraws {
     static void onTick(ServerTickEvent.Post event) {
         if (event.getServer() instanceof GameTestServer server && server.getTickCount() <= 1) {
             server.overworld().random.setSeed(SEED);
+        }
+    }
+
+    /** The divine beasts come by themselves, once a year at a moment drawn at random: one would be there in the middle of any test. Sent back before they show. */
+    @SubscribeEvent
+    static void beforeTick(ServerTickEvent.Pre event) {
+        if (event.getServer() instanceof GameTestServer server) {
+            for (DivineKind kind : DivineKind.values()) {
+                if (BeastVisits.place(server.overworld(), kind).isPresent()) {
+                    BeastVisits.leave(server.overworld(), kind);
+                }
+            }
         }
     }
 }

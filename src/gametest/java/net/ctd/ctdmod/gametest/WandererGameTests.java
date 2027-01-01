@@ -151,6 +151,42 @@ public class WandererGameTests {
         h.succeed();
     }
 
+    /** Out of a hundred masters, experts and disciples of each path: what they wear. */
+    @GameTest(template = "empty")
+    public static void someHaveFoundArmour(GameTestHelper h) {
+        var outfits = h.getLevel().registryAccess().registryOrThrow(net.ctd.ctdmod.core.definition.CTDRegistries.OUTFIT);
+        java.util.Map<DuelSkill, Integer> wearers = java.util.Map.of(DuelSkill.DISCIPLE, 25, DuelSkill.EXPERT, 50, DuelSkill.MASTER, 100);
+        for (var path : CultivatorPath.all(h.getLevel().registryAccess())) {
+            for (DuelSkill skill : DuelSkill.values()) {
+                var armour = path.value().armour().get(skill);
+                int dressed = 0, best = 0;
+                for (int i = 0; i < 100; i++) {
+                    dressed += armour.pick((i + 0.5f) / 100, 0).isPresent() ? 1 : 0;
+                    ResourceLocation outfit = armour.pick(0, (i + 0.5f) / 100).orElseThrow();
+                    check(h, outfits.containsKey(outfit), "there is no " + outfit);
+                    best += outfits.get(outfit).drops() < 0.03f ? 1 : 0;
+                }
+                check(h, dressed == wearers.get(skill), path.key().location() + " " + skill + ": " + dressed);
+                check(h, best == (skill == DuelSkill.MASTER ? 5 : 0), "one master out of twenty in the highest rank, not " + best);
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void armourIsKeptAndOnlySeen(GameTestHelper h) {
+        WanderingCultivator one = one(h, 4.5, 4.5, "orthodox", false);
+        check(h, one.outfit().isEmpty(), "in the clothes of their path");
+        one.wear(path("robe_divine"));
+        check(h, one.getArmorValue() == 0, "it does not make them harder to beat");
+        CompoundTag tag = new CompoundTag();
+        one.saveWithoutId(tag);
+        WanderingCultivator again = CTDEntities.WANDERING_CULTIVATOR.get().create(h.getLevel());
+        again.load(tag);
+        check(h, again.outfit().equals(java.util.Optional.of(path("robe_divine"))), "still in it, not " + again.outfit());
+        h.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void theHourTellsThePath(GameTestHelper h) {
         var registries = h.getLevel().registryAccess();
