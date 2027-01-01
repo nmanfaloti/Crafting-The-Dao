@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameHearthEntity;
+import net.ctd.ctdmod.block.living.LivingBuildEntity;
 import net.ctd.ctdmod.block.decor.CultBannerEntity;
 import net.ctd.ctdmod.block.decor.SwordRackEntity;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
@@ -99,6 +100,8 @@ public class CTDBlockEntities {
         create("sword_rack", SwordRackEntity.class, CTDBlocks.SWORD_RACK, CTDBlocks.BONE_WEAPON_RACK);
     public static final DeferredBlockEntityType<CultBannerEntity> CULT_BANNER =
         create("cult_banner", CultBannerEntity.class, CTDBlocks.CULT_BANNER);
+    public static final DeferredBlockEntityType<LivingBuildEntity> LIVING_BUILD =
+        create("living_build", LivingBuildEntity.class, CTDBlocks.LIVING_BUILD);
 
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
