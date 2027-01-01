@@ -1,8 +1,9 @@
 package net.ctd.ctdmod.items;
 
+import net.minecraft.world.item.ItemStack;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 
 import javax.annotation.Nullable;
@@ -18,12 +19,9 @@ public class CTDBaseItem extends Item {
         return id != BuiltInRegistries.ITEM.getDefaultKey() ? id : null;
     }
 
-    public void addToMainCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output){
-        output.accept(this);
-    }
-
-    public void addToAlchemyCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output){
-        output.accept(this);
+    /** The forms it takes in its creative tab. */
+    public Stream<ItemStack> shown() {
+        return Stream.of(new ItemStack(this));
     }
 
     @Override

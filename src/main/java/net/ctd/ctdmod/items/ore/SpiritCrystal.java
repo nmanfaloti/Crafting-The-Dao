@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.items.ore;
 
+import java.util.Arrays;
+import java.util.stream.Stream;
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.data.CultivationData;
@@ -15,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -44,10 +45,8 @@ public class SpiritCrystal extends CTDBaseItem {
     }
 
     @Override
-    public void addToMainCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-        for (ItemGrade grade : ItemGrade.values()) {
-            output.accept(ofGrade(grade));
-        }
+    public Stream<ItemStack> shown() {
+        return Arrays.stream(ItemGrade.values()).map(this::ofGrade);
     }
 
     @Override

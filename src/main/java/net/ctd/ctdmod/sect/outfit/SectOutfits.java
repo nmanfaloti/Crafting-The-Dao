@@ -12,12 +12,10 @@ import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.SectMember;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -26,10 +24,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The four pieces outfits are made of, and the creative tab where the members of the sects are found, with all they wear and hold. */
+/** The four pieces outfits are made of, and all that the members of the sects wear and hold. */
 public final class SectOutfits {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CTDMod.MODID);
-    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CTDMod.MODID);
     private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, CTDMod.MODID);
     /** As well as leather. */
     private static final int ENCHANTS = 15;
@@ -48,11 +45,6 @@ public final class SectOutfits {
         piece("outfit_chest", ArmorItem.Type.CHESTPLATE);
         piece("outfit_legs", ArmorItem.Type.LEGGINGS);
         piece("outfit_feet", ArmorItem.Type.BOOTS);
-        TABS.register("sect_outfits", () -> CreativeModeTab.builder()
-                .title(Component.translatable("creative_tab.ctdmod.sect_outfits"))
-                .icon(SectOutfits::icon)
-                .displayItems((parameters, output) -> contents(parameters.holders()).forEach(output::accept))
-                .build());
     }
 
     private SectOutfits() {
@@ -62,22 +54,38 @@ public final class SectOutfits {
         PIECES.put(type, ITEMS.registerItem(id, properties -> new OutfitItem(CLOTH, type, properties), new Item.Properties()));
     }
 
-    private static ItemStack icon() {
+    public static ItemStack icon() {
         ItemStack icon = PIECES.get(ArmorItem.Type.CHESTPLATE).toStack();
         icon.set(CTDDataComponents.OUTFIT, SHOWN);
         return icon;
     }
 
-    /** Member by member: their egg, their weapon, then what they wear. The heads have nothing of their own yet: they wear what their masters do. */
-    private static Stream<ItemStack> contents(HolderLookup.Provider registries) {
-        return Sect.all(registries).flatMap(sect -> sect.value().members().entrySet().stream().flatMap(member -> member.getValue().leader().isPresent() ? Stream.of(SectMember.egg(sect.key().location(), member.getKey())) : Stream.concat(
-                Stream.concat(Stream.of(SectMember.egg(sect.key().location(), member.getKey())), member.getValue().weapon().stream().map(weapon -> weapon.item().getDefaultInstance())),
-                registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.getValue().outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()))));
+    /** The eggs of all the members, sect by sect. */
+    public static Stream<ItemStack> eggs(HolderLookup.Provider registries) {
+        return each(registries, (sect, rank, member) -> Stream.of(SectMember.egg(sect, rank)));
+    }
+
+    /** All their weapons, sect by sect. */
+    public static Stream<ItemStack> weapons(HolderLookup.Provider registries) {
+        return each(registries, (sect, rank, member) -> member.weapon().stream().map(weapon -> weapon.item().getDefaultInstance()));
+    }
+
+    /** All they wear, sect by sect. */
+    public static Stream<ItemStack> outfits(HolderLookup.Provider registries) {
+        return each(registries, (sect, rank, member) -> registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()));
+    }
+
+    @FunctionalInterface
+    private interface Belongings {
+        Stream<ItemStack> of(ResourceLocation sect, String rank, Sect.Member member);
+    }
+
+    private static Stream<ItemStack> each(HolderLookup.Provider registries, Belongings belongings) {
+        return Sect.all(registries).flatMap(sect -> sect.value().members().entrySet().stream().flatMap(member -> belongings.of(sect.key().location(), member.getKey(), member.getValue())));
     }
 
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
         MATERIALS.register(modEventBus);
-        TABS.register(modEventBus);
     }
 }

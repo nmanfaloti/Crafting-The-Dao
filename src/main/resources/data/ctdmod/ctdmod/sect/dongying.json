@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "katana/lightning",
+      "style": "katana/silent",
       "outfit": "ctdmod:dongying_disciple",
       "weapon": {
         "item": "ctdmod:dongying_disciple_katana",
@@ -19,7 +19,7 @@
     },
     "expert": {
       "skill": "expert",
-      "style": "katana/lightning",
+      "style": "katana/silent",
       "outfit": "ctdmod:dongying_expert",
       "weapon": {
         "item": "ctdmod:dongying_expert_katana",
@@ -38,7 +38,7 @@
     },
     "master": {
       "skill": "master",
-      "style": "katana/lightning",
+      "style": "katana/silent",
       "outfit": "ctdmod:dongying_master",
       "weapon": {
         "item": "ctdmod:dongying_master_katana",
@@ -60,23 +60,346 @@
     },
     "leader": {
       "skill": "master",
-      "style": "katana/lightning",
+      "style": "katana/silent",
       "outfit": "ctdmod:dongying_leader",
       "weapon": {
         "item": "ctdmod:dongying_leader_katana",
         "drops": 0.05
       },
-      "arts": [
-        {
-          "skill": "ctdmod:silent_lightning"
+      "arts": [],
+      "leader": {
+        "vigor": {
+          "health": 400,
+          "each_player_more": 0.5,
+          "steady": 0.75
         },
-        {
-          "skill": "ctdmod:hundred_cuts"
+        "arena": {
+          "radius": 48,
+          "forgets": 600
         },
-        {
-          "skill": "ctdmod:parted_sea"
-        }
-      ]
+        "phases": [
+          {
+            "from": 1,
+            "rest": 110,
+            "arts": [
+              "ctdmod:silent_lightning",
+              "ctdmod:hundred_cuts"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 14,
+              "vanishes": 0.15,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 620,
+              "lasts": 90,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 12,
+                    "posture": 34,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#2E6BE8",
+                      "bright": "#DCEBFF"
+                    },
+                    "look": "sheathe",
+                    "shape": {
+                      "kind": "sheathe",
+                      "range": 40,
+                      "passes": 4,
+                      "beyond": 5,
+                      "half": 1.5,
+                      "takes": 4,
+                      "waits": 18,
+                      "delay": 10,
+                      "gap": 9,
+                      "push": 0.3,
+                      "lift": 0.25
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.65,
+            "rest": 95,
+            "arts": [
+              "ctdmod:parted_sea",
+              "ctdmod:reflection"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                [
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  6,
+                  0
+                ]
+              ],
+              "rest": 10,
+              "vanishes": 0.15,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 620,
+              "lasts": 206,
+              "opens": 70,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "secret",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 11,
+                    "posture": 30,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#2E6BE8",
+                      "bright": "#DCEBFF"
+                    },
+                    "look": "high_tide",
+                    "shape": {
+                      "kind": "high_tide",
+                      "field": 26,
+                      "rocks": 6,
+                      "apart": 8,
+                      "wide": 1.9,
+                      "cuts": 5,
+                      "low": 0.7,
+                      "drags": 0.05,
+                      "delay": 54,
+                      "gap": 30,
+                      "warn": 24,
+                      "push": 0.7,
+                      "lift": 0.4
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.3,
+            "rest": 75,
+            "arts": [
+              "ctdmod:back_in_sheath",
+              "ctdmod:reflection"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  6
+                ],
+                [
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  7,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 7,
+              "vanishes": 0.15,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 640,
+              "lasts": 150,
+              "opens": 70,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "secret",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 12,
+                    "posture": 34,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#2E6BE8",
+                      "bright": "#DCEBFF"
+                    },
+                    "look": "moon_cut",
+                    "shape": {
+                      "kind": "moon_cut",
+                      "field": 40,
+                      "cuts": 4,
+                      "low": 0.7,
+                      "over": 1.6,
+                      "delay": 36,
+                      "gap": 26,
+                      "warn": 22,
+                      "push": 0.6,
+                      "lift": 0.4
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 70,
+                "every": 90,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 8,
+                  "posture": 18,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#2E6BE8",
+                    "bright": "#DCEBFF"
+                  },
+                  "look": "rain_cuts",
+                  "shape": {
+                    "kind": "rain_cuts",
+                    "range": 40,
+                    "count": 7,
+                    "radius": 5,
+                    "half": 0.65,
+                    "waits": 18,
+                    "delay": 4,
+                    "gap": 2
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ultimate": {
+          "art": "ctdmod:moon_in_two",
+          "from": 0.3,
+          "every": 800,
+          "falls": 100,
+          "opens": 80
+        },
+        "turn": {
+          "type": "ctdmod:qi_art",
+          "ward": "dodge",
+          "damage": 6,
+          "posture": 20,
+          "growth": 0.1,
+          "against_players": 0.8,
+          "color": {
+            "deep": "#2E6BE8",
+            "bright": "#DCEBFF"
+          },
+          "look": "silent_lightning",
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "aim": "author",
+            "range": 12,
+            "radius": 9,
+            "high": 4,
+            "push": 1.3,
+            "lift": 0.5
+          }
+        },
+        "held": 60,
+        "leaves": [
+          "ctdmod:reflection",
+          "ctdmod:back_in_sheath",
+          "ctdmod:moon_in_two"
+        ],
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:moon_tide",
+          "place": "moon_tide",
+          "phase": 1,
+          "passes": 45
+        },
+        "bar": "blue"
+      }
     }
   }
 }

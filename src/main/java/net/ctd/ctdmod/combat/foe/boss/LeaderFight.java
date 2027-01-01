@@ -90,16 +90,21 @@ public final class LeaderFight {
 
     /** Whether nothing can hurt them for now. */
     public boolean isUntouched() {
-        return held > 0 || trial != null;
+        return held > 0 || trial != null && duel().isEmpty();
     }
 
     /** Whether they do nothing of what they would do in a duel. */
     public boolean isStill() {
-        return held > 0 || falling > 0 || trial != null;
+        return held > 0 || falling > 0 || trial != null && duel().isEmpty();
+    }
+
+    /** How they fight in the trial under way, if they do. */
+    private Optional<Leadership.Duel> duel() {
+        return trial == null ? Optional.empty() : trial.duel();
     }
 
     public int rest() {
-        return rules.phases().get(phase).rest();
+        return duel().map(Leadership.Duel::rest).orElseGet(() -> rules.phases().get(phase).rest());
     }
 
     public Optional<Flow> flow() {
@@ -111,7 +116,7 @@ public final class LeaderFight {
     }
 
     public List<Skill> arts() {
-        return rules.artsIn(phase).stream().flatMap(id -> Skills.get(body.registryAccess(), id).stream()).toList();
+        return duel().map(Leadership.Duel::arts).orElseGet(() -> rules.artsIn(phase)).stream().flatMap(id -> Skills.get(body.registryAccess(), id).stream()).toList();
     }
 
     public Leadership rules() {
@@ -139,7 +144,8 @@ public final class LeaderFight {
         }
         bar.setProgress(share());
         int due = rules.phaseAt(share());
-        if (due > phase) {
+        // what they let loose goes on to its end: another phase waits for it
+        if (due > phase && trial == null) {
             turn(due);
         }
         if (body.getTarget() != null) {
@@ -247,7 +253,6 @@ public final class LeaderFight {
     }
 
     private void turn(int next) {
-        stopTrial();
         phase = next;
         phaseAge = 0;
         untried = firstTrial();

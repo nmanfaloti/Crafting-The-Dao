@@ -119,6 +119,19 @@ public interface Zone {
         }
     }
 
+    /** A zone that spares whoever is no higher than a place, as someone who crouches. */
+    record Over(Zone open, double from) implements Zone {
+        @Override
+        public boolean touches(AABB body) {
+            return body.maxY > from && open.touches(body);
+        }
+
+        @Override
+        public AABB bounds() {
+            return open.bounds();
+        }
+    }
+
     /** A zone that spares whoever has the middle of their body in one of these shelters. */
     record Sheltered(Zone open, List<Zone> shelters) implements Zone {
         @Override

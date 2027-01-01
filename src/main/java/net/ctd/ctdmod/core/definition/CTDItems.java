@@ -5,15 +5,12 @@ import net.ctd.ctdmod.alchemy.manual.RecipeScrollItem;
 import net.ctd.ctdmod.alchemy.pill.PillCasketItem;
 import net.ctd.ctdmod.alchemy.pill.PillItem;
 import net.ctd.ctdmod.items.AuraSource;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 import com.google.common.base.Preconditions;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.items.LorgnetteItem;
 import net.ctd.ctdmod.items.formation.FormationManuscriptItem;
 import net.ctd.ctdmod.items.formation.FormationPlanItem;
@@ -23,17 +20,12 @@ import net.ctd.ctdmod.items.cultivation.LivreCultivationItem;
 import net.ctd.ctdmod.items.formation.FormationTreatiseItem;
 import net.ctd.ctdmod.items.formation.RuneBrushItem;
 import net.ctd.ctdmod.items.formation.VoidStoneItem;
-import net.ctd.ctdmod.items.misc.Elbaboss;
 
 import net.ctd.ctdmod.items.ore.SpiritCrystal;
-import net.ctd.ctdmod.items.weapons.Katana;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.function.Function;
 
@@ -52,19 +44,6 @@ public class CTDItems {
     // ITEMS
     // -------------------------------------------------------------------------
 
-    public static final ItemDefinition<Item> ELBABOSS = item(
-            "elbaboss",
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "elbaboss"),
-            properties -> new Elbaboss(properties)
-    );
-
-    public static final ItemDefinition<Item> KATANA = item(
-            "katana",
-            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "katana"),
-            properties -> new Katana(properties),
-            CTDCreativeTabIds.ALCHEMY
-    );
-
     public static final ItemDefinition<LorgnetteItem> DISCERNING_LORGNETTE = item(
             "Discerning Lorgnette",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "discerning_lorgnette"),
@@ -77,20 +56,16 @@ public class CTDItems {
             SpiritCrystal::new
     );
 
-    /** Not in a tab by itself: {@code FormationTabContents} adds one plan per formation. */
     public static final ItemDefinition<FormationPlanItem> FORMATION_PLAN = item(
             "formation_plan",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_plan"),
-            FormationPlanItem::new,
-            null
+            FormationPlanItem::new
     );
 
-    /** Not in a tab by itself: {@code FormationTabContents} adds one manuscript per formation. */
     public static final ItemDefinition<FormationManuscriptItem> FORMATION_MANUSCRIPT = item(
             "formation_manuscript",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "formation_manuscript"),
-            FormationManuscriptItem::new,
-            null
+            FormationManuscriptItem::new
     );
 
     public static final ItemDefinition<RuneBrushItem> RUNE_BRUSH = item(
@@ -179,35 +154,31 @@ public class CTDItems {
     public static final ItemDefinition<JadeVialItem> JADE_VIAL = item(
             "Jade Vial",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "jade_vial"),
-            JadeVialItem::new,
-            CTDCreativeTabIds.ALCHEMY
+            JadeVialItem::new
     );
 
     /** A flame waiting to be tamed. */
     public static final ItemDefinition<net.ctd.ctdmod.alchemy.flame.FlameSeedItem> FLAME_SEED = item(
             "Flame Seed",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_seed"),
-            net.ctd.ctdmod.alchemy.flame.FlameSeedItem::new,
-            CTDCreativeTabIds.ALCHEMY);
+            net.ctd.ctdmod.alchemy.flame.FlameSeedItem::new);
 
     /** Manual of an alchemy recipe. */
     public static final ItemDefinition<RecipeScrollItem> RECIPE_SCROLL = item(
             "Alchemy Recipe Scroll",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "recipe_scroll"),
-            RecipeScrollItem::new,
-            CTDCreativeTabIds.ALCHEMY
+            RecipeScrollItem::new
     );
 
     /** Casket that a precious pill is kept in. */
     public static final ItemDefinition<PillCasketItem> PILL_CASKET = item(
             "Pill Casket",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "pill_casket"),
-            PillCasketItem::new,
-            CTDCreativeTabIds.ALCHEMY
+            PillCasketItem::new
     );
 
     private static ItemDefinition<PillItem> pill(String name, String id) {
-        return item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), PillItem::new, CTDCreativeTabIds.ALCHEMY);
+        return item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), PillItem::new);
     }
 
     /** Every pill item, for colours and tests. */
@@ -241,7 +212,7 @@ public class CTDItems {
     }
 
     /**
-     * Registers a new item and adds it to the main creative tab.
+     * Registers a new item. Where it is shown: {@code CreativeTabs}.
      *
      * @param name    The readable English name (for internal and localization use).
      * @param id      The {@link ResourceLocation} identifying the item (must use this mod's namespace).
@@ -249,35 +220,13 @@ public class CTDItems {
      * @return A {@link ItemDefinition} containing the registered item.
      * @throws IllegalArgumentException If {@code id} does not belong to this mod's namespace.
      */
-    static <T extends Item> ItemDefinition<T> item(String name, ResourceLocation id, Function<Item.Properties, T> factory){
-        return item(name, id, factory, CTDCreativeTabIds.MAIN);
-    }
-
-    /**
-     * Registers a new item and optionally assigns it to a creative tab.
-     *
-     * @param name    The readable English name (for internal and localization use).
-     * @param id      The {@link ResourceLocation} identifying the item (must use this mod's namespace).
-     * @param factory A factory that creates the item from {@link Item.Properties}.
-     * @param group   The creative tab for this item, or {@code null} for none. Use {@link CTDCreativeTabIds#MAIN} or {@link CTDCreativeTabIds#ALCHEMY}.
-     * @return A {@link ItemDefinition} containing the registered item.
-     * @throws IllegalArgumentException If {@code id} does not belong to this mod's namespace.
-     */
-    static <T extends Item> ItemDefinition<T> item(String name, ResourceLocation id,
-                                                   Function<Item.Properties, T> factory,
-                                                   @Nullable ResourceKey<CreativeModeTab> group){
+    static <T extends Item> ItemDefinition<T> item(String name, ResourceLocation id, Function<Item.Properties, T> factory) {
 
         Preconditions.checkArgument(id.getNamespace().equals(CTDMod.MODID), "Namespace mismatch!");
 
         var deferredItem = DR.registerItem(id.getPath(), factory);
 
         var definition = new ItemDefinition<>(name, deferredItem);
-
-        if (Objects.equals(group, CTDCreativeTabIds.MAIN)) {
-            MainCreativeTab.add(definition);
-        } else if (group != null) {
-            MainCreativeTab.addExternal(group, definition);
-        }
 
         ITEMS.add(definition);
         return definition;

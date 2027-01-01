@@ -75,8 +75,11 @@ def shapes(shape):
     return [one for step in shape["steps"] for one in shapes(step["shape"])] if shape["kind"] == "chain" else [shape]
 
 
+TIMES = ("count", "times", "passes", "waves", "cuts", "steps", "salvos", "tides", "pairs", "fires")
+
+
 def reaches(shape):
-    """What it sends, in a few words: how many times, and how strong the last one is."""
+    """What it sends, in a few words: how many times, how often, and how strong what is weaker or stronger is."""
     kind, count = shape["kind"], shape.get("count", 1)
     if kind in ("cage", "field", "closing", "bell"):
         return f"{ {'cage': 'Mur', 'field': 'Zone', 'closing': 'Bord', 'bell': 'Renvoi'}[kind]} : toutes les {seconds(shape['again'])}"
@@ -86,8 +89,21 @@ def reaches(shape):
         return f"{shape['rows']} fois {count} rayons"
     if kind == "wheel":
         return f"{shape['blades']} lames qui tournent"
-    text = f"{count}, une seule touche" if shape.get("once") else str(count)
-    return text + (f", le dernier ×{number(shape['finale'])}" if shape.get("finale", 1) != 1 else "")
+    if kind == "constellation":
+        count = len(shape["figures"])
+    if kind == "five_phases":
+        count = 5
+    if kind in ("principles", "board"):                    # for the others it is a time
+        count = shape["turns"]
+    many = next((shape[name] for name in TIMES if isinstance(shape.get(name), int)), count)
+    text = f"{many}, une seule touche" if shape.get("once") else str(many)
+    if kind in ("blasts", "lines") and shape.get("finale", 1) != 1:
+        text += f", le dernier ×{number(shape['finale'])}"
+    often = shape.get("again", shape.get("every") if "lasts" in shape else None)
+    if often:
+        text += f", puis toutes les {seconds(often)} dedans"
+    weak = shape.get("ember", shape.get("share"))
+    return text + (f", puis {percent(weak)} pour ce qui brûle" if weak else "")
 
 
 def row(name, phase, art):
@@ -95,31 +111,45 @@ def row(name, phase, art):
     return [name, phase, number(art["damage"]), *taken(damage), number(art["posture"]), " + ".join(reaches(one) for one in shapes(art["shape"])), WARDS[art["ward"]]]
 
 
-LOOKS = {"low_blades": "Épreuve : lames basses", "petal_noose": "Épreuve : nœud de pétales", "crossed_rays": "Épreuve : rayons croisés", "closing_petals": "Terrain : pétales qui se referment",
-         "cutting_petals": "Terrain : pétales tranchants", "eyes_in_the_dark": "Épreuve : yeux dans le noir", "split_mountain": "Épreuve : sol fendu en étoile", "falling_bamboo": "Terrain : bambous qui tombent",
-         "wall_of_hands": "Épreuve : murs de mains", "rising_hand": "Terrain : mains du sol", "petal_burst": "Changement de phase", "tiger_roar": "Changement de phase", "opening_hands": "Changement de phase"}
+TRIALS = {"low_blades": "lames basses", "petal_noose": "nœud de pétales", "crossed_rays": "rayons croisés", "eyes_in_the_dark": "yeux dans le noir", "split_mountain": "sol fendu en étoile",
+          "wall_of_hands": "murs de mains", "fire_whirl": "tourbillon de feu", "spear_charge": "charge des lances", "sky_spear": "lance tombée du ciel", "living_dragon": "dragon vivant",
+          "lake_turns": "le lac se retourne", "lanterns_go_out": "lanternes qui s'éteignent", "poison_tide": "marée de poison", "giant_spider": "araignée géante", "sky_turns": "le ciel tourne",
+          "sky_tower": "épée géante du ciel", "sky_divided": "épées qui se renversent", "sheathe": "rengaine", "high_tide": "marée haute", "moon_cut": "lune coupée",
+          "last_light": "dernière lumière", "black_sun": "soleil noir",
+          "five_thunders": "heptagone de foudre", "soot_trail": "étoile de suie"}
+GROUNDS = {"closing_petals": "pétales qui se referment", "cutting_petals": "pétales tranchants", "falling_bamboo": "bambous qui tombent", "rising_hand": "mains du sol", "falling_spear": "lances qui tombent",
+           "ink_jets": "jets d'encre", "poison_bloom": "fleurs de poison", "five_thunders": "triangles de talismans", "rain_cuts": "coupes sous la pluie", "soot_trail": "traînée de suie", "azure_columns": "épées plantées"}
 
 
 def attacks(leader):
-    rows, seen = [], {}
+    """One line for each, whatever the phases it comes back in."""
+    rows = {}
+
+    def add(name, phase, art):
+        one = row(name, str(phase), art)
+        known = rows.setdefault((one[0], one[2], one[5]), one)
+        if str(phase) not in known[1].split(", "):
+            known[1] += f", {phase}"
+        if one[6] not in known[6].split(" ou "):
+            known[6] += f" ou {one[6]}"
+
+    def skill(name):
+        return NAMES[f"skill.{name.replace(':', '.')}"], load(f"skill/{name.split(':')[1]}")["effect"]
+
     for i, phase in enumerate(leader["phases"], 1):
-        rows += [row(NAMES[f"skill.{art.replace(':', '.')}"], str(i), load(f"skill/{art.split(':')[1]}")["effect"]) for art in phase["arts"]]
+        for art in phase["arts"]:
+            name, effect = skill(art)
+            add(name, i, effect)
     for i, phase in enumerate(leader["phases"], 1):
-        for art in [wave["art"] for wave in phase.get("trial", {}).get("waves", [])] + [ground["art"] for ground in phase.get("grounds", [])]:
-            one = row(LOOKS[art["look"]], str(i), art)
-            key = (one[0], one[2], one[5])
-            if key not in seen:
-                seen[key] = one
-                rows.append(one)
-            else:
-                if str(i) not in seen[key][1]:
-                    seen[key][1] += f", {i}"
-                if one[6] not in seen[key][6]:
-                    seen[key][6] += f" ou {one[6]}"
-    final = leader["ultimate"]
-    rows.append(row("Ultime : " + NAMES[f"skill.{final['art'].replace(':', '.')}"], "3", load(f"skill/{final['art'].split(':')[1]}")["effect"]))
-    rows.append(row(LOOKS[leader["turn"]["look"]], "2, 3", leader["turn"]))
-    return rows
+        for wave in phase.get("trial", {}).get("waves", []):
+            add("Épreuve : " + TRIALS[wave["art"]["look"]], i, wave["art"])
+        for ground in phase.get("grounds", []):
+            add("Terrain : " + GROUNDS[ground["art"]["look"]], i, ground["art"])
+    name, effect = skill(leader["ultimate"]["art"])
+    add("Ultime : " + name, 3, effect)
+    for i in (2, 3):
+        add("Changement de phase", i, leader["turn"])
+    return list(rows.values())
 
 
 # ------------------------------------------------------------------ their weapon
@@ -141,26 +171,92 @@ def spread(values):
     return number(round(low, 1)) if low == high else f"{number(round(low, 1))} à {number(round(high, 1))}"
 
 
+# what a blow sets loose and hurts by itself; the others only move somebody
+HURTING = {"palm", "rift", "ripple", "cleave", "press", "thunder", "talisman", "volley", "lotus", "snare", "seal", "hang", "black_fire", "claim", "skyfall", "arrow"}
+
+
+TWICE = {"lotus", "claim"}                                  # as it opens, then as it shuts; on its way back, then as it bursts
+
+
+def loose(blow):
+    """What a blow sets loose, each once: its strength is a share of that of the blow."""
+    out = []
+    for feat in blow.get("feats", []):
+        if feat["kind"] in HURTING:
+            own = {"force": blow.get("force", 1), "posture": blow["posture"]}
+            part = {"force": own["force"] * feat.get("force", 1), "posture": own["posture"] * feat.get("posture", 1)}
+            out += [own, part] if feat["kind"] == "skyfall" else [part] * (2 if feat["kind"] in TWICE else 1)
+    return out + [feat["cut"] for feat in blow.get("feats", []) if "cut" in feat]
+
+
+def parts(technique):
+    """Every blow of a technique, and of what answers for it."""
+    boon = technique.get("boon", {})
+    own = [technique["blow"], *technique.get("then", []), *(boon[part] for part in ("cut", "last", "back") if part in boon)]
+    return own + [hit for part in ("finale", "lesser") if part in boon for hit in parts(boon[part])]
+
+
 def hits(technique):
     """All the blows of a technique that touch by themselves: some only set something loose."""
     boon = technique.get("boon", {})
-    own = [technique["blow"], *technique.get("then", []), *(boon[part] for part in ("cut", "last") if part in boon)]
+    own = [technique["blow"], *technique.get("then", []), *(boon[part] for part in ("cut", "last", "back") if part in boon)]
     replies = [hit for part in ("finale", "lesser") if part in boon for hit in hits(boon[part])]
     return [one for one in own if "sweep" in one and "leap" not in technique and one["posture"] > 1] + technique.get("tremors", []) + replies
 
 
+def effects(technique):
+    return [one for part in parts(technique) for one in loose(part)]
+
+
 def blows(member):
     base, style = weapon(member), load(f"combat_style/{member['style']}")
-    kinds = [("Coups de l'enchaînement", style["strikes"]), ("Coup lourd", [style["heavy"]]), ("Riposte", [style["counter"]]),
-             ("Technique, chaque coup", hits(style["technique"])), (f"Technique secrète (sous {percent(constant('combat/foe/WanderingCultivator', 'ROUSES'))} de vie), chaque coup", hits(style["secret"])),
-             ("Exécution d'un joueur brisé", [{"force": style["execution"]["damage"] * style["heavy"].get("force", 1), "posture": 0}])]
+    secret = f"Technique secrète (sous {percent(constant('combat/foe/WanderingCultivator', 'ROUSES'))} de vie)"
+    swept = lambda strikes: [one for one in strikes if "sweep" in one]
+    freed = lambda strikes: [one for strike in strikes for one in loose(strike)]
+    kinds = [("Coups de l'enchaînement", swept(style["strikes"]), freed(style["strikes"])), ("Coup lourd", swept([style["heavy"]]), freed([style["heavy"]])), ("Riposte", [style["counter"]], []),
+             ("Technique", hits(style["technique"]), effects(style["technique"])), (secret, hits(style["secret"]), effects(style["secret"])),
+             ("Exécution d'un joueur brisé", [{"force": style["execution"]["damage"] * style["heavy"].get("force", 1), "posture": 0}], [])]
     rows = []
-    for name, strikes in kinds:
-        hurts = [base * one.get("force", 1) for one in strikes]
-        bare, dressed = zip(*(taken(hurt) for hurt in hurts))
-        value = lambda texts: [float(text.replace(",", ".")) for text in texts]
-        rows.append([name, spread(hurts), spread(value(bare)), spread(value(dressed)), spread([one["posture"] for one in strikes])])
+    for name, own, freely in kinds:
+        for text, strikes in ((name, own), (name + " : ce que ça déclenche", freely)):
+            if strikes:
+                hurts = [base * one.get("force", 1) for one in strikes]
+                bare, dressed = zip(*(taken(hurt) for hurt in hurts))
+                value = lambda texts: [float(one.replace(",", ".")) for one in texts]
+                rows.append([text, spread(hurts), spread(value(bare)), spread(value(dressed)), spread([one["posture"] for one in strikes])])
     return rows
+
+
+# ------------------------------------------------------------------ the styles, against each other
+
+KINDS = {"sword": "Épée", "sabre": "Sabre", "spear": "Lance", "gauntlets": "Gantelets", "daggers": "Dagues", "katana": "Katana", "scythe": "Faux", "bow": "Arc"}
+
+
+def styles():
+    """The worth of each with the same mortal weapon of its kind, if everything touches once."""
+    owners = {}
+    for sect in SECTS:
+        for member in load(f"sect/{sect}")["members"].values():
+            owners.setdefault(member["style"], sect)
+    lines = [["Style", "Arme", "Secte", "Coups", "Durée", "Dégâts", "Dégâts par seconde", "Posture", "Coup lourd", "Technique", "Secrète"]]
+    folder = f"{DATA}/combat_style"
+    for kind, called_kind in KINDS.items():
+        files = sorted(os.listdir(f"{folder}/{kind}")) if os.path.isdir(f"{folder}/{kind}") else []
+        for name in [None, *(file[:-5] for file in files)]:
+            path = f"{kind}/{name}" if name else kind
+            style = load(f"combat_style/{path}")
+            if "strikes" not in style:
+                continue
+            base = round(WEAPONS[0][1] * float(enum("forge/weapon/WeaponKind", kind.upper())[1]))
+            worth = lambda blows_: number(round(base * sum(one.get("force", 1) for one in blows_), 1)) if blows_ else "0"
+            whole = lambda strikes: [one for one in strikes if "sweep" in one] + [one for strike in strikes for one in loose(strike)]
+            chain = whole(style["strikes"])
+            ticks = sum(one["next"] for one in style["strikes"][:-1]) + style["strikes"][-1]["length"]
+            special = lambda part: worth(hits(style[part]) + effects(style[part])) if part in style else "aucune"
+            lines.append([NAMES[f"combat_style.ctdmod.{path.replace('/', '.')}"], f"{called_kind} ({base})", called(owners[path]) if path in owners else "classique", str(len(style["strikes"])), seconds(ticks),
+                          worth(chain), number(round(base * sum(one.get("force", 1) for one in chain) / ticks * TICKS, 1)), number(round(sum(one["posture"] for one in chain))), worth(whole([style["heavy"]])),
+                          special("technique"), special("secret")])
+    return lines
 
 
 # ------------------------------------------------------------------ the document
@@ -243,6 +339,10 @@ def blocks():
                      f"Le jeu plafonne la vie à {CAP}."]),
            ("h2", "Coups nets pour le vaincre, seul"),
            ("text", "Coups de base qui passent, sans parade ni exécution. Une fourchette va du chef le plus fragile au plus solide."), ("table", to_kill()),
+           ("h2", "Comparer les styles"),
+           ("text", "À arme égale : une arme mortelle de chaque sorte, sans bonus de royaume. Dégâts et posture de tout l'enchaînement, si chaque coup et chaque effet touche une fois."), ("table", styles()),
+           ("list", ["Un feu, une foudre ou un fil compte pour une seule touche : ce qui reste au sol peut toucher plus souvent.", "Une technique qui attend l'adversaire (renvoi, lame qui colle, cercle) ne vaut ce chiffre que s'il frappe.",
+                     "Ne compte pas : les coups sautés, les fins d'enchaînement, le coup chargé à fond, la maîtrise.", "Le tigre compte ses trois fentes, qui partent côte à côte : une cible seule en prend une ou deux. Les fleurs du prunier comptent une coupe et la dernière, pas toutes celles entre les deux."]),
            ("h2", "Lire les dégâts"),
            ("list", ["Dégâts : la valeur du fichier. Les arts sont ensuite réduits à 80 % contre un joueur, les coups d'arme non.",
                      f"Reçus : pour un joueur de royaume 2 ou plus, dont le corps réduit déjà les dégâts à {percent(REFINED)}.",
@@ -253,7 +353,7 @@ def blocks():
     for sect in SECTS:
         member = MEMBERS[sect]
         leader = member["leader"]
-        out += [("h2", "Chef : " + called(sect)), ("h3", "Rythme"), ("table", phases(leader)), ("h3", "Épreuves et ultime"), ("table", openings(leader)),
+        out += [("h2", "Chef : " + called(sect)), ("text", f"Style : {NAMES['combat_style.ctdmod.' + member['style'].replace('/', '.')]}." + (f" Nom : {NAMES[title]}." if (title := f"sect_title.ctdmod.{sect}.leader") in NAMES else "")), ("h3", "Rythme"), ("table", phases(leader)), ("h3", "Épreuves et ultime"), ("table", openings(leader)),
                 ("h3", f"Coups d'arme (base {weapon(member)})"), ("table", [["Coup", "Dégâts", *ARTS[3:6]]] + blows(member)), ("h3", "Arts et épreuves"), ("table", [ARTS] + attacks(leader))]
     out += [("h2", "Où changer quoi"), ("table", [["Pour changer", "Fichier", "Champ"],
             ["Vie, vie par joueur, recul", "sect/<secte>.json", "members.leader.leader.vigor"],

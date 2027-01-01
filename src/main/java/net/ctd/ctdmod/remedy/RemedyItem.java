@@ -1,12 +1,13 @@
 package net.ctd.ctdmod.remedy;
 
+import java.util.Arrays;
+import java.util.stream.Stream;
 import java.util.List;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.herb.HerbStage;
 import net.ctd.ctdmod.items.CTDBaseItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -31,12 +32,8 @@ public class RemedyItem extends CTDBaseItem {
     }
 
     @Override
-    public void addToAlchemyCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-        for (RemedyKind kind : RemedyKind.values()) {
-            for (HerbStage stage : List.of(HerbStage.YOUNG, HerbStage.MATURE, HerbStage.ANCESTRAL)) {
-                output.accept(of(new Remedy(kind, stage), 1));
-            }
-        }
+    public Stream<ItemStack> shown() {
+        return Arrays.stream(RemedyKind.values()).flatMap(kind -> Stream.of(HerbStage.YOUNG, HerbStage.MATURE, HerbStage.ANCESTRAL).map(stage -> of(new Remedy(kind, stage), 1)));
     }
 
     @Override

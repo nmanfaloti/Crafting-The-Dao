@@ -27,6 +27,7 @@ public final class CTDShaders {
     private static ShaderInstance hole;
     private static ShaderInstance voidCrystal;
     private static ShaderInstance warPike;
+    private static ShaderInstance azureSword;
     private static ShaderInstance tangIron;
 
     private CTDShaders() {
@@ -58,6 +59,8 @@ public final class CTDShaders {
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "void_crystal"), DefaultVertexFormat.NEW_ENTITY), s -> voidCrystal = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "war_pike"), MeshBuffer.FORMAT), s -> warPike = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "azure_sword"), MeshBuffer.FORMAT), s -> azureSword = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "tang_iron"), IronBrush.FORMAT), s -> tangIron = s);
     }
@@ -105,6 +108,11 @@ public final class CTDShaders {
     /** The spears of the Yang (see {@link WarPikes}). */
     static ShaderInstance warPike() {
         return warPike;
+    }
+
+    /** The great swords of the Namgung (see {@link GreatSwords}). */
+    static ShaderInstance azureSword() {
+        return azureSword;
     }
 
     /** The needles, legs and lanterns of the Tang (see {@link IronBrush}). */

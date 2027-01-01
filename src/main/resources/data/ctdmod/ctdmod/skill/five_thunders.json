@@ -20,28 +20,29 @@
   "effect": {
     "type": "ctdmod:qi_art",
     "ward": "guard",
-    "damage": 9,
-    "posture": 22,
+    "damage": 8,
+    "posture": 18,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
-      "deep": "#FFC229",
-      "bright": "#FFF6C8"
+      "deep": "#FFA62B",
+      "bright": "#FFF3CC"
     },
     "look": "five_thunders",
     "shape": {
-      "kind": "blasts",
-      "pattern": "rain",
-      "range": 18,
+      "kind": "relay",
+      "range": 20,
       "count": 5,
-      "radius": 2,
-      "high": 8,
-      "spread": 4,
-      "delay": 10,
+      "radius": 5,
+      "half": 0.6,
+      "high": 3.5,
+      "finale": 3.4,
+      "last": 22,
+      "delay": 16,
       "gap": 5,
-      "warn": 10,
-      "finale": 1.2,
-      "lift": 0.25
+      "warn": 14,
+      "push": 0.4,
+      "lift": 0.4
     }
   }
 }

@@ -1,6 +1,6 @@
 # Comment ajouter des textures et des items au mod CTD
 
-Ce guide explique comment ajouter un nouvel **item avec texture** au mod (comme la katana ou l’elbaboss). Le mod utilise **NeoForge 1.21+** : les items ont besoin de **trois types de fichiers** pour que la texture s’affiche correctement.
+Ce guide explique comment ajouter un nouvel **item avec texture** au mod. Le mod utilise **NeoForge 1.21+** : les items ont besoin de **trois types de fichiers** pour que la texture s’affiche correctement.
 
 ---
 
@@ -38,7 +38,7 @@ On suppose que l’item est déjà enregistré en Java (dans [CTDItems.java](../
 
 - **Fichier** : `assets/ctdmod/models/item/mon_item.json`
 
-**Option A – Item 2D simple (une seule couche, comme l’elbaboss) :**
+**Option A – Item 2D simple (une seule couche) :**
 
 ```json
 {
@@ -49,7 +49,7 @@ On suppose que l’item est déjà enregistré en Java (dans [CTDItems.java](../
 }
 ```
 
-**Option B – Item 3D (géométrie type Blockbench, comme la katana) :**
+**Option B – Item 3D (géométrie type Blockbench) :**
 
 - Le JSON contient `elements`, `textures`, etc.
 - Toute texture utilisée doit pointer vers le mod, ex. : `"0": "ctdmod:item/mon_item"`.
@@ -75,7 +75,11 @@ Sans ce fichier, le jeu ne lie pas le modèle à l’item et la texture ne s’a
 ### Étape 4 : Traduction (nom affiché)
 
 - **Fichier** : `assets/ctdmod/lang/en_us.json`
-- Ajouter une entrée : `"item.ctdmod.mon_item": "Mon Item"`
+- Ajouter une entrée : `"item.ctdmod.mon_item": "Mon Item"`, et la même dans `fr_fr.json`.
+
+### Étape 5 : Onglet créatif
+
+- Ajouter l’item dans un onglet de [CreativeTabs.java](../src/main/java/net/ctd/ctdmod/core/CreativeTabs.java), à sa place dans l’ordre. Un test signale les items oubliés.
 
 ---
 
@@ -94,7 +98,7 @@ Plus la traduction dans `lang/en_us.json` pour le nom.
 ## 4. Blocs vs items
 
 - **Bloc (ex. alchemy cauldron)** : le bloc et son item de bloc utilisent les modèles/blockstates et éventuellement des textures vanilla. Pas besoin de fichier dans `items/` pour l’item du bloc.
-- **Item seul (ex. katana, elbaboss)** : il faut **à la fois** un modèle dans `models/item/` **et** une définition dans `items/`, sinon la texture ne s’affiche pas.
+- **Item seul** : il faut **à la fois** un modèle dans `models/item/` **et** une définition dans `items/`, sinon la texture ne s’affiche pas.
 
 ---
 

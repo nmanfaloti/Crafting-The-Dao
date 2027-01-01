@@ -174,6 +174,7 @@ public final class CTDNetworking {
         registrar.playToClient(ArrowPayload.TYPE, ArrowPayload.STREAM_CODEC, ArrowPayload.Handler::handle);
         registrar.playToClient(ArrowEndPayload.TYPE, ArrowEndPayload.STREAM_CODEC, ArrowEndPayload.Handler::handle);
         registrar.playToClient(ArtGatherPayload.TYPE, ArtGatherPayload.STREAM_CODEC, ArtGatherPayload.Handler::handle);
+        registrar.playToClient(BlackFirePayload.TYPE, BlackFirePayload.STREAM_CODEC, BlackFirePayload.Handler::handle);
         registrar.playToClient(ArtPayload.TYPE, ArtPayload.STREAM_CODEC, ArtPayload.Handler::handle);
         registrar.playToClient(ArtAimPayload.TYPE, ArtAimPayload.STREAM_CODEC, ArtAimPayload.Handler::handle);
         registrar.playToClient(PetalVeilPayload.TYPE, PetalVeilPayload.STREAM_CODEC, PetalVeilPayload.Handler::handle);
@@ -219,6 +220,9 @@ public final class CTDNetworking {
         registrar.playToClient(VolleyPayload.TYPE, VolleyPayload.STREAM_CODEC, VolleyPayload.Handler::handle);
         registrar.playToClient(ArtLostPayload.TYPE, ArtLostPayload.STREAM_CODEC, ArtLostPayload.Handler::handle);
         registrar.playToClient(SnarePayload.TYPE, SnarePayload.STREAM_CODEC, SnarePayload.Handler::handle);
+        registrar.playToClient(ThunderPayload.TYPE, ThunderPayload.STREAM_CODEC, ThunderPayload.Handler::handle);
+        registrar.playToClient(SealedCutPayload.TYPE, SealedCutPayload.STREAM_CODEC, SealedCutPayload.Handler::handle);
+        registrar.playToClient(TalismanPayload.TYPE, TalismanPayload.STREAM_CODEC, TalismanPayload.Handler::handle);
     }
 
     /** Envoie un effet aux joueurs proches qui peuvent le recevoir (un client sans le mod n'a pas le canal). */

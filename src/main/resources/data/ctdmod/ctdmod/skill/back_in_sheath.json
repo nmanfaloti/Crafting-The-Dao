@@ -1,0 +1,46 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_draw",
+    "strike": 11,
+    "length": 17,
+    "pace": 0.3
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:dongying",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 17,
+    "posture": 46,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#2E6BE8",
+      "bright": "#DCEBFF"
+    },
+    "look": "sheathe",
+    "shape": {
+      "kind": "sheathe",
+      "range": 18,
+      "passes": 5,
+      "beyond": 5,
+      "half": 1.5,
+      "takes": 4,
+      "waits": 16,
+      "delay": 6,
+      "gap": 8,
+      "push": 0.3,
+      "lift": 0.25
+    }
+  }
+}

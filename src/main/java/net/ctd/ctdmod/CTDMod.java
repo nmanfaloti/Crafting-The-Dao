@@ -7,8 +7,7 @@ import net.ctd.ctdmod.alchemy.ExplosionReactions;
 import net.ctd.ctdmod.alchemy.manual.RandomRecipeFunction;
 
 
-import net.ctd.ctdmod.core.FormationTabContents;
-import net.ctd.ctdmod.core.MainCreativeTab;
+import net.ctd.ctdmod.core.CreativeTabs;
 import net.ctd.ctdmod.core.definition.CTDBlockEntities;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
@@ -55,7 +54,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * Main mod class for Crafting The Dao (CTD).
  * <p>
  * Registers blocks and items via {@link CTDBlocks} and {@link CTDItems}, creative tabs via
- * {@link MainCreativeTab}, recipe types via {@link CTDRecipeTypes}, and subscribes to common setup
+ * {@link CreativeTabs}, recipe types via {@link CTDRecipeTypes}, and subscribes to common setup
  * and server lifecycle events. Client-only registrations live in {@link CTDClientMod}.
  */
 @Mod(CTDMod.MODID)
@@ -70,7 +69,6 @@ public class CTDMod {
         modEventBus.addListener(CTDMod::registerCapabilities);
         modEventBus.addListener(CTDNetwork::register);
         modEventBus.addListener(CTDDataMaps::register);
-        modEventBus.addListener(FormationTabContents::addPlansAndManuscripts);
 
         CTDDataComponents.DR.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDHerbs.register(modEventBus);
@@ -89,7 +87,7 @@ public class CTDMod {
         net.ctd.ctdmod.forge.Forge.register(modEventBus);
         net.ctd.ctdmod.sect.outfit.SectOutfits.register(modEventBus);
         CTDBlocks.DR.register(modEventBus);
-        MainCreativeTab.CREATIVE_TABS.register(modEventBus);
+        CreativeTabs.register(modEventBus);
         CTDBlockEntities.register(modEventBus);
         CTDRecipeTypes.register(modEventBus);
         CTDRegistries.register(modEventBus);

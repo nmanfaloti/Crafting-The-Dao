@@ -127,6 +127,47 @@ Trois phases, comme au Mont Hua, avec des épreuves propres.
 - Elle laisse un manuel parmi *Pattes de l'araignée*, *La Toile*, *Mille mains cachées*.
 - La lumière chaude est réservée à ce qui protège : les lanternes du décor sont froides.
 
+### Chef des Taoïstes (détail)
+
+- **Phase 1** (100 %) : Talisman de foudre, Cinq Tonnerres (cinq talismans, la foudre passe de l'un à l'autre en étoile, puis tous frappent le milieu ; un coup déchire un talisman, à moins de la moitié le milieu est épargné). Épreuve : la même chose en grand, sept talismans.
+- **Phase 2** (65 %, dans son monde) : Grande Ourse (chaque trait de la constellation devient un mur de foudre pendant 2,5 s, un trait passe toujours sous la cible), Sceau du ciel (3 s, cercle de 4,2 blocs ; si le chef est dedans, sa posture prend 45). Épreuve « Le ciel tourne » : Dragon, Tigre, Oiseau ; la suivante se dessine avant que les murs tombent.
+- **Phase 3** (30 %) : Pas de Yu (sept pas, un éclair à chacun, le dernier sur la cible, puis le chemin s'embrase), Sceau du ciel, triangles de talismans au sol. Épreuve : quatre constellations, plus vite.
+- **Ultime**, l'Étoile du Nord : 22,8 blocs avec les sept talismans, 2,4 de moins par talisman déchiré, 6 au moins. Des morceaux tombent sur les joueurs pendant qu'elle descend.
+- **Ajouts du 2027-01-01** (retour de jeu : attaques trop simples à esquiver) : *La Foudre devance* (phases 1 et 3 : six fois, un éclair sur la cible et un là où elle sera si elle continue), *Les Cinq Éléments* (phase 2 seulement : Terre demande de rester immobile, rien d'autre ne doit frapper là ; ordre tiré au sort ; bois, se glisser entre deux racines ; feu, s'éloigner ; terre, ne plus bouger ; métal, sauter ; eau, fuir le chef). Un art toutes les 85, 70 puis 55 ticks.
+- **Monde** `star_terrace` : terrasse ronde, Grande Ourse et huit trigrammes au sol, sphère armillaire, îlots ; ciel en rivière d'étoiles.
+
+### Chef des Namgung (détail)
+
+- **Phase 1** (100 %) : Colonne d'azur (trois épées de 1,9 bloc de rayon, restent plantées), Décret du Ciel (4 blocs, 2 s : on ne peut plus sauter, puis l'épée tombe). Épreuve : La Tour, une épée de 50 blocs dont le souffle balaie tout ; six épées plantées servent d'abri, le côté abrité est doré.
+- **Phase 2** (65 %, dans son monde) : Le ciel partagé (cinq épées se plantent puis se renversent vers la cible, sur la tranche), À genoux (la pression part de lui, 70 de posture ; abri derrière une épée). Épreuve : deux tours, la première brise trois abris.
+- **Phase 3** (30 %) : Allée impériale (six paires d'épées, puis une seule taille d'un bout à l'autre), À genoux, colonnes au sol. Épreuve : huit épées qui se renversent.
+- **Ultime**, Le ciel appartient à l'Empereur : trois tours, deux abris brisés à chaque fois, toujours face à face pour qu'il en reste un proche.
+- **Style** `sword/emperor`, quatre coups droits doublés par une épée géante ; V : pression (7 blocs, lenteur III pendant 3,5 s) ; secret : une coupe depuis le ciel, 17 blocs.
+- **Monde** `azure_palace` : cour de pierre grise (pour que les abris dorés se voient) bordée de blanc et d'azur, salle ronde à trois toits d'azur, mer de nuages, épées géantes plantées tout autour.
+
+### Chef de Dongying (détail)
+
+- **Règle de la secte** : la coupe d'abord, la blessure après. On voit un fil de lumière, puis il s'ouvre.
+- **Phase 1** (100 %) : Iai, Cent coupes sous la pluie (neuf coupes restent en l'air et s'ouvrent ensemble 0,8 s après la dernière ; il reste toujours un vide proche). Épreuve : il passe quatre fois, puis rengaine, tous ses passages s'ouvrent.
+- **Phase 2** (65 %, dans son monde) : La mer fendue (mur d'eau avec un passage de 3,4 blocs, à 3 blocs de la cible), Reflet (quatre coupes, chacune part du reflet, en face de lui). Épreuve « La marée monte » : cinq coupes au ras de l'eau, on saute ou on monte sur un rocher ; un rocher coule après chaque coupe, l'eau tire vers le milieu.
+- **Phase 3** (30 %) : Rengaine (cinq passages), Reflet, coupes de pluie au sol. Épreuve : quatre coupes de lune, hautes ou basses.
+- **Ultime**, La lune coupée en deux : une seule coupe d'un bord à l'autre, annoncée 1,3 s avant. Haute (bleue, flèches vers le bas) : s'accroupir. Basse (rouge, flèches vers le haut) : sauter.
+- **Style** `katana/silent` : quatre coups dégainés très rapides, chacun laisse une coupe fermée 2,2 s sur l'ennemi (huit au plus). Coup chargé : trois coupes restent dans l'air sur 8 blocs devant lui, puis s'ouvrent ensemble 0,6 s après. V : traverse, la coupe s'ouvre derrière lui. Secret : il rengaine, toutes les coupes s'ouvrent ensemble.
+- **Monde** `moon_tide` : haut-fond noir sous un doigt d'eau, trois portes rouges vers une lune géante, rochers, pluie fine.
+
+### Chef du Démon Céleste (détail)
+
+- **Règle de la secte** : le feu noir reste au sol, la lumière est dévorée. Dernier chef, le plus dur (20 % de vie en plus).
+- **Phase 1** (100 %) : Suie (une traînée court jusqu'à la cible, prend feu et brûle 3 s), Mâchoires du Fléau. Épreuve : sept traînées partent de lui en étoile, on se tient entre deux.
+- **Phase 2** (65 %, dans son monde) : Soleil noir (le sol brûle 3 s, l'ombre des piliers protège mais tourne avec le soleil), Le Trône réclame (six feux, l'un derrière la cible, reviennent tous vers lui en ligne droite). Épreuve « La lumière rétrécit » : le rond de lumière passe de 20 à 7,5 blocs pendant que trois feux s'y posent sous les joueurs, et le chef s'y bat (voir plus bas).
+- **Phase 3** (30 %) : Pas du Démon Céleste (cinq pas vers la cible, de 3,2 à 6,4 blocs de rayon), Le Trône réclame, traînées au sol. Épreuve : Soleil noir sur toute l'arène, quatre piliers.
+- **Ajouts du 2027-01-01** (retour de jeu : il manquait de techniques) : *La Piste noire* (phase 1 : 14 feux prennent là où la cible vient de passer et brûlent 3 s ; on ne revient pas sur ses pas), *Le Cœur noir* (phases 2 et 3 : aspire depuis 18 blocs pendant 3 s, puis éclate sur 8), *Les Neuf Enfers* (phase 3 : trois anneaux, celui de la cible s'ouvre, six fois ; il s'éteint avant que le suivant s'ouvre). Un art toutes les 95, 80 puis 65 ticks.
+- **« La lumière rétrécit » devient un duel** (retour de jeu du 2027-01-01 : il suffisait de rester au centre) : il appelle le cercle au milieu pendant 1,5 s, intouchable, puis reste au sol et se bat à l'épée jusqu'à la fin ; on peut le blesser. Il ne s'éloigne jamais de plus de 6 blocs du milieu : on ne l'attire pas hors de la lumière. Ses coups laissent leur feu noir, et si on s'éloigne il lance Suie ou Le Trône réclame, toutes les 50 ticks : les autres arts demandent plus de place qu'il n'en reste. Trois feux fixes au lieu de cinq, pour garder de quoi esquiver. S'il passe sous 30 % pendant le cercle, la phase 3 attend la fin. Il finit essoufflé 3,5 s.
+- **Nom** : Cheonma, le Démon Céleste. **Passage** vers son monde : le feu noir se referme sur l'écran, il ne reste que la couronne d'une éclipse.
+- **Ultime**, Éclipse totale : six piliers s'écroulent un à un, tout brûle sauf l'ombre du dernier.
+- **Style** `sword/demon` : cinq coups, les trois derniers laissent du feu noir (14 feux au plus). Coup chargé : quatre feux en éventail. V : traverse et laisse une ligne de feu. Secret : tout le feu revient à la lame à travers les ennemis, puis explose autour.
+- **Monde** `black_throne` : cour noire suspendue sous une éclipse rouge, trône entre deux cornes.
+
 ## Yang et Tang, plus impressionnants (retour de jeu du 2026-12-31, choix par QCM)
 Reproche : le style des Yang n'est que des estocs courts, le combat manque de grands gestes ; les Tang manquent d'attaques de zone.
 

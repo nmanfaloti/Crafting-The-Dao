@@ -1024,10 +1024,31 @@ public class MurimVillageGameTests {
     }
 
     /** Horses in their boxes, and camels tied to a post. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 600)
     public static void animalsLiveThere(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(BlockPos.ZERO).above(180);
+        // Beasts are only seen in chunks that live, and how far those go depends on where the test is run.
+        // Not let go of afterwards: the tests next to this one stand on the same chunks and would freeze
+        List<ChunkPos> under = ChunkPos.rangeClosed(new ChunkPos(at.offset(-16, 0, -16)), new ChunkPos(at.offset(64, 0, 96))).toList();
+        under.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    if (!under.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()))) {
+                        h.fail("chunks are loading");
+                    }
+                })
+                .thenExecute(() -> {
+                    String wrong = beasts(h, level, at);
+                    if (!wrong.isEmpty()) {
+                        h.fail(wrong);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** Builds a relay, a caravan and a pier, counts who is there and takes all away. What is wrong, or nothing. */
+    private static String beasts(GameTestHelper h, ServerLevel level, BlockPos at) {
         VillagePlan whole = plan(h, PLAIN, (x, z) -> at.getY(), 3).orElseThrow();
         List<Placed> houses = List.of(move(whole, "relay", at), move(whole, "caravan", at.south(60)), move(whole, "pier", at.east(40)));
         var chunks = level.getChunkSource();
@@ -1042,10 +1063,7 @@ public class MurimVillageGameTests {
         long boats = there.stream().filter(one -> one instanceof Boat).count();
         there.forEach(Entity::discard);
         BlockPos.betweenClosed(all.minX(), all.minY() - 24, all.minZ(), all.maxX(), all.maxY(), all.maxZ()).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18));
-        if (horses != 2 || camels != 2 || boats != 2) {
-            h.fail(horses + " horses, " + camels + " tied camels, " + boats + " boats");
-        }
-        h.succeed();
+        return horses == 2 && camels == 2 && boats == 2 ? "" : horses + " horses, " + camels + " tied camels, " + boats + " boats";
     }
 
     /** The first building of this name, or that starts by it, taken there. */
