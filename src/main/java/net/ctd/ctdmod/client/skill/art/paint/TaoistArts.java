@@ -35,6 +35,7 @@ public final class TaoistArts {
     public static final Map<String, ArtPainter> TRIALS = Map.of("sky_turns", new Constellation());
     /** Those of their head alone. */
     public static final Map<String, ArtPainter> WONDERS = TaoistWonders.LOOKS;
+    public static final Map<String, ArtPainter> PHASES = TaoistPhases.LOOKS;
     private static final double SKY = 26;
 
     private TaoistArts() {

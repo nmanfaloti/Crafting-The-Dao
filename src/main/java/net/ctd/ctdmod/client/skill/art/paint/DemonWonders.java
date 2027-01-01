@@ -53,7 +53,7 @@ public final class DemonWonders {
     // ------------------------------------------------------------------ what they share
 
     /** How much of a flame is seen from here: right before the eye, it would hide the one they fight. */
-    private static float seen(ArtLight light, Vec3 foot) {
+    static float seen(ArtLight light, Vec3 foot) {
         return Mth.clamp((float) (light.eye().distanceTo(foot) - TOO_NEAR) / FAR_ENOUGH, LEAST, 1);
     }
 
@@ -297,7 +297,9 @@ public final class DemonWonders {
     }
 
     private static final class LastLight implements ArtPainter {
-        private static final float WALL = 5;
+        private static final float WALL = 3.4f;
+        /** How far the black ground goes, in blocks. */
+        private static final float FIELD = 26;
         /** Ticks that its mark goes on after its last touch: see the shape. */
         private static final int STAYS = 12;
 
@@ -316,13 +318,9 @@ public final class DemonWonders {
             light.ground(Light.SHOCK, up(all.place(), 0.06), edge * 1.1f, 0, GOLD, 0.55f * shown, 2);
             light.ring(up(all.place(), 0.1), edge, 0.22f, GOLD, shown);
             light.ring(up(all.place(), 0.12), edge + 0.5f, 0.35f, scene.deep(), shown);
-            light.round(Light.NIGHT, all.place(), WALL, up -> edge + 0.9f + 0.8f * up, scene.deep(), 0.9f * shown, 4);
-            int tongues = Math.round(edge * 4);
-            for (int i = 0; i < tongues; i++) {
-                float angle = i * Mth.TWO_PI / tongues + 0.004f * time;
-                float off = edge + 0.9f + 0.4f * Mth.sin(i * 2.7f);
-                tongue(scene, light, all.place().add(off * Mth.cos(angle), 0, off * Mth.sin(angle)), 0.8f, 2.4f + 0.9f * Mth.sin(time * 0.25f + i * 1.3f), shown, i);
-            }
+            // out of it the ground is black, and one low wall of fire runs all around: the sky is still seen over it
+            light.round(Light.NIGHT, up(all.place(), 0.07), 0.02f, up -> edge + 0.6f + (FIELD - edge) * up, scene.deep(), 0.6f * shown, 4);
+            light.round(Light.FIREWALL, all.place(), WALL, up -> edge + 0.6f + 0.3f * up, scene.deep(), shown, 5);
             for (Mark mark : scene.marks()) {
                 if (mark != all) {
                     scene.announce(light, mark, time);
@@ -371,11 +369,7 @@ public final class DemonWonders {
                 burst(scene, light, mark.place(), size, since, mark.index());
                 float far = size * ramp(since, 0, 4);
                 light.round(Light.GUST, mark.place(), 1.8f + 0.5f * mark.index(), up -> far + 0.8f * up, scene.deep(), fade(since, 0, 10), mark.index());
-                int tongues = Math.round(size * 4);
-                for (int i = 0; i < tongues; i++) {
-                    float angle = i * Mth.TWO_PI / tongues;
-                    tongue(scene, light, mark.place().add(far * Mth.cos(angle), 0, far * Mth.sin(angle)), 0.6f, (1.6f + 0.35f * mark.index()) * fade(since, 0, 13), fade(since, 0, 13), i);
-                }
+                light.round(Light.FIREWALL, mark.place(), 2.4f + 0.5f * mark.index(), up -> far + 0.3f * up, scene.deep(), fade(since, 0, 13), mark.index());
             }
             Track last = scene.tracks().getLast();
             float walks = during(time, scene.tracks().getFirst().from(), last.until(), 5);
@@ -445,16 +439,8 @@ public final class DemonWonders {
             float shown = 1 - ramp(since, 10, 13);
             float far = Math.min(blaze.size(), 1 + RUNS * since);
             light.ground(Light.GROUND, up(blaze.place(), 0.06), far, 0, scene.deep(), shown, 6);
-            light.round(Light.FLAME, blaze.place(), 11, up -> far + 2.0f * up, scene.deep(), shown, 7);
-            light.round(Light.PILLAR, blaze.place(), 7, up -> far, scene.bright(), 0.7f * shown, 8);
+            light.round(Light.FIREWALL, blaze.place(), 13, up -> far + 2.0f * up, scene.deep(), shown, 7);
             light.ring(up(blaze.place(), 0.2), far, 0.5f, scene.bright(), shown);
-            int tongues = 46;
-            for (int i = 0; i < tongues; i++) {
-                float angle = i * 2.4f;
-                float off = blaze.size() * Mth.sqrt((i + 0.5f) / tongues);
-                float lit = off < far ? fade(since, off / RUNS, 15) : 0;
-                tongue(scene, light, blaze.place().add(off * Mth.cos(angle), 0, off * Mth.sin(angle)), 1.5f, 6.5f * lit, lit, i);
-            }
         }
 
         @Override

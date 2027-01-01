@@ -114,25 +114,13 @@
     "posture": 34,
     "feats": [
       {
-        "kind": "seal",
+        "kind": "hang",
         "at": 12,
-        "lasts": 44,
-        "posture": 0.3,
-        "force": 0.5
-      },
-      {
-        "kind": "seal",
-        "at": 13,
-        "lasts": 44,
-        "posture": 0.3,
-        "force": 0.5
-      },
-      {
-        "kind": "seal",
-        "at": 14,
-        "lasts": 44,
-        "posture": 0.3,
-        "force": 0.5
+        "waits": 12,
+        "length": 8,
+        "half": 2.6,
+        "posture": 0.9,
+        "force": 1.5
       }
     ]
   },

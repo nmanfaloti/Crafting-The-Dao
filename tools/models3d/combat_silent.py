@@ -107,7 +107,7 @@ SHOCKS = {
     STYLE + "/strike_2": [thread(0.19, 4.0, 0), water(0.18, 3.2, 0)],
     STYLE + "/strike_3": [thread(0.19, 4.2, 0, up=0.6), water(0.18, 3.4, 0, 0.6)],
     STYLE + "/strike_4": [spark(0.27, 0.35), thread(0.35, 5.6, 50), water(0.34, 4.6, 50)],
-    STYLE + "/heavy": [spark(0.40, 0.45), thread(0.48, 5.0, 0), thread(0.49, 5.0, 40), thread(0.50, 6.0, 140), water(0.47, 5.2, 0), water(0.49, 5.0, 40), water(0.51, 5.0, 140)],
+    STYLE + "/heavy": [spark(0.40, 0.45), thread(0.48, 5.0, 0), thread(0.49, 5.0, 40), thread(0.50, 6.0, 140), water(0.47, 5.2, 0), water(0.49, 5.0, 40), water(0.51, 5.0, 140), {"at": 0.58, "kind": "hung_cuts", "size": 2.9, "ahead": 0.0, "up": 1.5, "far": 8.0, "delay": 0.6}],
     STYLE + "/martial": [thread(0.22, 7.6, 0, up=1.0, arc=0, ahead=-7.0), water(0.20, 4.2, 0), spark(0.56, 0.35)],
     STYLE + "/secret": [spark(BOWS, 0.3), spark(CLICKS, 1.0), {"at": CLICKS, "kind": "wave", "size": 1.8, "ahead": 1.0, "up": 1.0}],
 }

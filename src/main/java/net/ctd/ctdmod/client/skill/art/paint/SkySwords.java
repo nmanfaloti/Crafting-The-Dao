@@ -24,6 +24,9 @@ final class SkySwords {
     private static final float BACK = 0.10f;
     private static final float LAID = 88 * Mth.DEG_TO_RAD;
     private static final float FALLS = 5;
+    /** Ticks it takes to turn its edge, and how high it lies once it cut the ground, as a share of its size. */
+    private static final float TURNS = 7;
+    private static final float LIES = 0.30f;
     private static final float SHARDS = 9;
 
     private SkySwords() {
@@ -48,15 +51,17 @@ final class SkySwords {
         light.greatSword(foot.subtract(grip.scale(DEEP * size)), grip, wide, size, scene.deep(), Math.max(heat, fade(since, 0, 14)), shown);
     }
 
-    /** One that topples along the way of its mark: it leans back a little, then all of it comes down. */
-    static void topples(ArtScene scene, ArtLight light, Mark mark, float time, float size, float shown) {
+    /** One that topples along the way of its mark: it turns its edge to them, leans back a little, then all of it comes down, edge first. @param stood the way its guard went until then */
+    static void topples(ArtScene scene, ArtLight light, Mark mark, Vec3 stood, float time, float size, float shown) {
         float told = ramp(time, mark.from(), mark.at() - mark.from() - FALLS);
         float down = Mth.clamp(1 - (mark.at() - time) / FALLS, 0, 1);
         float lean = -BACK * told * (1 - down) + LAID * down * down * down;
         Vec3 grip = UP.scale(Mth.cos(lean)).add(mark.way().scale(Mth.sin(lean)));
         // once it lies, it lies on the ground
-        Vec3 point = mark.place().subtract(grip.scale(DEEP * size * (1 - down))).add(0, 0.12 * size * down, 0);
-        light.greatSword(point, grip, aside(mark.way()), size, scene.deep(), 0.35f + 0.65f * told, shown);
+        Vec3 point = mark.place().subtract(grip.scale(DEEP * size * (1 - down))).add(0, LIES * size * down, 0);
+        Vec3 edge = mark.way().scale(Mth.cos(lean)).subtract(UP.scale(Mth.sin(lean)));
+        Vec3 before = stood.dot(mark.way()) < 0 ? stood.reverse() : stood;
+        light.greatSword(point, grip, before.lerp(edge, ramp(time, mark.from(), TURNS)), size, scene.deep(), 0.35f + 0.65f * told, shown);
         float since = time - mark.at();
         if (since >= 0) {
             float flash = fade(since, 0, 10);

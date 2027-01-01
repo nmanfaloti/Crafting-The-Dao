@@ -87,7 +87,9 @@ public record Shock(float at, Kind kind, float size, float ahead, float up, floa
         /** The sky comes down all around, sheet after sheet. */
         PRESSURE("pressure"),
         /** The cut of a crescent, black, that black fire is torn off. */
-        BLACK_ARC("black_arc");
+        BLACK_ARC("black_arc"),
+        /** Three cuts hang in the air ahead, over {@code far} blocks, and open together after {@code delay}. */
+        HUNG_CUTS("hung_cuts");
 
         private static final EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String key;

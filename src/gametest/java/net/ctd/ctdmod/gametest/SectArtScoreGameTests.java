@@ -92,7 +92,7 @@ public class SectArtScoreGameTests {
             count[0]++;
             check(h, skill.sect().isPresent() && skill.gesture().strike() < skill.gesture().length(), "an art without a sect or an end");
         });
-        check(h, count[0] == 63, "three by sect, two for the elder, four for the head of Mount Hua and three for each other head: " + count[0]);
+        check(h, count[0] == 68, "three by sect, two for the elder, three for each head, one more for that of Mount Hua, two for that of the Taoists and three for the Heavenly Demon: " + count[0]);
         h.succeed();
     }
 

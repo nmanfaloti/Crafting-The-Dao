@@ -80,10 +80,10 @@
         "phases": [
           {
             "from": 1,
-            "rest": 110,
+            "rest": 85,
             "arts": [
-              "ctdmod:thunder_talisman",
-              "ctdmod:five_thunders"
+              "ctdmod:five_thunders",
+              "ctdmod:hunting_thunder"
             ],
             "flow": {
               "chains": [
@@ -171,8 +171,9 @@
           },
           {
             "from": 0.65,
-            "rest": 95,
+            "rest": 70,
             "arts": [
+              "ctdmod:five_phases",
               "ctdmod:dipper_altar",
               "ctdmod:heaven_seal"
             ],
@@ -263,9 +264,11 @@
           },
           {
             "from": 0.3,
-            "rest": 75,
+            "rest": 55,
             "arts": [
               "ctdmod:yu_steps",
+              "ctdmod:hunting_thunder",
+              "ctdmod:dipper_altar",
               "ctdmod:heaven_seal"
             ],
             "flow": {
@@ -425,7 +428,9 @@
         "leaves": [
           "ctdmod:heaven_seal",
           "ctdmod:yu_steps",
-          "ctdmod:north_star"
+          "ctdmod:north_star",
+          "ctdmod:hunting_thunder",
+          "ctdmod:five_phases"
         ],
         "experience": 300,
         "world": {

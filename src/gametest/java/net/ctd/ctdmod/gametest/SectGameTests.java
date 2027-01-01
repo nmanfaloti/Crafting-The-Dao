@@ -23,6 +23,7 @@ import net.ctd.ctdmod.sect.Sect;
 import net.ctd.ctdmod.sect.SectMember;
 import net.ctd.ctdmod.sect.outfit.Outfit;
 import net.ctd.ctdmod.sect.outfit.OutfitItem;
+import net.ctd.ctdmod.sect.outfit.SectOutfits;
 import net.ctd.ctdmod.sect.weapon.SectWeaponItem;
 import net.ctd.ctdmod.sect.weapon.SectWeapons;
 import net.minecraft.core.BlockPos;
@@ -105,6 +106,33 @@ public class SectGameTests {
         }));
         check(h, codes.size() == SectWeapons.ALL.size(), "all of them are worn");
         check(h, ForgeWeapons.ALL.stream().noneMatch(item -> codes.contains(item.get().code())), "none is taken for one of the forge");
+        h.succeed();
+    }
+
+    /** A name that is missing shows as its key: nobody sees it before a player does. */
+    @GameTest(template = "empty")
+    public static void everyStyleAndArtIsNamed(GameTestHelper h) {
+        Set<String> missing = new java.util.TreeSet<>();
+        java.util.function.Consumer<String> named = key -> {
+            if (!net.minecraft.locale.Language.getInstance().has(key)) {
+                missing.add(key);
+            }
+        };
+        CombatStyles.learnable(h.getLevel().registryAccess()).map(style -> "combat_style.ctdmod." + style.replace('/', '.'))
+                .forEach(key -> List.of("", ".technique", ".secret", ".trial.master", ".trial.unity", ".unity").forEach(part -> named.accept(key + part)));
+        h.getLevel().registryAccess().registryOrThrow(CTDRegistries.SKILL).keySet().forEach(skill -> List.of("", ".desc").forEach(part -> named.accept(skill.toLanguageKey("skill") + part)));
+        check(h, missing.isEmpty(), "without a name: " + missing);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theCreativeTabHasEverything(GameTestHelper h) {
+        List<ItemStack> shown = SectOutfits.contents(h.getLevel().registryAccess()).toList();
+        SectWeapons.ALL.forEach(weapon -> check(h, shown.stream().filter(stack -> stack.is(weapon)).count() == 1, "once in the tab: " + weapon.getId()));
+        Sect.all(h.getLevel().registryAccess()).forEach(sect -> sect.value().members().forEach((rank, member) -> {
+            long pieces = shown.stream().filter(stack -> stack.getItem() instanceof OutfitItem && member.outfit().equals(OutfitItem.outfit(stack))).count();
+            check(h, pieces == outfit(h, member.outfit()).value().pieces().size(), "whole outfit of the " + rank + " of " + sect.key().location() + ", not " + pieces);
+        }));
         h.succeed();
     }
 

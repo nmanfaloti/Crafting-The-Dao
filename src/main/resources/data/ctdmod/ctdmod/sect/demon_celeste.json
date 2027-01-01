@@ -102,9 +102,10 @@
         "phases": [
           {
             "from": 1,
-            "rest": 110,
+            "rest": 95,
             "arts": [
               "ctdmod:soot_arc",
+              "ctdmod:black_trail",
               "ctdmod:scourge_jaws"
             ],
             "flow": {
@@ -188,9 +189,10 @@
           },
           {
             "from": 0.65,
-            "rest": 95,
+            "rest": 80,
             "arts": [
               "ctdmod:black_sunrise",
+              "ctdmod:black_heart",
               "ctdmod:throne_claims"
             ],
             "flow": {
@@ -277,10 +279,12 @@
           },
           {
             "from": 0.3,
-            "rest": 75,
+            "rest": 65,
             "arts": [
               "ctdmod:demon_steps",
-              "ctdmod:throne_claims"
+              "ctdmod:nine_hells",
+              "ctdmod:throne_claims",
+              "ctdmod:black_heart"
             ],
             "flow": {
               "chains": [
@@ -432,7 +436,10 @@
         "leaves": [
           "ctdmod:throne_claims",
           "ctdmod:demon_steps",
-          "ctdmod:total_eclipse"
+          "ctdmod:total_eclipse",
+          "ctdmod:black_trail",
+          "ctdmod:black_heart",
+          "ctdmod:nine_hells"
         ],
         "experience": 300,
         "world": {

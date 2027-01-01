@@ -64,7 +64,7 @@ public final class NamgungArts {
                 boolean known = topple != null && !scene.isVague(topple);
                 if (known && time >= topple.from()) {
                     scene.announceStrip(light, topple, time);
-                    SkySwords.topples(scene, light, topple, time, size(mark), 1 - ramp(time, topple.at() + 5, GOES));
+                    SkySwords.topples(scene, light, topple, mark.way(), time, size(mark), 1 - ramp(time, topple.at() + 5, GOES));
                     continue;
                 }
                 float shown = topple == null ? 1 - ramp(time, mark.until() - GOES, GOES) : 1;

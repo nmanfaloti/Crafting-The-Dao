@@ -12,10 +12,13 @@ import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Mark;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
+import net.ctd.ctdmod.skill.art.shape.BlackHeartShape;
 import net.ctd.ctdmod.skill.art.shape.BlackSunShape;
+import net.ctd.ctdmod.skill.art.shape.BlackTrailShape;
 import net.ctd.ctdmod.skill.art.shape.DemonStepsShape;
 import net.ctd.ctdmod.skill.art.shape.EclipseShape;
 import net.ctd.ctdmod.skill.art.shape.LastLightShape;
+import net.ctd.ctdmod.skill.art.shape.NineHellsShape;
 import net.ctd.ctdmod.skill.art.shape.SootShape;
 import net.ctd.ctdmod.skill.art.shape.ThroneShape;
 import net.minecraft.core.BlockPos;
@@ -159,6 +162,52 @@ public class DemonLeaderGameTests {
         for (int i = 1; i < shape.steps(); i++) {
             check(h, mark(score, i).size() > mark(score, i - 1).size(), "the step " + i + " is not wider");
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theirStepsBurnBehindThem(GameTestHelper h) {
+        BlackTrailShape shape = (BlackTrailShape) shape(h, "black_trail");
+        Vec3 prey = prey(h);
+        Score score = new Score(h.getLevel(), prey.subtract(0, 0, INSIDE), AHEAD, prey, 1);
+        shape.write(score);
+        // they run to the east from the start
+        score.calls().forEach(call -> score.find(call.which(), prey.add(RUNS * call.at(), 0, 0)));
+        Score run = score.again(shape);
+        for (int i = 0; i < shape.fires(); i++) {
+            int lights = shape.timing().delay() + shape.timing().gap() * i;
+            check(h, !strikes(at(run, lights), run.ground(prey.add(RUNS * lights, 0, 0))), "whoever runs on is burnt by the fire " + i);
+            check(h, strikes(at(run, lights + shape.again()), mark(run, i).place()), "whoever turns back is not, by the fire " + i);
+        }
+        check(h, strikes(at(written(h, shape, prey, prey, 1), shape.timing().delay()), prey), "whoever stays is burnt");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void oneCanRunFromTheBlackHeart(GameTestHelper h) {
+        BlackHeartShape shape = (BlackHeartShape) shape(h, "black_heart");
+        Vec3 prey = prey(h);
+        Score score = written(h, shape, prey, prey, 1);
+        check(h, strikes(at(score, shape.bursts()), prey.add(shape.radius() - 1, 0, 0)) && !strikes(at(score, shape.bursts()), prey.add(shape.radius() + 1, 0, 0)), "it bursts as far as its edge");
+        check(h, shape.draw() < RUNS, "nobody gets away");
+        check(h, (RUNS - shape.draw()) * shape.lasts() > shape.radius() + 1, "no time to leave it, even from its middle");
+        check(h, 1.5 * shape.draw() * shape.lasts() > shape.field() - shape.radius(), "it draws nobody in");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theRingTheyStandInOpens(GameTestHelper h) {
+        NineHellsShape shape = (NineHellsShape) shape(h, "nine_hells");
+        Vec3 middle = prey(h);
+        for (double far : new double[] {0.5, 3, 4.4, 4.6, 7.5, 10.4, 10.6, 16, 25}) {
+            Vec3 prey = middle.add(far, 0, 0);
+            Score score = written(h, shape, middle, prey, 1);
+            int opens = shape.timing().delay();
+            check(h, strikes(at(score, opens), prey), "not theirs, at " + far);
+            check(h, score.beats().stream().filter(beat -> beat.at() == opens).count() == 1, "one ring at a time");
+        }
+        check(h, shape.first() + 0.3 <= RUNS * shape.timing().warn(), "no time to leave the middle");
+        check(h, shape.wide() / 2 + 0.3 <= RUNS * (shape.timing().gap() - shape.burns()), "no time to come back once it is out");
         h.succeed();
     }
 

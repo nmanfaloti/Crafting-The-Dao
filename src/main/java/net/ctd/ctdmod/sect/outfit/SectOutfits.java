@@ -68,9 +68,9 @@ public final class SectOutfits {
         return icon;
     }
 
-    /** Member by member: their egg, their weapon, then what they wear. The heads have nothing of their own yet: they wear what their masters do. */
-    private static Stream<ItemStack> contents(HolderLookup.Provider registries) {
-        return Sect.all(registries).flatMap(sect -> sect.value().members().entrySet().stream().flatMap(member -> member.getValue().leader().isPresent() ? Stream.of(SectMember.egg(sect.key().location(), member.getKey())) : Stream.concat(
+    /** Member by member: their egg, their weapon, then what they wear. */
+    public static Stream<ItemStack> contents(HolderLookup.Provider registries) {
+        return Sect.all(registries).flatMap(sect -> sect.value().members().entrySet().stream().flatMap(member -> Stream.concat(
                 Stream.concat(Stream.of(SectMember.egg(sect.key().location(), member.getKey())), member.getValue().weapon().stream().map(weapon -> weapon.item().getDefaultInstance())),
                 registries.lookupOrThrow(CTDRegistries.OUTFIT).get(Outfit.key(member.getValue().outfit())).stream().flatMap(outfit -> OutfitItem.all(outfit).stream()))));
     }

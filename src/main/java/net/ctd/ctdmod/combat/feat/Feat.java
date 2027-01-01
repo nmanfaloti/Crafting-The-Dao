@@ -22,7 +22,7 @@ public interface Feat {
             Map.entry(VolleyFeat.KEY, VolleyFeat.CODEC), Map.entry(SnareFeat.KEY, SnareFeat.CODEC),
             Map.entry(ThunderFeat.KEY, ThunderFeat.CODEC), Map.entry(TalismanFeat.KEY, TalismanFeat.CODEC),
             Map.entry(CleaveFeat.KEY, CleaveFeat.CODEC), Map.entry(PressFeat.KEY, PressFeat.CODEC),
-            Map.entry(SealFeat.KEY, SealFeat.CODEC), Map.entry(UnsealFeat.KEY, UnsealFeat.CODEC));
+            Map.entry(SealFeat.KEY, SealFeat.CODEC), Map.entry(HangFeat.KEY, HangFeat.CODEC), Map.entry(UnsealFeat.KEY, UnsealFeat.CODEC));
 
     Codec<Feat> CODEC = Codec.STRING.comapFlatMap(kind -> KINDS.containsKey(kind) ? DataResult.success(kind) : DataResult.error(() -> "Unknown feat: " + kind), kind -> kind)
             .dispatch("kind", Feat::kind, KINDS::get);

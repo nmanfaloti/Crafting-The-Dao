@@ -469,5 +469,13 @@ void main() {
         float ends = smoothstep(1.0, 0.78, ax) * smoothstep(1.0, 0.72, y) * smoothstep(-1.0, -0.50, y - 0.25 * ax * ax);
         float rim = exp(-abs(d + 0.03) * 24.0) * 0.85 + exp(-max(d, 0.0) * 9.0) * 0.12 * step(0.0, d);
         fragColor = vec4((vec3(0.03, 0.01, 0.02) * body + mix(tint.rgb, vec3(1.0, 0.70, 0.50), 0.35 * exp(-abs(d + 0.04) * 46.0)) * rim) * ends * a, body * 0.94 * ends * a);
+    } else if (effect == 45) {                                              // FIREWALL: black fire all around a place, x around it, its foot at y = -1, a thin red hem on top
+        float k = y * 0.5 + 0.5;
+        float lick = grain(vec2(x * 1.5, k * 0.26 - Temps * 0.20)).b * 0.6 + grain(vec2(x * 3.5, k * 0.55 - Temps * 0.36)).g * 0.4 - 0.5;
+        float d = k - 0.40 - lick * (0.45 + 0.95 * k);
+        float body = smoothstep(0.03, -0.10, d);
+        float ends = smoothstep(1.0, 0.82, k);
+        float rim = exp(-abs(d + 0.03) * 24.0) * 0.85 + exp(-max(d, 0.0) * 9.0) * 0.10 * step(0.0, d) + exp(-k * 16.0) * 0.45;
+        fragColor = vec4((vec3(0.03, 0.01, 0.02) * body + mix(tint.rgb, vec3(1.0, 0.70, 0.50), 0.35 * exp(-abs(d + 0.04) * 46.0)) * rim) * ends * a, body * 0.90 * ends * a);
     }
 }

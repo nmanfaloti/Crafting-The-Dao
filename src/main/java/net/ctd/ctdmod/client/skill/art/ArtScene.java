@@ -25,6 +25,7 @@ import net.ctd.ctdmod.skill.art.score.Track;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -198,6 +199,22 @@ public final class ArtScene implements WorldEffect {
         light.ring(mark.place(), mark.size(), 0.07f, bright(), shown);
         light.ring(mark.place(), mark.size() * (1.02f - Math.min(1, come)), 0.05f, deep(), 0.8f * shown);
         light.ground(Light.GROUND, mark.place(), mark.size(), 0, deep(), 0.75f * shown * come, mark.index());
+    }
+
+    /** The same for what lies between two circles: its length is how far the inner one goes. */
+    public void announceRing(ArtLight light, Mark mark, float time) {
+        if (time < mark.from() || time > mark.at() + 2 || mark.at() == mark.from() || score.isVague(mark)) {
+            return;
+        }
+        float come = Math.min(1, (time - mark.from()) / (mark.at() - mark.from()));
+        float shown = ArtLight.ramp(time, mark.from(), 4) * (1 - ArtLight.ramp(time, mark.at(), 2));
+        Vec3 over = mark.place().add(0, 0.06, 0);
+        light.ring(over, mark.size(), 0.10f, bright(), shown);
+        if (mark.length() > 0) {
+            light.ring(over, mark.length(), 0.10f, bright(), shown);
+        }
+        light.round(Light.NIGHT, over, 0.02f, up -> Mth.lerp(up, mark.length(), mark.size()), deep(), 0.55f * shown * come, mark.index());
+        light.round(Light.FIREWALL, over, 0.02f, up -> Mth.lerp(up, mark.length(), mark.size()), deep(), shown * come, mark.index());
     }
 
     /** The same for a stroke: its two edges, and light that fills it from its start. */

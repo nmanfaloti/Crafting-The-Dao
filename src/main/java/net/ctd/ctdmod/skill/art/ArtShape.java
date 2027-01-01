@@ -20,6 +20,8 @@ import net.ctd.ctdmod.skill.art.shape.NorthStarShape;
 import net.ctd.ctdmod.skill.art.shape.RelayShape;
 import net.ctd.ctdmod.skill.art.shape.SealShape;
 import net.ctd.ctdmod.skill.art.shape.YuStepsShape;
+import net.ctd.ctdmod.skill.art.shape.FivePhasesShape;
+import net.ctd.ctdmod.skill.art.shape.HuntingThunderShape;
 import net.ctd.ctdmod.skill.art.shape.BandsShape;
 import net.ctd.ctdmod.skill.art.shape.SootShape;
 import net.ctd.ctdmod.skill.art.shape.BlackSunShape;
@@ -27,6 +29,9 @@ import net.ctd.ctdmod.skill.art.shape.ThroneShape;
 import net.ctd.ctdmod.skill.art.shape.LastLightShape;
 import net.ctd.ctdmod.skill.art.shape.DemonStepsShape;
 import net.ctd.ctdmod.skill.art.shape.EclipseShape;
+import net.ctd.ctdmod.skill.art.shape.NineHellsShape;
+import net.ctd.ctdmod.skill.art.shape.BlackHeartShape;
+import net.ctd.ctdmod.skill.art.shape.BlackTrailShape;
 import net.ctd.ctdmod.skill.art.shape.BellShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.BoardShape;
@@ -77,6 +82,9 @@ public interface ArtShape {
             Map.entry(LastLightShape.KIND, LastLightShape.CODEC),
             Map.entry(DemonStepsShape.KIND, DemonStepsShape.CODEC),
             Map.entry(EclipseShape.KIND, EclipseShape.CODEC),
+            Map.entry(NineHellsShape.KIND, NineHellsShape.CODEC),
+            Map.entry(BlackHeartShape.KIND, BlackHeartShape.CODEC),
+            Map.entry(BlackTrailShape.KIND, BlackTrailShape.CODEC),
             Map.entry(BellShape.KIND, BellShape.CODEC),
             Map.entry(BlastShape.KIND, BlastShape.CODEC),
             Map.entry(LineShape.KIND, LineShape.CODEC),
@@ -117,6 +125,8 @@ public interface ArtShape {
             Map.entry(ConstellationShape.KIND, ConstellationShape.CODEC),
             Map.entry(SealShape.KIND, SealShape.CODEC),
             Map.entry(YuStepsShape.KIND, YuStepsShape.CODEC),
+            Map.entry(FivePhasesShape.KIND, FivePhasesShape.CODEC),
+            Map.entry(HuntingThunderShape.KIND, HuntingThunderShape.CODEC),
             Map.entry(NorthStarShape.KIND, NorthStarShape.CODEC),
             Map.entry(SwordsShape.KIND, SwordsShape.CODEC),
             Map.entry(WeightShape.KIND, WeightShape.CODEC),

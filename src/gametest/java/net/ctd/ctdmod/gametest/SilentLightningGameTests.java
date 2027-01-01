@@ -5,6 +5,7 @@ import static net.ctd.ctdmod.gametest.CombatGameTests.*;
 import net.ctd.ctdmod.combat.CombatInput;
 import net.ctd.ctdmod.combat.Fighter;
 import net.ctd.ctdmod.combat.action.StrikeAction;
+import net.ctd.ctdmod.combat.feat.HangFeat;
 import net.ctd.ctdmod.combat.feat.SealFeat;
 import net.ctd.ctdmod.combat.feat.SealedCuts;
 import net.ctd.ctdmod.combat.mastery.MasteryLevel;
@@ -87,6 +88,24 @@ public class SilentLightningGameTests {
         h.runAfterDelay(lasts - 6, () -> check(h, near.getHealth() == after && SealedCuts.on(p, near) == 1, "it waits"));
         h.runAfterDelay(lasts + 6, () -> {
             check(h, near.getHealth() < after && SealedCuts.on(p, near) == 0, "it opens");
+            h.succeed();
+        });
+    }
+
+    /** The charged blow leaves its cuts in the air: whoever the blade did not reach is struck all the same, once they open. */
+    @GameTest(template = "empty")
+    public static void theChargedBlowHangsInTheAir(GameTestHelper h) {
+        ServerPlayer p = armed(h);
+        Fighter f = Fighter.of(p);
+        StrikeProfile heavy = f.rules().heavy();
+        HangFeat hangs = heavy.feats().stream().filter(HangFeat.class::isInstance).map(HangFeat.class::cast).findFirst().orElseThrow();
+        Husk far = post(h, p, 0, 6);
+        f.begin(StrikeAction.sudden(heavy));
+        ticks(f, heavy.length());
+        check(h, far.getHealth() == HEALTH, "the blade does not go that far");
+        h.runAfterDelay(hangs.waits() - 4, () -> check(h, far.getHealth() == HEALTH, "they wait"));
+        h.runAfterDelay(hangs.waits() + 4, () -> {
+            check(h, far.getHealth() < HEALTH, "they open");
             h.succeed();
         });
     }

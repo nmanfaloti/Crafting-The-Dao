@@ -3,7 +3,7 @@
 // Petals that fly before the eyes until nothing else is seen (see PetalVeil.java).
 uniform float Time;                                      // in seconds
 uniform float Cover;                                     // 0 none, 1 nothing else is seen
-uniform float Leaf;                                      // 0 petals, 1 long leaves, 2 blots of ink
+uniform float Leaf;                                      // 0 petals, 1 long leaves, 2 blots of ink, 3 none: a night of black fire closes, and an eclipse is left
 uniform vec3 Low;                                        // what is behind them, at the bottom and at the top
 uniform vec3 High;
 uniform vec3 Deep;                                       // their own colours
@@ -43,7 +43,36 @@ float blot(vec2 p, float size, float own) {
     return length(p) - size * (0.72 + 0.75 * rays * rays);
 }
 
+float smoothNoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i).x, hash(i + vec2(1, 0)).x, f.x), mix(hash(i + vec2(0, 1)).x, hash(i + vec2(1, 1)).x, f.x), f.y);
+}
+
+// From the edges to the middle, the night burns what is seen. Then only the crown of a black sun.
+vec4 eclipse() {
+    vec2 p = vec2((texCoord0.x - 0.5) * Wide, 0.5 - texCoord0.y);
+    float r = length(p);
+    vec2 way = p / max(r, 1e-4);
+    float licks = smoothNoise(way * 5.0 + r * 5.0 + Time * 0.9) * 0.6 + smoothNoise(way * 13.0 + r * 9.0 + Time * 1.7) * 0.4 - 0.5;
+    float open = mix(0.62 * length(vec2(Wide, 1.0)) + 0.12, -0.16, smoothstep(0.0, 0.80, Cover));
+    float d = r - open + licks * 0.24;
+    float night = smoothstep(0.0, 0.05, d);
+    vec3 c = Low * (0.6 + 0.4 * licks);
+    c += mix(Deep, Bright, exp(-abs(d - 0.02) * 60.0)) * exp(-abs(d - 0.02) * 22.0);
+    float comes = smoothstep(0.66, 1.0, Cover);
+    float sun = 0.17 + 0.02 * comes;
+    float rays = smoothNoise(way * 4.0 + Time * 0.25) * 0.6 + smoothNoise(way * 11.0 - Time * 0.4) * 0.4;
+    float crown = exp(-max(r - sun, 0.0) * (9.0 - 5.0 * rays)) * smoothstep(-0.006, 0.006, r - sun);
+    c += comes * (Deep * crown * (0.35 + 0.75 * rays) + Bright * exp(-abs(r - sun) * 110.0) * (0.7 + 0.3 * sin(Time * 3.0)));
+    return vec4(c, max(night, smoothstep(0.80, 1.0, Cover)));
+}
+
 void main() {
+    if (Leaf > 2.5) {
+        fragColor = eclipse();
+        return;
+    }
     vec2 screen = vec2(texCoord0.x * Wide, 1.0 - texCoord0.y);
     vec3 c = mix(Low, High, screen.y);
     float alpha = smoothstep(0.72, 1.0, Cover);

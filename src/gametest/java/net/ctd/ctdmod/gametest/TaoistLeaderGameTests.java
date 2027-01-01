@@ -17,6 +17,8 @@ import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
 import net.ctd.ctdmod.skill.art.shape.Blow;
 import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
+import net.ctd.ctdmod.skill.art.shape.FivePhasesShape;
+import net.ctd.ctdmod.skill.art.shape.HuntingThunderShape;
 import net.ctd.ctdmod.skill.art.shape.NorthStarShape;
 import net.ctd.ctdmod.skill.art.shape.RelayShape;
 import net.ctd.ctdmod.skill.art.shape.SealShape;
@@ -211,6 +213,72 @@ public class TaoistLeaderGameTests {
                 check(h, mark(score, walk).at() == mark(score, YuStepsShape.WALK).at(), "all the walk burns at once");
             }
         }
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ lightning that goes ahead
+
+    /** Someone who goes on the same way from the start. */
+    private static Score running(GameTestHelper h, ScoreShape shape, Vec3 prey, Vec3 each) {
+        Score score = new Score(h.getLevel(), prey.subtract(0, 0, 8), AHEAD, prey, 1);
+        shape.write(score);
+        score.calls().forEach(call -> score.find(call.which(), prey.add(each.scale(call.at()))));
+        return score.again(shape);
+    }
+
+    private static boolean strikesAt(Score score, int tick, Vec3 feet) {
+        return strikes(score.beats().stream().filter(beat -> beat.at() == tick).toList(), feet);
+    }
+
+    @GameTest(template = "empty")
+    public static void lightningWaitsForWhoeverGoesStraightOn(GameTestHelper h) {
+        HuntingThunderShape shape = (HuntingThunderShape) shape(h, "hunting_thunder");
+        Vec3 prey = prey(h);
+        Vec3 each = new Vec3(RUNS, 0, 0);
+        Score score = running(h, shape, prey, each);
+        for (int i = 0; i < shape.times(); i++) {
+            int warns = shape.timing().delay() + shape.timing().gap() * i - shape.timing().warn();
+            int strikes = warns + shape.timing().warn();
+            Vec3 on = score.ground(prey.add(each.scale(strikes)));
+            check(h, strikesAt(score, strikes, on), "it does not go ahead of them, time " + i);
+            Vec3 back = score.ground(prey.add(each.scale(warns - shape.timing().warn())));
+            check(h, !strikesAt(score, strikes, back), "whoever turns back is struck, time " + i);
+        }
+        check(h, strikes(written(h, shape, prey, 1).beats(), prey), "whoever stays is struck");
+        check(h, shape.finale() + 0.3 <= RUNS * shape.timing().warn(), "nobody can leave the last one");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ the five phases
+
+    /** Each has one answer, and doing the same as for another is not it. */
+    @GameTest(template = "empty")
+    public static void eachPhaseHasItsOwnAnswer(GameTestHelper h) {
+        FivePhasesShape shape = (FivePhasesShape) shape(h, "five_phases");
+        Vec3 prey = prey(h);
+        double runs = RUNS * shape.timing().warn();
+        java.util.Set<List<FivePhasesShape.Phase>> orders = new java.util.HashSet<>();
+        for (int seed = 0; seed < SEEDS; seed++) {
+            Score score = written(h, shape, prey, seed);
+            List<FivePhasesShape.Phase> order = new java.util.ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                int strikes = shape.timing().delay() + shape.timing().gap() * i;
+                int which = i;
+                Mark mark = score.marks().stream().filter(one -> one.index() / FivePhasesShape.EACH == which).findFirst().orElseThrow();
+                FivePhasesShape.Phase phase = FivePhasesShape.phase(mark.index());
+                order.add(phase);
+                switch (phase) {
+                    case WOOD -> check(h, strikesAt(score, strikes, prey) && !strikesAt(score, strikes, prey.add(0, 0, -2.5)) && 2.5 < runs, "between the roots");
+                    case FIRE -> check(h, strikesAt(score, strikes, prey) && !strikesAt(score, strikes, prey.add(shape.fire() + 0.4, 0, 0)) && shape.fire() + 0.4 <= runs, "away from the fire");
+                    case EARTH -> check(h, !strikesAt(score, strikes, prey) && strikesAt(score, strikes, prey.add(shape.calm() + 1, 0, 0)), "still on the earth");
+                    case METAL -> check(h, strikesAt(score, strikes, prey) && !strikesAt(score, strikes, prey.add(0, shape.low() + 0.1, 0)), "over the metal");
+                    case WATER -> check(h, strikesAt(score, strikes, mark.place().add(2, 0, 0)) && !strikesAt(score, strikes, prey) && shape.draw() < RUNS, "far from the water");
+                }
+            }
+            check(h, java.util.EnumSet.copyOf(order).size() == 5, "all five of them: " + order);
+            orders.add(order);
+        }
+        check(h, orders.size() > SEEDS / 2, "always the same order");
         h.succeed();
     }
 
