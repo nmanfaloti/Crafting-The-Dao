@@ -2,7 +2,6 @@ package net.ctd.ctdmod.core.definition;
 
 import java.util.Set;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.garden.SpiritBee;
 import net.ctd.ctdmod.garden.SpiritHoneyItem;
 import net.minecraft.core.registries.Registries;
@@ -26,7 +25,7 @@ public final class CTDGarden {
             () -> EntityType.Builder.<SpiritBee>of(SpiritBee::new, MobCategory.CREATURE).sized(0.7f, 0.6f).eyeHeight(0.3f).clientTrackingRange(8)
                     .build(CTDMod.MODID + ":spirit_bee"));
     public static final ItemDefinition<SpiritHoneyItem> SPIRIT_HONEY =
-            CTDItems.item("Spirit Honey", id("spirit_honey"), SpiritHoneyItem::new, CTDCreativeTabIds.ALCHEMY);
+            CTDItems.item("Spirit Honey", id("spirit_honey"), SpiritHoneyItem::new);
 
     static {
         CTDItems.item("spirit_bee_spawn_egg", id("spirit_bee_spawn_egg"), properties -> new DeferredSpawnEggItem(SPIRIT_BEE, 0x1C8A6A, 0xFFD25A, properties));

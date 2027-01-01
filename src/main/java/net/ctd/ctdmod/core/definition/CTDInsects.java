@@ -3,7 +3,6 @@ package net.ctd.ctdmod.core.definition;
 import java.util.EnumMap;
 import java.util.Map;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.insect.InsectKind;
 import net.ctd.ctdmod.insect.VenomItem;
 import net.ctd.ctdmod.insect.VenomousInsect;
@@ -28,7 +27,7 @@ public final class CTDInsects {
         insect(InsectKind.ICE_SILKWORM, 0xD3EBF7, 0x6CC4FB);
     }
 
-    public static final ItemDefinition<VenomItem> VENOM = CTDItems.item("Venom", id("venom"), VenomItem::new, CTDCreativeTabIds.ALCHEMY);
+    public static final ItemDefinition<VenomItem> VENOM = CTDItems.item("Venom", id("venom"), VenomItem::new);
 
     private CTDInsects() {
     }

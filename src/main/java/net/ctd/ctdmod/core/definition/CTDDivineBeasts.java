@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.season.beast.AzureDragon;
 import net.ctd.ctdmod.season.beast.BirdSettings;
 import net.ctd.ctdmod.season.beast.BlackTortoise;
@@ -59,10 +58,10 @@ public final class CTDDivineBeasts {
 
     /** The four essences made one. */
     public static final ItemDefinition<SeasonsSealItem> SEASONS_SEAL = CTDItems.item("Seal of the Four Seasons", ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "seasons_seal"),
-            SeasonsSealItem::new, CTDCreativeTabIds.ALCHEMY);
+            SeasonsSealItem::new);
 
     private static ItemDefinition<EssenceItem> essence(String name, String id, DivineKind kind) {
-        return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), properties -> new EssenceItem(properties, kind), CTDCreativeTabIds.ALCHEMY);
+        return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), properties -> new EssenceItem(properties, kind));
     }
 
     public static EntityType<? extends DivineBeast> type(DivineKind kind) {

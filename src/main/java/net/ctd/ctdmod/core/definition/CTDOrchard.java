@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.core.definition;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.items.CTDBaseItem;
 import net.ctd.ctdmod.orchard.JadeBambooBlock;
 import net.ctd.ctdmod.orchard.PeachFruitBlock;
@@ -23,25 +22,24 @@ public final class CTDOrchard {
     public static final DeferredBlock<PeachSaplingBlock> PEACH_SAPLING = CTDBlocks.DR.registerBlock("immortal_peach_sapling", PeachSaplingBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_SAPLING));
     public static final BlockDefinition<PeachLeavesBlock> PEACH_LEAVES = CTDBlocks.block("Immortal Peach Leaves", id("immortal_peach_leaves"),
-            properties -> new PeachLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new PeachLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES)));
     // What it drops depends on its age: see PeachFruitBlock
     public static final DeferredBlock<PeachFruitBlock> PEACH_FRUIT = CTDBlocks.DR.registerBlock("immortal_peach_fruit", PeachFruitBlock::new,
             plant(SoundType.CHERRY_LEAVES).mapColor(MapColor.COLOR_PINK).noLootTable().lightLevel(PeachFruitBlock::light));
     public static final DeferredBlock<TeaBushBlock> TEA_BUSH = CTDBlocks.DR.registerBlock("spirit_tea_bush", TeaBushBlock::new,
             plant(SoundType.AZALEA).mapColor(MapColor.PLANT));
     public static final BlockDefinition<JadeBambooBlock> JADE_BAMBOO = CTDBlocks.block("Jade Bamboo", id("jade_bamboo"),
-            properties -> new JadeBambooBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO).mapColor(MapColor.EMERALD).lightLevel(JadeBambooBlock::light)),
-            CTDCreativeTabIds.ALCHEMY);
+            properties -> new JadeBambooBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO).mapColor(MapColor.EMERALD).lightLevel(JadeBambooBlock::light)));
 
     public static final ItemDefinition<ItemNameBlockItem> PEACH_PIT = CTDItems.item("Peach Pit", id("peach_pit"),
-            properties -> new ItemNameBlockItem(PEACH_SAPLING.get(), properties), CTDCreativeTabIds.ALCHEMY);
+            properties -> new ItemNameBlockItem(PEACH_SAPLING.get(), properties));
     public static final ItemDefinition<PeachItem> SPIRIT_PEACH = CTDItems.item("Spirit Peach", id("spirit_peach"),
-            properties -> new PeachItem(properties, false), CTDCreativeTabIds.ALCHEMY);
+            properties -> new PeachItem(properties, false));
     public static final ItemDefinition<PeachItem> IMMORTAL_PEACH = CTDItems.item("Peach of Immortality", id("immortal_peach"),
-            properties -> new PeachItem(properties, true), CTDCreativeTabIds.ALCHEMY);
+            properties -> new PeachItem(properties, true));
     public static final ItemDefinition<ItemNameBlockItem> TEA_SEEDS = CTDItems.item("Spirit Tea Seeds", id("spirit_tea_seeds"),
-            properties -> new ItemNameBlockItem(TEA_BUSH.get(), properties), CTDCreativeTabIds.ALCHEMY);
-    public static final ItemDefinition<CTDBaseItem> TEA_LEAVES = CTDItems.item("Spirit Tea Leaves", id("spirit_tea_leaves"), CTDBaseItem::new, CTDCreativeTabIds.ALCHEMY);
+            properties -> new ItemNameBlockItem(TEA_BUSH.get(), properties));
+    public static final ItemDefinition<CTDBaseItem> TEA_LEAVES = CTDItems.item("Spirit Tea Leaves", id("spirit_tea_leaves"), CTDBaseItem::new);
 
     private CTDOrchard() {
     }

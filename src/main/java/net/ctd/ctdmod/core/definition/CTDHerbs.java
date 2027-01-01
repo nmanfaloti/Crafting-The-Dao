@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.forge.ForgeElement;
 import net.ctd.ctdmod.herb.AgedHerbIngredient;
 import net.ctd.ctdmod.herb.Constitution;
@@ -75,20 +74,19 @@ public final class CTDHerbs {
     public static final Herb BLOOD_LINGZHI = crossed("Blood Lingzhi", "blood_lingzhi", HerbNeed.DARK, ForgeElement.WOOD, SoundType.FUNGUS);
 
     public static final ItemDefinition<JadeShearsItem> JADE_SHEARS = CTDItems.item("Jade Shears", id("jade_shears"),
-            properties -> new JadeShearsItem(properties.durability(250)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new JadeShearsItem(properties.durability(250)));
     public static final ItemDefinition<SandalwoodBoxItem> SANDALWOOD_BOX = CTDItems.item("Sandalwood Box", id("sandalwood_box"),
-            SandalwoodBoxItem::new, CTDCreativeTabIds.ALCHEMY);
+            SandalwoodBoxItem::new);
     /** What a failed refining leaves. */
     public static final ItemDefinition<CTDBaseItem> TOXIC_SLUDGE = CTDItems.item("Toxic Sludge", id("toxic_sludge"),
-            CTDBaseItem::new, CTDCreativeTabIds.ALCHEMY);
+            CTDBaseItem::new);
 
     public static final DeferredBlock<JadeWheat> JADE_WHEAT = CTDBlocks.DR.registerBlock("jade_wheat", JadeWheat::new,
             plant(SoundType.CROP).mapColor(MapColor.EMERALD).lightLevel(state -> 4));
     public static final ItemDefinition<CTDBaseItem> JADE_WHEAT_EAR = CTDItems.item("Jade Wheat", id("jade_wheat"),
-            CTDBaseItem::new, CTDCreativeTabIds.ALCHEMY);
+            CTDBaseItem::new);
     public static final ItemDefinition<JadeBreadItem> JADE_BREAD = CTDItems.item("Jade Bread", id("jade_bread"),
-            properties -> new JadeBreadItem(properties.food(new FoodProperties.Builder().nutrition(8).saturationModifier(1).build())),
-            CTDCreativeTabIds.ALCHEMY);
+            properties -> new JadeBreadItem(properties.food(new FoodProperties.Builder().nutrition(8).saturationModifier(1).build())));
 
     private CTDHerbs() {
     }
@@ -123,13 +121,13 @@ public final class CTDHerbs {
 
     private static Herb herb(String name, String path, HerbNeed need, ForgeElement element, SoundType sound, Optional<Constitution> constitution, BlockFactory block, boolean wild) {
         ItemDefinition<HerbItem> item = CTDItems.item(name, id(path),
-                properties -> new HerbItem(properties.stacksTo(PICKED), constitution), CTDCreativeTabIds.ALCHEMY);
+                properties -> new HerbItem(properties.stacksTo(PICKED), constitution));
         // Its drops depend on its age: see HerbBlock
         DeferredBlock<HerbBlock> plant = CTDBlocks.DR.registerBlock(path,
                 properties -> block.make(properties, need, element, item::get, constitution.isEmpty()),
                 plant(sound).mapColor(MapColor.PLANT).randomTicks().noLootTable().lightLevel(HerbBlock::light));
         ItemDefinition<HerbSeedItem> seeds = CTDItems.item(name + " Seeds", id(path + "_seeds"),
-                properties -> new HerbSeedItem(plant.get(), properties), CTDCreativeTabIds.ALCHEMY);
+                properties -> new HerbSeedItem(plant.get(), properties));
         Herb herb = new Herb(plant, seeds, item, wild);
         HERBS.add(herb);
         return herb;

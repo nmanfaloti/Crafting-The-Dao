@@ -2,7 +2,6 @@ package net.ctd.ctdmod.core.definition;
 
 import java.util.Optional;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.worldgen.land.CliffFeature;
 import net.ctd.ctdmod.worldgen.land.CrookedTreeFeature;
 import net.ctd.ctdmod.worldgen.land.FloatingRockFeature;
@@ -39,17 +38,17 @@ public final class CTDLands {
     public static final BlockDefinition<MapleLeavesBlock> RED_MAPLE_LEAVES = leaves("Red Maple Leaves", "red_maple_leaves", MapColor.COLOR_RED);
     public static final BlockDefinition<MapleLeavesBlock> GOLDEN_MAPLE_LEAVES = leaves("Golden Maple Leaves", "golden_maple_leaves", MapColor.COLOR_ORANGE);
     public static final BlockDefinition<LeavesBlock> CLOUD_PINE_NEEDLES = CTDBlocks.block("Cloud Pine Needles", id("cloud_pine_needles"),
-            properties -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.EMERALD)));
     public static final BlockDefinition<CherryLeavesBlock> PLUM_BLOSSOMS = CTDBlocks.block("Plum Blossoms", id("plum_blossoms"),
-            properties -> new CherryLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES).mapColor(MapColor.CRIMSON_STEM)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new CherryLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES).mapColor(MapColor.CRIMSON_STEM)));
     public static final BlockDefinition<LeavesBlock> BAMBOO_CANOPY = CTDBlocks.block("Bamboo Canopy", id("bamboo_canopy"),
-            properties -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.EMERALD)));
     public static final BlockDefinition<GiantBambooBlock> GIANT_BAMBOO = CTDBlocks.block("Giant Bamboo", id("giant_bamboo"),
-            properties -> new GiantBambooBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_BLOCK).mapColor(MapColor.EMERALD)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new GiantBambooBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_BLOCK).mapColor(MapColor.EMERALD)));
     public static final BlockDefinition<SaplingBlock> MAPLE_SAPLING = CTDBlocks.block("Maple Sapling", id("maple_sapling"),
-            properties -> new SaplingBlock(MAPLE, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING).mapColor(MapColor.COLOR_RED)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new SaplingBlock(MAPLE, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING).mapColor(MapColor.COLOR_RED)));
     public static final BlockDefinition<HotSpringStone> HOT_SPRING_STONE = CTDBlocks.block("Hot Spring Stone", id("hot_spring_stone"),
-            properties -> new HotSpringStone(BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE).mapColor(MapColor.TERRACOTTA_WHITE)), CTDCreativeTabIds.ALCHEMY);
+            properties -> new HotSpringStone(BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE).mapColor(MapColor.TERRACOTTA_WHITE)));
 
     public static final DeferredHolder<Feature<?>, GroundFeature> GROUND = CTDFeatures.DR.register("ground", GroundFeature::new);
     public static final DeferredHolder<Feature<?>, CrookedTreeFeature> CROOKED_TREE = CTDFeatures.DR.register("crooked_tree", CrookedTreeFeature::new);
@@ -75,7 +74,7 @@ public final class CTDLands {
     }
 
     private static BlockDefinition<MapleLeavesBlock> leaves(String name, String path, MapColor color) {
-        return CTDBlocks.block(name, id(path), properties -> new MapleLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(color)), CTDCreativeTabIds.ALCHEMY);
+        return CTDBlocks.block(name, id(path), properties -> new MapleLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(color)));
     }
 
     /** To call before the blocks, the items and the features are registered: loads the class. */

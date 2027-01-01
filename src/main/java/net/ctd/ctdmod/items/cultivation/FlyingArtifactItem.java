@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.items.cultivation;
 
+import java.util.Arrays;
+import java.util.stream.Stream;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
 import net.ctd.ctdmod.cultivation.flight.ArtifactKeeping;
 import net.ctd.ctdmod.cultivation.flight.FlyingArtifact;
@@ -10,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -27,10 +28,8 @@ public class FlyingArtifactItem extends CTDBaseItem {
     }
 
     @Override
-    public void addToMainCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-        for (ItemGrade grade : ItemGrade.values()) {
-            output.accept(GradedItemStack.createFromStack(new ItemStack(this), grade.level()).getStack());
-        }
+    public Stream<ItemStack> shown() {
+        return Arrays.stream(ItemGrade.values()).map(grade -> GradedItemStack.createFromStack(new ItemStack(this), grade.level()).getStack());
     }
 
     /** Puts it there, for its owner to ride. */

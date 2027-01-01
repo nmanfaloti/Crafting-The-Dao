@@ -5,7 +5,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.cuisine.Dish;
 import net.ctd.ctdmod.cuisine.DishItem;
 import net.ctd.ctdmod.herb.guardian.GuardianKind;
@@ -28,11 +27,11 @@ public final class CTDCuisine {
     static {
         for (Dish dish : Dish.values()) {
             DISHES.put(dish, CTDItems.item(englishName(dish.getSerializedName()), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, dish.getSerializedName()),
-                    properties -> new DishItem(properties, dish), CTDCreativeTabIds.ALCHEMY));
+                    properties -> new DishItem(properties, dish)));
         }
         for (GuardianKind kind : GuardianKind.values()) {
             String path = kind.getSerializedName() + "_meat";
-            MEATS.put(kind, CTDItems.item(englishName(path), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), CTDBaseItem::new, CTDCreativeTabIds.ALCHEMY));
+            MEATS.put(kind, CTDItems.item(englishName(path), ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), CTDBaseItem::new));
         }
     }
 
@@ -40,7 +39,7 @@ public final class CTDCuisine {
     }
 
     private static ItemDefinition<CTDBaseItem> tool(String name, String path) {
-        return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), properties -> new CTDBaseItem(properties.stacksTo(1)), CTDCreativeTabIds.ALCHEMY);
+        return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), properties -> new CTDBaseItem(properties.stacksTo(1)));
     }
 
     private static String englishName(String path) {

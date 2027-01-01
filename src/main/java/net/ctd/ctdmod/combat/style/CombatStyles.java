@@ -69,9 +69,14 @@ public final class CombatStyles {
         return end < 0 ? style : style.substring(0, end);
     }
 
+    /** From a manual: the plain style of a weapon is known by all. */
+    public static boolean isLearnt(String style) {
+        return !weapon(style).equals(style);
+    }
+
     /** All that can be learned. */
     public static Stream<String> learnable(RegistryAccess registries) {
-        return registries.registryOrThrow(CTDRegistries.COMBAT_STYLE).keySet().stream().map(ResourceLocation::getPath).filter(style -> !weapon(style).equals(style)).sorted();
+        return registries.registryOrThrow(CTDRegistries.COMBAT_STYLE).keySet().stream().map(ResourceLocation::getPath).filter(CombatStyles::isLearnt).sorted();
     }
 
     /** What anyone may come to learn: no sect keeps it. */

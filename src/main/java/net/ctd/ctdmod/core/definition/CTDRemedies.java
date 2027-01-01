@@ -2,7 +2,6 @@ package net.ctd.ctdmod.core.definition;
 
 import java.util.function.Function;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.remedy.DriedHerbItem;
 import net.ctd.ctdmod.remedy.InfusionItem;
 import net.ctd.ctdmod.remedy.PoulticeItem;
@@ -19,7 +18,7 @@ public final class CTDRemedies {
     }
 
     private static <T extends Item> ItemDefinition<T> item(String name, String path, Function<Item.Properties, T> factory) {
-        return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), factory, CTDCreativeTabIds.ALCHEMY);
+        return CTDItems.item(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), factory);
     }
 
     /** Loads the class, before the items are registered. */
