@@ -48,7 +48,10 @@ final class OutfitModel {
     }
 
     static void register(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) resources -> READ.clear());
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> {
+            READ.values().forEach(model -> model.ifPresent(OutfitModel::forget));
+            READ.clear();
+        });
     }
 
     static Optional<OutfitModel> of(ResourceLocation outfit) {
@@ -72,6 +75,13 @@ final class OutfitModel {
     @Nullable
     OutfitPiece piece(EquipmentSlot slot) {
         return pieces.get(slot);
+    }
+
+    private void forget() {
+        pieces.values().forEach(OutfitPiece::forget);
+        if (person != null) {
+            person.forget();
+        }
     }
 
     Iterable<OutfitPiece> pieces() {

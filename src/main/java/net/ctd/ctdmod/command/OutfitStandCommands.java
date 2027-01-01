@@ -103,7 +103,8 @@ public final class OutfitStandCommands {
         stand.setNoGravity(true);
         stand.addTag(TAG);
         stand.setCustomName(Component.translatable("message.ctdmod.outfit.whole", Outfit.title(outfit.key().location())));
-        stand.setCustomNameVisible(true);
+        // its name shows when it is looked at: sixty of them at once cost more than what they wear
+        stand.setCustomNameVisible(false);
         OutfitItem.all(outfit).forEach(piece -> stand.setItemSlot(stand.getEquipmentSlotForItem(piece), piece));
         level.addFreshEntity(stand);
     }

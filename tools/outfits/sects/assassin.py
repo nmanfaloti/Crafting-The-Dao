@@ -3,7 +3,7 @@ import math
 
 from first_age import coat, cuirass, falling, legs, sleeves
 from people import body
-from tailor import Box, bar, edged, mix, plain, product, rgb, rotation, tone, turned, worn
+from tailor import Box, Prism, bar, edged, mix, plain, product, rgb, rotation, tone, turned, worn
 
 STRAW = rgb("#B8934E")
 REED, SLATE, DUSK, TIN, LAMP = (rgb(c) for c in ("#5C5346", "#3F4E66", "#222A3A", "#AEB9C9", "#FFC766"))
@@ -21,8 +21,7 @@ def around(part, angle, far, low, size, paint, lean=0, glow=False):
 
 
 def disc(part, far, low, tall, paint):
-    """Eight sides: four bars across each other. A hair of height between them, so that no two tops lie in the same plane."""
-    return [Box(part, (-far, low, -far * 0.414), (2 * far, tall + 0.03 * i, 2 * far * 0.414), paint, (0, 45 * i, 0), (0, low, 0)) for i in range(4)]
+    return [Prism(part, (0, low, 0), far, tall, paint)]
 
 
 def hat(wide, steps, colour, rim, top=None, low=31.1, rise=0.72):

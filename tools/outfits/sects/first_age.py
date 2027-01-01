@@ -2,7 +2,7 @@
 import math
 
 from people import body
-from tailor import Box, Floating, bar, cloth, edged, floating, grain, mix, over, plain, rgb, rotation, product, tone, turned, worn
+from tailor import Box, Floating, Ribbon, bar, cloth, edged, floating, grain, mix, over, plain, rgb, rotation, product, tone, turned, worn
 from yang import ARMS, LEGS
 
 VOID, INDIGO, VIOLET, STAR, SILVER = (rgb(c) for c in ("#0D0C1C", "#25215E", "#7A48C8", "#E6ECFF", "#B9B6DC"))
@@ -81,16 +81,6 @@ def sleeves(under, metal, trim, light):
     return out
 
 
-def curve(centre, r, count, start, end, thick, deep, paint, glow=False):
-    """An arc of straight pieces: thick(k) along it, k from 0 to 1; degrees from the top, towards the left of the wearer."""
-    out, step = [], (end - start) / count
-    for i in range(count):
-        k, a = (i + 0.5) / count, start + step * (i + 0.5)
-        t, long = thick(k), 2 * math.pi * r * abs(step) / 360 + 0.35
-        out.append(Box("body", (centre[0] - long / 2, centre[1] + r - t, centre[2] - deep / 2), (long, t, deep), paint, (0, 0, -a), centre, glow))
-    return out
-
-
 def blade(part, centre, angle, near, long, wide, paint, rim, light, deep=0.7):
     """A blade that points away from a centre, as wide all along, that ends in a point: a rim of metal around a heart of light."""
     m = rotation(0, 0, -angle)
@@ -133,7 +123,7 @@ def emperor():
             out += [Box(arm, (low, at[1], -deep / 2), (long, 1.9, deep), edged(falling(INDIGO, VOID, i), trim, 0.6, ("bottom",) + ends), (0, 0, s * lift), at), Box(arm, (at[0] + s * (long + 1.3) - 1.5, at[1] + 0.3, -deep / 4), (3, 1.2, deep / 2), plain(trim, 0.2), (0, 0, s * lift), at)]
     # the moon
     c = (0, 25.5, 8.2)
-    out += worn("chest", floating(Floating(c, (0, -2, -1.5), 0, 6, 0, 0.5, 2), curve(c, 15.5, 40, 38, 322, lambda k: 0.5 + 4.6 * math.sin(math.pi * k) ** 1.5, 0.9, moon, True) + curve(c, 16.3, 40, 30, 330, lambda k: 0.55, 1.2, plain(trim, 0.2))))
+    out += worn("chest", floating(Floating(c, (0, -2, -1.5), 0, 6, 0, 0.5, 2), [Ribbon("body", c, 15.8, 20, 38, 322, lambda k: 0.8 + 4.6 * math.sin(math.pi * k) ** 1.5, 0.9, moon, True, ("top",)), Ribbon("body", c, 16.3, 20, 30, 330, lambda k: 0.55, 1.2, plain(trim, 0.2))]))
     for i, t in enumerate((-30, -15, 0, 15, 30)):
         r, a = 1.1 + 0.8 * (i == 2) + 0.3 * (i in (1, 3)), math.radians(t)
         x, y = math.sin(a) * 19, 25.5 + math.cos(a) * 19
@@ -181,7 +171,7 @@ def seraph():
             out += worn("chest", floating(Floating(middle, (-math.sin(a) * 5, -3, -1), s * (12 - 6 * w), 5, w / 6, 0.5, 3, w / 3), fan))
     # the halo
     h = (0, 32.5, 5.6)
-    halo = curve(h, 7, 32, 0, 360, lambda k: 0.8, 0.7, light, True) + curve(h, 8.1, 32, 0, 360, lambda k: 0.6, 1, plain(GOLD, 0.2))
+    halo = [Ribbon("head", h, 7, 20, 0, 360, lambda k: 0.8, 0.7, light, True), Ribbon("head", h, 8.1, 20, 0, 360, lambda k: 0.6, 1, plain(GOLD, 0.2))]
     for i in range(8):
         halo.append(Box("head", (h[0] - 0.55, h[1] + 7.9, h[2] - 0.4), (1.1, 2.8 if i % 2 == 0 else 1.7, 0.8), plain(GOLD, 0.2), (0, 0, 45 * i), h))
     for box in halo:

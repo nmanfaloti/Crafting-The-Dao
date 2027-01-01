@@ -13,6 +13,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +28,8 @@ final class WornOutfit implements IClientItemExtensions {
     public Model getGenericArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
         ResourceLocation outfit = OutfitItem.outfit(stack);
         OutfitPiece piece = outfit == null ? null : OutfitModel.of(outfit).map(model -> model.piece(slot)).orElse(null);
-        return new Worn(piece, outfit, OutfitPose.of(wearer, original), wearer instanceof AbstractClientPlayer player ? SkinHair.of(player.getSkin().texture()) : OptionalInt.empty());
+        return new Worn(piece, outfit, OutfitPose.of(wearer, original), wearer instanceof AbstractClientPlayer player ? SkinHair.of(player.getSkin().texture()) : OptionalInt.empty(),
+                !stack.hasFoil() && !stack.has(DataComponents.TRIM) && !Minecraft.getInstance().shouldEntityAppearGlowing(wearer));
     }
 
     @Override
@@ -44,19 +46,24 @@ final class WornOutfit implements IClientItemExtensions {
         private final ResourceLocation outfit;
         private final OutfitPose pose;
         private final OptionalInt hair;
+        /** Whether nothing has to be drawn right over it: an outline or a glint would not be at the very same place. */
+        private final boolean isAlone;
 
-        private Worn(OutfitPiece piece, ResourceLocation outfit, OutfitPose pose, OptionalInt hair) {
+        private Worn(OutfitPiece piece, ResourceLocation outfit, OutfitPose pose, OptionalInt hair, boolean isAlone) {
             super(RenderType::armorCutoutNoCull);
             this.piece = piece;
             this.outfit = outfit;
             this.pose = pose;
             this.hair = hair;
+            this.isAlone = isAlone;
         }
 
         @Override
         public void renderToBuffer(PoseStack stack, VertexConsumer out, int light, int overlay, int color) {
             if (piece != null) {
-                piece.draw(stack, out, pose, light, overlay, color, hair);
+                if (!isAlone || !piece.drawKept(stack, OutfitItem.texture(outfit), pose, light, overlay, color, hair)) {
+                    piece.draw(stack, out, pose, light, overlay, color, hair);
+                }
                 piece.drawInked(stack, Minecraft.getInstance().renderBuffers().bufferSource(), OutfitItem.texture(outfit), pose, light, overlay);
             }
         }

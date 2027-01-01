@@ -17,6 +17,7 @@ from dataclasses import asdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import leaders
+from hidden import hide
 from pieces import BARE, CAPES, CHEST, LEGS, PERSON, PIECES, is_bare, piece
 from tailor import PIVOTS, Box, sheet
 
@@ -93,6 +94,7 @@ def export(name, boxes):
         if box.hair:
             box.paint, box.glow = grey(box.paint, box.hair), HAIR
     pieces, bare = sorted_boxes(boxes, name)
+    gone = sum(hide(pieces[p], CAPES.get(name) if p == CHEST else None) for p in PIECES)
     size, picture, faces = sheet([box for p in PIECES for box in pieces[p]])
     # the sheet gives the faces in the order of the boxes, without the empty ones
     model, left = {"size": size}, iter(faces)
@@ -106,7 +108,7 @@ def export(name, boxes):
         out.write("{\n" + ",\n".join(rows) + "\n}\n")
     png(f"{ASSETS}/textures/entity/outfit/{name}.png", picture)
     png(f"{ASSETS}/textures/entity/outfit/{name}_skin.png", skin(bare))
-    print(name, {p: len(model[p]) for p in PIECES})
+    print(name, {p: len(model[p]) for p in PIECES}, "hidden:", gone)
 
 
 if __name__ == "__main__":

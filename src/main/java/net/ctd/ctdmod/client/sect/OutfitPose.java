@@ -19,6 +19,10 @@ final class OutfitPose {
 
     /** From this angle on, in radians, a limb is bent all the way. */
     private static final float BENT = 0.6f;
+    /** With limbs bent less than this, from 0 to 1, nobody sees that they are. */
+    private static final float STRAIGHT = 0.01f;
+    /** Legs turned less than this from the chest, in radians, or away from it by less than this, in blocks, are those of someone who stands. */
+    private static final float STANDING = 0.05f;
 
     private final Matrix4f[] moves = new Matrix4f[Joint.ALL.length];
     private final float[] bends = new float[Joint.ALL.length];
@@ -52,6 +56,20 @@ final class OutfitPose {
     /** How bent this limb is, from 0 to 1. */
     float bent(Joint limb) {
         return bends[limb.ordinal()];
+    }
+
+    boolean hasStraightLimbs() {
+        for (float bend : bends) {
+            if (bend > STRAIGHT) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether the legs go on right under the chest. */
+    boolean isStanding() {
+        return of(Joint.LEG_R).equals(of(Joint.CHEST), STANDING) && of(Joint.LEG_L).equals(of(Joint.CHEST), STANDING);
     }
 
     /** The pose the body of this one has just taken: their model tells it, but for elbows and knees, that it does not have. */
