@@ -135,7 +135,8 @@ CUTS = {STYLE + "/martial": (0.63, 0.75), **{name: (0.48, 0.53) for name in SECR
 SEVEN = [round(0.48 + 0.12 * i, 2) for i in range(6)] + [1.36]
 SWINGS = {name: [{"from": at, "to": round(at + 0.05, 2)} for at in SEVEN[1:6]] + [{"from": 1.31, "to": 1.41}] for name in SECRETS}
 STOMPS = {STYLE + "/strike_5": [0.59], STYLE + "/martial": [0.75], **{name: [1.41] for name in SECRETS}}
-GRIPS = {STYLE + "/stance": dict(hand=[0.52, -0.34, -0.60], blade=[-0.36, -0.02, -0.93], edge=[1, 0, 0], elbow=[0.92, -0.62, 0.05], along=1.0, apart=0.52)}
+# before one's own eyes, the butt goes on well behind the fist: held by its very end, it would not seem to be held
+GRIPS = {STYLE + "/stance": dict(hand=[0.48, -0.42, -0.80], blade=[-0.62, 0.10, -0.78], edge=[1, 0, 0], elbow=[0.72, -1.20, -0.45], along=0.60, apart=0.48)}
 
 
 def pike(at, far, size=1.0, ahead=1.6, up=1.25, **more):

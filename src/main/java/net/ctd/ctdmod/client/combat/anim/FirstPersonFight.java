@@ -70,6 +70,8 @@ public final class FirstPersonFight {
     private static final float HANDLE_ONLY = 0.1f;
     /** A second hand nearer than this to the weapon holds it, in blocks. */
     private static final float TOGETHER = 0.16f;
+    /** Between a pose and another, the other hand is kept on the shaft; only the last part (1 over this) of the way to a blow gives it back to the blow. */
+    private static final float LETS_GO = 4;
     /** An arm comes from its elbow, and this much of the way from under the screen: it must not cross the eyes. */
     private static final float UNSEEN = 0.55f;
     /** How far under the screen the arms come from. */
@@ -217,10 +219,19 @@ public final class FirstPersonFight {
             hand.sub(0, BELOW * (1 - amount), 0);
         }
         float blow = pose == null ? 0 : amount * (1 - CombatAnimator.poise(player, partialTick));
+        Vector3f shaft = null;
         if (blow > 0) {
             pose = framed(pose, WeaponHold.further(held));
-            place = between(place, view().mul(CombatBodyLayer.rightHand(player, pose, held, slim)), blow);
-            hand.lerp(view().mul(pose.weapon(slim)).getTranslation(new Vector3f()), blow);
+            Matrix4f resting = place;
+            Matrix4f striking = view().mul(CombatBodyLayer.rightHand(player, pose, held, slim));
+            Vector3f fist = view().mul(pose.weapon(slim)).getTranslation(new Vector3f());
+            place = between(resting, striking, blow);
+            Vector3f rested = new Vector3f(hand);
+            hand.lerp(fist, blow);
+            if (grip.along() != 0) {
+                keepInFist(place, hand, onWeapon(resting, rested).lerp(onWeapon(striking, fist), blow));
+                shaft = place.transformDirection(resting.invert(new Matrix4f()).transformDirection(new Vector3f(blade))).normalize();
+            }
             blade.lerp(view().mul(pose.weapon(slim)).transformDirection(new Vector3f(0, 1, 0)).normalize(), blow);
             elbow.lerp(view().transformPosition(pose.elbowAt(RIGHT, slim)).lerp(SHOULDER, UNSEEN), blow);
         }
@@ -245,6 +256,9 @@ public final class FirstPersonFight {
                     float under = AWAY * (1 - holds);
                     from.lerp(view().transformPosition(pose.elbowAt(LEFT, slim)).lerp(from, UNSEEN).sub(0, under, 0), blow);
                     other.lerp(fist.sub(0, under, 0), blow);
+                    if (shaft != null) {
+                        other.lerp(nearest(other, hand, shaft), holds * Math.min(1, (1 - blow) * LETS_GO));
+                    }
                 }
                 CombatBodyLayer.drawArm(stack, event.getMultiBufferSource(), event.getPackedLight(), player, LEFT, from, other, blade, seen.arms());
             }
@@ -276,6 +290,21 @@ public final class FirstPersonFight {
             buffers.endBatch();
         }
         TemperFire.burnInHands(player, event.getPartialTick());
+    }
+
+    /** Where a point before the eyes is on the weapon that is drawn there. */
+    private static Vector3f onWeapon(Matrix4f place, Vector3f point) {
+        return place.invert(new Matrix4f()).transformPosition(new Vector3f(point));
+    }
+
+    /** Held far behind its middle, a weapon that turns from a pose to another would leave the hand on the way: brings it back. @param held where it is held */
+    private static void keepInFist(Matrix4f place, Vector3f hand, Vector3f held) {
+        place.translateLocal(new Vector3f(hand).sub(place.transformPosition(new Vector3f(held))));
+    }
+
+    /** The nearest point of a straight line. @param way of length 1 */
+    private static Vector3f nearest(Vector3f point, Vector3f from, Vector3f way) {
+        return new Vector3f(way).mul(new Vector3f(point).sub(from).dot(way)).add(from);
     }
 
     /** How far a point is from the weapon, up to this far from the hand. */
