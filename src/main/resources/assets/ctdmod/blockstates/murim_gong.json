@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=east,half=lower": {
+      "model": "ctdmod:block/murim/furniture/murim_gong",
+      "y": 270
+    },
+    "facing=south,half=lower": {
+      "model": "ctdmod:block/murim/furniture/murim_gong"
+    },
+    "facing=west,half=lower": {
+      "model": "ctdmod:block/murim/furniture/murim_gong",
+      "y": 90
+    },
+    "facing=north,half=lower": {
+      "model": "ctdmod:block/murim/furniture/murim_gong",
+      "y": 180
+    },
+    "half=upper": {
+      "model": "ctdmod:block/murim/furniture/empty_murim_planks"
+    }
+  }
+}

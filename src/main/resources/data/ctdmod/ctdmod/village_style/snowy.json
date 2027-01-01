@@ -1,0 +1,250 @@
+{
+  "cut": "warm",
+  "sects": [
+    {
+      "among": [
+        "ctdmod:peng"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo/town": [
+      "ctdmod:snowy_dojo_town",
+      "ctdmod:snowy_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:snowy_dojo_city",
+      "ctdmod:snowy_dojo_city_pine"
+    ],
+    "dojo": [
+      "ctdmod:snowy_dojo",
+      "ctdmod:snowy_dojo_pine"
+    ],
+    "well": [
+      "ctdmod:snowy_well",
+      "ctdmod:snowy_well_wood"
+    ],
+    "stall": [
+      "ctdmod:snowy_stall_food",
+      "ctdmod:snowy_stall_cloth",
+      "ctdmod:snowy_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:snowy_temple",
+      "ctdmod:snowy_pagoda"
+    ],
+    "inn": [
+      "ctdmod:snowy_inn",
+      "ctdmod:snowy_inn_timber"
+    ],
+    "apothecary": [
+      "ctdmod:snowy_apothecary",
+      "ctdmod:snowy_apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:snowy_herbalist_wide",
+      "ctdmod:snowy_herbalist_left"
+    ],
+    "smithy": [
+      "ctdmod:snowy_smithy",
+      "ctdmod:snowy_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:frost_small",
+      "ctdmod:frost_porch",
+      "ctdmod:frost_shed",
+      "ctdmod:frost_twins",
+      "ctdmod:frost_loft"
+    ],
+    "baths": [
+      "ctdmod:baths",
+      "ctdmod:baths_roofed"
+    ],
+    "furrier": [
+      "ctdmod:furrier",
+      "ctdmod:furrier_left"
+    ],
+    "pond": [
+      "ctdmod:ice_pond",
+      "ctdmod:ice_pond_long"
+    ],
+    "greenhouse": [
+      "ctdmod:greenhouse",
+      "ctdmod:greenhouse_left"
+    ],
+    "tree": [
+      "ctdmod:tree_snowy",
+      "ctdmod:tree_snowy",
+      "ctdmod:tree_snowy_small"
+    ],
+    "large_inn": [
+      "ctdmod:snowy_inn_tall",
+      "ctdmod:snowy_inn_tall_timber"
+    ],
+    "market": [
+      "ctdmod:snowy_market_hall",
+      "ctdmod:snowy_market_row"
+    ],
+    "noodles": [
+      "ctdmod:snowy_noodles",
+      "ctdmod:snowy_noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:snowy_tea_house",
+      "ctdmod:snowy_tea_garden"
+    ],
+    "escort": [
+      "ctdmod:snowy_escort",
+      "ctdmod:snowy_escort_ochre"
+    ],
+    "town_house": [
+      "ctdmod:snowy_town_weaver",
+      "ctdmod:snowy_town_balcony",
+      "ctdmod:snowy_town_jut"
+    ],
+    "gate": [
+      "ctdmod:snowy_paifang"
+    ],
+    "great_inn": [
+      "ctdmod:snowy_inn_great"
+    ],
+    "treasure": [
+      "ctdmod:snowy_treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:snowy_music_house"
+    ],
+    "manor": [
+      "ctdmod:snowy_manor",
+      "ctdmod:snowy_manor_garden"
+    ],
+    "city_gate": [
+      "ctdmod:snowy_city_gate"
+    ],
+    "postern": [
+      "ctdmod:snowy_postern"
+    ],
+    "tower": [
+      "ctdmod:snowy_watchtower"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "ctdmod:murim_paving"
+      }
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 4,
+          "data": {
+            "Name": "ctdmod:zen_gravel",
+            "Properties": {
+              "facing": "north",
+              "pattern": "smooth"
+            }
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:grass_block",
+      "Properties": {
+        "snowy": "false"
+      }
+    },
+    "soil": {
+      "Name": "minecraft:dirt"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:stone_brick_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 18,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cracked_stone_bricks"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

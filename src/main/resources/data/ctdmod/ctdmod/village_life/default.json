@@ -1,0 +1,113 @@
+{
+  "awake": 96,
+  "day": {
+    "adults": [
+      {"at": 10, "activity": "minecraft:idle"},
+      {"at": 1000, "activity": "minecraft:work"},
+      {"at": 6000, "activity": "ctdmod:outing"},
+      {"at": 9000, "activity": "minecraft:idle"},
+      {"at": 10500, "activity": "ctdmod:evening"},
+      {"at": 13000, "activity": "minecraft:rest"}
+    ],
+    "children": [
+      {"at": 10, "activity": "minecraft:idle"},
+      {"at": 1000, "activity": "ctdmod:mimicry"},
+      {"at": 5000, "activity": "minecraft:play"},
+      {"at": 8000, "activity": "minecraft:idle"},
+      {"at": 9000, "activity": "minecraft:play"},
+      {"at": 12000, "activity": "minecraft:rest"}
+    ],
+    "outings": {
+      "ctdmod:outing": ["market", "souk", "fish_market", "stall", "well", "tea_house", "tea_pavilion", "noodles", "pavilion"],
+      "ctdmod:evening": ["inn", "large_inn", "great_inn", "tea_house", "noodles", "music"]
+    },
+    "stays": 600,
+    "mimics": 0.6
+  },
+  "looks": {
+    "children": 0.2,
+    "faces": [
+      {"face": "young_man", "woman": false, "hairs": ["topknot", "loose", "tied"]},
+      {"face": "man", "woman": false, "hairs": ["topknot", "tied"]},
+      {"face": "old_man", "woman": false, "hairs": ["topknot", "loose"]},
+      {"face": "young_woman", "woman": true, "hairs": ["braid", "buns", "loose"]},
+      {"face": "woman", "woman": true, "hairs": ["chignon", "braid"]},
+      {"face": "old_woman", "woman": true, "hairs": ["chignon"]}
+    ]
+  },
+  "rota": {
+    "shifts": [
+      {"at": 0, "posts": ["guard", "patrol", "training", "patrol", "training", "guard", "training", "patrol", "training", "guard"]},
+      {"at": 6000, "posts": ["patrol", "training", "guard", "patrol", "training", "rest", "guard", "patrol", "training", "guard"]},
+      {"at": 12000, "posts": ["patrol", "guard", "rest", "patrol", "guard", "patrol", "rest", "guard"]},
+      {"at": 18000, "posts": ["guard", "patrol", "rest", "patrol", "guard", "rest", "patrol"]}
+    ],
+    "fixed": {"master": "rest"}
+  },
+  "defense": {
+    "reach": 24,
+    "chases": 32,
+    "hears": 48,
+    "calm": 200,
+    "warning": 6000,
+    "forgets": 1200,
+    "paths": ["ctdmod:demonic"]
+  },
+  "newcomers": {"resident": 168000, "member": 72000, "unseen": 24},
+  "guests": {"chance": 0.35, "from": 11000, "until": 23500},
+  "names": {
+    "families": ["Baek", "Go", "Jin", "Namgung", "Seo", "Han", "Yun", "Ma", "Cheon", "Hwang", "Dan", "Geum", "Ryu", "Sa", "Pyo", "Mok", "Tak", "Jegal"],
+    "men": [
+      "Mu-jin",
+      "Cheol-su",
+      "Dae-ho",
+      "Un-hak",
+      "Seong-min",
+      "Gang-u",
+      "Tae-san",
+      "Man-su",
+      "Ho-cheon",
+      "Il-do",
+      "Won-gi",
+      "Sang-un",
+      "Jun-ho",
+      "Ki-tae",
+      "Yeong-jae"
+    ],
+    "women": [
+      "So-yeon",
+      "Hwa-yeong",
+      "Mi-rae",
+      "Yeon-hwa",
+      "Seol-hui",
+      "Ok-bun",
+      "Ha-eun",
+      "Cho-hui",
+      "Un-seon",
+      "Ye-rin",
+      "Bo-ra",
+      "Dan-bi",
+      "Sun-ja",
+      "A-ran"
+    ]
+  },
+  "hearing": 6,
+  "news": 3000,
+  "night": {"strength": 10, "lasts": 6000},
+  "duel": {"talk": "ctdmod:sect_member", "from": 0, "until": 12000, "meets": 1200, "counts": 100, "left": 2.0, "leaves": 10, "rests": 12000},
+  "calendar": {
+    "least": 5,
+    "most": 10,
+    "kinds": {"attack": 1, "feast": 2},
+    "sizes": [{"name": "large", "has": ["great_inn"]}, {"name": "medium", "has": ["large_inn"]}, {"name": "small", "has": ["dojo"]}],
+    "traces": 3,
+    "thanks": 3,
+    "discount": 0.25,
+    "away": 600
+  },
+  "garrison": {
+    "small": {"disciple": 2, "expert": 1},
+    "medium": {"disciple": 7, "expert": 1, "master": 1},
+    "large": {"disciple": 14, "expert": 4, "master": 1}
+  }
+}

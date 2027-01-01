@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cloth": "ctdmod:block/murim/blue_awning",
+    "valance": "ctdmod:block/murim/blue_valance",
+    "particle": "ctdmod:block/murim/blue_awning"
+  },
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/murim/awning_low_valance.obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout"
+}

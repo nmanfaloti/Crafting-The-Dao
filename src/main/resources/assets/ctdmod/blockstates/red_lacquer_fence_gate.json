@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,open=false": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate",
+      "y": 270
+    },
+    "facing=east,open=true": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate_open",
+      "y": 270
+    },
+    "facing=south,open=false": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate"
+    },
+    "facing=south,open=true": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate_open"
+    },
+    "facing=west,open=false": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate",
+      "y": 90
+    },
+    "facing=west,open=true": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate_open",
+      "y": 90
+    },
+    "facing=north,open=false": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate",
+      "y": 180
+    },
+    "facing=north,open=true": {
+      "model": "ctdmod:block/murim/red_lacquer_fence_gate_open",
+      "y": 180
+    }
+  }
+}

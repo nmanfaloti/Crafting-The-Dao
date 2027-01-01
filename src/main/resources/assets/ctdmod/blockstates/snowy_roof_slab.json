@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=east,type=bottom": {
+      "model": "ctdmod:block/murim/snowy_roof_slab"
+    },
+    "facing=east,type=top": {
+      "model": "ctdmod:block/murim/snowy_roof_slab_top"
+    },
+    "facing=east,type=double": {
+      "model": "ctdmod:block/murim/snowy_roof_tiles"
+    },
+    "facing=south,type=bottom": {
+      "model": "ctdmod:block/murim/snowy_roof_slab",
+      "y": 90
+    },
+    "facing=south,type=top": {
+      "model": "ctdmod:block/murim/snowy_roof_slab_top",
+      "y": 90
+    },
+    "facing=south,type=double": {
+      "model": "ctdmod:block/murim/snowy_roof_tiles",
+      "y": 90
+    },
+    "facing=west,type=bottom": {
+      "model": "ctdmod:block/murim/snowy_roof_slab",
+      "y": 180
+    },
+    "facing=west,type=top": {
+      "model": "ctdmod:block/murim/snowy_roof_slab_top",
+      "y": 180
+    },
+    "facing=west,type=double": {
+      "model": "ctdmod:block/murim/snowy_roof_tiles",
+      "y": 180
+    },
+    "facing=north,type=bottom": {
+      "model": "ctdmod:block/murim/snowy_roof_slab",
+      "y": 270
+    },
+    "facing=north,type=top": {
+      "model": "ctdmod:block/murim/snowy_roof_slab_top",
+      "y": 270
+    },
+    "facing=north,type=double": {
+      "model": "ctdmod:block/murim/snowy_roof_tiles",
+      "y": 270
+    }
+  }
+}

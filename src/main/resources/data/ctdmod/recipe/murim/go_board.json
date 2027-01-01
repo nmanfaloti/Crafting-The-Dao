@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CQ",
+    "WW"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:coal"
+    },
+    "Q": {
+      "item": "minecraft:bone_meal"
+    },
+    "W": {
+      "item": "ctdmod:murim_planks"
+    }
+  },
+  "result": {
+    "id": "ctdmod:go_board",
+    "count": 1
+  }
+}

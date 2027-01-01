@@ -81,6 +81,8 @@ public class CTDMod {
         net.ctd.ctdmod.core.definition.CTDOrchard.register();
         net.ctd.ctdmod.core.definition.CTDSeasons.register();
         net.ctd.ctdmod.core.definition.CTDLands.register();
+        net.ctd.ctdmod.core.definition.CTDMurim.register();
+        net.ctd.ctdmod.core.definition.CTDFurniture.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDGuardians.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDDivineBeasts.register(modEventBus);
         CTDItems.DR.register(modEventBus);
@@ -114,6 +116,7 @@ public class CTDMod {
         CTDParticles.DR.register(modEventBus);
         CTDFeatures.DR.register(modEventBus);
         net.ctd.ctdmod.core.definition.CTDLandmarks.register(modEventBus);
+        net.ctd.ctdmod.core.definition.CTDVillages.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 
@@ -139,6 +142,10 @@ public class CTDMod {
      * (Ender IO, Mekanism, Pipez...), which all use {@link Capabilities.ItemHandler#BLOCK}.
      */
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.STORAGE.get(),
+                (furniture, side) -> new net.neoforged.neoforge.items.wrapper.InvWrapper(furniture));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.BRICK_STOVE.get(),
+                (stove, side) -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(stove, side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.ALCHEMY_CAULDRON.get(),
                 (cauldron, side) -> cauldron.getInventory().automation());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CTDBlockEntities.FORMATION_CORE.get(),

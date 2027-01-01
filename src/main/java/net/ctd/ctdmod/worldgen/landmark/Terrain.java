@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * The ground before it exists, to choose where to build. The search reads the height the terrain is drawn from, quick but a few blocks
  * off; what is chosen is then measured for good.
  */
-final class Terrain {
+public final class Terrain {
     /** Lowest ground that is not a shore. */
     static final int DRY = 64;
     private static final int AROUND = 56;
@@ -55,13 +55,13 @@ final class Terrain {
     private final Long2IntOpenHashMap drawn = new Long2IntOpenHashMap();
     private final Long2IntOpenHashMap measured = new Long2IntOpenHashMap();
 
-    Terrain(Structure.GenerationContext context) {
+    public Terrain(Structure.GenerationContext context) {
         this.context = context;
         this.random = context.random();
     }
 
     /** Whether the land it belongs to is anywhere near: most of the world is not worth a search. */
-    boolean isHome() {
+    public boolean isHome() {
         BlockPos middle = context.chunkPos().getMiddleBlockPosition(0);
         for (int x = -AROUND; x <= AROUND; x += AROUND) {
             for (int z = -AROUND; z <= AROUND; z += AROUND) {
@@ -78,12 +78,13 @@ final class Terrain {
         return rough(at.getX(), at.getZ());
     }
 
-    private int rough(int x, int z) {
+    /** About how high the ground is, for almost nothing. */
+    public int rough(int x, int z) {
         return drawn.computeIfAbsent(ChunkPos.asLong(x, z), key -> Mth.floor(128 + 128 * context.randomState().router().depth().compute(new DensityFunction.SinglePointContext(x, 128, z))));
     }
 
     /** The highest block of ground. */
-    BlockPos surface(int x, int z) {
+    public BlockPos surface(int x, int z) {
         return new BlockPos(x, measured.computeIfAbsent(ChunkPos.asLong(x, z), key -> measure(x, z)), z);
     }
 

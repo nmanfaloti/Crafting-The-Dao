@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R ",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "ctdmod:brown_roof_ridge"
+    }
+  },
+  "result": {
+    "id": "ctdmod:brown_roof_ridge_end",
+    "count": 3
+  }
+}

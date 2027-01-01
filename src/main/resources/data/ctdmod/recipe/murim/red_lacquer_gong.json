@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    "WUW",
+    "W W"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "T": {
+      "item": "minecraft:gold_nugget"
+    },
+    "U": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_gong",
+    "count": 1
+  }
+}

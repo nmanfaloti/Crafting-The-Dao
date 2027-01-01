@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:blue_wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "ctdmod:blue_canvas",
+    "count": 4
+  }
+}

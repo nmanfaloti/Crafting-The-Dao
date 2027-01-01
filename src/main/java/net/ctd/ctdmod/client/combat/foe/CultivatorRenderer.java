@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import net.ctd.ctdmod.client.combat.FighterRenderer;
 import net.ctd.ctdmod.client.combat.LockOn;
+import net.ctd.ctdmod.client.sect.RaiderLayer;
 import net.ctd.ctdmod.client.sect.SectMemberLayer;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.sect.Sect;
@@ -20,11 +21,12 @@ public final class CultivatorRenderer extends FighterRenderer<WanderingCultivato
         super(context, CultivatorRenderer::outfit);
         addLayer(new WideHatLayer(this));
         addLayer(new SectMemberLayer(this));
+        addLayer(new RaiderLayer(this));
     }
 
     private static ResourceLocation outfit(WanderingCultivator one) {
         Optional<ResourceLocation> sect = one.member().flatMap(place -> place.rules(one.registryAccess())).map(Sect.Member::outfit).map(SectMemberLayer::skin);
-        return sect.orElseGet(() -> one.pathId().withPath(path -> "textures/entity/combat/cultivator/" + path + "_" + one.skill().getSerializedName() + ".png"));
+        return sect.or(() -> RaiderLayer.skin(one)).orElseGet(() -> one.pathId().withPath(path -> "textures/entity/combat/cultivator/" + path + "_" + one.skill().getSerializedName() + ".png"));
     }
 
     @Override

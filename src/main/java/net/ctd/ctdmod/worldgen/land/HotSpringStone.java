@@ -3,6 +3,7 @@ package net.ctd.ctdmod.worldgen.land;
 import net.ctd.ctdmod.core.definition.CTDParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Stone that keeps the water over it hot: it steams, and heals who bathes there. */
@@ -38,7 +38,7 @@ public class HotSpringStone extends Block {
         }
         BlockPos.MutableBlockPos over = pos.mutable().move(0, 1, 0);
         int water = 0;
-        while (water <= DEEP && level.getBlockState(over).is(Blocks.WATER)) {
+        while (water <= DEEP && level.getFluidState(over).is(FluidTags.WATER)) {
             over.move(0, 1, 0);
             water++;
         }

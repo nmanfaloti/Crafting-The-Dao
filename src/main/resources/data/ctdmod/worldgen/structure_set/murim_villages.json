@@ -1,0 +1,98 @@
+{
+  "structures": [
+    {
+      "structure": "ctdmod:small_temperate_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_temperate_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_temperate_village",
+      "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_desert_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_desert_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_desert_village",
+      "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_badlands_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_badlands_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_badlands_village",
+      "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_snowy_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_snowy_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_snowy_village",
+      "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_mountain_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_mountain_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:small_swamp_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_swamp_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:small_harbor_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_harbor_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_harbor_village",
+      "weight": 10
+    },
+    {
+      "structure": "ctdmod:small_river_village",
+      "weight": 60
+    },
+    {
+      "structure": "ctdmod:medium_river_village",
+      "weight": 30
+    },
+    {
+      "structure": "ctdmod:large_river_village",
+      "weight": 10
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 50,
+    "separation": 24,
+    "salt": 48210377
+  }
+}

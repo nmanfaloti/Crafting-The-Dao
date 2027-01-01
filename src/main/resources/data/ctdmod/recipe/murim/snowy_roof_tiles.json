@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "BDB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "ctdmod:gray_roof_tiles"
+    },
+    "D": {
+      "item": "minecraft:snow_block"
+    }
+  },
+  "result": {
+    "id": "ctdmod:snowy_roof_tiles",
+    "count": 8
+  }
+}

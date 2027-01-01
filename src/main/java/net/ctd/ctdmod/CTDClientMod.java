@@ -34,6 +34,8 @@ import net.ctd.ctdmod.client.formation.DestinationScreen;
 import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
+import net.ctd.ctdmod.client.render.CultBannerRenderer;
+import net.ctd.ctdmod.client.render.SwordRackRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationBatches;
 import net.ctd.ctdmod.client.render.formation.FormationCenterRuneRenderer;
@@ -103,6 +105,7 @@ public class CTDClientMod {
                 (vial, layer) -> layer == 1 ? net.minecraft.util.FastColor.ARGB32.opaque(net.ctd.ctdmod.insect.VenomItem.venom(vial).kind().color()) : -1,
                 net.ctd.ctdmod.core.definition.CTDInsects.VENOM.get()));
         net.ctd.ctdmod.client.remedy.RemedyClient.register(container.getEventBus());
+        net.ctd.ctdmod.client.village.VillageClient.register(container.getEventBus());
         net.ctd.ctdmod.client.cuisine.CuisineClient.register(container.getEventBus());
         container.getEventBus().addListener(net.ctd.ctdmod.client.land.BambooColors::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.season.SeasonColors::register);
@@ -184,6 +187,8 @@ public class CTDClientMod {
         event.registerEntityRenderer(CTDEntities.FLYING_MOUNT.get(), FlyingMountRenderer::new);
         event.registerEntityRenderer(CTDEntities.STONE_PUPPET.get(), StonePuppetRenderer::new);
         event.registerEntityRenderer(CTDEntities.BLOOD_WARRIOR.get(), BloodWarriorRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.SWORD_RACK.get(), SwordRackRenderer::new);
+        event.registerBlockEntityRenderer(CTDBlockEntities.CULT_BANNER.get(), CultBannerRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.FLAME_HEARTH.get(), FlameHearthRenderer::new);
         event.registerEntityRenderer(CTDEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerBlockEntityRenderer(CTDBlockEntities.INSECT_JAR.get(), net.ctd.ctdmod.client.insect.InsectJarRenderer::new);
@@ -202,6 +207,7 @@ public class CTDClientMod {
             event.registerEntityRenderer(net.ctd.ctdmod.core.definition.CTDInsects.type(kind), net.ctd.ctdmod.client.insect.InsectRenderer::new);
         }
         event.registerEntityRenderer(CTDEntities.WANDERING_CULTIVATOR.get(), net.ctd.ctdmod.client.combat.foe.CultivatorRenderer::new);
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.VILLAGER, net.ctd.ctdmod.client.sect.ResidentRenderer::new);
         event.registerEntityRenderer(CTDEntities.FLYING_SWORD.get(), net.ctd.ctdmod.client.skill.FlyingSwordRenderer::new);
         event.registerEntityRenderer(CTDEntities.PLANTED_BANNER.get(), net.ctd.ctdmod.client.skill.PlantedBannerRenderer::new);
         // drawn with the light it leaves

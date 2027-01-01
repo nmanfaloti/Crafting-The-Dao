@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#ctdmod:combat_style/bow",
+    "#ctdmod:combat_style/daggers",
+    "#ctdmod:combat_style/gauntlets",
+    "#ctdmod:combat_style/katana",
+    "#ctdmod:combat_style/sabre",
+    "#ctdmod:combat_style/scythe",
+    "#ctdmod:combat_style/spear",
+    "#ctdmod:combat_style/sword",
+    "#minecraft:swords",
+    {
+      "id": "#ctdmod:weapons",
+      "required": false
+    }
+  ]
+}

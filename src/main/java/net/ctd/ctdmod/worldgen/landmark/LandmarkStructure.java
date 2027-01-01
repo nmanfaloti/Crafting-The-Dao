@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDLandmarks;
+import net.ctd.ctdmod.village.murim.MurimVillageStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -149,6 +150,6 @@ public class LandmarkStructure extends Structure {
                 return true;
             }
         }
-        return false;
+        return MurimVillageStructure.isTaken(level, at, distance);
     }
 }

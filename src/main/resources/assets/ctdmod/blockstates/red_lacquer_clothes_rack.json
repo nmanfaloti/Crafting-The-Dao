@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=east,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_clothes_rack",
+      "y": 270
+    },
+    "facing=south,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_clothes_rack"
+    },
+    "facing=west,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_clothes_rack",
+      "y": 90
+    },
+    "facing=north,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_clothes_rack",
+      "y": 180
+    },
+    "half=upper": {
+      "model": "ctdmod:block/murim/furniture/empty_lacquer_planks"
+    }
+  }
+}

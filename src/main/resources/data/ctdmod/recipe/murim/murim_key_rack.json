@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "NNN",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_key_rack",
+    "count": 1
+  }
+}

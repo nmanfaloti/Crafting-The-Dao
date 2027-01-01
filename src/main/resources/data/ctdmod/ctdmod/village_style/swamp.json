@@ -1,0 +1,223 @@
+{
+  "cut": "light",
+  "sects": [
+    {
+      "among": [
+        "ctdmod:tang",
+        "ctdmod:taoistes"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo/town": [
+      "ctdmod:marsh_dojo_town",
+      "ctdmod:marsh_dojo_town_stage"
+    ],
+    "dojo": [
+      "ctdmod:marsh_dojo",
+      "ctdmod:marsh_dojo_pine"
+    ],
+    "well": [
+      "ctdmod:marsh_well",
+      "ctdmod:marsh_well_wood"
+    ],
+    "stall": [
+      "ctdmod:marsh_stall_food",
+      "ctdmod:marsh_stall_cloth",
+      "ctdmod:marsh_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:marsh_temple",
+      "ctdmod:marsh_pagoda"
+    ],
+    "inn": [
+      "ctdmod:marsh_inn",
+      "ctdmod:marsh_inn_timber"
+    ],
+    "apothecary": [
+      "ctdmod:marsh_apothecary",
+      "ctdmod:marsh_apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:marsh_herbalist_wide",
+      "ctdmod:marsh_herbalist_left"
+    ],
+    "smithy": [
+      "ctdmod:marsh_smithy",
+      "ctdmod:marsh_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:reed_small",
+      "ctdmod:reed_long",
+      "ctdmod:reed_loft",
+      "ctdmod:reed_twins",
+      "ctdmod:reed_shop"
+    ],
+    "lotus": [
+      "ctdmod:lotus",
+      "ctdmod:lotus_long"
+    ],
+    "poisons": [
+      "ctdmod:poisons",
+      "ctdmod:poisons_left"
+    ],
+    "shrine": [
+      "ctdmod:shrine_tree",
+      "ctdmod:shrine_tree_tall"
+    ],
+    "tree": [
+      "ctdmod:tree_mangrove",
+      "ctdmod:tree_mangrove",
+      "ctdmod:tree_mangrove_small"
+    ],
+    "large_inn": [
+      "ctdmod:marsh_inn_tall",
+      "ctdmod:marsh_inn_tall_timber"
+    ],
+    "market": [
+      "ctdmod:marsh_market_hall",
+      "ctdmod:marsh_market_row"
+    ],
+    "noodles": [
+      "ctdmod:marsh_noodles",
+      "ctdmod:marsh_noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:marsh_tea_house",
+      "ctdmod:marsh_tea_garden"
+    ],
+    "town_house": [
+      "ctdmod:marsh_town_weaver",
+      "ctdmod:marsh_town_balcony"
+    ],
+    "gate": [
+      "ctdmod:marsh_paifang"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 5,
+          "data": {
+            "Name": "minecraft:spruce_planks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:mangrove_planks"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 5,
+          "data": {
+            "Name": "minecraft:spruce_planks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:mangrove_planks"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:mangrove_planks"
+    },
+    "soil": {
+      "Name": "minecraft:mangrove_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "foundation": {
+      "Name": "minecraft:mangrove_planks"
+    },
+    "step": {
+      "Name": "minecraft:spruce_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "ctdmod:murim_balustrade"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 18,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cracked_stone_bricks"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

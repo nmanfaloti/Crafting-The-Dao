@@ -1,7 +1,8 @@
 package net.ctd.ctdmod.cultivation;
 
 import java.util.Map;
-import java.util.WeakHashMap;
+
+import com.google.common.collect.MapMaker;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.data.CTDAttachments;
@@ -23,8 +24,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class BodyGains {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cultivation");
 
-    /** The step each body has the gains of. */
-    private static final Map<ServerPlayer, Integer> GIVEN = new WeakHashMap<>();
+    /** The step each body has the gains of. By identity: whoever comes back from death is equal to the one who died, but has another body. */
+    private static final Map<ServerPlayer, Integer> GIVEN = new MapMaker().weakKeys().makeMap();
 
     private BodyGains() {
     }

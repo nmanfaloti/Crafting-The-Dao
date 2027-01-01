@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BPB",
+    "PPP",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "item": "ctdmod:murim_planks"
+    },
+    "P": {
+      "item": "ctdmod:ochre_plaster"
+    }
+  },
+  "result": {
+    "id": "ctdmod:framed_ochre_plaster",
+    "count": 6
+  }
+}

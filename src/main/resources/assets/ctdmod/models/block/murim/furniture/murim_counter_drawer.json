@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "ctdmod:block/murim/furniture/murim_counter",
+    "particle": "ctdmod:block/murim/murim_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        8,
+        5
+      ],
+      "to": [
+        14,
+        12,
+        14.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            13.0,
+            3.5,
+            16.0,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            10.0,
+            3.5,
+            13.0,
+            4.5
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            6.5,
+            2.5,
+            7.5
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            6.5,
+            2.5,
+            7.5
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            3.5,
+            7.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            7.0,
+            3.5,
+            10.0,
+            6.0
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": true,
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -1.08,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

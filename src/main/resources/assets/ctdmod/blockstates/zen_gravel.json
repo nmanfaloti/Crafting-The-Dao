@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,pattern=smooth": {
+      "model": "ctdmod:block/murim/zen_gravel_smooth",
+      "y": 90
+    },
+    "facing=south,pattern=smooth": {
+      "model": "ctdmod:block/murim/zen_gravel_smooth",
+      "y": 180
+    },
+    "facing=west,pattern=smooth": {
+      "model": "ctdmod:block/murim/zen_gravel_smooth",
+      "y": 270
+    },
+    "facing=north,pattern=smooth": {
+      "model": "ctdmod:block/murim/zen_gravel_smooth"
+    },
+    "facing=east,pattern=straight": {
+      "model": "ctdmod:block/murim/zen_gravel_straight",
+      "y": 90
+    },
+    "facing=south,pattern=straight": {
+      "model": "ctdmod:block/murim/zen_gravel_straight",
+      "y": 180
+    },
+    "facing=west,pattern=straight": {
+      "model": "ctdmod:block/murim/zen_gravel_straight",
+      "y": 270
+    },
+    "facing=north,pattern=straight": {
+      "model": "ctdmod:block/murim/zen_gravel_straight"
+    },
+    "facing=east,pattern=curve": {
+      "model": "ctdmod:block/murim/zen_gravel_curve",
+      "y": 90
+    },
+    "facing=south,pattern=curve": {
+      "model": "ctdmod:block/murim/zen_gravel_curve",
+      "y": 180
+    },
+    "facing=west,pattern=curve": {
+      "model": "ctdmod:block/murim/zen_gravel_curve",
+      "y": 270
+    },
+    "facing=north,pattern=curve": {
+      "model": "ctdmod:block/murim/zen_gravel_curve"
+    },
+    "facing=east,pattern=waves": {
+      "model": "ctdmod:block/murim/zen_gravel_waves",
+      "y": 90
+    },
+    "facing=south,pattern=waves": {
+      "model": "ctdmod:block/murim/zen_gravel_waves",
+      "y": 180
+    },
+    "facing=west,pattern=waves": {
+      "model": "ctdmod:block/murim/zen_gravel_waves",
+      "y": 270
+    },
+    "facing=north,pattern=waves": {
+      "model": "ctdmod:block/murim/zen_gravel_waves"
+    }
+  }
+}

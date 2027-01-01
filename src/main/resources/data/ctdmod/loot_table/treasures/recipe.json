@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "ctdmod:recipe_scroll", "functions": [{"function": "ctdmod:random_recipe", "min_rank": 1, "max_rank": 2}]}]
+    }
+  ]
+}

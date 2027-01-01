@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TWT",
+    "WKW",
+    "TWT"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "K": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_trunk",
+    "count": 1
+  }
+}

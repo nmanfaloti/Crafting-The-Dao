@@ -1,0 +1,9 @@
+{
+  "type": "ctdmod:murim_village",
+  "biomes": "#ctdmod:has_murim_village/harbor",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "style": "ctdmod:harbor",
+  "size": "ctdmod:medium_harbor"
+}

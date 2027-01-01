@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ctdmod:murim_canopy_bed",
+    "ctdmod:red_lacquer_canopy_bed",
+    "ctdmod:floor_mattress"
+  ]
+}

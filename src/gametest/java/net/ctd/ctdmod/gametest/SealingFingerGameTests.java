@@ -7,7 +7,6 @@ import static net.ctd.ctdmod.gametest.LightningStepGameTests.*;
 import net.ctd.ctdmod.combat.*;
 import net.ctd.ctdmod.skill.*;
 import net.ctd.ctdmod.skill.effect.*;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /** Three points of light, then a seal. */
@@ -28,7 +26,7 @@ public class SealingFingerGameTests {
     static final ResourceLocation FINGER = id("sealing_finger");
     /** They have the lanes for themselves. */
     private static final String BATCH = "sealing_finger";
-    static final int SEALED = 60, AGAINST_PLAYERS = 30, FADES = 120, RESISTED = 100;
+    static final int SEALED = 60, AGAINST_PLAYERS = 30, FADES = 200, RESISTED = 100;
 
     static ServerPlayer finger(GameTestHelper h, int lane) { return who(h, lane, FINGER); }
 
@@ -41,10 +39,9 @@ public class SealingFingerGameTests {
         return other;
     }
 
-    /** As many times as it takes, at the next point, whatever still protects them from the last blow. */
+    /** As many times as it takes, whatever still protects them from the last blow. */
     private static void touch(GameTestHelper h, ServerPlayer p, LivingEntity target, int times) {
         for (int i = 0; i < times; i++) {
-            aim(h, p, target, 0);
             touch(h, p, target);
         }
     }
@@ -55,27 +52,16 @@ public class SealingFingerGameTests {
         cast(h, p, FINGER);
     }
 
-    /** At the next point of a body, or this far above it. */
-    private static void aim(GameTestHelper h, ServerPlayer p, LivingEntity target, double above) {
-        SealingFinger finger = (SealingFinger) skill(h, FINGER).effect();
-        int next = Math.min(Seals.points(target), finger.points().places().size() - 1);
-        SealSpot spot = new SealSpot(finger.points().places().get(next), 0);
-        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.position().add(new Vec3(spot.from(target, SealSpot.bearing(target.position(), p.position())))).add(0, above, 0));
-    }
-
     @GameTest(template = "empty", batch = BATCH)
-    public static void theNextPointHasToBeAimedAt(GameTestHelper h) {
+    public static void anyTouchLightsAPoint(GameTestHelper h) {
         ServerPlayer p = finger(h, 7);
         Zombie zombie = zombie(h, p, 0, 2);
-        touch(h, p, zombie);
-        check(h, Seals.points(zombie) == 1, "the first one only needs a body: " + Seals.points(zombie));
-        float before = zombie.getHealth();
-        aim(h, p, zombie, -0.5);
-        touch(h, p, zombie);
-        check(h, Seals.points(zombie) == 1 && zombie.getHealth() < before, "beside the ring it only hurts: " + Seals.points(zombie));
-        aim(h, p, zombie, -0.2);
-        touch(h, p, zombie);
-        check(h, Seals.points(zombie) == 2, "near enough: " + Seals.points(zombie));
+        for (int i = 0; i < 3; i++) {
+            // the feet, then the air above the head
+            p.setXRot(i % 2 == 0 ? 45 : -45);
+            touch(h, p, zombie);
+        }
+        check(h, Seal.isSealed(zombie), "wherever they look on it: " + Seals.points(zombie));
         h.succeed();
     }
 
@@ -89,33 +75,6 @@ public class SealingFingerGameTests {
         touch(h, p, zombie, 3);
         check(h, Seal.isSealed(zombie), "from behind: " + Seals.points(zombie));
         h.succeed();
-    }
-
-    @GameTest(template = "empty", batch = BATCH)
-    public static void aLargeBodyHasALargeRing(GameTestHelper h) {
-        ServerPlayer p = finger(h, 9);
-        Ravager large = mob(h, EntityType.RAVAGER, p, 0, 3);
-        touch(h, p, large);
-        aim(h, p, large, -0.5);
-        touch(h, p, large);
-        check(h, Seals.points(large) == 2, "what misses a player touches it: " + Seals.points(large));
-        large.discard();
-        h.succeed();
-    }
-
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
-    public static void aMissDoesNotMakePointsLast(GameTestHelper h) {
-        ServerPlayer p = finger(h, 10);
-        Zombie zombie = zombie(h, p, 0, 2);
-        touch(h, p, zombie);
-        h.runAfterDelay(FADES - 20, () -> {
-            aim(h, p, zombie, -0.5);
-            touch(h, p, zombie);
-        });
-        h.runAfterDelay(FADES + 2, () -> {
-            check(h, Seals.points(zombie) == 0, "gone in their time");
-            h.succeed();
-        });
     }
 
     @GameTest(template = "empty", batch = BATCH)
@@ -135,14 +94,14 @@ public class SealingFingerGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 260)
     public static void pointsFade(GameTestHelper h) {
         ServerPlayer p = finger(h, 1);
         Zombie zombie = zombie(h, p, 0, 2);
         touch(h, p, zombie, 2);
         h.runAfterDelay(FADES - 2, () -> check(h, Seals.points(zombie) == 2, "they last"));
         h.runAfterDelay(FADES + 2, () -> {
-            check(h, Seals.points(zombie) == 0, "six seconds after the last one");
+            check(h, Seals.points(zombie) == 0, "ten seconds after the last one");
             h.succeed();
         });
     }
@@ -173,14 +132,16 @@ public class SealingFingerGameTests {
     }
 
     @GameTest(template = "empty", batch = BATCH)
-    public static void aGuardLeavesNoPoint(GameTestHelper h) {
+    public static void aGuardAddsNoPoint(GameTestHelper h) {
         ServerPlayer p = finger(h, 3);
         ServerPlayer other = facing(h, p, 2);
+        touch(h, p, other);
+        check(h, Seals.points(other) == 1 && uses(p, FINGER) == 1, "one point: " + Seals.points(other));
         Fighter f = Fighter.of(other);
         f.press(CombatInput.GUARD);
         CombatGameTests.ticks(f, 20);
-        cast(h, p, FINGER);
-        check(h, f.holdsGuard() && Seals.points(other) == 0 && uses(p, FINGER) == 0, "guarded: " + Seals.points(other));
+        touch(h, p, other);
+        check(h, f.holdsGuard() && Seals.points(other) == 1 && uses(p, FINGER) == 1, "none more through a guard: " + Seals.points(other));
         h.succeed();
     }
 

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RUY",
+    "WWW"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:red_wool"
+    },
+    "U": {
+      "item": "minecraft:blue_wool"
+    },
+    "Y": {
+      "item": "minecraft:yellow_wool"
+    },
+    "W": {
+      "item": "ctdmod:murim_planks"
+    }
+  },
+  "result": {
+    "id": "ctdmod:fabric_rolls",
+    "count": 1
+  }
+}

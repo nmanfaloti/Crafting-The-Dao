@@ -8,6 +8,10 @@ import static net.ctd.ctdmod.gametest.SealingFingerGameTests.facing;
 import static net.ctd.ctdmod.gametest.SkillGameTests.ALL;
 import static net.ctd.ctdmod.gametest.SkillGameTests.qi;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.core.definition.CTDEntities;
 import net.ctd.ctdmod.data.*;
@@ -124,6 +128,26 @@ public class StarDrainGameTests {
         check(h, StarDrain.holds(zombie) && Math.abs(qi(p) - before - ALL * 0.05f) < 0.05f, "five hundredths, no more: " + (qi(p) - before));
         SkillCaster.of(p).letGo();
         ticks(p, 20);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aMasterDrinksMoreInTheSameTime(GameTestHelper h) {
+        ServerPlayer p = open(h, 9);
+        SkillKnowledge.set(p, new PlayerSkills(Map.of(DRAIN, 350), List.of(Optional.of(DRAIN))));
+        check(h, SkillKnowledge.rank(p, DRAIN, skill(h, DRAIN)) == 5, "the last rank");
+        Zombie zombie = zombie(h, p, 0, 6);
+        zombie.setHealth(zombie.getMaxHealth());
+        qi(p, ALL / 2, levelOf(5));
+        check(h, SkillCaster.of(p).cast(0, 0), "cast");
+        float before = qi(p);
+        float life = p.getHealth();
+        ticks(p, STRIKE + 20);
+        check(h, Math.abs(qi(p) - before - ALL * 0.07f) < ALL * 0.07f / 20 * 1.5f, "seven hundredths a second: " + (qi(p) - before));
+        ticks(p, 18);
+        check(h, StarDrain.holds(zombie) && p.getHealth() == life && Math.abs(qi(p) - before - ALL * 0.13f) < 0.05f, "thirteen from a monster: " + (qi(p) - before));
+        ticks(p, 6);
+        check(h, !StarDrain.holds(zombie) && p.getHealth() < life, "too much after two seconds, as ever: " + p.getHealth());
         h.succeed();
     }
 

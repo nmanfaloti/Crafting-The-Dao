@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/decor/qi_geode"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/decor/qi_geode",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/decor/qi_geode",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/decor/qi_geode",
+      "y": 270
+    }
+  }
+}

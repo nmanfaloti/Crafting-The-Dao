@@ -1,0 +1,8 @@
+{
+  "entries": [
+    {"manuscript": true, "price": {"item": "ctdmod:spirit_crystal", "count": 12}, "chance": 5},
+    {"item": {"id": "ctdmod:void_stone"}, "price": {"item": "ctdmod:spirit_crystal", "count": 10}, "chance": 3},
+    {"item": {"id": "ctdmod:rune_brush"}, "price": {"item": "ctdmod:spirit_crystal", "count": 6}, "chance": 2},
+    {"item": {"id": "ctdmod:formation_treatise"}, "price": {"item": "ctdmod:spirit_crystal", "count": 6}, "chance": 2}
+  ]
+}

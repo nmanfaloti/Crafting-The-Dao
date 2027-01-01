@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "W  ",
+    "WCW",
+    "T T"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "T": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "minecraft:red_wool"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_armchair",
+    "count": 1
+  }
+}

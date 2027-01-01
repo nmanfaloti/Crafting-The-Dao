@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=east,part=foot": {
+      "model": "ctdmod:block/murim/furniture/murim_canopy_bed",
+      "y": 90
+    },
+    "facing=south,part=foot": {
+      "model": "ctdmod:block/murim/furniture/murim_canopy_bed",
+      "y": 180
+    },
+    "facing=west,part=foot": {
+      "model": "ctdmod:block/murim/furniture/murim_canopy_bed",
+      "y": 270
+    },
+    "facing=north,part=foot": {
+      "model": "ctdmod:block/murim/furniture/murim_canopy_bed"
+    },
+    "part=head": {
+      "model": "ctdmod:block/murim/furniture/empty_murim_planks"
+    }
+  }
+}

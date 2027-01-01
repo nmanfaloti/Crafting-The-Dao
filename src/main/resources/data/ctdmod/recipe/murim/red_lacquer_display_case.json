@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "GVG",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "V": {
+      "item": "minecraft:flower_pot"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_display_case",
+    "count": 1
+  }
+}

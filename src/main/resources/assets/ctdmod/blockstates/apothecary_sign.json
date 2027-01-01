@@ -1,0 +1,121 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "east",
+        "hanging": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/sign_bracket"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign_board"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hanging": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/sign_bracket",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign_board",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hanging": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/sign_bracket",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign_board",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hanging": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/sign_bracket",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/apothecary_sign_board",
+        "y": 270
+      }
+    }
+  ]
+}

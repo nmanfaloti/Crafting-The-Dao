@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "ctdmod:raiders/demonic_chief",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 5, "max": 9}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctdmod:spirit_crystal",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 4}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "ctdmod:qi_recovery_pill", "weight": 2},
+        {"type": "minecraft:item", "name": "ctdmod:accumulation_pill", "weight": 1}
+      ],
+      "conditions": [
+        {"condition": "minecraft:random_chance", "chance": 0.6}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    "WUW",
+    "W W"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "U": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_gong",
+    "count": 1
+  }
+}

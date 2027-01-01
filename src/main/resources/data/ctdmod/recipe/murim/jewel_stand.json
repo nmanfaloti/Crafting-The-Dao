@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NEN",
+    "CCC"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "E": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:purple_wool"
+    }
+  },
+  "result": {
+    "id": "ctdmod:jewel_stand",
+    "count": 1
+  }
+}
