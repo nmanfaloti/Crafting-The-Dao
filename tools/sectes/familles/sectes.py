@@ -407,73 +407,9 @@ def tao():
         [("Ce que veut le chef", ["Garder 108 esprits enfermés, jour et nuit.", "La foudre recharge le sceau : mât, chaîne, cloche, puits.", "Si la cloche se tait, toute la secte le sait."]), ("Ce que fait l'architecte", ["Un monastère glissé dans une fente de la falaise.", "À l'abri de la pluie, du vent et des assauts.", "Trois mondes : rivière, falaise, plateau d'orage."]), ("Vie", ["Familles au quai, disciples dans la fente, rites en haut.", "Novices dans les pavillons accrochés, ermites dans les grottes.", "Une seule montée à couper en cas d'attaque."])], OUT, "Plan au niveau de la fente (nord en haut)", (-.45, .5, .74))
 
 def namgung():
-    """L'épée tombée du ciel a fendu la montagne : deux versants blancs, le palais sur la garde, l'escalier dans la lame."""
-    N = (400, 284, 280); q = Maquette(*N, 11); X, Z = q.grille(); nb = bruit(400, 280, 24, 2) * 16 + bruit(400, 280, 8, 3) * 6; CX, CZ, G = 200, 122, 190; R = q.R
-    a = np.abs(X - CX) + bruit(400, 280, 13, 6) * 7 - 3; g = X < CX; d = np.hypot(a / 1.0, np.abs(Z - 110) * 1.15); h = np.where(g, 150, 130) - np.maximum(0, d - 34) * .98 + nb - 11
-    h = np.maximum(h, 9 + nb * .25); h = np.where(h > 20, np.round((h + nb * .3) / 11) * 11 * .62 + h * .38, h)                                       # bancs de granit
-    Q = [(118, 222, 25, 24, "s"), (64, 176, 24, 38, "s"), (126, 166, 23, 62, "s"), (78, 112, 23, 82, "s"), (140, 104, 22, 112, "s"), (284, 222, 25, 22, "s"), (338, 172, 24, 36, "s"), (274, 160, 23, 56, "s"), (322, 110, 23, 72, "s"), (262, 100, 22, 98, "s")]
-    for x, z, r, y, _ in Q: k = np.hypot(X - x, (Z - z) * 1.1) + nb * .25 - 3; u = np.clip((r + 9 - k) / 9, 0, 1); h = h * (1 - u) + y * u
-    faille = np.abs(X - CX + 4 * np.sin(Z / 17)) < 19 + 3 * np.sin(Z / 9); h = np.where(faille, 30 + np.maximum(0, 60 - Z) * 1.1 - np.maximum(0, Z - 190) * .33, h); h = np.maximum(h, 4)
-    q.sol(h, "herbe", ["roche3", "roche", "roche3", "roche2", "roche", "roche3"]); k = (np.abs(X - CX + 4 * np.sin(Z / 17)) < 4) & (Z > 60) & (Z < 186); q.v[:, 29, :][k] = m("eau"); q.v[:, 28, :][k] = m("eau")
-    [q.b(x, 30, 61, x, 80, 62, "ecume" if x % 3 else "eau") for x in range(CX - 1, CX + 4)]; q.b(CX - 1, 81, 52, CX + 3, 82, 62, "eau")
-    # la lame : elle descend dans la faille, son escalier est à l'intérieur
-    for y in range(31, G - 4):
-        l = 19 if y > 72 else 2 + 17 * (y - 31) / 41; e = 8 if y > 60 else 3 + 5 * (y - 31) / 29
-        for i in range(-int(l), int(l) + 1): p = int(e * (1 - .62 * (abs(i) / (l + .1)) ** 1.6)); q.b(CX + i, y, CZ - p, CX + i, y, CZ + p, "acier2" if abs(i) < 4 else "acier" if i < 0 else "acier3")
-        if y % 16 == 4 and y > 76: [q.ell((CX, y, CZ + s_ * 8), (4.6, 4.6, 1.2), "azurc") for s_ in (-1, 1)]; [q.ell((CX, y, CZ + s_ * 9), (2.6, 2.6, 1.2), "esprit") for s_ in (-1, 1)]
-    q.helice(CX, CZ, 110, G + 62, 5); q.b(CX - 7, 109, CZ - 4, CX + 7, 109, CZ + 4, "dalle")
-    for g_ in (-1, 1): q.b(CX + g_ * 5, 110, CZ - 2, CX + g_ * 21, 114, CZ + 2, None); q.b(CX + g_ * 5, 109, CZ - 2, CX + g_ * 21, 109, CZ + 2, "dalle")
-    q.galerie([(146, 112, 118), (CX - 19, 109, CZ)], 7, "azur", "or"); q.galerie([(CX + 19, 109, CZ), (256, 98, 112)], 7, "azur", "or")
-    q.reperes = [(CX + 13, 110, CZ), (CX - 13, 110, CZ)]
-    # la garde : une terrasse en croissant, le palais et ses ailes
-    for i in range(-92, 93):
-        p = int(23 - abs(i) * .1); y = int(G - 1 - (3 if abs(i) < 40 else 0) + 0); b = int(3 + 6 * (1 - abs(i) / 92) + 0); q.b(CX + i, G - 1 - b, CZ - p, CX + i, G - 1, CZ + p, "ambre" if b < 5 or abs(i) % 9 else "bronze"); q.b(CX + i, G - 1, CZ - p + 1, CX + i, G - 1, CZ + p - 1, "dalle"); [q.b(CX + i, G, CZ + s_ * p, CX + i, G + (i % 4 == 0), CZ + s_ * p, "blanc") for s_ in (-1, 1)]
-    for s_ in (-1, 1): q.ell((CX + s_ * 94, G - 1, CZ), (7, 7, 15), "ambre"); q.ell((CX + s_ * 92, G + 5, CZ), (8, 6, 12), None)
-    q.helice_trou = (CX, CZ); q.palais(CX, CZ, 45, 27, G, 2, "azur", "or", "blanc", hm=7, bord="or", socle=2, retrait=5)
-    for s_ in (-1, 1): q.hui(CX + s_ * 44, CZ - 6, 17, 15, G - 1, 2); q.hui(CX + s_ * 68, CZ - 4, 17, 13, G - 1, 2); q.b(CX + s_ * 56, G, CZ + 12, CX + s_ * 56, G + 3, CZ + 12, "roche2"); q.b(CX + s_ * 56, G + 4, CZ + 12, CX + s_ * 56, G + 4, CZ + 12, "feu")
-    # le manche : tour des décrets, pommeau en anneau
-    for y in range(G + 26, G + 60):
-        for i in range(-8, 9):
-            for j in range(-8, 9):
-                r = math.hypot(i, j)
-                if 5.6 < r < 8.3: q.v[CX + i, y, CZ + j] = m("or" if (y + int(math.degrees(math.atan2(j, i)) / 22.5)) % 8 < 2 else "azurc"); 
-                if 5.6 < r < 8.3 and y % 9 == 0 and (abs(i) < 2 or abs(j) < 2): q.v[CX + i, y:y + 3, CZ + j] = m("feu")
-    q.ell((CX, G + 60, CZ), (10, 2, 10), "ambre"); q.ell((CX, G + 60, CZ), (5.3, 3, 5.3), None)
-    for s_ in range(0, 4): w = s_ * math.pi / 2; q.b(CX + 9 * math.cos(w), G + 61, CZ + 9 * math.sin(w), CX + 9 * math.cos(w), G + 66, CZ + 9 * math.sin(w), "or")
-    q.toit(CX, CZ, 12, 12, G + 66, None, "azur", "or", "or")
-    def volante(a, y):      # les épées des anciens tournent autour de la tour
-        x, z = round(CX + 21 * math.cos(a)), round(CZ + 21 * math.sin(a))
-        for j in range(22): q.b(x - (j < 18), y - j, z, x + (j < 18), y - j, z, "acier" if j else "ambre")
-        q.b(x - 3, y, z, x + 3, y, z, "or"); q.b(x, y + 1, z, x, y + 5, z, "azurc"); q.b(x, y + 6, z, x, y + 6, z, "or")
-    bouge(q, "épées", (CX, G - 3, CZ), [("sway", (CX, G, CZ), (0, 1, 0), 15 * i, .5, lambda i=i: volante(i * math.pi / 4 + .39, G + 50 + 5 * (i % 2))) for i in range(8)])
-    # villages blancs : des maisons serrées autour d'une place, jamais alignées
-    F = [(-15, -8, 17, 13, 2, "e"), (-1, -16, 19, 13, 2, "s"), (15, -7, 13, 15, 2, "o"), (-14, 9, 13, 11, 1, "e"), (15, 11, 15, 11, 2, "o")]
-    for i, (x, z, r, y, _) in enumerate(Q):
-        t = .25 * (i % 3 - 1); mi = -1 if i % 2 else 1
-        for dx, dz, l, p, n, f in F[:5 if r > 22 else 4]:
-            if f in "eo" and mi < 0: f = "o" if f == "e" else "e"
-            q.hui(x + mi * dx + dz * t, z + dz - dx * t * mi, l, p, y, n, f)
-        y0 = q.haut(x, z); q.b(x - 2, y0, z - 1, x + 2, y0, z + 3, "roche2"); q.b(x - 1, y0, z, x + 1, y0, z + 2, "eau") if i % 2 else (q.b(x - 2, y0, z - 1, x + 2, y0, z + 3, None), q.pris.__setitem__((x, z), False), q.arbre(x, z, 10, ("pin", "pin2"), 5, y0, "pin")); q.pris[x - 4:x + 5, z - 4:z + 6] = True
-    # épées volantes qui portent des terrasses
-    for x, y, z, r in ((62, 196, 128, 20), (338, 200, 118, 20), (34, 210, 84, 15), (370, 182, 82, 15)):
-        q.ell((x, y - 3, z), (r, 4, r * .8), "roche"); q.ell((x, y - 1, z), (r - 1, 1.2, r * .8 - 1), "herbe"); q.v[x - r:x + r + 1, y:y + 4, z - r:z + r + 1] = 0
-        for j in range(4, 52): w = max(1, int(5 * (1 - max(0, j - 34) / 18))); q.b(x - w, y - j, z - 1, x + w, y - j, z + 1, "acier"); q.b(x, y - j, z - 2, x, y - j, z + 2, "acier2")
-        q.b(x - 11, y - 6, z - 3, x + 11, y - 5, z + 3, "ambre"); q.hui(x - r * .35, z - 4, 13, 11, y - 1, 1 if r < 18 else 2, fond=3); q.pris[x - 2:x + 3, z - 2:z + 3] |= False; q.arbre(x + r * .55, z - 3, 8, ("pin", "pin2"), 4, y, "pin")
-    q.galerie([(CX - 86, G - 1, CZ), (80, 195, 128)], 5, "azur", "or"); q.galerie([(CX + 86, G - 1, CZ), (320, 199, 120)], 5, "azur", "or"); q.galerie([(52, 195, 116), (42, 209, 94)], 5, "azur", "or"); q.galerie([(346, 199, 106), (362, 181, 92)], 5, "azur", "or")
-    # porte du sud : deux épées plantées, pont sur le ruisseau de la faille
-    for s_ in (-1, 1):
-        x = CX + s_ * 15; z = 236; y = q.haut(x, z) - 1; q.ell((x, y, z), (6, 4, 6), "roche"); [q.b(x - 2, y + j, z - 1, x + 2, y + j, z + 1, "acier" if j % 9 else "acier2") for j in range(30)]; q.b(x - 6, y + 30, z - 2, x + 6, y + 32, z + 2, "ambre"); q.b(x - 1, y + 33, z - 1, x + 1, y + 42, z + 1, "azurc"); q.ell((x, y + 44, z), (3, 3, 2), "or")
-    q.ligne([(CX, None, 279), (CX, None, 192)], 11, "dalle", bord="dalle2")
-    # arène sous la pointe
-    k = np.hypot((X - CX) / 42, (Z - CZ) / 36)
-    for y in range(4, 25): q.v[:, y, :][k < 1 - max(0, (y - 14) / 11) ** 2 * .5] = 0
-    for j in range(20): w = 1 + (19 - 0) * j / 60; q.b(CX - w, 11 + j, CZ - 1, CX + w, 11 + j, CZ + 1, "acier")
-    q.arenes = [(CX, CZ, 4, 42, 36, "epee")]; q.ligne([(CX - 11, 29, 196), (CX - 11, 29, 186), (CX - 11, 4, 146)], 7, "dalle", 1, 8)
-    for _ in range(5200):
-        x, z = int(R.integers(6, 394)), int(R.integers(6, 274))
-        if not faille[x, z] and q.haut(x, z) <= h[x, z] + 1 and R.random() < (.2 if h[x, z] < 60 else .34): q.arbre(x, z, int(R.integers(8, 15)), ("pin", "pin2"), int(R.integers(3, 6)), genre="pin")
-    lieux = [(CX, 150, CZ + 8, 30, "L'épée : l'escalier est dans la lame"), (CX, G + 20, CZ, 60, "La garde : palais du chef"), (CX, G + 50, CZ, 30, "Le manche : tour des décrets")]
-    planche(q, "namgung", "Famille Namgung — l'épée qui fend la montagne", "Orthodoxe · épée · pics célestes · deux versants, une lame", ("#7fb0dc", "#e9f2f8", "#8fa9bf"), ((250, 120, 620), (200, 128, 130), 46), [("Le palais sur la garde", ((120, 232, 232), (200, 204, 122), 62)), ("Un village blanc", ((92, 66, 262), (128, 36, 206), 62)), ("La faille", ((200, 44, 262), (200, 84, 130), 72))], dict(echelle=1.55, vise=(200, 60, 140)), (dict(az=0, echelle=2.05, vise=(200, 128, 130), coupe=(2, CZ + 1), el=0), [], "Coupe"), lieux, [("", []), ("", []), ("", [])], OUT)
+    """L'épée tombée du ciel a fendu la montagne : voir namgung.py."""
+    from namgung import famille
+    planche(famille(), "namgung", "Famille Namgung — l'épée qui fend la montagne", "Orthodoxe · épée · pics célestes", ("#7fb0dc", "#e9f2f8", "#8fa9bf"), ((262, 150, 930), (260, 160, 270), 46), [], dict(echelle=1.1, vise=(260, 30, 235)), (dict(az=0, echelle=1.5, vise=(260, 160, 270), coupe=(2, 271), el=0), [], "Coupe"), [], [("", []), ("", []), ("", [])], OUT)
 
 
 if __name__ == "__main__":

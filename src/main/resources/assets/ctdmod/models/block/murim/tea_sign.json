@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "face": "ctdmod:block/murim/tea_sign",
+    "wood": "ctdmod:block/murim/murim_beam",
+    "particle": "ctdmod:block/murim/murim_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#face"
+        }
+      }
+    }
+  ]
+}

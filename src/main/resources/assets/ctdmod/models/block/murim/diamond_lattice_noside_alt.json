@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside_alt",
+  "textures": {
+    "pane": "ctdmod:block/murim/diamond_lattice",
+    "edge": "ctdmod:block/murim/murim_pillar"
+  }
+}

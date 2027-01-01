@@ -1,0 +1,64 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "ctdmod:block/murim/framed_ochre_plaster"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/timber_edge"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/timber_edge",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/timber_edge",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/timber_edge",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/timber_edge",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "ctdmod:block/murim/timber_edge",
+        "x": 90,
+        "y": 90
+      }
+    }
+  ]
+}

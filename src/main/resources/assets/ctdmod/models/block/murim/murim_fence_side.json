@@ -1,0 +1,282 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "ctdmod:block/murim/murim_beam",
+    "post": "ctdmod:block/murim/murim_pillar",
+    "particle": "ctdmod:block/murim/murim_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        3,
+        0
+      ],
+      "to": [
+        9,
+        5,
+        6.25
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            6.25
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            6.25
+          ]
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.25,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.25,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        0
+      ],
+      "to": [
+        9,
+        13,
+        6.25
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            6.25
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            6.25
+          ]
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.25,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.25,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        1.5,
+        0.8500000000000001
+      ],
+      "to": [
+        8.6,
+        14.5,
+        2.35
+      ],
+      "faces": {
+        "down": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            1.5
+          ]
+        },
+        "north": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            13.0
+          ]
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            13.0
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.5,
+            13.0
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.5,
+            13.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        1.5,
+        3.8499999999999996
+      ],
+      "to": [
+        8.6,
+        13.9,
+        5.35
+      ],
+      "faces": {
+        "down": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            1.5
+          ]
+        },
+        "north": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            12.4
+          ]
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.1999999999999993,
+            12.4
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.5,
+            12.4
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            0,
+            0,
+            1.5,
+            12.4
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -17,6 +17,14 @@ Code : [chemins.py](../../tools/sectes/familles/chemins.py).
 
 Une porte « sans issue » dans le journal = plan refusé : on déplace le bâtiment.
 
+9. **Huit marches, puis un palier de trois** (`volee=8`). Sans cette règle, le chemin monte 60 marches d'un trait ; avec elle, il fait des lacets.
+10. Loin des gorges : 7 blocs au moins entre un chemin et le bord, sinon il bouche le sentier d'en bas.
+
+11. **La porte la plus proche du réseau d'abord**, mesurée sur le réseau du moment. Une porte ratée est réessayée à la fin.
+12. **Pas d'escalier qui frôle une rue.** `frolements()` liste les endroits où deux chemins sont à moins de 7 cases et de 3 à 9 blocs de dénivelé, mais à plus de 32 pas l'un de l'autre. Un seul lacet toléré ; sinon, on ajoute un croisement ou on déplace la terrasse.
+
+Deux niveaux au même endroit : le second passe dans la roche, par une **galerie** de 5 × 5 à lanternes (`galerie()` dans [namgung.py](../../tools/sectes/familles/namgung.py)).
+
 ## Largeurs
 
 | Chemin | Largeur | Sol |

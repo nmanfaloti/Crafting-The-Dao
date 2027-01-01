@@ -1,0 +1,253 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "board": "ctdmod:block/murim/murim_planks",
+    "foot": "ctdmod:block/murim/murim_pillar",
+    "string": "ctdmod:block/murim/murim_end",
+    "particle": "ctdmod:block/murim/murim_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        -3.3,
+        2.8,
+        1
+      ],
+      "to": [
+        19.3,
+        8.8,
+        2.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "north": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        -3.3,
+        2.8,
+        13.5
+      ],
+      "to": [
+        19.3,
+        8.8,
+        15.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "north": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#string",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        9,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#board"
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            0,
+            0,
+            9,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#board"
+        },
+        "south": {
+          "texture": "#board"
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#board"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#board"
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            7,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#board"
+        },
+        "south": {
+          "texture": "#board"
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#board"
+        }
+      }
+    }
+  ]
+}

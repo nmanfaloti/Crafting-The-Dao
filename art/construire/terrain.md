@@ -10,6 +10,9 @@ Le terrain est une carte `h[x, z]` : la hauteur où l'on pose le pied. On la rè
 - Bord d'une terrasse : pente de 2,6 blocs par bloc.
 - 4 à 6 pitons étroits autour, hauts de 70 à 140, pour fermer le paysage.
 
+- **Tout le tour est bâti**, pas seulement la face de l'entrée. Namgung : 16 terrasses devant, 16 derrière, façades vers la vallée, une porte de chaque côté.
+- Derrière la crête, prévoir autant de profondeur que devant (ici 130 blocs de plus) : sur une pente raide, aucune terrasse ne tient.
+
 ## Falaise qui n'est pas lisse
 
 1. **Faire serpenter la ligne** : on lit la hauteur à un point décalé, `h'[x, z] = h[x + b1, z + b2]`, où b1 et b2 sont du bruit (amplitude 7 à période 9, plus 3 à période 4). Cela crée des contreforts et des couloirs.

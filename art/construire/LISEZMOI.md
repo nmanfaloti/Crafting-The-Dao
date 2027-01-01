@@ -8,6 +8,8 @@ Objectif : en suivant seulement ce dossier, on refait une secte aussi belle que 
 
 | Je veux faire | Fiche |
 |---|---|
+| Partir d'un croquis accepté | [croquis.md](croquis.md) |
+| Objet géant habité, pont suspendu, île | [objet-geant.md](objet-geant.md) |
 | Montagne, falaise, mur, rivière | [terrain.md](terrain.md) |
 | Chemins et grands escaliers | [chemins.md](chemins.md) |
 | Maison, tour, hall, intérieur | [batiments.md](batiments.md) |
@@ -17,6 +19,8 @@ Objectif : en suivant seulement ce dossier, on refait une secte aussi belle que 
 | Arbre géant | [arbre-geant.md](arbre-geant.md) |
 | Terrain d'entraînement | [terrain-entrainement.md](terrain-entrainement.md) |
 | Passage caché, puits, arène | [lieu-secret.md](lieu-secret.md) |
+| **Éviter les défauts déjà vus** (à relire à chaque fois) | [defauts.md](defauts.md) |
+| Choisir un bloc de décor du mod | [blocs-du-mod.md](blocs-du-mod.md) |
 | Construire, poser, photographier | [outils.md](outils.md) |
 
 Pour aller plus loin : [règles chiffrées](../../docs/savoir-faire-sectes/regles/regles.md), [goûts de logan](../../docs/savoir-faire-sectes/4-gouts-de-logan.md), [réflexes](../../docs/savoir-faire-sectes/3-reflexes.md), [factions](../../docs/savoir-faire-sectes/7-factions-et-historique.md).
@@ -68,6 +72,7 @@ Creuser les chemins après les bâtiments donne des tunnels, des planches flotta
 | « Entrée trop rectangulaire » | Couloir en boîte | [entrée](entree.md) |
 | « 4 arbres moches » | Petits arbres semés au hasard | [arbre géant](arbre-geant.md) |
 | « Comment je passe pour aller aux 2 bâtiments d'à côté ? » | Le décor bouche le parvis | [entrée](entree.md) |
+| « Plutôt pas trop fidèle » | Croquis pris comme idée, pas mesuré | [croquis](croquis.md) |
 | « Un mur comme ça, pas joli » | Falaise lisse | [terrain](terrain.md) |
 
 ## Contrôles avant de montrer

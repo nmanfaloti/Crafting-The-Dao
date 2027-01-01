@@ -114,8 +114,8 @@ class World:
 def kind(name):
     if name.endswith("_stairs"): return "stairs"
     if name.endswith("_wall"): return "wall"
-    if name.endswith("_fence"): return "fence"
-    if name.endswith("_pane") or name == "iron_bars": return "pane"
+    if name.endswith(("_fence", "_balustrade")): return "fence"
+    if name.endswith(("_pane", "_lattice")) or name == "iron_bars": return "pane"
 
 
 NOT_FULL = ("_slab", "_stairs", "_wall", "_fence", "_pane", "_leaves", "_trapdoor", "_door", "_carpet", "_candle", "candle", "lantern",
@@ -124,7 +124,7 @@ NOT_FULL = ("_slab", "_stairs", "_wall", "_fence", "_pane", "_leaves", "_trapdoo
 
 
 def is_full(name, props):
-    if name.startswith("ctdmod:"): return "formation" in name
+    if name.startswith("ctdmod:"): return "formation" in name or name.endswith(("_plaster", "_planks", "_roof_tiles", "_beam"))
     if name.endswith("_slab"):
         return props.get("type") == "double"
     return not any(name.endswith(s) or name.startswith(s) for s in NOT_FULL)

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "ctdmod:block/murim/murim_bracket"
+    },
+    "facing=south": {
+      "model": "ctdmod:block/murim/murim_bracket",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "ctdmod:block/murim/murim_bracket",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "ctdmod:block/murim/murim_bracket",
+      "y": 270
+    }
+  }
+}

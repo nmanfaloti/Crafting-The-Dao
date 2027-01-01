@@ -3,12 +3,12 @@ import sys,json; from collections import Counter
 from compare_mondes import nbt; import zlib,numpy as np
 n_=sys.argv[2]; I=json.load(open(f'fam/{n_}_v1/infos.json',encoding='utf8')); P=I['palette']; A=np.load(f'fam/{n_}_v1/plan.npz')['A']; X=dict(peng=7000,namgung=7700,yang=8400,taoistes=9100)[n_]
 ox,oy,oz=X+I['ox'],-61,I['oz']; names=[(('' if ':' in p[0] else 'minecraft:')+p[0],p[1]) if p else None for p in P]; diff=Counter(); ex={}; tot=hors=0
-for r in range(ox>>9,((ox+A.shape[0])>>9)+1):
-    b=open(sys.argv[1]+f'/region/r.{r}.0.mca','rb').read()
+for r,rz in [(a,b) for a in range(ox>>9,((ox+A.shape[0])>>9)+1) for b in range(oz>>9,((oz+A.shape[2])>>9)+1)]:
+    b=open(sys.argv[1]+f'/region/r.{r}.{rz}.mca','rb').read()
     for i in range(1024):
         o=int.from_bytes(b[i*4:i*4+3],'big')*4096
         if not o: continue
-        X0,Z0=(r*32+i%32)*16,(i//32)*16
+        X0,Z0=(r*32+i%32)*16,(rz*32+i//32)*16
         if X0+15<ox or X0>=ox+A.shape[0] or Z0+15<oz or Z0>=oz+A.shape[2]: continue
         n=int.from_bytes(b[o:o+4],'big'); c=nbt(zlib.decompress(b[o+5:o+4+n])); assert (c['xPos']*16,c['zPos']*16)==(X0,Z0)
         for s in c['sections']:

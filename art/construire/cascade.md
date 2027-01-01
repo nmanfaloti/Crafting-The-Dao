@@ -44,6 +44,14 @@ La roche dure du bord résiste. La roche tendre dessous se creuse. Le bord finit
 8. **Rochers au pied** : cinq, de rayons 1,5 à 2,7, jamais alignés.
 9. **Mousse** sur les replats seulement, environ 4 sur 10.
 
+## Où va l'eau ?
+
+Une cascade sans suite est un défaut, même belle. Après le bassin :
+
+- un **étang** : ellipse de 18 × 15 déformée par du bruit, 1 bloc de fond au bord et 4 au milieu, au même niveau que le bassin ;
+- joncs sur 3 blocs de rive sur 10, nénuphars sur 7 cases d'eau sur 100, rochers de tailles différentes ;
+- deux étangs séparés par un escalier communiquent par une **arche** de 5 de large sous les marches.
+
 ## Eau : trois règles
 
 - Une source (`level=0`) coule vers tout voisin vide. Il lui faut un fond et des bords.

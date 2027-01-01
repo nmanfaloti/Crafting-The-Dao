@@ -20,15 +20,19 @@ MIX = {"herbe": "grass_block 9 moss_block 2 podzol 1", "herbe2": "grass_block 10
     "ambre": "bamboo_mosaic 3 bamboo_planks 1", "ambreb": "bamboo_planks", "pourpre": "red_nether_bricks", "pourpreb": "red_nether_bricks 5 nether_bricks 1", "azur": "dark_prismarine", "azurb": "prismarine_bricks", "azurc": "blue_concrete 3 lapis_block 1", "feu": "ochre_froglight", "lampion": "ctdmod:palace_lantern", "esprit": "sea_lantern", "foudre": "pearlescent_froglight", "oeil": "shroomlight", "braise": "campfire", "porte": None, "etoffe": "red_wool", "etoffe_n": "black_wool", "etoffe_j": "yellow_wool", "etoffe_o": "orange_wool", "etoffe_b": "white_wool", "parasol": "acacia_leaves 6 oak_leaves 1", "ecorce": "acacia_wood", "bouillon": "bubble_column", "ame": "soul_sand", "dore": "gold_block", "mousse2": "moss_block 2 rooted_dirt 1",
     "bambou": "bamboo_block", "feuille": "oak_leaves", "feuille2": "azalea_leaves", "erable": "orange_wool 3 orange_terracotta 1", "erable2": "orange_wool 2 yellow_terracotta 1 honeycomb_block 1", "erable3": "red_wool 2 nether_wart_block 2", "prunier": "cherry_leaves", "prunier2": "cherry_leaves 4 pink_wool 1", "pin": "spruce_leaves", "pin2": "dark_oak_leaves",
     "acier": "iron_block", "acier2": "light_gray_concrete", "acier3": "iron_block 6 smooth_quartz 1", "cuivre": "waxed_copper_block", "bronze": "waxed_exposed_copper 3 waxed_weathered_copper 1", "pierre": "smooth_sandstone 4 sandstone 1", "pierre2": "cut_sandstone 2 sandstone 2", "tigre": "orange_terracotta", "tigre2": "terracotta", "raie": "blackstone 3 polished_blackstone 1", "creme": "smooth_sandstone 3 bone_block 1", "langue": "red_terracotta",
-    "ocre": "terracotta 3 red_sandstone 2", "ocre2": "red_sandstone 1 smooth_red_sandstone 1 white_terracotta 1", "ocre3": "red_terracotta 3 brown_terracotta 1", "danxia": "red_terracotta 3 terracotta 2", "danxia2": "terracotta 3 granite 2", "danxia3": "red_terracotta 2 brown_terracotta 2", "danxia4": "white_terracotta 3 terracotta 1", "banniere": "red_wool", "culture": "moss_block"}
+    "ocre": "terracotta 3 red_sandstone 2", "ocre2": "red_sandstone 1 smooth_red_sandstone 1 white_terracotta 1", "ocre3": "red_terracotta 3 brown_terracotta 1", "danxia": "red_terracotta 3 terracotta 2", "danxia2": "terracotta 3 granite 2", "danxia3": "red_terracotta 2 brown_terracotta 2", "danxia4": "white_terracotta 3 terracotta 1", "banniere": "red_wool", "culture": "moss_block",
+    "lame": "white_concrete", "lame2": "clay", "lamef": "cyan_terracotta", "tranchant": "smooth_quartz", "tuile": "lapis_block", "tuileb": "blue_concrete", "rune": "light_blue_concrete", "pave": "polished_diorite 5 calcite 2 smooth_stone 2", "faille": "cobbled_deepslate 2 tuff 3", "dorure": "yellow_terracotta", "muret": "calcite", "fenetre": "ctdmod:court_lattice", "arete": "ctdmod:black_roof_tiles[facing=north]", **{"b" + f[0]: f"ctdmod:black_roof_slope[facing={f},half=bottom,shape=straight,waterlogged=false]" for f in ("north", "south", "east", "west")}, "faitex": "ctdmod:black_roof_ridge[axis=x]", "faitez": "ctdmod:black_roof_ridge[axis=z]", **{"p" + c + h: f"ctdmod:black_gentle_roof_slope[facing={f},half={v},shape=straight,waterlogged=false]" for c, f in (("n", "north"), ("s", "south"), ("e", "east"), ("w", "west")) for h, v in (("b", "bottom"), ("t", "top"))}}
+def lu(a):
+    """« nom[a=b,c=d] » -> nom, propriétés."""
+    n, _, p = a.partition("["); return n, dict(x.split("=") for x in p[:-1].split(",")) if p else None
 TOITS = {"ardoise": "deepslate_tile", "ardoiseb": "deepslate_tile", "noir": "polished_blackstone_brick", "brique": "waxed_cut_copper", "briqueb": "waxed_cut_copper", "jade": "waxed_oxidized_cut_copper", "jadeb": "waxed_oxidized_cut_copper", "ambre": "bamboo_mosaic", "ambreb": "bamboo_mosaic", "pourpre": "red_nether_brick", "pourpreb": "red_nether_brick", "azur": "dark_prismarine", "azurb": "dark_prismarine", "or": "bamboo_mosaic"}
-SOLT = ("herbe", "herbe2", "mousse", "terre", "roche", "roche2", "roche3", "sable", "chemin", "ocre", "ocre2", "ocre3", "danxia", "danxia2", "danxia3", "danxia4")      # ce qu'un chemin a le droit d'entailler
+SOLT = ("herbe", "herbe2", "mousse", "terre", "roche", "roche2", "roche3", "sable", "chemin", "ocre", "ocre2", "ocre3", "danxia", "danxia2", "danxia3", "danxia4", "faille")      # ce qu'un chemin a le droit d'entailler
 MOUS = ("bambou", "feuille", "feuille2", "erable", "erable2", "erable3", "prunier", "prunier2", "pin", "pin2", "mousse", "parasol"); AXE = ("bois3", "rouge2", "bambou")
 
 SECTE = {
  "peng": dict(marge=(74, 74, 60, 14), pente=1.9, bois=1600, essence=None, pave=("dalle", "stone_brick"), depart="s", roles={}, arene=None),
- "namgung": dict(marge=(66, 66, 56, 64), pente=1.3, bois=700, essence=(("pin", "pin2"), 7, 13, 4, "pin"), pave=("dalle", "stone_brick"), depart="s", roles={(200, 122): ("chef", "Palais de la Garde"), (156, 116): ("conseil", "Salle du conseil"), (244, 116): ("etude", "Salle des décrets"), (132, 118): ("maitre", "Logis du chef"), (268, 118): ("ancetres", "Salle des ancêtres")}, cycle=["famille", "marche", "garde", "cuisine", "famille", "famille", "famille", "refectoire", "reserve", "famille", "dortoir", "armes", "dortoir", "dortoir", "etude", "maitre", "dortoir", "soins", "etude", "maitre", "maitre", "ancetres", "maitre", "maitre", "forge", "famille", "famille", "reserve", "garde", "famille", "famille", "famille", "cuisine", "the", "famille", "dortoir", "armes", "dortoir", "refectoire", "soins", "dortoir", "alchimie", "maitre", "etude", "dortoir", "maitre"],
-   arene=(200, 122, 4, 42, 36, "epee")),
+ "namgung": dict(marge=(50, 50, 40, 40), pente=1.1, bois=170, essence=(("pin", "pin2"), 9, 16, 4, "sapin"), pave=("pave", "polished_diorite"), depart="s", roles={}, arene=None, marche="ctdmod:murim_stairs", toits={"ardoise": "ctdmod:black_roof", "ardoiseb": "ctdmod:black_roof", "noir": "ctdmod:black_roof"},
+  mix={"blanc": "ctdmod:white_plaster", "ardoise": "ctdmod:black_roof_tiles[facing=north]", "ardoiseb": "ctdmod:black_roof_tiles[facing=north]", "noir": "ctdmod:black_roof_tiles[facing=north]", "bois2": "ctdmod:murim_planks", "bois3": "ctdmod:murim_beam[axis=y]", "treillis": "ctdmod:murim_balustrade"}),
  "yang": dict(marge=(84, 84, 80, 90), pente=2.3, bois=420, essence=(("erable", "erable2"), 8, 13, 5, "rond"), chute=.62, prairie=40, couches=("danxia", "danxia2", "danxia", "danxia3", "danxia4"), pave=("dalle", "stone_brick"), depart="s", roles={(200, 112): ("chef", "Tour de Tianbo"), (244, 128): ("maitre", "Logis du général en second"), (244, 96): ("conseil", "Salle des cartes"), (272, 128): ("the", "Pavillon de thé"), (270, 97): ("ancetres", "Salle des ancêtres"), (156, 128): ("maitre", "Logis de la générale"), (156, 96): ("etude", "Salle des stratégies"), (128, 128): ("armes", "Armurerie du pont"), (130, 97): ("maitre", "Logis des officiers"), (112, 112): ("garde", "Porte ouest"), (288, 112): ("garde", "Porte est"), (40, 112): ("dortoir", "Caserne des lanciers"), (40, 78): ("refectoire", "Mess de l'armée"), (22, 54): ("reserve", "Écurie"), (58, 44): ("forge", "Forge des lances"), (360, 112): ("famille", "Grande maison Yang"), (366, 80): ("famille", "Maison de l'est"), (340, 56): ("cuisine", "Cuisines"), (374, 50): ("reserve", "Grenier"), (364, 150): ("famille", "Maison des cousins"), (340, 176): ("famille", "Maison du jardin"), (372, 186): ("marche", "Marché"), (112, 214): ("dortoir", "Caserne de la berge"), (136, 228): ("garde", "Maison du passeur"), (94, 236): ("dortoir", "Caserne des recrues"), (104, 56): ("dortoir", "Caserne du nord"), (292, 52): ("famille", "Maison des pêcheurs"), (318, 222): ("soins", "Maison des bains")},
    arene=(200, 112, 3, 60, 34, "lance")),
  "taoistes": dict(marge=(84, 84, 80, 84), pente=2.3, bois=420, essence=(("prunier", "prunier2"), 7, 11, 4, "rond"), chute=.3, couches=("danxia", "danxia3", "danxia2", "danxia3", "danxia4"), pave=("dalle", "stone_brick"), depart="s", roles={(142, 77): ("chef", "Grand hall des Maîtres"), (206, 44): ("priere", "Autel du Tonnerre")}, cycle=["chef", "talismans", "etude", "dortoir", "cuisine", "maitre", "dortoir", "dortoir", "refectoire", "the", "alchimie", "soins", "dortoir", "dortoir", "dortoir", "priere", "famille", "famille", "famille", "famille", "famille", "marche", "famille", "reserve"],
@@ -87,6 +91,20 @@ def talus(v, C):
         n = bruit(*sh, 15, 41) + .35 * bruit(*sh, 4, 42); s_ = out == m("sable"); s_[:, :-1] &= out[:, 1:] == 0; k = s_ & (np.arange(ny)[None, :, None] > C["prairie"]) & (n[:, None] > .74); out[k] = m("herbe"); k = s_ & (np.arange(ny)[None, :, None] > C["prairie"]) & (n[:, None] > .66) & ~k; out[k] = m("chemin")
     return out
 
+def faux_mur(s, x0, y0, z0, x1, y1, z1, griffes=()):
+    """Les blocs qui bouchent le passage, vus de loin : copie en miroir de la paroi d'à côté, mêmes taches, mêmes matières, avec des blocs en retrait."""
+    A, nm = s.A, s.nm; B = A[x0:x1 + 1, y0:y1 + 1, z0:z1 + 1]; F = np.zeros_like(B); creux = bruit(F.shape[0], F.shape[1], 1.4, 77); cx = (x0 + x1) // 2; manque = 0
+    for i, j, k in np.argwhere(s.Flib[B]).tolist():
+        if k == F.shape[2] - 1 and creux[i, j] < .36: continue
+        x, y, z = x0 + i, y0 + j, z0 + k
+        if (x, y, z) in griffes: F[i, j, k] = s.id("blackstone"); continue
+        sg = 1 if x > cx else -1; bord = x1 if sg > 0 else x0
+        for d in range(1, 12):
+            n = nm[A[2 * bord - x + sg * d, y, z]]
+            if n in ("stone", "andesite", "tuff", "cobblestone", "cobbled_deepslate", "deepslate", "diorite", "mossy_cobblestone"): F[i, j, k] = A[2 * bord - x + sg * d, y, z]; break
+        else: F[i, j, k] = s.id("stone"); manque += 1
+    dit("faux mur", Counter(nm[v] for v in F[F > 0].tolist()).most_common(), "sans modèle", manque); return F
+
 class Chantier:
     def __init__(s, nom):
         s.nom, s.C = nom, SECTE[nom]; q = s.q = capture(nom); W, E, N, S = s.C["marge"]; s.dx, s.dz = W, N; v = talus(q.v, s.C); nx, ny, nz = v.shape; ny += 6; s.v = np.zeros((nx, ny, nz), np.uint8); s.v[:, :ny - 6] = v; s.w = World(0, 0, 0, nx - 1, ny - 1, nz - 1); s.A = s.w.a; s.R = np.random.default_rng(8); s.DATA, s.LIEUX, s.lits = {}, [], 0; s.reserve = np.zeros((nx, nz), bool); dit(nom, "volume", v.shape, "bâtiments", len(q.bats)); s.convertir()
@@ -96,36 +114,36 @@ class Chantier:
         for n, (i, _) in COUL.items():
             k = v == i
             if not k.any(): continue
-            t = MIX[n]
+            t = s.C.get("mix", {}).get(n, MIX[n])
             if t is None: continue
             p = t.split(); ids, pds = [], []
             for a, b in zip(p[::2], p[1::2] or ["1"]):
-                pr = {"axis": "y"} if a.endswith(("_log", "_wood", "bone_block", "bamboo_block")) else {"snowy": "false"} if a in ("grass_block", "podzol") else {"level": "0"} if a == "water" else {"persistent": "true", "distance": "1", "waterlogged": "false"} if a.endswith("leaves") else {"facing": "south"} if a.startswith(MOD) else {"lit": "true", "facing": "south", "signal_fire": "false", "waterlogged": "false"} if a == "campfire" else {"drag": "false"} if a == "bubble_column" else {}
+                a, exact = lu(a); pr = exact if exact is not None else {"axis": "y"} if a.endswith(("_log", "_wood", "bone_block", "bamboo_block")) else {"snowy": "false"} if a in ("grass_block", "podzol") else {"level": "0"} if a == "water" else {"persistent": "true", "distance": "1", "waterlogged": "false"} if a.endswith("leaves") else {"facing": "south"} if a.startswith(MOD) and not a.endswith(("_plaster", "_planks", "_balustrade", "_lattice")) else {"lit": "true", "facing": "south", "signal_fire": "false", "waterlogged": "false"} if a == "campfire" else {"drag": "false"} if a == "bubble_column" else {}
                 if n == "ecume": pr = {"level": "8"}
                 ids.append(w.id(a, pr.items())); pds.append(int(b))
             c = np.cumsum(pds) / sum(pds) * 1000; r = (g[k] if n not in ("herbe", "roche", "roche2", "roche3") else ((g + np.broadcast_to(fl, v.shape)) // 2)[k]); A[k] = np.array(ids)[np.minimum(np.searchsorted(c, r, "right"), len(ids) - 1)]
         del X, Y, Z
         e = v == m("eau"); w_ = e | (v == m("ecume")); au = np.zeros_like(e); au[:, :-1] = w_[:, 1:]; vide = v == 0; co = np.roll(vide, 1, 0) | np.roll(vide, -1, 0) | np.roll(vide, 1, 2) | np.roll(vide, -1, 2); co[:, 1:] |= vide[:, :-1]; A[e & au & co] = w.id("water", {"level": "8"}.items())
         ha = np.zeros_like(v, bool); ha[:, :-1] = v[:, 1:] == 0; ha[:, -1] = True; plein = v > 0; D = {(1, 0): np.roll(plein, -1, 0), (-1, 0): np.roll(plein, 1, 0), (0, 1): np.roll(plein, -1, 2), (0, -1): np.roll(plein, 1, 2)}
-        for n, t in TOITS.items():              # bord de tuiles -> escaliers tournés vers le faîte
+        for n, t in {**TOITS, **s.C.get("toits", {})}.items():              # bord de tuiles -> escaliers tournés vers le faîte
             k = (v == m(n)) & ha
             for (a, b), f in NOMF.items(): e = k & ~D[-a, -b] & D[a, b]; A[e] = w.id(t + "_stairs", {"facing": f, "half": "bottom"}.items()); k &= ~e
         bas = np.zeros_like(plein); bas[:, 1:] = plein[:, :-1]
-        for n, t in (("dalle", "stone_brick_stairs"), ("dalle2", "stone_brick_stairs"), ("bois2", "spruce_stairs")):        # une vraie marche là où le sol monte d'un bloc
+        for n, t in (("dalle", "stone_brick_stairs"), ("dalle2", "stone_brick_stairs"), ("bois2", s.C.get("marche", "spruce_stairs")), ("pave", "polished_diorite_stairs")):        # une vraie marche là où le sol monte d'un bloc
             k = (v == m(n)) & ha
             for (a, b), f in NOMF.items(): sous = np.roll(np.roll(bas, a, 0), b, 2); e = k & ~D[-a, -b] & D[a, b] & sous; A[e] = w.id(t, {"facing": f, "half": "bottom"}.items()); k &= ~e
         # lampions posés au sol : lampadaire ; lanterne sans rien au-dessus : lampadaire ou rien
         k = np.argwhere(v == m("lampion"))
         for x, y, z in k.tolist():
-            if not plein[x, y + 1, z]: A[x, y, z] = s.id(MOD + "floor_lamp", facing="south") if y and plein[x, y - 1, z] else 0
+            if not plein[x, y + 1, z]: A[x, y, z] = 0 if not (y and plein[x, y - 1, z]) else s.id(MOD + "stone_lantern", lit="true") if s.nom == "namgung" and v[x, y - 1, z] not in (m("bois2"), m("bois3"), m("treillis")) else s.id(MOD + "floor_lamp", facing="south")
         bb = np.argwhere((v == m("feu")) & ha)
         s.toits = np.isin(v, [m(n) for n in TOITS]); dit("converti", len(w.palette), "blocs différents")
     # ---- classes de blocs
     def classes(s):
         nm = [p[0] if p else "" for p in s.w.palette]; pr = [dict(p[1]) if p else {} for p in s.w.palette]; s.nm = nm
         f = lambda g: np.array([g(n, p) for n, p in zip(nm, pr)]); terre = {x for t in SOLT for x in MIX[t].split()[::2]}; mou = {x for t in MOUS for x in MIX[t].split()[::2]}
-        s.Flib = f(lambda n, p: not n or n in ("light", "lily_pad", "short_grass", "fern") or n.endswith("carpet")); s.Fdur = f(lambda n, p: bool(n) and n not in terre and n not in mou and n != "water" and n not in ("light",)); s.Fhaut = f(lambda n, p: n.endswith(("_wall", "_fence"))); s.Feau = f(lambda n, p: n in ("water", "bubble_column")); s.Fmou = f(lambda n, p: n in mou); s.Fopa = f(lambda n, p: bool(n) and is_full(n, p) and not n.endswith("leaves") and "froglight" not in n and n not in ("sea_lantern", "shroomlight"))
-        src = {MOD + "palace_lantern": 15, MOD + "floor_lamp": 15, "sea_lantern": 15, "ochre_froglight": 15, "pearlescent_froglight": 15, "shroomlight": 15, "campfire": 15}; s.Femi = np.array([int(p.get("level", 0)) if n == "light" else src.get(n, 0) for n, p in zip(nm, pr)], np.uint8)
+        s.Flib = f(lambda n, p: not n or n in ("light", "lily_pad", "sugar_cane", "short_grass", "fern") or n.endswith("carpet")); s.Fdur = f(lambda n, p: bool(n) and n not in terre and n not in mou and n != "water" and n not in ("light",)); s.Fhaut = f(lambda n, p: n.endswith(("_wall", "_fence", "_balustrade"))); s.Feau = f(lambda n, p: n in ("water", "bubble_column")); s.Fmou = f(lambda n, p: n in mou and n != "moss_block"); s.Fopa = f(lambda n, p: bool(n) and is_full(n, p) and not n.endswith("leaves") and "froglight" not in n and n not in ("sea_lantern", "shroomlight"))
+        src = {MOD + "palace_lantern": 15, MOD + "floor_lamp": 15, MOD + "stone_lantern": 14, "sea_lantern": 15, "ochre_froglight": 15, "pearlescent_froglight": 15, "shroomlight": 15, "campfire": 15}; s.Femi = np.array([int(p.get("level", 0)) if n == "light" else src.get(n, 0) for n, p in zip(nm, pr)], np.uint8)
     def marchable(s):
         s.classes(); A = s.A; Fr = s.Flib[A]; b = np.zeros(A.shape, bool); b[:, 1:-1] = Fr[:, 1:-1] & Fr[:, 2:] & ~(Fr | (s.Fhaut | s.Feau | s.Fmou)[A])[:, :-2]; s.Fr, s.S = Fr, b; return b
     def local(s, b):
@@ -188,7 +206,7 @@ class Chantier:
         for B in s.q.bats:
             x, z, a, c = B["x"] + s.dx, B["z"] + s.dz, B["l"] // 2, B["p"] // 2; y0, y1 = B["etages"][0][2], B["etages"][-1][2] + B["etages"][-1][3] + 5; s.murs[x - a - 1:x + a + 2, y0 - 1:y1, z - c - 1:z + c + 2] = True
         for x, z, y0, y1, R, t, pas in getattr(s.q, "helices", []): s.colimacon(x + s.dx, z + s.dz, y0, y1, R, pas); s.murs[x + s.dx - R:x + s.dx + R + 1, y0:y1, z + s.dz - R:z + s.dz + R + 1] = True
-        for x, y, z, n, f in getattr(s.q, "objets", []): x += s.dx; z += s.dz; s.mannequin(x, y, z) if n == "mannequin" else s.put(x, y, z, MOD + n, facing=f) if s.libre(x, y, z) else dit("   objet gêné", n, x - s.dx, y, z - s.dz)
+        for x, y, z, n, f in getattr(s.q, "objets", []): x += s.dx; z += s.dz; s.mannequin(x, y, z) if n == "mannequin" else s.put(x, y, z, MOD + lu(n)[0], facing=f, **(lu(n)[1] or {})) if s.libre(x, y, z) else dit("   objet gêné", n, x - s.dx, y, z - s.dz)
         dit("meublé", "lits", s.lits, dict(cpt))
     def mannequin(s, x, y, z):
         """Homme de bois : poteau, trois bras, tête de paille."""
@@ -205,13 +223,13 @@ class Chantier:
                 d = math.hypot(dx, dz)
                 if not 3.7 <= d <= r + .45: continue
                 a = (math.degrees(math.atan2(dz, dx)) - P["a0"]) % 360
-                while a <= fin + 8:
+                while a <= fin + P.get("deborde", 8):
                     k, t = divmod(min(a, fin), 180); h = H if a >= fin else min(H, int(pas * (k + min(1, max(0, (t - 26) / 150))))); y = y0 + h // 2; a += 360
                     if h % 2: s.put(x + dx, y, z + dz, "stone_brick_slab", **SL)
                     if h: s.put(x + dx, y - 1, z + dz, "stone_bricks"); s.put(x + dx, y - 2, z + dz, "polished_andesite") if y - 2 >= y0 else None
                     if d < 4.6 and h > 1: s.put(x + dx, y + h % 2, z + dz, "stone_brick_wall")
                     elif abs(d - 7) < .5 and (a + 40) % 120 < 7 and y - 3 > y0 + 5: s.put(x + dx, y - 3, z + dz, MOD + "palace_lantern", facing="south")
-        for y in range(y0 + 7, P["y1"] + 9): s.put(x, y, z, "chain", axis="y") if (y - y0) % 12 else s.put(x, y, z, "shroomlight")
+        for y in range(y0 + 7, P["y1"] + (11 if P.get("ouvert") else 9)): s.put(x, y, z, "chain", axis="y") if (y - y0) % 12 else s.put(x, y, z, "shroomlight")
         n = P["sortie"] - P["y1"]
         for i in range(-2, n + 1):
             X, y = x + r + 1 + i, P["y1"] + max(0, i)
@@ -219,6 +237,7 @@ class Chantier:
                 for h in range(6): s.put(X, y + (i >= 0) * (i < n) + h, Z, None)
                 if 0 <= i < n: s.put(X, y, Z, "stone_brick_stairs", facing="east", half="bottom", shape="straight", waterlogged="false"); s.put(X, y - 1, Z, "stone_bricks"); s.put(X, y - 2, Z, "stone_bricks")
                 elif i < 0: s.put(X, y - 1, Z, "stone_bricks")
+        if P.get("ouvert"): return
         # en haut : garde-corps et paravents, le trou ne se voit pas depuis la salle
         y = P["sortie"]; X0 = x + r + 1 + n - 7
         for X in range(X0 - 1, x + r + 1 + n): s.put(X, y, z + 2, "dark_oak_fence", east="true", west="true", north="false", south="false", waterlogged="false")
@@ -230,14 +249,13 @@ class Chantier:
         (cx, cy, cz), r = V["coeur"], V["rayon"]; cx += s.dx; cz += s.dz; x0, y0, z0, x1, y1, z1 = V["boite"]; x0 += s.dx; x1 += s.dx; z0 += s.dz; z1 += s.dz; s.classes()
         for a in (-r, r):
             for b in (-r, r): assert s.Fdur[s.A[cx + a, cy, cz + b]] or not s.Flib[s.A[cx + a, cy, cz + b]], ("drapeau à l'air", a, b); s.put(cx + a, cy, cz + b, MOD + "formation_flag", lit="true")
-        B = s.A[x0:x1 + 1, y0:y1 + 1, z0:z1 + 1].copy(); g = {(a + s.dx, b, c + s.dz) for a, b, c in V["griffes"]}; F = np.zeros_like(B)
-        for i, j, k in np.argwhere(s.Flib[B]): p = (x0 + i, y0 + j, z0 + k); F[i, j, k] = s.id("blackstone") if tuple(map(int, p)) in g else s.id("stone" if (i * 7 + j * 3 + k) % 5 else "andesite" if (i + j) % 2 else "tuff")
+        F = faux_mur(s, x0, y0, z0, x1, y1, z1, {(a + s.dx, b, c + s.dz) for a, b, c in V["griffes"]})
         s.ferme = F; s.coeur = (cx, cy, cz); s.put(cx, cy, cz, MOD + "formation_core", lit="true")
         s.DATA[s.coeur] = {"id": MOD + "formation_core", "Ancient": True, "OwnerName": "", "OwnerXp": 2700, "Radius": r, "Height": 32,  # avec des drapeaux, il faut au moins le niveau avancé
                            "Zone": "round", "CornerLost": ("long", -1), "Breached": False, "EffectData": {"Disguise": {"Template": f"{s.nom}_v1:voile", "X": x0 - cx, "Y": y0 - cy, "Z": z0 - cz}},
             "Inventory": {"Size": 2, "Items": [{"Slot": 0, "id": MOD + "formation_plan", "count": 1, "components": {MOD + "formation": MOD + "concealment"}}]}}
     def maison(s, B):
-        x, z = B["x"] + s.dx, B["z"] + s.dz; hui = B.get("hui"); E = B["etages"]; u = F4[B["face"]]; sol = {"famille": "spruce_planks", "chef": "dark_oak_planks"}.get(B["role"], "oak_planks" if B["mur"] == "blanc" else "dark_oak_planks"); hel_ = [h for h in getattr(s.q, "helices", []) if abs(h[0] - B["x"]) < B["l"] // 2 and abs(h[1] - B["z"]) < B["p"] // 2]; hel = [(h[0] + s.dx, h[1] + s.dz, h[4]) for h in hel_]; monte = any(h[3] > E[0][2] + E[0][3] for h in hel_)
+        x, z = B["x"] + s.dx, B["z"] + s.dz; hui = B.get("hui"); E = B["etages"]; u = F4[B["face"]]; sol = {"famille": "spruce_planks", "chef": "dark_oak_planks"}.get(B["role"], "oak_planks" if B["mur"] == "blanc" else "dark_oak_planks"); hel_ = [h for h in getattr(s.q, "helices", []) if abs(h[0] - B["x"]) < B["l"] // 2 and abs(h[1] - B["z"]) < B["p"] // 2]; hel = [(h[0] + s.dx, h[1] + s.dz, h[4]) for h in hel_]; monte = any(h[2] < E[0][2] + E[0][3] < h[3] for h in hel_)
         ok = [e for e, (a, c, y, hm) in enumerate(E) if min(a, c) - 1 >= (3 if e else 2)]; ok = [e for i, e in enumerate(ok) if e == i]
         if not ok: return
         a, c = E[ok[-1]][:2]; esc = []                                        # une volée sur deux dans l'autre coin : sinon la suivante bouche la sortie
@@ -393,6 +411,7 @@ class Chantier:
             for a, b in NOMF:
                 X, Z = x + a, z + b
                 if (X, Z) not in faits and 0 < X < A.shape[0] - 1 and 0 < Z < A.shape[2] - 1 and s.Flib[A[X, y - 1, Z]] and s.Flib[A[X, y - 2, Z]] and s.Flib[A[X, y - 3, Z]] and s.Flib[A[X, y, Z]] and y > 3 and not vu[X, max(0, y - 3):y + 2, Z].any(): A[X, y - 1, Z] = s.id("dark_oak_planks"); A[X, y, Z] = s.id("dark_oak_fence")
+        s.classes()
         for i, (x, y, z) in enumerate(pts[6::14]):                         # une lampe tous les quatorze pas
             for a, b in NOMF:
                 X, Z = x + a * (l + 1), z + b * (l + 1)
@@ -411,7 +430,7 @@ class Chantier:
             t1 = time.time()
             s.vu = vu; pts = s.chemin(p, vu)
             if pts is None: dit("   sans issue", l); continue
-            av = {q[0]: s.pres(vu, *q[1]) for q in buts}; s.trace(pts); faits += 1; P = np.array(pts); lo, hi = np.maximum(P.min(0) - 6, 0), P.max(0) + 7; b_ = tuple(slice(a, c) for a, c in zip(lo, hi)); s.local(b_); vu = s.parcourt([dep])
+            av = {q[0]: s.pres(vu, *q[1]) for q in buts}; dit("   ajouté", l[0], (p[0] - s.dx, p[1], p[2] - s.dz), "vers", (pts[-1][0] - s.dx, pts[-1][1], pts[-1][2] - s.dz)); s.trace(pts); faits += 1; P = np.array(pts); lo, hi = np.maximum(P.min(0) - 6, 0), P.max(0) + 7; b_ = tuple(slice(a, c) for a, c in zip(lo, hi)); s.local(b_); vu = s.parcourt([dep])
             if not s.pres(vu, x, y, z): k = next((q for q in pts[::-1] if not vu[q]), None); dit("   casse", l, "en", k, [s.nm[i] for i in s.A[k[0], k[1] - 2:k[1] + 4, k[2]]] if k else "")
             co = [q[0][0] for q in buts if av[q[0]] and not s.pres(vu, *q[1])]; co and dit("   coupe", len(co), co[:5], "par", l, pts[0], pts[-1])
             if time.time() - t1 > 8: dit("   long", l, round(time.time() - t1))
@@ -467,7 +486,8 @@ class Chantier:
         reb = fu[~chute[fu[:, 0], fu[:, 2]]]; A[tuple(reb.T)] = s.id("mossy_stone_bricks"); fu = fu[chute[fu[:, 0], fu[:, 2]]]; dit("rebords ajoutés", len(reb)); dit("eau ouverte", len(fu), (fu[:5] - (s.dx, 0, s.dz)).tolist()); s.fuites = fu
         dit("lits", s.lits, "blocs", int((A > 0).sum()), "hauteur", int(np.nonzero((A > 0).any((0, 2)))[0].max()))
     def exporte(s, out):
-        NS = f"{s.nom}_v1"; out = Path(out); shutil.rmtree(out, ignore_errors=True); d = out / "data" / NS; fn = d / "function"; (fn / "etape").mkdir(parents=True); (d / "structure").mkdir(); A = s.A; nx, ny, nz = A.shape; ox, oz = -nx // 2, 2; parts = []; s.w.connect(); A = s.A = s.w.a; s.anime(); coeur = getattr(s, "coeur", None); plan = A.copy()
+        NS = f"{s.nom}_v1"; out = Path(out); shutil.rmtree(out, ignore_errors=True); d = out / "data" / NS; fn = d / "function"; (fn / "etape").mkdir(parents=True); (d / "structure").mkdir(); A = s.A; nx, ny, nz = A.shape; ox, oz = -nx // 2, 2; parts = []; s.w.connect(); A = s.A = s.w.a; s.w.palette = [p and (p[0].replace("black_roof_stairs", "black_roof_slope"), p[1]) for p in s.w.palette];      # tuiles lisses plutôt qu'en marches
+        s.anime(); coeur = getattr(s, "coeur", None); plan = A.copy()
         if coeur: ecrit(d / "structure" / "voile.nbt", s.ferme, s.w.palette, {}); ecrit(d / "structure" / "coeur.nbt", A[tuple(slice(c, c + 1) for c in coeur)], s.w.palette, {(0, 0, 0): s.DATA.pop(coeur)}); A[coeur] = s.id("polished_blackstone")      # posé en dernier : sans ses drapeaux, il s'éteint
         (out / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 48, "description": TITRE[s.nom] + " v1"}}), encoding="utf8")
         for i in range(0, nx, 48):
@@ -509,6 +529,29 @@ def ecrit(path, c, palette, data):
 
 def construit(nom, out):
     s = Chantier(nom); s.interieurs(); s.arene(); getattr(sys.modules[__name__], "special_" + nom, lambda s: None)(s); s.relier(); s.finir(); s.voile(); s.exporte(out); dit("fini", nom); return s
+SOL_GROTTE = 34
+def special_namgung(s):
+    """La porte du palais, et de la lumière au ras de la lame : sous la garde, l'acier virait au brun."""
+    special_peng(s); v, A = s.v, s.A; E = np.zeros(A.shape[::2], bool); W, _, Nz, _ = s.C["marge"]; E[W:W + s.q.n[0], Nz:Nz + s.q.n[2]] = s.q.etang; r = s.R.random(E.shape)      # étangs : nénuphars, joncs sur la rive
+    for x, z in np.argwhere(gros(E * 1, 1) > 0).tolist():
+        if s.w.name(x, 5, z) == "water" and s.libre(x, 6, z) and r[x, z] < .07: s.put(x, 6, z, "lily_pad")
+        elif not E[x, z] and s.w.name(x, 5, z) == "grass_block" and r[x, z] < .3 and any(s.w.get(x + a, 5, z + b) == ("water", (("level", "0"),)) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            for j in range(1 + int(r[x, z] * 10)): s.libre(x, 6 + j, z) and s.put(x, 6 + j, z, "sugar_cane", age="0")
+    for x, y, z in s.q.grotte:                                               # la grotte vit : stalactites, racines, mousse au sol
+        x += W; z += Nz; t = s.R.random()
+        if not s.libre(x, y, z): continue
+        if not s.libre(x, y + 1, z) and s.w.name(x, y + 1, z) != "water" and s.libre(x, y - 1, z): t < .2 and s.put(x, y, z, "pointed_dripstone", vertical_direction="down", thickness="tip", waterlogged="false"); .2 < t < .32 and s.put(x, y, z, "hanging_roots", waterlogged="false")
+        elif y == SOL_GROTTE and s.w.name(x, y - 1, z) not in (None, "water"): t < .12 and s.put(x, y, z, "pointed_dripstone", vertical_direction="up", thickness="tip", waterlogged="false"); .12 < t < .34 and s.put(x, y, z, "moss_carpet")
+    X = W + s.q.n[0] // 2                                                     # porte du nord : l'allée descend jusqu'à la plaine
+    pas = lambda i: max(1, 5 - max(0, i - 3) // 4)
+    for i, z in enumerate(range(Nz + 9, -1, -1)):
+        y = pas(i); s.vide(X - 2, y, z, X + 2, y + 14, z); s.vide(X - 2, max(0, y - 3), z, X + 2, y - 1, z, "polished_diorite")
+        if pas(i + 1) < y: s.vide(X - 2, y - 1, z, X + 2, y - 1, z, "polished_diorite_stairs", facing="south", half="bottom")
+        for d in range(3, 9):                                                # talus en pente douce, herbe dessus
+            for g in (-1, 1):
+                t = y + d - 3
+                if i > 5 and not s.libre(X + g * d, t, z): s.vide(X + g * d, t, z, X + g * d, t + 14, z); s.put(X + g * d, t - 1, z, "grass_block", snowy="false")
+    k = np.isin(v, [m(t) for t in ("lame", "lame2", "lamef", "tranchant", "rune")]); haut = v == m("ambre"); X, Y, Z = np.indices(v.shape, np.int16); g = (X % 4 == 0) & (Y % 4 == 0) & (Y > 36); p = np.zeros_like(k); p[:, :, 2:] |= k[:, :, :-2]; p[:, :, :-2] |= k[:, :, 2:]; p &= g; p[:, :-1] |= haut[:, 1:] & (X % 5 == 0)[:, 1:] & (Z % 5 == 0)[:, 1:]; p &= A == 0; A[p] = s.id("light", level="15", waterlogged="false"); dit("lumières de la lame", int(p.sum()))
 def special_peng(s):
     """La grande porte du donjon : sept de large, six de haut, battants cloutés ; puis le puits et le voile."""
     s.puits(); B = next(b for b in s.q.bats if b["role"] == "chef"); x, y, a, c = B["x"] + s.dx, B["etages"][0][2], *B["etages"][0][:2]; z = B["z"] + s.dz + c

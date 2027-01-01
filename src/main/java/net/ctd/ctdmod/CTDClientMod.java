@@ -82,6 +82,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
         net.ctd.ctdmod.client.forge.ForgeClient.register(container.getEventBus());
+        net.ctd.ctdmod.client.village.VillageClient.register(container.getEventBus());
         container.getEventBus().addListener(FlameSeedRenderer::register);
         container.getEventBus().addListener(FlameSeedRenderer::onBuildTab);
         NeoForge.EVENT_BUS.register(this);

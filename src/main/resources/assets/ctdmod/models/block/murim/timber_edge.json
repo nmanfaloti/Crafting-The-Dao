@@ -1,0 +1,185 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "ctdmod:block/murim/murim_beam",
+    "particle": "ctdmod:block/murim/murim_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        -0.5
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            5,
+            16,
+            8
+          ],
+          "cullface": "north"
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            5,
+            16,
+            8
+          ],
+          "cullface": "south"
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        13,
+        0
+      ],
+      "to": [
+        0,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            5,
+            16,
+            8
+          ],
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            1,
+            3
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            1,
+            3
+          ],
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        13,
+        0
+      ],
+      "to": [
+        16.5,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            5,
+            16,
+            8
+          ],
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            1,
+            3
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            2,
+            1,
+            3
+          ],
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

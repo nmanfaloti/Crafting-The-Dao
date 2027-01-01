@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "ctdmod:block/murim/zen_gravel_smooth",
+    "side": "ctdmod:block/murim/zen_gravel_smooth",
+    "bottom": "ctdmod:block/murim/zen_gravel_smooth"
+  }
+}

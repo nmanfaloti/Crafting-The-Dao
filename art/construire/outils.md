@@ -44,3 +44,7 @@ Mettre six vues « chauffe » au début : le jeu charge encore, les premières p
 - Écrire dans le vrai monde sans sauvegarde, ou pendant que le jeu est ouvert.
 - Ouvrir un jeu caché pendant une partie de quelqu'un.
 - Commiter ou pousser sans l'accord de logan.
+
+## Photos noires
+
+Un grand build sauvegardé trop vite garde une lumière fausse : tout est noir, de jour. On remet `isLightOn` à 0 dans les chunks, on les recharge avec un serveur, puis on sauvegarde (`essais/lumiere_f.py`, puis `essais/lum_ctrl.py` qui compte les colonnes noires sans ouvrir le jeu). À faire **avant** d'installer dans le vrai monde.

@@ -6,7 +6,7 @@ from batir import Chantier
 d = Path(sys.argv[1]); I = json.loads((d / "infos.json").read_text(encoding="utf8")); A = np.load(d / "plan.npz")["A"]
 s = Chantier.__new__(Chantier); s.A = A; s.w = type("W", (), dict(palette=[p and (p[0], [tuple(q) for q in p[1]]) for p in I["palette"]])); s.marchable()
 n = I["palette"].index([p for p in I["palette"] if p and p[0] == "ctdmod:formation_core"][0]); cx, cy, cz = np.argwhere(A == n)[0]; but = next(l[1:] for l in I["lieux"] if l[0].startswith("Arène")); S = s.S.copy()
-for nom, coupe in (("les deux accès", None), ("par la cascade seule", (slice(I["dx"] + 158, I["dx"] + 183), slice(8, 92), slice(I["dz"] + 48, I["dz"] + 72))), ("par le puits du chef seul", (slice(cx - 4, cx + 5), slice(7, 16), slice(cz + 11, cz + 15)))):
+for nom, coupe in (("les deux accès", None),) if "peng" not in d.name else (("les deux accès", None), ("par la cascade seule", (slice(I["dx"] + 158, I["dx"] + 183), slice(8, 92), slice(I["dz"] + 48, I["dz"] + 72))), ("par le puits du chef seul", (slice(cx - 4, cx + 5), slice(7, 16), slice(cz + 11, cz + 15)))):
     s.S = S.copy()
     if coupe: s.S[coupe] = False
     print("arène", nom, ":", "ouverte" if s.pres(s.parcourt([I["depart"]]), *but) else "FERMÉE")

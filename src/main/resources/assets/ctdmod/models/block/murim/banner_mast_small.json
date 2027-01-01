@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "ctdmod:block/murim/lacquer_pillar",
+    "particle": "ctdmod:block/murim/lacquer_planks"
+  },
+  "loader": "neoforge:obj",
+  "model": "ctdmod:models/block/murim/banner_mast_small.obj",
+  "flip_v": true
+}

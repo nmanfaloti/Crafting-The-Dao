@@ -371,7 +371,7 @@ public class CTDBlocks {
      * @param blockSupplier Factory for the block from {@link Properties}.
      * @return A {@link BlockDefinition} for the block and its item.
      */
-    private static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier){
+    static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier){
         return block(englishName, id, blockSupplier, null, null);
     }
 

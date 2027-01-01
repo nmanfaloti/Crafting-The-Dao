@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "ctdmod:block/murim/painted_beam"
+    },
+    "axis=z": {
+      "model": "ctdmod:block/murim/painted_beam",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "ctdmod:block/murim/painted_beam_upright"
+    }
+  }
+}

@@ -103,6 +103,15 @@ public class CTDBlockEntities {
     public static final DeferredBlockEntityType<LivingBuildEntity> LIVING_BUILD =
         create("living_build", LivingBuildEntity.class, CTDBlocks.LIVING_BUILD);
 
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.block.SwayingEntity> SWAYING =
+        create("swaying", net.ctd.ctdmod.village.murim.block.SwayingEntity.class, CTDMurim.swaying());
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.block.SlidingDoorEntity> SLIDING_DOOR =
+        create("sliding_door", net.ctd.ctdmod.village.murim.block.SlidingDoorEntity.class, CTDMurim.LATTICE_DOOR);
+
+    public static final DeferredBlockEntityType<net.ctd.ctdmod.village.murim.block.SectBannerEntity> SECT_BANNER =
+        create("sect_banner", net.ctd.ctdmod.village.murim.block.SectBannerEntity.class, CTDMurim.BANNERS.toArray(BlockDefinition[]::new));
+
     public static void register(IEventBus eventBus) {
         DR.register(eventBus);
         // The filler has no item, so it is not among the multiblock parts above

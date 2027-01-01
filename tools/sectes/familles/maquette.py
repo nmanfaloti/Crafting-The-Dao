@@ -11,7 +11,7 @@ COUL = {n: (i + 1, c) for i, (n, c) in enumerate({
     "ardoise": "#4b545e", "ardoiseb": "#3c444d", "noir": "#26262b", "brique": "#c4622d", "briqueb": "#a54d22", "jade": "#3f7f72", "jadeb": "#326a5f", "ambre": "#dca033", "ambreb": "#bd8425", "pourpre": "#9e2f27", "pourpreb": "#82241e",
     "feu": "#ffd582", "lampion": "#ff7a3a", "esprit": "#7ff5e2", "foudre": "#dfeaff", "oeil": "#ffc23a", "braise": "#ff6a1e", "etoffe": "#9c2420", "etoffe_n": "#1d1c21", "etoffe_j": "#e8b93a", "etoffe_o": "#e07a1f", "etoffe_b": "#ece8df", "parasol": "#6f8f3a", "ecorce": "#6b6258", "bouillon": "#bfe6ea", "ame": "#4a3a30", "mousse2": "#67834a", "dore": "#f2c230", "porte": "#22130e", "bambou": "#6d9c48", "feuille": "#547f42", "feuille2": "#6d9a4c", "erable": "#d4562a", "erable2": "#ec9a38", "erable3": "#b53a26", "prunier": "#efafc3", "prunier2": "#f7ced9", "pin": "#37614a", "pin2": "#4a7757",
     "acier": "#cfd7dd", "acier2": "#9aa6b0", "cuivre": "#c97a48", "bronze": "#86713a", "pierre": "#c9b595", "pierre2": "#b29d7e", "tigre": "#b88a58", "tigre2": "#a27546", "raie": "#3a2e27", "creme": "#dccdae", "langue": "#8a3a30",
-    "ocre": "#c06a3c", "ocre2": "#d69460", "ocre3": "#9f4d2d", "danxia": "#b0523a", "danxia2": "#c97350", "danxia3": "#90402e", "danxia4": "#dca07a", "banniere": "#bf2318", "culture": "#b6b458", "azur": "#34598f", "azurb": "#2b4b7b", "azurc": "#2f5fa8", "acier3": "#b4c0c9"}.items())}
+    "ocre": "#c06a3c", "ocre2": "#d69460", "ocre3": "#9f4d2d", "danxia": "#b0523a", "danxia2": "#c97350", "danxia3": "#90402e", "danxia4": "#dca07a", "banniere": "#bf2318", "culture": "#b6b458", "azur": "#34598f", "azurb": "#2b4b7b", "azurc": "#2f5fa8", "acier3": "#b4c0c9", "lame": "#c8d2de", "lame2": "#9fb0c2", "lamef": "#5f6f86", "tranchant": "#eef3f7", "tuile": "#2d4f8a", "tuileb": "#284676", "rune": "#3f8fd0", "pave": "#e2ddd0", "faille": "#565e68", "dorure": "#a8781f", "muret": "#e9e2d4", "fenetre": "#c9a878", "faitex": "#2b2d33", "faitez": "#2b2d33", "pnb": "#454b54", "pnt": "#4b515b", "arete": "#2b2d33", "bn": "#3a3f47", "bs": "#3a3f47", "be": "#3a3f47", "bw": "#3a3f47", "peb": "#454b54", "pwb": "#454b54", "psb": "#454b54", "pst": "#4b515b"}.items())}
 PAL = np.zeros((len(COUL) + 1, 3)); [PAL.__setitem__(i, [(int(c[k:k + 2], 16) / 255) for k in (1, 3, 5)]) for i, c in COUL.values()]
 LUEUR = ("feu", "lampion", "esprit", "foudre", "oeil"); m = lambda n: COUL[n][0]
 
@@ -46,10 +46,12 @@ class Maquette:
         if x0 < 0 or z0 < 0 or x1 > s.n[0] or z1 > s.n[2]: return y
         dx, dz = np.meshgrid(np.arange(-A, A + 1), np.arange(-C, C + 1), indexing="ij"); ex, ez = A - np.abs(dx), C - np.abs(dz); k = np.minimum(ex, ez); H = lambda u: np.floor(.34 * u + .052 * u * u).astype(int)
         q = ex + ez; l = np.where(q <= 1, 3, np.where(q <= 3, 2, np.where(q <= 7, 1, 0))) * (k <= 2); bas, ht = H(k) + l, np.maximum(H(k), H(k + 1) - 1) + l; mx = y
+        lisse = getattr(s, "lisse", False); faite = "arete" if lisse else faite
         for i in range(dx.shape[0]):
             for j in range(dx.shape[1]):
                 if prof is not None and k[i, j] > prof: continue
                 u = dx[i, j] if ex[i, j] > ez[i, j] else dz[i, j]; c = faite if abs(ex[i, j] - ez[i, j]) < 1 else (bord or t) if k[i, j] == 0 else t + "b" if u % 3 == 0 else t
+                if lisse and k[i, j] == 0: c = "arete" if l[i, j] else ("be" if dx[i, j] < 0 else "bw") if ex[i, j] == 0 else "bs" if dz[i, j] < 0 else "bn"      # tuile en pente sur le bord droit, tuile pleine dans le coin relevé
                 s.v[x0 + i, y + bas[i, j]:y + ht[i, j] + 1, z0 + j] = m(c)
                 if k[i, j] > 0: s.v[x0 + i, y + bas[i, j] - 1, z0 + j] = m("bois")
         if prof is None:
@@ -57,7 +59,7 @@ class Maquette:
             for sg in (-1, 1): s.b(x + sg * g * o, yy, z + sg * g * (not o), x + sg * g * o, yy + 2, z + sg * g * (not o), faite)
             if A == C: s.b(x, yy, z, x, yy + 4, z, "or")
         return mx
-    def palais(s, x, z, l, p, y=None, n=1, t="ardoise", faite="noir", mur="rouge", hm=6, face="s", socle=2, bord=None, retrait=2, feux=.55, base="dalle"):
+    def palais(s, x, z, l, p, y=None, n=1, t="ardoise", faite="noir", mur="rouge", hm=6, face="s", socle=2, bord=None, retrait=2, feux=.55, base="dalle", col="rouge2", tre="treillis"):
         """Bâtiment à galerie : socle, colonnes, treillis, consoles, balcons, n étages. (x, z) = centre ; l, p impairs, hors avant-toit."""
         x, z = int(x), int(z); a, c = l // 2, p // 2; A = a + 4; C = c + 4
         if x - A < 1 or z - C < 1 or x + A > s.n[0] - 2 or z + C > s.n[2] - 2: return 0
@@ -74,11 +76,11 @@ class Maquette:
         for e in range(n):
             a2, c2 = a - 1, c - 1; B["etages"].append((a2, c2, y, hm)); s.b(x - a, y - 1, z - c, x + a, y - 1, z + c, "bois2"); s.b(x - a2, y, z - c2, x + a2, y + hm - 1, z + c2, mur)
             for sg in (-1, 1):
-                for i in range(-a2, a2 + 1): r = (i + a2) % 4; s.b(x + i, y, z + sg * c2, x + i, y + hm - 1, z + sg * c2, "bois") if r == 0 or i == a2 else s.b(x + i, y + 1, z + sg * c2, x + i, y + hm - 2, z + sg * c2, "feu" if s.R.random() < feux else "treillis")
-                for j in range(-c2, c2 + 1): r = (j + c2) % 4; s.b(x + sg * a2, y, z + j, x + sg * a2, y + hm - 1, z + j, "bois") if r == 0 or j == c2 else s.b(x + sg * a2, y + 1, z + j, x + sg * a2, y + hm - 2, z + j, "feu" if s.R.random() < feux else "treillis")
-                for i in range(-a, a + 1, 4): s.b(x + i, y, z + sg * c, x + i, y + hm - 1, z + sg * c, "rouge2") if e or u[1] != sg or abs(i) > 2 else None      # jamais de colonne devant la porte
-                for j in range(-c, c + 1, 4): s.b(x + sg * a, y, z + j, x + sg * a, y + hm - 1, z + j, "rouge2") if e or u[0] != sg or abs(j) > 2 else None
-                s.b(x + sg * a, y, z + c, x + sg * a, y + hm - 1, z + c, "rouge2"); s.b(x + sg * a, y, z - c, x + sg * a, y + hm - 1, z - c, "rouge2")
+                for i in range(-a2, a2 + 1): r = (i + a2) % 4; s.b(x + i, y, z + sg * c2, x + i, y + hm - 1, z + sg * c2, "bois") if r == 0 or i == a2 else s.b(x + i, y + 1, z + sg * c2, x + i, y + hm - 2, z + sg * c2, "feu" if s.R.random() < feux else tre)
+                for j in range(-c2, c2 + 1): r = (j + c2) % 4; s.b(x + sg * a2, y, z + j, x + sg * a2, y + hm - 1, z + j, "bois") if r == 0 or j == c2 else s.b(x + sg * a2, y + 1, z + j, x + sg * a2, y + hm - 2, z + j, "feu" if s.R.random() < feux else tre)
+                for i in range(-a, a + 1, 4): s.b(x + i, y, z + sg * c, x + i, y + hm - 1, z + sg * c, col) if e or u[1] != sg or abs(i) > 2 else None      # jamais de colonne devant la porte
+                for j in range(-c, c + 1, 4): s.b(x + sg * a, y, z + j, x + sg * a, y + hm - 1, z + j, col) if e or u[0] != sg or abs(j) > 2 else None
+                s.b(x + sg * a, y, z + c, x + sg * a, y + hm - 1, z + c, col); s.b(x + sg * a, y, z - c, x + sg * a, y + hm - 1, z - c, col)
                 if e: s.b(x - a, y, z + sg * c, x + a, y, z + sg * c, "bois3"); s.b(x + sg * a, y, z - c, x + sg * a, y, z + c, "bois3")
             if e == 0: d = c2 if u[1] else a2; s.b(x + u[0] * d - (2 if u[1] else 0), y, z + u[1] * d - (2 if u[0] else 0), x + u[0] * d + (2 if u[1] else 0), y + hm - 2, z + u[1] * d + (2 if u[0] else 0), "porte")
             y += hm; s.b(x - a, y - 1, z - c, x + a, y - 1, z + c, "bois3")
@@ -86,7 +88,7 @@ class Maquette:
             for j in range(-c - 1, c + 2, 2): s.b(x - a - 1, y, z + j, x + a + 1, y, z + j, "treillis")
             y += 1; fin = e == n - 1; o = 4; ht = s.toit(x, z, a + o, c + o, y, None if fin else o + retrait + 1, t, faite, bord)
             for sx in (-1, 1):
-                for sz in (-1, 1): s.b(x + sx * (a + 3), y - 2, z + sz * (c + 3), x + sx * (a + 3), y - 2, z + sz * (c + 3), "lampion"); s.b(x + sx * (a + 3), y - 1, z + sz * (c + 3), x + sx * (a + 3), y, z + sz * (c + 3), "rouge2")
+                for sz in (-1, 1): s.b(x + sx * (a + 3), y - 2, z + sz * (c + 3), x + sx * (a + 3), y - 2, z + sz * (c + 3), "lampion"); s.b(x + sx * (a + 3), y - 1, z + sz * (c + 3), x + sx * (a + 3), y, z + sz * (c + 3), col)
             if not fin:
                 k = o + retrait; yy = y + int(.34 * k + .052 * k * k); a -= retrait; c -= retrait; s.b(x - a, y - 1, z - c, x + a, yy, z + c, "bois"); y = yy + 1
         return ht
@@ -123,6 +125,7 @@ class Maquette:
         x, z = int(x), int(z)
         if not (r < x < s.n[0] - r and r < z < s.n[2] - r) or s.pris[x, z]: return
         y = s.haut(x, z) if y is None else y; s.tronc(x, y, z, h - 2, 1 if h < 11 else 2); R = s.R; f = lambda X, Y, Z: np.where(R.random(X.shape) < .8, m(t[0]), m(t[1])); g = lambda *_: R.random(_[0].shape) < .88
+        if genre == "sapin": import pieces; pieces.sapin(s, x, z, h, y); return
         if genre == "pin":
             for i in range(3): d = R.uniform(-1, 1, 2) * r * .5; s.ell((x + d[0], y + h * (.55 + .22 * i), z + d[1]), (r * (1 - .2 * i), 1.6, r * (1 - .2 * i)), f, garde=g)
         else:

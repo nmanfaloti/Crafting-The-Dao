@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_post",
+  "textures": {
+    "pane": "ctdmod:block/murim/court_lattice",
+    "edge": "ctdmod:block/murim/murim_pillar"
+  }
+}

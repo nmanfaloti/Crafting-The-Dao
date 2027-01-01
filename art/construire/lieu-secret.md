@@ -11,7 +11,7 @@ Un secret n'est pas un couloir vers une salle. Chaque étape change de taille, d
 
 1. **Sentier** : 3 de large, terre et mousse, sans lampe. Il quitte une vraie rue et longe l'eau.
 2. **Grotte** derrière le dernier rideau de la cascade. Elle a l'air vide.
-3. **Indice** : cinq griffures noires sur le mur du fond, le signe du clan.
+3. **Indice** : un objet, jamais une marque sur le mur. Chez les Namgung, un coussin de méditation tourné vers la paroi. (Les griffures des Peng se voient trop.)
 4. **Voile** : le mur est une illusion de la formation. On marche dedans.
 5. **Salle du cœur** : ronde, rayon 8, quatre stèles à feu, le cœur de formation gravé au sol.
 6. **Gouffre** : lac noir, pont de 5 de large, pendentifs de pierre, feux.
@@ -41,6 +41,18 @@ Données du cœur :
 ```
 
 `X, Y, Z` : coin du faux mur **par rapport au cœur**.
+
+### Un faux mur qui ne se voit pas
+
+Le joueur compare le mur avec **tout le reste** de la grotte. Un seul mur travaillé dans une salle lisse, c'est une flèche « c'est ici ».
+
+1. **Une seule roche partout** : mêmes taches sur le fond, les côtés, la voûte et le sol (`grotte()` dans [pieces.py](../../tools/sectes/familles/pieces.py)).
+2. **Du relief partout** : une quarantaine de bosses sur les parois, stalactites, racines, mousse, une flaque.
+3. **Deux fausses niches** de la taille du vrai creux, une de chaque côté.
+4. **Au ras de la paroi** : le faux mur ne dépasse pas d'un bloc. Vérifier où commence vraiment le vide de la grotte.
+5. Chaque bloc est copié de la paroi voisine, en miroir. Environ un sur trois de la face avant est vide, par petites taches.
+6. **Aucune marque sur le mur** : ni fissure, ni griffure, ni pavé au sol devant.
+7. **La grotte a une autre raison d'exister.** Ici, un coussin de méditation et un encensoir. Le coussin regarde le mur : c'est le seul indice, et il faut réfléchir.
 
 ### Pièges déjà payés
 

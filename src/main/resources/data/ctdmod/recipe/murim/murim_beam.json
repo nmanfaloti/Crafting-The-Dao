@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ctdmod:murim_planks"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_beam",
+    "count": 3
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "ctdmod:murim_planks"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_stairs",
+    "count": 4
+  }
+}

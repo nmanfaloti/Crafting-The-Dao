@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "T  ",
+    "TT ",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "ctdmod:brown_roof_tiles"
+    }
+  },
+  "result": {
+    "id": "ctdmod:brown_roof_stairs",
+    "count": 4
+  }
+}

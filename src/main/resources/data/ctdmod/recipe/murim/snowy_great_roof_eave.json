@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "E ",
+    "EE"
+  ],
+  "key": {
+    "E": {
+      "item": "ctdmod:snowy_roof_eave"
+    }
+  },
+  "result": {
+    "id": "ctdmod:snowy_great_roof_eave",
+    "count": 3
+  }
+}
