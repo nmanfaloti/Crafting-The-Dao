@@ -52,10 +52,15 @@ final class Bolts {
 
     /** @param wide of its glow, in blocks: the line itself is much thinner. Both ends are thin. */
     static void draw(LightBrush light, Vector3f[] line, float wide, float strength) {
+        draw(light, line, wide, VIOLET, PALE, strength);
+    }
+
+    /** The same in other colours: its light, and its heart. */
+    static void draw(LightBrush light, Vector3f[] line, float wide, int rgb, int heart, float strength) {
         if (strength > 0) {
-            light.ribbon(LightBrush.Light.CUT, line, k -> wide * GLOW, VIOLET, k -> 0.6f * strength, true, 3);
-            light.ribbon(LightBrush.Light.CUT, line, k -> wide, VIOLET, k -> strength, true, 1);
-            light.ribbon(LightBrush.Light.CUT, line, k -> wide * HEART, PALE, k -> strength, true, 2);
+            light.ribbon(LightBrush.Light.CUT, line, k -> wide * GLOW, rgb, k -> 0.6f * strength, true, 3);
+            light.ribbon(LightBrush.Light.CUT, line, k -> wide, rgb, k -> strength, true, 1);
+            light.ribbon(LightBrush.Light.CUT, line, k -> wide * HEART, heart, k -> strength, true, 2);
         }
     }
 

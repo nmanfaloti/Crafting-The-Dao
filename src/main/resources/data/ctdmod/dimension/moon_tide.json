@@ -1,0 +1,18 @@
+{
+  "type": "ctdmod:moon_tide",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ctdmod:moon_tide",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

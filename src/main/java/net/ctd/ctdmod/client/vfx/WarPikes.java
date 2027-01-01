@@ -1,23 +1,15 @@
 package net.ctd.ctdmod.client.vfx;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.client.fx.FxBrush;
-import net.ctd.ctdmod.client.mesh.MeshBuffer;
-import net.ctd.ctdmod.client.mesh.Meshes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** The spears of an army without its soldiers, for the arts of the Yang. The graphics card keeps their models: hundreds of them cost next to nothing. */
 public final class WarPikes {
     /** Height of a spear, in blocks. */
     public static final float HIGH = 3.4f;
-    private static final float WHOLE = 0.995f;
 
     /** Those of tools/models3d/war_pikes.py. */
     public enum Model {
@@ -39,25 +31,7 @@ public final class WarPikes {
         }
     }
 
-    private static final class Type extends RenderType {
-        private static final RenderType PIKES = create("ctdmod_war_pikes", MeshBuffer.FORMAT, VertexFormat.Mode.QUADS, 0, false, false,
-                CompositeState.builder()
-                        .setShaderState(new ShaderStateShard(CTDShaders::warPike))
-                        .setTransparencyState(new TransparencyStateShard("ctdmod_war_pikes", () -> {
-                            RenderSystem.enableBlend();
-                            RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-                        }, () -> {
-                            RenderSystem.disableBlend();
-                            RenderSystem.defaultBlendFunc();
-                        }))
-                        .setCullState(NO_CULL)
-                        .setWriteMaskState(COLOR_DEPTH_WRITE)
-                        .createCompositeState(false));
-
-        private Type() {
-            super("", MeshBuffer.FORMAT, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
-        }
-    }
+    private static final RenderType PIKES = SolidMeshes.type("ctdmod_war_pikes", CTDShaders::warPike);
 
     private WarPikes() {
     }
@@ -71,30 +45,6 @@ public final class WarPikes {
      * @param shown 0 (gone) to 1
      */
     public static void paint(FxBrush fx, Model model, Vector3f at, Vector3f along, Vector3f ahead, float size, int rgb, float heat, float shown) {
-        if (shown <= 0.01f) {
-            return;
-        }
-        Vector3f side = new Vector3f(ahead).cross(along);
-        PoseStack stack = fx.pose();
-        stack.pushPose();
-        stack.mulPose(new Matrix4f(ahead.x, ahead.y, ahead.z, 0, along.x, along.y, along.z, 0, side.x, side.y, side.z, 0, at.x, at.y, at.z, 1).scale(size));
-        Matrix4f place = stack.last().pose();
-        Meshes.kept(model.id, false).ifPresent(kept -> {
-            if (shown < WHOLE) {
-                // its nearest side first, without any colour: then nothing of it is seen through the rest
-                RenderSystem.colorMask(false, false, false, false);
-                send(kept, place, rgb, heat, shown);
-                RenderSystem.colorMask(true, true, true, true);
-            }
-            send(kept, place, rgb, heat, Math.min(1, shown));
-        });
-        stack.popPose();
-    }
-
-    private static void send(MeshBuffer model, Matrix4f place, int rgb, float heat, float shown) {
-        model.draw(Type.PIKES, place, shader -> {
-            shader.safeGetUniform("Tint").set((rgb >> 16 & 0xFF) / 255f, (rgb >> 8 & 0xFF) / 255f, (rgb & 0xFF) / 255f, shown);
-            shader.safeGetUniform("Heat").set(heat);
-        });
+        SolidMeshes.paint(fx, PIKES, model.id, at, along, ahead, size, rgb, heat, shown);
     }
 }

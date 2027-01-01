@@ -1,0 +1,48 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:demon_celeste",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 34,
+    "posture": 80,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#FF1E32",
+      "bright": "#FF9A7A"
+    },
+    "look": "total_eclipse",
+    "shape": {
+      "kind": "eclipse",
+      "field": 40,
+      "pillars": 6,
+      "apart": 8,
+      "wide": 1.8,
+      "lee": 5.5,
+      "high": 12,
+      "crumbles": 12,
+      "delay": 150,
+      "warn": 40,
+      "push": 1.2,
+      "lift": 0.6,
+      "scar": 3
+    }
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "realm": 2,
+  "sect": "ctdmod:taoistes",
+  "strikes": [
+    {
+      "movement": "strike_1",
+      "from": 3,
+      "to": 4,
+      "next": 7,
+      "length": 14,
+      "sweep": [
+        75,
+        -70
+      ],
+      "reach": 3.3,
+      "posture": 9,
+      "force": 0.85,
+      "feats": [
+        {
+          "kind": "step",
+          "at": 1,
+          "angle": 62,
+          "speed": 0.62
+        }
+      ]
+    },
+    {
+      "movement": "strike_2",
+      "from": 2,
+      "to": 4,
+      "next": 7,
+      "length": 14,
+      "sweep": [
+        -70,
+        75
+      ],
+      "reach": 3.3,
+      "posture": 9,
+      "force": 0.85,
+      "feats": [
+        {
+          "kind": "step",
+          "at": 1,
+          "angle": -62,
+          "speed": 0.62
+        }
+      ]
+    },
+    {
+      "movement": "strike_3",
+      "from": 3,
+      "to": 5,
+      "next": 8,
+      "length": 16,
+      "sweep": [
+        0,
+        0
+      ],
+      "wide": 14,
+      "reach": 4.4,
+      "posture": 11,
+      "force": 0.9,
+      "step": 0.6
+    },
+    {
+      "movement": "strike_4",
+      "from": 3,
+      "to": 6,
+      "next": 9,
+      "length": 17,
+      "sweep": [
+        180,
+        -180
+      ],
+      "reach": 3.5,
+      "posture": 12,
+      "force": 0.95,
+      "feats": [
+        {
+          "kind": "step",
+          "at": 2,
+          "angle": 40,
+          "speed": 0.5
+        }
+      ]
+    },
+    {
+      "movement": "strike_5",
+      "from": 6,
+      "to": 8,
+      "next": 14,
+      "length": 25,
+      "sweep": [
+        0,
+        0
+      ],
+      "wide": 30,
+      "reach": 3.5,
+      "posture": 16,
+      "step": 0.45,
+      "feats": [
+        {
+          "kind": "thunder",
+          "at": 8,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 3.2,
+              "radius": 2.6
+            }
+          ],
+          "posture": 0.8,
+          "force": 0.8
+        }
+      ]
+    }
+  ],
+  "heavy": {
+    "movement": "heavy",
+    "from": 9,
+    "to": 12,
+    "next": 23,
+    "length": 37,
+    "sweep": [
+      0,
+      0
+    ],
+    "wide": 24,
+    "reach": 4.0,
+    "posture": 26,
+    "step": 0.5,
+    "feats": [
+      {
+        "kind": "thunder",
+        "at": 11,
+        "bolts": [
+          {
+            "after": 0,
+            "aside": -4.6,
+            "ahead": 3.0,
+            "radius": 2.4
+          },
+          {
+            "after": 2,
+            "aside": -3.0,
+            "ahead": 4.6,
+            "radius": 2.4
+          },
+          {
+            "after": 4,
+            "aside": -1.4,
+            "ahead": 5.4,
+            "radius": 2.4
+          },
+          {
+            "after": 6,
+            "aside": 0,
+            "ahead": 4.2,
+            "radius": 2.4
+          },
+          {
+            "after": 8,
+            "aside": 0.4,
+            "ahead": 7.0,
+            "radius": 2.4
+          },
+          {
+            "after": 10,
+            "aside": 3.2,
+            "ahead": 7.2,
+            "radius": 2.4
+          },
+          {
+            "after": 12,
+            "aside": 3.4,
+            "ahead": 4.2,
+            "radius": 2.4
+          }
+        ],
+        "posture": 1.0,
+        "force": 1.1
+      }
+    ]
+  },
+  "counter": {
+    "movement": "counter",
+    "from": 1,
+    "to": 3,
+    "next": 9,
+    "length": 16,
+    "sweep": [
+      0,
+      0
+    ],
+    "wide": 12,
+    "reach": 3.8,
+    "step": 0.7,
+    "posture": 30
+  },
+  "guard": {
+    "arc": 170,
+    "damage": 0.3,
+    "window": 5
+  },
+  "execution": {
+    "movement": "execution",
+    "victim": "executed",
+    "strike": 6,
+    "length": 34,
+    "reach": 3.5,
+    "distance": 1.7,
+    "damage": 4
+  },
+  "technique": {
+    "blow": {
+      "movement": "martial",
+      "from": 3,
+      "to": 4,
+      "next": 9,
+      "length": 16,
+      "reach": 3,
+      "posture": 22,
+      "force": 1.0,
+      "feats": [
+        {
+          "kind": "talisman",
+          "at": 4,
+          "range": 11,
+          "lasts": 100,
+          "radius": 3.4,
+          "posture": 1.2,
+          "force": 1.6
+        }
+      ]
+    },
+    "distance": 0.1,
+    "wide": 0.1,
+    "through": false,
+    "rest": 130,
+    "qi": 0.03
+  },
+  "enders": [
+    {
+      "after": 2,
+      "blow": {
+        "movement": "ender_rise",
+        "from": 7,
+        "to": 10,
+        "next": 15,
+        "length": 24,
+        "sweep": [
+          0,
+          0
+        ],
+        "wide": 26,
+        "reach": 3.2,
+        "step": 0.35,
+        "posture": 34,
+        "lift": 0.8
+      }
+    },
+    {
+      "after": 3,
+      "blow": {
+        "movement": "ender_repel",
+        "from": 7,
+        "to": 9,
+        "next": 16,
+        "length": 24,
+        "sweep": [
+          0,
+          0
+        ],
+        "wide": 24,
+        "reach": 3.4000000000000004,
+        "step": 0.6,
+        "posture": 34,
+        "push": 1.3,
+        "lift": 0.3
+      }
+    },
+    {
+      "after": 4,
+      "blow": {
+        "movement": "ender_sweep",
+        "from": 7,
+        "to": 11,
+        "next": 17,
+        "length": 25,
+        "sweep": [
+          -180,
+          180
+        ],
+        "reach": 3.6,
+        "posture": 34,
+        "push": 0.45,
+        "lift": 0.36
+      }
+    }
+  ],
+  "aerial": {
+    "strikes": [
+      {
+        "movement": "air_1",
+        "from": 2,
+        "to": 4,
+        "next": 9,
+        "length": 16,
+        "sweep": [
+          0,
+          0
+        ],
+        "wide": 50,
+        "reach": 3.6,
+        "posture": 8
+      },
+      {
+        "movement": "air_2",
+        "from": 2,
+        "to": 4,
+        "next": 9,
+        "length": 17,
+        "sweep": [
+          0,
+          0
+        ],
+        "wide": 50,
+        "reach": 3.6,
+        "posture": 8
+      },
+      {
+        "movement": "air_1",
+        "from": 2,
+        "to": 4,
+        "next": 9,
+        "length": 16,
+        "sweep": [
+          0,
+          0
+        ],
+        "wide": 50,
+        "reach": 3.6,
+        "posture": 8
+      }
+    ],
+    "slam": {
+      "movement": "air_slam",
+      "from": 4,
+      "to": 6,
+      "next": 14,
+      "length": 23,
+      "sweep": [
+        0,
+        0
+      ],
+      "wide": 40,
+      "reach": 3.8000000000000003,
+      "posture": 30,
+      "lift": -1.5
+    }
+  },
+  "secret": {
+    "blow": {
+      "movement": "secret",
+      "from": 3,
+      "to": 4,
+      "next": 56,
+      "length": 66,
+      "reach": 3,
+      "posture": 14,
+      "feats": [
+        {
+          "kind": "step",
+          "at": 3,
+          "angle": 74,
+          "speed": 0.95
+        },
+        {
+          "kind": "thunder",
+          "at": 6,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.2,
+              "radius": 2.2
+            }
+          ],
+          "posture": 0.5,
+          "force": 0.6
+        },
+        {
+          "kind": "step",
+          "at": 9,
+          "angle": -74,
+          "speed": 0.95
+        },
+        {
+          "kind": "thunder",
+          "at": 12,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.2,
+              "radius": 2.2
+            }
+          ],
+          "posture": 0.5,
+          "force": 0.6
+        },
+        {
+          "kind": "step",
+          "at": 15,
+          "angle": 74,
+          "speed": 0.95
+        },
+        {
+          "kind": "thunder",
+          "at": 18,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.2,
+              "radius": 2.2
+            }
+          ],
+          "posture": 0.5,
+          "force": 0.6
+        },
+        {
+          "kind": "step",
+          "at": 21,
+          "angle": -74,
+          "speed": 0.95
+        },
+        {
+          "kind": "thunder",
+          "at": 24,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.2,
+              "radius": 2.2
+            }
+          ],
+          "posture": 0.5,
+          "force": 0.6
+        },
+        {
+          "kind": "step",
+          "at": 27,
+          "angle": 74,
+          "speed": 0.95
+        },
+        {
+          "kind": "thunder",
+          "at": 30,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.2,
+              "radius": 2.2
+            }
+          ],
+          "posture": 0.5,
+          "force": 0.6
+        },
+        {
+          "kind": "step",
+          "at": 33,
+          "angle": -74,
+          "speed": 0.95
+        },
+        {
+          "kind": "thunder",
+          "at": 36,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.2,
+              "radius": 2.2
+            }
+          ],
+          "posture": 0.5,
+          "force": 0.6
+        },
+        {
+          "kind": "thunder",
+          "at": 44,
+          "bolts": [
+            {
+              "after": 0,
+              "aside": 0,
+              "ahead": 2.4,
+              "radius": 4.5
+            }
+          ],
+          "posture": 1.6,
+          "force": 2.4
+        }
+      ]
+    },
+    "distance": 0.1,
+    "wide": 0.4,
+    "through": false,
+    "rest": 420,
+    "qi": 0.08
+  },
+  "mastery": {
+    "trials": {
+      "master": {
+        "kind": "streak",
+        "deed": "land",
+        "count": 16,
+        "within": 400,
+        "breaks": [
+          "wounded"
+        ]
+      },
+      "unity": {
+        "kind": "duel",
+        "skill": "master",
+        "with": [
+          "execute",
+          "break"
+        ],
+        "count": 3
+      }
+    },
+    "secret": {
+      "blow": {
+        "movement": "secret",
+        "from": 3,
+        "to": 4,
+        "next": 56,
+        "length": 66,
+        "reach": 3,
+        "posture": 14,
+        "feats": [
+          {
+            "kind": "step",
+            "at": 3,
+            "angle": 74,
+            "speed": 0.95
+          },
+          {
+            "kind": "thunder",
+            "at": 6,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.2,
+                "radius": 2.6
+              }
+            ],
+            "posture": 0.5,
+            "force": 0.6
+          },
+          {
+            "kind": "step",
+            "at": 9,
+            "angle": -74,
+            "speed": 0.95
+          },
+          {
+            "kind": "thunder",
+            "at": 12,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.2,
+                "radius": 2.6
+              }
+            ],
+            "posture": 0.5,
+            "force": 0.6
+          },
+          {
+            "kind": "step",
+            "at": 15,
+            "angle": 74,
+            "speed": 0.95
+          },
+          {
+            "kind": "thunder",
+            "at": 18,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.2,
+                "radius": 2.6
+              }
+            ],
+            "posture": 0.5,
+            "force": 0.6
+          },
+          {
+            "kind": "step",
+            "at": 21,
+            "angle": -74,
+            "speed": 0.95
+          },
+          {
+            "kind": "thunder",
+            "at": 24,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.2,
+                "radius": 2.6
+              }
+            ],
+            "posture": 0.5,
+            "force": 0.6
+          },
+          {
+            "kind": "step",
+            "at": 27,
+            "angle": 74,
+            "speed": 0.95
+          },
+          {
+            "kind": "thunder",
+            "at": 30,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.2,
+                "radius": 2.6
+              }
+            ],
+            "posture": 0.5,
+            "force": 0.6
+          },
+          {
+            "kind": "step",
+            "at": 33,
+            "angle": -74,
+            "speed": 0.95
+          },
+          {
+            "kind": "thunder",
+            "at": 36,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.2,
+                "radius": 2.6
+              }
+            ],
+            "posture": 0.5,
+            "force": 0.6
+          },
+          {
+            "kind": "thunder",
+            "at": 44,
+            "bolts": [
+              {
+                "after": 0,
+                "aside": 0,
+                "ahead": 2.4,
+                "radius": 4.5
+              },
+              {
+                "after": 3,
+                "aside": 6.0,
+                "ahead": 2.4,
+                "radius": 2.4
+              },
+              {
+                "after": 4,
+                "aside": 3.0,
+                "ahead": 7.6,
+                "radius": 2.4
+              },
+              {
+                "after": 5,
+                "aside": -3.0,
+                "ahead": 7.6,
+                "radius": 2.4
+              },
+              {
+                "after": 6,
+                "aside": -6.0,
+                "ahead": 2.4,
+                "radius": 2.4
+              },
+              {
+                "after": 7,
+                "aside": -3.0,
+                "ahead": -2.8,
+                "radius": 2.4
+              },
+              {
+                "after": 8,
+                "aside": 3.0,
+                "ahead": -2.8,
+                "radius": 2.4
+              }
+            ],
+            "posture": 1.6,
+            "force": 2.4
+          }
+        ]
+      },
+      "distance": 0.1,
+      "wide": 0.4,
+      "through": false,
+      "rest": 420,
+      "qi": 0.08
+    }
+  }
+}

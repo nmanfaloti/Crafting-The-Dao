@@ -1,0 +1,45 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:dongying",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 30,
+    "posture": 70,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#2E6BE8",
+      "bright": "#DCEBFF"
+    },
+    "look": "moon_cut",
+    "shape": {
+      "kind": "moon_cut",
+      "field": 40,
+      "cuts": 1,
+      "low": 0.7,
+      "over": 1.6,
+      "delay": 100,
+      "gap": 0,
+      "warn": 26,
+      "push": 0.6,
+      "lift": 0.4
+    }
+  }
+}

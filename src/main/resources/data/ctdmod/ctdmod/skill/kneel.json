@@ -1,0 +1,48 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_ground",
+    "strike": 9,
+    "length": 16,
+    "pace": 0.2
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:namgung",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 7,
+    "posture": 70,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#3E8CFF",
+      "bright": "#D6ECFF"
+    },
+    "look": "kneel",
+    "shape": {
+      "kind": "edict",
+      "field": 18,
+      "swords": 6,
+      "apart": 7,
+      "lee": 5,
+      "wide": 1.4,
+      "waves": 1,
+      "high": 9,
+      "delay": 48,
+      "gap": 0,
+      "warn": 40,
+      "push": 1.1,
+      "lift": 0.5
+    }
+  }
+}

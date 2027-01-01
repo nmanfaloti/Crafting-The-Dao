@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -15,7 +16,6 @@ import com.google.common.base.Preconditions;
 
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameHearthBlock;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
 import net.ctd.ctdmod.block.decor.Ambiences;
@@ -40,13 +40,10 @@ import net.ctd.ctdmod.block.formation.FormationFlagBlock;
 import net.ctd.ctdmod.block.formation.FormationRuneBlock;
 import net.ctd.ctdmod.blockentity.alchemy.AlchemyCauldronEntity;
 import net.ctd.ctdmod.combat.foe.TrainingDummyBlock;
-import net.ctd.ctdmod.core.MainCreativeTab;
 import net.ctd.ctdmod.multiblock.MultiblockFillerBlock;
 import net.ctd.ctdmod.multiblock.MultiblockPartBlock;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -84,8 +81,7 @@ public class CTDBlocks {
             // Same hardness as the vanilla cauldron; needs a stone pickaxe or better to drop
             // (see the mineable/pickaxe and needs_stone_tool tags and the loot table)
             props -> new AlchemyCauldron(props.noOcclusion().mapColor(MapColor.STONE)
-                    .strength(2.0f).requiresCorrectToolForDrops().sound(SoundType.STONE)),
-            CTDCreativeTabIds.ALCHEMY
+                    .strength(2.0f).requiresCorrectToolForDrops().sound(SoundType.STONE))
     );
 
     // Cauldron cores of the multiblock tiers (see data/ctdmod/ctdmod/cauldron_tier/)
@@ -108,8 +104,7 @@ public class CTDBlocks {
             "Flame Brazier",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "flame_hearth"),
             props -> new FlameHearthBlock(props.noOcclusion().mapColor(MapColor.STONE)
-                    .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.COPPER)),
-            CTDCreativeTabIds.ALCHEMY
+                    .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.COPPER))
     );
 
     /** Where a venomous insect is raised. */
@@ -117,40 +112,35 @@ public class CTDBlocks {
             "Insect Jar",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "insect_jar"),
             props -> new net.ctd.ctdmod.insect.InsectJarBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.GLASS)),
-            net.ctd.ctdmod.insect.InsectJarItem::new,
-            CTDCreativeTabIds.ALCHEMY
+            net.ctd.ctdmod.insect.InsectJarItem::new
     );
 
     /** Holds Qi for the herbs. */
     public static final BlockDefinition<net.ctd.ctdmod.garden.SpiritSoilBlock> SPIRIT_SOIL = block(
             "Spirit Soil",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_soil"),
-            props -> new net.ctd.ctdmod.garden.SpiritSoilBlock(props.mapColor(MapColor.DIRT).strength(0.6f).sound(SoundType.ROOTED_DIRT).lightLevel(net.ctd.ctdmod.garden.SpiritSoilBlock::light)),
-            CTDCreativeTabIds.ALCHEMY
+            props -> new net.ctd.ctdmod.garden.SpiritSoilBlock(props.mapColor(MapColor.DIRT).strength(0.6f).sound(SoundType.ROOTED_DIRT).lightLevel(net.ctd.ctdmod.garden.SpiritSoilBlock::light))
     );
 
     /** Where bees awaken. */
     public static final BlockDefinition<net.ctd.ctdmod.garden.SpiritHiveBlock> SPIRIT_HIVE = block(
             "Spirit Hive",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "spirit_hive"),
-            props -> new net.ctd.ctdmod.garden.SpiritHiveBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD)),
-            CTDCreativeTabIds.ALCHEMY
+            props -> new net.ctd.ctdmod.garden.SpiritHiveBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD))
     );
 
     /** Herbs hang there to dry. */
     public static final BlockDefinition<net.ctd.ctdmod.remedy.DryingRackBlock> DRYING_RACK = block(
             "Drying Rack",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "drying_rack"),
-            props -> new net.ctd.ctdmod.remedy.DryingRackBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD)),
-            CTDCreativeTabIds.ALCHEMY
+            props -> new net.ctd.ctdmod.remedy.DryingRackBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD))
     );
 
     /** Cooks spirit dishes over a fire. */
     public static final BlockDefinition<net.ctd.ctdmod.cuisine.CookingPotBlock> COOKING_POT = block(
             "Spirit Cooking Pot",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cooking_pot"),
-            props -> new net.ctd.ctdmod.cuisine.CookingPotBlock(props.noOcclusion().mapColor(MapColor.METAL).strength(2).sound(SoundType.LANTERN)),
-            CTDCreativeTabIds.ALCHEMY
+            props -> new net.ctd.ctdmod.cuisine.CookingPotBlock(props.noOcclusion().mapColor(MapColor.METAL).strength(2).sound(SoundType.LANTERN))
     );
 
     /** A table for a whole pot, shared by a sect. */
@@ -158,24 +148,21 @@ public class CTDBlocks {
             "Feast Table",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "feast"),
             props -> new net.ctd.ctdmod.cuisine.FeastBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD)),
-            net.ctd.ctdmod.cuisine.FeastItem::new,
-            CTDCreativeTabIds.ALCHEMY
+            net.ctd.ctdmod.cuisine.FeastItem::new
     );
 
     /** Where the herbalist of a village works. */
     public static final BlockDefinition<net.ctd.ctdmod.village.HerbStallBlock> HERB_STALL = block(
             "Herb Stall",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "herb_stall"),
-            props -> new net.ctd.ctdmod.village.HerbStallBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD)),
-            CTDCreativeTabIds.ALCHEMY
+            props -> new net.ctd.ctdmod.village.HerbStallBlock(props.noOcclusion().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD))
     );
 
     /** Turns dried herbs to powder. */
     public static final BlockDefinition<net.ctd.ctdmod.remedy.MortarBlock> MORTAR = block(
             "Mortar",
             ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "mortar"),
-            props -> new net.ctd.ctdmod.remedy.MortarBlock(props.noOcclusion().mapColor(MapColor.STONE).strength(1.5f).sound(SoundType.STONE)),
-            CTDCreativeTabIds.ALCHEMY
+            props -> new net.ctd.ctdmod.remedy.MortarBlock(props.noOcclusion().mapColor(MapColor.STONE).strength(1.5f).sound(SoundType.STONE))
     );
 
     /** A body of straw to learn to fight. */
@@ -197,8 +184,7 @@ public class CTDBlocks {
             // Même dureté que les minerais ; il faut une pioche en fer (tags mineable/pickaxe et needs_iron_tool)
             props -> new SpiritStones(props.noOcclusion().mapColor(MapColor.STONE)
                     .strength(3.0f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST)
-                    .lightLevel(state -> SpiritStones.LUMIERE)),
-            CTDCreativeTabIds.ALCHEMY
+                    .lightLevel(state -> SpiritStones.LUMIERE))
     );
 
     public static final BlockDefinition<SpiritVein> SPIRIT_VEIN = block(
@@ -207,8 +193,7 @@ public class CTDBlocks {
             // Même dureté que les minerais des abîmes ; un piston ne peut pas la rapporter à la maison
             props -> new SpiritVein(props.mapColor(MapColor.DEEPSLATE).pushReaction(PushReaction.BLOCK)
                     .strength(4.5f, 3.0f).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE)
-                    .lightLevel(state -> SpiritVein.LUMIERE)),
-            CTDCreativeTabIds.ALCHEMY
+                    .lightLevel(state -> SpiritVein.LUMIERE))
     );
 
     public static final BlockDefinition<FormationCoreBlock> FORMATION_CORE = block(
@@ -415,8 +400,7 @@ public class CTDBlocks {
             float strength, SoundType sound) {
         return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
                 props -> new AlchemyCauldron(props.noOcclusion().mapColor(color)
-                        .strength(strength).requiresCorrectToolForDrops().sound(sound)),
-                CTDCreativeTabIds.ALCHEMY);
+                        .strength(strength).requiresCorrectToolForDrops().sound(sound)));
     }
 
     /** A multiblock piece; see-through so that a formed (invisible) piece hides nothing behind it. */
@@ -425,8 +409,7 @@ public class CTDBlocks {
         BlockDefinition<MultiblockPartBlock> definition = block(englishName,
                 ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
                 props -> new MultiblockPartBlock(props.noOcclusion().mapColor(color)
-                        .strength(strength).requiresCorrectToolForDrops().sound(sound)),
-                CTDCreativeTabIds.ALCHEMY);
+                        .strength(strength).requiresCorrectToolForDrops().sound(sound)));
         MULTIBLOCK_PARTS.add(definition);
         return definition;
     }
@@ -440,29 +423,21 @@ public class CTDBlocks {
         return Collections.unmodifiableList(BLOCKS);
     }
 
-    /**
-     * Registers a block and its item with default item factory, no creative tab.
-     *
-     * @param englishName   The readable English name of the block.
-     * @param id            The {@link ResourceLocation} for the block (this mod's namespace).
-     * @param blockSupplier Factory for the block from {@link Properties}.
-     * @return A {@link BlockDefinition} for the block and its item.
-     */
-    private static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier){
-        return block(englishName, id, blockSupplier, null, null);
+    /** The furniture of the sects. To call once the blocks are registered. */
+    public static Stream<BlockDefinition<?>> decor() {
+        return BLOCKS.stream().filter(definition -> definition.block().getClass().getPackage().equals(DecorBlock.class.getPackage()));
     }
 
     /**
-     * Registers a block and its item with default item factory and optional creative tab.
+     * Registers a block and its item with default item factory.
      *
      * @param englishName   The readable English name of the block.
      * @param id            The {@link ResourceLocation} for the block (this mod's namespace).
      * @param blockSupplier Factory for the block from {@link Properties}.
-     * @param group         The creative tab for the block's item, or {@code null}.
      * @return A {@link BlockDefinition} for the block and its item.
      */
-    static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier, final ResourceKey<CreativeModeTab> group){
-        return block(englishName, id, blockSupplier, null, group);
+    static <T extends Block> BlockDefinition<T> block(final String englishName, final ResourceLocation id,  final Function<Properties, T> blockSupplier){
+        return block(englishName, id, blockSupplier, null);
     }
 
     /**
@@ -475,7 +450,6 @@ public class CTDBlocks {
     * @param id            The {@link ResourceLocation} identifying the block (must belong to this mod's namespace).
     * @param blockSupplier A factory function that takes {@link Properties} and returns the block instance.
     * @param itemFactory   (Optional) A factory to create a custom {@link BlockItem}. If {@code null}, a default item is used.
-    * @param group         (Optional) The creative mode tab where the block’s item will appear. If {@code null}, it is added to the main CTD tab.
     * 
     * @return A {@link BlockDefinition} object containing both the block and its registered item.
     * 
@@ -486,8 +460,7 @@ public class CTDBlocks {
             final String englishName,
             final ResourceLocation id,
             final Function<Properties, T> blockSupplier,
-            @Nullable final BiFunction<Block, Item.Properties, BlockItem> itemFactory,
-            @Nullable final ResourceKey<CreativeModeTab> group) {
+            @Nullable final BiFunction<Block, Item.Properties, BlockItem> itemFactory) {
         Preconditions.checkArgument(id.getNamespace().equals(CTDMod.MODID), "Can only register for CTDMod");
 
         // Enregistrement du bloc via NeoForge DeferredRegister
@@ -510,11 +483,6 @@ public class CTDBlocks {
 
         final var itemDef = new ItemDefinition<>(englishName, deferredItem);
 
-        if (group != null) {
-            MainCreativeTab.addExternal(group, itemDef);
-        } else {
-            MainCreativeTab.add(itemDef);
-        }
         final BlockDefinition<T> definition = new BlockDefinition<>(englishName, deferredBlock, itemDef);
 
         BLOCKS.add(definition);

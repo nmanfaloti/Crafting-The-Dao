@@ -17,6 +17,7 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceKey;
@@ -84,7 +85,9 @@ public record Sect(TextColor color, ResourceLocation path, Map<String, Member> m
 
     /** "Expert of Mount Hua": a rank named by its sect, that knows how its own name is told in each language. */
     public static Component title(ResourceLocation sect, String rank) {
-        return Component.translatable("sect_rank.ctdmod." + rank, Component.translatable(sect.toLanguageKey("sect")));
+        String own = sect.toLanguageKey("sect_title", rank);
+        // some have a name of their own
+        return Language.getInstance().has(own) ? Component.translatable(own) : Component.translatable("sect_rank.ctdmod." + rank, Component.translatable(sect.toLanguageKey("sect")));
     }
 
     /** Makes someone a member, if there is such a rank. */

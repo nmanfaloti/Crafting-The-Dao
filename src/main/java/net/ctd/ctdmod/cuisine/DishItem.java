@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.cuisine;
 
+import java.util.stream.Stream;
 import java.util.List;
 import java.util.Optional;
 import net.ctd.ctdmod.core.definition.CTDDataComponents;
@@ -10,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
@@ -73,11 +73,8 @@ public class DishItem extends CTDBaseItem {
     }
 
     @Override
-    public void addToAlchemyCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-        output.accept(of(dish.isDubious() ? Quality.BLAND : Quality.GOOD));
-        if (!dish.isDubious()) {
-            output.accept(of(Quality.HEAVENLY));
-        }
+    public Stream<ItemStack> shown() {
+        return dish.isDubious() ? Stream.of(of(Quality.BLAND)) : Stream.of(of(Quality.GOOD), of(Quality.HEAVENLY));
     }
 
     /** How good it is, what it does and for how long. */

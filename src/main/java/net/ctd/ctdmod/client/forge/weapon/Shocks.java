@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Brings the {@link Shock}s of a movement into the world, in the light of the weapon that strikes. */
 public final class Shocks {
+    private static final int TICKS = 20;
     /** How far above the ground they may still be when their blow meets it, in blocks. */
     private static final double LANDS = 5;
 
@@ -103,8 +104,30 @@ public final class Shocks {
                 Vec3 aside = heading.cross(new Vec3(0, 1, 0)).scale(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
                 WorldEffects.add(new InkShock(at, heading, aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
             }
+            case HUNG_CUTS -> WorldEffects.add(new HungCuts(at, heading.toVector3f(), shock.size(), shock.far(), shock.delay() * TICKS));
+            case BLACK_ARC -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new BlackArcShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
+            case STAR_ARC -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new StarArcShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
             case WATER -> WorldEffects.add(new WaterShock(new Vec3(at.x, under(body).y, at.z), shock.size()));
             case TWO_INKS -> WorldEffects.add(new TwoInksShock(body, shock));
+            case SKY_BLADE -> {
+                float roll = shock.roll() * Mth.DEG_TO_RAD;
+                Vector3f aside = heading.toVector3f().cross(0, 1, 0).mul(Mth.cos(roll)).add(0, Mth.sin(roll), 0);
+                WorldEffects.add(new SkyBladeShock(at, heading.toVector3f(), aside, shock.size(), shock.arc() * Mth.DEG_TO_RAD));
+            }
+            case PLANTED_SWORD -> {
+                Vec3 way = heading.yRot(-shock.roll() * Mth.DEG_TO_RAD);
+                Vec3 foot = body.position().add(way.scale(shock.ahead()));
+                WorldEffects.add(new PlantedSwordShock(body.level(), new Vec3(foot.x, under(body).y, foot.z), way.toVector3f().cross(0, 1, 0), shock.size()));
+            }
+            case PRESSURE -> WorldEffects.add(new PressureShock(under(body), shock.size()));
             case CRESCENT -> {
                 float roll = shock.roll() * Mth.DEG_TO_RAD;
                 Vector3f way = heading.toVector3f();

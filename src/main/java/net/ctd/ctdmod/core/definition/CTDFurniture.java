@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.api.CTDCreativeTabIds;
 import net.ctd.ctdmod.village.murim.furniture.BrickStoveBlock;
 import net.ctd.ctdmod.village.murim.furniture.FurnitureBlock;
 import net.ctd.ctdmod.village.murim.furniture.MurimBedBlock;
@@ -170,7 +169,7 @@ public final class CTDFurniture {
     }
 
     private static <T extends Block> BlockDefinition<T> add(String name, String id, Function<Properties, T> block) {
-        BlockDefinition<T> definition = CTDBlocks.block(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), block, CTDCreativeTabIds.MURIM);
+        BlockDefinition<T> definition = CTDBlocks.block(name, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, id), block);
         ALL.add(definition);
         return definition;
     }

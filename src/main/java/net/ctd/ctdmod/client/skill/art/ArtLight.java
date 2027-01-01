@@ -11,6 +11,7 @@ import net.ctd.ctdmod.skill.art.ArtColor;
 import it.unimi.dsi.fastutil.floats.FloatUnaryOperator;
 import net.ctd.ctdmod.client.vfx.DragonBody;
 import net.ctd.ctdmod.client.vfx.GoldenHand;
+import net.ctd.ctdmod.client.vfx.GreatSwords;
 import net.ctd.ctdmod.client.vfx.IronBrush;
 import net.ctd.ctdmod.client.vfx.Hologram;
 import net.ctd.ctdmod.client.vfx.TigerBody;
@@ -225,6 +226,23 @@ public final class ArtLight {
             Vector3f front = ahead.toVector3f();
             front.fma(-front.dot(up), up).normalize();
             WarPikes.paint(fx, model, local(foot), up, front, size, rgb, heat, shown);
+        }
+    }
+
+    /**
+     * A great sword of the Namgung, painted at once, under all the light.
+     *
+     * @param point where its point is
+     * @param grip  the way from its point to its grip, of length 1
+     * @param wide  the way its guard goes, as far as it is square to them
+     * @param heat  how much of its Qi runs over the blade, 0 to 1
+     */
+    public void greatSword(Vec3 point, Vec3 grip, Vec3 wide, float size, int rgb, float heat, float shown) {
+        if (shown > 0.01f) {
+            Vector3f up = grip.toVector3f();
+            Vector3f across = wide.toVector3f();
+            across.fma(-across.dot(up), up).normalize();
+            GreatSwords.paint(fx, local(point), up, across, size, rgb, heat, shown);
         }
     }
 

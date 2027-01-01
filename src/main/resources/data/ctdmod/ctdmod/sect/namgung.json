@@ -4,7 +4,7 @@
   "members": {
     "disciple": {
       "skill": "disciple",
-      "style": "sword/swallow",
+      "style": "sword/emperor",
       "outfit": "ctdmod:namgung_disciple",
       "weapon": {
         "item": "ctdmod:namgung_disciple_sword",
@@ -19,7 +19,7 @@
     },
     "expert": {
       "skill": "expert",
-      "style": "sword/swallow",
+      "style": "sword/emperor",
       "outfit": "ctdmod:namgung_expert",
       "weapon": {
         "item": "ctdmod:namgung_expert_sword",
@@ -38,7 +38,7 @@
     },
     "master": {
       "skill": "master",
-      "style": "sword/swallow",
+      "style": "sword/emperor",
       "outfit": "ctdmod:namgung_master",
       "weapon": {
         "item": "ctdmod:namgung_master_sword",
@@ -60,23 +60,364 @@
     },
     "leader": {
       "skill": "master",
-      "style": "sword/swallow",
+      "style": "sword/emperor",
       "outfit": "ctdmod:namgung_leader",
       "weapon": {
         "item": "ctdmod:namgung_leader_sword",
         "drops": 0.05
       },
-      "arts": [
-        {
-          "skill": "ctdmod:azure_columns"
+      "arts": [],
+      "leader": {
+        "vigor": {
+          "health": 400,
+          "each_player_more": 0.5,
+          "steady": 0.75
         },
-        {
-          "skill": "ctdmod:azure_decree"
+        "arena": {
+          "radius": 48,
+          "forgets": 600
         },
-        {
-          "skill": "ctdmod:sky_divided"
-        }
-      ]
+        "phases": [
+          {
+            "from": 1,
+            "rest": 110,
+            "arts": [
+              "ctdmod:azure_columns",
+              "ctdmod:azure_decree"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  0,
+                  9,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 14,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 620,
+              "lasts": 124,
+              "opens": 60,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 14,
+                    "posture": 40,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#3E8CFF",
+                      "bright": "#D6ECFF"
+                    },
+                    "look": "sky_tower",
+                    "shape": {
+                      "kind": "edict",
+                      "field": 40,
+                      "swords": 6,
+                      "apart": 8,
+                      "lee": 6,
+                      "wide": 1.5,
+                      "waves": 1,
+                      "high": 9,
+                      "delay": 84,
+                      "gap": 0,
+                      "warn": 62,
+                      "push": 1.1,
+                      "lift": 0.5,
+                      "tower": 20,
+                      "foot": 6,
+                      "scar": 2
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.65,
+            "rest": 95,
+            "arts": [
+              "ctdmod:sky_divided",
+              "ctdmod:kneel"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  9
+                ],
+                [
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  8,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  8
+                ]
+              ],
+              "rest": 10,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 160,
+              "every": 620,
+              "lasts": 166,
+              "opens": 70,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 13,
+                    "posture": 36,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#3E8CFF",
+                      "bright": "#D6ECFF"
+                    },
+                    "look": "sky_tower",
+                    "shape": {
+                      "kind": "edict",
+                      "field": 40,
+                      "swords": 6,
+                      "apart": 9,
+                      "lee": 6,
+                      "wide": 1.5,
+                      "waves": 2,
+                      "high": 9,
+                      "delay": 74,
+                      "gap": 58,
+                      "warn": 50,
+                      "push": 1.1,
+                      "lift": 0.5,
+                      "breaks": 3,
+                      "tower": 22,
+                      "foot": 6,
+                      "scar": 2
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "from": 0.3,
+            "rest": 75,
+            "arts": [
+              "ctdmod:imperial_avenue",
+              "ctdmod:kneel"
+            ],
+            "flow": {
+              "chains": [
+                [
+                  0,
+                  0,
+                  0,
+                  7
+                ],
+                [
+                  7,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "rest": 7,
+              "vanishes": 0,
+              "answers": {
+                "flees": 9,
+                "pressed": 4,
+                "again": 80
+              }
+            },
+            "trial": {
+              "first": 260,
+              "every": 640,
+              "lasts": 168,
+              "opens": 70,
+              "rises": 3,
+              "waves": [
+                {
+                  "at": 6,
+                  "movement": "martial",
+                  "art": {
+                    "type": "ctdmod:qi_art",
+                    "ward": "dodge",
+                    "damage": 10,
+                    "posture": 26,
+                    "growth": 0.1,
+                    "against_players": 0.8,
+                    "color": {
+                      "deep": "#3E8CFF",
+                      "bright": "#D6ECFF"
+                    },
+                    "look": "sky_divided",
+                    "shape": {
+                      "kind": "swords",
+                      "range": 40,
+                      "count": 8,
+                      "radius": 2.4,
+                      "delay": 26,
+                      "gap": 6,
+                      "warn": 18,
+                      "push": 0.35,
+                      "lift": 0.4,
+                      "spread": 10,
+                      "high": 9,
+                      "length": 16,
+                      "half": 1.7,
+                      "waits": 14,
+                      "every": 8,
+                      "scar": 1.5
+                    }
+                  }
+                }
+              ]
+            },
+            "grounds": [
+              {
+                "first": 70,
+                "every": 90,
+                "art": {
+                  "type": "ctdmod:qi_art",
+                  "ward": "dodge",
+                  "damage": 7,
+                  "posture": 16,
+                  "growth": 0.1,
+                  "against_players": 0.8,
+                  "color": {
+                    "deep": "#3E8CFF",
+                    "bright": "#D6ECFF"
+                  },
+                  "look": "azure_columns",
+                  "shape": {
+                    "kind": "swords",
+                    "range": 40,
+                    "count": 1,
+                    "radius": 2.3,
+                    "delay": 18,
+                    "gap": 1,
+                    "warn": 18,
+                    "push": 0.35,
+                    "lift": 0.4,
+                    "stays": 34,
+                    "scar": 1
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ultimate": {
+          "art": "ctdmod:emperors_sky",
+          "from": 0.3,
+          "every": 800,
+          "falls": 198,
+          "opens": 80
+        },
+        "turn": {
+          "type": "ctdmod:qi_art",
+          "ward": "dodge",
+          "damage": 6,
+          "posture": 20,
+          "growth": 0.1,
+          "against_players": 0.8,
+          "color": {
+            "deep": "#3E8CFF",
+            "bright": "#D6ECFF"
+          },
+          "look": "azure_columns",
+          "shape": {
+            "kind": "blasts",
+            "pattern": "one",
+            "aim": "author",
+            "range": 12,
+            "radius": 9,
+            "high": 4,
+            "push": 1.3,
+            "lift": 0.5
+          }
+        },
+        "held": 60,
+        "leaves": [
+          "ctdmod:kneel",
+          "ctdmod:imperial_avenue",
+          "ctdmod:emperors_sky"
+        ],
+        "experience": 300,
+        "world": {
+          "dimension": "ctdmod:azure_palace",
+          "place": "azure_palace",
+          "phase": 1,
+          "passes": 45
+        },
+        "bar": "blue"
+      }
     }
   }
 }

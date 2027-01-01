@@ -1,0 +1,52 @@
+{
+  "realm": 12,
+  "qi": 0.28,
+  "gesture": {
+    "movement": "art_sky",
+    "strike": 12,
+    "length": 19,
+    "pace": 0.1
+  },
+  "mastery": {
+    "uses": [
+      25,
+      75,
+      175,
+      350
+    ],
+    "cheaper": 0.08
+  },
+  "sect": "ctdmod:namgung",
+  "effect": {
+    "type": "ctdmod:qi_art",
+    "ward": "dodge",
+    "damage": 22,
+    "posture": 60,
+    "growth": 0.1,
+    "against_players": 0.8,
+    "color": {
+      "deep": "#3E8CFF",
+      "bright": "#D6ECFF"
+    },
+    "look": "sky_tower",
+    "shape": {
+      "kind": "edict",
+      "field": 40,
+      "swords": 6,
+      "apart": 9,
+      "lee": 6,
+      "wide": 1.5,
+      "waves": 3,
+      "high": 9,
+      "delay": 72,
+      "gap": 54,
+      "warn": 46,
+      "push": 1.1,
+      "lift": 0.5,
+      "breaks": 2,
+      "tower": 22,
+      "foot": 6,
+      "scar": 3
+    }
+  }
+}

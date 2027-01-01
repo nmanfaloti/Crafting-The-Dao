@@ -5,6 +5,7 @@ import static net.ctd.ctdmod.gametest.CombatGameTests.check;
 import static net.ctd.ctdmod.gametest.SectArtScoreGameTests.head;
 import static net.ctd.ctdmod.gametest.SectArtScoreGameTests.here;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -21,21 +22,34 @@ import net.ctd.ctdmod.skill.art.QiArt;
 import net.ctd.ctdmod.skill.art.score.Beat;
 import net.ctd.ctdmod.skill.art.score.Score;
 import net.ctd.ctdmod.skill.art.score.ScoreShape;
-import net.ctd.ctdmod.skill.art.shape.LanternsShape;
-import net.ctd.ctdmod.skill.art.shape.LineShape;
-import net.ctd.ctdmod.skill.art.shape.PalmsShape;
-import net.ctd.ctdmod.skill.art.shape.RollerShape;
+import net.ctd.ctdmod.skill.art.shape.BlackSunShape;
 import net.ctd.ctdmod.skill.art.shape.BlastShape;
 import net.ctd.ctdmod.skill.art.shape.BoardShape;
 import net.ctd.ctdmod.skill.art.shape.ClosingShape;
+import net.ctd.ctdmod.skill.art.shape.ConstellationShape;
+import net.ctd.ctdmod.skill.art.shape.DemonStepsShape;
+import net.ctd.ctdmod.skill.art.shape.EdictShape;
 import net.ctd.ctdmod.skill.art.shape.FieldShape;
 import net.ctd.ctdmod.skill.art.shape.GrateShape;
-import net.ctd.ctdmod.skill.art.shape.WheelShape;
-import net.ctd.ctdmod.skill.art.shape.WhirlShape;
+import net.ctd.ctdmod.skill.art.shape.HighTideShape;
+import net.ctd.ctdmod.skill.art.shape.LanternsShape;
+import net.ctd.ctdmod.skill.art.shape.LastLightShape;
+import net.ctd.ctdmod.skill.art.shape.LineShape;
+import net.ctd.ctdmod.skill.art.shape.MoonCutShape;
+import net.ctd.ctdmod.skill.art.shape.PalmsShape;
+import net.ctd.ctdmod.skill.art.shape.RainCutsShape;
+import net.ctd.ctdmod.skill.art.shape.RelayShape;
+import net.ctd.ctdmod.skill.art.shape.RollerShape;
+import net.ctd.ctdmod.skill.art.shape.SheatheShape;
 import net.ctd.ctdmod.skill.art.shape.SkySpearShape;
+import net.ctd.ctdmod.skill.art.shape.SootShape;
 import net.ctd.ctdmod.skill.art.shape.SpiderShape;
 import net.ctd.ctdmod.skill.art.shape.SwoopShape;
+import net.ctd.ctdmod.skill.art.shape.SwordsShape;
+import net.ctd.ctdmod.skill.art.shape.ThroneShape;
 import net.ctd.ctdmod.skill.art.shape.TideShape;
+import net.ctd.ctdmod.skill.art.shape.WheelShape;
+import net.ctd.ctdmod.skill.art.shape.WhirlShape;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,13 +98,17 @@ public class LeaderFightGameTests {
     @GameTest(template = "empty")
     public static void whoeverStandsStillIsStruck(GameTestHelper h) {
         Vec3 middle = h.absoluteVec(new Vec3(4.5, 1, 4.5));
+        List<String> misses = new ArrayList<>();
         eachPhase(h, (rules, phase) -> ownArts(phase).forEach(art -> {
             ScoreShape shape = (ScoreShape) art.shape();
-            // one stands far from the middle for what closes on it, and on this side of the wall of the test for what runs over the ground
-            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape || shape instanceof WhirlShape ? 3 : 7);
+            // one stands far from the middle for what closes on it, on this side of the wall of the test for what runs over the ground, and off the rocks
+            Vec3 prey = middle.add(0, 0, shape instanceof ClosingShape closing ? closing.to() + 2 : shape instanceof RollerShape || shape instanceof WhirlShape || shape instanceof HighTideShape || shape instanceof SheatheShape || shape instanceof ThroneShape || shape instanceof DemonStepsShape ? 3 : 7);
             Score score = written(h, shape, middle, prey);
-            check(h, score.beats().stream().anyMatch(beat -> touches(beat, body(new Vec3(prey.x, ground(score, prey), prey.z)))), shape + " misses who does not move");
+            if (score.beats().stream().noneMatch(beat -> touches(beat, body(new Vec3(prey.x, ground(score, prey), prey.z))))) {
+                misses.add(shape.kind());
+            }
         }));
+        check(h, misses.isEmpty(), "they miss who does not move: " + misses);
         h.succeed();
     }
 
@@ -149,6 +167,32 @@ public class LeaderFightGameTests {
                     check(h, Math.max(beast.radius(), beast.falls()) + 0.3 <= RUN * beast.timing().warn() && beast.last() >= beast.timing().warn(), "no time to leave: " + beast);
                     check(h, beast.reach() * Math.sqrt(2) > 2 * beast.radius() + 1.2, "no room between its legs: " + beast);
                 }
+                case RelayShape relay -> {
+                    check(h, relay.finale() + 0.3 <= RUN * relay.timing().warn(), "no time to leave the middle: " + relay);
+                    check(h, relay.half() + 0.3 <= RUN * Math.min(relay.timing().warn(), relay.last()), "no time to leave a way: " + relay);
+                }
+                case ConstellationShape sky -> {
+                    check(h, sky.half() + 0.3 <= RUN * sky.timing().warn(), "no time to leave a wall: " + sky);
+                    // the next figure is told while the walls still stand, and never strikes before they fall
+                    check(h, sky.figures().size() == 1 || sky.timing().gap() > sky.lasts() && sky.timing().gap() - sky.timing().warn() <= sky.lasts(), "two skies at once: " + sky);
+                }
+                case SwordsShape swords -> {
+                    check(h, Math.max(swords.radius(), swords.half()) + 0.3 <= RUN * swords.timing().warn(), "no time to leave a sword: " + swords);
+                    check(h, swords.length() == 0 || swords.waits() > 0 && swords.every() > 2, "no time to see which one topples: " + swords);
+                }
+                // from one shelter to the next on their circle, they are as far as it is wide when six stand
+                case EdictShape edict -> {
+                    check(h, edict.swords() == 6 && edict.apart() + edict.lee() / 2 <= RUN * edict.timing().warn(), "no time to reach a shelter: " + edict);
+                    check(h, edict.wide() > 0.9 && edict.swords() > edict.breaks() * (edict.waves() - 1), "no shelter is left: " + edict);
+                }
+                case SheatheShape ways -> check(h, ways.half() + 0.3 <= RUN * ways.waits(), "no time to leave the last way: " + ways);
+                case RainCutsShape rain -> check(h, 2 * rain.half() + 0.6 <= RUN * rain.waits(), "no room between them: " + rain);
+                // one jumps over it: rocks only help
+                case HighTideShape tide -> check(h, tide.low() < 1 && tide.timing().warn() >= 20 && tide.timing().gap() >= 20, "no time to jump again: " + tide);
+                case MoonCutShape moon -> check(h, moon.low() < 1 && moon.over() > 1.5 && moon.over() < 1.8 && moon.timing().warn() >= 16 && moon.timing().gap() >= moon.timing().warn(), "nobody can tell which it is: " + moon);
+                case SootShape soot -> check(h, soot.half() + 0.3 <= RUN * soot.timing().warn() && soot.trails() < 9, "no room beside the trails: " + soot);
+                case BlackSunShape sun -> check(h, sun.apart() + sun.lee() <= RUN * sun.timing().warn() && Math.toRadians(sun.turns()) * sun.lee() < RUN, "nobody can stay in a shadow: " + sun);
+                case LastLightShape light -> check(h, light.radius() + 0.3 <= RUN * light.timing().warn() && light.to() > 3 * light.radius(), "no clean corner: " + light);
                 default -> h.fail("nobody checked that this can be avoided: " + art.shape());
             }
         }));

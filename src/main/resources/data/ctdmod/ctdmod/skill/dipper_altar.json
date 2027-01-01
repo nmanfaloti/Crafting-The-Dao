@@ -20,53 +20,30 @@
   "effect": {
     "type": "ctdmod:qi_art",
     "ward": "dodge",
-    "damage": 12,
-    "posture": 30,
+    "damage": 7,
+    "posture": 16,
     "growth": 0.1,
     "against_players": 0.8,
     "color": {
-      "deep": "#FFC229",
-      "bright": "#FFF6C8"
+      "deep": "#FFA62B",
+      "bright": "#FFF3CC"
     },
     "look": "dipper_altar",
     "shape": {
-      "kind": "chain",
-      "steps": [
-        {
-          "after": 0,
-          "share": 1,
-          "shape": {
-            "kind": "blasts",
-            "pattern": "dipper",
-            "range": 20,
-            "count": 7,
-            "radius": 2.2,
-            "high": 10,
-            "spread": 6,
-            "delay": 12,
-            "gap": 4,
-            "warn": 10,
-            "lift": 0.25,
-            "scar": 1
-          }
-        },
-        {
-          "after": 34,
-          "share": 2,
-          "shape": {
-            "kind": "blasts",
-            "pattern": "one",
-            "range": 20,
-            "radius": 3.6,
-            "high": 10,
-            "delay": 14,
-            "warn": 14,
-            "push": 0.5,
-            "lift": 0.6,
-            "scar": 2.5
-          }
-        }
-      ]
+      "kind": "constellation",
+      "figures": [
+        "dipper"
+      ],
+      "aim": "target",
+      "range": 22,
+      "size": 8,
+      "half": 0.55,
+      "high": 3.2,
+      "lasts": 50,
+      "again": 12,
+      "delay": 24,
+      "gap": 0,
+      "warn": 22
     }
   }
 }

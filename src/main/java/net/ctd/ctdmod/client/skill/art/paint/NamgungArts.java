@@ -1,5 +1,12 @@
 package net.ctd.ctdmod.client.skill.art.paint;
 
+import static net.ctd.ctdmod.client.skill.art.ArtLight.during;
+import static net.ctd.ctdmod.client.skill.art.ArtLight.fade;
+import static net.ctd.ctdmod.client.skill.art.ArtLight.ramp;
+import static net.ctd.ctdmod.client.skill.art.paint.Touches.burst;
+import static net.ctd.ctdmod.client.skill.art.paint.Touches.up;
+
+import java.util.List;
 import java.util.Map;
 
 import net.ctd.ctdmod.client.forge.weapon.LightBrush.Light;
@@ -7,100 +14,151 @@ import net.ctd.ctdmod.client.skill.art.ArtLight;
 import net.ctd.ctdmod.client.skill.art.ArtPainter;
 import net.ctd.ctdmod.client.skill.art.ArtScene;
 import net.ctd.ctdmod.skill.art.score.Mark;
+import net.ctd.ctdmod.skill.art.shape.SwordsShape;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 
-import static net.ctd.ctdmod.client.skill.art.ArtLight.*;
-import static net.ctd.ctdmod.client.skill.art.paint.Touches.*;
-
-/** Namgung: the azure of the sky, and the sword of an emperor. */
+/** Namgung: the azure of the sky, and the swords of an emperor. */
 public final class NamgungArts {
     public static final Map<String, ArtPainter> LOOKS = Map.of(
-            "azure_columns", new Columns(),
-            "azure_decree", new Decree(),
-            "sky_divided", new GiantStroke(16, 16, Light.SHARD));
+            "azure_columns", new Swords(),
+            "sky_divided", new Swords(),
+            "azure_decree", new Decree());
 
     private NamgungArts() {
     }
 
-    /** Pillars of azure light, a sword in each, run ahead. */
-    private static final class Columns implements ArtPainter {
+    /** Swords as high as a house fall, stay planted, and may topple. */
+    private static final class Swords implements ArtPainter {
+        /** For one block of what it crushes. */
+        private static final float SIZE = 0.72f;
+        private static final float FROM = 30;
+        private static final float GOES = 9;
+
+        private static float size(Mark mark) {
+            return SIZE * mark.size();
+        }
+
+        /** The one that topples from there, if they do. */
+        private static Mark after(List<Mark> marks, Mark fall) {
+            return marks.stream().filter(one -> one.index() == SwordsShape.TOPPLES + fall.index()).findFirst().orElse(null);
+        }
+
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
             for (Mark mark : scene.marks()) {
-                scene.announce(light, mark, time);
+                if (mark.index() >= SwordsShape.TOPPLES || scene.isVague(mark)) {
+                    continue;
+                }
                 float since = time - mark.at();
-                float shown = since < 0 ? 0 : 1 - ramp(since, 7, 9);
+                if (since < 0) {
+                    scene.announce(light, mark, time);
+                    if (time >= mark.from()) {
+                        SkySwords.falls(scene, light, mark, time, size(mark), FROM);
+                    }
+                    continue;
+                }
+                burst(scene, light, mark.place(), mark.size() * 1.25f, since, mark.index());
+                light.pillar(mark.place(), 16, mark.size() * 0.5f, scene.deep(), fade(since, 0, 7));
+                Mark topple = after(scene.marks(), mark);
+                boolean known = topple != null && !scene.isVague(topple);
+                if (known && time >= topple.from()) {
+                    scene.announceStrip(light, topple, time);
+                    SkySwords.topples(scene, light, topple, mark.way(), time, size(mark), 1 - ramp(time, topple.at() + 5, GOES));
+                    continue;
+                }
+                float shown = topple == null ? 1 - ramp(time, mark.until() - GOES, GOES) : 1;
                 if (shown > 0.01f) {
-                    float rise = ramp(since, 0, 3);
-                    float high = 8 * rise;
-                    light.pillar(mark.place(), high, mark.size() * 0.9f, scene.deep(), shown);
-                    light.pillar(mark.place(), high * 0.8f, mark.size() * 0.35f, scene.bright(), shown);
-                    light.line(Light.BLADE, up(mark.place(), high - 5.5), up(mark.place(), high), 0.8f, scene.bright(), shown, mark.index());
-                    light.ring(up(mark.place(), high * 0.45), mark.size() * (0.8f + 0.05f * since), 0.10f, scene.bright(), shown);
-                    burst(scene, light, mark.place(), mark.size() * 1.2f, since, mark.index());
+                    SkySwords.stands(scene, light, mark.place(), mark.way(), size(mark), since, 0.12f, shown);
+                    light.ground(Light.GROUND, mark.place(), mark.size() * 1.1f, mark.index(), scene.deep(), 0.45f * shown, mark.index());
                 }
             }
         }
 
         @Override
         public void tick(ArtScene scene, int time) {
-            soundAt(scene, time, SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.6f, 1);
-            soundAt(scene, time, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.8f, 0.7f);
             for (Mark mark : scene.marks()) {
+                if (scene.isVague(mark)) {
+                    continue;
+                }
+                boolean lies = mark.index() >= SwordsShape.TOPPLES;
+                if (time == mark.from()) {
+                    scene.sound(mark.place(), lies ? SoundEvents.GRINDSTONE_USE : SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.2f, lies ? 0.5f : 1.5f);
+                }
                 if (time == mark.at()) {
-                    scatter(scene, mark.place(), mark.size(), 9, 0.32);
+                    if (lies) {
+                        for (int i = 1; i <= 2; i++) {
+                            SkySwords.strikes(scene, mark.place().add(mark.way().scale(mark.length() * i / 2.5)), mark.size() * 1.2f);
+                        }
+                    } else {
+                        SkySwords.strikes(scene, mark.place(), size(mark));
+                    }
                 }
             }
         }
     }
 
-    /** A sword as high as a tower falls, and stays there: nothing around it dares to move. */
+    /** A sword hangs over them, and the sky comes down from it again and again, until it falls as well. */
     private static final class Decree implements ArtPainter {
-        private static final float LONG = 13;
-
-        @Override
-        public int stays() {
-            return 26;
-        }
+        private static final float SIZE = 2.6f;
+        private static final float HANGS = 13;
+        private static final int COMES = 8;
+        private static final float FALLS = 5;
+        private static final int BANDS = 4;
 
         @Override
         public float gloom(ArtScene scene, float time) {
-            return 0.3f * during(time, 0, scene.length(), 10);
+            return 0.35f * during(time, 0, scene.length(), 10);
         }
 
         @Override
         public void paint(ArtScene scene, ArtLight light, float time) {
-            for (Mark mark : scene.marks()) {
-                scene.announce(light, mark, time);
-                float come = Mth.clamp((time - mark.from()) / (mark.at() - mark.from()), 0, 1);
-                float shown = ramp(time, mark.from(), 8) * (1 - ramp(time, mark.until() + 6, 16));
-                double high = 18 * (1 - come * come * come * come) - 1.2;
-                light.line(Light.BLADE, up(mark.place(), high + LONG), up(mark.place(), high), 1.9f, scene.bright(), shown, 1);
-                light.line(Light.BLADE, up(mark.place(), high + LONG), up(mark.place(), high), 2.5f, scene.deep(), 0.7f * shown, 2);
-                light.ground(Light.SIGIL, mark.place(), mark.size() * 1.3f, 0.015f * time, scene.deep(), shown, 3);
-                light.facing(Light.SIGIL, up(mark.place(), high + LONG + 1.5), 2.6f, 0.02f * time, scene.deep(), 0.7f * shown, 3);
-                float after = time - mark.at();
-                if (after > 0) {                                   // its weight comes down again and again
-                    float ring = Mth.frac(after / 11);
-                    light.ring(up(mark.place(), 5 * (1 - ring)), mark.size() * (0.3f + 0.75f * ring), 0.12f, scene.bright(), shown * Mth.sin(ring * Mth.PI));
-                }
-                light.pillar(mark.place(), 20, mark.size() * 0.8f, scene.deep(), fade(time, mark.at(), 12));
-                burst(scene, light, mark.place(), mark.size() * 1.5f, after, 2);
+            Mark mark = scene.marks().getFirst();
+            if (scene.isVague(mark)) {
+                return;
             }
+            scene.announce(light, mark, time);
+            float ends = mark.at() + mark.length();
+            float since = time - ends;
+            float shown = ramp(time, mark.from(), COMES) * (1 - ramp(time, mark.until() - 9, 9));
+            float weighs = during(time, mark.at() - 3, ends, 4);
+            float down = Mth.clamp((time - ends + FALLS) / FALLS, 0, 1);
+            if (since < 0) {
+                float slips = 2.5f * Mth.clamp((time - mark.at()) / mark.length(), 0, 1);
+                light.greatSword(up(mark.place(), (HANGS - slips) * (1 - down * down) - SkySwords.DEEP * SIZE * down), Touches.UP, mark.way(), SIZE, scene.deep(), 0.5f + 0.5f * down, shown);
+            } else {
+                SkySwords.stands(scene, light, mark.place(), mark.way(), SIZE, since, 0.2f, shown);
+                burst(scene, light, mark.place(), mark.size() * 1.3f, since, 2);
+                light.pillar(mark.place(), 22, mark.size() * 0.8f, scene.deep(), fade(since, 0, 9));
+            }
+            light.ground(Light.SIGIL, up(mark.place(), HANGS - 1.5), mark.size() * 1.05f, 0.02f * time, scene.deep(), shown * (1 - down), 3);
+            light.ground(Light.SIGIL, up(mark.place(), 0.08), mark.size() * 1.05f, -0.015f * time, scene.deep(), 0.7f * weighs, 3);
+            // the sky, sheet after sheet
+            for (int i = 0; i < BANDS; i++) {
+                float on = Mth.frac(time / (BANDS * 5f) + (float) i / BANDS);
+                double high = (HANGS - 2) * (1 - on * on);
+                light.ring(up(mark.place(), high), mark.size(), 0.16f, scene.bright(), weighs * Mth.sin(on * Mth.PI));
+                light.ground(Light.VEIL, up(mark.place(), high), mark.size(), i, scene.deep(), 0.35f * weighs * Mth.sin(on * Mth.PI), i);
+            }
+            light.round(Light.PILLAR, mark.place(), HANGS - 1.5f, up -> mark.size(), scene.deep(), 0.30f * weighs, 5);
         }
 
         @Override
         public void tick(ArtScene scene, int time) {
-            for (Mark mark : scene.marks()) {
-                if (time == mark.at()) {
-                    scene.tremble(0.8f);
-                    scene.quake(mark.place(), mark.size());
-                    scatter(scene, mark.place(), mark.size(), 30, 0.4);
-                    scene.sound(mark.place(), SoundEvents.ANVIL_LAND, 2, 0.5f);
-                    scene.sound(mark.place(), SoundEvents.TRIDENT_THUNDER.value(), 2, 0.8f);
-                }
+            Mark mark = scene.marks().getFirst();
+            if (scene.isVague(mark)) {
+                return;
+            }
+            int since = time - mark.at();
+            if (since == 0) {
+                scene.sound(mark.place(), SoundEvents.BEACON_ACTIVATE, 2, 0.6f);
+            }
+            if (since >= 0 && since < mark.length() && since % 10 == 0) {
+                scene.sound(mark.place(), SoundEvents.WARDEN_HEARTBEAT, 2, 0.6f);
+                scene.tremble(0.25f);
+            }
+            if (since == mark.length()) {
+                SkySwords.strikes(scene, mark.place(), SIZE);
             }
         }
     }

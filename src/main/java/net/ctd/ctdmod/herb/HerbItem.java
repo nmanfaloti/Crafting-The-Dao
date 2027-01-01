@@ -1,5 +1,6 @@
 package net.ctd.ctdmod.herb;
 
+import java.util.stream.Stream;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -17,7 +18,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
@@ -45,10 +45,8 @@ public class HerbItem extends CTDBaseItem implements AuraSource, LookSource {
     }
 
     @Override
-    public void addToAlchemyCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-        for (HerbStage stage : List.of(HerbStage.YOUNG, HerbStage.MATURE, HerbStage.ANCESTRAL)) {
-            output.accept(ofYears(stage.years()));
-        }
+    public Stream<ItemStack> shown() {
+        return Stream.of(HerbStage.YOUNG, HerbStage.MATURE, HerbStage.ANCESTRAL).map(stage -> ofYears(stage.years()));
     }
 
     // AGING

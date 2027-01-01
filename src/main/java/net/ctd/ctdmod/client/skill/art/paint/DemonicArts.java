@@ -14,11 +14,10 @@ import net.minecraft.world.phys.Vec3;
 import static net.ctd.ctdmod.client.skill.art.ArtLight.*;
 import static net.ctd.ctdmod.client.skill.art.paint.Touches.*;
 
-/** The Heavenly Demon, and the elder with the scythe: black fire, red lightning, and the pale light of the dead. */
+/** The jaws of the Heavenly Demon, and what the elder with the scythe does: red lightning, and the pale light of the dead. See also {@link DemonWonders}. */
 public final class DemonicArts {
     public static final Map<String, ArtPainter> LOOKS = Map.of(
             "scourge_jaws", new Jaws(),
-            "black_sunrise", new BlackSunrise(),
             "tolling_knell", new Knell(),
             "gate_of_the_dead", new DeadGate());
 
@@ -74,69 +73,6 @@ public final class DemonicArts {
                 scatter(scene, last.place(), last.size(), 40, 0.4);
                 scene.sound(last.place(), SoundEvents.EVOKER_FANGS_ATTACK, 3, 0.5f);
                 scene.sound(last.place(), SoundEvents.WITHER_BREAK_BLOCK, 1.4f, 0.7f);
-            }
-        }
-    }
-
-    /** A black sun rises over its author and beats three times; then the light that it swallowed comes out at once. */
-    private static final class BlackSunrise implements ArtPainter {
-        private static final double OVER = 7;
-
-        @Override
-        public float gloom(ArtScene scene, float time) {
-            return 0.9f * during(time, 0, scene.length() + 6, 16);
-        }
-
-        @Override
-        public void paint(ArtScene scene, ArtLight light, float time) {
-            Mark rise = scene.marks(0).getFirst();
-            Mark falls = scene.marks(1).getFirst();
-            float whole = falls.at();
-            float up = ramp(time, 0, whole * 0.4f);
-            float beats = Math.min(3, (int) (3 * time / whole)) / 3f + ramp(3 * time / whole % 1, 0, 0.25f) / 3f;
-            float shown = up * (1 - ramp(time, whole, 7));
-            Vec3 sun = up(scene.author(), 2.5 + (OVER - 2.5) * up);
-            float size = (1.4f + 3.6f * Math.min(1, beats)) * (1 + 0.5f * ramp(time, whole, 5));
-            light.facing(Light.ECLIPSE, sun, size, 0.01f * time, scene.deep(), shown, 1);
-            light.facing(Light.ECLIPSE, sun, size * 1.04f, -0.02f * time, scene.bright(), 0.35f * shown, 2);
-            drawnIn(scene, light, sun, rise.size() * 1.4f, time * 1.3f, shown, 40);
-            for (int i = 0; i < 7; i++) {
-                float angle = i * Mth.TWO_PI / 7 + 0.02f * time;
-                Vec3 foot = scene.author().add(rise.size() * 0.8 * Mth.cos(angle), 0, rise.size() * 0.8 * Mth.sin(angle));
-                light.bolt(sun, foot, 0.4f, 1.1f, scene.bright(), shown * (((int) time + i * 3) % 9 < 3 ? 1 : 0), i);
-                light.upright(Light.FLAME, foot, 1.2f, 2.6f, scene.deep(), 0.8f * shown, i);
-            }
-            light.ground(Light.GROUND, rise.place(), rise.size(), 0.01f * time, scene.deep(), shown, 4);
-            for (Mark wave : scene.marks(1)) {
-                scene.announce(light, wave, time);
-                wave(scene, light, wave, time, 4.5f);
-                float since = time - wave.at();
-                float far = Math.min(wave.size(), Math.max(0, since) * wave.length());
-                for (int i = 0; i < 24 && since > 0; i++) {
-                    float angle = i * Mth.TWO_PI / 24;
-                    Vec3 out = new Vec3(Mth.cos(angle), 0, Mth.sin(angle));
-                    light.quad(Light.FLAME, up(wave.place().add(out.scale(far)), 2.2), out.cross(UP).scale(1.2 + far * 0.10), UP.scale(2.2), i % 2 == 0 ? scene.deep() : scene.bright(), 1 - ramp(time, wave.until() - 2, 8), i);
-                }
-                burst(scene, light, wave.place(), 5, since, 2);
-            }
-        }
-
-        @Override
-        public void tick(ArtScene scene, int time) {
-            Mark falls = scene.marks(1).getFirst();
-            for (int beat = 0; beat < 3; beat++) {
-                if (time == beat * falls.at() / 3) {
-                    scene.tremble(0.3f + 0.15f * beat);
-                    scene.sound(scene.author(), SoundEvents.WARDEN_HEARTBEAT, 4, 0.6f + 0.1f * beat);
-                    scene.sound(scene.author(), SoundEvents.WITHER_AMBIENT, 1.2f, 0.5f);
-                }
-            }
-            if (time == falls.at()) {
-                scene.tremble(1);
-                scene.quake(falls.place(), 5);
-                scatter(scene, falls.place(), 5, 80, 0.6);
-                scene.sound(falls.place(), SoundEvents.GENERIC_EXPLODE.value(), 4, 0.5f);
-                scene.sound(falls.place(), SoundEvents.TRIDENT_THUNDER.value(), 3, 0.5f);
             }
         }
     }

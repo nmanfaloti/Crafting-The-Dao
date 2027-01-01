@@ -57,15 +57,32 @@ public record Leadership(Vigor vigor, Arena arena, List<Phase> phases, Ultimate 
     }
 
     /**
-     * A moment when nothing can touch them, and all that others can do is not to be struck. They are out of breath after it.
+     * What makes a trial a duel: they come down among the others while it goes on, and can be struck.
+     *
+     * @param after ticks since the trial began, before which they only gather it
+     * @param rest  ticks between two arts
+     * @param within how far from the middle of their place they go, in blocks: nobody draws them out of what closes
+     * @param arts  the only ones they use meanwhile: those that the room left is enough for
+     */
+    public record Duel(int after, int rest, float within, List<ResourceLocation> arts) {
+        private static final Codec<Duel> CODEC = RecordCodecBuilder.create(in -> in.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("after").forGetter(Duel::after),
+                ExtraCodecs.POSITIVE_INT.fieldOf("rest").forGetter(Duel::rest),
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("within").forGetter(Duel::within),
+                ResourceLocation.CODEC.listOf().fieldOf("arts").forGetter(Duel::arts)).apply(in, Duel::new));
+    }
+
+    /**
+     * A moment when nothing can touch them, unless it is a duel, and others have to avoid what they let loose. They are out of breath after it.
      *
      * @param first ticks from the start of the phase to the first one, and {@code every} from one to the next
      * @param lasts ticks
      * @param opens ticks they are then helpless
      * @param rises how high over the ground they stand, in blocks
      * @param hides whether nobody sees them meanwhile
+     * @param duel  how they fight while it goes on, if they do
      */
-    public record Trial(int first, int every, int lasts, int opens, float rises, boolean hides, List<Wave> waves) {
+    public record Trial(int first, int every, int lasts, int opens, float rises, boolean hides, Optional<Duel> duel, List<Wave> waves) {
         private static final Codec<Trial> CODEC = RecordCodecBuilder.create(in -> in.group(
                 ExtraCodecs.POSITIVE_INT.fieldOf("first").forGetter(Trial::first),
                 ExtraCodecs.POSITIVE_INT.fieldOf("every").forGetter(Trial::every),
@@ -73,6 +90,7 @@ public record Leadership(Vigor vigor, Arena arena, List<Phase> phases, Ultimate 
                 ExtraCodecs.POSITIVE_INT.fieldOf("opens").forGetter(Trial::opens),
                 Codec.floatRange(0, 6).fieldOf("rises").forGetter(Trial::rises),
                 Codec.BOOL.optionalFieldOf("hides", false).forGetter(Trial::hides),
+                Duel.CODEC.optionalFieldOf("duel").forGetter(Trial::duel),
                 ExtraCodecs.nonEmptyList(Wave.CODEC.listOf()).fieldOf("waves").forGetter(Trial::waves)).apply(in, Trial::new));
     }
 
