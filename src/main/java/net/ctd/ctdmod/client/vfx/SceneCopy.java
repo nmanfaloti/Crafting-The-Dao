@@ -11,14 +11,14 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 
 /** What is on the screen at this moment, for shaders that bend what is behind them. */
-final class SceneCopy {
+public final class SceneCopy {
     private static RenderTarget copy;
 
     private SceneCopy() {
     }
 
     /** Copies the screen, and gives the texture. Drawing goes on where it was. */
-    static int take() {
+    public static int take() {
         RenderSystem.assertOnRenderThread();
         RenderTarget screen = Minecraft.getInstance().getMainRenderTarget();
         if (copy == null) {

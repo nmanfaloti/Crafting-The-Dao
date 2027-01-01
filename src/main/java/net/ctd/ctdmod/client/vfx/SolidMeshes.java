@@ -5,7 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.function.Supplier;
-import net.ctd.ctdmod.client.fx.FxBrush;
 import net.ctd.ctdmod.client.mesh.MeshBuffer;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.minecraft.client.renderer.RenderType;
@@ -54,12 +53,11 @@ final class SolidMeshes {
      * @param along the Y of the model, and {@code ahead} its X: of length 1, square to each other
      * @param shown 0 (gone) to 1
      */
-    static void paint(FxBrush fx, RenderType type, ResourceLocation model, Vector3f at, Vector3f along, Vector3f ahead, float size, int rgb, float heat, float shown) {
+    static void paint(PoseStack stack, RenderType type, ResourceLocation model, Vector3f at, Vector3f along, Vector3f ahead, float size, int rgb, float heat, float shown) {
         if (shown <= 0.01f) {
             return;
         }
         Vector3f side = new Vector3f(ahead).cross(along);
-        PoseStack stack = fx.pose();
         stack.pushPose();
         stack.mulPose(new Matrix4f(ahead.x, ahead.y, ahead.z, 0, along.x, along.y, along.z, 0, side.x, side.y, side.z, 0, at.x, at.y, at.z, 1).scale(size));
         Matrix4f place = stack.last().pose();
