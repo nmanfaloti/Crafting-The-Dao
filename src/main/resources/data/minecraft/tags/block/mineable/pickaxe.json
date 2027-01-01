@@ -91,6 +91,12 @@
     "ctdmod:black_roof_eave",
     "ctdmod:black_great_roof_eave",
     "ctdmod:black_roof_ridge",
-    "ctdmod:black_roof_ridge_end"
+    "ctdmod:black_roof_ridge_end",
+    "ctdmod:spirit_anvil",
+    "ctdmod:forge_hearth",
+    "ctdmod:quenching_trough",
+    "ctdmod:deep_iron_ore",
+    "ctdmod:storm_crystal_ore",
+    "ctdmod:mithril_ore"
   ]
 }

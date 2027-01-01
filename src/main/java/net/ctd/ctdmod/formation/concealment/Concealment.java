@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.formation.concealment;
 
+import java.util.ArrayDeque;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -58,11 +61,18 @@ final class Concealment implements FormationTicker {
     private static final double MAX_MOVE = 8;
     /** The light around is computed again after this many ticks at least. */
     private static final int LIGHT_INTERVAL = 20;
+    /** Chunks sent again to a player in one tick, the closest first. All at once, they would freeze the server. */
+    private static final int CHUNKS_PER_TICK = 4;
     private static final long NEVER = Long.MIN_VALUE / 2;
 
     private final ActiveFormation formation;
     private final ConcealmentEffect effect;
     private final ServerLevel level;
+    /** What strangers see instead, for a formation that came with a structure. */
+    @Nullable
+    private final Disguise disguise;
+    /** Not needed with a disguise. */
+    @Nullable
     private final NaturalRelief relief;
     private HiddenZone zone;
     /** Who touches this box sees the zone. */
@@ -84,6 +94,8 @@ final class Concealment implements FormationTicker {
         private boolean sees;
         private long lastContact = NEVER;
         private Vec3 position = Vec3.ZERO;
+        /** The chunks still to send again. */
+        private final Deque<ChunkPos> waiting = new ArrayDeque<>();
     }
 
     Concealment(ActiveFormation formation, ConcealmentEffect effect) {
@@ -95,7 +107,8 @@ final class Concealment implements FormationTicker {
         this.zone = HiddenZone.of(formation.shape(),
                 Math.max(saved.getInt(TAG_HEIGHT), effect.heightOf(formation)), level);
         this.plants = saved.getBoolean(TAG_PLANTS) || hasPlants();
-        this.relief = new NaturalRelief(level, zone);
+        this.disguise = Disguise.of(level, zone.core(), saved);
+        this.relief = disguise == null ? new NaturalRelief(level, zone) : null;
         Concealments.add(level, this);
     }
 
@@ -104,8 +117,9 @@ final class Concealment implements FormationTicker {
         Concealments.remove(level, this);
         for (ServerPlayer player : level.players()) {
             Viewer viewer = viewers.get(player.getUUID());
-            if (viewer != null && !viewer.sees) {
+            if (viewer != null && (!viewer.sees || !viewer.waiting.isEmpty())) {
                 resendTo(player);
+                sendWaiting(player, viewer, Integer.MAX_VALUE); // It will not tick any more
                 updateEntitiesFor(player);
             }
         }
@@ -117,8 +131,9 @@ final class Concealment implements FormationTicker {
 
     FakeTerrain terrain() {
         if (terrain == null) {
-            terrain = new FakeTerrain(level, zone, relief,
-                    new FakePlants(plants ? plantsRune() : Optional.empty()));
+            terrain = disguise != null ? new FakeTerrain(level, zone, disguise)
+                    : new FakeTerrain(level, zone, relief,
+                            new FakePlants(plants ? plantsRune() : Optional.empty()));
         }
         return terrain;
     }
@@ -133,7 +148,15 @@ final class Concealment implements FormationTicker {
         return light;
     }
 
+    /** Whether strangers see something else at a place. A disguise only hides the blocks it replaces. */
+    boolean hides(BlockPos pos) {
+        return zone.contains(pos) && (disguise == null || disguise.covers(pos));
+    }
+
     void onBlockChanged(BlockPos pos) {
+        if (disguise != null && terrain != null && zone.contains(pos) && !disguise.covers(pos)) {
+            terrain.set(pos.getX(), pos.getY(), pos.getZ(), level.getBlockState(pos));
+        }
         lightIsOld |= zone.distanceTo(pos.getX(), pos.getZ()) <= FakeLight.REACH;
     }
 
@@ -163,6 +186,7 @@ final class Concealment implements FormationTicker {
         }
         for (ServerPlayer player : level.players()) {
             follow(player, viewerOf(player), time, check);
+            sendWaiting(player, viewerOf(player), CHUNKS_PER_TICK);
         }
         if (time % ENTITY_INTERVAL == 0) {
             followEntities();
@@ -219,7 +243,7 @@ final class Concealment implements FormationTicker {
         return viewers.computeIfAbsent(player.getUUID(), id -> {
             Viewer viewer = new Viewer();
             viewer.position = player.position();
-            viewer.friend = !FormationFriends.isStranger(formation, player);
+            viewer.friend = isFriend(player);
             if (player.level() == level && isTouchedBy(player, Vec3.ZERO)) {
                 viewer.lastContact = level.getGameTime();
             }
@@ -228,11 +252,16 @@ final class Concealment implements FormationTicker {
         });
     }
 
+    /** A disguise is a secret passage: it fools everybody, even in creative mode, until they come close. */
+    private boolean isFriend(ServerPlayer player) {
+        return disguise == null && !FormationFriends.isStranger(formation, player);
+    }
+
     private void follow(ServerPlayer player, Viewer viewer, long time, boolean check) {
         Vec3 move = player.position().subtract(viewer.position);
         viewer.position = player.position();
         if (check) {
-            viewer.friend = !FormationFriends.isStranger(formation, player);
+            viewer.friend = isFriend(player);
         }
         if (isTouchedBy(player, move.length() > MAX_MOVE ? Vec3.ZERO : move.scale(TICKS_AHEAD))) {
             viewer.lastContact = time;
@@ -250,19 +279,36 @@ final class Concealment implements FormationTicker {
         return zone.isNear(box, CONTACT);
     }
 
-    /** Sends the chunks again as the player sees them now, and the light around if the zone changes it. */
+    /** Asks to send the chunks again as the player sees them now, and the light around if the zone changes it. */
     private void resendTo(ServerPlayer player) {
-        ChunkPos.rangeClosed(zone.firstChunk(FakeLight.REACH), zone.lastChunk(FakeLight.REACH)).forEach(pos -> {
-            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-            if (chunk == null || !level.getChunkSource().chunkMap.getPlayers(pos, false).contains(player)) {
-                return;
+        Deque<ChunkPos> waiting = viewerOf(player).waiting;
+        waiting.clear();
+        ChunkPos.rangeClosed(zone.firstChunk(FakeLight.REACH), zone.lastChunk(FakeLight.REACH))
+                .sorted(Comparator.comparingInt(player.chunkPosition()::distanceSquared)).forEach(waiting::add);
+    }
+
+    private void sendWaiting(ServerPlayer player, Viewer viewer, int most) {
+        for (int sent = 0; sent < most && !viewer.waiting.isEmpty();) {
+            if (send(player, viewer.waiting.poll())) {
+                sent++;
             }
-            if (zone.reaches(pos.x, pos.z, 0)) {
-                PlayerChunkSenderAccessor.ctdmod$sendChunk(player.connection, level, chunk);
-            } else if (light().changes(pos.x, pos.z)) {
-                player.connection.send(new ClientboundLightUpdatePacket(pos, level.getLightEngine(), null, null));
-            }
-        });
+        }
+    }
+
+    /** Whether there was something to send. */
+    private boolean send(ServerPlayer player, ChunkPos pos) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+        if (chunk == null || !level.getChunkSource().chunkMap.getPlayers(pos, false).contains(player)) {
+            return false;
+        }
+        if (zone.reaches(pos.x, pos.z, 0)) {
+            PlayerChunkSenderAccessor.ctdmod$sendChunk(player.connection, level, chunk);
+        } else if (light().changes(pos.x, pos.z)) {
+            player.connection.send(new ClientboundLightUpdatePacket(pos, level.getLightEngine(), null, null));
+        } else {
+            return false;
+        }
+        return true;
     }
 
     // WHO IS IN IT

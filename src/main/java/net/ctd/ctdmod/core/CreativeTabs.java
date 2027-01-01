@@ -30,6 +30,7 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDRemedies;
 import net.ctd.ctdmod.core.definition.CTDSeasons;
 import net.ctd.ctdmod.cuisine.Dish;
+import net.ctd.ctdmod.forge.Forge;
 import net.ctd.ctdmod.forge.weapon.ForgeWeapons;
 import net.ctd.ctdmod.herb.guardian.GuardianKind;
 import net.ctd.ctdmod.insect.InsectKind;
@@ -97,7 +98,9 @@ public final class CreativeTabs {
             registries -> registries.lookupOrThrow(CTDRegistries.FORMATION).listElementIds().map(FormationPlanItem::planOf),
             registries -> registries.lookupOrThrow(CTDRegistries.FORMATION).listElementIds().map(FormationManuscriptItem::of));
 
-    public static final ResourceKey<CreativeModeTab> WEAPONS = tab("weapons", FORMATIONS, ForgeWeapons.PRIMORDIAL_SWORD::toStack,
+    public static final ResourceKey<CreativeModeTab> FORGE = tab("forge", FORMATIONS, Forge.SPIRIT_ANVIL::toStack, items(Forge.ALL));
+
+    public static final ResourceKey<CreativeModeTab> WEAPONS = tab("weapons", FORGE, ForgeWeapons.PRIMORDIAL_SWORD::toStack,
             items(ForgeWeapons.ALL), SectOutfits::weapons);
 
     public static final ResourceKey<CreativeModeTab> ARMOR = tab("armor", WEAPONS, SectOutfits::icon, SectOutfits::outfits);

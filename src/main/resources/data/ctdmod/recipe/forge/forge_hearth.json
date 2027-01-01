@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "S": {
+      "item": "ctdmod:spirit_crystal"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "pattern": [
+    "BSB",
+    "BFB",
+    "BBB"
+  ],
+  "result": {
+    "id": "ctdmod:forge_hearth"
+  }
+}

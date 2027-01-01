@@ -34,6 +34,7 @@ import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.render.CultBannerRenderer;
+import net.ctd.ctdmod.client.render.LivingBuildRenderer;
 import net.ctd.ctdmod.client.render.SwordRackRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationBatches;
@@ -122,7 +123,7 @@ public class CTDClientMod {
         container.getEventBus().addListener(ItemLooks::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.combat.anim.CombatAnimations::register);
         container.getEventBus().addListener(net.ctd.ctdmod.client.ui.PixelArt::register);
-        net.ctd.ctdmod.client.forge.weapon.WeaponClient.register(container.getEventBus());
+        net.ctd.ctdmod.client.forge.ForgeClient.register(container.getEventBus());
         net.ctd.ctdmod.client.sect.OutfitClient.register(container.getEventBus());
         container.getEventBus().addListener(ItemLooks::registerItems);
         container.getEventBus().addListener(RecipeScrollTab::onBuildTab);
@@ -132,6 +133,7 @@ public class CTDClientMod {
         NeoForge.EVENT_BUS.addListener(HiddenPartsView::onHighlight);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(LivingBuildRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.ctd.ctdmod.client.alchemy.VialScroll::onScroll);
     }
 
@@ -223,7 +225,7 @@ public class CTDClientMod {
     public void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.isPaused() || InnerWorld.isOpen()) {
+        if (player == null || mc.options.hideGui || mc.isPaused() || InnerWorld.isOpen() || net.ctd.ctdmod.client.forge.ForgeClient.isForging()) {
             return;
         }
 

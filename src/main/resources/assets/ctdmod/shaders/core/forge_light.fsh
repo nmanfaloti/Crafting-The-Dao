@@ -38,6 +38,19 @@ float finger(vec2 p, vec2 from, float degrees, float long_, float half_) {
     return segment(p, from, from + vec2(sin(turn), cos(turn)) * (long_ - half_)) - half_;
 }
 
+// LIQUID: distance to a ball of metal and the four drops that leave it and come back.
+float drop(vec3 q) {
+    float t = Temps, d = length(q * vec3(1.0, 1.0 + 0.07 * sin(t * 2.1 + seed), 1.0)) - 0.47
+            - 0.028 * sin(q.x * 7.0 + t * 2.6) * sin(q.y * 6.0 - t * 2.1) * sin(q.z * 6.5 + t * 1.7);
+    for (int i = 0; i < 4; i++) {
+        float n = float(i), way = t * (0.9 + 0.17 * n) + n * 1.9 + seed;
+        vec3 at = (0.52 + 0.20 * sin(t * (0.8 + 0.1 * n) + n * 2.3)) * vec3(cos(way), sin(way * 0.7 + n), sin(way) * 0.9);
+        float e = length(q - at) - 0.10 - 0.015 * n, k = clamp(0.5 + 0.5 * (e - d) / 0.20, 0.0, 1.0);
+        d = mix(e, d, k) - 0.20 * k * (1.0 - k);
+    }
+    return d;
+}
+
 void main() {
     int effect = int(floor(coords.x / 4.0));
     seed = floor(coords.y / 4.0);
@@ -477,5 +490,26 @@ void main() {
         float ends = smoothstep(1.0, 0.82, k);
         float rim = exp(-abs(d + 0.03) * 24.0) * 0.85 + exp(-max(d, 0.0) * 9.0) * 0.10 * step(0.0, d) + exp(-k * 16.0) * 0.45;
         fragColor = vec4((vec3(0.03, 0.01, 0.02) * body + mix(tint.rgb, vec3(1.0, 0.70, 0.50), 0.35 * exp(-abs(d + 0.04) * 46.0)) * rim) * ends * a, body * 0.90 * ends * a);
+    } else if (effect == 46) {                                              // RING: a plain circle to aim at, its color always readable
+        float line = smoothstep(0.10, 0.06, abs(r - 0.88)), rim = smoothstep(0.17, 0.10, abs(r - 0.88));
+        fragColor = vec4(mix(vec3(0.05), tint.rgb, line) * rim, rim) * a;
+    } else if (effect == 47) {                                              // LIQUID: metal that floats, white inside, darker where it cools
+        vec3 q = vec3(p, 1.0);
+        float d = 1.0;
+        for (int i = 0; i < 26 && d > 0.004 && q.z > -1.0; i++) {
+            d = drop(q);
+            q.z -= max(d, 0.003) * 0.9;
+        }
+        if (d > 0.02) discard;
+        vec2 e = vec2(0.012, 0.0);
+        vec3 n = normalize(vec3(drop(q + e.xyy) - drop(q - e.xyy), drop(q + e.yxy) - drop(q - e.yxy), drop(q + e.yyx) - drop(q - e.yyx)));
+        vec2 on = q.xy * 0.13 + n.xy * 0.04;
+        float flow = grain(on + vec2(Temps * 0.020, -Temps * 0.014)).r * 0.6 + grain(on * 2.3 - Temps * 0.03).g * 0.4;
+        float heat = clamp(smoothstep(0.30, 0.72, flow) * 0.70 + 0.22 * n.z + 0.05 * sin(Temps * 1.7), 0.0, 1.0);
+        vec3 color = mix(vec3(0.42, 0.05, 0.015), vec3(1.0, 0.36, 0.05), smoothstep(0.05, 0.5, heat));
+        color = mix(color, vec3(1.0, 0.88, 0.52), smoothstep(0.55, 1.05, heat) * 0.85);
+        float shine = pow(max(dot(n, normalize(vec3(-0.45, 0.75, 0.7))), 0.0), 38.0) + 0.35 * pow(max(dot(n, normalize(vec3(0.7, -0.2, 0.6))), 0.0), 18.0);
+        color += vec3(1.0, 0.95, 0.85) * shine * 0.9 + tint.rgb * pow(1.0 - max(n.z, 0.0), 2.5) * 0.6;     // lit at its rim by its flame
+        fragColor = vec4(color * a, a);
     }
 }

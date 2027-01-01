@@ -1,6 +1,7 @@
 package net.ctd.ctdmod.forge.weapon;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import net.ctd.ctdmod.CTDMod;
@@ -35,6 +36,12 @@ public final class ForgeWeapons {
                 properties -> new SpiritWeaponItem(kind, rank, properties), new Item.Properties());
         ALL.add(item);
         return item;
+    }
+
+    /** The weapon of a kind and a rank or, when there is none, of the best rank under it. */
+    public static SpiritWeaponItem of(WeaponKind kind, WeaponRank rank) {
+        return ALL.stream().map(DeferredItem::get).filter(weapon -> weapon.kind() == kind && weapon.rank().compareTo(rank) <= 0)
+                .max(Comparator.comparing(SpiritWeaponItem::rank)).orElseThrow();
     }
 
     public static void register(IEventBus modEventBus) {

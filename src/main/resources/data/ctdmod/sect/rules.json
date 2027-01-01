@@ -1,0 +1,1077 @@
+{
+ "_lire": "poids = ordre dans une même catégorie. anneau = coeur, interne, ville, frontiere. max = nombre d'exemplaires par rang (1, 2, 3). niveaux = ce qu'il faut pour chaque niveau (nom:niveau, ou qi / disciples / richesse / menace / combat : seuil). aura = énergie donnée. tire = force qui attire le centre. ou = distance idéale. fuit = distance minimale (feng shui).",
+ "modules": {
+  "hall": {
+   "titre": "Grand hall",
+   "zone": "secte",
+   "poids": 100,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 14,
+   "niveaux": [
+    [],
+    [
+     "dortoir:1",
+     "puits:1",
+     "cuisine:1",
+     "entrepot:1",
+     "jardin:1",
+     "entrainement:1",
+     "place:1",
+     "porte_ville:1",
+     "auberge:1",
+     "ecurie:1",
+     "disciples:10"
+    ],
+    [
+     "missions:1",
+     "ancetres:1",
+     "meditation:1",
+     "formations:1",
+     "forge:1",
+     "alchimie:1",
+     "caserne:1",
+     "arene:1",
+     "tour:1",
+     "marche:1",
+     "disciples:30"
+    ]
+   ],
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 10,
+   "tire": 12,
+   "admin": 2
+  },
+  "portail": {
+   "titre": "Portail",
+   "zone": "secte",
+   "poids": 90,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 10,
+   "niveaux": [
+    [
+     "hall:1"
+    ],
+    [
+     "hall:1",
+     "qi:65"
+    ],
+    [
+     "hall:2",
+     "qi:110"
+    ]
+   ],
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 4,
+   "tire": 0
+  },
+  "dortoir": {
+   "titre": "Dortoir",
+   "zone": "secte",
+   "poids": 80,
+   "max": [
+    1,
+    2,
+    4
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "hall:1"
+    ],
+    [
+     "hall:2"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "puits": 51
+   },
+   "categorie": "vie",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "logement"
+  },
+  "puits": {
+   "titre": "Puits",
+   "zone": "secte",
+   "poids": 78,
+   "max": [
+    1,
+    2,
+    2
+   ],
+   "pente": 4,
+   "niveaux": [
+    [
+     "hall:1"
+    ],
+    [
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "dortoir": 41,
+    "eau": 0.5
+   },
+   "categorie": "vie",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "eau"
+  },
+  "place": {
+   "titre": "Place",
+   "zone": "secte",
+   "poids": 74,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "hall:1"
+    ],
+    [
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "devant": 44
+   },
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 1,
+   "tire": 0,
+   "admin": 1
+  },
+  "entrainement": {
+   "titre": "Terrain d'entraînement",
+   "zone": "secte",
+   "poids": 70,
+   "max": [
+    1,
+    1,
+    2
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "dortoir:1"
+    ],
+    [
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "caserne": 58,
+    "arene": 58,
+    "dortoir": 58
+   },
+   "categorie": "combat",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "fuit": {
+    "bibliotheque": 54,
+    "meditation": 54
+   }
+  },
+  "cuisine": {
+   "titre": "Cuisine",
+   "zone": "secte",
+   "poids": 68,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "dortoir:1",
+     "puits:1"
+    ],
+    [
+     "hall:2",
+     "ferme:1"
+    ]
+   ],
+   "ou": {
+    "puits": 37,
+    "dortoir": 44,
+    "entrepot": 44
+   },
+   "categorie": "vie",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "repas"
+  },
+  "entrepot": {
+   "titre": "Entrepôt",
+   "zone": "secte",
+   "poids": 60,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "cuisine:1"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "cuisine": 48,
+    "portail": 68
+   },
+   "categorie": "vie",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0
+  },
+  "missions": {
+   "titre": "Hall des missions",
+   "zone": "secte",
+   "poids": 66,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "hall:2",
+     "place:1"
+    ]
+   ],
+   "ou": {
+    "place": 44
+   },
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 1,
+   "tire": 0,
+   "admin": 1
+  },
+  "forge": {
+   "titre": "Forge",
+   "zone": "secte",
+   "poids": 64,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "entrepot:1",
+     "hall:2"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "entrepot": 51,
+    "portail": 68
+   },
+   "categorie": "metiers",
+   "anneau": "interne",
+   "aura": -2,
+   "tire": 0,
+   "fuit": {
+    "bibliotheque": 76,
+    "meditation": 76,
+    "maitre": 85,
+    "ancetres": 85,
+    "alchimie": 44
+   }
+  },
+  "bibliotheque": {
+   "titre": "Bibliothèque",
+   "zone": "secte",
+   "poids": 58,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "hall:2",
+     "missions:1"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "hall": 85,
+    "haut": 0.5
+   },
+   "categorie": "etude",
+   "anneau": "interne",
+   "aura": 2,
+   "tire": 2,
+   "fuit": {
+    "forge": 76,
+    "entrainement": 54,
+    "arene": 54
+   }
+  },
+  "jardin": {
+   "titre": "Jardin d'herbes",
+   "zone": "secte",
+   "poids": 57,
+   "max": [
+    1,
+    1,
+    2
+   ],
+   "pente": 6,
+   "niveaux": [
+    [
+     "puits:1"
+    ]
+   ],
+   "ou": {
+    "eau": 1,
+    "veine": 0.3
+   },
+   "categorie": "metiers",
+   "anneau": "interne",
+   "aura": 2,
+   "tire": 0
+  },
+  "alchimie": {
+   "titre": "Salle d'alchimie",
+   "zone": "secte",
+   "poids": 56,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "jardin:1",
+     "hall:2"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "jardin": 44,
+    "eau": 0.5
+   },
+   "categorie": "metiers",
+   "anneau": "interne",
+   "aura": 1,
+   "tire": 0,
+   "fuit": {
+    "forge": 44
+   }
+  },
+  "meditation": {
+   "titre": "Pavillon de méditation",
+   "zone": "secte",
+   "poids": 54,
+   "max": [
+    0,
+    1,
+    2
+   ],
+   "pente": 14,
+   "niveaux": [
+    [
+     "hall:2"
+    ],
+    [
+     "bibliotheque:1",
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "haut": 1.5,
+    "arbre": 27,
+    "veine": 1
+   },
+   "categorie": "etude",
+   "anneau": "interne",
+   "aura": 6,
+   "tire": 3,
+   "fuit": {
+    "forge": 76,
+    "entrainement": 54,
+    "prison": 76,
+    "arene": 54
+   }
+  },
+  "ancien": {
+   "titre": "Maison d'ancien",
+   "zone": "secte",
+   "poids": 50,
+   "max": [
+    0,
+    1,
+    3
+   ],
+   "pente": 10,
+   "niveaux": [
+    [
+     "bibliotheque:1"
+    ]
+   ],
+   "ou": {
+    "bibliotheque": 54,
+    "meditation": 61,
+    "haut": 1
+   },
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 2,
+   "tire": 3
+  },
+  "tour": {
+   "titre": "Tour de guet",
+   "zone": "secte",
+   "poids": 48,
+   "max": [
+    0,
+    1,
+    2
+   ],
+   "pente": 14,
+   "niveaux": [
+    [
+     "caserne:1"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "ou": {
+    "muraille": 1,
+    "haut": 1.5
+   },
+   "categorie": "combat",
+   "anneau": "frontiere",
+   "aura": 0,
+   "tire": 0
+  },
+  "maitre": {
+   "titre": "Résidence du maître",
+   "zone": "secte",
+   "poids": 62,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 14,
+   "niveaux": [
+    [
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "haut": 2,
+    "hall": 65
+   },
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 4,
+   "tire": 6,
+   "fuit": {
+    "forge": 85,
+    "prison": 102
+   }
+  },
+  "formations": {
+   "titre": "Salle des formations",
+   "zone": "secte",
+   "poids": 52,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 10,
+   "niveaux": [
+    [
+     "bibliotheque:1"
+    ]
+   ],
+   "ou": {
+    "bibliotheque": 51,
+    "place": 76
+   },
+   "categorie": "etude",
+   "anneau": "interne",
+   "aura": 2,
+   "tire": 0
+  },
+  "arene": {
+   "titre": "Arène de duel",
+   "zone": "secte",
+   "poids": 47,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 10,
+   "niveaux": [
+    [
+     "hall:2",
+     "entrainement:1"
+    ]
+   ],
+   "ou": {
+    "entrainement": 58,
+    "place": 85
+   },
+   "categorie": "combat",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "fuit": {
+    "hall": 71,
+    "meditation": 54,
+    "bibliotheque": 54
+   }
+  },
+  "ancetres": {
+   "titre": "Salle des ancêtres",
+   "zone": "secte",
+   "poids": 46,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 12,
+   "niveaux": [
+    [
+     "maitre:1"
+    ]
+   ],
+   "ou": {
+    "derriere": 58,
+    "haut": 1
+   },
+   "categorie": "coeur",
+   "anneau": "coeur",
+   "aura": 8,
+   "tire": 10,
+   "fuit": {
+    "forge": 85,
+    "prison": 102
+   }
+  },
+  "caserne": {
+   "titre": "Caserne",
+   "zone": "secte",
+   "poids": 45,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 9,
+   "niveaux": [
+    [
+     "hall:2",
+     "forge:1"
+    ]
+   ],
+   "ou": {
+    "portail": 58
+   },
+   "categorie": "combat",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0
+  },
+  "bains": {
+   "titre": "Bains",
+   "zone": "secte",
+   "poids": 42,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "hall:2",
+     "puits:1"
+    ]
+   ],
+   "ou": {
+    "dortoir": 48,
+    "puits": 44,
+    "eau": 1
+   },
+   "categorie": "vie",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "hygiene"
+  },
+  "prison": {
+   "titre": "Prison",
+   "zone": "secte",
+   "poids": 38,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 10,
+   "niveaux": [
+    [
+     "caserne:1"
+    ]
+   ],
+   "ou": {
+    "caserne": 48
+   },
+   "categorie": "vie",
+   "anneau": "interne",
+   "aura": 0,
+   "tire": 0,
+   "fuit": {
+    "hall": 128,
+    "maitre": 102,
+    "ancetres": 102,
+    "meditation": 76
+   }
+  },
+  "pagode": {
+   "titre": "Pagode d'épreuves",
+   "zone": "secte",
+   "poids": 40,
+   "max": [
+    0,
+    0,
+    1
+   ],
+   "pente": 14,
+   "niveaux": [
+    [
+     "hall:3",
+     "formations:1",
+     "arene:1",
+     "combat:6"
+    ]
+   ],
+   "ou": {
+    "arene": 61,
+    "entrainement": 68,
+    "haut": 1
+   },
+   "categorie": "etude",
+   "anneau": "interne",
+   "aura": 4,
+   "tire": 2
+  },
+  "ecurie": {
+   "titre": "Écurie",
+   "zone": "ville",
+   "poids": 36,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 6,
+   "niveaux": [
+    [
+     "porte_ville:1"
+    ]
+   ],
+   "ou": {
+    "porte_ville": 41
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0
+  },
+  "arbre": {
+   "titre": "Arbre de la secte",
+   "zone": "secte",
+   "poids": 30,
+   "max": [
+    1,
+    4,
+    9
+   ],
+   "pente": 6,
+   "niveaux": [
+    [
+     "hall:1"
+    ],
+    [
+     "hall:2"
+    ],
+    [
+     "hall:3"
+    ]
+   ],
+   "decor": true,
+   "categorie": "decor",
+   "anneau": "interne",
+   "aura": 2,
+   "tire": 1.5,
+   "ou": {
+    "maitre": 44,
+    "meditation": 27
+   }
+  },
+  "ferme": {
+   "titre": "Champs",
+   "zone": "ville",
+   "poids": 59,
+   "max": [
+    2,
+    4,
+    6
+   ],
+   "pente": 6,
+   "niveaux": [
+    [
+     "cuisine:1"
+    ]
+   ],
+   "ou": {
+    "eau": 1,
+    "porte_ville": 51
+   },
+   "categorie": "ville",
+   "anneau": "frontiere",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "nourriture"
+  },
+  "maison_b": {
+   "titre": "Maison",
+   "zone": "ville",
+   "poids": 53,
+   "max": [
+    0,
+    3,
+    6
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "maison_a:1",
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "marche": 51
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "maisons"
+  },
+  "maison_a": {
+   "titre": "Petite maison",
+   "zone": "ville",
+   "poids": 49,
+   "max": [
+    2,
+    4,
+    7
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "ferme:1"
+    ]
+   ],
+   "ou": {
+    "portail": 61
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "maisons"
+  },
+  "puits_ville": {
+   "titre": "Puits de la ville",
+   "zone": "ville",
+   "poids": 51,
+   "max": [
+    0,
+    1,
+    1
+   ],
+   "pente": 4,
+   "niveaux": [
+    [
+     "maison_a:1",
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "maison_a": 27,
+    "marche": 41
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0
+  },
+  "marche": {
+   "titre": "Marché",
+   "zone": "ville",
+   "poids": 55,
+   "max": [
+    1,
+    1,
+    2
+   ],
+   "pente": 6,
+   "niveaux": [
+    [
+     "maison_a:1"
+    ]
+   ],
+   "ou": {
+    "portail": 48
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0
+  },
+  "maison_c": {
+   "titre": "Maison d'artisan",
+   "zone": "ville",
+   "poids": 44,
+   "max": [
+    0,
+    2,
+    5
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "marche:1",
+     "hall:2"
+    ]
+   ],
+   "ou": {
+    "marche": 41
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0,
+   "besoin": "maisons"
+  },
+  "auberge": {
+   "titre": "Auberge",
+   "zone": "ville",
+   "poids": 52,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 8,
+   "niveaux": [
+    [
+     "marche:1"
+    ]
+   ],
+   "ou": {
+    "porte_ville": 58,
+    "marche": 48
+   },
+   "categorie": "ville",
+   "anneau": "ville",
+   "aura": 0,
+   "tire": 0
+  },
+  "porte_ville": {
+   "titre": "Porte de la ville",
+   "zone": "ville",
+   "poids": 73,
+   "max": [
+    1,
+    1,
+    1
+   ],
+   "pente": 10,
+   "niveaux": [
+    [
+     "maison_a:1"
+    ],
+    [
+     "hall:3",
+     "auberge:1"
+    ]
+   ],
+   "categorie": "ville",
+   "anneau": "frontiere",
+   "aura": 0,
+   "tire": 0
+  }
+ },
+ "sectes": {
+  "mont_hua": {
+   "titre": "Mont Hua",
+   "biomes": [
+    "montagne",
+    "cerisiers",
+    "plaine"
+   ],
+   "aime": {
+    "haut": 1.0,
+    "eau": 0.0
+   },
+   "arbre": "prunier",
+   "blocs": {},
+   "sans": []
+  },
+  "lotus_eau": {
+   "titre": "Lotus d'Eau",
+   "biomes": [
+    "lac",
+    "marais",
+    "riviere"
+   ],
+   "aime": {
+    "haut": 0.0,
+    "eau": 1.6
+   },
+   "arbre": "bassin",
+   "sans": [
+    "pagode",
+    "prison"
+   ],
+   "blocs": {
+    "red_nether_brick": "prismarine_brick",
+    "mangrove_wood": "warped_hyphae",
+    "deepslate_tile": "dark_prismarine",
+    "deepslate_brick": "dark_prismarine",
+    "polished_deepslate": "dark_prismarine",
+    "stripped_mangrove_log": "stripped_birch_log",
+    "mangrove": "warped",
+    "dark_oak": "spruce",
+    "red_": "cyan_",
+    "pink_": "light_blue_",
+    "white_bed": "light_blue_bed"
+   }
+  }
+ },
+ "bois_ville": {
+  "montagne": "spruce",
+  "plaine": "oak",
+  "lac": "birch"
+ },
+ "murailles": {
+  "_lire": "style 1 palissade, 2 mur blanc, 3 rempart. Un morceau neuf plus de 20 blocs hors de l'ancien mur commence en palissade.",
+  "secte": [
+   {
+    "titre": "Palissade de la secte",
+    "style": 1,
+    "poids": 60,
+    "demande": [
+     "entrepot:1"
+    ]
+   },
+   {
+    "titre": "Mur blanc de la secte",
+    "style": 2,
+    "poids": 60,
+    "demande": [
+     "hall:2",
+     "ancetres:1",
+     "richesse:60"
+    ]
+   }
+  ],
+  "ville": [
+   {
+    "titre": "Palissade de la ville",
+    "style": 1,
+    "poids": 55,
+    "demande": [
+     "porte_ville:1",
+     "marche:1"
+    ]
+   },
+   {
+    "titre": "Mur blanc de la ville",
+    "style": 2,
+    "poids": 50,
+    "demande": [
+     "hall:2",
+     "maison_c:1",
+     "richesse:60"
+    ]
+   },
+   {
+    "titre": "Rempart de la ville",
+    "style": 3,
+    "poids": 60,
+    "demande": [
+     "porte_ville:2",
+     "menace:40"
+    ]
+   }
+  ]
+ },
+ "categories": {
+  "coeur": 10,
+  "vie": 8,
+  "etude": 6,
+  "metiers": 6,
+  "combat": 5,
+  "ville": 4,
+  "decor": 3,
+  "murailles": 7
+ },
+ "noyau": {
+  "_lire": "centre = 0,6 spirituel + 0,25 veine + 0,15 administratif ; il glisse de 5 % par jour. dans le jeu, le rayon du coeur vient de la place prise par ses bâtiments pour une densité de 50 % ; r0 et k servent au simulateur Python",
+  "veine": 20,
+  "glisse": 0.05,
+  "r0": 48,
+  "k": 4.9
+ }
+}
