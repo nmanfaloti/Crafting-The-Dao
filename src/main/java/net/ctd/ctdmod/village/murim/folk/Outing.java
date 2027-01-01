@@ -26,6 +26,9 @@ final class Outing extends Behavior<Villager> {
     /** How long they try to get there. */
     private static final int WALKS = 2400;
     private static final int RESTS = 60;
+    /** After this long without a step they go somewhere else. */
+    private static final int STUCK = 200;
+    private static final int STEP = 2;
     private static final float SPEED = 0.5f;
     /** From here they can sit down. */
     private static final double REACH = 2.5;
@@ -39,6 +42,9 @@ final class Outing extends Behavior<Villager> {
     private final int stays;
     @Nullable
     private BlockPos place;
+    /** Since when they have been where they are, on their way. */
+    private BlockPos from = BlockPos.ZERO;
+    private long since;
     private boolean isSeat;
     private boolean isThere;
     private long until;
@@ -61,6 +67,7 @@ final class Outing extends Behavior<Villager> {
         place = null;
         isThere = false;
         until = now + WALKS;
+        since = now;
         Villages.of(one).ifPresent(village -> choose(level, village, one, now));
     }
 
@@ -97,6 +104,15 @@ final class Outing extends Behavior<Villager> {
             if (isSeat && !Seat.rest(one, place)) {
                 until = now;
             }
+            return;
+        }
+        if (!from.closerThan(one.blockPosition(), STEP)) {
+            from = one.blockPosition();
+            since = now;
+        }
+        if (now - since > STUCK) {
+            Villages.of(one).filter(village -> isSeat).ifPresent(village -> village.watch().shun(place, now));
+            until = now;
         } else if (one.getBrain().getMemory(MemoryModuleType.WALK_TARGET).isEmpty()) {
             one.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(place, SPEED, 1));
         }

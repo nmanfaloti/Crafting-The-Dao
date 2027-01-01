@@ -20,9 +20,11 @@ public final class DefendGoal extends Goal {
     private final WanderingCultivator one;
     @Nullable
     private LivingEntity foe;
+    private final Pursuit pursuit;
 
     public DefendGoal(WanderingCultivator one) {
         this.one = one;
+        pursuit = new Pursuit(one);
         setFlags(EnumSet.of(Flag.TARGET));
     }
 
@@ -33,7 +35,7 @@ public final class DefendGoal extends Goal {
             return false;
         }
         double hears = rules().hears();
-        foe = village.get().watch().foes().stream().filter(other -> other.isAlive() && other.distanceToSqr(one) < hears * hears && one.canAttack(other) && isIn(village.get(), other) && !isBehindWalls(village.get(), other))
+        foe = village.get().watch().foes().stream().filter(other -> other.isAlive() && !pursuit.isLost(other) && other.distanceToSqr(one) < hears * hears && one.canAttack(other) && isIn(village.get(), other) && !isBehindWalls(village.get(), other))
                 .min(Comparator.comparingDouble(other -> other.distanceToSqr(one))).orElse(null);
         return foe != null;
     }
@@ -41,11 +43,12 @@ public final class DefendGoal extends Goal {
     @Override
     public void start() {
         one.setTarget(foe);
+        pursuit.begin(foe);
     }
 
     @Override
     public boolean canContinueToUse() {
-        return foe != null && foe.isAlive() && one.getTarget() == foe && Villages.of(one).filter(village -> isIn(village, foe) && village.watch().foes().contains(foe) && !isBehindWalls(village, foe)).isPresent();
+        return foe != null && foe.isAlive() && one.getTarget() == foe && !pursuit.isVain(foe) && Villages.of(one).filter(village -> isIn(village, foe) && village.watch().foes().contains(foe) && !isBehindWalls(village, foe)).isPresent();
     }
 
     private boolean isIn(Village village, LivingEntity other) {

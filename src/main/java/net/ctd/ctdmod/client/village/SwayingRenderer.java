@@ -1,5 +1,8 @@
 package net.ctd.ctdmod.client.village;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.ctd.ctdmod.CTDMod;
@@ -22,12 +25,14 @@ final class SwayingRenderer implements BlockEntityRenderer<SwayingEntity> {
     /** Degrees, and radians per tick. */
     private static final float ANGLE = 5;
     private static final float SPEED = 0.07f;
+    /** Asked for every image, by each thing that sways. */
+    private static final Map<String, ModelResourceLocation> MODELS = new ConcurrentHashMap<>();
 
     SwayingRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     static ModelResourceLocation model(String name) {
-        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "block/murim/" + name));
+        return MODELS.computeIfAbsent(name, known -> ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "block/murim/" + known)));
     }
 
     @Override

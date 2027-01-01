@@ -6,11 +6,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import net.ctd.ctdmod.CTDMod;
+import net.ctd.ctdmod.village.murim.furniture.FurnitureBlock;
 import net.ctd.ctdmod.village.murim.furniture.Seat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -43,12 +47,19 @@ public record Rooms(List<BlockPos> seats, List<BlockPos> beds, List<BlockPos> co
     /** How high a dirt path is: one stands on it too. */
     private static final double PATH = 15 / 16.0;
 
+    private record Spot(BlockPos at, int room) {
+    }
+
     static Rooms of(Level level, House house) {
         BoundingBox box = house.box();
         List<BlockPos> seats = new ArrayList<>();
         List<BlockPos> beds = new ArrayList<>();
         List<BlockPos> counters = new ArrayList<>();
+        Set<Long> useful = useful(level, box);
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!useful.contains(SectionPos.blockToSection(pos.asLong()))) {
+                continue;
+            }
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof BedBlock) {
                 if (state.getValue(BedBlock.PART) == BedPart.HEAD) {
@@ -63,18 +74,33 @@ public record Rooms(List<BlockPos> seats, List<BlockPos> beds, List<BlockPos> co
         return new Rooms(seats, beds, court(level, house), counters);
     }
 
+    /** The parts of the world around the house where there is anything of use: most have nothing. */
+    private static Set<Long> useful(Level level, BoundingBox box) {
+        return SectionPos.betweenClosedStream(SectionPos.blockToSectionCoord(box.minX()), SectionPos.blockToSectionCoord(box.minY()), SectionPos.blockToSectionCoord(box.minZ()),
+                SectionPos.blockToSectionCoord(box.maxX()), SectionPos.blockToSectionCoord(box.maxY()), SectionPos.blockToSectionCoord(box.maxZ()))
+                .filter(at -> at.y() >= level.getMinSection() && at.y() < level.getMaxSection() && level.getChunk(at.x(), at.z()).getSection(level.getSectionIndexFromSectionY(at.y())).maybeHas(Rooms::isUseful))
+                .map(SectionPos::asLong).collect(Collectors.toSet());
+    }
+
+    private static boolean isUseful(BlockState state) {
+        return state.getBlock() instanceof BedBlock || state.getBlock() instanceof FurnitureBlock || state.is(COUNTERS);
+    }
+
     private static List<BlockPos> court(Level level, House house) {
         BoundingBox box = house.box();
         Map<Long, BlockPos> open = new HashMap<>();
+        int[][] heights = new int[box.getXSpan()][box.getZSpan()];
         for (int x = box.minX() + 1; x < box.maxX(); x++) {
             for (int z = box.minZ() + 1; z < box.maxZ(); z++) {
                 BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
                 if (Math.abs(top.getY() - house.ground() - 1) <= STEP && isRoom(level, top)) {
                     open.put(BlockPos.asLong(x, 0, z), top);
+                    heights[x - box.minX()][z - box.minZ()] = top.getY() - level.getMinBuildHeight() + 1;
                 }
             }
         }
-        Optional<BlockPos> middle = open.values().stream().max(Comparator.<BlockPos>comparingInt(pos -> around(open, pos)).thenComparing(Comparator.naturalOrder()));
+        Optional<BlockPos> middle = open.values().stream().map(pos -> new Spot(pos, around(heights, pos.getX() - box.minX(), pos.getZ() - box.minZ())))
+                .max(Comparator.comparingInt(Spot::room).thenComparing(Spot::at)).map(Spot::at);
         if (middle.isEmpty()) {
             return List.of();
         }
@@ -89,12 +115,12 @@ public record Rooms(List<BlockPos> seats, List<BlockPos> beds, List<BlockPos> co
         return rows;
     }
 
-    private static int around(Map<Long, BlockPos> open, BlockPos pos) {
+    /** @param heights how high each place is, 0 where nobody can stand */
+    private static int around(int[][] heights, int atX, int atZ) {
         int count = 0;
-        for (int x = -OPEN; x <= OPEN; x++) {
-            for (int z = -OPEN; z <= OPEN; z++) {
-                BlockPos other = open.get(BlockPos.asLong(pos.getX() + x, 0, pos.getZ() + z));
-                count += other != null && other.getY() == pos.getY() ? 1 : 0;
+        for (int x = Math.max(0, atX - OPEN); x <= Math.min(heights.length - 1, atX + OPEN); x++) {
+            for (int z = Math.max(0, atZ - OPEN); z <= Math.min(heights[x].length - 1, atZ + OPEN); z++) {
+                count += heights[x][z] == heights[atX][atZ] ? 1 : 0;
             }
         }
         return count;

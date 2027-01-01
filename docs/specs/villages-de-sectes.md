@@ -671,7 +671,7 @@ Pas de marché de nuit, de festival des lanternes ni de tournoi. Seules les atta
 
 **Précisions du code (7a) :**
 
-- **Mesure :** combats réels, sans joueur, secte au complet. Bandits : petit 6 victoires sur 10 ; moyen 6 sur 12 ; grand 6 sur 9. Démoniaques : moyen 9 sur 10 ; grand 3 sur 3. Une partie de ces combats date d'avant les dernières retouches des disciples ; avec le code final : bandits 1 sur 3 au moyen et 1 sur 3 au grand, démoniaques 4 sur 5 et 2 sur 2.
+- **Mesure :** combats réels, sans joueur, secte au complet. Bandits : petit 6 victoires sur 10 ; moyen 6 sur 12 ; grand 6 sur 9. Démoniaques : moyen 9 sur 10 ; grand 3 sur 3. Une partie de ces combats date d'avant les dernières retouches des disciples ; avec le code final : bandits 1 sur 3 au moyen et 1 sur 3 au grand, démoniaques 4 sur 5 et 2 sur 2. Depuis que les disciples trouvent mieux leur chemin et lâchent une cible hors d'atteinte (01/01/2027), grand village : bandits 3 sur 3, démoniaques 5 sur 5.
 - Les disciples quittent leur poste et se partagent les attaquants les plus proches et courent vers eux, même à l'autre bout du bourg, jusqu'à la fin. Ils passent d'abord par la porte du dojo, car ses murs l'entourent.
 - Un disciple resté 10 secondes dans l'eau ou sous terre revient par une rue, si aucun joueur ne le voit.
 - Une bande ne part jamais d'un endroit séparé du village par l'eau.
@@ -717,6 +717,15 @@ Pas de marché de nuit, de festival des lanternes ni de tournoi. Seules les atta
 
 - Choisir la place d'un grand village : **moins de 50 ms**. La pose suit les chunks, comme dans Minecraft.
 - Loin de tout joueur, habitants et disciples ne réfléchissent pas, et aucun événement ne se joue : on en voit seulement les traces au retour (partie 10).
+- Mesures du 01/01/2027 dans une grande ville (75 habitants, 19 disciples), pour 600 ticks, monde compris :
+
+| Moment | Avant | Après |
+|---|---|---|
+| Soir | 13,7 à 15,3 s | 7,3 s |
+| Attaque de 15 bandits | 19,2 à 22,3 s | 8,6 s |
+
+- **Chemins des habitants :** ils cherchent leur chemin plus loin que dans Minecraft, sinon ils ne trouvent pas les étages. Une place qu'on ne peut pas atteindre n'est pas recherchée à nouveau tout de suite. Qui n'avance plus pendant 10 s choisit une autre place.
+- **Combats :** une cible hors d'atteinte est abandonnée après 10 s, puis oubliée 20 s.
 
 ## 13 bis. Retouches demandées le 01/01/2027 — code fait
 

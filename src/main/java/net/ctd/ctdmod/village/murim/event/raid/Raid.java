@@ -258,7 +258,11 @@ public final class Raid implements Happening {
 
     /** What can still be taken, the nearest first. */
     List<RandomizableContainerBlockEntity> chests(BlockPos from) {
-        return chests.stream().filter(chest -> Stores.isUntouched(chest) && !looted.contains(chest.getBlockPos())).sorted(Comparator.comparingDouble(chest -> chest.getBlockPos().distSqr(from))).toList();
+        return chests.stream().filter(this::isLeft).sorted(Comparator.comparingDouble(chest -> chest.getBlockPos().distSqr(from))).toList();
+    }
+
+    boolean isLeft(RandomizableContainerBlockEntity chest) {
+        return Stores.isUntouched(chest) && !looted.contains(chest.getBlockPos());
     }
 
     public boolean isOf(Raider raider) {

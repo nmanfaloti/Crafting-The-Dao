@@ -65,7 +65,7 @@ final class PlunderGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return chest != null && one.getTarget() == null && Raids.of(one).filter(raid -> !raid.isOver() && raid.chests(one.blockPosition()).contains(chest)).isPresent();
+        return chest != null && one.getTarget() == null && Raids.of(one).filter(raid -> !raid.isOver() && raid.isLeft(chest)).isPresent();
     }
 
     @Override

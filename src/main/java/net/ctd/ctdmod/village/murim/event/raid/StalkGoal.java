@@ -2,7 +2,6 @@ package net.ctd.ctdmod.village.murim.event.raid;
 
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,8 +33,7 @@ final class StalkGoal extends Goal {
         if (one.getTarget() != null) {
             return false;
         }
-        List<LivingEntity> all = HuntGoal.prey(one);
-        prey = all.stream().filter(other -> !hopeless.contains(other.getUUID())).findFirst().orElse(null);
+        prey = HuntGoal.prey(one, other -> !hopeless.contains(other.getUUID())).orElse(null);
         if (prey == null) {
             hopeless.clear();
         }

@@ -11,11 +11,13 @@ import net.ctd.ctdmod.village.murim.folk.VillageLife;
 import net.ctd.ctdmod.village.murim.post.Posts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.pathfinder.Path;
 
 /** How they go to a place of a village: by a gate, if there are any, as long as they are out of it. */
 final class March {
     private static final double SPEED = 0.9;
     private static final int LOOKS = 20;
+    private static final int NO_WAY = 60;
     private static final int SIGHT = 96;
     /** They are at the gate from this near, in blocks. */
     private static final int THERE = 5;
@@ -57,7 +59,9 @@ final class March {
         }
         if (!now.equals(to) || one.getNavigation().isDone()) {
             to = now;
-            one.getNavigation().moveTo(one.getNavigation().createPath(now, 1, SIGHT), SPEED);
+            Path path = one.getNavigation().createPath(now, 1, SIGHT);
+            next = one.tickCount + (path == null || path.canReach() ? LOOKS : NO_WAY);
+            one.getNavigation().moveTo(path, SPEED);
         }
         if (one.tickCount - since > STUCK) {
             // another way in, or another place

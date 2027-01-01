@@ -14,6 +14,7 @@ import net.ctd.ctdmod.village.murim.folk.Villages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.pathfinder.Path;
 
 /** When their village is attacked, disciples leave their post and run to the attackers, wherever they are. */
 public final class RallyGoal extends Goal {
@@ -25,6 +26,11 @@ public final class RallyGoal extends Goal {
     private static final float FARTHER = 12;
     /** Ticks before they look for their way again, if they still have one. */
     private static final int WAY = 60;
+    private static final int NO_WAY = 120;
+    /** A way this short is looked at more often: the other one moves too. */
+    private static final int NEAR = 24;
+    /** How far from the end of the way the other one may be, or this part of what is left of it. */
+    private static final int STRAYS = 4;
 
     private final WanderingCultivator one;
     private final float usual;
@@ -61,12 +67,19 @@ public final class RallyGoal extends Goal {
         if (foe == null || !foe.isAlive()) {
             foe = pick().orElse(null);
         }
-        if (foe != null && one.tickCount >= next) {
-            next = one.tickCount + (one.getNavigation().isDone() ? LOOKS : WAY);
+        if (foe != null && one.tickCount >= next && !isOnTheWay()) {
             one.getNavigation().setMaxVisitedNodesMultiplier(FARTHER);
-            one.getNavigation().moveTo(one.getNavigation().createPath(way(), 1, SIGHT), SPEED);
+            Path path = one.getNavigation().createPath(way(), 1, SIGHT);
+            next = one.tickCount + (path == null || !path.canReach() ? NO_WAY : path.getNodeCount() < NEAR ? LOOKS : WAY);
+            one.getNavigation().moveTo(path, SPEED);
             one.getNavigation().setMaxVisitedNodesMultiplier(usual);
         }
+    }
+
+    /** The way they follow still leads to about where the other one is. */
+    private boolean isOnTheWay() {
+        Path path = one.getNavigation().getPath();
+        return path != null && !path.isDone() && path.canReach() && path.getTarget().closerThan(way(), Math.max(STRAYS, path.getTarget().distManhattan(one.blockPosition()) / STRAYS));
     }
 
     private BlockPos way() {

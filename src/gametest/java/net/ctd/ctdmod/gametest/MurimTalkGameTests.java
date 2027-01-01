@@ -7,7 +7,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -107,6 +109,16 @@ public class MurimTalkGameTests {
         }
         hamlet.clear();
         h.succeed();
+    }
+
+    /** Goes on as soon as it is so, and fails if it is not by then. */
+    private static void when(GameTestHelper h, int ticks, BooleanSupplier isSo, Supplier<String> otherwise, Runnable then) {
+        if (isSo.getAsBoolean()) {
+            then.run();
+            return;
+        }
+        check(h, ticks > 0, otherwise.get());
+        after(h, 1, () -> when(h, ticks - 1, isSo, otherwise, then));
     }
 
     private static ServerPlayer player(GameTestHelper h, LivingEntity near) {
@@ -465,8 +477,7 @@ public class MurimTalkGameTests {
             check(h, player.getHealth() == player.getMaxHealth(), "They strike before it begins");
             MurimFolkGameTests.every(h, 5, 200, () -> Villages.live(level, village));
             // They may wait for the others to leave the court
-            after(h, rules.counts() + 145, () -> {
-                check(h, rival.getTarget() == player, "It does not begin");
+            when(h, rules.counts() + 300, () -> rival.getTarget() == player, () -> "It does not begin: busy " + Duels.isBusy(rival) + ", foes " + village.watch().foes() + ", at " + rival.blockPosition() + " and " + player.blockPosition(), () -> {
                 float health = third.getHealth();
                 third.hurt(level.damageSources().playerAttack(player), 5);
                 check(h, third.getHealth() == health && Duels.isBusy(rival), "A blow that goes astray hurts someone who looks on");
@@ -501,7 +512,9 @@ public class MurimTalkGameTests {
             place(rival, hamlet);
             ServerPlayer player = player(h, rival);
             check(h, Duels.begin(level, village, rival, player), "No duel: " + Duels.refusal(level, village, rival, player));
-            after(h, rules.counts() + 145, () -> {
+            when(h, rules.counts() + 300, () -> rival.getTarget() == player, () -> "They do not fight", () -> {
+                player.invulnerableTime = 0;
+                player.hurt(level.damageSources().fall(), 10000);
                 player.invulnerableTime = 0;
                 player.hurt(level.damageSources().fall(), 10000);
                 check(h, player.isAlive() && player.getHealth() <= rules.left(), "Their health is " + player.getHealth() + " " + Duels.isBusy(player) + " " + rival.getTarget() + " " + members.stream().map(one -> one.getTarget() + " " + one.blockPosition()).toList() + " " + player.blockPosition());
@@ -511,7 +524,7 @@ public class MurimTalkGameTests {
                         place(second, hamlet);
                         place(player, hamlet);
                         check(h, Duels.begin(level, village, second, player), "No second duel: " + Duels.refusal(level, village, second, player));
-                        after(h, rules.counts() + 145, () -> {
+                        when(h, rules.counts() + 300, () -> second.getTarget() == player, () -> "They do not fight again", () -> {
                             player.hurt(level.damageSources().mobAttack(rival), 0.5f);
                             after(h, 3, () -> {
                                 check(h, second.getTarget() == null && !Acquaintances.of(second).respects().contains(player.getUUID()) && Acquaintances.of(second).rested() == 0, "It goes on");

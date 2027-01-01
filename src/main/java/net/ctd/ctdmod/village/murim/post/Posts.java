@@ -43,9 +43,10 @@ public final class Posts {
         VillageLife.Rota rota = VillageLife.of(level.registryAccess()).rota();
         int time = (int) (level.getDayTime() % Level.TICKS_PER_DAY);
         Optional<String> own = one.getData(CTDAttachments.DUTY).post().or(() -> fixed(rota, one));
-        List<WanderingCultivator> others = village.members(level).stream().filter(member -> fixed(rota, member).isEmpty()).toList();
+        List<WanderingCultivator> all = village.members(level);
+        List<WanderingCultivator> others = all.stream().filter(member -> fixed(rota, member).isEmpty()).toList();
         if (own.isPresent()) {
-            return get(own.get()).map(post -> new Turn(post, new Station(level, village, one, others.size() + Math.max(0, village.members(level).indexOf(one)), time)));
+            return get(own.get()).map(post -> new Turn(post, new Station(level, village, one, others.size() + Math.max(0, all.indexOf(one)), time)));
         }
         int place = others.indexOf(one);
         if (place < 0) {
@@ -67,7 +68,12 @@ public final class Posts {
 
     /** Its walls are all around it: the way from one side of them to the other is by its gate. @return that, when it still has to be gone through */
     static Optional<BlockPos> gate(Village village, BlockPos from, BlockPos to) {
-        return dojo(village).filter(house -> isIn(house, from) != isIn(house, to)).map(house -> house.before(0).relative(house.front(), OUT)).filter(gate -> !isIn(dojo(village).orElseThrow(), to) || !gate.closerThan(from, THERE));
+        Optional<House> dojo = dojo(village);
+        if (dojo.isEmpty() || isIn(dojo.get(), from) == isIn(dojo.get(), to)) {
+            return Optional.empty();
+        }
+        BlockPos gate = dojo.get().before(0).relative(dojo.get().front(), OUT);
+        return isIn(dojo.get(), to) && gate.closerThan(from, THERE) ? Optional.empty() : Optional.of(gate);
     }
 
     private static boolean isIn(House house, BlockPos at) {

@@ -123,7 +123,7 @@ public final class Duels {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDamage(LivingDamageEvent.Pre event) {
         LivingEntity one = event.getEntity();
-        of(one).filter(Duel::isFight).filter(duel -> !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)).ifPresent(duel -> {
+        of(one).filter(Duel::spares).filter(duel -> !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)).ifPresent(duel -> {
             float most = one.getHealth() - duel.left();
             if (event.getNewDamage() >= most) {
                 event.setNewDamage(Math.max(0, most));
@@ -136,7 +136,7 @@ public final class Duels {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDeath(LivingDeathEvent event) {
         LivingEntity one = event.getEntity();
-        of(one).filter(Duel::isFight).filter(duel -> !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)).ifPresent(duel -> {
+        of(one).filter(Duel::spares).filter(duel -> !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)).ifPresent(duel -> {
             event.setCanceled(true);
             one.setHealth(duel.left());
             duel.lose(one);

@@ -43,12 +43,11 @@ final class Folk {
             return;
         }
         Villages.enroll(level, event.getEntity());
-        if (event.getEntity() instanceof Mob one) {
-            one.getNavigation().setMaxVisitedNodesMultiplier(FARTHER);
-        }
         if (event.getEntity() instanceof Villager one) {
+            ResidentNavigation.give(one);
             one.refreshBrain(level);
         } else if (event.getEntity() instanceof WanderingCultivator one && !one.isIdle() && one.hasData(CTDAttachments.DUTY)) {
+            one.getNavigation().setMaxVisitedNodesMultiplier(FARTHER);
             if (one.getNavigation() instanceof GroundPathNavigation way) {
                 way.setCanOpenDoors(true);
             }

@@ -11,6 +11,7 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.village.murim.duel.Duels;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -87,6 +88,11 @@ public final class Watch {
         }
         claims.put(at, new Claim(who, until));
         return true;
+    }
+
+    /** Nobody finds their way there: others need not try for a while. */
+    void shun(BlockPos at, long now) {
+        claims.put(at, new Claim(Util.NIL_UUID, now + KNOWN));
     }
 
     public void leave(BlockPos at, UUID who) {

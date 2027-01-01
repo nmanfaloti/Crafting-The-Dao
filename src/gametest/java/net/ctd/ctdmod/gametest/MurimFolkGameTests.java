@@ -18,7 +18,9 @@ import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDVillages;
 import net.ctd.ctdmod.data.CTDAttachments;
 import net.ctd.ctdmod.village.murim.MurimVillageStructure;
+import net.ctd.ctdmod.village.murim.folk.House;
 import net.ctd.ctdmod.village.murim.folk.Resident;
+import net.ctd.ctdmod.village.murim.folk.Rooms;
 import net.ctd.ctdmod.village.murim.folk.Slot;
 import net.ctd.ctdmod.village.murim.folk.Village;
 import net.ctd.ctdmod.village.murim.folk.VillageLife;
@@ -29,6 +31,7 @@ import net.ctd.ctdmod.village.murim.plan.VillagePlan;
 import net.ctd.ctdmod.village.murim.plan.VillagePlan.Placed;
 import net.ctd.ctdmod.village.murim.plan.VillageStyle;
 import net.ctd.ctdmod.village.murim.post.Posts;
+import net.ctd.ctdmod.village.murim.post.Pursuit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -42,6 +45,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.npc.Villager;
@@ -55,6 +59,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -93,7 +98,13 @@ public class MurimFolkGameTests {
         static void build(GameTestHelper h, Function<BlockPos, List<Placed>> houses, Consumer<Hamlet> then) {
             force(h.getLevel(), h.absolutePos(BlockPos.ZERO), true);
             Agenda.open(h);
-            after(h, READY, () -> then.accept(build(h, houses)));
+            after(h, READY, () -> {
+                // Those other tests left there would count as its visitors, or as its enemies
+                var players = h.getLevel().getServer().getPlayerList();
+                List.copyOf(players.getPlayers()).forEach(players::remove);
+                h.getLevel().getEntitiesOfClass(Mob.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(16 * AROUND, 400, 16 * AROUND)).forEach(Entity::discard);
+                then.accept(build(h, houses));
+            });
         }
 
         private static Hamlet build(GameTestHelper h, Function<BlockPos, List<Placed>> choice) {
@@ -246,6 +257,52 @@ public class MurimFolkGameTests {
         h.succeed();
     }
 
+    /** From the street to every seat of the tallest inn, and what cannot be reached is not looked for again at once. */
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "murim_folk_stairs")
+    public static void theyFindTheirWayUpstairs(GameTestHelper h) {
+        Hamlet.build(h, at -> List.of(Hamlet.placed("inn_great", 0, at), Hamlet.placed("small", 0, at.south(40))), made -> {
+            House inn = made.village().houses(List.of("great_inn")).findFirst().orElseThrow();
+            Rooms rooms = made.village().watch().rooms(made.level(), inn);
+            Villager one = made.residents().getFirst();
+            BlockPos door = Rooms.stand(made.level(), inn.before(0)).orElseThrow();
+            one.moveTo(door.getX() + 0.5, door.getY(), door.getZ() + 0.5);
+            one.setOnGround(true);
+            List<BlockPos> missed = rooms.seats().stream().filter(seat -> !way(one, seat).canReach()).toList();
+            check(h, rooms.seats().size() > 40 && missed.isEmpty(), "No way to " + missed.size() + " of " + rooms.seats().size() + " seats: " + missed);
+            BlockPos wall = inn.box().getCenter().atY(inn.box().maxY());
+            check(h, !way(one, wall).canReach() && way(one, wall) == way(one, wall), "They look again at once for what they cannot reach");
+            made.clear();
+            h.succeed();
+        });
+    }
+
+    private static Path way(Villager one, BlockPos to) {
+        one.getNavigation().stop();
+        return one.getNavigation().createPath(to, 0);
+    }
+
+    /** Someone out of reach is let go after a while, for some time. */
+    @GameTest(template = "empty")
+    public static void aVainPursuitEnds(GameTestHelper h) {
+        Villager one = h.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 2));
+        Villager other = h.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 1));
+        Pursuit pursuit = new Pursuit(one);
+        one.tickCount = 1000;
+        pursuit.begin(other);
+        check(h, !pursuit.isVain(other) && !pursuit.isLost(other), "Let go at once");
+        one.tickCount += 150;
+        one.setLastHurtByMob(other);
+        one.tickCount += 150;
+        check(h, !pursuit.isVain(other), "Let go in the middle of a fight");
+        one.tickCount += 100;
+        check(h, pursuit.isVain(other) && pursuit.isLost(other), "Chased for ever");
+        one.tickCount += 1000;
+        check(h, !pursuit.isLost(other), "Never chased again");
+        one.discard();
+        other.discard();
+        h.succeed();
+    }
+
     /** One warning, then all those near attack, until the player is far away. */
     @GameTest(template = "empty", batch = "murim_folk_warning", timeoutTicks = 400)
     public static void aPlayerIsWarnedFirst(GameTestHelper h) {
@@ -280,7 +337,7 @@ public class MurimFolkGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "murim_folk_danger", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "murim_folk_pit", timeoutTicks = 900)
     public static void discipleClimbsOutOfPit(GameTestHelper h) {
         Hamlet.build(h, hamlet -> {
             ServerLevel level = h.getLevel();

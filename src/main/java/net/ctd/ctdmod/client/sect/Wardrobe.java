@@ -30,7 +30,7 @@ final class Wardrobe {
     static ResourceLocation clothes(Villager one, Resident who) {
         String trade = who.role().isPresent() ? who.role().get().getPath() : one.isBaby() ? CHILD : BuiltInRegistries.VILLAGER_PROFESSION.getKey(one.getVillagerData().getProfession()).getPath();
         String rest = "_" + who.cut() + "_" + (who.woman() ? "woman" : "man");
-        return outfit((KNOWN.computeIfAbsent(trade, name -> isThere(outfit(name + rest))) ? trade : ANYONE) + rest);
+        return outfit((KNOWN.computeIfAbsent(trade + rest, name -> isThere(outfit(name))) ? trade : ANYONE) + rest);
     }
 
     static ResourceLocation head(Resident who) {

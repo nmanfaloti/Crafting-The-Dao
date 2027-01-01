@@ -119,6 +119,11 @@ final class Duel {
         return one == rival || one == player;
     }
 
+    /** From the first blow until they are healed: another one may come right after the last. */
+    boolean spares() {
+        return stage == Stage.FIGHTING;
+    }
+
     boolean isFight() {
         return stage == Stage.FIGHTING && loser == null && !isBroken;
     }
