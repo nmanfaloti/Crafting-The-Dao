@@ -59,7 +59,7 @@ public final class ForgeClient {
         NeoForge.EVENT_BUS.addListener((RenderHandEvent event) -> event.setCanceled(event.isCanceled() || isForging()));
     }
 
-    private static boolean isForging() {
+    public static boolean isForging() {
         return Minecraft.getInstance().screen instanceof ForgingScreen;
     }
 

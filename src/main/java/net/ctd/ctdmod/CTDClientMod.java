@@ -225,7 +225,7 @@ public class CTDClientMod {
     public void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.isPaused() || InnerWorld.isOpen()) {
+        if (player == null || mc.options.hideGui || mc.isPaused() || InnerWorld.isOpen() || net.ctd.ctdmod.client.forge.ForgeClient.isForging()) {
             return;
         }
 
