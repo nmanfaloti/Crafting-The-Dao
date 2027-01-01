@@ -54,7 +54,7 @@ public record CelestialEyeEffect(Map<FormationLevel, Integer> rememberedVisits) 
         FormationShape shape = formation.shape();
         return new FormationShape(shape.core(),
                 Math.round(shape.radius() * formation.runes().change(RuneValues.WATCH_RADIUS, 1, 1)), shape.height(),
-                shape.form(), shape.margin());
+                shape.depth(), shape.form(), shape.margin());
     }
 
     @Override

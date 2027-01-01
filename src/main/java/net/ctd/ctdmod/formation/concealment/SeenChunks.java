@@ -62,7 +62,7 @@ final class SeenChunks {
                 new LevelChunkTicks<Fluid>(), 0, sections, null, null);
         Heightmap.primeHeightmaps(copy, HEIGHTS);
         real.getBlockEntities().forEach((pos, entity) -> {
-            if (hiding.stream().noneMatch(one -> one.zone().contains(pos))) {
+            if (hiding.stream().noneMatch(one -> one.hides(pos))) {
                 copy.getBlockEntities().put(pos, entity);
             }
         });

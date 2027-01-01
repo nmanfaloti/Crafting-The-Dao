@@ -34,6 +34,7 @@ import net.ctd.ctdmod.client.look.ItemLooks;
 import net.ctd.ctdmod.client.mesh.Meshes;
 import net.ctd.ctdmod.client.render.FlameHearthRenderer;
 import net.ctd.ctdmod.client.render.CultBannerRenderer;
+import net.ctd.ctdmod.client.render.LivingBuildRenderer;
 import net.ctd.ctdmod.client.render.SwordRackRenderer;
 import net.ctd.ctdmod.client.render.formation.ElementalRuneRenderer;
 import net.ctd.ctdmod.client.render.formation.FormationBatches;
@@ -132,6 +133,7 @@ public class CTDClientMod {
         NeoForge.EVENT_BUS.addListener(HiddenPartsView::onHighlight);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onClientTick);
         NeoForge.EVENT_BUS.addListener(MultiblockHologram::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(LivingBuildRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.ctd.ctdmod.client.alchemy.VialScroll::onScroll);
     }
 
