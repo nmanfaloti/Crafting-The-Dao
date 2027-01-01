@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "minecraft:polished_blackstone"
+    },
+    "S": {
+      "item": "ctdmod:spirit_crystal"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "pattern": [
+    "PWP",
+    "PSP",
+    "PPP"
+  ],
+  "result": {
+    "id": "ctdmod:quenching_trough"
+  }
+}
