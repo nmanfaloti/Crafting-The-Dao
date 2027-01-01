@@ -63,6 +63,7 @@ final class OutfitMesh {
     private final IntArrayList looks = new IntArrayList();
     private final IntArrayList shines = new IntArrayList();
     private final FloatArrayList pictures = new FloatArrayList();
+    private boolean canBeKept;
 
     /** @param at four corners from the top left, clockwise, in pixels */
     void add(Vector3f[] at, Vector3f normal, float[] picture, int shine, int joint, int floating) {
@@ -109,6 +110,7 @@ final class OutfitMesh {
 
     /** Nothing more is to be added: what only served to build it goes. */
     OutfitMesh done() {
+        canBeKept = ways.size() + CLOTH <= OutfitBuffer.MOST && shines.intStream().anyMatch(shine -> shine != INKED);
         spots.clear();
         spots.trim();
         sides.clear();
@@ -136,15 +138,7 @@ final class OutfitMesh {
 
     /** Whether all that its points follow goes in the shader of {@link OutfitBuffer}. */
     boolean canBeKept() {
-        return ways.size() + CLOTH <= OutfitBuffer.MOST && drawnWithoutInk() > 0;
-    }
-
-    private int drawnWithoutInk() {
-        int count = 0;
-        for (int i = 0; i < shines.size(); i++) {
-            count += shines.getInt(i) == INKED ? 0 : 1;
-        }
-        return count;
+        return canBeKept;
     }
 
     /** All but what has ink over it, for the graphics card: on a body at rest. */

@@ -12,6 +12,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 /** How pieces of outfits are shown: in volume on whoever wears them, as any armour, and in volume in the inventory. */
-final class WornOutfit implements IClientItemExtensions {
+public final class WornOutfit implements IClientItemExtensions {
     private OutfitIcon icon;
 
     @Override
@@ -29,7 +30,7 @@ final class WornOutfit implements IClientItemExtensions {
         ResourceLocation outfit = OutfitItem.outfit(stack);
         OutfitPiece piece = outfit == null ? null : OutfitModel.of(outfit).map(model -> model.piece(slot)).orElse(null);
         return new Worn(piece, outfit, OutfitPose.of(wearer, original), wearer instanceof AbstractClientPlayer player ? SkinHair.of(player.getSkin().texture()) : OptionalInt.empty(),
-                !stack.hasFoil() && !stack.has(DataComponents.TRIM) && !Minecraft.getInstance().shouldEntityAppearGlowing(wearer));
+                !stack.hasFoil() && !stack.has(DataComponents.TRIM));
     }
 
     @Override
@@ -40,13 +41,18 @@ final class WornOutfit implements IClientItemExtensions {
         return icon;
     }
 
+    /** Draws a piece without asking for a buffer, that would send at once all that was drawn before it. Answers whether it did. */
+    public static boolean draw(Model model, PoseStack stack, MultiBufferSource buffers, int light, int overlay, int color) {
+        return model instanceof Worn worn && worn.queue(stack, buffers, light, overlay, color);
+    }
+
     /** Lives as long as one piece is being drawn. */
     private static final class Worn extends Model {
         private final OutfitPiece piece;
         private final ResourceLocation outfit;
         private final OutfitPose pose;
         private final OptionalInt hair;
-        /** Whether nothing has to be drawn right over it: an outline or a glint would not be at the very same place. */
+        /** Whether nothing has to be drawn right over it: a glint would not be at the very same place. */
         private final boolean isAlone;
 
         private Worn(OutfitPiece piece, ResourceLocation outfit, OutfitPose pose, OptionalInt hair, boolean isAlone) {
@@ -58,12 +64,22 @@ final class WornOutfit implements IClientItemExtensions {
             this.isAlone = isAlone;
         }
 
+        private boolean queue(PoseStack stack, MultiBufferSource buffers, int light, int overlay, int color) {
+            if (piece == null) {
+                return true;
+            }
+            ResourceLocation texture = OutfitItem.texture(outfit);
+            if (!isAlone || !OutfitQueue.takes(buffers) || !piece.queue(stack, texture, pose, light, overlay, color, hair)) {
+                return false;
+            }
+            piece.drawInked(stack, buffers, texture, pose, light, overlay);
+            return true;
+        }
+
         @Override
         public void renderToBuffer(PoseStack stack, VertexConsumer out, int light, int overlay, int color) {
             if (piece != null) {
-                if (!isAlone || !piece.drawKept(stack, OutfitItem.texture(outfit), pose, light, overlay, color, hair)) {
-                    piece.draw(stack, out, pose, light, overlay, color, hair);
-                }
+                piece.draw(stack, out, pose, light, overlay, color, hair);
                 piece.drawInked(stack, Minecraft.getInstance().renderBuffers().bufferSource(), OutfitItem.texture(outfit), pose, light, overlay);
             }
         }

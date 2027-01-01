@@ -1,7 +1,6 @@
 package net.ctd.ctdmod.client.sect;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.ctd.ctdmod.combat.foe.WanderingCultivator;
 import net.ctd.ctdmod.sect.Sect;
@@ -32,13 +31,14 @@ public final class SectMemberLayer extends RenderLayer<WanderingCultivator, Play
             return;
         }
         one.member().flatMap(place -> place.rules(one.registryAccess())).map(Sect.Member::outfit).ifPresent(outfit -> OutfitModel.of(outfit).ifPresent(model -> {
-            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(OutfitItem.texture(outfit)));
+            ResourceLocation texture = OutfitItem.texture(outfit);
+            RenderType type = RenderType.entityCutoutNoCull(texture);
             OutfitPose pose = OutfitPose.of(one, getParentModel());
             int overlay = LivingEntityRenderer.getOverlayCoords(one, 0);
             if (model.person() != null) {
-                model.person().draw(stack, out, pose, light, overlay, -1);
+                model.person().draw(stack, buffers, type, texture, pose, light, overlay);
             }
-            model.pieces().forEach(piece -> piece.draw(stack, out, pose, light, overlay, -1));
+            model.pieces().forEach(piece -> piece.draw(stack, buffers, type, texture, pose, light, overlay));
         }));
     }
 }

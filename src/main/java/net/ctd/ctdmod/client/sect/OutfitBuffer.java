@@ -1,11 +1,15 @@
 package net.ctd.ctdmod.client.sect;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
 
+import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -13,10 +17,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import com.mojang.blaze3d.vertex.VertexSorting;
 
 import net.ctd.ctdmod.CTDMod;
-import net.ctd.ctdmod.client.render.formation.rift.ShaderPacks;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -36,7 +38,6 @@ final class OutfitBuffer implements AutoCloseable {
     static final int MOST = 32;
     /** Three rows of four. */
     private static final int ROWS = 12;
-    private static final float[] BONES = new float[ROWS * MOST];
 
     private static ShaderInstance shader;
     private static int bones;
@@ -64,51 +65,84 @@ final class OutfitBuffer implements AutoCloseable {
         }
     }
 
-    /** Whether what is drawn now can be: in the world, as the game draws it by itself. */
-    static boolean canDraw() {
-        return shader != null && !ShaderPacks.isInUse() && RenderSystem.getVertexSorting() != VertexSorting.ORTHOGRAPHIC_Z;
+    /**
+     * One of them on someone.
+     *
+     * @param bones where each thing it follows goes, from the camera: three rows of four for each
+     * @param light packed, as the game does, and so is overlay
+     * @param hair what its grey is painted with
+     */
+    record Drawing(OutfitBuffer mesh, ResourceLocation texture, float[] bones, float rightKnee, float leftKnee, int light, int overlay, int color, int hair) {
     }
 
-    /** At once. @param moves where each thing it follows goes, from the camera */
-    void draw(ResourceLocation texture, Matrix4f[] moves, float rightKnee, float leftKnee, int light, int overlay, int color, int hair) {
+    static boolean isReady() {
+        return shader != null;
+    }
+
+    /** @param all those of the same texture next to each other */
+    static void draw(List<Drawing> all) {
+        if (all.isEmpty()) {
+            return;
+        }
+        ResourceLocation texture = all.getFirst().texture;
         RenderType type = Type.WORN.apply(texture);
         type.setupRenderState();
-        shader.safeGetUniform("Knees").set(rightKnee, leftKnee);
-        paint("Tint", color);
-        paint("Hair", hair);
-        shader.safeGetUniform("WorldLight").set(light & 0xFFFF, light >> 16 & 0xFFFF);
-        shader.safeGetUniform("Overlay").set(overlay & 0xFFFF, overlay >> 16 & 0xFFFF);
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), Minecraft.getInstance().getWindow());
-        buffer.bind();
         shader.apply();
-        // the game has no name for a list of uniforms
-        for (int i = 0; i < moves.length; i++) {
-            rows(moves[i], ROWS * i);
+        for (Drawing one : all) {
+            if (!one.texture.equals(texture)) {
+                texture = one.texture;
+                RenderSystem.activeTexture(GL13.GL_TEXTURE0);
+                RenderSystem.bindTexture(Minecraft.getInstance().getTextureManager().getTexture(texture).getId());
+            }
+            send("Knees", knees -> knees.set(one.rightKnee, one.leftKnee));
+            send("Tint", tint -> paint(tint, one.color));
+            send("Hair", hair -> paint(hair, one.hair));
+            send("WorldLight", light -> light.set(one.light & 0xFFFF, one.light >> 16 & 0xFFFF));
+            send("Overlay", overlay -> overlay.set(one.overlay & 0xFFFF, one.overlay >> 16 & 0xFFFF));
+            // the game has no name for a list of uniforms
+            GL20.glUniform4fv(bones, one.bones);
+            one.mesh.buffer.bind();
+            one.mesh.buffer.draw();
         }
-        GL20.glUniform4fv(bones, BONES);
-        buffer.draw();
-        shader.clear();
         VertexBuffer.unbind();
+        shader.clear();
         type.clearRenderState();
     }
 
-    private static void paint(String name, int color) {
-        shader.safeGetUniform(name).set(FastColor.ARGB32.red(color) / 255f, FastColor.ARGB32.green(color) / 255f, FastColor.ARGB32.blue(color) / 255f, FastColor.ARGB32.alpha(color) / 255f);
+    /** At once: the shader is already at work. */
+    private static void send(String name, Consumer<Uniform> value) {
+        Uniform uniform = shader.getUniform(name);
+        if (uniform != null) {
+            value.accept(uniform);
+            uniform.upload();
+        }
     }
 
-    private static void rows(Matrix4f move, int at) {
-        BONES[at] = move.m00();
-        BONES[at + 1] = move.m10();
-        BONES[at + 2] = move.m20();
-        BONES[at + 3] = move.m30();
-        BONES[at + 4] = move.m01();
-        BONES[at + 5] = move.m11();
-        BONES[at + 6] = move.m21();
-        BONES[at + 7] = move.m31();
-        BONES[at + 8] = move.m02();
-        BONES[at + 9] = move.m12();
-        BONES[at + 10] = move.m22();
-        BONES[at + 11] = move.m32();
+    private static void paint(Uniform uniform, int color) {
+        uniform.set(FastColor.ARGB32.red(color) / 255f, FastColor.ARGB32.green(color) / 255f, FastColor.ARGB32.blue(color) / 255f, FastColor.ARGB32.alpha(color) / 255f);
+    }
+
+    /** As the shader reads them. */
+    static float[] rows(Matrix4f[] moves) {
+        float[] rows = new float[ROWS * moves.length];
+        for (int i = 0; i < moves.length; i++) {
+            Matrix4f move = moves[i];
+            int at = ROWS * i;
+            rows[at] = move.m00();
+            rows[at + 1] = move.m10();
+            rows[at + 2] = move.m20();
+            rows[at + 3] = move.m30();
+            rows[at + 4] = move.m01();
+            rows[at + 5] = move.m11();
+            rows[at + 6] = move.m21();
+            rows[at + 7] = move.m31();
+            rows[at + 8] = move.m02();
+            rows[at + 9] = move.m12();
+            rows[at + 10] = move.m22();
+            rows[at + 11] = move.m32();
+        }
+        return rows;
     }
 
     @Override

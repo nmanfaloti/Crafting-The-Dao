@@ -1,6 +1,8 @@
 package net.ctd.ctdmod.client.sect;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 
 import org.jetbrains.annotations.Nullable;
@@ -11,6 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -41,9 +44,8 @@ final class OutfitPiece {
     /** Cut to bend at the elbows, at the knees and under the waist, and with as few faces as there are in the file, for a body that stands. */
     private final OutfitMesh supple = new OutfitMesh();
     private final OutfitMesh plain = new OutfitMesh();
-    /** The supple one, once the graphics card has it. */
-    @Nullable
-    private OutfitBuffer kept;
+    /** Those that the graphics card has. */
+    private final Map<OutfitMesh, OutfitBuffer> kept = new IdentityHashMap<>();
     private final List<OutfitFloat> floats;
     @Nullable
     private final OutfitCape cape;
@@ -202,24 +204,28 @@ final class OutfitPiece {
         draw(stack, out, body, light, overlay, color, overGrey(hair.orElse(DARK_HAIR)), false);
     }
 
-    /** All of it but what has ink over it, at once, if the graphics card can keep it. Otherwise nothing is drawn. */
-    boolean drawKept(PoseStack stack, ResourceLocation texture, OutfitPose body, int light, int overlay, int color, OptionalInt hair) {
-        if (!OutfitBuffer.canDraw() || !supple.canBeKept()) {
+    /** All of it but what has ink over it, with the others that the graphics card keeps, if it can: otherwise nothing is done. See {@link OutfitQueue#takes}. */
+    boolean queue(PoseStack stack, ResourceLocation texture, OutfitPose body, int light, int overlay, int color, OptionalInt hair) {
+        OutfitMesh mesh = mesh(stack, body);
+        if (!mesh.canBeKept()) {
             return false;
         }
-        if (kept == null) {
-            kept = new OutfitBuffer(supple);
-        }
-        kept.draw(texture, supple.moves(stack.last(), body, floats, cape), body.bent(Joint.LEG_R), body.bent(Joint.LEG_L), light, overlay, color, overGrey(hair.orElse(DARK_HAIR)));
+        OutfitQueue.add(new OutfitBuffer.Drawing(kept.computeIfAbsent(mesh, OutfitBuffer::new), texture, OutfitBuffer.rows(mesh.moves(stack.last(), body, floats, cape)),
+                body.bent(Joint.LEG_R), body.bent(Joint.LEG_L), light, overlay, color, overGrey(hair.orElse(DARK_HAIR))));
         return true;
+    }
+
+    /** All of it but what has ink over it, the fastest way there is. */
+    void draw(PoseStack stack, MultiBufferSource buffers, RenderType type, ResourceLocation texture, OutfitPose body, int light, int overlay) {
+        if (!OutfitQueue.takes(buffers) || !queue(stack, texture, body, light, overlay, -1, OptionalInt.empty())) {
+            draw(stack, buffers.getBuffer(type), body, light, overlay, -1);
+        }
     }
 
     /** Frees the graphics card of it. */
     void forget() {
-        if (kept != null) {
-            kept.close();
-            kept = null;
-        }
+        kept.values().forEach(OutfitBuffer::close);
+        kept.clear();
     }
 
     /** What has ink over it, if anything. To call last: another buffer is opened, and that of the rest may close. */
@@ -238,8 +244,12 @@ final class OutfitPiece {
         return FastColor.ARGB32.color(Math.round(red * more), Math.round(green * more), Math.round(blue * more));
     }
 
+    /** The lightest one that shows this pose well. */
+    private OutfitMesh mesh(PoseStack stack, OutfitPose body) {
+        return body.hasStraightLimbs() && (body.isStanding() || stack.last().pose().getTranslation(new Vector3f()).length() > FAR) ? plain : supple;
+    }
+
     private void draw(PoseStack stack, VertexConsumer out, OutfitPose body, int light, int overlay, int color, int hair, boolean inked) {
-        boolean isPlain = body.hasStraightLimbs() && (body.isStanding() || stack.last().pose().getTranslation(new Vector3f()).length() > FAR);
-        (isPlain ? plain : supple).draw(stack.last(), out, body, floats, cape, light, overlay, color, hair, inked);
+        mesh(stack, body).draw(stack.last(), out, body, floats, cape, light, overlay, color, hair, inked);
     }
 }
