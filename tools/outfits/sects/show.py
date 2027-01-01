@@ -114,14 +114,15 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 scene.collection.objects.link(cam)
 scene.camera = cam
 cam.data.type = "ORTHO"
-step = 1.75
+points = [v.co for ob in people for v in ob.data.vertices]
+top, step = max(p.z for p in points), max(1.75, 2 * max(math.hypot(p.x, p.y) for p in points) + 0.1)
+middle = max(1.06, top / 2)
 cam.data.ortho_scale = max(2.6, step * len(ranks) + 0.35)
-middle = 1.06
 if len(ranks) == 1:                                        # some are taller and wider than others
     points = [v.co for v in people[0].data.vertices]
     top, wide = max(p.z for p in points), 2 * max(math.hypot(p.x, p.y) for p in points)
     cam.data.ortho_scale, middle = max(2.6, top + 0.35, wide + 0.1), max(1.06, top / 2)
-scene.render.resolution_x, scene.render.resolution_y = (500 * len(ranks), 800) if len(ranks) > 1 else (900, 1000)
+scene.render.resolution_x, scene.render.resolution_y = (round(286 * step) * len(ranks), round(286 * max(2.6, top + 0.5))) if len(ranks) > 1 else (900, 1000)
 for view, turn in (("front", 24), ("back", 180 - 24)):
     for i, ob in enumerate(people):
         ob.location.x = (i - (len(people) - 1) / 2) * step

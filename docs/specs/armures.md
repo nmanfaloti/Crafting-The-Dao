@@ -10,7 +10,8 @@ Donner au joueur quatre styles d'armures qui n'appartiennent à aucune secte, et
 |---|---|
 | Styles | Lourde de guerre, légère d'assassin, peaux et os de bête, robe d'immortel |
 | Rangs | Terre, Ciel, Divin, Immortel, Primordial (les mêmes que les armes) |
-| Nombre | Chaque style dans les cinq rangs : 20 armures de quatre pièces |
+| Nombre | Chaque style dans les cinq rangs, et deux Primordiales pour le style de guerre : 21 armures de quatre pièces |
+| Primordiales de guerre | L'Empereur de la Nuit (lune, cape de galaxie) et le Séraphin (six ailes de lames), choisis ensemble sur images le 01/01/2027 |
 | Différence entre styles | Un petit bonus chacun : guerre plus solide, assassin plus rapide, bête plus de vie, robe Qi qui revient plus vite |
 | Obtention | Terre et Ciel se fabriquent ; Divin, Immortel et Primordial se trouvent (butin, coffres, boss) |
 | Portées par | Des cultivateurs errants, tous rangs selon leur force, qui peuvent en laisser tomber une pièce |
