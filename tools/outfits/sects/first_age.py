@@ -102,8 +102,19 @@ def blade(part, centre, angle, near, long, wide, paint, rim, light, deep=0.7):
     return out
 
 
+def flame(root, long, wide, lean):
+    """A flame behind the head: it leaves backwards, curls up, and ends in a point of light. @param lean to the side, in degrees"""
+    colours, out, at, back = (INDIGO, mix(INDIGO, VIOLET, 0.55), VIOLET, tone(VIOLET, 2), tone(VIOLET, 5)), [], root, 46
+    for k, (part, size) in enumerate(((0.28, 1), (0.24, 0.84), (0.2, 0.62), (0.16, 0.4), (0.12, 0.2))):
+        m = product(rotation(0, 0, -lean), rotation(back, 0, 0))
+        w, step = wide * size, long * part
+        out.append(Box("head", (at[0] - w * 0.4, at[1] - 0.25, at[2] - w / 2), (w * 0.8, step + 0.5, w), plain(colours[k], 0.25), m, at, k == 4))
+        at, back = tuple(c + o for c, o in zip(at, turned(m, (0, step, 0)))), back - 17
+    return out
+
+
 def emperor():
-    """1. The emperor of night: black and violet, a great moon behind him, horns like its crescent."""
+    """1. The emperor of night: black and violet, a great moon behind him, horns like its crescent, dark flames behind the head."""
     trim, star, moon = SILVER, plain(STAR, 0.02), plain(rgb("#F4F2FF"), 0.06)
     plate = falling(tone(VOID, 1), INDIGO, 1)
     out = body(plain(VOID, 0.2)) + legs(VOID, plate, trim, STAR) + cuirass(falling(VOID, INDIGO, 2), VOID, trim, STAR) + sleeves(VOID, falling(VOID, rgb("#3A2C86"), 3), trim, STAR)
@@ -134,14 +145,10 @@ def emperor():
         out += [Box("head", (s * 2.3 - 1.4, 26.9, -5), (2.8, 0.9, 0.5), star, (0, 0, s * 14), glow=True), Box("head", (s * 4.7 - 0.5, 23, -5.2), (1, 6.6, 5), edged(plain(VOID, 0.2), trim, 0.7, ("bottom", "end" if s < 0 else "start")), (0, 0, s * 4))]
         for a, b, t in (((3.6, 31), (6.6, 32.4), 1.9), ((6.3, 32.1), (8.2, 35), 1.6), ((8, 34.6), (8.1, 38.4), 1.2), ((8.15, 38), (6.9, 41.2), 0.8)):
             out.append(bar("head", (s * a[0], a[1], -3), (s * b[0], b[1], -3.2), t, plain(tone(trim, 1), 0.2)))
-    # the nape: plates that lie on each other and open downwards, a ridge down the middle
-    for i in range(4):
-        g, y = 0.35 * i, 28 - 1.8 * i
-        plate = edged(falling(INDIGO, VOID, 20 + i), trim, 0.6, ("bottom",))
-        out.append(Box("head", (-4.9 - g, y, 3.9 + g), (9.8 + 2 * g, 2.3, 1), plate, (-10, 0, 0), (0, y + 2.3, 4.4 + g)))
-        out += [Box("head", (s * (4.9 + g) - 0.5, y, 0.2), (1, 2.3, 4.6 + g), plate, (0, 0, s * 8), (s * (4.9 + g), y + 2.3, 2)) for s in (-1, 1)]
-        out.append(Box("head", (-0.6, y + 0.2, 4.5 + g), (1.2, 2, 1), plain(trim, 0.2), (-10, 0, 0), (0, y + 2.3, 4.4 + g)))
-    out += [Box("head", (-0.5, 30.2, -3.8), (1, 4.1, 8.8), edged(plain(INDIGO, 0.2), trim, 0.7, ("top",))), Box("head", (-1, 30.3, 4.4), (2, 2, 0.9), plain(trim, 0.2), (0, 0, 45)), Box("head", (-0.6, 30.7, 4.9), (1.2, 1.2, 0.7), star, (0, 0, 45), glow=True)]
+    # a smooth back, and dark flames that rise from it: no stripes
+    out.append(Box("head", (-4.7, 24.2, 4), (9.4, 5.5, 0.9), edged(falling(INDIGO, VOID, 20), trim, 0.6, ("bottom",)), (-5, 0, 0), (0, 29.8, 4.4)))
+    for x, y, z, long, wide, lean in ((0, 30, 4.4, 11, 3.5, 0), (-2.3, 29.4, 4.5, 9, 3, -9), (2.3, 29.4, 4.5, 9, 3, 9), (-3.8, 28.2, 4.1, 6.6, 2.5, -18), (3.8, 28.2, 4.1, 6.6, 2.5, 18), (-1.3, 28, 5.3, 6.4, 2.4, -4), (1.4, 27.5, 5.4, 5.4, 2.2, 5)):
+        out += flame((x, y, z), long, wide, lean)
     return out
 
 
