@@ -1,5 +1,7 @@
 package net.ctd.ctdmod.combat.foe.boss;
 
+import java.util.Optional;
+
 import javax.annotation.Nullable;
 
 import net.ctd.ctdmod.combat.boon.Lurking;
@@ -10,7 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-/** A {@link Leadership.Trial} under way: they stand out of reach, in the air if it says so, and all that others can do is not to be struck. On the server only. */
+/** A {@link Leadership.Trial} under way: they stand out of reach, in the air if it says so, and all that others can do is not to be struck; or they come and fight meanwhile. On the server only. */
 final class TrialRun {
     /** Share of the way that is left that they rise by at each tick, and the most, in blocks. */
     private static final double EASE = 0.2;
@@ -21,6 +23,7 @@ final class TrialRun {
     private final Mob body;
     private final Leadership.Trial rules;
     private final int rank;
+    private final Vec3 home;
     private final double high;
     private final HoverAction pose = new HoverAction();
     @Nullable
@@ -32,6 +35,7 @@ final class TrialRun {
         this.body = body;
         this.rules = rules;
         this.rank = rank;
+        this.home = home;
         Reappear.near(body, home, body.position(), Vec3.directionFromRotation(0, body.getYRot()));
         high = body.getY() + rules.rises();
         body.setNoGravity(rules.rises() > 0);
@@ -42,12 +46,18 @@ final class TrialRun {
         }
     }
 
+    /** How they fight at this moment, if they do. */
+    Optional<Leadership.Duel> duel() {
+        return rules.duel().filter(duel -> age > duel.after() && age <= rules.lasts());
+    }
+
     /** One tick more. Tells whether it goes on. */
     boolean tick() {
+        if (rules.duel().filter(duel -> age == duel.after()).isPresent()) {
+            land();
+        }
         if (age < rules.lasts()) {
-            double lift = rules.rises() > 0 ? Mth.clamp((high - body.getY()) * EASE, -FASTEST, FASTEST) : body.getDeltaMovement().y;
-            body.setDeltaMovement(0, lift, 0);
-            body.hasImpulse = true;
+            duel().ifPresentOrElse(duel -> keepWithin(duel.within()), this::hold);
             rules.waves().stream().filter(wave -> wave.at() == age).forEach(this::strike);
         } else if (age == rules.lasts()) {
             land();
@@ -59,7 +69,25 @@ final class TrialRun {
         return true;
     }
 
+    private void hold() {
+        double lift = rules.rises() > 0 ? Mth.clamp((high - body.getY()) * EASE, -FASTEST, FASTEST) : body.getDeltaMovement().y;
+        body.setDeltaMovement(0, lift, 0);
+        body.hasImpulse = true;
+    }
+
+    private void keepWithin(float far) {
+        Vec3 off = body.position().subtract(home).multiply(1, 0, 1);
+        if (off.length() > far) {
+            Vec3 edge = home.add(off.normalize().scale(far));
+            body.setPos(edge.x, body.getY(), edge.z);
+        }
+    }
+
     private void strike(Leadership.Wave wave) {
+        if (duel().isPresent()) {                                               // their body is busy with the fight
+            wave.art().unleash(body, rank, () -> { });
+            return;
+        }
         if (body.getTarget() != null) {
             body.lookAt(body.getTarget(), 360, 360);
             body.setYBodyRot(body.getYRot());

@@ -236,9 +236,18 @@
             "trial": {
               "first": 160,
               "every": 620,
-              "lasts": 266,
+              "lasts": 226,
               "opens": 70,
-              "rises": 3,
+              "rises": 0,
+              "duel": {
+                "after": 30,
+                "rest": 50,
+                "within": 6,
+                "arts": [
+                  "ctdmod:soot_arc",
+                  "ctdmod:throne_claims"
+                ]
+              },
               "waves": [
                 {
                   "at": 6,
@@ -262,7 +271,7 @@
                       "closes": 150,
                       "lasts": 200,
                       "again": 10,
-                      "fires": 5,
+                      "fires": 3,
                       "radius": 1.8,
                       "high": 6,
                       "delay": 50,
