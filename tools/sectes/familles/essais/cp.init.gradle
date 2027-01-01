@@ -1,0 +1,4 @@
+allprojects { p -> p.tasks.register('dumpRun') { notCompatibleWithConfigurationCache('x'); doLast {
+  def f=(p.sourceSets.main.runtimeClasspath.files + [new File(System.getProperty('user.home') + '/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar')]).unique()
+  new File(System.getProperty('dumpTo')).text = '-cp\n"'+f.join(';').replace('\\','/')+'"\n'
+}}}

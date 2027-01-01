@@ -26,9 +26,9 @@ La branche `dev` (`docs/specs/sects-v2.md` et `biomes.md`) compte dix sectes, av
 | Terre | Sectes | Grand build |
 |---|---|---|
 | Monts des Pruniers | Mont Hua, Wudang, Taoïstes | Wudang v2 (`tools/sectes/wudang`), avis de logan attendu ; Mont Hua par le moteur |
-| Mer de Bambous | Peng, Tang | Tang v4 (`tools/sectes/tang`), avis de logan attendu ; Peng à faire |
-| Pics Célestes | Namgung, Shaolin | Shaolin v3.4 |
-| Vallée de Braise | Yang, Dongying | À faire |
+| Mer de Bambous | Peng, Tang | Tang v4 (`tools/sectes/tang`), avis de logan attendu ; Peng v4 (`tools/sectes/familles`, non orthodoxe, décision de logan du 2027-01-01) |
+| Pics Célestes | Namgung, Shaolin | Shaolin v3.4 ; Namgung v1 (`tools/sectes/familles`), avis de logan attendu |
+| Vallée de Braise | Yang, Dongying | Yang v1 (`tools/sectes/familles`), avis de logan attendu ; Dongying à faire |
 | Landes Démoniaques | Démon Céleste | Culte démoniaque v2 |
 
 ## Ce que chaque version a appris

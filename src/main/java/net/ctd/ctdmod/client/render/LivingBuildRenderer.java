@@ -117,6 +117,8 @@ public final class LivingBuildRenderer {
         Matrix4f matrix = new Matrix4f().translate(pivot);
         if (part.motion() == Motion.SWAY) {
             matrix.rotate(amount, axis);
+        } else if (part.motion() == Motion.SNAP) {
+            matrix.translate(axis.x * amount, axis.y * amount, axis.z * amount);
         } else if (part.motion() == Motion.BEAT) {
             matrix.scale(1 + amount);
         } else {

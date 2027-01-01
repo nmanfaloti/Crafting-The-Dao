@@ -2,6 +2,8 @@
 
 Tout ce qui a été appris en construisant les sectes, au 27 décembre 2026. À lire avant de reprendre le travail.
 
+**Commencer par [art/construire](../../art/construire/LISEZMOI.md)** : la méthode et les contrôles à suivre.
+
 | Fichier | Ce qu'il contient |
 |---|---|
 | [1-regles-de-build.md](1-regles-de-build.md) | Comment dessiner un beau lieu : axe, cours, chemins, murs, relief, eau, lumière, îles |
