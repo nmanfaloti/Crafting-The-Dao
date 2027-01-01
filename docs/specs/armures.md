@@ -1,0 +1,39 @@
+# Spec : Les armures sans secte
+
+Décidé en QCM le 01/01/2027. Les nouvelles armes sont faites par quelqu'un d'autre : hors de cette spec.
+
+## Objectif
+Donner au joueur quatre styles d'armures qui n'appartiennent à aucune secte, et qui montent en rang avec lui.
+
+## Décisions
+| Sujet | Choix |
+|---|---|
+| Styles | Lourde de guerre, légère d'assassin, peaux et os de bête, robe d'immortel |
+| Rangs | Terre, Ciel, Divin, Immortel, Primordial (les mêmes que les armes) |
+| Nombre | Chaque style dans les cinq rangs : 20 armures de quatre pièces |
+| Différence entre styles | Un petit bonus chacun : guerre plus solide, assassin plus rapide, bête plus de vie, robe Qi qui revient plus vite |
+| Obtention | Terre et Ciel se fabriquent ; Divin, Immortel et Primordial se trouvent (butin, coffres, boss) |
+| Portées par | Des cultivateurs errants, tous rangs selon leur force, qui peuvent en laisser tomber une pièce |
+
+## Comportement attendu
+- Un style se reconnaît à tous ses rangs, et chaque rang a sa propre silhouette : changer la couleur ne suffit pas.
+- Les pièces se mélangent librement, comme celles des sectes.
+- Les chiffres des bonus se règlent avec l'équilibrage, après les bonus de royaume.
+- Aucun modèle n'entre dans le jeu avant l'accord de l'utilisateur sur ses images.
+
+## Découpage
+1. Images du style de guerre dans ses cinq rangs, puis accord.
+2. Les trois autres styles, un par un, de la même façon.
+3. Mise en jeu par le système des tenues (`sect/outfit/`) : données, noms fr et en, onglet Armures.
+4. Bonus de style, recettes, butin, errants.
+
+Modèles : `tools/outfits/sects/`, avec les mêmes outils que les tenues des sectes.
+
+## Extensibilité
+Un nouveau style ou un nouveau rang = un modèle et un fichier de données.
+
+## Hors périmètre
+Armes, équilibrage des chiffres, pouvoirs (réservés aux armes divines).
+
+## Critères de validation
+Images acceptées style par style ; tests des tenues verts ; photo en jeu sur un joueur et sur un errant.
