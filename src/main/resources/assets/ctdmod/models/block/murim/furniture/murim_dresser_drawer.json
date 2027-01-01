@@ -1,0 +1,157 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "ctdmod:block/murim/furniture/murim_dresser",
+    "particle": "ctdmod:block/murim/murim_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        10,
+        14
+      ],
+      "to": [
+        16,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            7.25,
+            6.75,
+            11.25,
+            7.75
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            11.25,
+            6.75,
+            15.25,
+            7.75
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            7.0,
+            8.75,
+            7.25,
+            9.75
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            7.0,
+            8.75,
+            7.25,
+            9.75
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            8.5,
+            9.75,
+            12.5,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            10.25,
+            4.0,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        10.5,
+        5
+      ],
+      "to": [
+        15,
+        13.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            7.25,
+            8.75,
+            10.75,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            10.75,
+            8.75,
+            13.0,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            10.75,
+            8.75,
+            13.0,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            3.5,
+            7.5,
+            5.75
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            7.5,
+            3.5,
+            11.0,
+            5.75
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": true,
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -2.16,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

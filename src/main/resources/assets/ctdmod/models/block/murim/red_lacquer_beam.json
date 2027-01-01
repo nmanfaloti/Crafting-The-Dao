@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ctdmod:block/murim/lacquer_end",
+    "side": "ctdmod:block/murim/lacquer_pillar"
+  }
+}

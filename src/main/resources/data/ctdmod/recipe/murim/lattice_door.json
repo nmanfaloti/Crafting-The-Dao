@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LL",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "L": {
+      "item": "ctdmod:square_lattice"
+    },
+    "P": {
+      "item": "ctdmod:murim_planks"
+    }
+  },
+  "result": {
+    "id": "ctdmod:lattice_door",
+    "count": 3
+  }
+}

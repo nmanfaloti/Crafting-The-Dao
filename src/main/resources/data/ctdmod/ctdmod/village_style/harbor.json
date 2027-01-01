@@ -1,0 +1,265 @@
+{
+  "cut": "light",
+  "sects": [
+    {
+      "among": [
+        "ctdmod:dongying"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo/town": [
+      "ctdmod:harbor_dojo_town",
+      "ctdmod:harbor_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:harbor_dojo_city",
+      "ctdmod:harbor_dojo_city_pine"
+    ],
+    "dojo": [
+      "ctdmod:harbor_dojo",
+      "ctdmod:harbor_dojo_pine"
+    ],
+    "well": [
+      "ctdmod:harbor_well",
+      "ctdmod:harbor_well_tree"
+    ],
+    "stall": [
+      "ctdmod:harbor_stall_food",
+      "ctdmod:harbor_stall_cloth",
+      "ctdmod:harbor_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:harbor_temple",
+      "ctdmod:harbor_pagoda"
+    ],
+    "inn": [
+      "ctdmod:harbor_inn",
+      "ctdmod:harbor_inn_timber"
+    ],
+    "apothecary": [
+      "ctdmod:harbor_apothecary",
+      "ctdmod:harbor_apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:harbor_herbalist_wide",
+      "ctdmod:harbor_herbalist_left"
+    ],
+    "smithy": [
+      "ctdmod:harbor_smithy",
+      "ctdmod:harbor_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:quay_small",
+      "ctdmod:quay_shop",
+      "ctdmod:quay_twins",
+      "ctdmod:quay_loft",
+      "ctdmod:quay_store"
+    ],
+    "fish_market": [
+      "ctdmod:fish_hall",
+      "ctdmod:fish_hall_red"
+    ],
+    "shipyard": [
+      "ctdmod:shipyard",
+      "ctdmod:shipyard_red"
+    ],
+    "pier": [
+      "ctdmod:pier",
+      "ctdmod:pier_long"
+    ],
+    "junk": [
+      "ctdmod:junk",
+      "ctdmod:junk_pale"
+    ],
+    "kitchen_garden": [
+      "ctdmod:harbor_vegetables"
+    ],
+    "tree": [
+      "ctdmod:tree_pine",
+      "ctdmod:tree_cherry_small",
+      "ctdmod:tree_oak"
+    ],
+    "large_inn": [
+      "ctdmod:harbor_inn_tall",
+      "ctdmod:harbor_inn_tall_timber"
+    ],
+    "noodles": [
+      "ctdmod:harbor_noodles",
+      "ctdmod:harbor_noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:harbor_tea_house",
+      "ctdmod:harbor_tea_garden"
+    ],
+    "escort": [
+      "ctdmod:harbor_escort",
+      "ctdmod:harbor_escort_ochre"
+    ],
+    "town_house": [
+      "ctdmod:harbor_town_weaver",
+      "ctdmod:harbor_town_balcony",
+      "ctdmod:harbor_town_jut"
+    ],
+    "great_inn": [
+      "ctdmod:harbor_inn_great"
+    ],
+    "treasure": [
+      "ctdmod:harbor_treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:harbor_music_house"
+    ],
+    "manor": [
+      "ctdmod:harbor_manor",
+      "ctdmod:harbor_manor_garden"
+    ],
+    "city_gate": [
+      "ctdmod:harbor_city_gate"
+    ],
+    "postern": [
+      "ctdmod:harbor_postern"
+    ],
+    "tower": [
+      "ctdmod:harbor_watchtower"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:polished_andesite"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 6,
+          "data": {
+            "Name": "minecraft:dirt_path"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:gravel"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:grass_block",
+      "Properties": {
+        "snowy": "false"
+      }
+    },
+    "soil": {
+      "Name": "minecraft:dirt"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:stone_brick_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 18,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cracked_stone_bricks"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "template": "ctdmod:village/murim/city_gate",
+  "sunk": 1,
+  "door": 13,
+  "homes": 0,
+  "wall": 6
+}

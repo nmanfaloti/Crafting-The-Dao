@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "ctdmod:spirit_soil"
+    "ctdmod:spirit_soil",
+    "ctdmod:rammed_earth",
+    "ctdmod:zen_sand",
+    "ctdmod:zen_gravel"
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "ctdmod:red_lacquer_beam"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_bracket",
+    "count": 3
+  }
+}

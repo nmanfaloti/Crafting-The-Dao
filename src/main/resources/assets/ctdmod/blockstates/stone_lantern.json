@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "ctdmod:block/murim/stone_lantern"
+    },
+    "lit=true": {
+      "model": "ctdmod:block/murim/stone_lantern_lit"
+    }
+  }
+}

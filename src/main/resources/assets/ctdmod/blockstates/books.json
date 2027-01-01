@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,low=false": {
+      "model": "ctdmod:block/murim/furniture/books",
+      "y": 270
+    },
+    "facing=south,low=false": {
+      "model": "ctdmod:block/murim/furniture/books"
+    },
+    "facing=west,low=false": {
+      "model": "ctdmod:block/murim/furniture/books",
+      "y": 90
+    },
+    "facing=north,low=false": {
+      "model": "ctdmod:block/murim/furniture/books",
+      "y": 180
+    },
+    "facing=east,low=true": {
+      "model": "ctdmod:block/murim/furniture/books_low",
+      "y": 270
+    },
+    "facing=south,low=true": {
+      "model": "ctdmod:block/murim/furniture/books_low"
+    },
+    "facing=west,low=true": {
+      "model": "ctdmod:block/murim/furniture/books_low",
+      "y": 90
+    },
+    "facing=north,low=true": {
+      "model": "ctdmod:block/murim/furniture/books_low",
+      "y": 180
+    }
+  }
+}

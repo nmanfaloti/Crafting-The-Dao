@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "ctdmod:red_lacquer_planks"
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_stairs",
+    "count": 1
+  }
+}

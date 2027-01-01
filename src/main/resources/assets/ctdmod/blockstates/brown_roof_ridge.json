@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "ctdmod:block/murim/brown_roof_ridge"
+    },
+    "axis=z": {
+      "model": "ctdmod:block/murim/brown_roof_ridge",
+      "y": 90
+    }
+  }
+}

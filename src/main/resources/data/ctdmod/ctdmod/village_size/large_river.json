@@ -1,0 +1,272 @@
+{
+  "street": 111,
+  "lanes": [
+    {
+      "from": 0.613,
+      "to": 0.62,
+      "both": true
+    },
+    {
+      "from": 0.253,
+      "to": 0.258,
+      "both": true
+    }
+  ],
+  "lane": 78,
+  "end": 40,
+  "square": {
+    "half": 18,
+    "depth": 30
+  },
+  "town": {
+    "front": 90,
+    "back": 56,
+    "sides": [
+      78,
+      64
+    ],
+    "height": 6,
+    "lanes": [
+      {
+        "from": 0.5,
+        "to": 0.52,
+        "both": true
+      }
+    ],
+    "gate": "city_gate",
+    "postern": "postern",
+    "tower": "tower"
+  },
+  "people": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 70,
+    "max_inclusive": 85
+  },
+  "quay": {
+    "depth": 13,
+    "half": 46,
+    "offshore": [
+      4,
+      8
+    ],
+    "aside": 12,
+    "beyond": 2
+  },
+  "canal": {
+    "half": 3,
+    "street": 5,
+    "basin": {
+      "from": 5,
+      "depth": 17,
+      "half": 10
+    }
+  },
+  "wanted": [
+    {
+      "kinds": [
+        "dojo/town"
+      ],
+      "spot": "end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "covered_bridge"
+      ],
+      "spot": "bridge",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "bridge"
+      ],
+      "spot": "bridge",
+      "count": 3,
+      "needed": true
+    },
+    {
+      "kinds": [
+        "mill"
+      ],
+      "spot": "bank",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "tea_pavilion"
+      ],
+      "spot": "basin",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "sampan"
+      ],
+      "spot": "canal",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 5,
+        "max_inclusive": 6
+      }
+    },
+    {
+      "kinds": [
+        "manor"
+      ],
+      "spot": "lane",
+      "count": 2
+    },
+    {
+      "kinds": [
+        "music"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "great_inn"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "treasure"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "market"
+      ],
+      "spot": "square",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "well"
+      ],
+      "spot": "square",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "stall"
+      ],
+      "spot": "square",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "kinds": [
+        "temple"
+      ],
+      "spot": "lane_end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "escort"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "tea_house"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "noodles"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "apothecary"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "dyer"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "smithy"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "herbalist"
+      ],
+      "spot": "lane",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "town_house"
+      ],
+      "spot": "street",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 5,
+        "max_inclusive": 7
+      }
+    },
+    {
+      "kinds": [
+        "large_inn"
+      ],
+      "spot": "street"
+    },
+    {
+      "kinds": [
+        "house"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 26,
+        "max_inclusive": 34
+      }
+    },
+    {
+      "kinds": [
+        "kitchen_garden"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "kinds": [
+        "tree"
+      ],
+      "spot": "garden",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 40,
+        "max_inclusive": 54
+      }
+    }
+  ]
+}

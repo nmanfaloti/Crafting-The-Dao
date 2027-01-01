@@ -17,12 +17,14 @@ import net.ctd.ctdmod.combat.style.StyleManualItem;
 import net.ctd.ctdmod.core.definition.CTDBlocks;
 import net.ctd.ctdmod.core.definition.CTDCuisine;
 import net.ctd.ctdmod.core.definition.CTDDivineBeasts;
+import net.ctd.ctdmod.core.definition.CTDFurniture;
 import net.ctd.ctdmod.core.definition.CTDGarden;
 import net.ctd.ctdmod.core.definition.CTDGuardians;
 import net.ctd.ctdmod.core.definition.CTDHerbs;
 import net.ctd.ctdmod.core.definition.CTDInsects;
 import net.ctd.ctdmod.core.definition.CTDItems;
 import net.ctd.ctdmod.core.definition.CTDLands;
+import net.ctd.ctdmod.core.definition.CTDMurim;
 import net.ctd.ctdmod.core.definition.CTDOrchard;
 import net.ctd.ctdmod.core.definition.CTDRegistries;
 import net.ctd.ctdmod.core.definition.CTDRemedies;
@@ -103,6 +105,9 @@ public final class CreativeTabs {
 
     public static final ResourceKey<CreativeModeTab> SECTS = tab("sects", WEAPONS, SectOutfits::icon,
             items(CTDItems.WANDERING_CULTIVATOR_EGG), SectOutfits::contents);
+
+    public static final ResourceKey<CreativeModeTab> DECOR = tab("decor", SECTS, CTDMurim.RED_PAPER_LANTERN::stack,
+            items(CTDMurim.all()), items(CTDFurniture.all()), registries -> CTDBlocks.decor().flatMap(CreativeTabs::forms));
 
     private CreativeTabs() {
     }

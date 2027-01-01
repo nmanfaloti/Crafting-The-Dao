@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "ctdmod:block/murim/snowy_roof_ridge_end"
+    },
+    "facing=south": {
+      "model": "ctdmod:block/murim/snowy_roof_ridge_end",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "ctdmod:block/murim/snowy_roof_ridge_end",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "ctdmod:block/murim/snowy_roof_ridge_end",
+      "y": 270
+    }
+  }
+}

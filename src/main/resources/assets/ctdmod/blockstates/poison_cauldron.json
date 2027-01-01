@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/decor/poison_cauldron"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/decor/poison_cauldron",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/decor/poison_cauldron",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/decor/poison_cauldron",
+      "y": 270
+    }
+  }
+}

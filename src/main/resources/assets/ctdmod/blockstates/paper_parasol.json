@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=east,half=lower": {
+      "model": "ctdmod:block/murim/furniture/paper_parasol",
+      "y": 270
+    },
+    "facing=south,half=lower": {
+      "model": "ctdmod:block/murim/furniture/paper_parasol"
+    },
+    "facing=west,half=lower": {
+      "model": "ctdmod:block/murim/furniture/paper_parasol",
+      "y": 90
+    },
+    "facing=north,half=lower": {
+      "model": "ctdmod:block/murim/furniture/paper_parasol",
+      "y": 180
+    },
+    "half=upper": {
+      "model": "ctdmod:block/murim/furniture/empty_murim_planks"
+    }
+  }
+}

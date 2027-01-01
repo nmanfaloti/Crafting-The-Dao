@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TGT",
+    " W "
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "T": {
+      "item": "minecraft:gold_nugget"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_mirror",
+    "count": 1
+  }
+}

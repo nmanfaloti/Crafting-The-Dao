@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/decor/war_drum"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/decor/war_drum",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/decor/war_drum",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/decor/war_drum",
+      "y": 270
+    }
+  }
+}

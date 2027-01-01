@@ -15,6 +15,7 @@ Trouver un objet du premier coup : un onglet par thème, rangé toujours dans le
 | Formations | traité, cœur, drapeau, pinceau, pierre, lorgnon, plans, manuscrits |
 | Armes | armes de la forge, mannequin |
 | Sectes | tous les œufs, puis toutes les armes, puis toutes les tenues, secte par secte |
+| Villages et décor | blocs des villages murim, leurs meubles, puis le mobilier des sectes (ajouté en réunissant `dev`) |
 
 - Chaque objet du mod est dans un onglet, et un seul.
 - Supprimés à sa demande : Elbaboss et l'ancien Katana (objet d'essai). Ils disparaissent des mondes où il y en avait.
@@ -32,4 +33,4 @@ Un nouvel objet = un mot dans son onglet. Le test `everyItemIsInOneTab` nomme le
 L'aspect de la fenêtre créative de Minecraft.
 
 ## Critères de validation
-Le test passe ; images des sept onglets en jeu.
+Le test passe ; images des huit onglets en jeu.

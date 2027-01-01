@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=east,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_display_case",
+      "y": 270
+    },
+    "facing=south,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_display_case"
+    },
+    "facing=west,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_display_case",
+      "y": 90
+    },
+    "facing=north,half=lower": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_display_case",
+      "y": 180
+    },
+    "half=upper": {
+      "model": "ctdmod:block/murim/furniture/empty_lacquer_planks"
+    }
+  }
+}

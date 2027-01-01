@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -17,6 +18,17 @@ import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.FlameHearthBlock;
 import net.ctd.ctdmod.block.CTDBaseBlock;
 import net.ctd.ctdmod.block.CTDBaseBlockItem;
+import net.ctd.ctdmod.block.decor.Ambiences;
+import net.ctd.ctdmod.block.decor.ChainAnchorBlock;
+import net.ctd.ctdmod.block.decor.CultBannerBlock;
+import net.ctd.ctdmod.block.decor.CushionBlock;
+import net.ctd.ctdmod.block.decor.DecorBlock;
+import net.ctd.ctdmod.block.decor.GuqinBlock;
+import net.ctd.ctdmod.block.decor.GiantChainBlock;
+import net.ctd.ctdmod.block.decor.LitDecorBlock;
+import net.ctd.ctdmod.block.decor.StackedDecorBlock;
+import net.ctd.ctdmod.block.decor.SwordRackBlock;
+import net.ctd.ctdmod.block.decor.WarDrumBlock;
 import net.ctd.ctdmod.block.misc.SpiritStones;
 import net.ctd.ctdmod.block.misc.SpiritVein;
 import net.ctd.ctdmod.block.alchemy.AlchemyCauldron;
@@ -207,6 +219,106 @@ public class CTDBlocks {
     public static final DeferredBlock<ElementalRuneBlock> ELEMENTAL_RUNE =
             DR.registerBlock("elemental_rune", ElementalRuneBlock::new, runeProperties());
 
+    // Furniture of the sects; models and textures are drawn by tools/decor/alchemy_room_blocks.py
+    public static final BlockDefinition<DecorBlock> PILL_SHELF = decor("Pill Shelf", "pill_shelf", wood(3),
+            DecorBlock.Ambience.NONE, new double[] {0, 0, 0, 16, 16, 7});
+    public static final BlockDefinition<StackedDecorBlock> APOTHECARY_CABINET = cabinet("Apothecary Cabinet", "apothecary_cabinet", 14);
+    public static final BlockDefinition<StackedDecorBlock> SCROLL_RACK = cabinet("Scroll Rack", "scroll_rack", 10);
+    public static final BlockDefinition<CushionBlock> MEDITATION_CUSHION = cushion("Meditation Cushion", "meditation_cushion", 5, Ambiences.MEDITATION);
+    public static final BlockDefinition<DecorBlock> CRYSTAL_LAMP_QI = lamp("Qi Crystal Lamp", "crystal_lamp_qi", 0x7ff5e4);
+    public static final BlockDefinition<DecorBlock> CRYSTAL_LAMP_FIRE = lamp("Fire Crystal Lamp", "crystal_lamp_fire", 0xffa84f);
+    public static final BlockDefinition<DecorBlock> CRYSTAL_LAMP_WOOD = lamp("Wood Crystal Lamp", "crystal_lamp_wood", 0xa2ee78);
+    public static final BlockDefinition<DecorBlock> FORMATION_TABLE = decor("Formation Table", "formation_table", wood(7),
+            Ambiences.FORMATION, new double[] {0, 8, 0, 16, 10, 16}, new double[] {1, 0, 1, 15, 8, 15});
+    public static final BlockDefinition<DecorBlock> INCENSE_BURNER = decor("Qi Incense Burner", "incense_burner", bronze(9),
+            Ambiences.INCENSE, new double[] {1, 0, 2, 15, 12, 14});
+    public static final BlockDefinition<DecorBlock> HERB_RACK = decor("Herb Drying Rack", "herb_rack", wood(0),
+            DecorBlock.Ambience.NONE, new double[] {0, 0, 3, 16, 24, 5}, new double[] {2, 0, 8, 14, 1, 15});
+    public static final BlockDefinition<DecorBlock> ARHAT_STATUE = decor("Gilded Arhat", "arhat_statue", bronze(4),
+            Ambiences.GILDED, new double[] {1, 0, 1, 15, 6, 15}, new double[] {3, 6, 4, 13, 20, 12});
+    public static final BlockDefinition<DecorBlock> TEMPLE_BANNER = decor("Temple Banner", "temple_banner",
+            Properties.of().mapColor(MapColor.COLOR_RED).strength(0.5f).sound(SoundType.WOOL).ignitedByLava().noCollission(),
+            DecorBlock.Ambience.NONE, new double[] {0, 0, 0, 16, 16, 2});
+    public static final BlockDefinition<DecorBlock> PALACE_LANTERN = decor("Palace Lantern", "palace_lantern", wood(15),
+            Ambiences.LANTERN, new double[] {2, 1, 2, 14, 16, 14});
+    public static final BlockDefinition<DecorBlock> LOTUS_VASE = decor("Lotus Vase", "lotus_vase", bronze(0),
+            DecorBlock.Ambience.NONE, new double[] {4, 0, 4, 12, 10, 12});
+    public static final BlockDefinition<DecorBlock> FRUIT_OFFERING = decor("Fruit Offering", "fruit_offering", bronze(0),
+            DecorBlock.Ambience.NONE, new double[] {2, 0, 2, 14, 7, 14});
+    public static final BlockDefinition<DecorBlock> QI_GEODE = decor("Qi Geode", "qi_geode",
+            Properties.of().mapColor(MapColor.COLOR_CYAN).strength(1.5f).sound(SoundType.AMETHYST_CLUSTER).lightLevel(state -> 9),
+            Ambiences.QI_GEODE, new double[] {2, 0, 2, 14, 14, 14});
+    public static final BlockDefinition<CushionBlock> PRAYER_CUSHION = cushion("Prayer Cushion", "prayer_cushion", 0, DecorBlock.Ambience.NONE);
+    public static final BlockDefinition<SwordRackBlock> SWORD_RACK = block("Sword Rack",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "sword_rack"), ignored -> new SwordRackBlock(wood(0).noOcclusion()));
+    public static final BlockDefinition<DecorBlock> FOLDING_SCREEN = decor("Folding Screen", "folding_screen", wood(0),
+            DecorBlock.Ambience.NONE, new double[] {0, 0, 6, 16, 24, 10});
+    public static final BlockDefinition<DecorBlock> INK_SCROLL = decor("Ink Landscape Scroll", "ink_scroll",
+            Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.WOOL).ignitedByLava().noCollission(),
+            DecorBlock.Ambience.NONE, new double[] {1, 0, 0, 15, 16, 2});
+    public static final BlockDefinition<DecorBlock> TEA_TABLE = decor("Tea Table", "tea_table", wood(0),
+            Ambiences.STEAM, new double[] {0, 0, 1, 16, 7, 15});
+    public static final BlockDefinition<GuqinBlock> GUQIN_TABLE = block("Guqin Table", ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "guqin_table"),
+            ignored -> new GuqinBlock(wood(0).noOcclusion(), DecorBlock.Ambience.NONE, new double[] {0, 0, 4, 16, 11, 12}));
+    public static final BlockDefinition<DecorBlock> PENJING = decor("Penjing Pine", "penjing", bronze(0),
+            DecorBlock.Ambience.NONE, new double[] {2, 0, 4, 14, 14, 12});
+    public static final BlockDefinition<DecorBlock> FLOOR_LAMP = decor("Paper Floor Lamp", "floor_lamp", wood(15),
+            DecorBlock.Ambience.NONE, new double[] {4, 0, 4, 12, 24, 12});
+
+    // Furniture of the demonic cult; drawn by tools/decor/demonic_cult_blocks.py
+    public static final BlockDefinition<LitDecorBlock> BLOOD_BRAZIER = lit("Blood Brazier", "blood_brazier", iron(0), Ambiences.BLOOD_BRAZIER,
+            new double[] {2, 0, 2, 14, 9, 14}, new double[] {1, 9, 1, 15, 16, 15});
+    public static final BlockDefinition<LitDecorBlock> SOUL_BRAZIER = lit("Soul Brazier", "soul_brazier", iron(0), Ambiences.SOUL_BRAZIER,
+            new double[] {2, 0, 2, 14, 9, 14}, new double[] {1, 9, 1, 15, 16, 15});
+    public static final BlockDefinition<LitDecorBlock> SKULL_LANTERN = lit("Skull Lantern", "skull_lantern", bone(0), Ambiences.SKULL_LANTERN,
+            new double[] {3, 1, 3, 13, 16, 13});
+    public static final BlockDefinition<LitDecorBlock> BLOOD_CANDLES = lit("Blood Candles", "blood_candles", bone(0), Ambiences.CANDLES,
+            new double[] {1, 0, 2, 15, 10, 14});
+    public static final BlockDefinition<DecorBlock> DEMON_BANNER = decor("Demon Banner", "demon_banner", Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.5f).sound(SoundType.WOOL).ignitedByLava().noCollission(), DecorBlock.Ambience.NONE,
+            new double[] {0, 0, 0, 16, 16, 2});
+    public static final BlockDefinition<CushionBlock> DEMON_PELT = cushion("Demon Pelt", "demon_pelt", 0, DecorBlock.Ambience.NONE);
+    public static final BlockDefinition<CushionBlock> BLOOD_CUSHION = cushion("Blood Cushion", "blood_cushion", 5, Ambiences.BLOOD);
+    public static final BlockDefinition<SwordRackBlock> BONE_WEAPON_RACK = block("Bone Weapon Rack",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "bone_weapon_rack"), ignored -> new SwordRackBlock(bone(3).noOcclusion()));
+    public static final BlockDefinition<WarDrumBlock> WAR_DRUM = block("War Drum",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "war_drum"), ignored -> new WarDrumBlock(wood(0).noOcclusion()));
+    public static final BlockDefinition<DecorBlock> BLOOD_ALTAR = decor("Blood Altar", "blood_altar", iron(10), Ambiences.BLOOD,
+            new double[] {1, 0, 1, 15, 9, 15}, new double[] {0, 9, 0, 16, 12, 16});
+    public static final BlockDefinition<DecorBlock> DEMON_MASK = decor("Demon Mask", "demon_mask", bone(4), DecorBlock.Ambience.NONE,
+            new double[] {3, 0, 0, 13, 15, 5});
+    public static final BlockDefinition<DecorBlock> ANCESTOR_TABLET = decor("Ancestor Tablet", "ancestor_tablet", iron(6), Ambiences.SOULS,
+            new double[] {3, 0, 4, 13, 14, 12});
+    public static final BlockDefinition<DecorBlock> FORBIDDEN_TOME = decor("Forbidden Tome", "forbidden_tome", bone(6), Ambiences.WHISPERS,
+            new double[] {4, 0, 4, 12, 10, 12}, new double[] {1, 10, 3, 15, 14, 13});
+    public static final BlockDefinition<DecorBlock> POISON_CAULDRON = decor("Poison Cauldron", "poison_cauldron", iron(9), Ambiences.VENOM,
+            new double[] {1, 0, 1, 15, 13, 15});
+    public static final BlockDefinition<DecorBlock> POISON_SHELF = decor("Poison Shelf", "poison_shelf", wood(6), DecorBlock.Ambience.NONE,
+            new double[] {0, 0, 0, 16, 16, 7});
+    public static final BlockDefinition<DecorBlock> WAR_TABLE = decor("War Table", "war_table", wood(0), DecorBlock.Ambience.NONE,
+            new double[] {0, 0, 0, 16, 11, 16});
+    public static final BlockDefinition<DecorBlock> HANGING_CAGE = decor("Hanging Cage", "hanging_cage", iron(0), DecorBlock.Ambience.NONE,
+            new double[] {2, 0, 2, 14, 16, 14});
+    public static final BlockDefinition<DecorBlock> SMITH_RACK = decor("Smith Tool Rack", "smith_rack", wood(0), DecorBlock.Ambience.NONE,
+            new double[] {0, 1, 0, 16, 15, 3});
+    public static final BlockDefinition<DecorBlock> DEMON_STATUE = decor("Demon Guardian", "demon_statue", iron(4), DecorBlock.Ambience.NONE,
+            new double[] {1, 0, 1, 15, 3, 15}, new double[] {3, 3, 3, 13, 24, 13});
+    public static final BlockDefinition<DecorBlock> SOUL_JAR = decor("Soul Jar", "soul_jar", iron(7), Ambiences.SOULS,
+            new double[] {2, 0, 2, 14, 15, 14});
+    public static final BlockDefinition<CushionBlock> DEMON_THRONE = block("Demon Throne",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "demon_throne"), ignored -> new CushionBlock(iron(10).noOcclusion(), Ambiences.BLOOD, 14 / 16.));
+    public static final BlockDefinition<DecorBlock> GREAT_BELLOWS = decor("Great Bellows", "great_bellows", wood(0), DecorBlock.Ambience.NONE,
+            new double[] {0, 0, 0, 16, 14, 16});
+    public static final BlockDefinition<DecorBlock> CHAINED_SKELETON = decor("Chained Skeleton", "chained_skeleton", bone(0).noCollission(), DecorBlock.Ambience.NONE,
+            new double[] {3, 0, 0, 13, 16, 8});
+    public static final BlockDefinition<CultBannerBlock> CULT_BANNER = block("Cult Banner",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "cult_banner"), ignored -> new CultBannerBlock(bone(0).noOcclusion().noCollission()));
+    public static final BlockDefinition<GiantChainBlock> GIANT_CHAIN = block("Giant Chain",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "giant_chain"), ignored -> new GiantChainBlock(iron(0).noOcclusion(), 1));
+    public static final BlockDefinition<GiantChainBlock> COLOSSAL_CHAIN = block("Colossal Chain",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "colossal_chain"), ignored -> new GiantChainBlock(iron(0).noOcclusion(), 2));
+    public static final BlockDefinition<ChainAnchorBlock> CHAIN_ANCHOR = block("Chain Anchor",
+            ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, "chain_anchor"), ignored -> new ChainAnchorBlock(iron(0).noOcclusion()));
+
     // -------------------------------------------------------------------------
     // BLOCKS ENTITY TEST
     // -------------------------------------------------------------------------
@@ -214,6 +326,48 @@ public class CTDBlocks {
     // -------------------------------------------------------------------------
     // Registration API
     // -------------------------------------------------------------------------
+
+    private static Properties wood(int light) {
+        return Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).ignitedByLava().lightLevel(state -> light);
+    }
+
+    private static Properties bronze(int light) {
+        return Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f).sound(SoundType.COPPER).lightLevel(state -> light);
+    }
+
+    private static Properties iron(int light) {
+        return Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0f).sound(SoundType.NETHERITE_BLOCK).lightLevel(state -> light);
+    }
+
+    private static Properties bone(int light) {
+        return Properties.of().mapColor(MapColor.SAND).strength(1.5f).sound(SoundType.BONE_BLOCK).lightLevel(state -> light);
+    }
+
+    private static BlockDefinition<LitDecorBlock> lit(String englishName, String path, Properties properties,
+            DecorBlock.Ambience ambience, double[]... boxes) {
+        return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
+                ignored -> new LitDecorBlock(properties.noOcclusion(), ambience, boxes));
+    }
+
+    private static BlockDefinition<DecorBlock> decor(String englishName, String path, Properties properties,
+            DecorBlock.Ambience ambience, double[]... boxes) {
+        return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
+                ignored -> new DecorBlock(properties.noOcclusion(), ambience, boxes));
+    }
+
+    private static BlockDefinition<CushionBlock> cushion(String englishName, String path, int light, DecorBlock.Ambience ambience) {
+        return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path), ignored -> new CushionBlock(
+                Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.WOOL).lightLevel(state -> light).noOcclusion(), ambience));
+    }
+
+    private static BlockDefinition<DecorBlock> lamp(String englishName, String path, int colour) {
+        return decor(englishName, path, bronze(15), Ambiences.sparks(colour), new double[] {4, 0, 4, 12, 14, 12});
+    }
+
+    private static BlockDefinition<StackedDecorBlock> cabinet(String englishName, String path, int depth) {
+        return block(englishName, ResourceLocation.fromNamespaceAndPath(CTDMod.MODID, path),
+                ignored -> new StackedDecorBlock(wood(0).noOcclusion(), new double[] {0, 0, 0, 16, 16, depth}));
+    }
 
     private static Properties runeProperties() {
         return Properties.of().mapColor(MapColor.NONE).noCollission().noOcclusion().instabreak().noLootTable()
@@ -248,6 +402,11 @@ public class CTDBlocks {
      */
     public static List<BlockDefinition<?>> getBlocks(){
         return Collections.unmodifiableList(BLOCKS);
+    }
+
+    /** The furniture of the sects. To call once the blocks are registered. */
+    public static Stream<BlockDefinition<?>> decor() {
+        return BLOCKS.stream().filter(definition -> definition.block().getClass().getPackage().equals(DecorBlock.class.getPackage()));
     }
 
     /**

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {"item": {"id": "ctdmod:ginseng_seeds", "count": 2}, "price": {"item": "ctdmod:spirit_crystal", "count": 4}, "chance": 4},
+    {"item": {"id": "ctdmod:millennial_ginger_seeds"}, "price": {"item": "ctdmod:spirit_crystal", "count": 8}, "chance": 3},
+    {"item": {"id": "ctdmod:moon_datura_seeds"}, "price": {"item": "ctdmod:spirit_crystal", "count": 8}, "chance": 3},
+    {"item": {"id": "ctdmod:shadow_mushroom_seeds"}, "price": {"item": "ctdmod:spirit_crystal", "count": 7}, "chance": 3},
+    {"item": {"id": "ctdmod:black_aconite_seeds"}, "price": {"item": "ctdmod:spirit_crystal", "count": 7}, "chance": 3},
+    {"item": {"id": "ctdmod:heartbreak_grass_seeds"}, "price": {"item": "ctdmod:spirit_crystal", "count": 7}, "chance": 3},
+    {"item": {"id": "ctdmod:blood_lingzhi"}, "price": {"item": "ctdmod:spirit_crystal", "count": 12}, "chance": 2},
+    {"item": {"id": "ctdmod:ice_soul_flower"}, "price": {"item": "ctdmod:spirit_crystal", "count": 14}, "chance": 2},
+    {"item": {"id": "ctdmod:primordial_blood_ginger"}, "price": {"item": "ctdmod:spirit_crystal", "count": 16}, "chance": 1},
+    {"item": {"id": "ctdmod:thunder_essence_fruit"}, "price": {"item": "ctdmod:spirit_crystal", "count": 14}, "chance": 2},
+    {"item": {"id": "ctdmod:peach_pit"}, "price": {"item": "ctdmod:spirit_crystal", "count": 18}, "chance": 1}
+  ]
+}

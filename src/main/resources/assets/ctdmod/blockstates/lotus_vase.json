@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "ctdmod:block/decor/lotus_vase"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/decor/lotus_vase",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/decor/lotus_vase",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ctdmod:block/decor/lotus_vase",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IAF",
+    "WWW",
+    "T T"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "T": {
+      "item": "minecraft:gold_nugget"
+    },
+    "I": {
+      "item": "minecraft:ink_sac"
+    },
+    "A": {
+      "item": "minecraft:paper"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_scholar_desk",
+    "count": 1
+  }
+}

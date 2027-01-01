@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_low_table",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_low_table"
+    },
+    "facing=west": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_low_table",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ctdmod:block/murim/furniture/red_lacquer_low_table",
+      "y": 180
+    }
+  }
+}

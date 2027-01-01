@@ -1,0 +1,216 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "ctdmod:block/murim/furniture/red_lacquer_key_rack",
+    "particle": "ctdmod:block/murim/lacquer_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.5,
+        1,
+        0
+      ],
+      "to": [
+        16.5,
+        15,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            4.25,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            4.25,
+            0.0,
+            8.5,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            8.5,
+            0.0,
+            9.0,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            8.5,
+            0.0,
+            9.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -1,
+        15,
+        0
+      ],
+      "to": [
+        17,
+        16,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            4.5,
+            3.5,
+            9.0,
+            3.75
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            4.5,
+            3.5,
+            9.0,
+            3.75
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            9.0,
+            3.5,
+            9.75,
+            3.75
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            9.0,
+            3.5,
+            9.75,
+            3.75
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            9.0,
+            0.0,
+            13.5,
+            0.75
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            3.5,
+            4.5,
+            4.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -1,
+        0,
+        0
+      ],
+      "to": [
+        17,
+        1,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            4.5,
+            3.5,
+            9.0,
+            3.75
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            4.5,
+            3.5,
+            9.0,
+            3.75
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            9.0,
+            3.5,
+            9.75,
+            3.75
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            9.0,
+            3.5,
+            9.75,
+            3.75
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            9.0,
+            0.0,
+            13.5,
+            0.75
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            3.5,
+            4.5,
+            4.25
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false,
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.583,
+        0.583,
+        0.583
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

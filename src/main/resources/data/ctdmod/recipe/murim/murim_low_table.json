@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "P P"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "P": {
+      "item": "ctdmod:murim_pillar"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_low_table",
+    "count": 1
+  }
+}

@@ -197,6 +197,98 @@ public abstract class QiParticle extends TextureSheetParticle {
         }
     }
 
+    /** Bouffée d'encens : monte en ondulant, grossit et se dissout. Son âge part négatif quand elle attend son tour. */
+    private static final class Volute extends QiParticle {
+        private final double axeX;
+        private final double axeY;
+        private final double axeZ;
+        private final float phase;
+
+        Volute(ClientLevel level, double x, double y, double z, int retard) {
+            super(level, x, y, z);
+            axeX = x;
+            axeY = y;
+            axeZ = z;
+            phase = (level.getGameTime() + retard) * .06F;
+            lifetime = 70 + random.nextInt(20);
+            age = -retard;
+            alpha = 0;
+            setColor(.72F, .93F, .9F);
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
+
+        @Override
+        protected void avancer(float t) {
+            if (t < 0) {
+                return;
+            }
+            double ecart = .16 * t;
+            setPos(axeX + ecart * Mth.sin(phase + 5 * t), axeY + 1.2 * t, axeZ + ecart * Mth.cos(phase * .7F + 4 * t));
+            quadSize = .05F + .13F * t;
+            alpha = .38F * Math.min(1, t * 8) * (1 - t);
+        }
+    }
+
+    /** Poussière dans un rayon de lumière, ou luciole : dérive lentement et scintille. */
+    private static final class Poussiere extends QiParticle {
+        private final double departX;
+        private final double departY;
+        private final double departZ;
+        private final float phase;
+        private final float derive;
+
+        Poussiere(ClientLevel level, double x, double y, double z, float rouge, float vert, float bleu) {
+            super(level, x, y, z);
+            departX = x;
+            departY = y;
+            departZ = z;
+            phase = random.nextFloat() * Mth.TWO_PI;
+            derive = .3F + random.nextFloat() * .5F;
+            lifetime = 110 + random.nextInt(70);
+            quadSize = .03F + random.nextFloat() * .03F;
+            alpha = 0;
+            setColor(rouge, vert, bleu);
+        }
+
+        @Override
+        protected void avancer(float t) {
+            setPos(departX + derive * Mth.sin(phase + 3 * t), departY + .5 * t, departZ + derive * Mth.cos(phase + 2 * t));
+            alpha = Mth.sin(Mth.PI * t) * (.6F + .3F * Mth.sin(phase + 25 * t));
+        }
+    }
+
+    /** Large voile presque transparent, posé sur le sol. */
+    private static final class Brume extends QiParticle {
+        private final double dx;
+        private final double dz;
+
+        Brume(ClientLevel level, double x, double y, double z) {
+            super(level, x, y, z);
+            float angle = random.nextFloat() * Mth.TWO_PI;
+            dx = .004 * Mth.cos(angle);
+            dz = .004 * Mth.sin(angle);
+            lifetime = 120 + random.nextInt(60);
+            alpha = 0;
+            setColor(.62F, .9F, .92F);
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
+
+        @Override
+        protected void avancer(float t) {
+            setPos(x + dx, y, z + dz);
+            quadSize = .5F + .5F * t;
+            alpha = .13F * Mth.sin(Mth.PI * t);
+        }
+    }
+
     private static final class HerbMote extends QiParticle {
         private final double fromX;
         private final double fromY;
@@ -244,6 +336,12 @@ public abstract class QiParticle extends TextureSheetParticle {
             });
             event.registerSpriteSet(CTDParticles.QI_GLINT.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
                 new Eclat(level, x, y, z, vx, vy, vz, images));
+            event.registerSpriteSet(CTDParticles.INCENSE.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
+                avecImage(new Volute(level, x, y, z, (int) vx), images));
+            event.registerSpriteSet(CTDParticles.DRIFT_MOTE.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
+                avecImage(new Poussiere(level, x, y, z, (float) vx, (float) vy, (float) vz), images));
+            event.registerSpriteSet(CTDParticles.GROUND_MIST.get(), images -> (type, level, x, y, z, vx, vy, vz) ->
+                avecImage(new Brume(level, x, y, z), images));
         }
 
         private static QiParticle avecImage(QiParticle p, SpriteSet images) {

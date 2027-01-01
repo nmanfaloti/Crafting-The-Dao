@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,top=covered": {
+      "model": "ctdmod:block/decor/scroll_rack_body"
+    },
+    "facing=south,top=dressed": {
+      "model": "ctdmod:block/decor/scroll_rack"
+    },
+    "facing=south,top=bare": {
+      "model": "ctdmod:block/decor/scroll_rack_body"
+    },
+    "facing=west,top=covered": {
+      "model": "ctdmod:block/decor/scroll_rack_body",
+      "y": 90
+    },
+    "facing=west,top=dressed": {
+      "model": "ctdmod:block/decor/scroll_rack",
+      "y": 90
+    },
+    "facing=west,top=bare": {
+      "model": "ctdmod:block/decor/scroll_rack_body",
+      "y": 90
+    },
+    "facing=north,top=covered": {
+      "model": "ctdmod:block/decor/scroll_rack_body",
+      "y": 180
+    },
+    "facing=north,top=dressed": {
+      "model": "ctdmod:block/decor/scroll_rack",
+      "y": 180
+    },
+    "facing=north,top=bare": {
+      "model": "ctdmod:block/decor/scroll_rack_body",
+      "y": 180
+    },
+    "facing=east,top=covered": {
+      "model": "ctdmod:block/decor/scroll_rack_body",
+      "y": 270
+    },
+    "facing=east,top=dressed": {
+      "model": "ctdmod:block/decor/scroll_rack",
+      "y": 270
+    },
+    "facing=east,top=bare": {
+      "model": "ctdmod:block/decor/scroll_rack_body",
+      "y": 270
+    }
+  }
+}

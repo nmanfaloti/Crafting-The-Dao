@@ -1,0 +1,175 @@
+{
+  "street": 72,
+  "lanes": [
+    {
+      "from": 0.5,
+      "to": 0.54,
+      "both": true
+    }
+  ],
+  "lane": 36,
+  "square": {
+    "half": 8,
+    "depth": 14
+  },
+  "people": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 10,
+    "max_inclusive": 13
+  },
+  "quay": {
+    "depth": 13,
+    "half": 24,
+    "offshore": [
+      4,
+      8
+    ],
+    "aside": 12,
+    "beyond": 2
+  },
+  "canal": {
+    "half": 3,
+    "street": 5,
+    "basin": {
+      "from": 5,
+      "depth": 17,
+      "half": 10
+    }
+  },
+  "wanted": [
+    {
+      "kinds": [
+        "dojo"
+      ],
+      "spot": "end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "bridge"
+      ],
+      "spot": "bridge",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "mill"
+      ],
+      "spot": "bank",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "tea_pavilion"
+      ],
+      "spot": "basin",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "sampan"
+      ],
+      "spot": "canal",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "kinds": [
+        "well"
+      ],
+      "spot": "square",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "stall"
+      ],
+      "spot": "square",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "kinds": [
+        "temple"
+      ],
+      "spot": "lane_end",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "inn"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "apothecary",
+        "herbalist"
+      ],
+      "spot": "street",
+      "needed": true
+    },
+    {
+      "kinds": [
+        "dyer"
+      ],
+      "spot": "lane",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "smithy"
+      ],
+      "spot": "lane",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "house"
+      ],
+      "spot": "street",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      },
+      "needed": true
+    },
+    {
+      "kinds": [
+        "house"
+      ],
+      "spot": "lane",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "kinds": [
+        "kitchen_garden"
+      ],
+      "spot": "lane",
+      "chance": 0.5
+    },
+    {
+      "kinds": [
+        "tree"
+      ],
+      "spot": "garden",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 12,
+        "max_inclusive": 18
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "WKW"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:murim_planks"
+    },
+    "K": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_counter",
+    "count": 1
+  }
+}

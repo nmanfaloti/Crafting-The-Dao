@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "ctdmod:block/murim/brown_roof_tiles"
+    },
+    "facing=south": {
+      "model": "ctdmod:block/murim/brown_roof_tiles",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "ctdmod:block/murim/brown_roof_tiles",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "ctdmod:block/murim/brown_roof_tiles",
+      "y": 270
+    }
+  }
+}

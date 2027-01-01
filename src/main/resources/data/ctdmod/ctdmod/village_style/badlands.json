@@ -1,0 +1,306 @@
+{
+  "cut": "light",
+  "sects": [
+    {
+      "among": [
+        "ctdmod:peng",
+        "ctdmod:yang",
+        "ctdmod:shaolin",
+        "ctdmod:dongying"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo/town": [
+      "ctdmod:fort_dojo_town",
+      "ctdmod:fort_dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:fort_dojo_city",
+      "ctdmod:fort_dojo_city_pine"
+    ],
+    "dojo": [
+      "ctdmod:fort_dojo",
+      "ctdmod:fort_dojo_pine"
+    ],
+    "well": [
+      "ctdmod:fort_well",
+      "ctdmod:fort_well_wood"
+    ],
+    "stall": [
+      "ctdmod:fort_stall_food",
+      "ctdmod:fort_stall_tea"
+    ],
+    "temple": [
+      "ctdmod:fort_temple",
+      "ctdmod:fort_pagoda"
+    ],
+    "inn": [
+      "ctdmod:fort_inn"
+    ],
+    "apothecary": [
+      "ctdmod:fort_apothecary"
+    ],
+    "herbalist": [
+      "ctdmod:fort_herbalist_wide"
+    ],
+    "smithy": [
+      "ctdmod:fort_smithy",
+      "ctdmod:fort_smithy_yard"
+    ],
+    "house": [
+      "ctdmod:guard_house",
+      "ctdmod:long_house",
+      "ctdmod:tanner",
+      "ctdmod:high_house",
+      "ctdmod:captain"
+    ],
+    "court_house": [
+      "ctdmod:captain",
+      "ctdmod:tanner",
+      "ctdmod:long_house"
+    ],
+    "field": [
+      "ctdmod:fort_vegetables"
+    ],
+    "tree": [
+      "ctdmod:tree_acacia",
+      "ctdmod:tree_acacia_small"
+    ],
+    "large_inn": [
+      "ctdmod:fort_inn_tall"
+    ],
+    "market": [
+      "ctdmod:fort_market_hall",
+      "ctdmod:fort_market_row"
+    ],
+    "noodles": [
+      "ctdmod:fort_noodles"
+    ],
+    "tea_house": [
+      "ctdmod:fort_tea_house"
+    ],
+    "escort": [
+      "ctdmod:fort_escort"
+    ],
+    "town_house": [
+      "ctdmod:fort_town_weaver",
+      "ctdmod:fort_town_balcony",
+      "ctdmod:fort_town_jut",
+      "ctdmod:high_house"
+    ],
+    "great_inn": [
+      "ctdmod:fort_inn_great"
+    ],
+    "treasure": [
+      "ctdmod:fort_treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:fort_music_house"
+    ],
+    "manor": [
+      "ctdmod:fort_manor",
+      "ctdmod:fort_manor_garden"
+    ],
+    "barracks": [
+      "ctdmod:barracks",
+      "ctdmod:barracks_left"
+    ],
+    "relay": [
+      "ctdmod:relay",
+      "ctdmod:relay_left"
+    ],
+    "mine": [
+      "ctdmod:mine",
+      "ctdmod:mine_left"
+    ],
+    "lookout": [
+      "ctdmod:lookout",
+      "ctdmod:lookout_closed"
+    ],
+    "fort_gate": [
+      "ctdmod:fort_gate"
+    ],
+    "fort_postern": [
+      "ctdmod:fort_postern"
+    ],
+    "city_gate": [
+      "ctdmod:fort_city_gate"
+    ],
+    "postern": [
+      "ctdmod:fort_city_postern"
+    ],
+    "tower": [
+      "ctdmod:fort_watchtower"
+    ],
+    "kitchen_garden": [
+      "ctdmod:fort_vegetables"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 6,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:packed_mud"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "minecraft:packed_mud"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:red_sand"
+    },
+    "soil": {
+      "Name": "minecraft:terracotta"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 14,
+          "data": {
+            "Name": "minecraft:dark_oak_log"
+          }
+        },
+        {
+          "weight": 5,
+          "data": {
+            "Name": "minecraft:dark_oak_wood"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:dark_oak_planks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:dark_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "cap": {
+      "Name": "ctdmod:murim_fence"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5,
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 8,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 4,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cobblestone"
+          }
+        },
+        {
+          "weight": 4,
+          "data": {
+            "Name": "minecraft:dark_oak_log"
+          }
+        }
+      ]
+    }
+  },
+  "palisade": {
+    "stake": {
+      "Name": "minecraft:dark_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "tip": {
+      "Name": "ctdmod:murim_fence"
+    }
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

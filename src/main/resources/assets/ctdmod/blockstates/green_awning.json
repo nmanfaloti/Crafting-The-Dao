@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,half=bottom,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_low"
+    },
+    "facing=south,half=bottom,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_low",
+      "y": 90
+    },
+    "facing=west,half=bottom,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_low",
+      "y": 180
+    },
+    "facing=north,half=bottom,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_low",
+      "y": 270
+    },
+    "facing=east,half=bottom,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_low_valance"
+    },
+    "facing=south,half=bottom,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_low_valance",
+      "y": 90
+    },
+    "facing=west,half=bottom,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_low_valance",
+      "y": 180
+    },
+    "facing=north,half=bottom,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_low_valance",
+      "y": 270
+    },
+    "facing=east,half=top,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_high"
+    },
+    "facing=south,half=top,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_high",
+      "y": 90
+    },
+    "facing=west,half=top,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_high",
+      "y": 180
+    },
+    "facing=north,half=top,valance=false": {
+      "model": "ctdmod:block/murim/green_awning_high",
+      "y": 270
+    },
+    "facing=east,half=top,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_high_valance"
+    },
+    "facing=south,half=top,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_high_valance",
+      "y": 90
+    },
+    "facing=west,half=top,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_high_valance",
+      "y": 180
+    },
+    "facing=north,half=top,valance=true": {
+      "model": "ctdmod:block/murim/green_awning_high_valance",
+      "y": 270
+    }
+  }
+}

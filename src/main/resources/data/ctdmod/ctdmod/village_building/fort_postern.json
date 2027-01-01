@@ -1,0 +1,7 @@
+{
+  "template": "ctdmod:village/murim/fort_postern",
+  "sunk": 1,
+  "door": 4,
+  "homes": 0,
+  "wall": 2
+}

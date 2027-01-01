@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S",
+    "P"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "P": {
+      "item": "ctdmod:murim_pillar"
+    }
+  },
+  "result": {
+    "id": "ctdmod:balance_post",
+    "count": 1
+  }
+}

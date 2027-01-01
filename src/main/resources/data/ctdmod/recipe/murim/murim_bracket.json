@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "ctdmod:murim_beam"
+    }
+  },
+  "result": {
+    "id": "ctdmod:murim_bracket",
+    "count": 3
+  }
+}

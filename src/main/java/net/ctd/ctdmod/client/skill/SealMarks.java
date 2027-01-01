@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -24,7 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Points of pale light on a body, that a line joins, and for whoever lights them the empty ring where the next one goes; the last one ties a thread around it, that comes off turn after turn as the seal wears out. */
+/** Points of pale light on a body, that a line joins; the last one ties a thread around it, that comes off turn after turn as the seal wears out. */
 public final class SealMarks implements WorldEffect {
     private static final int PALE = 0xE4F1FF;
     private static final int NIGHT = 0x22367C;
@@ -43,14 +42,6 @@ public final class SealMarks implements WorldEffect {
     /** How much nearer to the eyes the points are drawn, in blocks, on a body as wide as a player: neither arm nor head hides them, a wall does. */
     private static final float THROUGH = 0.7f;
     private static final float NEAREST = 0.5f;
-    /** The ring to aim at: four arcs and as many short strokes, around nothing. In blocks. */
-    private static final int ARCS = 4;
-    private static final int ARC_KNOTS = 8;
-    private static final float RING = 0.15f;
-    private static final float RING_HALF = 0.006f;
-    private static final float STROKE = 0.035f;
-    /** Half the opening between two arcs, in radians. */
-    private static final float OPENING = 0.22f;
     /** Ticks the line behind the finger stays. */
     private static final float TRACE = 5;
 
@@ -58,10 +49,6 @@ public final class SealMarks implements WorldEffect {
 
     private final LivingEntity body;
     private List<SealSpot> points = List.of();
-    /** Where the player of this game has to aim, once they have lit one. */
-    @Nullable
-    private SealSpot next;
-    private boolean mine;
     private boolean sealed;
     /** Ticks since the last point, and all those it has. */
     private int age;
@@ -95,8 +82,6 @@ public final class SealMarks implements WorldEffect {
             WorldEffects.add(marks);
         }
         marks.points = told.points();
-        marks.mine |= minecraft.player != null && told.caster() == minecraft.player.getId();
-        marks.next = told.next().map(place -> new SealSpot(place, 0)).orElse(null);
         marks.sealed = told.sealed();
         marks.age = 0;
         marks.whole = told.ticks();
@@ -143,10 +128,6 @@ public final class SealMarks implements WorldEffect {
         }
         StarInk ink = new StarInk(new Matrix4f(fx.pose().last().pose()).scale(Math.max(NEAREST, 1 - THROUGH * SealSpot.size(body) / far)).translate(place), fx.buffers());
         points(ink, front, now);
-        Player player = Minecraft.getInstance().player;
-        if (mine && next != null && player != null) {
-            ring(ink, next.from(body, SealSpot.bearing(body.getPosition(partialTick), player.getPosition(partialTick))), now);
-        }
         if (finger != null && now < TRACE) {
             StarInk trace = new StarInk(new Matrix4f(fx.pose().last().pose()), fx.buffers());
             Vector3f to = points.getLast().from(body, front).add(place);
@@ -159,27 +140,6 @@ public final class SealMarks implements WorldEffect {
     private float shown(float now) {
         float left = whole - now;
         return !sealed && left < LAST ? 0.55f + 0.45f * Mth.cos(left * 0.7f) : 1;
-    }
-
-    /** Never like a point that is lit, and it hides nothing. */
-    private void ring(StarInk ink, Vector3f at, float now) {
-        float shown = shown(now) * Math.min(1, now / 3);
-        float size = SealSpot.size(body);
-        Vector3f[] plane = ink.facing(at);
-        for (int i = 0; i < ARCS; i++) {
-            float start = Mth.HALF_PI * i;
-            Vector3f[] arc = new Vector3f[ARC_KNOTS + 1];
-            for (int k = 0; k <= ARC_KNOTS; k++) {
-                arc[k] = around(at, plane, Mth.lerp((float) k / ARC_KNOTS, start + OPENING, start + Mth.HALF_PI - OPENING), RING * size);
-            }
-            ink.ribbon(arc, k -> RING_HALF * size, 0.6f * EDGE, 0, PALE, NIGHT, k -> shown);
-            Vector3f[] stroke = {around(at, plane, start, RING * size), around(at, plane, start, (RING + STROKE) * size)};
-            ink.ribbon(stroke, k -> RING_HALF * size, 0.6f * EDGE, 0, PALE, NIGHT, k -> shown);
-        }
-    }
-
-    private static Vector3f around(Vector3f at, Vector3f[] plane, float angle, float radius) {
-        return new Vector3f(at).fma(radius * Mth.cos(angle), plane[0]).fma(radius * Mth.sin(angle), plane[1]);
     }
 
     private void points(StarInk ink, float front, float now) {

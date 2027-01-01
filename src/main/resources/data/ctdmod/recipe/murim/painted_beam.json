@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "GDR"
+  ],
+  "key": {
+    "B": {
+      "item": "ctdmod:red_lacquer_beam"
+    },
+    "G": {
+      "item": "minecraft:green_dye"
+    },
+    "D": {
+      "item": "minecraft:gold_nugget"
+    },
+    "R": {
+      "item": "minecraft:blue_dye"
+    }
+  },
+  "result": {
+    "id": "ctdmod:painted_beam",
+    "count": 3
+  }
+}

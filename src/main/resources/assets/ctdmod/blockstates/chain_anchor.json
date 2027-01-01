@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=south,size=giant": {
+      "model": "ctdmod:block/decor/chain_anchor_giant"
+    },
+    "facing=west,size=giant": {
+      "model": "ctdmod:block/decor/chain_anchor_giant",
+      "y": 90
+    },
+    "facing=north,size=giant": {
+      "model": "ctdmod:block/decor/chain_anchor_giant",
+      "y": 180
+    },
+    "facing=east,size=giant": {
+      "model": "ctdmod:block/decor/chain_anchor_giant",
+      "y": 270
+    },
+    "facing=up,size=giant": {
+      "model": "ctdmod:block/decor/chain_anchor_giant",
+      "x": 90
+    },
+    "facing=down,size=giant": {
+      "model": "ctdmod:block/decor/chain_anchor_giant",
+      "x": 270
+    },
+    "facing=south,size=colossal": {
+      "model": "ctdmod:block/decor/chain_anchor_colossal"
+    },
+    "facing=west,size=colossal": {
+      "model": "ctdmod:block/decor/chain_anchor_colossal",
+      "y": 90
+    },
+    "facing=north,size=colossal": {
+      "model": "ctdmod:block/decor/chain_anchor_colossal",
+      "y": 180
+    },
+    "facing=east,size=colossal": {
+      "model": "ctdmod:block/decor/chain_anchor_colossal",
+      "y": 270
+    },
+    "facing=up,size=colossal": {
+      "model": "ctdmod:block/decor/chain_anchor_colossal",
+      "x": 90
+    },
+    "facing=down,size=colossal": {
+      "model": "ctdmod:block/decor/chain_anchor_colossal",
+      "x": 270
+    }
+  }
+}

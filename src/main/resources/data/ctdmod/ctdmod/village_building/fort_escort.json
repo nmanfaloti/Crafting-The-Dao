@@ -1,0 +1,6 @@
+{
+  "template": "ctdmod:village/murim/fort_escort",
+  "sunk": 1,
+  "door": 10,
+  "homes": 2
+}

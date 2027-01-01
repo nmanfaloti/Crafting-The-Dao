@@ -5,6 +5,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -37,8 +38,6 @@ public final class StarDrainLight implements WorldEffect {
     private static final int RIBBONS = 5;
     private static final int KNOTS = 18;
     private static final int STARS = 3;
-    /** Share of the Qi of the caster at which the arm is black: over it, it is too much. */
-    private static final float LIMIT = 0.06f;
     private static final float OPENS = 4;
     private static final float CLOSES = 9;
     private static final float BURSTS = 16;
@@ -69,6 +68,7 @@ public final class StarDrainLight implements WorldEffect {
     private State state = State.HELD;
     /** The age at which it ended. */
     private int end;
+    /** As a share of what the caster can stand: the arm is black at 1. */
     private float drunk;
     /** How black the arm is, 0 to 1. */
     private float black;
@@ -138,6 +138,21 @@ public final class StarDrainLight implements WorldEffect {
         return light != null && light.caster == player && !light.isOver() && (light.black > 0 || light.state == State.HELD);
     }
 
+    /** The hand of someone, as long as it shows. */
+    @Nullable
+    static StarDrainLight of(Player player) {
+        return blackens(player) ? HANDS.get(player.getId()) : null;
+    }
+
+    State state() {
+        return state;
+    }
+
+    /** Ticks since the hand closed. */
+    float closedFor(float partialTick) {
+        return state == State.HELD ? 0 : age + partialTick - end;
+    }
+
     /** The colour of the fingers, that blacken first. */
     public static int tint(Player player, float partialTick) {
         StarDrainLight light = blackens(player) ? HANDS.get(player.getId()) : null;
@@ -146,7 +161,7 @@ public final class StarDrainLight implements WorldEffect {
         return 0xFF << 24 | part << 16 | part << 8 | Math.min(255, part + 6);
     }
 
-    private float blackness(float partialTick) {
+    float blackness(float partialTick) {
         return Mth.lerp(partialTick, blackBefore, black);
     }
 
@@ -190,7 +205,7 @@ public final class StarDrainLight implements WorldEffect {
     public void tick() {
         age++;
         blackBefore = black;
-        float wanted = state == State.HELD || state == State.EXCESS && age - end < 4 ? Math.min(1, drunk / LIMIT) : 0;
+        float wanted = state == State.HELD || state == State.EXCESS && age - end < 4 ? Math.min(1, drunk) : 0;
         black = Mth.approach(black, wanted, state == State.HELD ? 0.06f : 0.09f);
         if (state == State.HELD) {
             if (age % 12 == 1) {

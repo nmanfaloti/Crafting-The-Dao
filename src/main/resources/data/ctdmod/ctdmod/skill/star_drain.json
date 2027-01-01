@@ -32,9 +32,15 @@
       "resisted_after": 100
     },
     "drink": {
-      "qi": 0.03,
+      "qi": {
+        "first": 0.03,
+        "growth": 0.01
+      },
       "damage": 1.0,
-      "from_monsters": 0.05,
+      "from_monsters": {
+        "first": 0.05,
+        "growth": 0.02
+      },
       "reserves": {
         "disciple": 100,
         "expert": 175,
@@ -42,7 +48,10 @@
       }
     },
     "excess": {
-      "from": 0.06,
+      "from": {
+        "first": 0.06,
+        "growth": 0.02
+      },
       "blow": {
         "damage": 2.0,
         "posture": 20

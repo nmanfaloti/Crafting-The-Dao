@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "ctdmod:murim_planks"
+  },
+  "result": {
+    "id": "ctdmod:murim_stairs",
+    "count": 1
+  }
+}

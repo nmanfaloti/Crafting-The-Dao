@@ -1,0 +1,37 @@
+{
+  "type": "ctdmod:raid",
+  "kind": "attack",
+  "omen": "prowlers",
+  "from": 12000,
+  "until": 13500,
+  "path": "ctdmod:unorthodox",
+  "aim": "chests",
+  "far": 50,
+  "band": {
+    "men": {"small": 2, "medium": 12, "large": 14},
+    "more": 2,
+    "most": 22,
+    "looks": ["brigand", "prowler", "looter"]
+  },
+  "chief": {"skill": "expert", "look": "chief"},
+  "end": {"loots": {"small": 3, "medium": 6, "large": 24}, "takes": 300, "toll": 0.25, "routs": 0.5, "dawn": 23000, "holds": 0.67, "leave": 1800, "gone": 100},
+  "spoils": {
+    "man": "ctdmod:raiders/bandit",
+    "chief": "ctdmod:raiders/bandit_chief",
+    "plunder": "ctdmod:raiders/plunder",
+    "gifts": {
+      "small": [
+        {"id": "minecraft:emerald", "count": 5},
+        {"id": "ctdmod:spirit_crystal", "count": 2}
+      ],
+      "medium": [
+        {"id": "minecraft:emerald", "count": 8},
+        {"id": "ctdmod:spirit_crystal", "count": 3}
+      ],
+      "large": [
+        {"id": "minecraft:emerald", "count": 12},
+        {"id": "ctdmod:spirit_crystal", "count": 5}
+      ]
+    }
+  }
+}

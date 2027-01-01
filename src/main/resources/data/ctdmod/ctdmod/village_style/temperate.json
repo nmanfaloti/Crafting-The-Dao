@@ -1,0 +1,311 @@
+{
+  "sects": [
+    {
+      "biomes": "#minecraft:is_savanna",
+      "among": [
+        "ctdmod:peng",
+        "ctdmod:yang",
+        "ctdmod:shaolin"
+      ]
+    },
+    {
+      "biomes": [
+        "minecraft:cherry_grove"
+      ],
+      "among": [
+        "ctdmod:mont_hua",
+        "ctdmod:dongying",
+        "ctdmod:wudang"
+      ]
+    },
+    {
+      "biomes": "#minecraft:is_forest",
+      "among": [
+        "ctdmod:tang",
+        "ctdmod:taoistes",
+        "ctdmod:wudang",
+        "ctdmod:mont_hua"
+      ]
+    },
+    {
+      "among": [
+        "ctdmod:namgung",
+        "ctdmod:shaolin",
+        "ctdmod:dongying",
+        "ctdmod:taoistes",
+        "ctdmod:yang",
+        "ctdmod:peng"
+      ]
+    }
+  ],
+  "buildings": {
+    "dojo/town": [
+      "ctdmod:dojo_town",
+      "ctdmod:dojo_town_stage"
+    ],
+    "dojo/city": [
+      "ctdmod:dojo_city",
+      "ctdmod:dojo_city_pine"
+    ],
+    "dojo": [
+      "ctdmod:dojo",
+      "ctdmod:dojo_pine",
+      "ctdmod:dojo_stage"
+    ],
+    "well": [
+      "ctdmod:well",
+      "ctdmod:well_wood",
+      "ctdmod:well_tree"
+    ],
+    "stall": [
+      "ctdmod:stall_food",
+      "ctdmod:stall_cloth",
+      "ctdmod:stall_tea"
+    ],
+    "temple": [
+      "ctdmod:temple",
+      "ctdmod:temple_gold",
+      "ctdmod:pagoda"
+    ],
+    "inn": [
+      "ctdmod:inn",
+      "ctdmod:inn_timber",
+      "ctdmod:inn_court"
+    ],
+    "apothecary": [
+      "ctdmod:apothecary",
+      "ctdmod:apothecary_timber",
+      "ctdmod:apothecary_house"
+    ],
+    "herbalist": [
+      "ctdmod:herbalist",
+      "ctdmod:herbalist_left",
+      "ctdmod:herbalist_wide"
+    ],
+    "smithy": [
+      "ctdmod:smithy",
+      "ctdmod:smithy_white",
+      "ctdmod:smithy_yard"
+    ],
+    "house": [
+      "ctdmod:small",
+      "ctdmod:timber",
+      "ctdmod:porch",
+      "ctdmod:two_rooms",
+      "ctdmod:hipped",
+      "ctdmod:tall"
+    ],
+    "court_house": [
+      "ctdmod:bent",
+      "ctdmod:bent_garden",
+      "ctdmod:horseshoe",
+      "ctdmod:rich"
+    ],
+    "field": [
+      "ctdmod:paddy",
+      "ctdmod:paddy_long",
+      "ctdmod:vegetables",
+      "ctdmod:tea",
+      "ctdmod:tea_long",
+      "ctdmod:tea_square"
+    ],
+    "tree": [
+      "ctdmod:tree_cherry",
+      "ctdmod:tree_cherry_small",
+      "ctdmod:tree_oak",
+      "ctdmod:tree_pine"
+    ],
+    "large_inn": [
+      "ctdmod:inn_tall",
+      "ctdmod:inn_tall_timber"
+    ],
+    "market": [
+      "ctdmod:market_hall",
+      "ctdmod:market_row"
+    ],
+    "noodles": [
+      "ctdmod:noodles",
+      "ctdmod:noodles_bar"
+    ],
+    "tea_house": [
+      "ctdmod:tea_house",
+      "ctdmod:tea_garden"
+    ],
+    "escort": [
+      "ctdmod:escort",
+      "ctdmod:escort_ochre"
+    ],
+    "town_house": [
+      "ctdmod:town_weaver",
+      "ctdmod:town_jut",
+      "ctdmod:town_balcony",
+      "ctdmod:town_red"
+    ],
+    "gate": [
+      "ctdmod:paifang"
+    ],
+    "great_inn": [
+      "ctdmod:inn_great"
+    ],
+    "treasure": [
+      "ctdmod:treasure_pavilion"
+    ],
+    "music": [
+      "ctdmod:music_house"
+    ],
+    "manor": [
+      "ctdmod:manor",
+      "ctdmod:manor_garden"
+    ],
+    "city_gate": [
+      "ctdmod:city_gate"
+    ],
+    "postern": [
+      "ctdmod:postern"
+    ],
+    "tower": [
+      "ctdmod:watchtower"
+    ],
+    "kitchen_garden": [
+      "ctdmod:vegetables"
+    ]
+  },
+  "materials": {
+    "paving": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 7,
+          "data": {
+            "Name": "ctdmod:murim_paving"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:polished_andesite"
+          }
+        }
+      ]
+    },
+    "path": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 6,
+          "data": {
+            "Name": "minecraft:dirt_path"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:gravel"
+          }
+        }
+      ]
+    },
+    "verge": {
+      "Name": "minecraft:grass_block",
+      "Properties": {
+        "snowy": "false"
+      }
+    },
+    "soil": {
+      "Name": "minecraft:dirt"
+    },
+    "foundation": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "step": {
+      "Name": "minecraft:stone_brick_stairs"
+    },
+    "lamp": {
+      "Name": "ctdmod:stone_lantern",
+      "Properties": {
+        "lit": "true"
+      }
+    },
+    "post": {
+      "Name": "ctdmod:murim_fence"
+    },
+    "line": {
+      "Name": "ctdmod:lantern_string"
+    },
+    "parapet": {
+      "Name": "minecraft:stone_brick_wall"
+    },
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 18,
+          "data": {
+            "Name": "minecraft:stone_bricks"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:andesite"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:cracked_stone_bricks"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:mossy_stone_bricks"
+          }
+        }
+      ]
+    },
+    "merlon": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "cap": {
+      "Name": "minecraft:stone_brick_slab"
+    }
+  },
+  "earth": {
+    "margin": 8,
+    "step": 6,
+    "ledge": 5
+  },
+  "swaps": [
+    [
+      "ctdmod:red_cushion",
+      "ctdmod:blue_cushion"
+    ],
+    [
+      "ctdmod:bowls",
+      "ctdmod:steamer_baskets",
+      "ctdmod:teapot",
+      "ctdmod:wine_cups"
+    ],
+    [
+      "ctdmod:murim_wardrobe",
+      "ctdmod:murim_display_case"
+    ],
+    [
+      "ctdmod:books",
+      "ctdmod:abacus"
+    ]
+  ]
+}

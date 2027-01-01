@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "pane": "ctdmod:block/murim/square_lattice",
+    "edge": "ctdmod:block/murim/murim_pillar"
+  }
+}

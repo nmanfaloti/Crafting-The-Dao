@@ -39,16 +39,14 @@ public record SealingFinger(float reach, float arc, float step, InnerBlast.Force
     private static final float HEART = 2;
 
     /**
-     * What makes a seal once all of them are lit. After their first one, whoever lights them has to aim at the next.
+     * What makes a seal once all of them are lit. Each finger that reaches the body lights one.
      *
      * @param places in their order, see {@link SealSpot}
-     * @param within how far from the middle of the next one they may aim, in blocks, on a body as wide as a player
      * @param fades  ticks after which they go out, from the last one
      */
-    public record Points(List<Vector3f> places, float within, int fades) {
+    public record Points(List<Vector3f> places, int fades) {
         static final Codec<Points> CODEC = RecordCodecBuilder.create(in -> in.group(
                 ExtraCodecs.nonEmptyList(ExtraCodecs.VECTOR3F.listOf()).fieldOf("places").forGetter(Points::places),
-                ExtraCodecs.POSITIVE_FLOAT.fieldOf("within").forGetter(Points::within),
                 ExtraCodecs.POSITIVE_INT.fieldOf("fades").forGetter(Points::fades)
         ).apply(in, Points::new));
     }
@@ -114,12 +112,12 @@ public record SealingFinger(float reach, float arc, float step, InnerBlast.Force
         return true;
     }
 
-    /** The enemy whose point they aim at, or else the one ahead nearest to where they look, that no wall hides. */
+    /** The enemy ahead nearest to where they look, that no wall hides. */
     private Optional<LivingEntity> target(ServerPlayer caster) {
         Vec3 eyes = caster.getEyePosition();
         return caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(reach), other -> Blows.mayHit(caster, other) && other.isAlive() && !LightningStep.isLeaping(other)
                         && other.getBoundingBox().distanceToSqr(eyes) <= reach * reach && bearing(caster, other) <= arc / 2 && caster.hasLineOfSight(other))
-                .stream().min(Comparator.comparingDouble(other -> Seals.isNextAimed(caster, other, points) ? -1 : bearing(caster, other)));
+                .stream().min(Comparator.comparingDouble(other -> bearing(caster, other)));
     }
 
     /** How far aside someone is, in degrees; none against the caster. */

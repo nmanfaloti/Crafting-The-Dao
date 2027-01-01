@@ -1,0 +1,45 @@
+{
+  "start": {
+    "says": [
+      {"text": "talk.ctdmod.storyteller.hello", "versions": 4, "when": {"met": false}},
+      {"text": "talk.ctdmod.storyteller.again", "versions": 3, "when": {"met": true}},
+      {"text": "talk.ctdmod.storyteller.morning", "versions": 3, "when": {"from": 0, "until": 4000}},
+      {"text": "talk.ctdmod.storyteller.evening", "versions": 3, "when": {"from": 11000, "until": 23000}},
+      {"text": "talk.ctdmod.storyteller.rain", "versions": 3, "when": {"rain": true}},
+      {"text": "talk.ctdmod.storyteller.kin", "versions": 3, "when": {"kin": true}},
+      {"text": "talk.ctdmod.storyteller.saved", "versions": 2, "when": {"news": ["saved"]}},
+      {"text": "talk.ctdmod.storyteller.plundered", "versions": 2, "when": {"news": ["plundered"]}},
+      {"text": "talk.ctdmod.storyteller.prowlers", "versions": 2, "when": {"news": ["prowlers"]}},
+      {"text": "talk.ctdmod.storyteller.helped", "versions": 3, "when": {"helped": true}}
+    ],
+    "replies": [
+      {
+        "type": "ctdmod:rumor",
+        "text": "talk.ctdmod.storyteller.rumor",
+        "more": "talk.ctdmod.storyteller.more",
+        "price": {"item": "minecraft:emerald", "count": 3},
+        "versions": 2,
+        "nothing": "talk.ctdmod.storyteller.nothing",
+        "then": "start"
+      },
+      {"type": "ctdmod:go", "text": "talk.ctdmod.storyteller.sect", "to": "sect"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  },
+  "sect": {
+    "says": [{"text": "talk.ctdmod.storyteller.sect_story", "versions": 4}],
+    "replies": [
+      {
+        "type": "ctdmod:rumor",
+        "text": "talk.ctdmod.storyteller.rumor",
+        "more": "talk.ctdmod.storyteller.more",
+        "price": {"item": "minecraft:emerald", "count": 3},
+        "versions": 2,
+        "nothing": "talk.ctdmod.storyteller.nothing",
+        "then": "start"
+      },
+      {"type": "ctdmod:go", "text": "talk.ctdmod.back", "to": "start"},
+      {"type": "ctdmod:leave", "text": "talk.ctdmod.bye"}
+    ]
+  }
+}

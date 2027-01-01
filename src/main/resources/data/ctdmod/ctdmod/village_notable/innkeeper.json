@@ -1,0 +1,6 @@
+{
+  "needs": ["great_inn", "large_inn", "inn"],
+  "stays": [{"from": 0, "kinds": ["great_inn", "large_inn", "inn"], "spot": "counter"}],
+  "rest": 18000,
+  "talk": "ctdmod:innkeeper"
+}

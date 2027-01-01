@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "NXN"
+  ],
+  "key": {
+    "P": {
+      "item": "ctdmod:murim_planks"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "X": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "ctdmod:treasure_sign",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "WKW",
+    "T T"
+  ],
+  "key": {
+    "W": {
+      "item": "ctdmod:red_lacquer_planks"
+    },
+    "T": {
+      "item": "minecraft:gold_nugget"
+    },
+    "K": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "id": "ctdmod:red_lacquer_dresser",
+    "count": 1
+  }
+}

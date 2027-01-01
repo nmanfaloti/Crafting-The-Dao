@@ -8,6 +8,7 @@ import java.util.Map;
 import net.ctd.ctdmod.CTDClientMod;
 import net.ctd.ctdmod.CTDMod;
 import net.ctd.ctdmod.alchemy.flame.InnerWorldPresence;
+import net.ctd.ctdmod.block.decor.CushionBlock;
 import net.ctd.ctdmod.client.CTDClientState;
 import net.ctd.ctdmod.data.CultivationSettings;
 import net.ctd.ctdmod.network.EtatMeditationPayload;
@@ -54,8 +55,8 @@ public final class MeditationClient {
         /** 0 : debout, 1 : assis ; au tick précédent et au tick courant. */
         float avant;
         float assise;
-        /** Orientation du corps : assis, il ne tourne pas avec la souris. */
-        final float lacet;
+        /** Orientation du corps : assis, il ne tourne pas avec la souris ; sur un coussin, il suit le coussin. */
+        float lacet;
         float corps;
         /** Ticks de méditation, au même rythme que le serveur : l'aura marque chaque gain de Qi. */
         int ticks;
@@ -201,6 +202,9 @@ public final class MeditationClient {
         e.ticks++;
         e.avant = e.assise;
         e.assise = Mth.clamp(e.assise + (e.active ? 1F / TICKS_ENTREE : -1F / TICKS_SORTIE), 0, 1);
+        if (e.active) {
+            e.lacet = CushionBlock.turn(e.joueur, e.lacet);
+        }
         // En se relevant, le corps se remet peu à peu dans l'axe du regard.
         e.joueur.yBodyRotO = e.corps;
         e.corps = e.active ? e.lacet : Mth.rotLerp(1 - e.assise, e.lacet, e.joueur.getYRot());
