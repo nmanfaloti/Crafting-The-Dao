@@ -135,9 +135,11 @@ def _t(s):
 
 
 def tag(v):
-    """Valeur Python -> (type, octets) NBT. bool = octet, int = entier, tuple ("long", n) = long."""
+    """Valeur Python -> (type, octets) NBT. bool = octet, int = entier, tuple ("long", n) = long, float = simple, ndarray = tableau d'entiers."""
     if isinstance(v, bool): return b"\x01", struct.pack(">b", v)
     if isinstance(v, int): return b"\x03", struct.pack(">i", v)
+    if isinstance(v, float): return b"\x05", struct.pack(">f", v)
+    if isinstance(v, np.ndarray): return b"\x0b", struct.pack(">i", len(v)) + v.astype(">i4").tobytes()
     if isinstance(v, str): return b"\x08", _t(v)
     if isinstance(v, tuple): return b"\x04", struct.pack(">q", v[1])
     if isinstance(v, dict): return b"\x0a", b"".join(tag(q)[0] + _t(k) + tag(q)[1] for k, q in v.items()) + b"\0"
